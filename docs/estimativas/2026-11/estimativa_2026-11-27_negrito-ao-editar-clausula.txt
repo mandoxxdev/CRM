@@ -1,0 +1,9 @@
+*Planejamento — formatar o texto ao editar a proposta*
+_27/11/2026_
+
+*1. Barra de formatação ao editar as cláusulas da proposta*
+Ao clicar num texto da proposta para editar, aparece logo acima dele uma barrinha com negrito, itálico, sublinhado, lista com marcadores e limpar formatação. Basta selecionar o trecho e clicar; o botão fica marcado quando o trecho já está em negrito, por exemplo. A formatação é gravada com a proposta e sai igual no documento e no PDF, também na versão em duas colunas. Os atalhos do teclado (Ctrl+B, Ctrl+I, Ctrl+U) continuam valendo.
+Tempo estimado: *1h*
+
+*Total estimado: 1h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
