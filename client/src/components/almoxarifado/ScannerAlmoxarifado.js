@@ -12,7 +12,7 @@ const INTERVALO_LEITURA_MS = 150; // throttle do loop de decodificacao
 // Etapa 279 (RN-279.04): o leitor USB mandou o link com as letras trocadas e a tela abriu corrigida.
 const AVISO_CAIXA = {
   INVERTIDA: 'O leitor mandou o link com as letras invertidas (Caps Lock ligado?) e ele foi corrigido. Desligue o Caps Lock.',
-  MAIUSCULAS: 'O leitor mandou o link todo em maiúsculas. A tela abriu, mas confira o lote, a série ou o código, que podem não bater.',
+  MAIUSCULAS: 'O leitor mandou o link todo em maiúsculas (Caps Lock ligado ou leitor configurado assim). A tela abriu, mas confira o lote, a série ou o código, que podem não bater.',
 };
 
 // Etapa 279 (RN-279.02): no aparelho de toque (celular) o foco abriria o teclado por cima da camera (B1662).
@@ -36,8 +36,14 @@ const ScannerAlmoxarifado = () => {
   const streamRef = useRef(null);
   const rafRef = useRef(null);
   const ultimaLeituraRef = useRef(0);
+  // Etapa 279 (Fase 5): cada pedido de camera tem um numero; parar a camera invalida os pedidos pendentes. Com o
+  // campo do leitor sempre visivel, uma leitura pode chegar com a permissao da camera ainda pendente — sem isto,
+  // a permissao chegando depois ligava a camera e trocava o painel da leitura por "Lendo…" (ou por "Camera
+  // indisponivel"), e um segundo pedido ("Ler outro") deixava o primeiro stream ligado ao sair da tela.
+  const geracaoRef = useRef(0);
 
   const pararStream = useCallback(() => {
+    geracaoRef.current += 1;
     if (rafRef.current) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -77,11 +83,18 @@ const ScannerAlmoxarifado = () => {
       setEstado('erro');
       return;
     }
+    pararStream(); // um pedido por vez: o anterior (pendente ou ligado) e encerrado
+    const minha = geracaoRef.current;
     setEstado('pedindo');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment' },
       });
+      if (minha !== geracaoRef.current) {
+        // a leitura (ou a saida da tela, ou outro pedido) chegou antes da permissao: desliga e nao mexe na tela
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       streamRef.current = stream;
       const video = videoRef.current;
       if (!video) {
@@ -92,6 +105,7 @@ const ScannerAlmoxarifado = () => {
       }
       video.srcObject = stream;
       await video.play();
+      if (minha !== geracaoRef.current) return; // parada durante o play: pararStream ja desligou o stream
       setEstado('lendo');
 
       const canvas = document.createElement('canvas');
@@ -116,6 +130,7 @@ const ScannerAlmoxarifado = () => {
       };
       rafRef.current = requestAnimationFrame(passo);
     } catch (err) {
+      if (minha !== geracaoRef.current) return; // pedido ja encerrado: a recusa nao troca o painel da leitura
       pararStream();
       setEstado('erro');
     }

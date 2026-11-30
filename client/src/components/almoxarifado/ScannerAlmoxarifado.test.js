@@ -22,7 +22,7 @@ jest.mock('react-toastify', () => ({
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const AVISO_MAIUSCULAS =
-  'O leitor mandou o link todo em maiúsculas. A tela abriu, mas confira o lote, a série ou o código, que podem não bater.';
+  'O leitor mandou o link todo em maiúsculas (Caps Lock ligado ou leitor configurado assim). A tela abriu, mas confira o lote, a série ou o código, que podem não bater.';
 const AVISO_INVERTIDA =
   'O leitor mandou o link com as letras invertidas (Caps Lock ligado?) e ele foi corrigido. Desligue o Caps Lock.';
 
@@ -243,5 +243,106 @@ describe('ScannerAlmoxarifado — leitor de QR por USB', () => {
     expect(typeof window.matchMedia).toBe('undefined');
     expect(host.textContent).toContain('Câmera indisponível');
     expect(document.activeElement).toBe(campo());
+  });
+
+  /** Camera cuja permissao fica pendente; cada pedido guarda o seu `ok`/`nega` e a sua trilha. */
+  function cameraPendente() {
+    const pedidos = [];
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: {
+        getUserMedia: jest.fn(() => new Promise((ok, nega) => {
+          const stop = jest.fn();
+          pedidos.push({ ok: () => ok({ getTracks: () => [{ stop }] }), nega: () => nega(new Error('negado')), stop });
+        })),
+      },
+    });
+    return pedidos;
+  }
+
+  const microtarefas = async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); };
+
+  test('Fase 5: leitura com a permissao pendente — a permissao chegando depois nao liga a camera nem apaga a leitura', async () => {
+    const pedidos = cameraPendente();
+    await abrir();
+    act(() => digitar(campo(), 'https://evil.com/x'));
+    await act(async () => enter(campo()));
+    expect(host.querySelector('pre').textContent).toBe('https://evil.com/x');
+    await act(async () => { pedidos[0].ok(); await microtarefas(); });
+    expect(host.querySelector('pre')).not.toBeNull();
+    expect(host.querySelector('pre').textContent).toBe('https://evil.com/x');
+    expect(host.textContent).not.toContain('Lendo… centralize o QR na moldura.');
+    expect(pedidos[0].stop).toHaveBeenCalled(); // o stream que chegou tarde foi desligado
+  });
+
+  test('Fase 5: leitura com a permissao pendente — a recusa chegando depois nao troca o painel por "Câmera indisponível"', async () => {
+    const pedidos = cameraPendente();
+    await abrir();
+    act(() => digitar(campo(), 'https://evil.com/x'));
+    await act(async () => enter(campo()));
+    await act(async () => { pedidos[0].nega(); await microtarefas(); });
+    expect(host.textContent).toContain('Este QR não é uma etiqueta do almoxarifado');
+    expect(host.textContent).not.toContain('Câmera indisponível');
+  });
+
+  test('Fase 5: "Ler outro" com o primeiro pedido pendente — o primeiro stream e desligado, o segundo vale', async () => {
+    const pedidos = cameraPendente();
+    await abrir();
+    act(() => digitar(campo(), 'https://evil.com/x'));
+    await act(async () => enter(campo()));
+    const lerOutro = [...host.querySelectorAll('button')].find((b) => b.textContent.includes('Ler outro'));
+    await act(async () => { lerOutro.click(); await microtarefas(); });
+    expect(pedidos).toHaveLength(2);
+    await act(async () => { pedidos[1].ok(); pedidos[0].ok(); await microtarefas(); });
+    expect(host.textContent).toContain('Lendo… centralize o QR na moldura.');
+    expect(pedidos[0].stop).toHaveBeenCalled();
+    expect(pedidos[1].stop).not.toHaveBeenCalled();
+    act(() => root.unmount());
+    root = createRoot(host);
+    expect(pedidos[1].stop).toHaveBeenCalled(); // sair da tela desliga o que ficou
+  });
+
+  test('Fase 5: "Copiar" devolve o foco ao campo', async () => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: jest.fn(() => Promise.resolve()) } });
+    try {
+      comCamera();
+      await abrir();
+      act(() => digitar(campo(), 'texto solto'));
+      await act(async () => enter(campo()));
+      const copiar = [...host.querySelectorAll('button')].find((b) => b.textContent.includes('Copiar'));
+      act(() => copiar.focus());
+      expect(document.activeElement).toBe(copiar);
+      await act(async () => { copiar.click(); await microtarefas(); });
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith('texto solto');
+      expect(document.activeElement).toBe(campo());
+    } finally {
+      delete navigator.clipboard;
+    }
+  });
+
+  test('Fase 5: Enter com o campo vazio nao faz nada — a camera segue lendo — e o envio nunca recarrega a pagina', async () => {
+    comCamera();
+    await abrir();
+    const envio = new Event('submit', { bubbles: true, cancelable: true });
+    await act(async () => campo().form.dispatchEvent(envio));
+    expect(envio.defaultPrevented).toBe(true);
+    expect(host.textContent).toContain('Lendo… centralize o QR na moldura.');
+    expect(host.querySelector('pre')).toBeNull();
+    expect(pararTrilha).not.toHaveBeenCalled();
+  });
+
+  test('Fase 5: dois cliques em "Ler outro" — so o ultimo pedido vale, o outro stream e desligado', async () => {
+    const pedidos = cameraPendente();
+    await abrir();
+    act(() => digitar(campo(), 'https://evil.com/x'));
+    await act(async () => enter(campo()));
+    const lerOutro = () => [...host.querySelectorAll('button')].find((b) => b.textContent.includes('Ler outro'));
+    const botao = lerOutro();
+    await act(async () => { botao.click(); botao.click(); await microtarefas(); });
+    expect(pedidos).toHaveLength(3);
+    await act(async () => { pedidos[1].ok(); pedidos[2].ok(); await microtarefas(); });
+    expect(host.textContent).toContain('Lendo… centralize o QR na moldura.');
+    expect(pedidos[1].stop).toHaveBeenCalled();
+    expect(pedidos[2].stop).not.toHaveBeenCalled();
   });
 });
