@@ -46559,7 +46559,7 @@ lote, a série ou o código, que podem não bater."* Cole `HTTP://LOCALHOST:3000
 
 - **Etapa 279 entregue (2026-11-30):** **a tela Scanner aceita o leitor de QR por USB** (item 1 da estimativa do leitor USB de 30/11; o item
   2, ler em qualquer tela, não foi feito — opcional). Commits `13c8534b` (plano), `393e37a9` (a correção do link), `a9f6cc4b` (a tela), Fase 5
-  `a39b70df` (a permissão da câmera pendente) e o fechamento. **O que é seu:** as **B1661** e **B1662** (reversíveis); a limitação **(279)** em D e a verificação **(279)** em F (com o leitor
+  `f17b50d9` (a permissão da câmera pendente) e o fechamento. **O que é seu:** as **B1661** e **B1662** (reversíveis); a limitação **(279)** em D e a verificação **(279)** em F (com o leitor
   real ainda não testado). Sem consulta antes do deploy. **Próxima:** fim do plano da 279.
 
 - **Etapa 278 entregue (2026-11-30):** **o mesmo material com Sai de num item e automático no outro, a padrão bloqueada, é recusado antes de

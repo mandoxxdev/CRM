@@ -100,7 +100,7 @@ depois do "Copiar" (achado 3). `matchMedia` protegido como em `BotaoInstalarApp.
 - [x] **T1 (tronco)** `393e37a9` — `corrigirCaixaDoLink` + testes em `scannerDestino.test.js` (`describe('corrigirCaixaDoLink (RN-279.04)')`): as duas
   formas medidas (tudo maiúsculo e invertida), link minúsculo → `null`, os quatro de fora → `null` mesmo depois de corrigir. Controle positivo:
   sabotar (a) o baixar dos nomes e (b) a subida de `aba` e (c) a guarda do prefixo — cada uma derruba o seu cenário.
-- [x] **T2 (tronco)** `a9f6cc4b` (+ Fase 5 `a39b70df`) — a tela: campo sempre visível, foco (RN-279.02), `data-sem-maiusculas`, Enter → `tratarTexto`, aviso. Teste novo
+- [x] **T2 (tronco)** `a9f6cc4b` (+ Fase 5 `f17b50d9`) — a tela: campo sempre visível, foco (RN-279.02), `data-sem-maiusculas`, Enter → `tratarTexto`, aviso. Teste novo
   `client/src/components/almoxarifado/ScannerAlmoxarifado.test.js` (React 18 `createRoot` + `act`, `MemoryRouter` com rota `*` que mostra o
   `pathname+search` — molde dos testes de `maiusculasNosFormularios.test.js`; `jsqr` e `react-toastify` mockados; câmera por
   `navigator.mediaDevices.getUserMedia` falso e `HTMLMediaElement.prototype.play`):
@@ -152,7 +152,7 @@ das maiúsculas (Etapa 210) + `corrigirCaixaDoLink` + `parseQrDestino` + o rotea
   diz para ler com a tela Scanner aberta; o item 2 do planejamento (ouvir em qualquer tela) é o que resolveria — fica fora (D (279)).
 - Teclado do leitor em leiaute errado (não ABNT2) troca `/ : ? & =` — não há o que corrigir no texto; está nos requisitos de compra.
 
-## Fase 5 (revisor fresco, adversarial, 30/11; cenários executados em Jest e por script) — `a39b70df`
+## Fase 5 (revisor fresco, adversarial, 30/11; cenários executados em Jest e por script) — `f17b50d9`
 
 1. **Importante, aceito como limitação** — Caps Lock numa etiqueta cujo endereço não tem maiúscula nenhuma (localização com código minúsculo no
    cadastro antigo, `codigo=a-01`): invertido, chega todo maiúsculo, indistinguível do leitor que força maiúsculas → abre com `codigo=A-01` e o
@@ -199,7 +199,7 @@ não tocou em entrega nem em servidor.
 - **O que já está pronto e não reabre:** o campo do Scanner, o foco, as maiúsculas, a correção de caixa e a corrida da permissão da câmera.
 - Item 24 da estimativa de 23/11 (série e etiqueta obrigatórios) ainda depende de resposta — não comece sem ela.
 
-## Verificação (medida, sobre `a39b70df` — o último conserto; o fechamento só mexe em documentos)
+## Verificação (medida sobre o último conserto, `f17b50d9` — `a39b70df` antes do `git pull --rebase`, que trouxe na frente dele três commits do menu lateral de outra máquina, `ae69ecba..a07da11a`, não incluídos nesta medida; o fechamento só mexe em documentos)
 
 - Jest do client inteiro (`CI=true npx react-scripts test --watchAll=false --maxWorkers=2`): **266/266 suítes, 3467/3467 testes**.
   `ScannerAlmoxarifado.test.js` 18/0, `scannerDestino.test.js` 15/0 (9 antigos + 6 novos).

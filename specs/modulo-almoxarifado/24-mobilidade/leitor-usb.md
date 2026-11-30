@@ -31,7 +31,7 @@ navega).
 
 ### 1. Tela Scanner aceita o leitor USB (a que destrava a compra)
 
-> **✅ Entregue na Etapa 279** — `393e37a9` (`corrigirCaixaDoLink`), `a9f6cc4b` (a tela), `a39b70df` (Fase 5). Tudo o que está abaixo foi feito, com
+> **✅ Entregue na Etapa 279** — `393e37a9` (`corrigirCaixaDoLink`), `a9f6cc4b` (a tela), `f17b50d9` (Fase 5). Tudo o que está abaixo foi feito, com
 > uma mudança na decisão das maiúsculas (abaixo, "Decidido"). Falta só o teste com um leitor de verdade (o aparelho não foi
 > comprado) — roteiro no guia, seção da 279, passo 7.
 

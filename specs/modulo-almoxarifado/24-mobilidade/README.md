@@ -72,7 +72,7 @@ A fatia real da "Fase 4 — Mobilidade e automação" da spec original (seções
 - [x] Leitor de QR por USB na tela Scanner (Etapa 279, RN-07 e RN-279.01 a .04): `corrigirCaixaDoLink` + testes em
       `scannerDestino.test.js` — `393e37a9`; campo sempre visível, foco, `data-sem-maiusculas`, Enter = `tratarTexto` +
       `ScannerAlmoxarifado.test.js` (12 cenários, com o ouvinte real das maiúsculas) — `a9f6cc4b`; Fase 5 (a permissão da câmera
-      pendente não desfaz a leitura nem deixa a câmera ligada; +6 cenários, 18 no arquivo) — `a39b70df`; plano `13c8534b`
+      pendente não desfaz a leitura nem deixa a câmera ligada; +6 cenários, 18 no arquivo) — `f17b50d9`; plano `13c8534b`
 - [ ] Leitor USB em qualquer tela (item 2 de `leitor-usb.md`) — **não feito, opcional**: a estimativa o separou do item 1,
       que é o que destrava a compra do aparelho
 
