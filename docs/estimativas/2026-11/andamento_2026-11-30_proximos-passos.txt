@@ -1,0 +1,75 @@
+*Andamento — próximos passos (semana de 29/11)*
+_30/11/2026_
+
+*Já feito nesta semana*
+
+1. Entrega de um material com "Sai de" num item e escolha automática no outro, com a prateleira padrão bloqueada: a entrega recusa antes de dar baixa — estimado 1h · realizado 30min — *FEITO*
+2. Planejamento do leitor de QR por USB (o que falta para o leitor de mesa ou pistola funcionar e o que conferir na compra) — *FEITO*
+
+*Em andamento*
+
+*3. Leitor de QR por USB na tela Scanner*
+A tela Scanner ganha um campo sempre visível, já selecionado, onde o leitor "digita" o que leu e dá Enter. A leitura abre a tela do material, lote, série, prateleira ou retalho, como a câmera já faz.
+Tempo estimado: *1h*
+
+*Próximos desenvolvimentos*
+
+*4. Ordem de serviço grava todas as datas*
+Na edição da OS, Data de Entrega, Data de Conferência, entrada do pedido e ordem de produção passam a ser gravadas. Hoje a tela diz "salvo com sucesso", mas essas datas não ficam gravadas e o PDF sai com a data errada.
+Tempo estimado: *1h30*
+
+*5. Cotação que já virou pedido sem a lixeira*
+No Compras, a lixeira deixa de aparecer na cotação que já virou pedido. Hoje ela aparece e só dá erro ao clicar.
+Tempo estimado: *45 min*
+
+*6. Cadastro do veículo não volta o km*
+Na Frota, salvar o cadastro do veículo deixa de voltar o km e o horímetro para o número antigo, apagando o que o motorista lançou enquanto a tela estava aberta.
+Tempo estimado: *1h30*
+
+*7. Foto da Frota abre em tela aberta há muito tempo*
+A foto passa a abrir mesmo quando a tela ficou aberta por mais de 2 horas.
+Tempo estimado: *1h*
+
+*8. Cliente ou oportunidade que não existe*
+Salvar um cliente ou uma oportunidade que já não existe passa a avisar, em vez de dizer "salvo com sucesso" sem gravar nada.
+Tempo estimado: *45 min*
+
+*9. Prateleira sugerida na requisição e aceita na entrega*
+A prateleira que o detalhe da requisição oferece para a entrega passa a ser a mesma que a entrega aceita, sem recusa ao confirmar.
+Tempo estimado: *1h*
+
+*10. Frota: km, datas dos relatórios e CEP conferidos*
+O km das telas do gestor passa a recusar texto que não é número, os relatórios recusam data de início depois da data de fim, e o CEP da empresa é conferido.
+Tempo estimado: *2h*
+
+*11. Leitor de QR em qualquer tela (opcional)*
+O leitor passa a funcionar sem abrir o Scanner: a leitura feita em qualquer tela do almoxarifado abre o item.
+Tempo estimado: *1h30*
+
+*12. Peça separada de outra prateleira fica guardada*
+Quando a separação pega a peça de uma prateleira diferente da sugerida, essa peça passa a ficar guardada para aquela requisição, sem outra requisição poder levá-la.
+Tempo estimado: *2h30*
+
+*13. Instrumentos de medição na inspeção*
+Os instrumentos de medição do cadastro de ferramentas passam a ser ligados à inspeção de qualidade dos materiais recebidos. O tamanho é conferido antes de começar.
+Tempo estimado: *2h a 3h*
+
+_Próximos: estimado 14h30 a 15h30_
+
+*Propostas (combinar com quem está mexendo nas telas da proposta)*
+
+*14. Lista de propostas mais rápida* — 45 min
+*15. Histórico de edições com filtros por pessoa, tipo e período, juntando as edições seguidas* — 2h30
+*16. Histórico registra os itens que entram por duplicar, por oportunidade ou por importação* — 1h30
+*17. Proposta recusa título em branco e projeto ou responsável que não existe, com mensagem clara* — 1h30
+
+_Propostas: estimado 6h15_
+
+*Dependem de resposta*
+
+*18. Número de série e número de controle (etiqueta) obrigatórios* — 1h30 (falta saber em qual tela)
+*19. EPI: devolução, validade de uso e troca* — estimado depois da regra da empresa
+*20. Tributação de exportação na proposta em inglês ou espanhol* — estimado depois da resposta
+
+*Total: estimado 21h45 a 22h45 a fazer (1h em andamento · 14h30 a 15h30 próximos · 6h15 propostas)*
+_Dependem de resposta, fora do total. Cada item recebe a estimativa final antes de começar._
