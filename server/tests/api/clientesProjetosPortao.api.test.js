@@ -470,7 +470,15 @@ test('[RN-151.04] PROPOSTAS_PORTAO_DE_MODULO=desligado: as 18 abrem ao barrado (
     const errados = [];
     try {
       // Fase 5 r3 S23: tambem quem a regua ANTIGA barra (um grupo ativo sem o Comercial) — o desligado volta ao so login, nao a ela
-      for (const u of [ctx.u.grupoAlmox, b]) {
+      for (const [volta, u] of [ctx.u.grupoAlmox, b].entries()) {
+        // Etapa 282 (RN-282.03/.04): o DELETE da primeira volta apaga a oportunidade e a atividade; na segunda, o PUT e o DELETE delas
+        // responderiam 404 (o id nao existe mais; antes, "sucesso" sem gravar). Cada volta com as suas.
+        if (volta > 0) {
+          const [so2, op2] = await j('POST', '/oportunidades', ctx.T, { cliente_id: cli.id, titulo: `OPORTUNIDADE DESLIGADO 151 V${volta}` });
+          const [sa2, at2] = await j('POST', '/atividades', ctx.T, { cliente_id: cli.id, titulo: `ATIVIDADE DESLIGADO 151 V${volta}` });
+          assert.deepStrictEqual([so2, sa2], [200, 200]);
+          Object.assign(ctx, { oportunidade: op2.id, atividade: at2.id });
+        }
         for (const r of DEZOITO) {
           const [s, x] = await chamar(r, u.T);
           if (s !== 200) errados.push(`${u.nome} ${r.metodo} ${r.rota}: ${s} ${JSON.stringify(x).slice(0, 80)}`);
