@@ -5510,10 +5510,12 @@ app.put('/api/clientes/:id', authenticateToken, exigirComercialNasPropostas, (re
   db.run(
     `UPDATE clientes SET ${parcial.sql ? parcial.sql + ', ' : ''}updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
     parcial.params.concat([id]),
-    (err) => {
+    function (err) {
       if (err) {
         return res.status(500).json({ error: err.message });
       }
+      // Etapa 282 (RN-282.01): o id que nao existe respondia "sucesso" sem gravar nada (D (138)).
+      if (this.changes === 0) return res.status(404).json({ error: 'Cliente não encontrado' });
       res.json({ message: 'Cliente atualizado com sucesso' });
     }
   );
@@ -5561,10 +5563,11 @@ app.post('/api/clientes/:id/logo', authenticateToken, exigirComercialNasProposta
 
 app.delete('/api/clientes/:id', authenticateToken, exigirComercialNasPropostas, (req, res) => {
   const { id } = req.params;
-  db.run('UPDATE clientes SET status = ? WHERE id = ?', ['inativo', id], (err) => {
+  db.run('UPDATE clientes SET status = ? WHERE id = ?', ['inativo', id], function (err) {
     if (err) {
       return res.status(500).json({ error: err.message });
     }
+    if (this.changes === 0) return res.status(404).json({ error: 'Cliente não encontrado' }); // Etapa 282 (RN-282.03)
     res.json({ message: 'Cliente desativado com sucesso' });
   });
 });
@@ -15530,10 +15533,12 @@ app.put('/api/oportunidades/:id', authenticateToken, exigirComercialNasPropostas
   db.run(
     `UPDATE oportunidades SET ${parcial.sql ? parcial.sql + ', ' : ''}updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
     parcial.params.concat([id]),
-    (err) => {
+    function (err) {
       if (err) {
         return res.status(500).json({ error: err.message });
       }
+      // Etapa 282 (RN-282.02): o id que nao existe respondia "sucesso" sem gravar nada (D (138)).
+      if (this.changes === 0) return res.status(404).json({ error: 'Oportunidade não encontrada' });
       res.json({ message: 'Oportunidade atualizada com sucesso' });
     }
   );
@@ -15541,10 +15546,11 @@ app.put('/api/oportunidades/:id', authenticateToken, exigirComercialNasPropostas
 
 app.delete('/api/oportunidades/:id', authenticateToken, exigirComercialNasPropostas, (req, res) => {
   const { id } = req.params;
-  db.run('DELETE FROM oportunidades WHERE id = ?', [id], (err) => {
+  db.run('DELETE FROM oportunidades WHERE id = ?', [id], function (err) {
     if (err) {
       return res.status(500).json({ error: err.message });
     }
+    if (this.changes === 0) return res.status(404).json({ error: 'Oportunidade não encontrada' }); // Etapa 282 (RN-282.03)
     res.json({ message: 'Oportunidade excluída com sucesso' });
   });
 });
@@ -15715,11 +15721,12 @@ app.put('/api/atividades/:id', authenticateToken, exigirComercialNasPropostas, (
   db.run(
     'UPDATE atividades SET cliente_id = ?, projeto_id = ?, titulo = ?, descricao = ?, tipo = ?, data_agendada = ?, prioridade = ?, status = ?, responsavel_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
     [clienteIdValue, projetoIdValue, titulo, descricao || null, tipo, data_agendada || null, prioridade, status, responsavelIdValue, id],
-    (err) => {
+    function (err) {
       if (err) {
         console.error('Erro ao atualizar atividade:', err);
         return res.status(500).json({ error: err.message });
       }
+      if (this.changes === 0) return res.status(404).json({ error: 'Atividade não encontrada' }); // Etapa 282 (RN-282.04)
       res.json({ message: 'Atividade atualizada com sucesso' });
     }
   );
@@ -15727,10 +15734,11 @@ app.put('/api/atividades/:id', authenticateToken, exigirComercialNasPropostas, (
 
 app.delete('/api/atividades/:id', authenticateToken, exigirComercialNasPropostas, (req, res) => {
   const { id } = req.params;
-  db.run('DELETE FROM atividades WHERE id = ?', [id], (err) => {
+  db.run('DELETE FROM atividades WHERE id = ?', [id], function (err) {
     if (err) {
       return res.status(500).json({ error: err.message });
     }
+    if (this.changes === 0) return res.status(404).json({ error: 'Atividade não encontrada' }); // Etapa 282 (RN-282.04)
     res.json({ message: 'Atividade excluída com sucesso' });
   });
 });
