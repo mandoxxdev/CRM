@@ -15854,7 +15854,7 @@ frase. A simulação é exata porque a saída com prateleira escolhida tira exat
 mesma, e então a conferência não se mete). **Descartado:** (a) recusar sempre que a padrão estiver bloqueada e houver item no automático — recusaria
 entregas que hoje passam (o automático que, depois da baixa do **Sai de**, sai por prateleira: RN-277.04c e RN-278.04); (b) estender a
 simulação à prateleira escolhida **com lote**, ao "só lote" e às outras prateleiras da caixa — outras leituras, sem caso medido (**D (278)**).
-**Reversível** (o bloco da 277 mais um parâmetro opcional da leitura das prateleiras). `6eedb380`.
+**Reversível** (o bloco da 277 mais um parâmetro opcional da leitura das prateleiras). `ac9f04a1`.
 
 **B1659 (NOVA, da Etapa 277, com a revisão final; decisão do agente) — a entrega confere a posição padrão bloqueada antes de baixar, só no
 caso em que a conferência é exata.** O motor recusa a saída sem prateleira e sem lote quando a posição padrão do material está bloqueada (começa a
@@ -20874,7 +20874,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
      primeiro item de *Y* **já tinham saído** (entregue 2, 2, 0). A conferência da 277 pula esse material, porque a baixa do primeiro item muda de
      onde o automático sai (conferido antes, recusava entregas que passam — achado da revisão, **B1659**). **O que fazer:** como no C561 —
      desbloquear ou trocar a padrão antes de entregar, ou entregar o item do automático sozinho. Conserto: a próxima tarefa do plano da 277.
-     *(**Resolvido na Etapa 278** — `6eedb380`. Medido antes (sobre `54d62bf7`): o cenário acima dava 400 com 2, 2, 0 entregues, e só com os
+     *(**Resolvido na Etapa 278** — `ac9f04a1`. Medido antes (sobre `54d62bf7`): o cenário acima dava 400 com 2, 2, 0 entregues, e só com os
      dois itens de *Y* dava 2, 0 — a descrição estava certa. Agora a conferência desconta o que o **Sai de** tira de cada prateleira e vê que o
      automático sairia sem prateleira: recusa antes, com a mesma frase, e nada sai. O caso parecido em que o automático passa a sair por
      prateleira depois do **Sai de** continua entregando (**B1660**). Ficam de fora a prateleira escolhida com lote e as outras prateleiras da
@@ -46474,7 +46474,7 @@ bloqueada → passa (o automático sai de *P-01* e *A-01* sem levar as 2 guardad
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
 - **Etapa 278 entregue (2026-11-30):** **o mesmo material com Sai de num item e automático no outro, a padrão bloqueada, é recusado antes de
-  baixar qualquer item** (fora da estimativa de 23/11; **C562** resolvido). Commits `2d4cae63` (estimativa), `6eedb380` (a conferência e o
+  baixar qualquer item** (fora da estimativa de 23/11; **C562** resolvido). Commits `751f62bf` (estimativa), `ac9f04a1` (a conferência e o
   teste) e o fechamento. **O que é seu:** a **B1660** (reversível); a limitação **(278)** em D e a verificação **(278)** em F. Sem consulta antes
   do deploy. **Próxima:** fim do plano da 278.
 

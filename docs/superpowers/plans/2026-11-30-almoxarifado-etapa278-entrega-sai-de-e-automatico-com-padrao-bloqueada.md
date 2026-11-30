@@ -1,7 +1,7 @@
 # Etapa 278 — "Sai de" num item e automático no outro, a padrão bloqueada: a entrega recusa antes de baixar (C562)
 
 > Fora da estimativa de 23/11. Estimativa própria:
-> `docs/estimativas/2026-11/estimativa_2026-11-30_entrega-sai-de-e-automatico-com-padrao-bloqueada.md` (1h), commit `2d4cae63`.
+> `docs/estimativas/2026-11/estimativa_2026-11-30_entrega-sai-de-e-automatico-com-padrao-bloqueada.md` (1h), commit `751f62bf`.
 > Feature: `specs/modulo-almoxarifado/05-separacao-picking` (a conferência da entrega). Etapa anterior: 277.
 
 ## Fase 0 — medido antes de prometer (teste executado sobre `54d62bf7`)
@@ -57,13 +57,13 @@ materiais não mexem nas linhas de Y; as guardas (`origem_separacao_id`) só mud
 ## Tasks
 
 - [x] **T1** — cenários RN-278.01 a .03 no `entregaComPadraoBloqueada.api.test.js`; vermelho sobre HEAD em .01 e .02 (medido na Fase 0);
-  RN-278.04 acrescentado pela Fase 2 (sonda S2 do revisor) — `6eedb380`.
-- [x] **T2** — o conserto acima, sem o item 3 (ver Divergências) — `6eedb380`. Controle positivo sobre a versão final: (s1) voltar a pular o
+  RN-278.04 acrescentado pela Fase 2 (sonda S2 do revisor) — `ac9f04a1`.
+- [x] **T2** — o conserto acima, sem o item 3 (ver Divergências) — `ac9f04a1`. Controle positivo sobre a versão final: (s1) voltar a pular o
   material com origem → RN-278.01/.02 vermelhos (a asserção "nada baixado"); (s2) sem o desconto das linhas (`tiradoPorLoc` undefined) →
   RN-277.04c e RN-278.04 vermelhos (`400 !== 200`, a recusa nova), e .01/.02 também. Âncora contada (1), cópia no scratchpad, md5 de volta ao
   do conserto (`2f343803…`). Vizinhos (145 arquivos de entrega/separação/guarda/prateleira/padrão/série/lote): saída 0.
 - [x] **T3** — Fase 2 (revisor fresco, sobre o plano e o código, com sondas) e Fase 5 (outro revisor fresco, adversarial, antes × depois
-  executado) — achados abaixo; o RN-278.05 entrou pela Fase 5 — `7d9fd507`.
+  executado) — achados abaixo; o RN-278.05 entrou pela Fase 5 — `d88ddf44`.
 - [x] **T4** — fechamento (`fechar-etapa`, sem 7½ e 8) — o commit de fechamento.
 
 ## Pontos de atenção
@@ -91,7 +91,7 @@ prateleira bloqueada — essas já recusam antes, pela conferência de sempre).
    endereço; "Sai de" B01 1, automático 4, automático 1 → 400 com `[1, 4, 0]` entregues. A prévia só confere o **primeiro** pedaço automático
    do material (da 277); aqui ele sai por fatias e o segundo vai ao motor sem endereço. Vira a próxima tarefa.
 3. **[importante → consertado no teste]** Sabotagens que a suíte não pegava: (sab2) a soma por endereço trocada por 0 → uma recusa nova (c10:
-   400 `[0, 0, 0]` contra 200) que nenhum teste via → **RN-278.05** (`7d9fd507`), agora vermelho com sab2. (sab1) tirar a conferência "o Sai de
+   400 `[0, 0, 0]` contra 200) que nenhum teste via → **RN-278.05** (`d88ddf44`), agora vermelho com sab2. (sab1) tirar a conferência "o Sai de
    cobre a linha" → nada cai: é **inalcançável** (a conferência anterior da entrega já recusa o "Sai de" que não cobre, c8/c11) — mantida como
    forma segura, declarada. (sab3) tirar a exclusão do "Sai de" com lote → nada cai; não montado (material sem controle de lote com "Sai de" com
    lote é raro) — declarado aqui.
@@ -116,9 +116,9 @@ certa só se for origem estrita (é: `enderecoDaFatia` → `origemEstrita`); a g
 lote, '2p' — não medido se acontece) e **D (275) 1**.
 
 - **Item 24 da estimativa de 23/11 (série e etiqueta obrigatórios) ainda depende de resposta** — não comece sem ela.
-- **O que já está pronto e não reabre:** a prévia da padrão bloqueada com "Sai de" sem lote (esta etapa, `6eedb380`, `7d9fd507`).
+- **O que já está pronto e não reabre:** a prévia da padrão bloqueada com "Sai de" sem lote (esta etapa, `ac9f04a1`, `d88ddf44`).
 
-## Verificação (medida, sobre `7d9fd507` — o fechamento só mexe em documentos)
+## Verificação (medida, sobre `d88ddf44` — o fechamento só mexe em documentos)
 
 - `npm run test:api` (sozinho, `NODE_OPTIONS=--max-old-space-size=4096`, depois do último conserto): **691/695 arquivos OK**. Os 4 que falham
   são de proposta, de outra máquina: `propostaBilingueTemplate` e `propostaPdfExigeLogin` (já conhecidos) e **dois novos para esta máquina**,
@@ -126,7 +126,7 @@ lote, '2p' — não medido se acontece) e **D (275) 1**.
   das listas, esperava 5) — os dois vêm de `58eaf1b1`/`3e3424ca` (mandoxxdev, 27/11, a busca do cliente na proposta); nada em `client/`,
   `server/routes` nem `index.js` mudou desde `54d62bf7`. Não consertados aqui (área da outra máquina). `entregaComPadraoBloqueada` 12/0.
 - `npm run test:almoxarifado`: **44 passou, 0 falhou**. `test:validation` **4/0**, `test:safealter` **3/0**, `test:sqlite` **16/0** (rodados
-  sobre `6eedb380`; o `7d9fd507` só acrescenta um cenário ao teste de API).
+  sobre `ac9f04a1`; o `d88ddf44` só acrescenta um cenário ao teste de API).
 - Vizinhos de entrega/separação/guarda/prateleira/padrão/série/lote (145 arquivos) sobre o conserto: saída 0.
 - Jest da tela e build: **não rodados** — o client não mudou.
 - Nenhum clique no navegador (F (278)).
