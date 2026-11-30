@@ -1,0 +1,6 @@
+*Concluído — entrega de um material com "Sai de" num item e escolha automática no outro, quando a prateleira padrão dele está bloqueada*
+_30/11/2026_
+
+1. A entrega recusa antes de dar baixa em qualquer item — estimado 1h · realizado 30min
+
+*Total: estimado 1h · realizado 30min*
