@@ -4,10 +4,20 @@ import jsQR from 'jsqr';
 import { toast } from 'react-toastify';
 import AlmoxPageHeader from './AlmoxPageHeader';
 import { FiCamera, FiCopy, FiRefreshCw, FiAlertTriangle } from 'react-icons/fi';
-import { parseQrDestino } from '../../utils/scannerDestino';
+import { parseQrDestino, corrigirCaixaDoLink } from '../../utils/scannerDestino';
 import './Almoxarifado.css';
 
 const INTERVALO_LEITURA_MS = 150; // throttle do loop de decodificacao
+
+// Etapa 279 (RN-279.04): o leitor USB mandou o link com as letras trocadas e a tela abriu corrigida.
+const AVISO_CAIXA = {
+  INVERTIDA: 'O leitor mandou o link com as letras invertidas (Caps Lock ligado?) e ele foi corrigido. Desligue o Caps Lock.',
+  MAIUSCULAS: 'O leitor mandou o link todo em maiúsculas. A tela abriu, mas confira o lote, a série ou o código, que podem não bater.',
+};
+
+// Etapa 279 (RN-279.02): no aparelho de toque (celular) o foco abriria o teclado por cima da camera (B1662).
+const ehAparelhoDeToque = () =>
+  typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
 
 /**
  * Scanner de QR pela camera (Etapa 15). 100% client: os QRs das etiquetas (6c)
@@ -21,6 +31,7 @@ const ScannerAlmoxarifado = () => {
   const [estado, setEstado] = useState('pedindo');
   const [conteudoLido, setConteudoLido] = useState('');
   const [colado, setColado] = useState('');
+  const leitorRef = useRef(null);
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const rafRef = useRef(null);
@@ -37,21 +48,31 @@ const ScannerAlmoxarifado = () => {
     }
   }, []);
 
+  // RN-279.02: o leitor USB "digita" onde estiver o foco — o campo dele o recebe (fora do celular)
+  const focarLeitor = useCallback(() => {
+    if (leitorRef.current && !ehAparelhoDeToque()) leitorRef.current.focus();
+  }, []);
+
+  // RN-07: a camera e o leitor USB passam pelo MESMO tratamento — RN-01 e a correcao de caixa (RN-279.04)
   const tratarTexto = useCallback((texto) => {
-    const destino = parseQrDestino(texto);
+    const corrigido = corrigirCaixaDoLink(texto);
+    const destino = parseQrDestino(corrigido ? corrigido.link : texto);
     pararStream();
     if (navigator.vibrate) navigator.vibrate(80);
     if (destino) {
+      if (corrigido) toast.warning(AVISO_CAIXA[corrigido.forma]);
       navigate(destino);
       return;
     }
     // RN-01: conteudo que nao e do modulo e exibido, nunca navegado
     setConteudoLido(texto);
     setEstado('lido');
-  }, [navigate, pararStream]);
+    focarLeitor();
+  }, [navigate, pararStream, focarLeitor]);
 
   const iniciarCamera = useCallback(async () => {
     setConteudoLido('');
+    focarLeitor(); // RN-279.02: ao abrir a tela; e "Ler outro" e "tente de novo" levam o foco ao botao; o Enter do leitor o apertaria
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setEstado('erro');
       return;
@@ -98,17 +119,20 @@ const ScannerAlmoxarifado = () => {
       pararStream();
       setEstado('erro');
     }
-  }, [pararStream, tratarTexto]);
+  }, [pararStream, tratarTexto, focarLeitor]);
 
   useEffect(() => {
     iniciarCamera();
     return pararStream; // cleanup do stream no unmount
   }, [iniciarCamera, pararStream]);
 
+  // O leitor digita rapido e da Enter na mesma rajada: le o valor do proprio campo, nao do estado.
   const abrirColado = (e) => {
     e.preventDefault();
-    if (!colado.trim()) return;
-    tratarTexto(colado.trim());
+    const texto = ((leitorRef.current && leitorRef.current.value) || colado).trim();
+    if (!texto) return;
+    setColado('');
+    tratarTexto(texto);
   };
 
   const copiarConteudo = async () => {
@@ -118,21 +142,43 @@ const ScannerAlmoxarifado = () => {
     } catch (err) {
       toast.error('Não foi possível copiar — selecione o texto manualmente');
     }
+    focarLeitor(); // idem para o "Copiar"
   };
 
-  const formColagem = (
-    <form onSubmit={abrirColado} style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-      <input
-        type="text"
-        className="almox-input"
-        style={{ flex: 1 }}
-        placeholder="Cole aqui o conteúdo do QR (ex.: link da etiqueta)"
-        value={colado}
-        onChange={(e) => setColado(e.target.value)}
-      />
-      <button type="submit" className="btn-almox-primary" disabled={!colado.trim()}>
-        Abrir
-      </button>
+  // RN-279.01: sempre visivel. RN-279.03: `data-sem-maiusculas` — o link nao pode subir (a RN-01 exige
+  // /almoxarifado/ minusculo). O id NAO pode casar com as palavras que ja tiram o campo das maiusculas
+  // (link, url, site...): o teste prova o `data-sem-maiusculas`, nao uma coincidencia de nome.
+  const formLeitor = (
+    <form
+      onSubmit={abrirColado}
+      data-sem-maiusculas
+      className="almox-detail-panel"
+      style={{ padding: 16, maxWidth: 560, margin: '0 auto 12px' }}
+    >
+      <label htmlFor="leitor-qr" style={{ display: 'block', fontWeight: 600, marginBottom: 6 }}>
+        Leitor de QR
+      </label>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <input
+          id="leitor-qr"
+          ref={leitorRef}
+          type="text"
+          className="almox-input"
+          style={{ flex: 1 }}
+          autoComplete="off"
+          placeholder="Leia a etiqueta com o leitor ou cole o link do QR"
+          value={colado}
+          onChange={(e) => setColado(e.target.value)}
+        />
+        {/* sem `disabled`: com o botao padrao desabilitado o navegador ignora o Enter (envio implicito) — e o
+            Enter e o que o leitor manda; o vazio e barrado em abrirColado */}
+        <button type="submit" className="btn-almox-primary">
+          Abrir
+        </button>
+      </div>
+      <p style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--text-secondary, #666)' }}>
+        Leitor USB: é só ler a etiqueta — ele digita aqui e confirma sozinho.
+      </p>
     </form>
   );
 
@@ -143,6 +189,8 @@ const ScannerAlmoxarifado = () => {
         subtitle="Aponte a câmera para o QR de uma etiqueta do almoxarifado"
         breadcrumbs={[{ label: 'Scanner' }]}
       />
+
+      {formLeitor}
 
       {/* painel da camera fica sempre montado (so escondido) para o videoRef existir
           quando a permissao resolver antes do re-render */}
@@ -257,10 +305,9 @@ const ScannerAlmoxarifado = () => {
               >
                 tente de novo
               </button>
-              , ou cole abaixo o conteúdo do QR.
+              , ou use o campo do leitor acima.
             </p>
           </div>
-          {formColagem}
         </div>
       )}
     </div>
