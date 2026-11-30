@@ -1,0 +1,7 @@
+*Concluído — Lista de Preços com abas*
+_30/11/2026_
+
+1. Importar a planilha inteira, com todas as abas — estimado 1h · realizado 30min
+2. Tela da Lista de Preços no estilo de planilha — estimado 1h · realizado 30min
+
+*Total: estimado 2h · realizado 1h*
