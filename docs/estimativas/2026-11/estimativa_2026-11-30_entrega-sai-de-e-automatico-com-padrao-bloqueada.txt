@@ -1,0 +1,9 @@
+*Planejamento — entrega de um material com "Sai de" num item e escolha automática no outro, quando a prateleira padrão dele está bloqueada*
+_30/11/2026_
+
+*1. A entrega recusa antes de dar baixa em qualquer item*
+Numa requisição em que o mesmo material aparece em dois itens, um com "Sai de" escolhido e outro com a prateleira escolhida pelo sistema, e a prateleira padrão desse material está bloqueada, a entrega era recusada com a mensagem "Localização ... está bloqueada" depois de as peças dos outros itens já terem saído do estoque. A entrega passa a conferir isso antes de dar baixa em qualquer item: recusa com a mesma mensagem e o estoque fica como estava. Os casos que hoje são entregues continuam sendo entregues.
+Tempo estimado: *1h*
+
+*Total estimado: 1h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
