@@ -36,8 +36,9 @@ const pausaMin = Number(opt('pausa', 90));
 const aquecMin = Number(opt('aquecimento', 30));
 const comoJson = args.includes('--json');
 
-// Identidades do mesmo dono (ver memoria "duas identidades git do Andre").
-const APELIDOS = { mandoxxdev: 'Andre Melo' };
+// Apelidos de identidade (nome do git -> pessoa). Vazio de proposito: mandoxxdev e o Matheus
+// Honrado, nao o Andre (corrigido em 30/11/2026 - antes somava as horas dos dois como uma pessoa).
+const APELIDOS = {};
 
 function area(caminho) {
   if (/(^|\/)tests?\//.test(caminho) || /\.test\.js$/.test(caminho)) return 'testes';
