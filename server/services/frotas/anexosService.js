@@ -157,6 +157,25 @@ async function apagar(db, user, idBruto, pasta) {
   return { success: true };
 }
 
+/**
+ * Frota Etapa 11 (C17, RN-F11.10): o endereco novo de uma foto — a URL assinada da lista vence em 2 a 2,5 h (B56) e a tela aberta desde
+ * cedo abria uma pagina vazia. Quem ve a lista ve a foto: sem escopo (gestor, Consulta) qualquer uma; o Motorista so as dos lancamentos
+ * dele. Toda recusa e 404 "Foto nao encontrada" (nunca 403: nao confirma que a foto existe — a regua do middleware das URLs).
+ */
+async function urlNova(db, user, idBruto, assinar) {
+  const s = typeof idBruto === 'string' ? idBruto.trim() : String(idBruto ?? '');
+  if (!/^\d{1,15}$/.test(s)) throw erro(404, MSG.FOTO_NAO_ENCONTRADA);
+  const anexo = await dbGet(db, 'SELECT * FROM frotas_anexos WHERE id = ?', [Number(s)]);
+  const ent = anexo ? ENTIDADES[anexo.entidade] : null;
+  const row = ent ? await dbGet(db, `SELECT id, motorista_id FROM ${ent.tabela} WHERE id = ?`, [anexo.entidade_id]) : null;
+  if (!row) throw erro(404, MSG.FOTO_NAO_ENCONTRADA);
+  const esc = await frotasService.escopoDoUsuario(db, user);
+  if (esc && (!esc.motoristaId || row.motorista_id == null || Number(row.motorista_id) !== Number(esc.motoristaId))) {
+    throw erro(404, MSG.FOTO_NAO_ENCONTRADA);
+  }
+  return { id: anexo.id, url: assinar(anexo.arquivo) };
+}
+
 /** RN-F5.08: o lancamento foi excluido — as fotos dele (linhas e arquivos) vao junto. */
 async function apagarDoLancamento(db, entidade, idBruto, pasta) {
   const id = Number(idBruto);
@@ -194,5 +213,5 @@ async function comAnexos(db, entidade, rows, assinar) {
 
 module.exports = {
   LIMITE_FOTOS, LIMITE_BYTES, MIMES_ACEITOS, ENTIDADES, MSG,
-  familiaDoMime, formatoPelosBytes, apagarArquivo, gravar, apagar, apagarDoLancamento, comAnexos, paraItem,
+  familiaDoMime, formatoPelosBytes, apagarArquivo, gravar, apagar, apagarDoLancamento, comAnexos, paraItem, urlNova,
 };

@@ -259,6 +259,12 @@ module.exports = function registerFrotasRoutes(app, db, authenticateToken, check
     try { res.json(await anexosService.apagar(db, req.user, req.params.id, pastaAnexos)); } catch (e) { handleError(res, e); }
   });
 
+  // Frota Etapa 11 (C17, RN-F11.10): o endereco novo de uma foto, pedido no clique da miniatura (a URL da lista vence em 2 a 2,5 h).
+  // So frotaAuth: e a mesma porta das listas que mostram a foto; o escopo do Motorista e conferido no servico (404 fora dele).
+  app.get('/api/frotas/anexos/:id/url', ...frotaAuth, async (req, res) => {
+    try { res.json(await anexosService.urlNova(db, req.user, req.params.id, assinar)); } catch (e) { handleError(res, e); }
+  });
+
   // O prefixo vai LITERAL nos dois app.use: as reguas de fonte das Etapas 148-154 leem os registros de rota como texto literal.
   if (PASTAS.frotasAnexos.prefixo !== '/api/uploads/frotas-anexos') throw new Error('frotas: prefixo das fotos divergiu de PASTAS');
   // RN-F5.06: o arquivo so sai com a assinatura do dominio proprio (`frotas-anexos-v1`) — sem sessao e sem banco, como o almoxarifado.

@@ -317,7 +317,76 @@ async function createVeiculo(db, userOrData, maybeData) {
   return getVeiculo(db, r.lastID);
 }
 
+// ── Frota Etapa 11 (C15): o cadastro so grava o km/horimetro que o gestor mexeu ──────────────────────────────────────────────
+// RN-F11.01..07. `leituras_lidas` = o que o formulario leu ao abrir a edicao. Campo nao mexido (enviado == lido, ou vazio) nao e
+// gravado: o numero que o motorista lancou pelo portal com o cadastro aberto fica (antes o formulario o voltava ao numero velho).
+// Mexido sobre o mesmo numero grava (o gestor corrige o C16); mexido sobre numero que mudou recusa (409 LEITURA_MUDOU). A conferencia
+// vai no proprio UPDATE (RN-F11.06): lancamento que cai entre a leitura do servico e a gravacao nao e apagado.
+const MSG_LEITURAS_LIDAS = 'Leituras lidas inválidas';
+const LEITURAS_DO_CADASTRO = [
+  { campo: 'km_atual', msg: (n) => `O KM atual deste veículo mudou para ${n} km enquanto o cadastro estava aberto. Confira o número e salve de novo.` },
+  { campo: 'horimetro_atual', msg: (n) => `O horímetro atual deste veículo mudou para ${n} h enquanto o cadastro estava aberto. Confira o número e salve de novo.` },
+];
+/** Gancho de teste (RN-F11.06): roda entre a leitura do veiculo e o UPDATE. Nulo em producao. */
+const _ganchos = { antesDoUpdateVeiculo: null };
+
+/** null/'' -> 0 (a regua do COALESCE(km_atual, 0) do motor); numero finito ou texto de digitos -> numero; o resto -> 400. */
+function numeroDaLeituraLida(v) {
+  if (v == null || v === '') return 0;
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v.trim())) return Number(v.trim());
+  throw erro(400, MSG_LEITURAS_LIDAS);
+}
+
+/** RN-F11.07: undefined (sem a chave) -> null (o de hoje); objeto -> { campo: numero } so das chaves presentes; o resto -> 400. */
+function lerLeiturasLidas(bruto) {
+  if (bruto === undefined) return null;
+  if (bruto === null || typeof bruto !== 'object' || Array.isArray(bruto)) throw erro(400, MSG_LEITURAS_LIDAS);
+  const lidas = {};
+  for (const { campo } of LEITURAS_DO_CADASTRO) {
+    if (Object.prototype.hasOwnProperty.call(bruto, campo)) lidas[campo] = numeroDaLeituraLida(bruto[campo]);
+  }
+  return lidas;
+}
+
+const leituraGravada = (row, campo) => Number(row?.[campo] ?? 0) || 0;
+
+function erroLeituraMudou(row, campos) {
+  const primeiro = LEITURAS_DO_CADASTRO.find((l) => campos.includes(l.campo));
+  return Object.assign(erro(409, primeiro.msg(formatoBR.format(leituraGravada(row, primeiro.campo))), 'LEITURA_MUDOU'), {
+    extra: { leituras_atuais: { km_atual: leituraGravada(row, 'km_atual'), horimetro_atual: leituraGravada(row, 'horimetro_atual') } },
+  });
+}
+
+/**
+ * Para cada leitura: { set, params, where, whereParams, conferir }. `conferir` = o campo mexido com lido (o 409 se o gravado nao for nem
+ * o lido nem o enviado). Sem lido, o de hoje — mas o vazio mantem a COLUNA (antes regravava o valor lido pelo servico).
+ */
+function planoDasLeituras(data, lidas) {
+  const set = []; const params = []; const where = []; const whereParams = []; const conferir = [];
+  for (const { campo } of LEITURAS_DO_CADASTRO) {
+    const bruto = data[campo];
+    const vazio = bruto == null || bruto === '';
+    if (vazio) { set.push(`${campo}=${campo}`); continue; }
+    const enviado = Number(bruto);
+    if (lidas && Object.prototype.hasOwnProperty.call(lidas, campo)) {
+      if (enviado === lidas[campo]) { set.push(`${campo}=${campo}`); continue; } // RN-F11.02
+      set.push(`${campo}=?`); params.push(enviado); // RN-F11.03/05, condicional
+      where.push(`COALESCE(${campo}, 0) IN (?, ?)`); whereParams.push(lidas[campo], enviado);
+      conferir.push({ campo, lido: lidas[campo], enviado });
+      continue;
+    }
+    set.push(`${campo}=?`); params.push(enviado); // RN-F11.01: o de hoje
+  }
+  return { set, params, where, whereParams, conferir };
+}
+
+const camposEmConflito = (row, conferir) => conferir
+  .filter(({ campo, lido, enviado }) => { const g = leituraGravada(row, campo); return g !== lido && g !== enviado; })
+  .map(({ campo }) => campo);
+
 async function updateVeiculo(db, id, data) {
+  const lidas = lerLeiturasLidas(data?.leituras_lidas); // RN-F11.07: antes de ler o veiculo
   const current = await getVeiculo(db, id);
   if (!current) {
     const err = new Error('Veículo não encontrado');
@@ -333,15 +402,19 @@ async function updateVeiculo(db, id, data) {
       throw err;
     }
   }
-  await dbRun(db, `UPDATE frotas_veiculos SET
-    placa=?, modelo=?, marca=?, ano=?, tipo_id=?, tipo_texto=?, status=?, km_atual=?, horimetro_atual=?,
+  // Frota Etapa 11 (C15): km e horimetro pela regra das leituras lidas (RN-F11.01..06)
+  const leituras = planoDasLeituras(data, lidas);
+  const conflito = camposEmConflito(current, leituras.conferir);
+  if (conflito.length) throw erroLeituraMudou(current, conflito); // RN-F11.04
+  if (_ganchos.antesDoUpdateVeiculo) await _ganchos.antesDoUpdateVeiculo();
+  const r = await dbRun(db, `UPDATE frotas_veiculos SET
+    placa=?, modelo=?, marca=?, ano=?, tipo_id=?, tipo_texto=?, status=?, ${leituras.set.join(', ')},
     tipo_medicao=?, combustivel=?, consumo_medio_esperado=?, setor_responsavel=?, centro_custo=?,
     motorista_id=?, cor=?, chassi=?, renavam=?, observacoes=?, uso_funcionarios=?,
-    updated_at=CURRENT_TIMESTAMP WHERE id=?`, [
+    updated_at=CURRENT_TIMESTAMP WHERE id=?${leituras.where.map((w) => ` AND ${w}`).join('')}`, [
     placa, data.modelo ?? current.modelo, data.marca ?? current.marca, data.ano ?? current.ano,
     data.tipo_id ?? current.tipo_id, data.tipo_texto ?? current.tipo_texto,
-    data.status ?? current.status, data.km_atual != null ? Number(data.km_atual) : current.km_atual,
-    data.horimetro_atual != null ? Number(data.horimetro_atual) : current.horimetro_atual,
+    data.status ?? current.status, ...leituras.params,
     data.tipo_medicao ?? current.tipo_medicao ?? 'km',
     data.combustivel ?? current.combustivel,
     data.consumo_medio_esperado != null ? Number(data.consumo_medio_esperado) : current.consumo_medio_esperado,
@@ -350,8 +423,14 @@ async function updateVeiculo(db, id, data) {
     data.cor ?? current.cor, data.chassi ?? current.chassi, data.renavam ?? current.renavam,
     data.observacoes ?? current.observacoes,
     // Frota Etapa 8 (RN-F8.15, ponto 5): ausente mantem; a pagina generica manda sempre 0/1
-    data.uso_funcionarios === undefined ? bit01(current.uso_funcionarios) : bit01(data.uso_funcionarios), id,
+    data.uso_funcionarios === undefined ? bit01(current.uso_funcionarios) : bit01(data.uso_funcionarios), id, ...leituras.whereParams,
   ]);
+  if (!r.changes) {
+    // RN-F11.06: um lancamento mudou a leitura entre a conferencia acima e o UPDATE — nada gravado; o 409 com o numero de agora
+    const agora = await getVeiculo(db, id);
+    if (!agora) throw erro(404, 'Veículo não encontrado');
+    throw erroLeituraMudou(agora, camposEmConflito(agora, leituras.conferir).concat(leituras.conferir.map((c) => c.campo)));
+  }
   return getVeiculo(db, id);
 }
 
@@ -1806,6 +1885,8 @@ module.exports = {
   validarItens, conferirViagemUnica, conferirKmDoRetorno, updateKmVeiculoSeMaior, MSG_VEICULO_EM_USO, MSG_MOTORISTA_EM_VIAGEM,
   // Frota Etapa 3
   updateHorimetroVeiculoSeMaior, conferirHorimetroDoRetorno,
+  // Frota Etapa 11
+  MSG_LEITURAS_LIDAS, _ganchos,
   // Frota Etapa 8
   listDestinos, createDestino, updateDestino, deleteDestino, lerCondutor, bit01, MSG_CONDUTOR_LONGO, MSG_DESTINO_404,
   // Frota Etapa 9
