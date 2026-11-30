@@ -1,0 +1,9 @@
+*Planejamento — menu lateral mais sóbrio*
+_30/11/2026_
+
+*1. Menu lateral com ícones simples e item selecionado discreto*
+Os ícones do menu deixam de ficar em quadradinhos coloridos (azul, verde, laranja, roxo…) e passam a ser desenhos de linha num cinza só, como em sistemas profissionais. O item aberto deixa de ser uma faixa preta com contorno azul e passa a ter um fundo cinza-claro com o texto em destaque. Vale no computador e no menu do celular.
+Tempo estimado: *30min*
+
+*Total estimado: 30min*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
