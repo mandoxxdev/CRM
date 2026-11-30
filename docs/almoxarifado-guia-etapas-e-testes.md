@@ -7,6 +7,9 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 
 > ## Onde o desenvolvimento está — 2026-11-30 (Etapa 280 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
+> **Depois disto, 30/11/2026: Etapa 281 (Compras) fechada** — na lista de cotações a lixeira só aparece na cotação que ainda não gerou
+> pedido, como o *Gerar pedido* (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 281; decisão B96 de lá).
+>
 > **Depois disto, 18/11/2026: Etapa 238 (Compras) fechada** — no cadastro de material, *Nº do CA* e *Validade do CA* só aparecem para
 > material EPI, com a frase do que é o CA (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 238; decisão B91 de lá). A
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o

@@ -4946,7 +4946,7 @@ volta a ser sugerido pela régua normal da Reposição, e a solicitação volta 
 pedido**.
 
 **Excluir o pedido também libera a cotação que o gerou** (14c.9): a cotação volta a mostrar `-` na
-coluna *Pedido*, recupera o botão **Gerar pedido** e volta a poder ser editada ou excluída; o status
+coluna *Pedido*, recupera o botão **Gerar pedido** e a lixeira e volta a poder ser editada ou excluída; o status
 dela continua *Aprovado*.
 
 ### 14b.4b Alterar o status de um pedido que já teve recebimento
@@ -5299,7 +5299,8 @@ A coluna **Pedido** mostra `-` enquanto a cotação não gerou pedido de compra,
 
 Os botões de ação de cada linha são até três: **Gerar pedido** (ícone de carrinho — só aparece na
 cotação que ainda não tem pedido e cujo status é *Em Análise* ou *Aprovado*), **editar** (lápis) e
-**excluir** (lixeira).
+**excluir** (lixeira — só aparece na cotação que ainda não tem pedido; a rejeitada ou cancelada sem pedido também
+tem lixeira).
 
 **Exportar Excel** nesta aba gera uma linha por cotação com **Número, Fornecedor, Valor, Status,
 Data, Validade** e, por último, **Pedido** (o número do pedido gerado, ou vazio).
@@ -5399,8 +5400,9 @@ da confirmação:
   pode ser excluída"*. Para excluí-la é preciso primeiro excluir o pedido (14c.9), o que libera a
   cotação.
 
-A lixeira continua visível na cotação que já gerou pedido; a recusa aparece depois do clique. O
-fornecedor não depende da cotação para nada, mas a cotação impede excluir o fornecedor (14b.5).
+A cotação que já gerou pedido não mostra a lixeira na lista; a recusa acima só aparece se a lista estiver
+desatualizada (outra pessoa gerou o pedido depois de a lista abrir). Se o pedido já teve recebimento, ele não pode ser
+excluído (14b.4), e a cotação fica sem lixeira para sempre. O fornecedor não depende da cotação para nada, mas a cotação impede excluir o fornecedor (14b.5).
 
 ### 14c.9 Gerar o pedido de compra a partir da cotação
 

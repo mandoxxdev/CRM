@@ -5,7 +5,8 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-11-25 — Etapa 263 entregue:** a ficha do fornecedor (Novo, Editar e a janela do F2) mostra,
+> **Onde o desenvolvimento está:** **2026-11-30 — Etapa 281 entregue:** na lista de cotações a **lixeira** só aparece na cotação que ainda não
+> gerou pedido, como o **Gerar pedido** (B96). Antes: **2026-11-25 — Etapa 263 entregue:** a ficha do fornecedor (Novo, Editar e a janela do F2) mostra,
 > troca e tira a **foto** — a mesma do grupo homologado (B94) —, e o cadastro de material perde **Aplicação**, **Especificações Técnicas** e
 > **Descrição**, com o texto antigo só para leitura (B95). Antes: **2026-11-23 — Etapa 260 entregue:** a busca de **Compras → Materiais** (e de Almoxarifado →
 > Materiais) acha o material pelos fornecedores cadastrados nele — nome, fantasia, código do fornecedor e descrição comercial —, e a lista
@@ -647,6 +648,11 @@
 - **B95 — 25/11/2026 (Etapa 263): Aplicação, Especificações Técnicas e Descrição saem do cadastro de material; o texto antigo fica só para
   leitura e continua na busca.** Responde os itens 23 e 25 da estimativa de 23/11. Detalhe, escolhido e descartado: **B1619** em
   `docs/almoxarifado-novidades-por-etapa.md`. **Reversível.** `6e9d07ca`.
+- **B96 — 30/11/2026 (Etapa 281): a lixeira da cotação segue só o critério de pedido do "Gerar pedido", não o de status.** A lixeira
+  some da cotação que já gerou pedido; a rejeitada ou cancelada **sem** pedido continua com lixeira, porque o servidor aceita excluí-la
+  (o "Gerar pedido" some nelas por outra regra: não geram pedido). O 409 do servidor fica, para lista desatualizada. **Descartado:**
+  lixeira desabilitada com dica (botão que não faz nada; a coluna **Pedido** já diz por quê) e um atalho "excluir o pedido" na linha da
+  cotação (ação nova e destrutiva, sem pedido de ninguém). **Reversível** (uma condição na tela). `1344dfa2`, `3618a5fc`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -826,6 +832,56 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+## Etapa 281 — A lixeira some da cotação que já virou pedido (2026-11-30)
+
+**Em uma frase.** Na lista de cotações a lixeira aparecia também na cotação que já gerou pedido de compra: o comprador
+confirmava a exclusão e só então lia que ela não podia ser excluída. Agora a lixeira aparece só na cotação sem pedido — o mesmo
+critério do botão **Gerar pedido** (B96).
+
+### O que há de novo (visível para o usuário)
+
+- **Compras → Cotações:** a cotação com número de pedido na coluna **Pedido** fica só com o lápis (que abre a edição travada, com o
+  link do pedido). A cotação sem pedido continua com a lixeira — inclusive a **rejeitada** e a **cancelada**, que não têm **Gerar pedido**
+  mas podem ser excluídas.
+- Para excluir uma cotação que já gerou pedido: exclua o pedido em **Compras → Pedidos**; a cotação volta a mostrar `-` na coluna
+  **Pedido**, o **Gerar pedido** e a lixeira. Pedido que já teve recebimento não pode ser excluído, então a cotação dele fica sem lixeira.
+
+### Por baixo do capô
+
+- Só a tela mudou. O servidor continua recusando a exclusão da cotação convertida com *"Cotação ⟨número⟩ já gerou o pedido ⟨PC-…⟩ —
+  não pode ser excluída"* — é o que aparece se a lista estiver desatualizada (outra pessoa gerou o pedido depois de a lista abrir).
+- De passagem: um comentário de um teste de pedido dizia que a tabela de cotações não existia no ambiente de teste — falso desde a
+  Etapa 40. Corrigido; só texto.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Lixeira em toda cotação | Lixeira só na cotação sem pedido |
+| Cotação convertida: confirmar a exclusão e ler a recusa | Cotação convertida: sem lixeira; a coluna **Pedido** mostra o motivo |
+| Rejeitada/cancelada sem pedido com lixeira | Igual: continua com lixeira |
+
+### As regras, com o cenário exato
+
+- **RN-281.01** — Cotação com pedido na coluna **Pedido** (ex.: `PC-2026-650`): na coluna **Ações** só o lápis. Cotação com `-` na coluna
+  **Pedido**: lápis e lixeira (e **Gerar pedido**, se o status for *Em Análise* ou *Aprovado*).
+- **RN-281.02** — A lixeira que aparece funciona como antes: *"Tem certeza que deseja excluir este item?"* → OK → *"Item excluído com
+  sucesso"*.
+
+### Roteiro de teste manual (clicável)
+
+1. **Compras → Cotações** → numa cotação *Aprovado* sem pedido → **Gerar pedido** (carrinho) → a tela abre o pedido novo.
+2. Volte a **Compras → Cotações** → **Confira** que a linha mostra o `PC-…` na coluna **Pedido** e, em **Ações**, só o lápis (sem carrinho,
+   sem lixeira).
+3. **Compras → Pedidos** → lixeira do pedido gerado → OK → volte a **Cotações** → **Confira** `-` na coluna **Pedido**, o carrinho e a lixeira
+   de volta.
+4. Numa cotação *rejeitado* sem pedido → **Confira** que há lixeira (e não há carrinho) → lixeira → OK → *"Item excluído com sucesso"*.
+
+### O que a etapa NÃO cobre
+
+- Não há atalho "excluir o pedido" na linha da cotação: exclui-se pelo **Compras → Pedidos** (B96).
+- Lista aberta antes de outra pessoa gerar o pedido continua mostrando a lixeira até recarregar; o clique leva a recusa do servidor.
 
 ## Etapa 263 — A foto do fornecedor na ficha; três campos saem do cadastro de material (2026-11-25)
 

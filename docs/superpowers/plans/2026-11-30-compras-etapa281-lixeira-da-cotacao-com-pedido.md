@@ -43,7 +43,46 @@ Contrato de API: nenhum novo. Consome `GET /api/compras/cotacoes` (linhas com `p
 
 | # | Task | Tipo | Estado |
 |---|---|---|---|
-| T1 | `Compras.js`: lixeira da cotação condicional a `!pedido_id`, com `data-testid="excluir-cotacao-<id>"`; teste (n) em `Compras.test.js` com controle positivo; comentário do teste de servidor corrigido | tronco | — |
-| T2 | Fechamento (novidades de compras, spec/mapa, plano, estimado × realizado) | — | — |
+| T1 | `Compras.js`: lixeira da cotação condicional a `!pedido_id`, com `data-testid="excluir-cotacao-<id>"`; testes (281a) e (281b) em `Compras.test.js` com controle positivo; comentário do teste de servidor corrigido | tronco | feita `1344dfa2`; Fase 5 `3618a5fc` |
+| T2 | Fechamento (novidades de compras, spec/mapa, plano, estimado × realizado) | — | feita (commit de fechamento) |
 
 Sem galhos (uma tela, sem servidor, sem motor, sem permissão, sem contrato novo); sem integração entre galhos.
+
+## Execução (2026-11-30)
+
+- **Fase 2** (um revisor fresco, as quatro perguntas): contrato, literal e RN conferem; o comentário do teste é falso. Uma ressalva
+  incorporada aos documentos: pedido que já teve recebimento não pode ser excluído (`excluirPedido` → 409), então a cotação dele fica
+  sem lixeira para sempre — coerente com o servidor, agora escrito no manual (14c.7) e nas novidades.
+- **T1 (`1344dfa2`)**: RED medido antes do conserto — (281a) e (281b) vermelhos (`Received: null` no testid). Controle positivo, quatro
+  sabotagens por `perl` com cópia no scratchpad e `md5sum` conferido: S1 "sempre mostra" derruba (281a); S2 "critério de status junto
+  (`rejeitado`)" derruba (281a) e (281b); S3 "URL errada no DELETE" derruba (281b); S4 "esconde sempre" derruba os dois.
+- **Fase 5 (`3618a5fc`)**, um revisor adversarial, dois achados reais, os dois reproduzidos:
+  1. **Furo de teste**: o fixture não tinha cancelada sem pedido; um critério escondido `status !== 'cancelado'` passava verde. Entra a
+     773 no (281a); a sabotagem S5 `status !== "cancelado"` agora derruba o (281a).
+  2. **Comentário errado sobre `pedido_id`**: o comentário novo (e a mensagem de `1344dfa2`) diziam que o harness tem `pedido_id` desde
+     `008a041`; a coluna entrou em `8d81cc52` (Etapa 41 T1). Comentário corrigido. A mensagem do commit `1344dfa2` fica como está (não     se reescreve histórico); a correção está em `3618a5fc` e aqui.
+- **Divergência do previsto**: nenhuma no código. No fechamento, a lista "O que ainda NÃO existe em Compras depois da 41" da spec
+  estava desatualizada em mais dois itens além dos desta etapa — o `ALTER … pedido_id` no primeiro boot (resolvido em `b3abc723`, G6) e a
+  foto do fornecedor na ficha (Etapa 263, `9bf903a8`). Riscados com a correção dita.
+- **Verificação final** (depois do último conserto): client `CI=true npx react-scripts test --watchAll=false --maxWorkers=2` **266/266 suítes, 3469/3469 testes** (a Fase 5 acrescentou asserção, não teste); build `Compiled successfully`. O servidor mudou só
+  no comentário de um teste: `node tests/api/comprasPedidoEditarExcluir.api.test.js` 13 passou, 0 falhou; `test:api` inteiro **não**
+  rodado (nenhum código de servidor mudou).
+
+### Retro
+
+- Rodadas de correção até verde: 1 (Fase 5).
+- Achados da revisão: Fase 2, 0 defeitos (1 ressalva de documentação); Fase 5, 2 reais, 0 ruído.
+- Paralelismo: nenhum galho (uma tela); os dois revisores rodaram em paralelo com a suíte.
+- Defeito que escapou: — (preencher na próxima etapa).
+
+## Próxima tarefa detalhada
+
+A fila do Compras (`specs/modulo-compras/README.md`, tabela) não tem item executável: o **9** (nº de série + nº de controle
+obrigatórios) espera a compradora dizer a tela. Enquanto isso, a próxima frente do Compras sai da lista "O que ainda NÃO existe em
+Compras depois da 41" da mesma spec, medindo antes (Fase 0) — ela estava desatualizada em três itens nesta etapa. Candidata de
+maior valor visível: **`window.confirm` no "Gerar pedido"** é barata, mas foi decisão (M6 da Fase 2 da 41: reversível pela lixeira do
+pedido) — não é pendência. A de valor real é **comparar cotações de fornecedores diferentes para o mesmo material**: exige entidade nova
+("processo de cotação" com N fornecedores) e passa de 2 h — quebrar antes de estimar (1ª parte: lista das cotações de um material lado a
+lado, só leitura, consumindo `GET /api/compras/cotacoes` e `itens_cotacao` por `material_id`). Pontos de atenção: `cotacoes` é tabela
+core (coluna nova toca `index.js` no callback do `CREATE`, o stub de `tests/helpers/testApp.js` e a A-consulta de produção); a cotação
+convertida é travada por `pedido_id` (edição 409, exclusão 409, e desde esta etapa sem lixeira na tela).
