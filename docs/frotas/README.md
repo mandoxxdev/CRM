@@ -1,6 +1,9 @@
 # Módulo Frota — guia do que existe hoje
 
-> **Onde paramos:** **Etapa 10 — Voltar no topo dos formulários do portal — entregue em 2026-10-30** (`79aad18f`): Saída, Retorno,
+> **Onde paramos:** **Etapa 11 — o km do cadastro não volta e a foto de tela aberta há muito tempo abre — entregue em 2026-11-30**
+> (`020e199c`, `51032062`, `6210ba7d`): salvar o cadastro do veículo só grava o km/horímetro que o gestor mexeu (o número lançado pelo
+> motorista com a janela aberta fica; mexido sobre número que mudou, aviso com o número de agora); o clique na foto pede um endereço novo
+> (a foto abre com a lista aberta há mais de 2 horas). Antes: **Etapa 10 — Voltar no topo dos formulários do portal — entregue em 2026-10-30** (`79aad18f`): Saída, Retorno,
 > Inspeção e Abastecimento têm **← Voltar** ao lado do título, além do Voltar do rodapé. Antes: **Etapa 9 — endereço do destino (CEP ou à mão), destino da lista na Viagem do gestor e o endereço da GMP na
 > origem — entregue em 2026-10-29** (na `main`, `d7ba0b09` a `70e9aa76`, mais o fechamento). O "+ Novo destino", a tela **Destinos** e a **Nova Viagem** do
 > gestor pedem o endereço completo — o **CEP** preenche rua, bairro, cidade e estado; quem não sabe, digita —; a Nova Viagem escolhe o
@@ -429,7 +432,28 @@ a origem pela API continua aceitando outro lugar (só a tela é fixa).
 
 **Não cobre:** as janelas do gestor (o Cancelar já fica visível).
 
-## O que as Etapas 1 a 10 **não** cobrem
+## Roteiro de teste manual (Etapa 11: km do cadastro e foto vencida)
+
+Preparação: como administrador, um carro com **KM Atual** 1800 e um motorista (*Ana*) ligado a um usuário. Duas janelas: a do gestor e a
+da Ana (ou o celular dela).
+
+1. Gestor: **Frota → Veículos** → **Editar** o carro (KM Atual 1800). Deixe a janela aberta.
+2. Ana: **Meu painel → Abastecimento**, o carro, km **2500**, litros → **Salvar**.
+3. Gestor: troque só a **Cor** → **Salvar** → *"Registro atualizado"*; a lista mostra **2.500 km** (o número da Ana ficou).
+4. Gestor: **Editar** de novo (2500). Ana lança km **2600**. Gestor digita **KM Atual 1900** → **Salvar** → aviso *"O KM atual deste
+   veículo mudou para 2.600 km enquanto o cadastro estava aberto. Confira o número e salve de novo."*; a janela continua com 1900. Na
+   lista (ao fechar) o km segue 2.600 e a cor não mudou.
+5. Na mesma janela, **Salvar** de novo → grava **1.900** (o gestor conferiu).
+6. Numa máquina (**Medição: Horímetro**), repita 1–4 com o **Horímetro Atual**: *"O horímetro atual deste veículo mudou para … h
+   enquanto o cadastro estava aberto. Confira o número e salve de novo."*.
+7. Foto: com uma inspeção da Ana com foto, abra **Checklist Diário** e deixe parado por mais de 2 horas (ou até o dia seguinte, sem
+   recarregar). Clique na miniatura → a foto abre numa aba nova. Ctrl+clique abre o endereço antigo (página vazia, como antes).
+8. Na mesma lista velha, remova a foto pela janela **Remover foto** de outra aba/janela e clique na miniatura na primeira → *"Foto não
+   encontrada"* e a aba nova fecha.
+
+**Não cobre:** o **Status** do cadastro ainda volta ao do formulário (C29); Ctrl+clique e "abrir em nova aba" usam o endereço da lista.
+
+## O que as Etapas 1 a 11 **não** cobrem
 
 - Saber **quem** mudou um perfil (não há trilha); lembrar o Consulta de quem foi administrador **pelo cadastro de usuário** e deixou de
   ser; o menu de quem **deixa** de ser administrador muda ao abrir o **Painel** (ou no Atualizar dele); nas outras telas, só ao recarregar. *(Dizia: "Dar Administrador de Frota pela tela de

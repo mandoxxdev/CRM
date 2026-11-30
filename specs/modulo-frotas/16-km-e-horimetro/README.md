@@ -42,6 +42,28 @@ máquina por horímetro é registrada **em horas**, no horímetro, fora do km/L.
 | Fase5-R4 | Mensagem com até 6 casas (1.800,004 não aparece como 1.800) | [x] | `a7427207` |
 | Fase5 testes | 6 sabotagens que passavam verdes (S4, S6, S7, S9, S20, S22) e 3 lacunas da tela ganharam cenário; cada uma conferida derrubando a asserção certa | [x] | `c89397fa`, `a7427207` |
 
+## Etapa 11 — salvar o cadastro não volta o km/horímetro (C15) — checklist
+
+Plano: [`docs/superpowers/plans/2026-11-30-frotas-etapa11-km-do-cadastro-e-foto-vencida.md`](../../../docs/superpowers/plans/2026-11-30-frotas-etapa11-km-do-cadastro-e-foto-vencida.md)
+· apresentação: Etapa 11, B101–B104, C15, C29 em [`novidades-por-etapa.md`](../../../docs/frotas/novidades-por-etapa.md).
+
+| RN | Regra | Estado | Commit |
+|---|---|---|---|
+| RN-F11.01 | `PUT /veiculos/:id` sem `leituras_lidas` = o de antes; chave parcial: só o campo presente ganha a regra | [x] | `020e199c` |
+| RN-F11.02 | Campo não mexido (enviado = lido, ou vazio) não é gravado — o km do motorista fica | [x] | `020e199c` |
+| RN-F11.03 | Mexido sobre o mesmo número grava, inclusive para baixo (corrige o C16) | [x] | `020e199c` |
+| RN-F11.04 | Mexido sobre número que mudou → 409 `LEITURA_MUDOU` com `leituras_atuais`, nada gravado; km antes do horímetro na mensagem | [x] | `020e199c` |
+| RN-F11.05 | Mexido igual ao gravado → 200 | [x] | `020e199c` |
+| RN-F11.06 | A conferência vai no `UPDATE` (`COALESCE(coluna, 0) IN (lido, enviado)`); lançamento no meio (gancho) → 409, não apaga | [x] | `020e199c` |
+| RN-F11.07 | `leituras_lidas` torto → 400 `Leituras lidas inválidas` | [x] | `020e199c` |
+| RN-F11.08 | Não é autorização: Consulta e Motorista 403 | [x] | `020e199c` |
+| RN-F11.09 | Tela: o `PUT` de Veículos leva o que leu; no 409 o mexido fica, o não mexido mostra o de agora (divergência da Fase 2, F2-3) | [x] | `51032062` |
+| Integração | Portal (saída) → cadastro (200 com o km do motorista; o portal lê o mesmo) → mexido → 409 → de novo → 200 | [x] | `020e199c` |
+| Controle positivo | Servidor: sem a guarda no `WHERE`, não mexido gravando; tela: sem `leituras_lidas`, sem atualizar o não mexido — cada uma derrubou a asserção que a nomeia | [x] | — |
+
+O mapa e a apresentação diziam (C15) que salvar o cadastro regravava o km do formulário; **deixou de ser verdade** na Etapa 11. Fica de
+fora: o **Status** do cadastro tem o mesmo problema (C29, achado da Fase 5 — já era assim; não mexido porque o pedido era km/horímetro).
+
 ## Spec que estava errada
 
 - O mapa dizia, no A10, que `updateHorimetroVeiculoSeMaior` "não tem chamador" — era verdade; **deixou de ser** (`fc1328e0`).

@@ -251,8 +251,9 @@ continuam lá.
 Quando o gestor resolve uma pendência sua, o registro passa a mostrar a etiqueta **PENDÊNCIA · tratada** e, embaixo, *"Tratada em
 (dia) às (hora): (o que foi feito)"*.
 
-O endereço de cada foto vale por cerca de **2 horas**: se a tela ficou aberta mais que isso, a miniatura não abre — saia e entre de
-novo no painel (ou recarregue a página).
+O endereço de cada foto vale por cerca de **2 horas**. Tocar na miniatura pede um endereço novo na hora, então a foto abre mesmo com a
+tela aberta desde cedo. Se a foto foi removida nesse meio tempo, aparece *"Foto não encontrada"*; sem internet, *"Não foi possível abrir
+a foto. Confira a internet e tente de novo."*.
 
 ### 2.10 Regras de data, hora e km que valem em todos os formulários
 
@@ -292,9 +293,21 @@ O status pesa no portal: **manutencao** impede a saída (a inspeção continua p
 lista do motorista.
 
 A **Medição** decide o que o motorista digita no portal: **Quilometragem** → "KM atual"; **Horímetro** → "Horímetro atual", em horas,
-que atualiza o **Horímetro Atual** do veículo e não mexe no km. A lista de veículos mostra "KM/Horímetro" pela medição. Ao salvar o
-cadastro de um veículo, o km e o horímetro gravados são os do formulário: se um motorista lançou um número maior enquanto o formulário
-estava aberto, salvar o cadastro volta ao número do formulário.
+que atualiza o **Horímetro Atual** do veículo e não mexe no km. A lista de veículos mostra "KM/Horímetro" pela medição.
+
+**O km e o horímetro ao salvar o cadastro.** O sistema compara o que a janela de edição mostrava ao abrir com o que está no campo na
+hora de salvar, um campo de cada vez:
+
+- **Campo que o gestor não mexeu** (ou deixou vazio): não é gravado. Se um motorista lançou um número com a janela aberta, o número dele
+  fica — salvar o cadastro para trocar a cor ou o setor não mexe no km.
+- **Campo que o gestor mexeu**, e ninguém lançou nada desde que a janela abriu: grava o número digitado, **inclusive menor** (é assim
+  que se corrige um km errado para cima).
+- **Campo que o gestor mexeu, mas o número mudou** desde que a janela abriu (um motorista lançou outro): nada é gravado — nem os outros
+  campos — e aparece *"O KM atual deste veículo mudou para (número) km enquanto o cadastro estava aberto. Confira o número e salve de
+  novo."* (na máquina: *"O horímetro atual deste veículo mudou para (número) h enquanto o cadastro estava aberto. Confira o número e
+  salve de novo."*; se os dois mudaram, aparece o do km). A janela fica aberta com o que foi digitado; o campo que o gestor **não**
+  mexeu passa a mostrar o número de agora. **Salvar** de novo grava o número digitado. Se o gestor digitou exatamente o número de agora,
+  grava sem aviso.
 
 ### 3.2 Cadastrar o motorista e ligar ao login
 
@@ -352,8 +365,10 @@ está como **Consulta**, esses botões (e o de aprovar viagem) não aparecem: a 
 
 **Fotos nas listas.** Em **Checklist Diário** e **Abastecimentos**, a coluna **Fotos** mostra a **primeira** foto do lançamento em
 miniatura e, se houver mais, *"+1"* ou *"+2"* (link para a seguinte); sem foto, *"-"*. Clicar abre a foto em outra aba. Quem é
-**Consulta** vê as fotos de todos; o motorista, só as dele. O endereço da foto vale por cerca de 2 horas: com a lista aberta há mais
-tempo, recarregue a página. **Excluir** um registro ou abastecimento apaga também as fotos dele. A planilha e os relatórios não levam as
+**Consulta** vê as fotos de todos; o motorista, só as dele. O endereço da foto vale por cerca de 2 horas; o clique na miniatura (ou no
+*"+1"*) pede um endereço novo na hora, então a foto abre mesmo com a lista aberta há mais tempo (a miniatura que não carregou também
+pede um novo, uma vez). Com Ctrl+clique ou "abrir em nova aba", o navegador usa o endereço da lista, que vence: aí, recarregue a página.
+Foto removida nesse meio tempo: *"Foto não encontrada"*. **Excluir** um registro ou abastecimento apaga também as fotos dele. A planilha e os relatórios não levam as
 fotos.
 
 **Remover uma foto pela lista (só o Administrador de Frota).** Na coluna **Fotos**, a linha que tem foto mostra o botão **Remover foto**.

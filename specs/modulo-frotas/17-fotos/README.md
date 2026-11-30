@@ -61,6 +61,22 @@ Só tela; o servidor não muda (`DELETE /api/frotas/anexos/:id` já aceitava o g
 | RN-F7.08 | Nada muda no portal, servidor, relatórios, painel e planilha (`test:api` 557/557 sem tocar em `server/`) | [x] | `7bfcec6e` |
 | Controle positivo | 8 sabotagens (perfil sempre gestor, gate sem perfil, cópia sem "mudou", Fechar sempre recarrega, 404 não tira, sem fechar na última, `onRemovida` sem id, título sem placa) — cada uma derrubou a asserção que a nomeia | [x] | — |
 
+## Etapa 11 — a foto de tela aberta há mais de 2 horas abre (C17) — checklist
+
+Plano: [`docs/superpowers/plans/2026-11-30-frotas-etapa11-km-do-cadastro-e-foto-vencida.md`](../../../docs/superpowers/plans/2026-11-30-frotas-etapa11-km-do-cadastro-e-foto-vencida.md)
+· apresentação: Etapa 11, B103–B104, C17, C18 em [`novidades-por-etapa.md`](../../../docs/frotas/novidades-por-etapa.md).
+
+| RN | Regra | Estado | Commit |
+|---|---|---|---|
+| RN-F11.10 | `GET /api/frotas/anexos/:id/url` → `{ id, url }` assinada nova; gestor/Consulta qualquer foto, Motorista só as dele; fora disso (id torto, inexistente, lançamento sumido, de outro, sem vínculo) 404 `Foto não encontrada` | [x] | `020e199c` |
+| RN-F11.11 | Clique na miniatura (Meus registros, janela do gestor, coluna Fotos e "+N"): abre a aba, pede o endereço novo, leva a aba; 404 fecha e mostra a mensagem; Ctrl/meio ficam com o navegador; aba bloqueada duas vezes avisa `O navegador bloqueou a nova aba. Permita abrir janelas deste site e tente de novo.` | [x] | `51032062`, `6210ba7d` |
+| RN-F11.12 | Miniatura que não carregou pede o endereço novo uma vez | [x] | `51032062` |
+| Integração | URL da lista com o relógio +3 h → 404; a da rota nova abre os mesmos bytes | [x] | `020e199c` |
+| Controle positivo | Servidor: sem o escopo do Motorista; tela: sem o `onClick`, sem a guarda do "uma vez", sem o aviso de aba bloqueada, URL crua com base absoluta — cada uma derrubou o cenário que a nomeia | [x] | — |
+
+A frase do "O que é" acima ("o arquivo só abre por um endereço assinado que vence em 2 a 2,5 horas") continua verdade para o endereço da
+lista; o que mudou é que o clique pede um novo. Fica de fora: Ctrl+clique / "abrir em nova aba" usam o endereço da lista (vence).
+
 ## O que ficou de fora (e por quê)
 
 - **Remover foto na lista do gestor** (D14): *dizia "o gestor não tem botão; apaga o lançamento inteiro ou pede ao motorista … ficou fora

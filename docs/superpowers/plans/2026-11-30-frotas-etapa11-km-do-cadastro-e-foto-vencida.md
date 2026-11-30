@@ -8,7 +8,7 @@
 > 2 h não abre), da letra C de [`docs/frotas/novidades-por-etapa.md`](../../frotas/novidades-por-etapa.md). Estimativa:
 > `docs/estimativas/2026-11/estimativa_2026-11-30_frota-km-do-cadastro-e-foto-vencida.{txt,md}` (`a0bb673c`, 2h30).
 >
-> **Status:** em execução.
+> **Status:** **entregue** em 2026-11-30 (`020e199c` servidor, `51032062` tela, `6210ba7d` Fase 5, mais o fechamento).
 
 ## Fase 0 — medido (sonda com o harness `frotasTestApp`, 2026-11-30)
 
@@ -108,13 +108,33 @@ Corpo: o de hoje + **`leituras_lidas`** opcional: `{ km_atual?: number|string|nu
 
 | # | Task | Tipo | Estado |
 |---|---|---|---|
-| T1 | Servidor C15: `updateVeiculo` com `leituras_lidas` (RN-F11.01–08), teste `server/tests/api/frotasKmDoCadastroEFotoVencida.api.test.js` | tronco | — |
-| T2 | Servidor C17: `GET /anexos/:id/url` (RN-F11.10), no mesmo arquivo de teste | galho (rota nova, não toca a T1) | — |
-| T3 | Tela C15: `FrotasEntityPage` + config (RN-F11.09), `client/src/components/frotas/FrotasEtapa11.test.js` | galho (contrato congelado) | — |
-| T4 | Tela C17: clique e miniatura (RN-F11.11–12), mesmo arquivo de teste | galho | — |
-| T5 | Integração: (a) pela rota — gestor lê, motorista lança pelo **portal**, gestor salva (200 km do motorista); mexe → 409 → salva de novo → 200 com o do gestor; (b) foto: envia pelo portal, a URL da lista vencida (assinador com `Date.now` adiantado 3 h) dá 404 e a da rota nova abre os mesmos bytes | integração | — |
+| T1 | Servidor C15: `updateVeiculo` com `leituras_lidas` (RN-F11.01–08), teste `server/tests/api/frotasKmDoCadastroEFotoVencida.api.test.js` | tronco | feita, `020e199c` |
+| T2 | Servidor C17: `GET /anexos/:id/url` (RN-F11.10), no mesmo arquivo de teste | galho (rota nova, não toca a T1) | feita, `020e199c` |
+| T3 | Tela C15: `FrotasEntityPage` + config (RN-F11.09), `client/src/components/frotas/FrotasEtapa11.test.js` | galho (contrato congelado) | feita, `51032062` |
+| T4 | Tela C17: clique e miniatura (RN-F11.11–12), mesmo arquivo de teste | galho | feita, `51032062` |
+| T5 | Integração: (a) pela rota — gestor lê, motorista lança pelo **portal**, gestor salva (200 km do motorista); mexe → 409 → salva de novo → 200 com o do gestor; (b) foto: envia pelo portal, a URL da lista vencida (assinador com `Date.now` adiantado 3 h) dá 404 e a da rota nova abre os mesmos bytes | integração | feita, `020e199c` (no arquivo do servidor) |
 
 Executor: um só (as quatro tasks são pequenas; galhos sequenciais na mesma árvore, sem worktree).
+
+## Ajustes da Fase 2 (revisor fresco, 2026-11-30)
+
+Sem trava; três Importantes e cinco Menores, todos tratados antes ou durante a execução:
+
+- **F2-1 (Importante)** — km NULL legado no banco com lido 0: `WHERE km_atual = 0` não casaria. **Feito:** o `WHERE` usa
+  `COALESCE(coluna, 0) IN (lido, enviado)`; 0 linhas no `UPDATE` → relê e responde o 409 com o número de agora (decide uma vez, sem
+  tentar de novo).
+- **F2-2 (Importante)** — `urlNovaDaFoto` devolve a URL crua; com a base da API absoluta a aba abriria na origem do front. **Feito:** o
+  clique e a miniatura passam a URL por `urlDaFoto` (`resolverUrlAssinada`).
+- **F2-3 (Importante)** — **o 409 abriria um segundo C15**: trocando os **dois** lidos por `leituras_atuais`, o horímetro velho que
+  continuava no formulário contaria como "mexido" na segunda gravação e desceria a leitura. **Feito (divergência da RN-F11.09):** o campo
+  **não mexido** passa a mostrar o número de agora (formulário e lido); só o mexido fica como digitado.
+- **F2-4 (Menor)** — "vazio = 0" contra "vazio = não mexido": a RN-F11.02 vem **antes** da comparação (vazio nunca grava).
+- **F2-5 (Menor)** — `leituras_lidas.km_atual = "1.800"` vira 1,8 (a mesma régua de dígitos do `numeroOpcional`). A tela manda o número
+  da linha; não mexido. Texto torto no **enviado** continua o de hoje (fora: item 10 do andamento).
+- **F2-6 (Menor)** — o `Date.now` adiantado no T5(b) só afeta o assinador (o harness não tem JWT nem limitador).
+- **F2-7 (Menor)** — `window.open('', '_blank')` deixa o `opener`: **feito**, `aba.opener = null`. Aba bloqueada: `window.open(url,
+  '_blank', 'noopener')` sempre devolve `null`, a falha fica invisível — aceito.
+- **F2-8 (Menor)** — a RN-F11.12 custa até 3 pedidos por miniatura vencida (a imagem, o endereço novo, a imagem de novo): citado no C18.
 
 ## Fluxo até o último gesto (Fase 2, pergunta 4)
 
@@ -138,3 +158,44 @@ Executor: um só (as quatro tasks são pequenas; galhos sequenciais na mesma ár
 
 O km do gestor recusar texto (item 10 do andamento de 30/11); a pergunta do km menor nas telas do gestor (B36); o C16 em si (o
 sistema perguntar por número muito maior).
+
+## Fase 5 (revisão adversarial, dois revisores frescos em paralelo, 2026-11-30)
+
+- **C15 (correção das RN, tela, força dos testes):** nada refutado. Sondas executadas: decimais (1800.5, 10.25), km NULL legado (vazio →
+  200, banco vazio; lido vazio + 500 → grava 500), veículo apagado no meio pelo gancho → 404 (não 500), outras rotas que gravam km (todas
+  pelo `MAX`). **Achado Menor fora do escopo, reproduzido:** o **Status** tem o mesmo defeito (manutenção em andamento com o cadastro
+  aberto → salvar a cor volta a `ativo`) — registrado como **C29**, não mexido.
+- **C17 (autorização, tela, força dos testes):** nada Importante. Escopo igual ao das listas (motorista inativo 404, perfil fora da
+  lista vê só a dele), nenhuma rota anterior captura a nova, ids estranhos → 404 ou 400 do Express (nunca 500). **Dois Menores, ambos
+  corrigidos em `6210ba7d`:** (1) aba bloqueada nas duas tentativas → o clique não fazia nada e não avisava; agora avisa
+  *"O navegador bloqueou a nova aba. Permita abrir janelas deste site e tente de novo."*; (2) faltava teste com base da API absoluta
+  (tirar o `urlDaFoto` passava verde) — cenário novo, controle positivo vermelho.
+
+## Fechamento
+
+- **Verificação final** (2026-11-30, depois de `6210ba7d`, `test:api` sozinho): `test:api` **693/697 arquivos OK** — as 4 falhas são as aceitas, de outra frente (`propostaBilingueTemplate`, `propostaPdfExigeLogin`, `listasNotificacoesPortao`, `propostaModeloPortao`); `test:almoxarifado` **44/44**; `test:validation` **4/4**; `test:safealter` **3/3**; `test:sqlite` **16/16**; tela **267 suítes, 3480/3480**; `build` com `CI=true` **"Compiled successfully."**. Etapa: servidor `frotasKmDoCadastroEFotoVencida` **19/19**; tela `FrotasEtapa11` **11/11**; os 29 arquivos de Frota do servidor saem com 0.
+- **Divergências do plano:** RN-F11.09 (no 409 o não mexido mostra o número de agora — F2-3); a aba bloqueada avisa (Fase 5, mensagem
+  nova *"O navegador bloqueou a nova aba. Permita abrir janelas deste site e tente de novo."*); o número da etapa (11, não 10 — B101).
+
+### Retro (4 números)
+
+- **Rodadas de correção até verde:** 1 (Fase 5, tela).
+- **Achados da revisão:** Fase 2 — 8 (3 Importantes, 5 Menores), todos aceitos; Fase 5 — 3 reais (Menores: 2 corrigidos, 1 fora do
+  escopo registrado como C29), 0 ruído.
+- **Paralelismo:** 0 galhos em paralelo (um executor, tasks pequenas); 2 revisores da Fase 5 em paralelo.
+- **Defeito que escapou:** — (preencher na próxima etapa). Da etapa anterior (10): nenhum conhecido.
+
+### Próxima tarefa detalhada
+
+O módulo continua **pronto para uso** (B72). Por ordem:
+
+1. **C29 — o Status do cadastro pelo mesmo caminho do km** (pequena, ~45 min): acrescentar `status` às leituras do formulário
+   (`ENTITY_CONFIGS.veiculos.leiturasLidas` na tela; no servidor, `LEITURAS_DO_CADASTRO` em `server/services/frotas/frotasService.js` hoje
+   compara **número** — o Status é texto, então precisa de comparação própria, sem o `COALESCE(…, 0)`). Ponto de atenção: o Status é
+   escolhido de propósito pelo gestor (pôr em manutenção, inativar); a regra "não mexido não grava / mexido sobre o que mudou recusa" serve
+   igual. Contrato: o mesmo 409 `LEITURA_MUDOU`, mensagem própria (*"O status deste veículo mudou para … enquanto o cadastro estava
+   aberto. Confira e salve de novo."* — a congelar no plano).
+2. **Item 10 do andamento de 30/11 (Frota: km, datas dos relatórios e CEP conferidos, 2h):** o km das telas do gestor recusar texto
+   (E11; `numeroOpcional` já existe para o horímetro), data de início depois da de fim nos relatórios (E15), CEP da empresa (C28).
+3. **Depende do André:** os 4 veículos; a seção 3 do formulário; o consumo da máquina (D12); a tela "Novo Checklist" (C5).
+4. **Antes de apresentar:** o roteiro da Etapa 11 no guia (`docs/frotas/README.md`), clicado (E29).

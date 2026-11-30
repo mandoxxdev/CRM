@@ -4,7 +4,9 @@
 > Para quem **usa** o sistema (sem número de etapa nem histórico), o documento é o
 > [`manual-do-sistema.md`](manual-do-sistema.md). Guia com roteiro de teste: [`README.md`](README.md).
 >
-> **Onde estamos:** **Etapa 10 (Voltar no topo dos formulários do portal) entregue** em 2026-10-30, na `main` (`79aad18f`) — reclamação
+> **Onde estamos:** **Etapa 11 (o km do cadastro do veículo não volta e a foto de tela aberta há muito tempo abre — C15 e C17) entregue**
+> em 2026-11-30, na `main` (`a0bb673c` estimativa, `933fce6d` plano, `020e199c` servidor, `51032062` tela, `6210ba7d` Fase 5, mais o
+> fechamento) — B101–B104, C29. Antes: **Etapa 10 (Voltar no topo dos formulários do portal) entregue** em 2026-10-30, na `main` (`79aad18f`) — reclamação
 > do motorista de rolar até o fim para voltar. Antes: **Etapa 9 (endereço do destino com CEP ou à mão, destino da lista na Viagem do gestor, endereço da GMP na origem)
 > entregue** em 2026-10-29, na `main` (`d7ba0b09` a `70e9aa76`, mais o fechamento) — pedido do André ao não achar a lista na tela do gestor
 > (B89–B99, C27–C28, D19, E27–E28); no mesmo dia saiu o botão **?** de ajuda (`d5a9d565`). Antes: **Etapa 8 (administrador pela tela,
@@ -236,6 +238,10 @@ ORDER BY c.data_checklist;
 | B98 | F9 | **Na Viagem do gestor não dá para tirar o destino**: a opção vazia da edição é **Manter o destino gravado** | permitir limpar | é a regra do condutor (B80); limpar sem querer apagaria o destino de uma viagem antiga digitada |
 | B100 | 30/10 (`5f967566`) | **Enter no CEP busca também na tela Destinos** (a Fase 5 da Etapa 9 tinha deixado o Enter salvar ali; no uso real, CEP + Enter salvava sem rua e dava *"Informe a rua (logradouro) do destino"*). Nos outros campos da tela Destinos o Enter segue salvando | manter o Enter salvando no CEP | ninguém aperta Enter no CEP querendo salvar; achado ao tirar os prints do relatório da semana |
 | B99 | F9 | **A tela continua mandando a origem** (GMP na nova, a gravada na editada) e o servidor também grava GMP quando ela não vem ou está vazia | só o servidor decidir | os dois caminhos chegam no mesmo resultado; a tela mandando mantém o ajuste da Etapa 8 (viagem antiga sem origem ganha GMP ao salvar) mesmo com servidor antigo |
+| B101 | F11 | **Esta etapa é a 11.** O pedido de 30/11 a chamou de "Etapa 10", contando pelo último plano (Etapa 9); a **Etapa 10** da Frota já existia (Voltar no topo, `79aad18f`, 30/10, plano junto com a Etapa 192 do Compras) | renumerar a Etapa 10 | os documentos e commits da 10 já citam esse número |
+| B102 | F11 | **C15: o campo de km/horímetro que o gestor não mexeu não é gravado**; mexido sobre um número que mudou com o cadastro aberto → aviso (409) com o número de agora, nada gravado; salvar de novo grava o do gestor | (a) recusar sempre que o km mudou com o cadastro aberto (o molde do almoxarifado, Etapas 124-126); (b) o cadastro só subir o km (como o portal); (c) tirar o km do formulário | (a) o km muda o dia todo pelo portal: o gestor levaria aviso ao trocar a cor; (b) e (c) impediriam o gestor de corrigir o número errado para cima (C16). Reversível: só vale quando a tela manda o que leu (`leituras_lidas`); sem isso, o de antes |
+| B103 | F11 | **C17: o clique na miniatura sempre pede o endereço novo** (um pedido a mais por clique), sem olhar a validade do endereço da lista | pedir só quando o endereço da lista já venceu | o relógio do celular pode não bater com o do servidor; um pedido por clique não pesa no limite (C18) |
+| B104 | F11 | **Endereço de foto de outro motorista → "Foto não encontrada" (404)**, igual a foto que não existe | 403 *"Você só pode…"* (como no envio) | não confirmar que a foto existe; quem pede não a veria na lista |
 | B44 | F3 (fechamento) | **Próxima etapa = relatórios fechados**: multas no período (A7), a máquina no relatório (horímetro e consumo em litros por hora) e a aba de multas na planilha | foto da avaria/cupom; seção 3 do formulário | deixa a feature 10 (Relatórios) 🟢 sem infraestrutura nova; foto exige anexo (guardar arquivo, tamanho, quem vê), que é etapa própria; a seção 3 depende da folha inteira |
 
 ### C — furos conhecidos em operação
@@ -276,17 +282,24 @@ ORDER BY c.data_checklist;
 - **C13 — o gestor pode digitar horas no km de uma máquina.** Os formulários de Viagens e Abastecimentos têm os dois campos (B39). Horas
   no **KM** de uma máquina sobem o km dela e, no abastecimento, entram no km/L. Use **Horímetro … (máquina)** e deixe o KM vazio.
 - **C14 — máquinas com horas no km de antes da Etapa 3.** O que o portal gravou antes continua no km (consulta **A4**).
-- **C15 — salvar o cadastro do veículo regrava o km e o horímetro do formulário.** Se um motorista lançou um número maior enquanto o
-  gestor estava com o cadastro aberto, salvar o cadastro volta ao número que estava no formulário (e o portal passa a perguntar menos).
-  Já era assim antes; ficou visível porque agora o "último registrado" aparece na tela.
+- **C15 — RESOLVIDO na Etapa 11 (2026-11-30, `020e199c`, `51032062`).** Salvar o cadastro só grava o km/horímetro que o gestor mexeu;
+  mexido sobre um número que mudou com o cadastro aberto avisa *"O KM atual deste veículo mudou para … km enquanto o cadastro estava
+  aberto. Confira o número e salve de novo."* (B102). *Dizia:* salvar o cadastro do veículo regrava o km e o horímetro do formulário. Se
+  um motorista lançou um número maior enquanto o gestor estava com o cadastro aberto, salvar o cadastro volta ao número que estava no
+  formulário (e o portal passa a perguntar menos).
 - **C16 — um km errado para cima faz o portal perguntar para todo mundo.** Se alguém confirma 18.000 num carro de 1.800, o carro passa a
   18.000 e todo lançamento certo depois pergunta *"KM menor que o atual do veículo (18.000 km)…"*. O gestor corrige o **KM Atual** em
   **Veículos**. O sistema não pergunta por número **muito maior** que o atual.
-- **C17 — a foto de uma tela aberta há mais de 2 horas não abre.** O endereço de cada foto vence (B56). Na lista do gestor ou no Meus
-  registros aberto desde cedo, clicar na miniatura abre uma página vazia. Recarregar a tela (F5, ou sair e entrar no painel) resolve.
+- **C17 — RESOLVIDO na Etapa 11 (2026-11-30, `020e199c`, `51032062`, `6210ba7d`).** O clique na miniatura (e no "+N") pede um endereço
+  novo da foto na hora (B103); a miniatura que não carregou pede um novo, uma vez. Continua vencendo: o Ctrl+clique / "abrir em nova aba"
+  (usa o endereço da lista). *Dizia:* a foto de uma tela aberta há mais de 2 horas não abre. O endereço de cada foto vence (B56). Na
+  lista do gestor ou no Meus registros aberto desde cedo, clicar na miniatura abre uma página vazia. Recarregar a tela (F5, ou sair e
+  entrar no painel) resolve.
 - **C18 — muitas fotos na tela contam no limite de pedidos.** O sistema aceita 500 pedidos por endereço de rede a cada 15 minutos (a
   fábrica toda costuma sair pelo mesmo). Cada miniatura que aparece é um pedido. Por isso a lista do gestor mostra só a primeira foto de
-  cada linha (B58); se alguém receber *"Muitas requisições. Tente novamente mais tarde."*, é este limite.
+  cada linha (B58); se alguém receber *"Muitas requisições. Tente novamente mais tarde."*, é este limite. Desde a Etapa 11, cada
+  **clique** numa foto é mais um pedido (o endereço novo), e a miniatura vencida que não carregou custa até 3 (a imagem, o endereço novo,
+  a imagem de novo) — uma vez só por miniatura.
 - **C19 — o painel mostra só os 15 alertas mais graves.** Sem a janela de 7 dias, as pendências não tratadas se acumulam e podem
   ficar fora dos 15 (atrás de documento e CNH vencidos). O cartão **Alertas ativos** conta todos; a lista **Checklist Diário** mostra
   todas as pendências, com o botão de tratar.
@@ -314,6 +327,10 @@ ORDER BY c.data_checklist;
   viagens, não o cadastro de destinos). O efeito é o mesmo de desativar um segundo depois: a viagem guarda o nome; nada se perde.
 - **C28 — o CEP da empresa em Configurações aparece como foi digitado** se não tiver 8 números ("CEP 123" sai assim na linha da origem).
   Com 8 números, sai com traço.
+- **C29 — salvar o cadastro do veículo ainda regrava o Status do formulário** (achado da revisão da Etapa 11; já era assim antes). Uma
+  manutenção **em andamento** lançada com o cadastro aberto põe o veículo em **manutencao**; salvar o cadastro (só trocando a cor) o volta
+  a **ativo**. É o mesmo problema do C15, no Status. Até ser tratado: depois de salvar um cadastro, confira o Status se alguém lançou
+  manutenção no meio. Não foi mexido nesta etapa (o pedido era o km e o horímetro).
 
 ### D — limitações declaradas (cortes de escopo)
 
@@ -429,6 +446,14 @@ ORDER BY c.data_checklist;
   em uso desde as Compras). O Enter do bloco "+ Novo destino" não foi visto num celular de verdade (o "Ir" do teclado).
 - **E10 — o teclado do celular no campo de horímetro** (`inputMode="decimal"`, com vírgula ou ponto conforme o aparelho) não foi
   conferido num celular de verdade.
+- **E29 — o roteiro da Etapa 11 (guia, "Roteiro de teste manual (Etapa 11…)") não foi clicado num navegador.** O servidor foi provado
+  pela rota (portal → cadastro → aviso → salvar de novo; foto com o relógio adiantado 3 horas) e as telas pelos testes automáticos, que
+  simulam o servidor. A aba nova aberta antes do pedido não foi vista num celular de verdade (navegadores de celular podem tratar a aba
+  em branco de outro jeito).
+- **E30 — verificação final da Etapa 11, rodada em 2026-11-30 depois de `6210ba7d`, sozinha:** `npm run test:api` **693/697 arquivos OK**
+  (as 4 que falham são de propostas e listas, de outra frente, e já falhavam antes desta etapa); `test:almoxarifado` **44/44**;
+  `test:validation` **4/4**; `test:safealter` **3/3**; `test:sqlite` **16/16**; tela **267 suítes, 3480/3480**; `build` com `CI=true`
+  **"Compiled successfully."**. Controle positivo: servidor 3 sabotagens, tela 5 — cada uma derrubou o cenário que a nomeia.
 
 ---
 
@@ -1175,6 +1200,60 @@ título.
 
 - As telas do **gestor** (os formulários em janela) não mudaram: lá o Cancelar já fica visível.
 
+## Etapa 11 — O km do cadastro não volta e a foto de tela aberta há muito tempo abre (2026-11-30)
+
+Dois furos que ficaram anotados (C15 e C17). O primeiro apagava trabalho do motorista: com o cadastro de um veículo aberto no
+escritório, o motorista lançava o km da saída no celular; quando o gestor salvava o cadastro (para trocar a cor, o setor), o km voltava
+ao número velho — e o portal passava a perguntar menos, porque o "último registrado" tinha descido. Agora salvar o cadastro só grava o
+km e o horímetro que o gestor **mexeu**. O segundo era a foto: o endereço de cada foto vale cerca de 2 horas, e a lista aberta desde cedo
+abria uma página vazia ao clicar na miniatura. Agora o clique pega um endereço novo na hora.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Salvar o cadastro do veículo voltava o km/horímetro ao número de quando a janela abriu | O campo que o gestor **não mexeu** não é gravado: o número lançado pelo motorista fica |
+| O gestor que corrigia o km enquanto o motorista lançava outro apagava o lançamento sem saber | O sistema avisa o número de agora e pede para conferir; salvar de novo grava o do gestor |
+| Clicar na foto de uma lista aberta há mais de 2 horas abria uma página vazia | O clique busca um endereço novo e abre a foto |
+| A miniatura que demorava a aparecer (lista longa, aberta há horas) ficava quebrada | Ela busca o endereço novo uma vez e aparece |
+
+### As regras, com o cenário exato
+
+**Preparação.** Como administrador: o carro *KMC0001* com **KM Atual** 1.800; um motorista (*Ana*) ligado a um usuário. Duas janelas do
+navegador: uma do gestor, outra da Ana (ou o celular dela).
+
+**1. O km do motorista fica (RN-F11.02).** Gestor: **Frota → Veículos** → **Editar** o *KMC0001* (a janela mostra KM Atual 1800) e
+**deixe aberta**. Ana: **Meu painel → Abastecimento**, *KMC0001*, km **2500**, litros → **Salvar**. Gestor: troque só a **Cor** →
+**Salvar** → *"Registro atualizado"*; a lista mostra **2.500 km**. (Antes voltava a 1.800.) Vale igual para o **Horímetro Atual** de uma
+máquina.
+
+**2. O gestor mexeu e o número mudou no meio (RN-F11.04).** Repita: gestor abre a edição (1800), Ana lança **2600**, o gestor troca o
+**KM Atual** para **1900** → **Salvar** → aviso *"O KM atual deste veículo mudou para 2.600 km enquanto o cadastro estava aberto. Confira o
+número e salve de novo."*; a janela fica aberta com o 1900 digitado e nada é gravado (nem a cor). Se o gestor confere e quer mesmo 1900,
+**Salvar** de novo grava 1.900. Numa máquina, *"O horímetro atual deste veículo mudou para … h enquanto o cadastro estava aberto. Confira
+o número e salve de novo."*. Se os dois mudaram, aparece o do km.
+
+**3. A correção do número errado continua (RN-F11.03).** Com o KM Atual em 18.000 por engano (C16), o gestor abre, digita **1800** e
+salva → grava 1.800 (ninguém lançou nada no meio, então não há aviso).
+
+**4. Digitar o mesmo número que o motorista passa (RN-F11.05).** Gestor abre (1800), Ana lança 2500, o gestor digita **2500** → salva sem
+aviso.
+
+**5. A foto abre (RN-F11.11).** Abra **Checklist Diário** (ou **Meus registros** da Ana) e deixe a tela parada por mais de 2 horas (ou
+teste no dia seguinte sem recarregar). Clique na miniatura → a foto abre numa aba nova. Ctrl+clique (ou o botão do meio) continua
+abrindo o endereço antigo — esse ainda vence. Foto removida por outra pessoa nesse meio tempo → a aba fecha e aparece *"Foto não
+encontrada"*; sem internet, *"Não foi possível abrir a foto. Confira a internet e tente de novo."*. Navegador que bloqueia janelas
+novas: *"O navegador bloqueou a nova aba. Permita abrir janelas deste site e tente de novo."*.
+
+**6. Quem vê a foto (RN-F11.10).** O endereço novo segue a mesma regra das listas: o gestor e o Consulta pegam o de qualquer foto; o
+motorista, só o das dele. Pedido de foto de outro motorista responde *"Foto não encontrada"* (o mesmo de uma foto que não existe).
+
+### O que esta etapa não cobre
+
+- O km digitado errado **para cima** pelo portal continua fazendo o portal perguntar para todo mundo (C16); o gestor corrige no cadastro.
+- As telas de Viagens, Abastecimentos e Manutenções do gestor continuam subindo o km do veículo como antes (só sobem — nunca descem).
+- Ctrl+clique e "abrir em nova aba" usam o endereço da lista, que ainda vence em 2 horas.
+
 ## Onde estamos e o que vem a seguir
 
 - **Feito:** Etapa 1 — portal do motorista (vínculo usuário ↔ motorista, escopo do motorista, km/L pela ordem do km, uma viagem em
@@ -1191,11 +1270,15 @@ título.
   liberado para funcionários com condutor, destinos cadastrados pelo motorista (+ Novo destino) e a tela Destinos.
   Etapa 9 (2026-10-29) — endereço do destino (CEP ou à mão) nas três telas, destino da lista na Viagem do gestor (desfaz a B79),
   o endereço da GMP na origem; e o botão de ajuda "?" retirado.
+  Etapa 10 (2026-10-30) — Voltar no topo dos formulários do portal.
+  Etapa 11 (2026-11-30) — salvar o cadastro do veículo não volta mais o km/horímetro lançado pelo motorista (C15); a foto abre mesmo com
+  a tela aberta há mais de 2 horas (C17).
 - **O módulo está pronto para uso** (B72). O ciclo do motorista está fechado: registrar → foto → alerta → tratar → ele vê. Não há etapa
   grande nova planejada.
 - **Depende do André:** as placas, modelos e km dos 4 veículos da planilha (V01, V02, V03, C01) para o cadastro inicial; a folha inteira
   do formulário (seção 3); o consumo esperado da máquina em litros por hora, se quiser o alerta de consumo dela (D12).
-- **Backlog pequeno** (sem etapa própria): a pergunta do km menor nas telas do gestor (B36); a tela antiga "Novo Checklist" (C5 —
+- **Backlog pequeno** (sem etapa própria): o Status do cadastro do veículo pelo mesmo caminho do km (C29); o km do gestor recusar texto e
+  as datas dos relatórios invertidas (E11, E15); a pergunta do km menor nas telas do gestor (B36); a tela antiga "Novo Checklist" (C5 —
   decisão do André). O D14 (remover foto pela lista) saiu daqui na Etapa 7. Detalhe no fim do plano
   [`2026-10-28-frotas-etapa7-remover-foto-pela-lista.md`](../superpowers/plans/2026-10-28-frotas-etapa7-remover-foto-pela-lista.md).
 - **Antes de apresentar:** percorrer os roteiros do guia clicando (E2, E4, E9, E14, E16, E20) e rodar as consultas A1–A8 em produção.
