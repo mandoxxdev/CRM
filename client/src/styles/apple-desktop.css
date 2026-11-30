@@ -141,24 +141,22 @@
     transform: none !important;
   }
   html .layout .sidebar .nav-item::before, html .layout .sidebar .nav-item::after { display: none !important; }
-  html .layout .sidebar .nav-item svg { font-size: 17px !important; min-width: 17px !important; color: var(--ds-muted) !important; }
+  html .layout .sidebar .nav-item svg { font-size: 17px !important; }
   html .layout .sidebar .nav-item span { color: inherit !important; }
   html .layout .sidebar .nav-item:hover { background: var(--ds-panel) !important; color: var(--gmp-text) !important; }
-  /* Item ativo discreto (30/11/2026, "ficou muito infantil"): fundo cinza-claro, texto e ícone escuros — era a pílula preta. */
+  /* Item ativo (30/11/2026): fundo azul-claro e o texto azul — era a pílula preta ("infantil"), depois o cinza ("muito simples"). O
+     ícone fica na cor dele (apple-telas, tons suaves). */
   html .layout .sidebar .nav-item.active,
   html .layout .sidebar .nav-item.active:hover {
-    background: rgba(0, 0, 0, 0.06) !important; color: #1d1d1f !important; font-weight: 600 !important;
+    background: rgba(0, 113, 227, 0.10) !important; color: #0066cc !important; font-weight: 600 !important;
   }
-  html .layout .sidebar .nav-item.active svg,
-  html .layout .sidebar .nav-item.active span { color: #1d1d1f !important; }
+  html .layout .sidebar .nav-item.active span { color: #0066cc !important; }
   /* Medido no escuro: `[data-theme="dark"] .layout .sidebar .nav-item.active`
      do apple-theme (0,5,0) vencia a regra acima (0,4,1) e a pilula ficava azul
      translucida com o texto escuro — invisivel. Um degrau a mais, so no escuro. */
   html[data-theme="dark"] .layout .sidebar .nav-item.active,
   html[data-theme="dark"] .layout .sidebar .nav-item.active:hover { background: rgba(255, 255, 255, 0.10) !important; color: #f5f5f7 !important; }
-  html[data-theme="dark"] .layout .sidebar .nav-item.active svg,
   html[data-theme="dark"] .layout .sidebar .nav-item.active span { color: #f5f5f7 !important; }
-  html[data-theme="dark"] .layout .sidebar .nav-item svg { color: #98989d !important; }
   html .layout .sidebar .nav-item .chat-nav-badge { margin-left: auto; }
 
   /* Rodape: avatar + nome numa linha, "Minha Conta" e "Sair" como icones. O
