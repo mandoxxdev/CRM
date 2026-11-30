@@ -1,0 +1,7 @@
+*Concluído — a Ordem de Serviço da Fábrica grava o que foi preenchido*
+_30/11/2026_
+
+1. Editar e criar a OS gravam as datas e o resto do formulário — estimado 1h30 · realizado 1h
+
+*Total: estimado 1h30 · realizado 1h*
+_Junto: data digitada com ano errado (antes de 1900) passa a ser recusada com aviso, e a assinatura do responsável sai no PDF como texto. A tela de detalhes da OS, que tem um botão de salvar as especificações dos itens que não grava nada, ficou anotada para decidir._
