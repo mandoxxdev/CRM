@@ -1,0 +1,9 @@
+*Planejamento — a Ordem de Serviço da Fábrica grava o que foi preenchido*
+_30/11/2026_
+
+*1. Editar e criar a OS gravam as datas e o resto do formulário*
+Hoje, ao salvar a OS pela Fábrica, a tela diz que salvou, mas a Data Entrega, a Data Conferência, a data de entrada do pedido e a da ordem de produção somem ao reabrir. O mesmo acontece com o resto do formulário detalhado (revisão, vendedor, contrato, pedido, dados do equipamento, documentações, configurações, inspeção, teste final, conferente e assinatura). Tudo passa a ser gravado, e o PDF da OS gerado depois mostra a data de entrega e a data da conferência preenchidas, em vez da data prevista e do dia da geração. Data em formato inválido é recusada com aviso, e campo que a tela não envia não é apagado.
+Tempo estimado: *1h30*
+
+*Total estimado: 1h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
