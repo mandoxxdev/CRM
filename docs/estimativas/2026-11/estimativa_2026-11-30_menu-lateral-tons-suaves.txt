@@ -1,0 +1,9 @@
+*Planejamento — menu lateral com cor na medida*
+_30/11/2026_
+
+*1. Ícones do menu em tons suaves*
+Meio-termo entre os quadradinhos de cor forte e os ícones todos cinza: cada ícone volta a ter a sua cor, mas sobre um fundo da mesma cor bem clarinho, e o item aberto ganha um fundo azul-claro com o texto em azul. Vale no computador e no menu do celular.
+Tempo estimado: *30min*
+
+*Total estimado: 30min*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
