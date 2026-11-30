@@ -40,3 +40,37 @@ test('colunas numericas: preco, quantidade e porcentagem; texto nao', () => {
   const itens = [{ C: 'M1', P: 'R$ 1.250,00', Q: '3', D: '10%' }, { C: 'M2', P: '98.500,00', Q: '12', D: '5,5%' }];
   expect([...colunasNumericas(['C', 'P', 'Q', 'D'], itens)].sort()).toEqual(['D', 'P', 'Q']);
 });
+
+// 30/11/2026: a lista mostrava "R$ 26,724.05" — o texto formatado da biblioteca e o americano. Agora o numero e o formato da celula.
+import { textoDaCelula, semColunas } from './planilhaPrecos';
+
+test('celula numerica no formato brasileiro: moeda, milhar, porcentagem, inteiro sem formato', () => {
+  const n = (v, z) => textoDaCelula({ t: 'n', v, z, w: 'x' });
+  const limpo = (t) => t.replace(/\u00a0/g, ' ');
+  expect(limpo(n(26724.05, '"R$" #,##0.00'))).toBe('R$ 26.724,05');
+  expect(limpo(n(26724.05, '[$R$-416] #,##0.00'))).toBe('R$ 26.724,05');
+  expect(n(506153.84, '#,##0.00')).toBe('506.153,84');
+  expect(n(0.155, '0.0%')).toBe('15,5%');
+  expect(n(10, 'General')).toBe('10');
+  expect(n(3, undefined)).toBe('3');
+  expect(n(1234.5, 'General')).toBe('1.234,5');
+  expect(textoDaCelula({ t: 's', v: 'MHY-30', w: 'MHY-30' })).toBe('MHY-30');
+  expect(textoDaCelula({ t: 'n', v: 46356, z: 'dd/mm/yyyy', w: '30/11/2026' })).toBe('30/11/2026');
+  expect(textoDaCelula(undefined)).toBe('');
+});
+
+test('o arquivo de verdade com valores em reais: sai no formato brasileiro', () => {
+  const ws = XLSX.utils.aoa_to_sheet([['ITEM', 'PRECO DE VENDA'], [1, 80172.15]]);
+  ws.B2.z = '"R$" #,##0.00';
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'MHY');
+  const lido = XLSX.read(XLSX.write(wb, { type: 'array', bookType: 'xlsx' }));
+  const [aba] = abasDaPlanilha(XLSX, lido);
+  expect(aba.linhas[0].map((v) => v.replace(/\u00a0/g, ' '))).toEqual(['1', 'R$ 80.172,15']);
+});
+
+test('semColunas: tira as colunas desmarcadas de colunas e de cada linha', () => {
+  const aba = { nome: 'A', colunas: ['C', 'X', 'P'], linhas: [['1', 'x', '10'], ['2', 'y', '20']] };
+  expect(semColunas(aba, ['X'])).toEqual({ nome: 'A', colunas: ['C', 'P'], linhas: [['1', '10'], ['2', '20']] });
+  expect(semColunas(aba, [])).toBe(aba);
+});

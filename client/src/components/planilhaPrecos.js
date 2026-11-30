@@ -45,13 +45,63 @@ export function abaDaMatriz(matriz) {
   };
 }
 
+/**
+ * O texto de uma célula como no Brasil (30/11/2026: a lista mostrava "R$ 26,724.05" — o texto formatado que a biblioteca devolve usa o
+ * separador americano). Número: lido o valor e o FORMATO da célula — moeda (R$/US$/€), porcentagem, casas decimais do formato — e escrito
+ * em pt-BR. Data e texto: como o Excel mostra. Inteiro sem formato (código, quantidade, item) fica sem ponto de milhar.
+ */
+export function textoDaCelula(cell) {
+  if (!cell || cell.v == null) return '';
+  if (cell.t !== 'n' || typeof cell.v !== 'number' || !Number.isFinite(cell.v)) return cell.w != null ? String(cell.w) : String(cell.v);
+  // Sem o formato (o arquivo lido sem cellNF): tirado do texto que o Excel mostra — "R$ 26,724.05" -> moeda com 2 casas.
+  const w = String(cell.w || '');
+  const casasDoTexto = () => { const m = /[.,](\d+)\s*%?\s*$/.exec(w); return m ? '.' + '0'.repeat(m[1].length) : ''; };
+  const fmt = String(cell.z || (/R\$/.test(w) ? `"R$" #,##0${casasDoTexto()}` : /%\s*$/.test(w) ? `0${casasDoTexto()}%` : /\d[,.]\d{3}([,.]|$)/.test(w) ? `#,##0${casasDoTexto()}` : ''));
+  if (/[dmyhs]/i.test(fmt.replace(/"[^"]*"|\[[^\]]*\]/g, '')) && !/0/.test(fmt.replace(/"[^"]*"/g, ''))) return cell.w != null ? String(cell.w) : String(cell.v); // data
+  const casasDo = (f) => { const m = /\.(0+)/.exec(f); return m ? m[1].length : 0; };
+  const v = cell.v;
+  if (/%/.test(fmt)) {
+    const casas = casasDo(fmt);
+    return `${(v * 100).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })}%`;
+  }
+  const moeda = /R\$|BRL/.test(fmt) ? 'BRL' : /US\$|\[\$\$|"\$"|^\$|USD/.test(fmt) ? 'USD' : /€|EUR/.test(fmt) ? 'EUR' : null;
+  if (moeda) {
+    const casas = /\./.test(fmt) ? casasDo(fmt) : 2;
+    return v.toLocaleString('pt-BR', { style: 'currency', currency: moeda, minimumFractionDigits: casas, maximumFractionDigits: casas });
+  }
+  if (/[#0]/.test(fmt) && !/^General$/i.test(fmt)) {
+    const casas = casasDo(fmt);
+    const comMilhar = /#,|0,0/.test(fmt);
+    return v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas, useGrouping: comMilhar });
+  }
+  // Geral: inteiro como está (sem ponto de milhar — código, item); com casas, vírgula e ponto de milhar.
+  return Number.isInteger(v) ? String(v) : v.toLocaleString('pt-BR', { maximumFractionDigits: 6 });
+}
+
 /** Todas as abas do arquivo (o objeto do XLSX.read). `XLSX` é passado para o teste não depender do arquivo real. */
 export function abasDaPlanilha(XLSX, wb) {
   return (wb.SheetNames || []).map((nome) => {
-    const matriz = XLSX.utils.sheet_to_json(wb.Sheets[nome], { header: 1, defval: '', raw: false, blankrows: false });
+    const ws = wb.Sheets[nome];
+    const matriz = [];
+    if (ws && ws['!ref']) {
+      const r = XLSX.utils.decode_range(ws['!ref']);
+      for (let lin = r.s.r; lin <= r.e.r; lin += 1) {
+        const linha = [];
+        for (let col = r.s.c; col <= r.e.c; col += 1) linha.push(textoDaCelula(ws[XLSX.utils.encode_cell({ r: lin, c: col })]));
+        matriz.push(linha);
+      }
+    }
     const { colunas, linhas } = abaDaMatriz(matriz);
     return { nome: String(nome).trim() || 'Planilha', colunas, linhas };
   });
+}
+
+/** Tira colunas da aba (as que o usuário desmarcou na importação): das colunas e de cada linha. */
+export function semColunas(aba, fora) {
+  const tirar = new Set(fora || []);
+  if (tirar.size === 0) return aba;
+  const manter = aba.colunas.map((c, k) => (tirar.has(c) ? -1 : k)).filter((k) => k >= 0);
+  return { ...aba, colunas: manter.map((k) => aba.colunas[k]), linhas: aba.linhas.map((l) => manter.map((k) => l[k])) };
 }
 
 const RE_NUMERO = /^-?\s*(R\$|US\$|€)?\s*-?[\d.\s]*\d(,\d+)?\s*%?$/;

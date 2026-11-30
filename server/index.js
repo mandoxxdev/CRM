@@ -17441,6 +17441,42 @@ app.get('/api/comercial/listas-precos/:id/itens', authenticateToken, exigirComer
   });
 });
 
+// Colunas ocultas de uma aba (30/11/2026: "devo poder apertar um botão para ocultar alguma coluna"). Gravadas na própria lista (abas[i].
+// ocultas), valem para todos. `aba`: o nome da aba; null/'' = a aba única de uma lista importada antes das abas. `ocultas` só com colunas
+// que a aba tem — e pelo menos uma coluna fica à vista.
+app.put('/api/comercial/listas-precos/:id/ocultas', authenticateToken, exigirComercialNasPropostas, (req, res) => {
+  const { aba, ocultas } = req.body || {};
+  if (!Array.isArray(ocultas) || ocultas.some((c) => typeof c !== 'string')) {
+    return res.status(400).json({ error: 'Envie ocultas[] com os nomes das colunas.' });
+  }
+  ensureListaPrecosTables((errTbl) => {
+    if (errTbl) return res.status(500).json({ error: errTbl.message });
+    db.get('SELECT id, colunas, abas, total_itens FROM listas_precos WHERE id = ?', [req.params.id], (err, row) => {
+      if (err) return res.status(500).json({ error: err.message });
+      if (!row) return res.status(404).json({ error: 'Lista não encontrada' });
+      let abas = null;
+      try { abas = row.abas ? JSON.parse(row.abas) : null; } catch (_) { abas = null; }
+      if (!Array.isArray(abas) || abas.length === 0) {
+        let colunas = [];
+        try { colunas = JSON.parse(row.colunas || '[]'); } catch (_) { colunas = []; }
+        abas = [{ nome: null, colunas, total: row.total_itens }];
+      }
+      const nomeAba = aba == null || aba === '' ? null : String(aba);
+      const alvo = abas.find((a) => (a.nome == null ? null : String(a.nome)) === nomeAba);
+      if (!alvo) return res.status(404).json({ error: 'Aba não encontrada nesta lista.' });
+      const validas = [...new Set(ocultas.filter((c) => (alvo.colunas || []).includes(c)))];
+      if (validas.length >= (alvo.colunas || []).length) {
+        return res.status(400).json({ error: 'Pelo menos uma coluna tem de ficar à vista.' });
+      }
+      alvo.ocultas = validas;
+      db.run('UPDATE listas_precos SET abas = ? WHERE id = ?', [JSON.stringify(abas), row.id], (errUp) => {
+        if (errUp) return res.status(500).json({ error: errUp.message });
+        res.json({ aba: nomeAba, ocultas: validas });
+      });
+    });
+  });
+});
+
 // Excluir uma lista (e seus itens)
 app.delete('/api/comercial/listas-precos/:id', authenticateToken, exigirComercialNasPropostas, (req, res) => {
   ensureListaPrecosTables((errTbl) => {

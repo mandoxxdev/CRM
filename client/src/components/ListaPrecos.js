@@ -2,10 +2,10 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import * as XLSX from 'xlsx';
 import { toast } from 'react-toastify';
 import {
-  FiUploadCloud, FiSearch, FiTrash2, FiFileText, FiChevronLeft, FiChevronRight, FiX, FiLayers, FiCheck,
+  FiUploadCloud, FiSearch, FiTrash2, FiFileText, FiChevronLeft, FiChevronRight, FiX, FiLayers, FiCheck, FiColumns, FiEyeOff,
 } from 'react-icons/fi';
 import api from '../services/api';
-import { abasDaPlanilha, colunasNumericas } from './planilhaPrecos';
+import { abasDaPlanilha, colunasNumericas, semColunas } from './planilhaPrecos';
 import './ListaPrecos.css';
 
 /**
@@ -13,8 +13,7 @@ import './ListaPrecos.css';
  * INTEIRA: cada aba vira uma aba da tela, como no Excel. A busca procura na aba aberta ou em todas (com a aba de cada item). Antes: só a
  * primeira aba, o nome num prompt do navegador, um <select> de listas e uma tabela crua.
  */
-const PAGE_SIZE = 50;
-const TODAS = '__todas__';
+const PAGE_SIZE = 100;
 
 const dataBR = (s) => {
   if (!s) return '';
@@ -37,6 +36,8 @@ export default function ListaPrecos() {
   const [carregando, setCarregando] = useState(false);
   const [importacao, setImportacao] = useState(null); // { arquivo, nome, abas: [{ nome, colunas, linhas, incluir }] }
   const [enviando, setEnviando] = useState(false);
+  const [menuColunas, setMenuColunas] = useState(false); // o menu "Colunas" (mostrar/ocultar)
+  const menuRef = useRef(null);
 
   const carregarListas = useCallback(async () => {
     try {
@@ -97,10 +98,36 @@ export default function ListaPrecos() {
     // Em todas as abas: só as colunas que têm valor nos itens achados (as das outras abas ficariam vazias).
     if (buscandoEmTodas) {
       const todas = [...new Set(abas.flatMap((a) => a.colunas || []))];
-      return ['__aba__', ...todas.filter((c) => itens.some((i) => i && i[c] != null && String(i[c]).trim() !== ''))];
+      // oculta em todas as abas que a têm: fica oculta também na busca em todas
+      const ocultaEmTodas = (c) => abas.filter((a) => (a.colunas || []).includes(c)).every((a) => (a.ocultas || []).includes(c));
+      return ['__aba__', ...todas.filter((c) => !ocultaEmTodas(c) && itens.some((i) => i && i[c] != null && String(i[c]).trim() !== ''))];
     }
-    return (abaAtual && abaAtual.colunas) || [];
+    const ocultas = new Set((abaAtual && abaAtual.ocultas) || []);
+    return ((abaAtual && abaAtual.colunas) || []).filter((c) => !ocultas.has(c));
   }, [buscandoEmTodas, abas, abaAtual, itens]);
+
+  // Ocultar/mostrar uma coluna da aba aberta (30/11/2026: "devo poder apertar um botão para ocultar alguma coluna"). Gravado na lista.
+  const alternarColuna = async (coluna) => {
+    if (!abaAtual) return;
+    const atuais = abaAtual.ocultas || [];
+    const novas = atuais.includes(coluna) ? atuais.filter((c) => c !== coluna) : [...atuais, coluna];
+    if (novas.length >= (abaAtual.colunas || []).length) { toast.info('Pelo menos uma coluna tem de ficar à vista.'); return; }
+    const anterior = detalhe;
+    setDetalhe((d) => ({ ...d, abas: d.abas.map((a, i) => (i === aba ? { ...a, ocultas: novas } : a)) }));
+    try {
+      await api.put(`/comercial/listas-precos/${listaId}/ocultas`, { aba: abaAtual.nome, ocultas: novas });
+    } catch (err) {
+      setDetalhe(anterior);
+      toast.error(err.response?.data?.error || 'Não foi possível gravar as colunas.');
+    }
+  };
+  // fecha o menu ao clicar fora
+  useEffect(() => {
+    if (!menuColunas) return undefined;
+    const fora = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenuColunas(false); };
+    document.addEventListener('mousedown', fora);
+    return () => document.removeEventListener('mousedown', fora);
+  }, [menuColunas]);
   const numericas = useMemo(() => colunasNumericas(colunas, itens), [colunas, itens]);
 
   // ── Importação: lê TODAS as abas e abre a janela para escolher ────────────────────────────
@@ -109,7 +136,8 @@ export default function ListaPrecos() {
     if (fileRef.current) fileRef.current.value = '';
     if (!file) return;
     try {
-      const wb = XLSX.read(await file.arrayBuffer());
+      // cellNF: o formato de cada celula (moeda, %, casas) — para escrever os numeros no formato brasileiro (planilhaPrecos.textoDaCelula).
+      const wb = XLSX.read(await file.arrayBuffer(), { cellNF: true });
       const lidas = abasDaPlanilha(XLSX, wb);
       if (!lidas.some((a) => a.linhas.length > 0)) {
         toast.error('Nenhuma aba da planilha tem linhas com cabeçalho.');
@@ -118,7 +146,7 @@ export default function ListaPrecos() {
       setImportacao({
         arquivo: file.name,
         nome: file.name.replace(/\.(xlsx|xls|csv)$/i, ''),
-        abas: lidas.map((a) => ({ ...a, incluir: a.linhas.length > 0 })),
+        abas: lidas.map((a) => ({ ...a, incluir: a.linhas.length > 0, fora: [] })),
       });
     } catch (err) {
       toast.error('Não foi possível ler o arquivo. Use .xlsx, .xls ou .csv.');
@@ -134,7 +162,8 @@ export default function ListaPrecos() {
       const { data } = await api.post('/comercial/listas-precos', {
         nome,
         arquivo_nome: importacao.arquivo,
-        abas: abasEscolhidas.map((a) => ({ nome: a.nome, colunas: a.colunas, linhas: a.linhas })),
+        // As colunas desmarcadas na janela não entram (30/11/2026).
+        abas: abasEscolhidas.map((a) => semColunas(a, a.fora)).map((a) => ({ nome: a.nome, colunas: a.colunas, linhas: a.linhas })),
       });
       toast.success(`"${nome}" importada: ${plural(data.total_itens, 'item', 'itens')} em ${plural(abasEscolhidas.length, 'aba', 'abas')}.`);
       setImportacao(null);
@@ -238,6 +267,27 @@ export default function ListaPrecos() {
               />
               {busca && <button type="button" className="lp-limpar" onClick={() => { setBusca(''); setOffset(0); }} aria-label="Limpar busca"><FiX /></button>}
             </div>
+            {!buscandoEmTodas && abaAtual && (abaAtual.colunas || []).length > 1 && (
+              <div className="lp-colunas" ref={menuRef}>
+                <button type="button" className={`lp-btn lp-btn-sec${(abaAtual.ocultas || []).length ? ' com-ocultas' : ''}`} onClick={() => setMenuColunas((v) => !v)} aria-expanded={menuColunas}>
+                  <FiColumns /> Colunas{(abaAtual.ocultas || []).length ? ` · ${abaAtual.ocultas.length} oculta${abaAtual.ocultas.length > 1 ? 's' : ''}` : ''}
+                </button>
+                {menuColunas && (
+                  <div className="lp-colunas-menu" role="menu">
+                    <div className="lp-colunas-titulo">Colunas de {abaAtual.nome || 'Planilha'}</div>
+                    {(abaAtual.colunas || []).map((c) => {
+                      const visivel = !(abaAtual.ocultas || []).includes(c);
+                      return (
+                        <label key={c} className="lp-colunas-item">
+                          <input type="checkbox" checked={visivel} onChange={() => alternarColuna(c)} />
+                          <span>{c}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
             {totalAbas > 1 && (
               <div className="lp-segmento" role="group" aria-label="Onde buscar">
                 <button type="button" className={!emTodas ? 'ativo' : ''} onClick={() => { setEmTodas(false); setOffset(0); }}>Nesta aba</button>
@@ -265,7 +315,7 @@ export default function ListaPrecos() {
                     <tr key={item._id}>
                       {colunas.map((c) => (c === '__aba__'
                         ? <td key={c}><span className="lp-tag-aba">{item._aba || '—'}</span></td>
-                        : <td key={c} className={numericas.has(c) ? 'num' : ''}>{item[c] != null ? String(item[c]) : ''}</td>))}
+                        : <td key={c} className={numericas.has(c) ? 'num' : ''} title={item[c] != null && String(item[c]).length > 40 ? String(item[c]) : undefined}>{item[c] != null ? String(item[c]) : ''}</td>))}
                     </tr>
                   ))
                 )}
@@ -301,7 +351,7 @@ export default function ListaPrecos() {
               <input type="text" value={importacao.nome} onChange={(e) => setImportacao((x) => ({ ...x, nome: e.target.value }))} autoFocus />
             </label>
             <div className="lp-janela-abas-titulo">
-              {plural(importacao.abas.length, 'aba encontrada', 'abas encontradas')} — marque as que entram
+              {plural(importacao.abas.length, 'aba encontrada', 'abas encontradas')} — marque as que entram; clique numa coluna para não importá-la
             </div>
             <ul className="lp-janela-abas">
               {importacao.abas.map((a, i) => {
@@ -318,10 +368,31 @@ export default function ListaPrecos() {
                       <span className="lp-janela-aba-nome">{a.nome}</span>
                       <span className="lp-janela-aba-n">{semLinhas ? 'sem linhas' : plural(a.linhas.length, 'linha', 'linhas')}</span>
                     </label>
-                    {!semLinhas && (
-                      <div className="lp-janela-colunas">
-                        {a.colunas.slice(0, 6).map((c) => <span key={c}>{c}</span>)}
-                        {a.colunas.length > 6 && <span className="mais">+{a.colunas.length - 6}</span>}
+                    {!semLinhas && a.incluir && (
+                      <div className="lp-janela-colunas" role="group" aria-label={`Colunas de ${a.nome}`}>
+                        {a.colunas.map((c) => {
+                          const fora = (a.fora || []).includes(c);
+                          return (
+                            <button
+                              key={c}
+                              type="button"
+                              className={fora ? 'fora' : ''}
+                              aria-pressed={!fora}
+                              title={fora ? 'Esta coluna não vai entrar. Clique para incluir.' : 'Clique para não importar esta coluna.'}
+                              onClick={() => setImportacao((x) => ({
+                                ...x,
+                                abas: x.abas.map((b, j) => {
+                                  if (j !== i) return b;
+                                  const lista = b.fora || [];
+                                  const nova = lista.includes(c) ? lista.filter((k) => k !== c) : [...lista, c];
+                                  return nova.length >= b.colunas.length ? b : { ...b, fora: nova };
+                                }),
+                              }))}
+                            >
+                              {fora && <FiEyeOff />}{c}
+                            </button>
+                          );
+                        })}
                       </div>
                     )}
                   </li>

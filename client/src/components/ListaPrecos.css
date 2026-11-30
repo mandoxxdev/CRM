@@ -129,3 +129,60 @@
   .lp-info { padding: 14px 14px 8px; }
   .lp-toolbar { padding: 10px 14px; }
 }
+
+/* ── Layout mais limpo (30/11/2026: "não gostei do layout") ─────────────────────────────────────────────────────────────────────────
+   No print: a aba ativa com uma caixa azul (a regra geral dos botões da tela vazava nas abas), linhas altas com a descrição quebrando,
+   cabeçalho em caixa-alta cinza. Agora: abas só com o traço embaixo, tabela densa como uma planilha (linhas de 32px, listras, fio entre
+   as colunas, texto longo numa linha com reticências — o inteiro ao passar o mouse), cabeçalho escuro em caixa normal. */
+.lp-page .lp-abas .lp-aba:not(#_) {
+  border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0 !important; background: transparent !important;
+  box-shadow: none !important; outline: none !important; min-height: 0 !important; height: auto !important; padding: 9px 12px 8px !important;
+  color: #6e6e73 !important; font-size: 13.5px !important; font-weight: 500 !important;
+}
+.lp-page .lp-abas .lp-aba.ativa:not(#_) { border-bottom-color: #0071e3 !important; color: #1d1d1f !important; font-weight: 600 !important; }
+.lp-page .lp-abas .lp-aba:not(#_):hover { color: #1d1d1f !important; }
+.lp-info { padding: 14px 16px 8px; }
+.lp-info-titulo h2 { font-size: 17px; }
+.lp-abas { padding: 0 8px; }
+.lp-toolbar { padding: 10px 16px; gap: 8px; }
+.lp-search { flex: 1 1 260px; }
+
+.lp-table { font-size: 13px; }
+.lp-table th {
+  background: #f5f5f7; color: #1d1d1f; text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 600; padding: 7px 12px;
+}
+.lp-table td {
+  padding: 6px 12px; white-space: nowrap; max-width: 380px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle;
+  border-bottom: .5px solid rgba(60,60,67,.08);
+}
+.lp-table th + th, .lp-table td + td { border-left: .5px solid rgba(60,60,67,.08); }
+.lp-table tbody tr:nth-child(even) td { background: #fbfbfd; }
+.lp-table tbody tr:hover td { background: #eef4ff; }
+.lp-table td:first-child { font-weight: 400; color: #6e6e73; }
+.lp-table-wrap { max-height: calc(100vh - 300px); }
+.lp-footer { padding: 8px 16px; }
+
+/* Botão "Colunas" e o menu */
+.lp-colunas { position: relative; }
+.lp-colunas .lp-btn { height: 36px; border-radius: 10px; font-weight: 500; }
+.lp-colunas .lp-btn.com-ocultas { background: #e8f1ff; color: #0071e3; }
+.lp-colunas-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 240px; max-height: 360px; overflow: auto; background: #fff;
+  border-radius: 12px; padding: 6px; box-shadow: 0 0 0 .5px rgba(60,60,67,.18), 0 12px 32px rgba(0,0,0,.14);
+}
+.lp-colunas-titulo { font-size: 11.5px; font-weight: 600; color: #8e8e93; padding: 6px 8px 4px; text-transform: uppercase; letter-spacing: .03em; }
+.lp-colunas-item { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 8px; font-size: 13.5px; cursor: pointer; }
+.lp-colunas-item:hover { background: rgba(118,118,128,.10); }
+.lp-colunas-item input { width: 16px; height: 16px; accent-color: #0071e3; }
+
+/* Janela de importação: as colunas viram botões (clicar = não importar) */
+.lp-janela-colunas button {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; border: 0; cursor: pointer;
+  background: #e8f1ff; color: #0b5bd3; font-weight: 500;
+}
+.lp-janela-colunas button.fora { background: rgba(118,118,128,.10); color: #8e8e93; text-decoration: line-through; }
+.lp-janela-colunas button svg { width: 12px; height: 12px; }
+
+/* A regra geral das tabelas do sistema (html .layout table td, com !important) dava 13px de recuo em cima e embaixo — linhas de 47px. */
+html .layout .lp-page .lp-table td:not(#_) { padding: 6px 12px !important; border-top: 0 !important; height: auto !important; line-height: 1.35 !important; }
+html .layout .lp-page .lp-table th:not(#_) { padding: 7px 12px !important; height: auto !important; line-height: 1.35 !important; }

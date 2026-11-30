@@ -10,9 +10,9 @@ import api from '../services/api';
 
 jest.mock('../services/api', () => ({
   __esModule: true,
-  default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
+  default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
 }));
-jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
+jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn(), info: jest.fn() } }));
 
 const DETALHE = {
   id: 1, nome: 'TABELA 2026', arquivo_nome: 'tabela.xlsx', created_at: '2026-11-30 10:00:00', criado_por: 'Ana', total_itens: 5,
@@ -42,6 +42,8 @@ beforeEach(() => {
     return Promise.resolve({ data: [] });
   });
   api.post.mockResolvedValue({ data: { id: 2, total_itens: 2 } });
+  api.put.mockImplementation((url, corpo) => Promise.resolve({ data: { aba: corpo.aba, ocultas: corpo.ocultas } }));
+  DETALHE.abas.forEach((a) => { delete a.ocultas; });
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -114,5 +116,44 @@ test('importar: le TODAS as abas, mostra a janela para escolher e manda as marca
   expect(api.post).toHaveBeenCalledWith('/comercial/listas-precos', {
     nome: 'nova-tabela', arquivo_nome: 'nova-tabela.xlsx',
     abas: [{ nome: 'Moinhos', colunas: ['CODIGO', 'PRECO'], linhas: [['M1', '100'], ['M2', '200']] }],
+  });
+});
+
+// 30/11/2026: "ao subir a planilha devo poder apertar um botao para ocultar alguma coluna".
+test('Colunas: ocultar uma coluna da aba grava na lista e ela sai da tabela; a oculta gravada ja vem escondida', async () => {
+  await montar();
+  await clicar([...container.querySelectorAll('.lp-colunas button')][0]);
+  const caixas = [...container.querySelectorAll('.lp-colunas-item')];
+  expect(caixas.map((c) => c.textContent)).toEqual(['CODIGO', 'DESCRICAO', 'PRECO']);
+  await act(async () => { caixas[1].querySelector('input').click(); });
+  await estabilizar();
+  expect(api.put).toHaveBeenCalledWith('/comercial/listas-precos/1/ocultas', { aba: 'Moinhos', ocultas: ['DESCRICAO'] });
+  expect(cabecalhos()).toEqual(['CODIGO', 'PRECO']);
+  expect(container.querySelector('.lp-colunas button').textContent).toContain('1 oculta');
+  act(() => root.unmount());
+  root = createRoot(container);
+  DETALHE.abas[0].ocultas = ['PRECO'];
+  await montar();
+  expect(cabecalhos()).toEqual(['CODIGO', 'DESCRICAO']);
+});
+
+test('importar: clicar numa coluna da janela tira a coluna do que vai para o servidor', async () => {
+  await montar();
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['CODIGO', 'CUSTO', 'PRECO'], ['M1', '50', '100']]), 'Moinhos');
+  const bytes = XLSX.write(wb, { type: 'array', bookType: 'xlsx' });
+  const file = new File([bytes], 'tabela.xlsx');
+  file.arrayBuffer = () => Promise.resolve(bytes);
+  const input = container.querySelector('[data-testid="lp-arquivo"]');
+  Object.defineProperty(input, 'files', { value: [file], configurable: true });
+  await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+  await estabilizar();
+  const custo = [...container.querySelectorAll('.lp-janela-colunas button')].find((b) => b.textContent === 'CUSTO');
+  await act(async () => { custo.click(); });
+  expect(custo.className).toContain('fora');
+  await clicar([...container.querySelectorAll('.lp-janela-acoes button')].find((b) => b.textContent.includes('Importar')));
+  expect(api.post).toHaveBeenCalledWith('/comercial/listas-precos', {
+    nome: 'tabela', arquivo_nome: 'tabela.xlsx',
+    abas: [{ nome: 'Moinhos', colunas: ['CODIGO', 'PRECO'], linhas: [['M1', '100']] }],
   });
 });

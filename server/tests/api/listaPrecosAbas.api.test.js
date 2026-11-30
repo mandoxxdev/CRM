@@ -128,6 +128,29 @@ test('LA-03 formato de antes: uma aba so, sem nome; os itens sem aba', async () 
   assert.deepStrictEqual(it.json.itens.map((i) => [i.C, i._aba]), [['1', null], ['2', null]]);
 });
 
+// 30/11/2026: "devo poder apertar um botao para ocultar alguma coluna" — gravado na lista, vale para todos.
+test('LA-05 colunas ocultas por aba: grava, volta no detalhe, so colunas da aba, pelo menos uma a vista', async () => {
+  const r = await req('PUT', `/comercial/listas-precos/${ctx.id}/ocultas`, token, { aba: 'Pecas', ocultas: ['UN', 'VALOR', 'NAO_EXISTE'] });
+  assert.deepStrictEqual([r.status, r.json], [200, { aba: 'Pecas', ocultas: ['UN', 'VALOR'] }], JSON.stringify(r.json));
+  const d = await req('GET', `/comercial/listas-precos/${ctx.id}`, token);
+  assert.deepStrictEqual(d.json.abas.find((a) => a.nome === 'Pecas').ocultas, ['UN', 'VALOR']);
+  assert.strictEqual(d.json.abas.find((a) => a.nome === 'Moinhos').ocultas, undefined, 'a outra aba nao muda');
+  const todas = await req('PUT', `/comercial/listas-precos/${ctx.id}/ocultas`, token, { aba: 'Pecas', ocultas: ['REF', 'PECA', 'VALOR', 'UN'] });
+  assert.strictEqual(todas.status, 400);
+  const mostrar = await req('PUT', `/comercial/listas-precos/${ctx.id}/ocultas`, token, { aba: 'Pecas', ocultas: [] });
+  assert.deepStrictEqual(mostrar.json.ocultas, []);
+  assert.strictEqual((await req('PUT', `/comercial/listas-precos/${ctx.id}/ocultas`, token, { aba: 'Nao existe', ocultas: [] })).status, 404);
+  assert.strictEqual((await req('PUT', `/comercial/listas-precos/${ctx.id}/ocultas`, token, { aba: 'Pecas', ocultas: 'UN' })).status, 400);
+});
+
+test('LA-06 lista do formato de antes (sem abas): a aba unica (aba null) tambem oculta', async () => {
+  const r = await req('POST', '/comercial/listas-precos', token, { nome: 'ANTIGA 2', colunas: ['C', 'D'], itens: [{ C: '1', D: 'x' }] });
+  const o = await req('PUT', `/comercial/listas-precos/${r.json.id}/ocultas`, token, { aba: null, ocultas: ['D'] });
+  assert.deepStrictEqual([o.status, o.json.ocultas], [200, ['D']], JSON.stringify(o.json));
+  const d = await req('GET', `/comercial/listas-precos/${r.json.id}`, token);
+  assert.deepStrictEqual(d.json.abas, [{ nome: null, colunas: ['C', 'D'], total: 1, ocultas: ['D'] }]);
+});
+
 test('LA-04 recusas', async () => {
   assert.strictEqual((await req('POST', '/comercial/listas-precos', token, { nome: 'X', abas: [{ nome: 'a', colunas: ['A'] }] })).status, 400);
   assert.strictEqual((await req('POST', '/comercial/listas-precos', token, { nome: 'X', abas: [] })).status, 400);
