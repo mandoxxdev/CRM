@@ -100,3 +100,10 @@ não tocou em entrega nem em estoque. Estimar antes (skill `estimativa-de-tarefa
 - Achados: Fase 2 (breve, sem agente) 0; Fase 5 **1 real** (o mesmo T2b, já em correção), **0 ruído**.
 - Paralelismo: um tronco só; a revisão da Fase 5 rodou enquanto os testes vizinhos rodavam — 0 incidente.
 - Defeito que escapou: (preencher na etapa seguinte).
+
+## Verificacao completada depois do fechamento (30/11/2026, sobre `bb6ba2d6`)
+
+A suite inteira, que tinha parado por falta de memoria, rodou de novo sozinha na maquina:
+`npm run test:api` (NODE_OPTIONS=--max-old-space-size=4096): **694/698 arquivos OK** — os 4 que falham sao os aceitos, de outra
+pessoa (`listasNotificacoesPortao`, `propostaBilingueTemplate`, `propostaModeloPortao`, `propostaPdfExigeLogin`).
+`npm run test:almoxarifado`: **44 passou, 0 falhou**. A pendencia de verificacao do F (282) esta paga.
