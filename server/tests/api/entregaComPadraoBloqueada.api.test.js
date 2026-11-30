@@ -213,6 +213,65 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
     } finally { await bloquearLoc(PB, 0); }
   });
 
+  // Etapa 278 (C562; Fase 5 da 277, item 2): o inverso do RN-277.04c — com a baixa do "Sai de" P01 o automatico NAO sai por fatias (A01 cobre
+  // sem levar a guarda) e vai ao motor sem endereco: a recusa da padrao vinha depois de baixar X e o primeiro item de Y ([2, 2, 0]).
+  // Y: 4 em P01 (2 guardadas por outra requisicao) e 3 em A01.
+  const montarC562 = async ({ comX = true } = {}) => {
+    const X = comX ? await material({ lote: false }) : null;
+    if (X) await entrar(X, P01.id, 5);
+    const Y = await matPB(); await entrar(Y, P01.id, 4); await entrar(Y, A01.id, 3);
+    const g = await reqDireta([[Y.id, 2]]);
+    await separar(g.R, [{ item_id: g.ids[0], quantidade_separada: 2, localizacao_origem_id: P01.id }]);
+    const itens = [...(X ? [[X.id, 2]] : []), [Y.id, 2], [Y.id, 3]];
+    const q = await reqDireta(itens);
+    await separar(q.R, q.ids.map((id, i) => ({ item_id: id, quantidade_separada: itens[i][1] })));
+    const linhas = q.ids.map((id, i) => ({ item_id: id, quantidade_atendida: itens[i][1],
+      ...(itens[i][1] === 2 && itens[i][0] === Y.id ? { localizacao_origem_id: P01.id } : {}) }));
+    return { X, Y, ...q, linhas };
+  };
+
+  await test('[RN-278.01] Y com "Sai de" num item e automatico no outro, o automatico iria ao motor sem endereco: 400 ANTES de baixar (C562)', async () => {
+    const { X, Y, R, linhas } = await montarC562();
+    await bloquearLoc(PB, 1);
+    try {
+      await recusaAntes(R, [X, Y], linhas);
+      assert.deepStrictEqual(await retrato(Y), { linhas: ['Z277A-01/-=3', 'Z277P-01/-=4'], fisico: 7 }, 'Y intacto');
+    } finally { await bloquearLoc(PB, 0); }
+  });
+
+  await test('[RN-278.02] o mesmo so com Y (os dois itens do mesmo material): 400 antes do "Sai de" baixar', async () => {
+    const { Y, R, linhas } = await montarC562({ comX: false });
+    await bloquearLoc(PB, 1);
+    try { await recusaAntes(R, [Y], linhas); } finally { await bloquearLoc(PB, 0); }
+  });
+
+  await test('[RN-278.03] o mesmo com a padrao livre: 200, P01 2 e A01 3 saem (o controle)', async () => {
+    const { Y, R, linhas } = await montarC562();
+    await ok(entregar(R, linhas));
+    assert.deepStrictEqual(await livro(R, Y), [['SAIDA', 'Z277P-01', null, 2], ['SAIDA', null, null, 3]], 'o automatico sem endereco');
+    assert.deepStrictEqual(await retrato(Y), { linhas: ['Z277P-01/-=2'], fisico: 2 }, 'A01 3 saiu, a guarda de P01 ficou');
+    assert.deepStrictEqual(await quanto(R), [2, 2, 3]);
+  });
+
+  // Fase 2 (sonda S2 do revisor): a guarda em P01 e o "Sai de" em A01 — sem descontar de A01 o que o "Sai de" tira, a previa via A01 5 cobrir o
+  // automatico sem levar a guarda e recusava; na hora da baixa A01 tem 3, o claim leva a guarda de P01 e o automatico sai por fatias (200).
+  await test('[RN-278.04] "Sai de" A01 num item e automatico no outro, que sai por fatias depois da baixa: 200, sem recusa nova', async () => {
+    const X = await material({ lote: false }); await entrar(X, P01.id, 5);
+    const Y = await matPB(); await entrar(Y, P01.id, 4); await entrar(Y, A01.id, 5);
+    const g = await reqDireta([[Y.id, 2]]);
+    await separar(g.R, [{ item_id: g.ids[0], quantidade_separada: 2, localizacao_origem_id: P01.id }]);
+    const q = await reqDireta([[X.id, 2], [Y.id, 2], [Y.id, 3]]);
+    await separar(q.R, [{ item_id: q.ids[0], quantidade_separada: 2 }, { item_id: q.ids[1], quantidade_separada: 2 },
+      { item_id: q.ids[2], quantidade_separada: 3 }]);
+    await bloquearLoc(PB, 1);
+    try {
+      await ok(entregar(q.R, [{ item_id: q.ids[0], quantidade_atendida: 2 },
+        { item_id: q.ids[1], quantidade_atendida: 2, localizacao_origem_id: A01.id }, { item_id: q.ids[2], quantidade_atendida: 3 }]));
+      assert.deepStrictEqual(await quanto(q.R), [2, 2, 3]);
+      assert.deepStrictEqual(await retrato(Y), { linhas: ['Z277A-01/-=2', 'Z277P-01/-=2'], fisico: 4 }, 'a guarda de P01 ficou');
+    } finally { await bloquearLoc(PB, 0); }
+  });
+
   await test('[RN-277.05] padrao desbloqueada: os dois saem (o controle)', async () => {
     const { X, Y, R, ids } = await montar();
     await bloquearLoc(PB, 0);

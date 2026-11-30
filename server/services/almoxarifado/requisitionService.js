@@ -2535,8 +2535,8 @@ async function fatiasDoSoLote(db, materialId, loteId, quantidade, saiuDaOrigemPo
  *    folga; a linha sem endereco e a bloqueada ficam de fora (C492).
  * So le; dentro das duas travas da entrega (B1403).
  */
-async function fatiasSemLoteParaOAutomatico(db, materialId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem) {
-  const base = await claimSemLoteLevaGuarda(db, materialId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem);
+async function fatiasSemLoteParaOAutomatico(db, materialId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem, tiradoPorLoc) {
+  const base = await claimSemLoteLevaGuarda(db, materialId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem, tiradoPorLoc);
   if (!base) return null;
   const alvo = Q.qtd(quantidade);
   const usaveis = base.ordemDoClaim
@@ -2595,7 +2595,7 @@ async function fatiasDaSerieSemLote(db, materialId, serieIds, saiuDaOrigemPorIte
  * de sempre. null = sem guarda que conte, ou o claim de sempre nao a levaria (o chamador baixa como hoje); senao `{ ordemDoClaim }` (linhas
  * sem lote com saldo, na ordem do claim, cada uma com `livre` = quantidade − guarda que conta no endereco).
  */
-async function claimSemLoteLevaGuarda(db, materialId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem) {
+async function claimSemLoteLevaGuarda(db, materialId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem, tiradoPorLoc) {
   const viva = caixaVivaSql('r');
   const guardas = await dbAll(db, `SELECT ir.id, ir.origem_separacao_id as loc_id, ${PARTE_ORIGEM_SQL} as q
     FROM itens_requisicao_almoxarifado ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
@@ -2610,9 +2610,14 @@ async function claimSemLoteLevaGuarda(db, materialId, quantidade, saiuDaOrigemPo
   if (!guardadoLoc.size) return null; // B1397: sem guarda sem lote que conte — como hoje, sem ler o saldo
   const alvo = Q.qtd(quantidade);
   const padrao = (await dbGet(db, 'SELECT localizacao_padrao_id p FROM materiais_almoxarifado WHERE id = ?', [materialId]) || {}).p || null;
-  const linhas = await dbAll(db, `SELECT s.id, s.localizacao_id, s.quantidade, lc.id as lc_id, COALESCE(lc.bloqueada, 0) as bloqueada
+  const lidas = await dbAll(db, `SELECT s.id, s.localizacao_id, s.quantidade, lc.id as lc_id, COALESCE(lc.bloqueada, 0) as bloqueada
     FROM estoque_saldo_almoxarifado s LEFT JOIN localizacoes_almoxarifado lc ON lc.id = s.localizacao_id
     WHERE s.material_id = ? AND s.lote_id IS NULL AND s.quantidade > 0`, [materialId]);
+  // Etapa 278 (C562): a previa da padrao bloqueada le as linhas como estarao na hora do automatico — menos o que os pedacos com origem
+  // (endereco, sem lote) do mesmo material tiram antes (passada 0). Sem `tiradoPorLoc` (todos os outros chamadores), as linhas de agora.
+  const linhas = !tiradoPorLoc || !tiradoPorLoc.size ? lidas : lidas
+    .map((x) => ({ ...x, quantidade: Q.qtd(Number(x.quantidade) - (x.localizacao_id != null ? (tiradoPorLoc.get(Number(x.localizacao_id)) || 0) : 0)) }))
+    .filter((x) => Number(x.quantidade) > 0);
   // Fase 5 S1 (B1406): a ordem do claim de hoje (`claimSaldoSemLote`: a preferida — a padrao, ou a SEM endereco quando nao ha padrao —,
   // depois a maior, depois o id) sobre TODAS as linhas sem lote com saldo, inclusive a sem endereco e a bloqueada (o claim nao as pula).
   const ordemDoClaim = linhas.map((x) => ({ ...x, livre: Math.max(0, Number(x.quantidade) - (guardadoLoc.get(Number(x.localizacao_id)) || 0)) }))
@@ -3649,10 +3654,25 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
   // material muda: lidas antes, davam null onde a baixa de verdade sairia por endereco (recusa nova). Assim a leitura e a da hora da baixa.
   // Os outros casos (serie, controle de lote, material com origem ou '2p' na entrega) ficam como antes (letra B/D da 277).
   // Le a padrao antes das fatias: com ela livre, nenhuma leitura a mais (a regua da 207 conta as leituras).
+  // Etapa 278 (C562, RN-278.01/.02): o material com pedaco com origem nao fica mais de fora quando todos os pedacos com origem dele sao da
+  // passada 0 sem lote (endereco estrito): a previa le as fatias SIMULANDO essas baixas — as linhas sem lote menos o que cada endereco
+  // perde (`tiradoPorLoc`). A guarda do item que sai da origem guardada ja vale pelo que fica (`parteQueFicaPorItem`, fixo antes das
+  // passadas; `parte` e sempre numero), entao o `saiuDaOrigemPorItem` (vazio aqui) nao muda a conta (Fase 2). Com origem estrita o motor
+  // confere que a linha (endereco, sem lote) cobre e o claim comeca por ela: tira exatamente aquilo.
+  // Antes a recusa vinha depois do "Sai de" e do outro material baixados ([2, 2, 0]). O so lote (passada 1) e o endereco com lote continuam
+  // fora (o so lote sai por fatias da 267, outra leitura). Descartado: recusar sempre com a padrao bloqueada (recusaria o RN-277.04c, 200).
   const semPreviaDaPadrao = new Set();
+  const tiradoPorMaterial = new Map(); // material_id -> Map(endereco -> o que os pedacos com origem tiram da linha sem lote)
   for (const plano of planos) {
+    const mid = Number(plano.item.material_id);
+    const comOrigem = plano.pedacos.filter((p) => p.comOrigem && p.quantidade > Q.QTD_FOLGA);
+    const og = origemPorItem.get(plano.item.id);
     if (plano.controleLote || seriesPorItem.has(plano.item.id) || plano.partesPreferidas.length
-      || plano.pedacos.some((p) => p.comOrigem && p.quantidade > Q.QTD_FOLGA)) semPreviaDaPadrao.add(Number(plano.item.material_id));
+      || (comOrigem.length && !(og && og.origemId && !og.loteId))) { semPreviaDaPadrao.add(mid); continue; }
+    if (!comOrigem.length) continue;
+    if (!tiradoPorMaterial.has(mid)) tiradoPorMaterial.set(mid, new Map());
+    const t = tiradoPorMaterial.get(mid);
+    t.set(Number(og.origemId), Q.qtd((t.get(Number(og.origemId)) || 0) + comOrigem.reduce((s, p) => s + p.quantidade, 0)));
   }
   const padraoConferida = new Set();
   for (const plano of planos) {
@@ -3666,8 +3686,21 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     const mat = await dbGet(db, `SELECT m.*, COALESCE(lc.bloqueada, 0) AS padrao_bloqueada FROM materiais_almoxarifado m
       LEFT JOIN localizacoes_almoxarifado lc ON lc.id = m.localizacao_padrao_id WHERE m.id = ?`, [mid]);
     if (!mat || !Number(mat.padrao_bloqueada)) continue;
+    const tirado = tiradoPorMaterial.get(mid);
+    if (tirado) {
+      // Etapa 278: o pedaco com origem que a linha nao cobre recusa sozinho no motor (outra frase) — a previa nao simula alem disso.
+      let cobre = true;
+      for (const [loc, q] of tirado) {
+        // eslint-disable-next-line no-await-in-loop
+        const l = await dbGet(db, `SELECT COALESCE(SUM(quantidade), 0) q FROM estoque_saldo_almoxarifado
+          WHERE material_id = ? AND localizacao_id = ? AND lote_id IS NULL`, [mid, loc]);
+        if (Number(l.q) + Q.QTD_FOLGA < q) { cobre = false; break; }
+      }
+      if (!cobre) continue;
+    }
     // eslint-disable-next-line no-await-in-loop
-    if (await fatiasSemLoteParaOAutomatico(db, mid, primeiro.quantidade, saiuDaOrigemPorItem(), parteQueFicaPorItem())) continue;
+    if (await fatiasSemLoteParaOAutomatico(db, mid, primeiro.quantidade, saiuDaOrigemPorItem(),
+      parteQueFicaPorItem(), tirado)) continue;
     try {
       // eslint-disable-next-line no-await-in-loop
       await stockService.validarLocalizacaoParaMovimento(db, mat.localizacao_padrao_id, mat, 'origem');
