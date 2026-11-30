@@ -550,14 +550,17 @@ test('(m) F4 cliques repetidos em Gerar pedido com o POST em voo -> 1 POST, bota
 // servidor aceita). O 409 do servidor fica (defesa de lista desatualizada), por isso o (281b)
 // ainda prova a literal no toast.
 describe('Etapa 281 — lixeira da cotacao', () => {
-  test('(281a) RN-281.01 lixeira so na cotacao sem pedido (770 e a rejeitada 772); a convertida 771 fica so com Editar', async () => {
-    cotacoesDoBanco = COTACOES_E41;
+  test('(281a) RN-281.01 lixeira so na cotacao sem pedido (770, a rejeitada 772 e a cancelada 773); a convertida 771 fica so com Editar', async () => {
+    // Fase 5: a 773 (cancelada, sem pedido) fecha o furo de um criterio de status escondido que so
+    // citasse `cancelado` — a 772 so pegava o que citasse `rejeitado`.
+    cotacoesDoBanco = [...COTACOES_E41, { id: 773, numero: 'COT-2026-773', fornecedor_nome: 'Parafusos Sul', valor_total: 5, data_cotacao: '2026-09-18', validade: null, status: 'cancelado', pedido_id: null, pedido_numero: null }];
 
     await renderizarEm('/compras/cotacoes');
 
     expect(container.querySelector('[data-testid="excluir-cotacao-770"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="excluir-cotacao-771"]')).toBeNull(); // ja gerou PC-2026-650
     expect(container.querySelector('[data-testid="excluir-cotacao-772"]')).not.toBeNull(); // rejeitada, sem pedido
+    expect(container.querySelector('[data-testid="excluir-cotacao-773"]')).not.toBeNull(); // cancelada, sem pedido
     // Nenhuma lixeira "solta" sem testid na linha da convertida (o seletor acima nao pode ser cego).
     expect(celulasDaLinha(1)[7].querySelectorAll('button.btn-danger')).toHaveLength(0);
     expect(celulasDaLinha(1)[7].querySelector('a[title="Editar"]').getAttribute('href')).toBe('/compras/cotacoes/editar/771');

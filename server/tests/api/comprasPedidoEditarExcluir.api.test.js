@@ -92,10 +92,10 @@ const ERRO_STATUS = 'Dados inválidos — status: status do pedido inválido (us
   const { app, db, setUser, close } = await createTestApp({ user: ADMIN });
 
   // Este `CREATE TABLE IF NOT EXISTS cotacoes` e um NO-OP desde `008a041` (Etapa 40 T1): o harness
-  // (`tests/helpers/testApp.js:158-175`) ja cria `cotacoes`, COM `pedido_id`, antes de chegar aqui.
-  // Ate a Etapa 281 este comentario dizia que `cotacoes` era "tabela CORE que o harness nao stuba" —
-  // falso desde a 40, e o DDL abaixo (sem `pedido_id`) fazia quem lia so este arquivo achar que a
-  // coluna nao existia no teste. Fica so como historico; a tabela que vale e a do harness. O cenario
+  // (`tests/helpers/testApp.js:158-175`) ja cria `cotacoes` antes de chegar aqui — e, desde `8d81cc52`
+  // (Etapa 41 T1), com `pedido_id`. Ate a Etapa 281 este comentario dizia que `cotacoes` era "tabela
+  // CORE que o harness nao stuba" — falso desde a 40, e o DDL abaixo (sem `pedido_id`) fazia quem lia
+  // so este arquivo achar que a coluna nao existia no teste. Fica so como historico; a tabela que vale e a do harness. O cenario
   // (8) precisa de uma linha de cotacao para provar que registrar as rotas de pedido antes do
   // generico NAO quebrou as outras abas.
   await dbRun(db, `CREATE TABLE IF NOT EXISTS cotacoes (
