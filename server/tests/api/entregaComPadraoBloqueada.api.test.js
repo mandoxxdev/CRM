@@ -272,6 +272,23 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
     } finally { await bloquearLoc(PB, 0); }
   });
 
+  // Fase 5 (c10 do revisor): dois "Sai de" no MESMO endereco somam — contado so um, a previa via A01 5 cobrir o automatico sem levar a guarda e
+  // recusava (sabotagem sab2: 400 com [0, 0, 0]); na hora da baixa A01 tem 3 e o automatico sai por fatias (P01 2, A01 1).
+  await test('[RN-278.05] dois "Sai de" A01 que somam e o automatico que sai por fatias: 200, sem recusa nova', async () => {
+    const Y = await matPB(); await entrar(Y, P01.id, 4); await entrar(Y, A01.id, 7);
+    const g = await reqDireta([[Y.id, 2]]);
+    await separar(g.R, [{ item_id: g.ids[0], quantidade_separada: 2, localizacao_origem_id: P01.id }]);
+    const q = await reqDireta([[Y.id, 2], [Y.id, 2], [Y.id, 3]]);
+    await separar(q.R, q.ids.map((id, i) => ({ item_id: id, quantidade_separada: [2, 2, 3][i] })));
+    await bloquearLoc(PB, 1);
+    try {
+      await ok(entregar(q.R, [{ item_id: q.ids[0], quantidade_atendida: 2, localizacao_origem_id: A01.id },
+        { item_id: q.ids[1], quantidade_atendida: 2, localizacao_origem_id: A01.id }, { item_id: q.ids[2], quantidade_atendida: 3 }]));
+      assert.deepStrictEqual(await quanto(q.R), [2, 2, 3]);
+      assert.deepStrictEqual(await retrato(Y), { linhas: ['Z277A-01/-=2', 'Z277P-01/-=2'], fisico: 4 }, 'a guarda de P01 ficou');
+    } finally { await bloquearLoc(PB, 0); }
+  });
+
   await test('[RN-277.05] padrao desbloqueada: os dois saem (o controle)', async () => {
     const { X, Y, R, ids } = await montar();
     await bloquearLoc(PB, 0);
