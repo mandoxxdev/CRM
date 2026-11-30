@@ -1,0 +1,7 @@
+*Concluído — Frota: km do cadastro do veículo e foto de tela aberta há muito tempo*
+_30/11/2026_
+
+1. Salvar o cadastro do veículo não volta o km nem o horímetro — estimado 1h30 · realizado 30min
+2. A foto abre mesmo com a tela aberta há mais de 2 horas — estimado 1h · realizado 30min
+
+*Total: estimado 2h30 · realizado 1h*
