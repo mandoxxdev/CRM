@@ -23,6 +23,7 @@ export const MSG_FALHA_FOTO_GENERICA = 'Confira a internet e tente de novo em Me
 export const MSG_FALHA_MAIS_FOTO = 'Não foi possível enviar a foto. Confira a internet e tente de novo.';
 export const MSG_FALHA_REMOVER = 'Não foi possível remover a foto. Confira a internet e tente de novo.';
 export const MSG_FALHA_ABRIR_FOTO = 'Não foi possível abrir a foto. Confira a internet e tente de novo.';
+export const MSG_ABA_BLOQUEADA = 'O navegador bloqueou a nova aba. Permita abrir janelas deste site e tente de novo.';
 
 export const urlDaFoto = (anexo) => resolverUrlAssinada(anexo?.url, PREFIXO_FOTO_FROTA);
 export const anexosDe = (linha) => (Array.isArray(linha?.anexos) ? linha.anexos : []);
@@ -46,7 +47,11 @@ export async function abrirFotoComEnderecoNovo(anexo, evento) {
     const url = urlDaFoto({ url: await urlNovaDaFoto(anexo.id) });
     if (!url) throw new Error('sem endereco');
     if (aba) aba.location.href = url;
-    else window.open(url, '_blank', 'noopener'); // aba bloqueada: ainda tenta
+    else {
+      // aba bloqueada: ainda tenta; bloqueou de novo, avisa (Fase 5: o clique cancelava o link e nada acontecia, sem aviso)
+      const outra = window.open(url, '_blank');
+      if (outra) { try { outra.opener = null; } catch (_) { /* nada */ } } else toast.error(MSG_ABA_BLOQUEADA);
+    }
   } catch (err) {
     if (aba) { try { aba.close(); } catch (_) { /* nada */ } }
     toast.error(err?.response?.data?.error || MSG_FALHA_ABRIR_FOTO);

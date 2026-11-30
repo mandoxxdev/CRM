@@ -9,7 +9,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import FrotasEntityPage from './FrotasEntityPage';
-import { MiniaturasFotos, ColunaFotos, MSG_FALHA_ABRIR_FOTO } from './FotosFrota';
+import { MiniaturasFotos, ColunaFotos, MSG_FALHA_ABRIR_FOTO, MSG_ABA_BLOQUEADA } from './FotosFrota';
 import api from '../../services/api';
 import { fetchFrotasMeta } from '../../utils/frotasApi';
 import { toast } from 'react-toastify';
@@ -198,7 +198,33 @@ describe('RN-F11.11 o clique na foto pede o endereco novo', () => {
     expect(api.get).not.toHaveBeenCalled();
     expect(window.open).not.toHaveBeenCalled();
     await clicar(link);
-    expect(window.open).toHaveBeenLastCalledWith(URL_NOVA(31), '_blank', 'noopener');
+    expect(window.open).toHaveBeenLastCalledWith(URL_NOVA(31), '_blank');
+    // Fase 5: bloqueou de novo -> avisa (antes o clique cancelava o link e nada acontecia)
+    expect(toast.error).toHaveBeenCalledWith(MSG_ABA_BLOQUEADA);
+  });
+
+  test('aba bloqueada na 1a e aberta na 2a: sem aviso, sem opener', async () => {
+    const outra = abaFalsa();
+    window.open = jest.fn().mockReturnValueOnce(null).mockReturnValueOnce(outra);
+    api.get.mockResolvedValue({ data: { url: URL_NOVA(31) } });
+    await act(async () => { root.render(<MiniaturasFotos anexos={[{ id: 31, url: URL_A(31) }]} />); });
+    await clicar(container.querySelector('a.frota-fotos-link'));
+    expect(outra.opener).toBeNull();
+    expect(toast.error).not.toHaveBeenCalled();
+  });
+
+  test('base da API absoluta: a aba vai ao endereco novo na origem da API (resolverUrlAssinada), nao na do front', async () => {
+    const aba = abaFalsa();
+    window.open = jest.fn(() => aba);
+    api.defaults.baseURL = 'https://api.exemplo.com/api';
+    try {
+      api.get.mockResolvedValue({ data: { url: URL_NOVA(31) } });
+      await act(async () => { root.render(<MiniaturasFotos anexos={[{ id: 31, url: URL_A(31) }]} />); });
+      await clicar(container.querySelector('a.frota-fotos-link'));
+      expect(aba.location.href).toBe(`https://api.exemplo.com${URL_NOVA(31)}`);
+      await act(async () => { container.querySelector('img.frota-fotos-miniatura').dispatchEvent(new Event('error')); });
+      expect(container.querySelector('img.frota-fotos-miniatura').getAttribute('src')).toBe(`https://api.exemplo.com${URL_NOVA(31)}`);
+    } finally { delete api.defaults.baseURL; }
   });
 });
 
