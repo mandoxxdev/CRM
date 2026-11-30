@@ -8,7 +8,7 @@
  *
  * Executar: cd client && CI=true npx react-scripts test scannerDestino --watchAll=false
  */
-import { parseQrDestino } from './scannerDestino';
+import { parseQrDestino, corrigirCaixaDoLink } from './scannerDestino';
 
 const ORIGIN = 'https://crm.gmpindustriais.com.br';
 
@@ -63,5 +63,70 @@ describe('parseQrDestino (RN-01)', () => {
     expect(parseQrDestino('https://x.com/almoxarifado-admin/dump', ORIGIN)).toBeNull();
     expect(parseQrDestino('https://x.com/almoxarifadoX/foo', ORIGIN)).toBeNull();
     expect(parseQrDestino('https://x.com/almoxarifado%2F..%2Fadmin', ORIGIN)).toBeNull();
+  });
+});
+
+/**
+ * Etapa 279 — RN-279.04: o leitor USB manda o link com as letras trocadas. INVERTIDA (Caps Lock): o texto todo
+ * e invertido de volta, byte a byte. MAIUSCULAS (leitor que forca maiusculas): corrige a ESTRUTURA (caminho e
+ * nomes dos parametros); os valores de texto livre ficam como chegaram. Depois, a RN-01 decide.
+ */
+describe('corrigirCaixaDoLink (RN-279.04)', () => {
+  const destinoDe = (texto) => {
+    const c = corrigirCaixaDoLink(texto);
+    return c ? parseQrDestino(c.link) : null;
+  };
+
+  test('INVERTIDA (Caps Lock): o link volta byte a byte, valores inclusive', () => {
+    const c = corrigirCaixaDoLink('HTTP://LOCALHOST:3000/ALMOXARIFADO/MAPA?LOC=5&CODIGO=a-01');
+    expect(c).toEqual({ link: 'http://localhost:3000/almoxarifado/mapa?loc=5&codigo=A-01', forma: 'INVERTIDA' });
+    expect(destinoDe('HTTP://LOCALHOST:3000/ALMOXARIFADO/LOTES?MATERIAL_ID=3&ABA=series&SERIE=sn-1x'))
+      .toBe('/almoxarifado/lotes?material_id=3&aba=SERIES&serie=SN-1X');
+  });
+
+  test('MAIUSCULAS: caminho e nomes baixam, valores intactos — e a RN-01 navega', () => {
+    const c = corrigirCaixaDoLink('HTTP://LOCALHOST:3000/ALMOXARIFADO/LOTES?MATERIAL_ID=3&ABA=SERIES&SERIE=SN-1');
+    expect(c).toEqual({ link: 'http://localhost:3000/almoxarifado/lotes?material_id=3&aba=SERIES&serie=SN-1', forma: 'MAIUSCULAS' });
+    expect(destinoDe('HTTP://LOCALHOST:3000/ALMOXARIFADO/MAPA?LOC=5&CODIGO=A-01')).toBe('/almoxarifado/mapa?loc=5&codigo=A-01');
+  });
+
+  test('MAIUSCULAS em retalho e material: so o nome do parametro muda (numero nao tem caixa)', () => {
+    expect(destinoDe('HTTPS://CRM.X.COM.BR/ALMOXARIFADO/SOBRAS?SOBRA_ID=12')).toBe('/almoxarifado/sobras?sobra_id=12');
+    expect(destinoDe('HTTPS://CRM.X.COM.BR/ALMOXARIFADO/MATERIAIS?MATERIAL_ID=7')).toBe('/almoxarifado/materiais?material_id=7');
+  });
+
+  test('MAIUSCULAS: query cortada so no primeiro "=", par sem "=", "&&", "?" vazio e fragmento', () => {
+    expect(corrigirCaixaDoLink('HTTP://H/ALMOXARIFADO/LOTES?LOTE=A=B&&ABA&X=%2F#FRAG').link)
+      .toBe('http://h/almoxarifado/lotes?lote=A=B&aba&x=%2F');
+    expect(corrigirCaixaDoLink('HTTP://H/ALMOXARIFADO/MAPA?').link).toBe('http://h/almoxarifado/mapa');
+  });
+
+  test('link ja minusculo nao e tocado (null) e continua navegando byte a byte — %XX maiusculo nao conta', () => {
+    const link = `${ORIGIN}/almoxarifado/lotes?material_id=3&aba=LOTES&lote=L1`;
+    expect(corrigirCaixaDoLink(link)).toBeNull();
+    expect(parseQrDestino(link)).toBe('/almoxarifado/lotes?material_id=3&aba=LOTES&lote=L1');
+    expect(corrigirCaixaDoLink(`${ORIGIN}/almoxarifado/x%2Fy`)).toBeNull();
+  });
+
+  test('fora do modulo continua sem navegar depois de corrigir (RN-01), nas duas formas', () => {
+    for (const texto of [
+      'HTTP://X.COM/ALMOXARIFADO-ADMIN/DUMP',
+      'HTTP://X.COM/ALMOXARIFADOX/FOO',
+      'HTTPS://EVIL.COM/PHISHING',
+      'JAVASCRIPT:ALERT(1)',
+      'FTP://HOST/ALMOXARIFADO/LOTES',
+      'HTTP://X.COM/ALMOXARIFADO%2F..%2FADMIN',
+      'HTTP://X.COM/ALMOXARIFADO-ADMIN/DUMP?A=b',
+      'HTTPS://EVIL.COM/PHISHING?Q=x',
+      'jAVASCRIPT:ALERT(1)//HTTP://X/ALMOXARIFADO/',
+      'TEXTO SOLTO',
+      '',
+    ]) {
+      expect(corrigirCaixaDoLink(texto)).toBeNull();
+    }
+    expect(corrigirCaixaDoLink(null)).toBeNull();
+    // metade positiva: o mesmo formato, do modulo, e corrigido
+    expect(corrigirCaixaDoLink('HTTP://X.COM/ALMOXARIFADO').link).toBe('http://x.com/almoxarifado');
+    expect(corrigirCaixaDoLink('HTTP://X.COM/ALMOXARIFADO/MAPA?CODIGO=b').link).toBe('http://x.com/almoxarifado/mapa?codigo=B');
   });
 });
