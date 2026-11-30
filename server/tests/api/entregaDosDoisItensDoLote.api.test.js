@@ -207,7 +207,8 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
       await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 3 }]));
       assert.deepStrictEqual(await livro(R, m), [['SAIDA', 'Z274A-01', 'L1', 3]]);
       // sem guarda nenhuma no L1, o item 2 cai na regra da Etapa 239 (RN-239.01): o motor recusa o lote so em prateleira bloqueada, nada
-      // baixado. O detalhe mostra 1 (o numero de antes, sem o gatilho da 274) — declarado, D (275) 1.
+      // baixado. O detalhe e a Fila mostravam 1 (D (275) 1); desde a Etapa 283 mostram 0 (RN-283.01).
+      assert.deepStrictEqual([await detalhe(R, ids[1]), (await naFila(R, ids[1])).entregavel], [[0, 0], 0]);
       const antes = await foto(R, m);
       const r2 = await entregar(R, [{ item_id: ids[1], quantidade_atendida: 1 }]);
       assert.deepStrictEqual([r2.status, r2.body.error], [400, `${m.nome}: Localização Z274B-01 está bloqueada`]);

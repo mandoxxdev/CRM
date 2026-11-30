@@ -2737,13 +2737,118 @@ async function cabeDoAutomaticoPeloLote(db, materialId, itensDaEntrega, origemPo
 }
 
 /**
+ * Etapa 283 (D (275) 1, C565; RN-283.01..08) — os lotes como a parte AUTOMATICA de material com controle de lote os encontra, para saber ate
+ * onde ela anda antes de chegar a um lote que so tem saldo em prateleira BLOQUEADA. A fila do automatico (`lotesParaOAutomatico`, Etapa 239)
+ * poe esse lote por ultimo e o motor o recusa ("Localizacao X esta bloqueada", RN-239.01, `validarEnderecoDoLoteNaSaida`): o resto sem lote
+ * nunca e alcancado. Um lote que comeca em prateleira livre sai inteiro numa baixa (o claim drena a livre e depois a bloqueada) — mas, drenada a
+ * livre, a baixa SEGUINTE o encontra so na bloqueada (Fase 2, achado 1). Por lote: `cap` (o que o automatico tira dele: o saldo da fila, menos o
+ * que os pedacos com origem tiram), `livre` (o fisico em linha fora de prateleira bloqueada, menos o mesmo) e, no lote com guarda, `livre` =
+ * `cap` (a fila ja so traz as prateleiras usaveis). null quando a regra nao vale: nenhuma linha de lote em prateleira bloqueada (o caso comum,
+ * uma leitura so) ou material que aceita saldo negativo (o motor nao confere o endereco do lote — Fase 2, achado 2). So le.
+ */
+async function lotesAteABloqueada(db, materialId, saiuSimulado, parteQueFicaPorItem, tiradoPorLote = new Map()) {
+  const algumaBloqueada = await dbGet(db, `SELECT 1 AS x FROM estoque_saldo_almoxarifado s JOIN localizacoes_almoxarifado lc ON lc.id = s.localizacao_id
+    WHERE s.material_id = ? AND s.lote_id IS NOT NULL AND s.quantidade > ${Q.QTD_FOLGA} AND COALESCE(lc.bloqueada, 0) = 1 LIMIT 1`, [materialId]);
+  if (!algumaBloqueada) return null;
+  const mat = await dbGet(db, 'SELECT permite_saldo_negativo, localizacao_padrao_id FROM materiais_almoxarifado WHERE id = ?', [materialId]);
+  if (!mat || Number(mat.permite_saldo_negativo) === 1) return null;
+  const glob = await dbGet(db, "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
+  if (glob && glob.valor === '1') return null;
+  const fila = await lotesParaOAutomatico(db, materialId, saiuSimulado, parteQueFicaPorItem);
+  const fora = new Map((await dbAll(db, `SELECT s.lote_id, SUM(s.quantidade) AS q FROM estoque_saldo_almoxarifado s
+    LEFT JOIN localizacoes_almoxarifado lc ON lc.id = s.localizacao_id
+    WHERE s.material_id = ? AND s.lote_id IS NOT NULL AND s.quantidade > ${Q.QTD_FOLGA} AND COALESCE(lc.bloqueada, 0) = 0
+    GROUP BY s.lote_id`, [materialId])).map((r) => [Number(r.lote_id), num(r.q)]));
+  const lotes = fila.map((l) => {
+    const t = tiradoPorLote.get(Number(l.lote_id)) || 0;
+    const cap = Math.max(0, num(l.saldo) - t);
+    return { lote_id: Number(l.lote_id), cap, livre: Array.isArray(l.linhas) ? cap : Math.max(0, (fora.get(Number(l.lote_id)) || 0) - t) };
+  });
+  const codigoDe = async (loteId) => {
+    const linha = await dbGet(db, `SELECT lc.codigo FROM estoque_saldo_almoxarifado s
+      LEFT JOIN localizacoes_almoxarifado lc ON lc.id = s.localizacao_id
+      WHERE s.material_id = ? AND s.lote_id = ? AND s.quantidade > ${Q.QTD_FOLGA}
+      ORDER BY COALESCE(lc.bloqueada, 0) DESC, (s.localizacao_id IS ?) DESC, s.quantidade DESC, s.id LIMIT 1`,
+    [materialId, loteId, mat.localizacao_padrao_id || null]); // a bloqueada primeiro: o lote drenado na simulacao ainda tem a livre no banco
+    return linha ? linha.codigo : null;
+  };
+  return { lotes, codigoDe };
+}
+
+/**
+ * Etapa 283 — simula as baixas automaticas (`pedacos`, as quantidades na ordem do laco) sobre os lotes de `lotesAteABloqueada`: a cada
+ * pedaco a fila e refeita como o automatico a refaz (os lotes com `livre` primeiro, na ordem; os so na bloqueada por ultimo), cada lote cede
+ * ate o `cap` dele numa baixa, a livre primeiro. -> { indice, lote_id } do primeiro pedaco que chega a um lote so na bloqueada, ou null. Pura
+ * (muda `lotes`).
+ */
+function simularAteABloqueada(lotes, pedacos) {
+  for (let i = 0; i < pedacos.length; i++) {
+    let resta = Q.qtd(pedacos[i]);
+    const ordem = [...lotes.filter((l) => l.cap > Q.QTD_FOLGA && l.livre > Q.QTD_FOLGA),
+      ...lotes.filter((l) => l.cap > Q.QTD_FOLGA && l.livre <= Q.QTD_FOLGA)];
+    for (const l of ordem) {
+      if (resta <= Q.QTD_FOLGA) break;
+      if (l.livre <= Q.QTD_FOLGA) return { indice: i, lote_id: l.lote_id };
+      const t = Math.min(resta, l.cap);
+      l.livre = Math.max(0, l.livre - t);
+      l.cap = Math.max(0, l.cap - t);
+      resta = Q.qtd(resta - t);
+    }
+  }
+  return null;
+}
+
+/** Etapa 283 — o que UMA baixa automatica alcanca antes do lote so na bloqueada (o teto do detalhe e da Fila), ou null (nao ha esse lote). */
+function cabeNumaBaixaAteABloqueada(lotes) {
+  if (!lotes.some((l) => l.cap > Q.QTD_FOLGA && l.livre <= Q.QTD_FOLGA)) return null;
+  return Q.qtd(lotes.filter((l) => l.livre > Q.QTD_FOLGA).reduce((s, l) => s + l.cap, 0));
+}
+
+/**
+ * Etapa 283 (RN-283.01..05, D (275) 1) — o teto do detalhe e da Fila pela regra do lote so em prateleira bloqueada (`lotesAteABloqueada`), com
+ * o item entregando sozinho no um clique (a parte guardada sai da origem e tira do lote dela; a guarda do item nao conta) e o resto numa
+ * baixa automatica: `parte + o que a baixa alcanca antes do lote so na bloqueada`. Antes, sem lote impedido nem guarda de outra caixa, o teto
+ * era null e o detalhe oferecia a peca do lote bloqueado (e o sem lote, que o automatico nunca alcanca), que a porta recusava. null sem a regra.
+ * A parte automatica dividida em duas baixas (a reserva e o que passa dela) nao e simulada aqui: a porta confere (D (283)).
+ */
+async function tetoAteABloqueada(db, item) {
+  const mat = await dbGet(db, 'SELECT controle_lote, controle_serie FROM materiais_almoxarifado WHERE id = ?', [item.material_id]);
+  if (!mat || Number(mat.controle_lote) !== 1 || Number(mat.controle_serie) === 1) return null;
+  const caixa = Math.max(0, getSeparado(item) - getEntregue(item));
+  const parte = Q.qtd(Math.min(parteDaOrigem(item), caixa));
+  const saiu = new Map();
+  const tirado = new Map();
+  if (parte > Q.QTD_FOLGA) {
+    saiu.set(Number(item.id), parte);
+    if (item.lote_separacao_id) tirado.set(Number(item.lote_separacao_id), parte);
+  }
+  const r = await lotesAteABloqueada(db, item.material_id, saiu, new Map([[Number(item.id), 0]]), tirado);
+  const cabe = r ? cabeNumaBaixaAteABloqueada(r.lotes) : null;
+  return cabe === null ? null : { teto: Q.qtd(parte + cabe), proprio: parte };
+}
+
+/**
+ * O teto do ENTREGAVEL do detalhe e da Fila: o menor entre a regua da conferencia (`tetoPelaConferencia`, Etapas 206/251/274) e a do lote so
+ * em prateleira bloqueada (`tetoAteABloqueada`, Etapa 283 — vale tambem com lote impedido: Fase 2, achado 4). null = sem teto (o numero de
+ * antes). So le.
+ */
+async function tetoDaEntregaPeloLote(db, item, origemLida) {
+  const antes = await tetoPelaConferencia(db, item, origemLida);
+  const bloq = await tetoAteABloqueada(db, item);
+  if (bloq === null) return antes;
+  if (antes === null) return bloq;
+  const teto = Q.qtd(Math.min(num(antes.teto), num(bloq.teto)));
+  return { teto, proprio: Q.qtd(Math.min(teto, num(antes.proprio))) };
+}
+
+/**
  * Etapa 206 (Fase 5, R1, B1395) — o teto do ENTREGAVEL do detalhe e da fila pela regua da conferencia: o item entregando sozinho, num
  * clique (a parte guardada sai da origem, o resto e automatico), cabe `parte + cabe` com o mesmo `cabeDoAutomaticoPeloLote` da porta.
  * Antes o detalhe e a fila descontavam so o saldo de lote impedido e nao a parte guardada de um irmao no lote bom (que a conferencia
  * desconta via `lotesParaOAutomatico`): ofereciam 3 e a porta recusava "nada sai deste material". So quando a conferencia pode recusar
  * (B1386: material com controle de lote, sem serie — C486 —, com saldo em lote impedido); fora disso null (o numero de antes). So le.
  */
-async function tetoDaEntregaPeloLote(db, item, origemLida) {
+async function tetoPelaConferencia(db, item, origemLida) {
   const comImpedido = num(item.lote_impedido) > Q.QTD_FOLGA;
   const mat = await dbGet(db, 'SELECT controle_lote, controle_serie FROM materiais_almoxarifado WHERE id = ?', [item.material_id]);
   if (!mat || Number(mat.controle_lote) !== 1 || Number(mat.controle_serie) === 1) return null;
@@ -3708,6 +3813,49 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
       throw Object.assign(new Error(`${item.material_nome}: ${e.message}`), { status: e.status || 400 });
     }
   }
+  // Etapa 283 (C565, RN-283.02/.03/.06/.08): o lote so em prateleira bloqueada, conferido ANTES de qualquer baixa. A parte automatica de
+  // material com controle de lote anda pela fila dos lotes; quando ela chega a um lote que so tem saldo em prateleira bloqueada (de saida, ou
+  // porque uma baixa anterior drenou a prateleira livre dele — Fase 2, achado 1), o motor recusa — antes, no meio do laco, com os lotes
+  // anteriores ja baixados (400 com estoque movido). A simulacao (`simularAteABloqueada`) segue a ordem das baixas automaticas, com o que os
+  // pedacos com origem tiram de cada lote antes (passadas 0/1). A mesma frase do motor, com o nome do material. Fica de fora (como antes) o
+  // material com serie ou com as outras prateleiras da caixa ('2p', que tira antes por endereco — Fase 2, achado 5) e o que aceita saldo
+  // negativo (o motor nao confere o endereco do lote — achado 2). Nao afrouxa: so antecipa o que o motor recusaria.
+  const foraDaPreviaDoLote = new Set();
+  const tiradoDoLote = new Map(); // material_id -> Map(lote_id -> o que os pedacos com origem tiram)
+  for (const plano of planos) {
+    const mid = Number(plano.item.material_id);
+    if (!plano.controleLote || seriesPorItem.has(plano.item.id) || plano.partesPreferidas.length) { foraDaPreviaDoLote.add(mid); continue; }
+    const og = origemPorItem.get(plano.item.id);
+    const comOrigem = plano.pedacos.filter((p) => p.comOrigem && p.quantidade > Q.QTD_FOLGA).reduce((s, p) => s + p.quantidade, 0);
+    if (!og || !og.loteId || comOrigem <= Q.QTD_FOLGA) continue;
+    if (!tiradoDoLote.has(mid)) tiradoDoLote.set(mid, new Map());
+    const t = tiradoDoLote.get(mid);
+    t.set(Number(og.loteId), Q.qtd((t.get(Number(og.loteId)) || 0) + comOrigem));
+  }
+  const saiuSimuladoDoLote = new Map(planos.filter((p) => origemGuardada.get(p.item.id)?.saiDaOrigem
+    && num(origemPorItem.get(p.item.id)?.qtdComOrigem) > Q.QTD_FOLGA)
+    .map((p) => [Number(p.item.id), num(origemPorItem.get(p.item.id).qtdComOrigem)]));
+  const loteConferido = new Set();
+  for (const plano of planos) {
+    const mid = Number(plano.item.material_id);
+    if (foraDaPreviaDoLote.has(mid) || loteConferido.has(mid)) continue;
+    loteConferido.add(mid);
+    const autos = [];
+    for (const p of planos) {
+      if (Number(p.item.material_id) !== mid) continue;
+      for (const pd of p.pedacos) if (!pd.comOrigem && pd.quantidade > Q.QTD_FOLGA) autos.push({ q: pd.quantidade, item: p.item });
+    }
+    if (!autos.length) continue;
+    // eslint-disable-next-line no-await-in-loop
+    const r = await lotesAteABloqueada(db, mid, saiuSimuladoDoLote, parteQueFicaPorItem(), tiradoDoLote.get(mid));
+    if (!r) continue;
+    const chegou = simularAteABloqueada(r.lotes, autos.map((a) => a.q));
+    if (!chegou) continue;
+    // eslint-disable-next-line no-await-in-loop
+    const codigo = await r.codigoDe(chegou.lote_id);
+    throw Object.assign(new Error(`${autos[chegou.indice].item.material_nome}: Localização ${codigo} está bloqueada`), { status: 400 });
+  }
+
 
   // Etapa 63 (Fase 5): o registro sai num finally — se um pedaco falhar depois de outro ja baixado, o livro mostra a saida e a troca nao
   // pode ficar sem registro. Etapa 136 (RN-05): o finally cobre as tres passadas — todo item que teve baixa, nao so o da vez.
