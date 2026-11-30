@@ -11,7 +11,12 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-11-30):** **Etapa 279 fechada** (**a tela Scanner aceita o leitor de QR por USB: campo "Leitor de QR"
+> **Onde o desenvolvimento está (2026-11-30):** **Etapa 280 fechada** (**a Ordem de Serviço da Fábrica grava as datas e o resto do
+> formulário: Data Entrega, Data Conferência, entrada do pedido, ordem de produção e os 28 campos de detalhe deixam de sumir ao salvar, e o PDF
+> gerado depois imprime a entrega e a conferência salvas** — estimativa própria de 30/11; **C423** resolvido (estava incompleto: eram 32
+> campos, não 4); decisões **B1663** a **B1666**; aviso novo **C563** (o salvar da tela de detalhes); limitação **D (280)**; verificação
+> **F (280)**; sem consulta antes do deploy). **Próxima:** fim do plano da 280.
+> Antes: **Etapa 279 fechada** (**a tela Scanner aceita o leitor de QR por USB: campo "Leitor de QR"
 > sempre visível e selecionado, fora das maiúsculas, Enter abre como a câmera, e o link com as letras trocadas pelo Caps Lock é corrigido** —
 > item 1 da estimativa do leitor USB de 30/11; decisões **B1661** e **B1662**; limitação **D (279)**; verificação **F (279)**, com o teste no
 > leitor de verdade não executado; sem consulta antes do deploy). **Próxima:** fim do plano da 279.
@@ -4963,7 +4968,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -15850,6 +15855,30 @@ devia e o estorno de uma entrada pode passar com reprovação de pé — só com
 **Descartado:** a régua "que menos bloqueia" (contaria como de pé o próprio Desbloquear que o estorno da Etapa 272 está devolvendo, e recusaria
 estornos certos). **Reversível.** `908bccae`.
 
+**B1663 (NOVA, da Etapa 280; decisão do agente) — o formulário da OS grava só o que vier: campo que não vem não é apagado.** Os 32 campos do
+formulário detalhado da OS (as quatro datas da **C423** e o resto) passaram a ser gravados no **Salvar** e na **Nova OS** da Fábrica. **Escolhido:**
+só os campos que chegam na gravação mudam; um campo que não vem fica como estava; vir vazio apaga. A tela da Fábrica sempre manda todos, então
+para ela é "grava o que está na tela". **Descartado:** (a) gravar vazio em todo campo que não vier, como os campos básicos fazem — a criação pelo
+Comercial e qualquer integração que salve só os básicos apagariam o que a Fábrica preencheu; (b) mudar também os campos básicos para essa regra
+— muda o que a rota aceita para quem já a usa, sem pedido. **Reversível** (uma regra num lugar só). `28a33ad0`.
+
+**B1664 (NOVA, da Etapa 280; decisão do agente) — data, quantidade, teste final e as listas de marcação com valor inválido são recusados, e
+nada é salvo.** A tela só manda valores válidos (o calendário, o número, as caixas de marcar); quem chega aqui é uma integração. **Escolhido:**
+recusar com a mensagem do campo (ex.: *"Data de entrega inválida. Use uma data no formato AAAA-MM-DD."*) antes de gravar qualquer coisa —
+nem os campos básicos mudam. Só vale data do calendário que existe (30/02 recusa), de 1900 em diante (o PDF não imprime ano anterior), sem hora. **Descartado:** gravar vazio em silêncio (é a falha
+que a etapa tirou); aceitar data com hora (a tela nunca manda). **Reversível.** `28a33ad0`, `baec9e0c`.
+
+**B1665 (NOVA, da Etapa 280; decisão do agente) — os textos do formulário detalhado são gravados como foram digitados, sem passar para
+maiúsculas.** Os quatro campos básicos de texto (tipo, prioridade, descrição, observações) continuam em maiúsculas. **Escolhido:** gravar como a
+tela mostra — *Conferente*, *Vendedor* e *Responsável (Assinatura)* saem no PDF como digitados. **Descartado:** maiúsculas também nesses 22 —
+mudaria o que sai no PDF sem pedido. **Reversível** (acrescentar os nomes à lista de maiúsculas). `28a33ad0`.
+
+**B1666 (NOVA, da Etapa 280; decisão do agente) — início, conclusão e custo real da OS continuam como estavam.** A gravação da OS sempre teve
+esses três campos, mas nenhuma tela os manda: cada **Salvar** os deixa vazios (o custo, zero). Ninguém os preenche em outro lugar, então hoje
+estão sempre vazios. **Escolhido:** não mexer (fora da C423). **Descartado:** aplicar a eles a regra da **B1663** — muda a rota sem caso de uso.
+**O que fica:** se um dia alguma tela ou integração gravar o início da OS, o **Salvar** do formulário da Fábrica o apagará — junto com essa tela,
+aplicar a **B1663** a eles.
+
 **B1661 (NOVA, da Etapa 279; decisão do agente) — o link que o leitor USB manda com as letras trocadas é corrigido, e de dois jeitos
 diferentes.** O planejamento pedia decidir se o Scanner tolera o link em maiúsculas (leitor com Caps Lock ou configurado errado) e medir se baixar
 o caminho bastava. Medido: não basta — todas as telas leem os nomes dos parâmetros em minúsculo (`material_id`, `loc`, `sobra_id`…), e o
@@ -19869,12 +19898,17 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
      uma etapa própria. *(Resolvido na Etapa 170: `limit`/`offset` inválidos → 400 com a mensagem *"limit inválido. Use um número inteiro maior
      ou igual a zero."* (ou *"offset inválido. …"*). Correção: "a tela sempre manda 100" — **estava errado**: a tela não manda limite
      nenhum; o 100 é o padrão do servidor.)*
-423. **NOVO (da revisão do plano da Etapa 169; da Fábrica e do Comercial, anterior a ela; lido no código) — quatro datas do formulário da
+423. **✅ RESOLVIDO NA ETAPA 280 (B1663 a B1666, `28a33ad0`) — NOVO (da revisão do plano da Etapa 169; da Fábrica e do Comercial, anterior a ela; lido no código) — quatro datas do formulário da
      OS não são gravadas.** No **Editar** da OS (Fábrica), os campos *Data Entrega*, *Data Conferência*, a data de entrada do pedido e a da ordem
      de produção aceitam o valor e o **Salvar** responde *"OS atualizada com sucesso"* — mas o servidor não grava essas quatro: ao reabrir, os
      campos estão vazios. No PDF da OS, por isso, a *entrega prevista* impressa é sempre a data prevista, e a data do rodapé de conferência é
      sempre o dia em que o PDF foi gerado. **O que fazer:** não contar com esses campos; usar a *Data Prevista*. Gravá-los é uma etapa própria
      (muda o que a rota de salvar a OS aceita).
+     *(**Resolvido na Etapa 280** — `28a33ad0`. Medido antes, pela rota: a descrição estava certa, mas **incompleta** — não eram só as quatro
+     datas: o mesmo formulário (o **Editar** e também a **Nova OS** da Fábrica) mandava 32 campos que o servidor não gravava (revisão, vendedor,
+     orçamento, contrato, pedido, dados do equipamento, documentações, configurações, inspeção, teste final, conferente e assinatura). Agora os
+     32 são gravados; campo que não vem não é apagado (**B1663**); valor inválido é recusado (**B1664**). O PDF gerado depois imprime a entrega
+     e a conferência salvas. O **Salvar** da tela de detalhes da OS é outra falha — **C563**.)*
 424. **NOVO (da medição da Etapa 169; do Comercial, anterior a ela) — a OS cancelada conta como vencida.** O cartão *Vencidas*, o filtro
      **Vencidas** e o ⚠️ das **Ordens de Serviço** do Comercial só deixam de fora a OS **concluída**: a cancelada com a data prevista passada
      conta como vencida. **O que fazer:** ao ler o cartão *Vencidas*, descontar as canceladas. Tirá-las da conta é pergunta de produto.
@@ -20906,6 +20940,11 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
      automático sairia sem prateleira: recusa antes, com a mesma frase, e nada sai. O caso parecido em que o automático passa a sair por
      prateleira depois do **Sai de** continua entregando (**B1660**). Ficam de fora a prateleira escolhida com lote e as outras prateleiras da
      caixa — **D (278)**.)*
+563. **NOVO (da medição da Etapa 280; do Comercial, anterior a ela; lido no código) — o Salvar da tela de detalhes da OS não grava nada.** Em
+     **Comercial → Ordens de Serviço → Ver Detalhes** (e **Ver OS** nas Propostas Aprovadas), as especificações técnicas dos itens podem ser
+     editadas e o botão **SALVAR ALTERAÇÕES** responde *"Alterações salvas com sucesso"* — mas nada vai para o servidor: ao reabrir, as especificações são
+     as de antes, e o PDF também. **O que fazer:** não editar as especificações por essa tela; elas vêm da proposta. Gravar é uma etapa
+     própria (a gravação dos itens da OS existe, mas não recebe as especificações) ou tirar a edição da tela — pergunta de produto.
 
 
 ### D. Limitações declaradas— são decisão, não esquecimento
@@ -22280,6 +22319,12 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(280) O formulário da OS que grava tudo, o que ficou de fora.** (1) Um texto do formulário apagado (deixado em branco) volta, ao reabrir, com
+  o padrão da tela — *Revisão* 00, *Frete* EXW, *Montagem* Inclusa, *Nível Necessidade* Normal, *Equipamento* PADRÃO, *Área de Instalação* Segura
+  — e é gravado assim no próximo **Salvar** (a tela preenche o padrão quando o campo está vazio; o servidor grava o que ela manda). (2) O
+  **SALVAR ALTERAÇÕES** da tela de detalhes da OS não grava (**C563**). (3) Início, conclusão e custo real da OS (**B1666**). (4) O PDF já
+  guardado só muda ao gerar de novo. (5) A tela não mudou: nenhum campo novo; das recusas novas, a tela só alcança a da data com ano antes de 1900
+  digitado à mão (ex.: *01/05/0202*), que aparece como aviso vermelho e não salva — o resto só uma integração alcança.
 - **(279) O leitor de QR por USB, o que ficou de fora.** (1) O leitor só funciona com a tela **Scanner** aberta e o cursor no campo **Leitor de
   QR**: lido em outra tela, o endereço cai como texto no campo que estiver selecionado (ler em qualquer tela é o item 2 do planejamento,
   opcional, não feito). (2) Duas etiquetas lidas em sequência rápida: a primeira abre a tela do item e a segunda cai nessa tela — uma leitura por
@@ -24067,6 +24112,12 @@ de verdade, em pasta vazia), a margem nas quatro portas (13 cenários) e o edito
 Etapa 139 no guia — numa proposta padrão, **Comercial → Propostas → Preview editável**, "+ cláusula" na CONSIDERAÇÃO FINAL, escrever,
 salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consideração final 5.26 na página de assinatura) e baixar o PDF
 (o mesmo); e "+ cláusula" deixada em branco + salvar (a consideração final continua 5.25).
+
+**(280) Nenhum clique foi dado.** A gravação foi provada pela rota, com o servidor de verdade numa pasta vazia (13 cenários: o formulário
+  inteiro salvo e relido pela OS e pela lista, salvar de novo sem mexer, campo que não vem, data inválida que não grava nada, a Nova OS, a OS do
+  Comercial), e o PDF pelo HTML que o servidor monta a partir da OS salva (a entrega, a conferência, o conferente, a revisão, o vendedor e a
+  assinatura; o Chromium que transforma em PDF não roda no teste). Vale 5 minutos: o roteiro da Etapa 280 no guia (editar, salvar, reabrir,
+  gerar o PDF).
 
 **(279) Nenhum clique foi dado, e o leitor USB de verdade não foi testado (o aparelho não foi comprado).** A tela foi provada pelos testes
   automáticos da tela (18 cenários, com a regra de maiúsculas ligada de verdade) e a correção do link por 6 cenários. Vale 5 minutos: o roteiro
@@ -46550,12 +46601,62 @@ lote, a série ou o código, que podem não bater."* Cole `HTTP://LOCALHOST:3000
   **D (279)**.
 - O teste com o leitor de verdade — **F (279)**.
 
+## Etapa 280 — A Ordem de Serviço da Fábrica grava as datas e o resto do formulário (2026-11-30)
+
+Na **Fábrica → Ordens de Serviço**, o formulário da OS (no **Editar** e na **Nova OS**) tem a *Data Entrega*, a *Data Conferência*, a *Data
+Entrada Pedido*, a *Data Ordem Produção* e várias seções de detalhe: contrato e pedido, equipamento, documentações, configurações, inspeção e
+teste final. O **Salvar** respondia *"OS atualizada com sucesso"*, mas só os campos básicos (número, tipo, prioridade, status, abertura,
+prevista, descrição, observações, responsável, valor) eram gravados: ao reabrir, todo o resto estava vazio, e o PDF da OS imprimia a data
+**prevista** como entrega e o **dia da geração** como data da conferência. Agora tudo o que o formulário mostra é gravado, na edição e na
+criação, e o PDF gerado depois mostra a entrega, a conferência, o conferente, a revisão, o vendedor e a assinatura preenchidos. Resolve o
+**C423** (que nomeava só as quatro datas — a mesma falha valia para 32 campos). Fora de estimativa anterior; estimativa própria de 30/11
+(1h30). Decisões do agente: **B1663** a **B1666**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Editar a OS, preencher *Data Entrega* e salvar: *"OS atualizada com sucesso"*, e ao reabrir o campo vazio | O campo volta preenchido com a data salva |
+| O mesmo com *Data Conferência*, *Data Entrada Pedido*, *Data Ordem Produção*, *Revisão*, *Vendedor*, *Nº Orçamento*, contrato, pedido, equipamento, documentações, configurações, inspeção, teste final, conferente e assinatura | Todos gravados |
+| **Nova OS** pela Fábrica: só os básicos ficavam | Grava também o formulário detalhado |
+| PDF: *DATA DE ENTREGA PREVISTA* = a data prevista; rodapé *Data:* = o dia em que o PDF foi gerado | A *Data Entrega* e a *Data Conferência* salvas (sem elas, como antes) |
+| Assinatura do responsável ia para o PDF sem tratamento (texto com `<` virava código na página) | Impressa como texto, como o conferente |
+
+### As regras, com o cenário exato
+
+**1. Salvar grava, reabrir mostra (RN-280.01).** Entre como administrador, **Fábrica → Ordens de Serviço**, **Editar** uma OS. Preencha
+*Data Entrega* 15/12/2026, *Data Conferência* 10/12/2026, *Vendedor* "Maria" e, na seção do teste final, *Conferente* "João"; **Salvar** →
+*"OS atualizada com sucesso"*. **Editar** de novo: os quatro campos voltam preenchidos.
+
+**2. O PDF (RN-280.09).** Na mesma OS, pelo Comercial (**Comercial → Ordens de Serviço → Ver Detalhes → GERAR PDF**, ou **REGENERAR PDF**): *DATA DE ENTREGA PREVISTA: 15/12/2026*;
+no rodapé, *João* e *Data: 10/12/2026*. Apague a *Data Entrega* (deixe em branco) e salve: o próximo PDF volta a imprimir a data prevista.
+
+**3. Quem não manda o campo não o apaga (RN-280.02, B1663).** A criação da OS pelo Comercial (que não tem esses campos) e qualquer integração que
+salve só os básicos deixam os campos do formulário como estavam.
+
+**4. Data inválida é recusada (RN-280.04, B1664).** Vale só um dia que existe, de 1900 em diante, sem hora. A tela só manda datas do
+calendário (mas aceita digitar o ano: *01/05/0202* é recusado); uma integração que mande outra coisa também recebe, e nada é salvo: *"Data de entrega inválida. Use uma data no formato AAAA-MM-DD."* (e *"Data de entrada do pedido inválida. …"*, *"Data da ordem de
+produção inválida. …"*, *"Data da conferência inválida. …"*). Também: *"Quantidade inválida. Use um número inteiro maior que zero."*, *"Teste
+final inválido. Use verdadeiro ou falso."*, *"Documentações inválidas. Envie um objeto JSON."* (e as das configurações e do checklist).
+
+### O que esta etapa NÃO cobre
+
+- O **Salvar** da tela de detalhes da OS (*Ver Detalhes*/*Ver OS*, que edita as especificações dos itens) continua sem gravar (**C563**).
+- Texto do formulário apagado volta, ao reabrir, com o padrão da tela (**D (280)**). Datas de início/conclusão e custo real da OS — **B1666**.
+- O PDF já guardado só muda ao **Gerar PDF** de novo. Nenhum clique foi dado — **F (280)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 280 entregue (2026-11-30):** **a OS da Fábrica grava as datas e o resto do formulário** (estimativa própria de 30/11; **C423**
+  resolvido). Commits `f0ddf379` (estimativa), `28a33ad0` (a gravação, o teste e a assinatura escapada no PDF), Fase 5 `baec9e0c` (ano antes de 1900 e quantidade gigante
+  recusados) e `21175c22` (asserções que faltavam) e o fechamento. **O que é
+  seu:** as **B1663** a **B1666** (reversíveis); o aviso **C563**; a limitação **(280)** em D e a verificação **(280)** em F. Sem consulta antes do
+  deploy. **Próxima:** fim do plano da 280.
 
 - **Etapa 279 entregue (2026-11-30):** **a tela Scanner aceita o leitor de QR por USB** (item 1 da estimativa do leitor USB de 30/11; o item
   2, ler em qualquer tela, não foi feito — opcional). Commits `13c8534b` (plano), `393e37a9` (a correção do link), `a9f6cc4b` (a tela), Fase 5

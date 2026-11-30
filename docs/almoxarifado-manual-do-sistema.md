@@ -8839,10 +8839,29 @@ O sistema guarda o instante de cada registro no horário universal (três horas 
   - uma OS é **vencida** quando a *Data Prevista* é **anterior a hoje** (o dia de Brasília) e a OS não está concluída: no dia previsto ela
     ainda está no prazo; no dia seguinte, vence. É a mesma régua do cartão *Vencidas*, do filtro **Vencidas** e do ⚠️ com o destaque do
     cartão. A OS sem data prevista nunca é vencida; a cancelada com a data passada conta como vencida;
-  - o **PDF da OS** imprime a abertura e a entrega prevista no dia cadastrado, e a data do rodapé de conferência é o dia de Brasília em que o
-    PDF foi gerado; o PDF já guardado de uma OS mostra as datas de quando foi gerado (**Gerar PDF** gera de novo);
+  - o **PDF da OS** imprime a abertura no dia cadastrado; a *DATA DE ENTREGA PREVISTA* é a *Data Entrega* do formulário da OS e, se ela estiver
+    em branco, a *Data Prevista*; a data do rodapé de conferência é a *Data Conferência* do formulário e, se ela estiver em branco, o dia de
+    Brasília em que o PDF foi gerado. O rodapé leva também o *Conferente (Nome Legível)* e o *Responsável (Assinatura)* como foram digitados,
+    e o topo, a *Revisão* e o *Vendedor*. O PDF já guardado de uma OS mostra o que estava salvo quando foi gerado (**Gerar PDF** gera de novo);
   - nas **Tarefas**, o prazo do cartão aparece no dia cadastrado (o mesmo do campo *Prazo* ao abrir a tarefa); *Criada* (no cartão) e *Criada
     em* (ao abrir) são o dia e a hora de Brasília em que a tarefa foi criada, e *Resolvida* a hora em que foi concluída.
+- **O formulário da OS na Fábrica** (**Fábrica → Ordens de Serviço**, **Editar** e **Nova OS**) grava tudo o que mostra: os campos básicos
+  (número, revisão, cliente, projeto, tipo, prioridade, status, abertura, prevista, responsável, valor, descrição, observações), as datas de
+  *Entrada Pedido*, *Entrega*, *Ordem Produção* e *Conferência*, o vendedor e o orçamento aprovado, o contrato e o pedido (frete, montagem, nível
+  de necessidade, equipamento, quantidade), os dados do equipamento, as documentações marcadas, as configurações, a inspeção e o teste final
+  (aprovado/reprovado, conferente, assinatura). Ao reabrir, os campos voltam como foram salvos. Os textos desses campos ficam como foram
+  digitados; tipo, prioridade, descrição e observações são gravados em MAIÚSCULAS. Um campo de texto deixado em branco volta, ao reabrir, com o
+  valor padrão da tela (*Revisão* 00, *Frete* EXW, *Montagem* Inclusa, *Nível Necessidade* Normal, *Equipamento* PADRÃO, *Área de Instalação*
+  Segura) e é salvo assim no próximo **Salvar**. A OS criada pelo Comercial (a partir da proposta aprovada) só grava os campos básicos; os
+  outros ficam em branco (quantidade 1) até alguém salvar o formulário da Fábrica. Uma gravação que não traz um desses campos (a do Comercial,
+  ou uma integração) não o apaga. Um valor inválido — vindo de uma integração, ou uma data com ano antes de 1900 digitada no calendário (ex.: *01/05/0202*) — é recusado,
+  a tela mostra a mensagem e nada da OS é salvo: *"Data de entrega inválida. Use
+  uma data no formato AAAA-MM-DD."* (e *"Data de entrada do pedido inválida. …"*, *"Data da ordem de produção inválida. …"*, *"Data da
+  conferência inválida. …"* — só vale um dia que existe no calendário, de 1900 em diante, sem hora), *"Quantidade inválida. Use um número inteiro maior que
+  zero."*, *"Teste final inválido. Use verdadeiro ou falso."*, *"Documentações inválidas. Envie um objeto JSON."*, *"Configurações do
+  equipamento inválidas. Envie um objeto JSON."* e *"Checklist de inspeção inválido. Envie um objeto JSON."*. Na tela de detalhes da OS
+  (**Ver Detalhes** do Comercial), as especificações técnicas dos itens podem ser alteradas na tela, mas o **SALVAR ALTERAÇÕES** não as grava:
+  ao reabrir, e no PDF, valem as especificações de antes.
 - **O Chat, Compras e o Almoxarifado** mostram a data e a hora de **Brasília**, no formato de cada lugar:
   - no **Chat**, a hora de cada mensagem é a do relógio (*HH:MM*) para a de hoje, *Ontem* para a de ontem e a data (*DD/MM/AA*) para as
     anteriores; o separador entre os dias diz *Hoje*, *Ontem* ou a data (*DD/MM/AAAA*); na lista de conversas, ao lado do nome, a hora (hoje),
