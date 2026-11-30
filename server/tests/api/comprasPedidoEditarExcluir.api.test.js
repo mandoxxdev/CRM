@@ -91,10 +91,13 @@ const ERRO_STATUS = 'Dados inválidos — status: status do pedido inválido (us
 (async () => {
   const { app, db, setUser, close } = await createTestApp({ user: ADMIN });
 
-  // `cotacoes` e tabela CORE que o harness nao stuba (como `grupos_compras` na Task 1). Criada
-  // aqui porque o cenario (8) precisa de uma linha para o generico apagar — e e ele que prova que
-  // registrar as rotas de pedido antes do generico NAO quebrou as outras abas. Sem FK para
-  // `fornecedores`: o harness roda `foreign_keys = 0` e a FK de producao nao muda o que se mede.
+  // Este `CREATE TABLE IF NOT EXISTS cotacoes` e um NO-OP desde `008a041` (Etapa 40 T1): o harness
+  // (`tests/helpers/testApp.js:158-175`) ja cria `cotacoes`, COM `pedido_id`, antes de chegar aqui.
+  // Ate a Etapa 281 este comentario dizia que `cotacoes` era "tabela CORE que o harness nao stuba" —
+  // falso desde a 40, e o DDL abaixo (sem `pedido_id`) fazia quem lia so este arquivo achar que a
+  // coluna nao existia no teste. Fica so como historico; a tabela que vale e a do harness. O cenario
+  // (8) precisa de uma linha de cotacao para provar que registrar as rotas de pedido antes do
+  // generico NAO quebrou as outras abas.
   await dbRun(db, `CREATE TABLE IF NOT EXISTS cotacoes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     numero TEXT UNIQUE,

@@ -542,6 +542,49 @@ test('(m) F4 cliques repetidos em Gerar pedido com o POST em voo -> 1 POST, bota
   expect(api.get.mock.calls.filter(([u]) => u === '/compras/pedidos/650')).toHaveLength(1);
 }, 10000);
 
+// ═══ Etapa 281 (RN-281.01/.02) — a lixeira some da cotacao que ja virou pedido ═══════════════
+//
+// Ate aqui a lixeira da aba Cotacoes renderizava SEMPRE: na convertida (`pedido_id` gravado) o
+// comprador confirmava uma exclusao que nao ia acontecer e levava o 409 no toast. O criterio e o
+// do `pedido_id` do "Gerar pedido" — e SO ele: a `rejeitado` sem pedido continua excluivel (o
+// servidor aceita). O 409 do servidor fica (defesa de lista desatualizada), por isso o (281b)
+// ainda prova a literal no toast.
+describe('Etapa 281 — lixeira da cotacao', () => {
+  test('(281a) RN-281.01 lixeira so na cotacao sem pedido (770 e a rejeitada 772); a convertida 771 fica so com Editar', async () => {
+    cotacoesDoBanco = COTACOES_E41;
+
+    await renderizarEm('/compras/cotacoes');
+
+    expect(container.querySelector('[data-testid="excluir-cotacao-770"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="excluir-cotacao-771"]')).toBeNull(); // ja gerou PC-2026-650
+    expect(container.querySelector('[data-testid="excluir-cotacao-772"]')).not.toBeNull(); // rejeitada, sem pedido
+    // Nenhuma lixeira "solta" sem testid na linha da convertida (o seletor acima nao pode ser cego).
+    expect(celulasDaLinha(1)[7].querySelectorAll('button.btn-danger')).toHaveLength(0);
+    expect(celulasDaLinha(1)[7].querySelector('a[title="Editar"]').getAttribute('href')).toBe('/compras/cotacoes/editar/771');
+    expect(celulasDaLinha(0)[7].querySelectorAll('button.btn-danger')).toHaveLength(1);
+  }, 10000);
+
+  test('(281b) RN-281.02 a lixeira que aparece confirma, faz DELETE na URL da cotacao e mostra a literal do servidor no erro', async () => {
+    cotacoesDoBanco = COTACOES_E41;
+    const confirmar = jest.spyOn(window, 'confirm').mockReturnValue(true);
+    api.delete.mockResolvedValueOnce({ data: { ok: true } });
+
+    await renderizarEm('/compras/cotacoes');
+    await clicar(container.querySelector('[data-testid="excluir-cotacao-770"]'));
+
+    expect(confirmar).toHaveBeenCalledTimes(1);
+    expect(api.delete.mock.calls).toEqual([['/compras/cotacoes/770']]);
+    expect(toast.success).toHaveBeenCalledWith('Item excluído com sucesso');
+
+    const literal = 'Cotação COT-2026-772 já gerou o pedido PC-2026-700 — não pode ser excluída';
+    api.delete.mockRejectedValueOnce({ response: { status: 409, data: { error: literal } } });
+    await clicar(container.querySelector('[data-testid="excluir-cotacao-772"]'));
+    expect(api.delete.mock.calls[1]).toEqual(['/compras/cotacoes/772']);
+    expect(toast.error).toHaveBeenCalledWith(literal);
+    confirmar.mockRestore();
+  }, 10000);
+});
+
 // ═══ Etapa 78 (RN-78.06) — o botao "Documento (PDF)" da linha do pedido ═════════════════════
 //
 // O download e por BLOB (`responseType: 'blob'`) + `<a download>`, como todo PDF do app — nunca

@@ -597,13 +597,22 @@ const Compras = () => {
                       <Link to={`/compras/cotacoes/editar/${cotacao.id}`} className="btn-icon" title="Editar">
                         <FiEdit />
                       </Link>
-                      <button
-                        onClick={() => handleDelete(cotacao.id, 'cotacoes')}
-                        className="btn-icon btn-danger"
-                        title="Excluir"
-                      >
-                        <FiTrash2 />
-                      </button>
+                      {/* Etapa 281 (RN-281.01): a lixeira some da cotacao que ja gerou pedido — o mesmo
+                          criterio de `pedido_id` do "Gerar pedido", e SO ele (a rejeitada/cancelada sem
+                          pedido continua excluivel; o servidor aceita). Antes o comprador confirmava e
+                          levava o 409 "ja gerou o pedido — nao pode ser excluida", que o servidor
+                          mantem para lista desatualizada. Para excluir a convertida: excluir o pedido,
+                          que libera a cotacao (RN-F12). */}
+                      {!cotacao.pedido_id && (
+                        <button
+                          onClick={() => handleDelete(cotacao.id, 'cotacoes')}
+                          className="btn-icon btn-danger"
+                          title="Excluir"
+                          data-testid={`excluir-cotacao-${cotacao.id}`}
+                        >
+                          <FiTrash2 />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
