@@ -1,0 +1,8 @@
+*Concluído — leitor de QR por USB no almoxarifado*
+_30/11/2026_
+
+1. Tela Scanner aceita o leitor USB — estimado 1h · realizado 1h
+2. Ler o QR em qualquer tela (opcional) — estimado 1h30 · não feito
+
+*Total: estimado 1h (só o item 1) · realizado 1h*
+_Junto: se o leitor mandar o link com as letras trocadas (Caps Lock ligado), a leitura é corrigida e a tela abre, com um aviso para desligar o Caps Lock. O teste com o leitor de verdade fica para quando o aparelho chegar._
