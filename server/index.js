@@ -17218,8 +17218,22 @@ function ensureListaPrecosTables(cb) {
     )`, (e2) => {
       if (e2) return cb(e2);
       db.run(`CREATE INDEX IF NOT EXISTS idx_listas_precos_itens_lista ON listas_precos_itens(lista_id)`, () => {
-        listaPrecosTablesReady = true;
-        cb();
+        // Abas (30/11/2026: "vou subir uma planilha... tem que ter abas"): a lista guarda as abas da planilha (nome, colunas, total) e
+        // cada linha, a aba de onde veio. Listas de antes: abas NULL = uma aba só, com as colunas da lista.
+        db.all('PRAGMA table_info(listas_precos)', [], (eA, colsLista) => {
+          const temAbas = (colsLista || []).some((c) => c.name === 'abas');
+          db.run(temAbas ? 'SELECT 1' : 'ALTER TABLE listas_precos ADD COLUMN abas TEXT', [], () => {
+            db.all('PRAGMA table_info(listas_precos_itens)', [], (eB, colsItens) => {
+              const temAba = (colsItens || []).some((c) => c.name === 'aba');
+              db.run(temAba ? 'SELECT 1' : 'ALTER TABLE listas_precos_itens ADD COLUMN aba TEXT', [], () => {
+                db.run('CREATE INDEX IF NOT EXISTS idx_listas_precos_itens_aba ON listas_precos_itens(lista_id, aba)', () => {
+                  listaPrecosTablesReady = true;
+                  cb();
+                });
+              });
+            });
+          });
+        });
       });
     });
   });
@@ -17227,13 +17241,45 @@ function ensureListaPrecosTables(cb) {
 
 // Criar uma lista de preços a partir de uma planilha já parseada no navegador
 app.post('/api/comercial/listas-precos', authenticateToken, exigirComercialNasPropostas, (req, res) => {
-  const { nome, arquivo_nome, colunas, itens } = req.body || {};
+  const corpoLista = req.body || {};
+  const { nome, arquivo_nome } = corpoLista;
+  // 30/11/2026: `abas: [{ nome, colunas: [...], linhas: [[...], ...] }]` — a planilha inteira, cada aba com as suas colunas. Sem `abas`, o
+  // formato de antes (`colunas` + `itens` como objetos) vira uma aba só, sem nome.
+  let abasRecebidas = null;
+  if (Array.isArray(corpoLista.abas)) {
+    abasRecebidas = corpoLista.abas;
+    if (!nome || abasRecebidas.length === 0 || abasRecebidas.some((a) => !a || !Array.isArray(a.colunas) || !Array.isArray(a.linhas))) {
+      return res.status(400).json({ error: 'Envie nome e abas[] (cada uma com colunas[] e linhas[]).' });
+    }
+  }
+  const colunas = abasRecebidas ? [...new Set(abasRecebidas.flatMap((a) => a.colunas.map((c) => String(c))))] : corpoLista.colunas;
+  let itens = corpoLista.itens;
+  const abaDoItem = [];
+  if (abasRecebidas) {
+    itens = [];
+    abasRecebidas.forEach((a) => {
+      const nomeAba = String(a.nome == null ? '' : a.nome).trim() || 'Planilha';
+      a.linhas.forEach((linha) => {
+        const obj = {};
+        a.colunas.forEach((c, k) => { obj[String(c)] = Array.isArray(linha) ? (linha[k] == null ? '' : linha[k]) : ''; });
+        itens.push(obj);
+        abaDoItem.push(nomeAba);
+      });
+    });
+  }
   if (!nome || !Array.isArray(colunas) || !Array.isArray(itens)) {
     return res.status(400).json({ error: 'Envie nome, colunas[] e itens[].' });
   }
   if (itens.length === 0) {
     return res.status(400).json({ error: 'A planilha não tem linhas.' });
   }
+  const abasMeta = abasRecebidas
+    ? abasRecebidas.map((a) => ({
+      nome: String(a.nome == null ? '' : a.nome).trim() || 'Planilha',
+      colunas: a.colunas.map((c) => String(c)),
+      total: a.linhas.length,
+    })).filter((a) => a.total > 0)
+    : null;
   // Etapa 149 (RN-149.06, Fase 2 M-2): as linhas montadas ANTES de gravar a lista — um valor que nao vira texto (so pela integracao; a
   // tela manda texto) recusa sem deixar lista nenhuma.
   const nomeLista = String(nome).trim();
@@ -17248,7 +17294,7 @@ app.post('/api/comercial/listas-precos', authenticateToken, exigirComercialNasPr
     try {
       const item = itens[k];
       const busca = colunas.map((c) => item?.[c]).filter((v) => v != null).join(' ').toLowerCase();
-      linhas.push([JSON.stringify(item || {}), busca]);
+      linhas.push([JSON.stringify(item || {}), busca, abaDoItem[k] || null]);
     } catch (e) {
       return res.status(400).json({ error: `A linha ${k + 1} da planilha não pôde ser lida (${e.message}). A lista não foi criada.` });
     }
@@ -17256,8 +17302,8 @@ app.post('/api/comercial/listas-precos', authenticateToken, exigirComercialNasPr
   ensureListaPrecosTables((errTbl) => {
     if (errTbl) return res.status(500).json({ error: errTbl.message });
     db.run(
-      `INSERT INTO listas_precos (nome, arquivo_nome, colunas, total_itens, created_by) VALUES (?, ?, ?, ?, ?)`,
-      [nomeLista, arquivo_nome || null, JSON.stringify(colunas), itens.length, req.user.id],
+      `INSERT INTO listas_precos (nome, arquivo_nome, colunas, total_itens, created_by, abas) VALUES (?, ?, ?, ?, ?, ?)`,
+      [nomeLista, arquivo_nome || null, JSON.stringify(colunas), itens.length, req.user.id, abasMeta ? JSON.stringify(abasMeta) : null],
       function (errIns) {
         // Fase 2 M-3: o BUSY ao gravar a lista -> 503 (nada ficou; o client repete); outro erro, a mensagem do banco (a de antes).
         if (errIns) return isSqliteBusy(errIns) ? respondDbError(res, errIns, 'listas-precos') : res.status(500).json({ error: errIns.message });
@@ -17282,7 +17328,7 @@ app.post('/api/comercial/listas-precos', authenticateToken, exigirComercialNasPr
     );
   });
 });
-// 100 linhas x 3 parametros = 300, abaixo do limite antigo de 999 variaveis do SQLite.
+// 100 linhas x 4 parametros = 400, abaixo do limite antigo de 999 variaveis do SQLite.
 const LINHAS_POR_BLOCO_DA_LISTA = 100;
 function gravarLinhasDaListaEmBlocos(listaId, linhas, feito) {
   let i = 0;
@@ -17290,9 +17336,9 @@ function gravarLinhasDaListaEmBlocos(listaId, linhas, feito) {
     if (i >= linhas.length) return feito(null);
     const bloco = linhas.slice(i, i + LINHAS_POR_BLOCO_DA_LISTA);
     i += bloco.length;
-    const sql = 'INSERT INTO listas_precos_itens (lista_id, dados, busca) VALUES ' + bloco.map(() => '(?, ?, ?)').join(', ');
+    const sql = 'INSERT INTO listas_precos_itens (lista_id, dados, busca, aba) VALUES ' + bloco.map(() => '(?, ?, ?, ?)').join(', ');
     const params = [];
-    for (const l of bloco) params.push(listaId, l[0], l[1]);
+    for (const l of bloco) params.push(listaId, l[0], l[1], l[2] == null ? null : l[2]);
     db.run(sql, params, (err) => {
       if (err) {
         console.error('❌ Linhas da lista de preços: erro ao gravar o bloco que termina na linha', i, '-', err.message);
@@ -17336,13 +17382,18 @@ app.get('/api/comercial/listas-precos', authenticateToken, exigirComercialNasPro
 app.get('/api/comercial/listas-precos/:id', authenticateToken, exigirComercialNasPropostas, (req, res) => {
   ensureListaPrecosTables((errTbl) => {
     if (errTbl) return res.status(500).json({ error: errTbl.message });
-    db.get(`SELECT id, nome, arquivo_nome, colunas, total_itens, created_at FROM listas_precos WHERE id = ?`,
+    db.get(`SELECT lp.id, lp.nome, lp.arquivo_nome, lp.colunas, lp.total_itens, lp.created_at, lp.abas, u.nome AS criado_por
+            FROM listas_precos lp LEFT JOIN usuarios u ON lp.created_by = u.id WHERE lp.id = ?`,
       [req.params.id], (err, row) => {
         if (err) return res.status(500).json({ error: err.message });
         if (!row) return res.status(404).json({ error: 'Lista não encontrada' });
         let colunas = [];
         try { colunas = JSON.parse(row.colunas || '[]'); } catch (_) { colunas = []; }
-        res.json({ ...row, colunas });
+        let abas = null;
+        try { abas = row.abas ? JSON.parse(row.abas) : null; } catch (_) { abas = null; }
+        // Lista importada antes das abas: uma aba só, sem nome (o filtro por aba não se aplica a ela).
+        if (!Array.isArray(abas) || abas.length === 0) abas = [{ nome: null, colunas, total: row.total_itens }];
+        res.json({ ...row, colunas, abas });
       });
   });
 });
@@ -17358,6 +17409,10 @@ app.get('/api/comercial/listas-precos/:id/itens', authenticateToken, exigirComer
 
     const where = ['lista_id = ?'];
     const params = [id];
+    if (typeof req.query.aba === 'string' && req.query.aba !== '') {
+      where.push('aba = ?');
+      params.push(req.query.aba);
+    }
     if (q) {
       // cada termo precisa aparecer (AND) — busca mais útil
       q.split(/\s+/).filter(Boolean).forEach((termo) => {
@@ -17370,14 +17425,14 @@ app.get('/api/comercial/listas-precos/:id/itens', authenticateToken, exigirComer
     db.get(`SELECT COUNT(*) AS total FROM listas_precos_itens WHERE ${whereSql}`, params, (errC, countRow) => {
       if (errC) return res.status(500).json({ error: errC.message });
       db.all(
-        `SELECT id, dados FROM listas_precos_itens WHERE ${whereSql} ORDER BY id LIMIT ? OFFSET ?`,
+        `SELECT id, dados, aba FROM listas_precos_itens WHERE ${whereSql} ORDER BY id LIMIT ? OFFSET ?`,
         [...params, limit, offset],
         (err, rows) => {
           if (err) return res.status(500).json({ error: err.message });
           const itens = (rows || []).map((r) => {
             let dados = {};
             try { dados = JSON.parse(r.dados || '{}'); } catch (_) { dados = {}; }
-            return { _id: r.id, ...dados };
+            return { _id: r.id, _aba: r.aba || null, ...dados };
           });
           res.json({ total: countRow?.total || 0, limit, offset, itens });
         }

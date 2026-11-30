@@ -1,116 +1,160 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import * as XLSX from 'xlsx';
 import { toast } from 'react-toastify';
 import {
-  FiUploadCloud, FiSearch, FiTrash2, FiFileText, FiChevronLeft, FiChevronRight, FiList,
+  FiUploadCloud, FiSearch, FiTrash2, FiFileText, FiChevronLeft, FiChevronRight, FiX, FiLayers, FiCheck,
 } from 'react-icons/fi';
 import api from '../services/api';
+import { abasDaPlanilha, colunasNumericas } from './planilhaPrecos';
 import './ListaPrecos.css';
 
+/**
+ * Lista de Preços (30/11/2026: "vou subir uma planilha, mas tem que ser algo super profissional: tem que ter abas"). A planilha entra
+ * INTEIRA: cada aba vira uma aba da tela, como no Excel. A busca procura na aba aberta ou em todas (com a aba de cada item). Antes: só a
+ * primeira aba, o nome num prompt do navegador, um <select> de listas e uma tabela crua.
+ */
 const PAGE_SIZE = 50;
+const TODAS = '__todas__';
+
+const dataBR = (s) => {
+  if (!s) return '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s));
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+};
+const plural = (n, um, varios) => `${Number(n || 0).toLocaleString('pt-BR')} ${Number(n) === 1 ? um : varios}`;
 
 export default function ListaPrecos() {
   const fileRef = useRef(null);
   const [listas, setListas] = useState([]);
   const [listaId, setListaId] = useState('');
-  const [colunas, setColunas] = useState([]);
+  const [detalhe, setDetalhe] = useState(null); // { nome, arquivo_nome, created_at, criado_por, total_itens, abas: [{ nome, colunas, total }] }
+  const [aba, setAba] = useState(null); // índice da aba aberta
+  const [emTodas, setEmTodas] = useState(false); // a busca em todas as abas
   const [itens, setItens] = useState([]);
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
   const [busca, setBusca] = useState('');
-  const [enviando, setEnviando] = useState(false);
   const [carregando, setCarregando] = useState(false);
+  const [importacao, setImportacao] = useState(null); // { arquivo, nome, abas: [{ nome, colunas, linhas, incluir }] }
+  const [enviando, setEnviando] = useState(false);
 
   const carregarListas = useCallback(async () => {
     try {
       const { data } = await api.get('/comercial/listas-precos');
       setListas(data || []);
-      // seleciona a primeira automaticamente se nenhuma estiver selecionada
       setListaId((atual) => atual || (data && data[0] ? String(data[0].id) : ''));
     } catch (e) {
       toast.error('Erro ao carregar as listas de preços.');
     }
   }, []);
-
   useEffect(() => { carregarListas(); }, [carregarListas]);
 
-  // Carrega colunas quando troca de lista
+  // Troca de lista: as abas dela.
   useEffect(() => {
-    if (!listaId) { setColunas([]); setItens([]); setTotal(0); return; }
+    if (!listaId) { setDetalhe(null); setItens([]); setTotal(0); return undefined; }
     let cancel = false;
     (async () => {
       try {
         const { data } = await api.get(`/comercial/listas-precos/${listaId}`);
-        if (!cancel) { setColunas(data.colunas || []); setOffset(0); }
+        if (cancel) return;
+        setDetalhe(data);
+        setAba(0); setOffset(0); setBusca(''); setEmTodas(false);
       } catch (e) {
-        if (!cancel) setColunas([]);
+        if (!cancel) setDetalhe(null);
       }
     })();
     return () => { cancel = true; };
   }, [listaId]);
 
-  // Carrega itens (busca + paginação)
+  const abas = useMemo(() => (detalhe && Array.isArray(detalhe.abas) ? detalhe.abas : []), [detalhe]);
+  const abaAtual = abas[aba] || null;
+  const buscandoEmTodas = emTodas && busca.trim() !== '';
+  // Aba sem nome = lista importada antes das abas: o servidor não filtra por ela.
+  const filtroAba = buscandoEmTodas || !abaAtual || abaAtual.nome == null ? '' : abaAtual.nome;
+
+  // Itens (aba, busca, página).
   useEffect(() => {
-    if (!listaId) return;
+    if (!listaId || !detalhe) return undefined;
     let cancel = false;
     setCarregando(true);
     const t = setTimeout(async () => {
       try {
-        const { data } = await api.get(`/comercial/listas-precos/${listaId}/itens`, {
-          params: { q: busca, limit: PAGE_SIZE, offset },
-        });
+        const params = { q: busca, limit: PAGE_SIZE, offset };
+        if (filtroAba) params.aba = filtroAba;
+        const { data } = await api.get(`/comercial/listas-precos/${listaId}/itens`, { params });
         if (!cancel) { setItens(data.itens || []); setTotal(data.total || 0); }
       } catch (e) {
         if (!cancel) { setItens([]); setTotal(0); }
       } finally {
         if (!cancel) setCarregando(false);
       }
-    }, 250); // debounce da busca
+    }, 250);
     return () => { cancel = true; clearTimeout(t); };
-  }, [listaId, busca, offset]);
+  }, [listaId, detalhe, filtroAba, busca, offset]);
 
+  // Colunas da tabela: as da aba aberta; buscando em todas, a "Aba" na frente e as colunas com valor nos itens achados.
+  const colunas = useMemo(() => {
+    // Em todas as abas: só as colunas que têm valor nos itens achados (as das outras abas ficariam vazias).
+    if (buscandoEmTodas) {
+      const todas = [...new Set(abas.flatMap((a) => a.colunas || []))];
+      return ['__aba__', ...todas.filter((c) => itens.some((i) => i && i[c] != null && String(i[c]).trim() !== ''))];
+    }
+    return (abaAtual && abaAtual.colunas) || [];
+  }, [buscandoEmTodas, abas, abaAtual, itens]);
+  const numericas = useMemo(() => colunasNumericas(colunas, itens), [colunas, itens]);
+
+  // ── Importação: lê TODAS as abas e abre a janela para escolher ────────────────────────────
   const onArquivo = async (e) => {
     const file = e.target.files?.[0];
+    if (fileRef.current) fileRef.current.value = '';
     if (!file) return;
-    setEnviando(true);
     try {
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf);
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      const json = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
-      if (!json.length) {
-        toast.error('A planilha está vazia ou sem cabeçalho.');
+      const wb = XLSX.read(await file.arrayBuffer());
+      const lidas = abasDaPlanilha(XLSX, wb);
+      if (!lidas.some((a) => a.linhas.length > 0)) {
+        toast.error('Nenhuma aba da planilha tem linhas com cabeçalho.');
         return;
       }
-      const cols = Object.keys(json[0]);
-      const nomeBase = file.name.replace(/\.(xlsx|xls|csv)$/i, '');
-      const nome = window.prompt('Nome desta lista de preços:', nomeBase) || nomeBase;
+      setImportacao({
+        arquivo: file.name,
+        nome: file.name.replace(/\.(xlsx|xls|csv)$/i, ''),
+        abas: lidas.map((a) => ({ ...a, incluir: a.linhas.length > 0 })),
+      });
+    } catch (err) {
+      toast.error('Não foi possível ler o arquivo. Use .xlsx, .xls ou .csv.');
+    }
+  };
+
+  const abasEscolhidas = importacao ? importacao.abas.filter((a) => a.incluir && a.linhas.length > 0) : [];
+  const confirmarImportacao = async () => {
+    if (!importacao || abasEscolhidas.length === 0) return;
+    const nome = importacao.nome.trim() || importacao.arquivo;
+    setEnviando(true);
+    try {
       const { data } = await api.post('/comercial/listas-precos', {
         nome,
-        arquivo_nome: file.name,
-        colunas: cols,
-        itens: json,
+        arquivo_nome: importacao.arquivo,
+        abas: abasEscolhidas.map((a) => ({ nome: a.nome, colunas: a.colunas, linhas: a.linhas })),
       });
-      toast.success(`Lista "${nome}" importada (${data.total_itens} itens).`);
+      toast.success(`"${nome}" importada: ${plural(data.total_itens, 'item', 'itens')} em ${plural(abasEscolhidas.length, 'aba', 'abas')}.`);
+      setImportacao(null);
       await carregarListas();
       setListaId(String(data.id));
-      setBusca('');
     } catch (err) {
       toast.error(err.response?.data?.error || 'Erro ao importar a planilha.');
     } finally {
       setEnviando(false);
-      if (fileRef.current) fileRef.current.value = '';
     }
   };
 
   const excluirLista = async () => {
-    if (!listaId) return;
-    const lista = listas.find((l) => String(l.id) === String(listaId));
-    if (!window.confirm(`Excluir a lista "${lista?.nome || ''}"? Esta ação não pode ser desfeita.`)) return;
+    if (!listaId || !detalhe) return;
+    if (!window.confirm(`Excluir a lista "${detalhe.nome}"? Esta ação não pode ser desfeita.`)) return;
     try {
       await api.delete(`/comercial/listas-precos/${listaId}`);
       toast.success('Lista excluída.');
       setListaId('');
+      setDetalhe(null);
       await carregarListas();
     } catch (e) {
       toast.error('Erro ao excluir a lista.');
@@ -119,54 +163,86 @@ export default function ListaPrecos() {
 
   const pagina = Math.floor(offset / PAGE_SIZE) + 1;
   const totalPaginas = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const totalAbas = abas.length;
 
   return (
     <div className="lp-page">
-      <div className="lp-header">
+      <header className="lp-header">
         <div>
-          <h1><FiList /> Lista de Preços</h1>
-          <p>Importe uma planilha de preços e pesquise os itens dentro do sistema</p>
+          <h1>Lista de Preços</h1>
+          <p>As tabelas de preço importadas das planilhas, com as abas de cada uma.</p>
         </div>
         <div className="lp-header-actions">
-          <button className="lp-btn lp-btn-primary" onClick={() => fileRef.current?.click()} disabled={enviando}>
-            <FiUploadCloud /> {enviando ? 'Importando...' : 'Importar planilha'}
+          {listas.length > 1 && (
+            <select className="lp-select-lista" value={listaId} onChange={(e) => setListaId(e.target.value)} aria-label="Lista de preços">
+              {listas.map((l) => <option key={l.id} value={l.id}>{l.nome}</option>)}
+            </select>
+          )}
+          <button type="button" className="lp-btn lp-btn-primary" onClick={() => fileRef.current?.click()}>
+            <FiUploadCloud /> Importar planilha
           </button>
-          <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" hidden onChange={onArquivo} />
+          <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" hidden onChange={onArquivo} data-testid="lp-arquivo" />
         </div>
-      </div>
+      </header>
 
       {listas.length === 0 ? (
         <div className="lp-vazio">
-          <FiFileText size={42} />
+          <div className="lp-vazio-icone"><FiFileText /></div>
           <h3>Nenhuma lista de preços ainda</h3>
-          <p>Clique em <strong>Importar planilha</strong> e selecione um arquivo .xlsx, .xls ou .csv.</p>
+          <p>Importe a planilha de preços (.xlsx, .xls ou .csv). Todas as abas entram, cada uma vira uma aba aqui.</p>
+          <button type="button" className="lp-btn lp-btn-primary" onClick={() => fileRef.current?.click()}><FiUploadCloud /> Importar planilha</button>
         </div>
-      ) : (
-        <>
-          <div className="lp-toolbar">
-            <div className="lp-select-wrap">
-              <label>Lista</label>
-              <select value={listaId} onChange={(e) => { setListaId(e.target.value); setBusca(''); setOffset(0); }}>
-                {listas.map((l) => (
-                  <option key={l.id} value={l.id}>
-                    {l.nome} ({l.total_itens} itens)
-                  </option>
-                ))}
-              </select>
+      ) : detalhe && (
+        <section className="lp-painel">
+          <div className="lp-info">
+            <div className="lp-info-titulo">
+              <h2>{detalhe.nome}</h2>
+              <span className="lp-info-meta">
+                {plural(detalhe.total_itens, 'item', 'itens')} · {plural(totalAbas, 'aba', 'abas')}
+                {detalhe.created_at ? ` · importada em ${dataBR(detalhe.created_at)}` : ''}
+                {detalhe.criado_por ? ` por ${detalhe.criado_por}` : ''}
+                {detalhe.arquivo_nome ? ` · ${detalhe.arquivo_nome}` : ''}
+              </span>
             </div>
+            <button type="button" className="lp-icone-btn lp-icone-perigo" onClick={excluirLista} title="Excluir esta lista" aria-label="Excluir esta lista">
+              <FiTrash2 />
+            </button>
+          </div>
+
+          {totalAbas > 1 && (
+            <nav className="lp-abas" role="tablist" aria-label="Abas da planilha">
+              {abas.map((a, i) => (
+                <button
+                  key={`${a.nome}-${i}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={!buscandoEmTodas && i === aba}
+                  className={`lp-aba${!buscandoEmTodas && i === aba ? ' ativa' : ''}`}
+                  onClick={() => { setAba(i); setOffset(0); setEmTodas(false); }}
+                >
+                  {a.nome || 'Planilha'} <span className="lp-aba-n">{Number(a.total || 0).toLocaleString('pt-BR')}</span>
+                </button>
+              ))}
+            </nav>
+          )}
+
+          <div className="lp-toolbar">
             <div className="lp-search">
               <FiSearch />
               <input
                 type="text"
-                placeholder="Buscar preço por código, descrição..."
+                placeholder={buscandoEmTodas || totalAbas <= 1 ? 'Buscar por código, descrição, preço…' : `Buscar em ${abaAtual?.nome || 'esta aba'}…`}
                 value={busca}
                 onChange={(e) => { setBusca(e.target.value); setOffset(0); }}
+                aria-label="Buscar na lista de preços"
               />
+              {busca && <button type="button" className="lp-limpar" onClick={() => { setBusca(''); setOffset(0); }} aria-label="Limpar busca"><FiX /></button>}
             </div>
-            {listaId && (
-              <button className="lp-btn lp-btn-danger" onClick={excluirLista} title="Excluir esta lista">
-                <FiTrash2 /> Excluir lista
-              </button>
+            {totalAbas > 1 && (
+              <div className="lp-segmento" role="group" aria-label="Onde buscar">
+                <button type="button" className={!emTodas ? 'ativo' : ''} onClick={() => { setEmTodas(false); setOffset(0); }}>Nesta aba</button>
+                <button type="button" className={emTodas ? 'ativo' : ''} onClick={() => { setEmTodas(true); setOffset(0); }}><FiLayers /> Todas as abas</button>
+              </div>
             )}
           </div>
 
@@ -174,18 +250,22 @@ export default function ListaPrecos() {
             <table className="lp-table">
               <thead>
                 <tr>
-                  {colunas.map((c) => <th key={c}>{c}</th>)}
+                  {colunas.map((c) => (
+                    <th key={c} className={numericas.has(c) ? 'num' : ''}>{c === '__aba__' ? 'Aba' : c}</th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                {carregando ? (
-                  <tr><td colSpan={colunas.length || 1} className="lp-msg">Carregando...</td></tr>
+                {carregando && itens.length === 0 ? (
+                  <tr><td colSpan={colunas.length || 1} className="lp-msg">Carregando…</td></tr>
                 ) : itens.length === 0 ? (
-                  <tr><td colSpan={colunas.length || 1} className="lp-msg">Nenhum item encontrado.</td></tr>
+                  <tr><td colSpan={colunas.length || 1} className="lp-msg">{busca ? 'Nenhum item encontrado para esta busca.' : 'Esta aba não tem itens.'}</td></tr>
                 ) : (
                   itens.map((item) => (
                     <tr key={item._id}>
-                      {colunas.map((c) => <td key={c}>{item[c] != null ? String(item[c]) : ''}</td>)}
+                      {colunas.map((c) => (c === '__aba__'
+                        ? <td key={c}><span className="lp-tag-aba">{item._aba || '—'}</span></td>
+                        : <td key={c} className={numericas.has(c) ? 'num' : ''}>{item[c] != null ? String(item[c]) : ''}</td>))}
                     </tr>
                   ))
                 )}
@@ -193,21 +273,69 @@ export default function ListaPrecos() {
             </table>
           </div>
 
-          <div className="lp-footer">
-            <span className="lp-total">{total} item(ns){busca ? ' encontrado(s)' : ''}</span>
+          <footer className="lp-footer">
+            <span className="lp-total">
+              {busca ? `${plural(total, 'item encontrado', 'itens encontrados')}${buscandoEmTodas ? ' em todas as abas' : ''}` : plural(total, 'item', 'itens')}
+            </span>
             {total > PAGE_SIZE && (
               <div className="lp-paginacao">
-                <button disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>
-                  <FiChevronLeft /> Anterior
-                </button>
-                <span>Página {pagina} de {totalPaginas}</span>
-                <button disabled={pagina >= totalPaginas} onClick={() => setOffset(offset + PAGE_SIZE)}>
-                  Próxima <FiChevronRight />
-                </button>
+                <button type="button" disabled={offset === 0} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))} aria-label="Página anterior"><FiChevronLeft /></button>
+                <span>{pagina} de {totalPaginas}</span>
+                <button type="button" disabled={pagina >= totalPaginas} onClick={() => setOffset(offset + PAGE_SIZE)} aria-label="Próxima página"><FiChevronRight /></button>
               </div>
             )}
+          </footer>
+        </section>
+      )}
+
+      {importacao && (
+        <div className="lp-janela-fundo" role="presentation" onClick={() => !enviando && setImportacao(null)}>
+          <div className="lp-janela" role="dialog" aria-modal="true" aria-label="Importar planilha" onClick={(e) => e.stopPropagation()}>
+            <div className="lp-janela-topo">
+              <h3>Importar planilha</h3>
+              <button type="button" className="lp-icone-btn" onClick={() => setImportacao(null)} disabled={enviando} aria-label="Fechar"><FiX /></button>
+            </div>
+            <p className="lp-janela-arquivo"><FiFileText /> {importacao.arquivo}</p>
+            <label className="lp-campo">
+              <span>Nome da lista</span>
+              <input type="text" value={importacao.nome} onChange={(e) => setImportacao((x) => ({ ...x, nome: e.target.value }))} autoFocus />
+            </label>
+            <div className="lp-janela-abas-titulo">
+              {plural(importacao.abas.length, 'aba encontrada', 'abas encontradas')} — marque as que entram
+            </div>
+            <ul className="lp-janela-abas">
+              {importacao.abas.map((a, i) => {
+                const semLinhas = a.linhas.length === 0;
+                return (
+                  <li key={`${a.nome}-${i}`} className={semLinhas ? 'vazia' : ''}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={a.incluir && !semLinhas}
+                        disabled={semLinhas}
+                        onChange={(e) => setImportacao((x) => ({ ...x, abas: x.abas.map((b, j) => (j === i ? { ...b, incluir: e.target.checked } : b)) }))}
+                      />
+                      <span className="lp-janela-aba-nome">{a.nome}</span>
+                      <span className="lp-janela-aba-n">{semLinhas ? 'sem linhas' : plural(a.linhas.length, 'linha', 'linhas')}</span>
+                    </label>
+                    {!semLinhas && (
+                      <div className="lp-janela-colunas">
+                        {a.colunas.slice(0, 6).map((c) => <span key={c}>{c}</span>)}
+                        {a.colunas.length > 6 && <span className="mais">+{a.colunas.length - 6}</span>}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="lp-janela-acoes">
+              <button type="button" className="lp-btn lp-btn-sec" onClick={() => setImportacao(null)} disabled={enviando}>Cancelar</button>
+              <button type="button" className="lp-btn lp-btn-primary" onClick={confirmarImportacao} disabled={enviando || abasEscolhidas.length === 0}>
+                <FiCheck /> {enviando ? 'Importando…' : `Importar ${plural(abasEscolhidas.length, 'aba', 'abas')}`}
+              </button>
+            </div>
           </div>
-        </>
+        </div>
       )}
     </div>
   );
