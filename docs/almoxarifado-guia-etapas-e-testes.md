@@ -5,7 +5,7 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-11-30 (Etapa 280 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-11-30 (Etapa 282 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 30/11/2026: Etapa 281 (Compras) fechada** — na lista de cotações a lixeira só aparece na cotação que ainda não gerou
 > pedido, como o *Gerar pedido* (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 281; decisão B96 de lá).
@@ -15,7 +15,12 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o
 > próximo era o item 5 (saída com lote valida a prateleira do lote, C543) — **feito na Etapa 239**, abaixo.
 >
-> **O desenvolvimento parou aqui: Etapa 280 fechada — 2026-11-30.** **A Ordem de Serviço da Fábrica grava as datas e o resto do
+> **O desenvolvimento parou aqui: Etapa 282 fechada — 2026-11-30.** **Salvar um cliente ou uma oportunidade que não existe mais avisa:**
+> *"Cliente não encontrado"* / *"Oportunidade não encontrada"* em vez de "atualizado com sucesso" sem gravar nada; o mesmo para desativar
+> cliente, excluir oportunidade e salvar ou excluir atividade (D (138); núcleo/Comercial, estimativa própria de 30/11). **Sem consulta antes
+> do deploy.** **Nenhum clique foi dado** (roteiro na seção da 282). **Onde parou, exatamente:** a **282 está fechada**; a próxima está no fim
+> do plano da 282.
+> *Antes:* **Etapa 280 fechada — 2026-11-30.** **A Ordem de Serviço da Fábrica grava as datas e o resto do
 > formulário:** *Data Entrega*, *Data Conferência*, entrada do pedido, ordem de produção e os campos de detalhe (equipamento, documentações,
 > inspeção, teste final, conferente, assinatura) deixam de sumir ao salvar, e o PDF gerado depois imprime a entrega e a conferência salvas
 > (C423; núcleo/Fábrica, estimativa própria de 30/11). **Sem consulta antes do deploy.** **Nenhum clique foi dado** (roteiro na seção da 280).
@@ -7552,6 +7557,37 @@ calado).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor) provam,
 escrito para você conferir à mão — em especial o passo 1 pela conferência da nota não foi medido na tela.
+
+## Etapa 282 — Salvar um cliente ou uma oportunidade que não existe mais avisa (ENTREGUE — 2026-11-30)
+
+**Em uma frase:** salvar um cliente ou uma oportunidade que não existe mais (apagado por outra pessoa com a tela aberta, ou um endereço com
+número errado) respondia *"atualizado com sucesso"* sem gravar nada; agora responde *"Cliente não encontrado"* ou *"Oportunidade não
+encontrada"* e nada muda. O mesmo para desativar um cliente, excluir uma oportunidade e salvar ou excluir uma atividade (*"Atividade não
+encontrada"*). *(Não é do Almoxarifado: é do Comercial; está aqui porque o aviso nasceu numa etapa deste guia.)*
+
+| Antes | Agora |
+|---|---|
+| Salvar o **Editar** de um cliente que não existe: volta para a lista como se tivesse salvo | Alerta *"Cliente não encontrado"*; o formulário fica aberto |
+| Lembrete de proposta no calendário de Atividades → Salvar: *"Atividade atualizada com sucesso!"* e nada mudava | *"Erro ao atualizar atividade. Tente novamente."* — o lembrete se muda na proposta |
+| Cliente, oportunidade e atividade que existem | Salvam, desativam e excluem como antes |
+
+**Roteiro de teste manual (≈2 min):**
+
+1. Entre como **administrador**. **Comercial → Clientes** → **Editar** num cliente. **Salvar** sem mexer. **Confira:** volta para a lista.
+2. Abra o **Editar** de novo e troque, no endereço do navegador, o número do fim (*…/clientes/editar/N*) por *99999*; Enter. **Confira:** o
+   alerta *"Erro ao carregar cliente"* e o formulário vazio.
+3. Preencha a *Razão Social* e clique **Salvar**. **Confira:** o alerta *"Cliente não encontrado"*; a tela continua no formulário; na lista
+   não apareceu cliente novo.
+4. **Comercial → Atividades** → visão **Calendário**. Clique num **lembrete de proposta** (uma proposta com lembrete marcado): abre a janela
+   do lembrete e também a de editar atividade. Feche a do lembrete e clique **Salvar** na de editar.
+   **Confira:** *"Erro ao atualizar atividade. Tente novamente."* (antes: sucesso, e o lembrete continuava igual — aviso C564).
+5. Ainda no calendário, abra uma **atividade** de verdade, mude o título e salve. **Confira:** *"Atividade atualizada com sucesso!"*.
+
+**O que esta etapa NÃO cobre:** o desativar cliente e o calendário mostram o aviso de erro fixo da tela, não a frase do servidor — **D (282)**;
+o lembrete de proposta continua abrindo o editor de atividade no calendário (aviso **C564** do documento de novidades).
+
+*Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que o teste automático (servidor de verdade) prova, escrito para você
+conferir à mão.
 
 ## Etapa 280 — A Ordem de Serviço da Fábrica grava as datas e o resto do formulário (ENTREGUE — 2026-11-30)
 

@@ -11,7 +11,12 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-11-30):** **Etapa 280 fechada** (**a Ordem de Serviço da Fábrica grava as datas e o resto do
+> **Onde o desenvolvimento está (2026-11-30):** **Etapa 282 fechada** (**salvar um cliente ou uma oportunidade que não existe mais avisa —
+> *"Cliente não encontrado"* / *"Oportunidade não encontrada"* em vez de "atualizado com sucesso" sem gravar nada; o mesmo para desativar
+> cliente, excluir oportunidade e salvar ou excluir atividade** — núcleo/Comercial, estimativa própria de 30/11; **D (138)** resolvido; decisão
+> **B1667**; aviso novo **C564** (o lembrete de proposta no calendário de Atividades); limitação **D (282)**; verificação **F (282)**; sem
+> consulta antes do deploy). **Próxima:** fim do plano da 282.
+> Antes: **Etapa 280 fechada** (**a Ordem de Serviço da Fábrica grava as datas e o resto do
 > formulário: Data Entrega, Data Conferência, entrada do pedido, ordem de produção e os 28 campos de detalhe deixam de sumir ao salvar, e o PDF
 > gerado depois imprime a entrega e a conferência salvas** — estimativa própria de 30/11; **C423** resolvido (estava incompleto: eram 32
 > campos, não 4); decisões **B1663** a **B1666**; aviso novo **C563** (o salvar da tela de detalhes); limitação **D (280)**; verificação
@@ -4968,7 +4973,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -15879,6 +15884,16 @@ estão sempre vazios. **Escolhido:** não mexer (fora da C423). **Descartado:** 
 **O que fica:** se um dia alguma tela ou integração gravar o início da OS, o **Salvar** do formulário da Fábrica o apagará — junto com essa tela,
 aplicar a **B1663** a eles.
 
+**B1667 (NOVA, da Etapa 282; decisão do agente) — salvar ou excluir o que não existe responde "não encontrado", também nas atividades e nas
+exclusões.** A pendência (**D (138)**) nomeava só o salvar do cliente e da oportunidade. Medido: o mesmo valia para **desativar** um cliente,
+**excluir** uma oportunidade e **salvar** ou **excluir** uma atividade — todas respondiam sucesso sem mexer em nada. **Escolhido:** as seis
+respondem *"Cliente não encontrado"*, *"Oportunidade não encontrada"* ou *"Atividade não encontrada"* (as frases que a abertura do cliente e as
+atividades da Fábrica já usam), conferindo pelo próprio comando de gravar (nenhum intervalo entre conferir e gravar). O obrigatório vazio
+(*"Razão social é obrigatória"*, *"Título é obrigatório"*) continua vindo antes. Desativar um cliente já inativo continua com sucesso (ele
+existe). **Descartado:** só as duas rotas da pendência (deixaria quatro iguais respondendo o falso sucesso); ler o registro antes de gravar
+(abre uma janela e não acrescenta nada). **Efeito na tela:** no **Editar** do cliente aparece o alerta *"Cliente não encontrado"* e o
+formulário fica aberto; o desativar e o calendário de Atividades mostram o aviso de erro que já tinham. **Reversível.**
+
 **B1661 (NOVA, da Etapa 279; decisão do agente) — o link que o leitor USB manda com as letras trocadas é corrigido, e de dois jeitos
 diferentes.** O planejamento pedia decidir se o Scanner tolera o link em maiúsculas (leitor com Caps Lock ou configurado errado) e medir se baixar
 o caminho bastava. Medido: não basta — todas as telas leem os nomes dos parâmetros em minúsculo (`material_id`, `loc`, `sobra_id`…), e o
@@ -20945,6 +20960,14 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
      editadas e o botão **SALVAR ALTERAÇÕES** responde *"Alterações salvas com sucesso"* — mas nada vai para o servidor: ao reabrir, as especificações são
      as de antes, e o PDF também. **O que fazer:** não editar as especificações por essa tela; elas vêm da proposta. Gravar é uma etapa
      própria (a gravação dos itens da OS existe, mas não recebe as especificações) ou tirar a edição da tela — pergunta de produto.
+564. **NOVO (da medição da Etapa 282; do Comercial, anterior a ela; lido no código) — o lembrete de proposta abre o editor de atividade no
+     calendário, e o salvar e o excluir dele não fazem nada.** Em **Comercial → Atividades**, na visão **Calendário**, o lembrete de uma proposta
+     aparece junto das atividades e o clique abre a janela do lembrete **e também** a de editar e excluir atividade (as
+     duas telas tratam o clique; lido no código, não clicado). Até a Etapa 282, **Salvar** mostrava *"Atividade
+     atualizada com sucesso!"* e **Excluir** *"Atividade excluída com sucesso!"*, e o lembrete voltava igual ao recarregar. Desde a 282 aparece
+     *"Erro ao atualizar atividade. Tente novamente."* (ou *"Erro ao excluir atividade. Tente novamente."*) — honesto, mas tentar de novo não
+     adianta. **O que fazer:** o lembrete se muda (ou se apaga) na própria proposta. Consertar é tirar a edição do lembrete no calendário (ou
+     levar ao lembrete da proposta) — etapa própria, de tela.
 
 
 ### D. Limitações declaradas— são decisão, não esquecimento
@@ -22258,7 +22281,9 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   próxima, com cliente, pula um número.
 - **(138) A gravação dos itens da proposta** não passa pela fila de gravações do sistema; se uma renumeração falhar no mesmo milissegundo,
   ela ainda pode ser desfeita junto (a **D (137)**; a janela ficou menor, não fechou).
-- **(138) Salvar um cliente ou uma oportunidade que não existe** continua respondendo sucesso sem gravar nada (como sempre).
+- **✅ RESOLVIDO NA ETAPA 282 — (138) Salvar um cliente ou uma oportunidade que não existe** continuava respondendo sucesso sem gravar
+  nada (como sempre). Desde a 282 responde *"Cliente não encontrado"* / *"Oportunidade não encontrada"* e nada muda (**B1667**, que estendeu
+  o mesmo às exclusões e às atividades).
 - **(138) Criar proposta com título só de espaços** continua aceito (a edição recusa); a regra da criação não mudou.
 - **(138) O formulário de propostas não mostra** projeto, contatos da proposta, idioma, moeda, incoterm e unidade de negócio — agora apenas
   não os apaga. Mudá-los só pela API.
@@ -22319,6 +22344,10 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(282) Salvar o que não existe, o que ficou de fora.** (1) O desativar cliente e o calendário de Atividades mostram o aviso de erro fixo
+  que já tinham (*"Erro ao desativar cliente"*, *"Erro ao atualizar atividade. Tente novamente."*), não a frase *"… não encontrado"* do
+  servidor; só o **Editar** do cliente mostra a frase. (2) O lembrete de proposta no calendário (**C564**). (3) As outras rotas de gravar do
+  Comercial (projetos, logo do cliente) não foram revistas aqui; a proposta já respondia *"Proposta não encontrada"*.
 - **(280) O formulário da OS que grava tudo, o que ficou de fora.** (1) Um texto do formulário apagado (deixado em branco) volta, ao reabrir, com
   o padrão da tela — *Revisão* 00, *Frete* EXW, *Montagem* Inclusa, *Nível Necessidade* Normal, *Equipamento* PADRÃO, *Área de Instalação* Segura
   — e é gravado assim no próximo **Salvar** (a tela preenche o padrão quando o campo está vazio; o servidor grava o que ela manda). (2) O
@@ -24112,6 +24141,12 @@ de verdade, em pasta vazia), a margem nas quatro portas (13 cenários) e o edito
 Etapa 139 no guia — numa proposta padrão, **Comercial → Propostas → Preview editável**, "+ cláusula" na CONSIDERAÇÃO FINAL, escrever,
 salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consideração final 5.26 na página de assinatura) e baixar o PDF
 (o mesmo); e "+ cláusula" deixada em branco + salvar (a consideração final continua 5.25).
+
+**(282) Nenhum clique foi dado.** As seis respostas foram provadas pela rota, com o servidor de verdade numa pasta vazia (5 cenários: o
+  que não existe recebe a frase e nada muda; o que existe continua salvando, desativando e excluindo). Vale 2 minutos: o roteiro da Etapa 282
+  no guia (o **Editar** de um cliente com um número que não existe, e o lembrete de proposta no calendário de Atividades).
+  **E a suíte automática inteira do servidor não terminou** nesta etapa (a máquina ficou sem memória e a rodada foi encerrada na metade, sem
+  falha nova até ali): rodá-la de novo antes do deploy.
 
 **(280) Nenhum clique foi dado.** A gravação foi provada pela rota, com o servidor de verdade numa pasta vazia (13 cenários: o formulário
   inteiro salvo e relido pela OS e pela lista, salvar de novo sem mexer, campo que não vem, data inválida que não grava nada, a Nova OS, a OS do
@@ -38567,8 +38602,8 @@ revisões mostra só *Valor Total*. `{"titulo": "x"}` → a revisão não muda.
 1. **Duas gravações da mesma proposta ao mesmo tempo pela API**, quando uma traz status, margem, motivo ou data de fechamento: a que leu o
    valor velho é recusada (409) e quem integra precisa tentar de novo (D (138)). A tela não recebe esta recusa por causa dela mesma.
 2. **A classificação de área do produto não se apaga** pela tela nem pela API (**C297**) — o vazio mantém a anterior.
-3. **Salvar um cliente ou uma oportunidade que não existe** continua respondendo sucesso sem gravar nada (D (138)); a criação de proposta
-   com título só de espaços continua aceita (D (138)).
+3. **Salvar um cliente ou uma oportunidade que não existe** continua respondendo sucesso sem gravar nada (D (138)) — *resolvido na Etapa
+   282: responde "não encontrado"*; a criação de proposta com título só de espaços continua aceita (D (138)).
 4. **O formulário de propostas da tela** continua sem mostrar projeto, contatos da proposta, idioma, moeda, incoterm e unidade de negócio —
    agora só não os apaga.
 5. **A verificação de que quem salva é o dono da proposta** e o filtro por permissão do histórico continuam esperando vocês (Fase 12 da spec
@@ -46645,12 +46680,62 @@ final inválido. Use verdadeiro ou falso."*, *"Documentações inválidas. Envie
 - Texto do formulário apagado volta, ao reabrir, com o padrão da tela (**D (280)**). Datas de início/conclusão e custo real da OS — **B1666**.
 - O PDF já guardado só muda ao **Gerar PDF** de novo. Nenhum clique foi dado — **F (280)**.
 
+## Etapa 282 — Salvar um cliente ou uma oportunidade que não existe mais avisa (2026-11-30)
+
+Quando alguém abre o **Editar** de um cliente e, enquanto isso, outra pessoa o apaga (ou o endereço da tela aponta para um cliente que não
+existe), o **Salvar** respondia *"Cliente atualizado com sucesso"* e não gravava nada: quem salvou ia embora achando que estava salvo. O mesmo
+valia para a oportunidade, para **desativar** um cliente, para **excluir** uma oportunidade e para **salvar** ou **excluir** uma atividade da
+agenda. Agora o sistema diz que o registro não foi encontrado e nada muda. Resolve a **D (138)**. Estimativa própria de 30/11 (45 min).
+Decisão do agente: **B1667**. Aviso novo: **C564**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Salvar um cliente que não existe: *"Cliente atualizado com sucesso"*, nada gravado | *"Cliente não encontrado"*, nada gravado; o formulário fica aberto |
+| Salvar uma oportunidade que não existe: *"Oportunidade atualizada com sucesso"* | *"Oportunidade não encontrada"* |
+| Desativar um cliente que não existe: *"Cliente desativado com sucesso"* | *"Cliente não encontrado"* (na lista, o aviso *"Erro ao desativar cliente"*) |
+| Excluir uma oportunidade que não existe (ou já excluída): *"Oportunidade excluída com sucesso"* | *"Oportunidade não encontrada"* |
+| Salvar ou excluir uma atividade que não existe: *"Atividade atualizada/excluída com sucesso"* | *"Atividade não encontrada"* (no calendário, o aviso de erro da tela) |
+
+### As regras, com o cenário exato
+
+**1. O cliente que não existe (RN-282.01).** Entre como administrador, **Comercial → Clientes**, abra o **Editar** de um cliente (o endereço
+fica *…/comercial/clientes/editar/N*). Troque o número no endereço por um que não existe (ex.: *99999*) e recarregue: aparece o alerta *"Erro ao carregar cliente"* e a tela abre vazia. Preencha
+a *Razão Social* e clique **Salvar**: aparece o alerta *"Cliente não encontrado"*, a tela continua no formulário e nenhum cliente novo aparece
+na lista. No cliente que existe, **Salvar** continua voltando para a lista com a alteração gravada.
+
+**2. A oportunidade que não existe (RN-282.02/.03).** Pela API: *PUT /api/oportunidades/99999* com *{"etapa": "fechamento"}* → 404 *"Oportunidade
+não encontrada"*. Excluir duas vezes a mesma oportunidade: a primeira *"Oportunidade excluída com sucesso"*, a segunda *"Oportunidade não
+encontrada"*. (A tela de oportunidades não tem editar nem excluir hoje; a regra vale para quem integra.)
+
+**3. Desativar (RN-282.03).** Desativar um cliente já inativo continua com sucesso (ele existe). Desativar um cliente que não existe (pela API)
+→ *"Cliente não encontrado"*.
+
+**4. As atividades (RN-282.04).** **Comercial → Atividades → Calendário**: clicar num **lembrete de proposta** abre, além da janela do lembrete,
+a de editar atividade; o **Salvar** desta
+mostra agora *"Erro ao atualizar atividade. Tente novamente."* (antes, *"Atividade atualizada com sucesso!"* sem mudar nada) — o lembrete se
+muda na proposta (**C564**). Uma atividade de verdade continua salvando e excluindo como antes.
+
+**5. A ordem (RN-282.05).** Razão social ou título vazios continuam recusados primeiro: *"Razão social é obrigatória"*, *"Título é obrigatório"*.
+
+### O que esta etapa NÃO cobre
+
+- O desativar e o calendário mostram o aviso de erro fixo da tela, não a frase do servidor — **D (282)**.
+- O lembrete de proposta no calendário continua abrindo o editor de atividade (**C564**).
+- Nenhum clique foi dado — **F (282)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 282 entregue (2026-11-30):** **salvar ou excluir um cliente, uma oportunidade ou uma atividade que não existe avisa "não
+  encontrado"** (estimativa própria de 30/11; **D (138)** resolvido). Commits `b9e14e0f` (estimativa), `766509c4` (plano), `08697bc0` (as seis
+  respostas e o teste), `8b5d2899` (o teste do portão desligado) e o fechamento. **O que é seu:** a **B1667** (reversível); o aviso **C564**;
+  a limitação **(282)** em D e a verificação **(282)** em F. Sem consulta antes do deploy. **Próxima:** fim do plano da 282.
 
 - **Etapa 280 entregue (2026-11-30):** **a OS da Fábrica grava as datas e o resto do formulário** (estimativa própria de 30/11; **C423**
   resolvido). Commits `f0ddf379` (estimativa), `28a33ad0` (a gravação, o teste e a assinatura escapada no PDF), Fase 5 `baec9e0c` (ano antes de 1900 e quantidade gigante

@@ -8890,6 +8890,18 @@ Nos **Relatórios** (seção 21d), clicar em outro relatório com uma consulta e
 **Consultar** liberado, e **Exportar XLSX** exporta o relatório aberto com os filtros da última consulta dele (o nome do arquivo leva a data
 de hoje).
 
+### 22.7 Salvar ou excluir um cadastro do Comercial que não existe mais
+
+No Comercial, salvar, desativar ou excluir um registro que não existe mais (apagado por outra pessoa enquanto a tela estava aberta, ou um
+endereço com um número que não existe) não grava nada e diz por quê: *"Cliente não encontrado"* (salvar ou desativar um cliente),
+*"Oportunidade não encontrada"* (salvar ou excluir uma oportunidade) e *"Atividade não encontrada"* (salvar ou excluir uma atividade). No
+**Editar** do cliente a frase aparece num alerta e o formulário fica aberto; ao desativar pela lista de clientes aparece *"Erro ao desativar
+cliente"*, e no calendário de **Atividades** *"Erro ao atualizar atividade. Tente novamente."* ou *"Erro ao excluir atividade. Tente
+novamente."*. A razão social e o título vazios são recusados antes (*"Razão social é obrigatória"*, *"Título é obrigatório"*). Desativar um
+cliente que já está inativo continua aceito. O **lembrete de proposta** que aparece no calendário de Atividades não é uma atividade: o
+calendário abre para ele também a janela de editar atividade, mas o **Salvar** e o **Excluir** dela respondem com o erro acima e não mudam o
+lembrete — o lembrete se muda ou se remove na própria proposta (ou pelo **Remover Lembrete** da janela do lembrete).
+
 ---
 
 ## 23. Cuidados na operação
