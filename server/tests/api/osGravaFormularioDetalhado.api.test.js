@@ -166,6 +166,12 @@ test('[RN-280.05/.06/.07/.08] conversoes aceitas: quantidade em texto, booleanos
   assert.deepStrictEqual(m, { quantidade: 7, teste_final_aprovado: 1, teste_final_reprovado: 0, checklist_inspecao: '{"solda":"OK"}', densidade: '1.5' });
   const r2 = svc().camposDetalhadosDoCorpo({ teste_final_aprovado: 0, teste_final_reprovado: 'true' });
   assert.deepStrictEqual(r2.valores, [0, 1]);
+  // Fase 5 r2: as outras formas da RN-280.06 e os vazios que faltavam (null nas datas e na quantidade, '' nos JSON)
+  assert.deepStrictEqual(svc().camposDetalhadosDoCorpo({ teste_final_aprovado: 1, teste_final_reprovado: '0' }).valores, [1, 0]);
+  assert.deepStrictEqual(svc().camposDetalhadosDoCorpo({ teste_final_aprovado: null }).valores, [0]);
+  const r3 = svc().camposDetalhadosDoCorpo({ data_conferencia: null, quantidade: null, checklist_inspecao: '', configuracoes_equipamento: '' });
+  assert.deepStrictEqual(Object.fromEntries(r3.colunas.map((c, i) => [c, r3.valores[i]])),
+    { quantidade: null, configuracoes_equipamento: null, checklist_inspecao: null, data_conferencia: null });
   // a borda de baixo da regua das datas (Fase 5 r1) e a de cima da quantidade
   assert.deepStrictEqual(svc().camposDetalhadosDoCorpo({ data_entrega: '1900-01-01', quantidade: Number.MAX_SAFE_INTEGER }).valores,
     ['1900-01-01', Number.MAX_SAFE_INTEGER]);
@@ -181,6 +187,11 @@ test('[RN-280.04..08] cada recusa com a mensagem literal', () => {
     [{ data_entrega: '1899-12-31' }, 'Data de entrega inválida. Use uma data no formato AAAA-MM-DD.'],
     [{ quantidade: '99999999999999999999' }, 'Quantidade inválida. Use um número inteiro maior que zero.'],
     [{ quantidade: 1e20 }, 'Quantidade inválida. Use um número inteiro maior que zero.'],
+    // Fase 5 r2: o numero com fracao e o sinal (so o texto '2.5' tinha prova)
+    [{ quantidade: 2.5 }, 'Quantidade inválida. Use um número inteiro maior que zero.'],
+    [{ quantidade: '+5' }, 'Quantidade inválida. Use um número inteiro maior que zero.'],
+    // Fase 5 r2: duas invalidas -> a primeira na ordem da lista do servico (o contrato), nao a ultima
+    [{ checklist_inspecao: 5, data_entrada_pedido: 'x' }, 'Data de entrada do pedido inválida. Use uma data no formato AAAA-MM-DD.'],
     [{ data_ordem_producao: 'amanha' }, 'Data da ordem de produção inválida. Use uma data no formato AAAA-MM-DD.'],
     [{ data_conferencia: 20310310 }, 'Data da conferência inválida. Use uma data no formato AAAA-MM-DD.'],
     [{ quantidade: 0 }, 'Quantidade inválida. Use um número inteiro maior que zero.'],
