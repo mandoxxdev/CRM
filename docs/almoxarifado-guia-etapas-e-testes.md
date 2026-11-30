@@ -5,14 +5,18 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-11-27 (Etapa 277 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-11-30 (Etapa 278 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 18/11/2026: Etapa 238 (Compras) fechada** — no cadastro de material, *Nº do CA* e *Validade do CA* só aparecem para
 > material EPI, com a frase do que é o CA (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 238; decisão B91 de lá). A
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o
 > próximo era o item 5 (saída com lote valida a prateleira do lote, C543) — **feito na Etapa 239**, abaixo.
 >
-> **O desenvolvimento parou aqui: Etapa 277 fechada — 2026-11-27.** **Entregar juntos dois materiais com a prateleira padrão de um deles
+> **O desenvolvimento parou aqui: Etapa 278 fechada — 2026-11-30.** **O mesmo material com Sai de num item e automático no outro, com a
+> prateleira padrão bloqueada, é recusado antes de dar baixa em qualquer item** (fora da estimativa de 23/11; C562). **Sem consulta antes do
+> deploy.** **Nenhum clique foi dado** (roteiro na seção da 278). **Onde parou, exatamente:** a **278 está fechada**; a próxima está no fim do
+> plano da 278; o item 24 da estimativa de 23/11 (série e etiqueta obrigatórios) ainda depende de resposta.
+> *Antes:* **Etapa 277 fechada — 2026-11-27.** **Entregar juntos dois materiais com a prateleira padrão de um deles
 > bloqueada é recusado antes de dar baixa em qualquer um** (fora da estimativa de 23/11; C561). **Sem consulta antes do deploy.** **Nenhum clique
 > foi dado** (roteiro na seção da 277). **Onde parou, exatamente:** a **277 está fechada**; a próxima está no fim do plano da 277 (o aviso C562,
 > achado na revisão final: o mesmo material com **Sai de** num item e automático no outro); o item 24 da estimativa de 23/11 (série e etiqueta
@@ -7533,6 +7537,35 @@ calado).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor) provam,
 escrito para você conferir à mão — em especial o passo 1 pela conferência da nota não foi medido na tela.
+
+## Etapa 278 — O mesmo material com "Sai de" num item e automático no outro, a prateleira padrão bloqueada (ENTREGUE — 2026-11-30)
+
+**Em uma frase:** quando o mesmo material aparece em dois itens da requisição, um com **Sai de** escolhido e outro no automático, e a prateleira
+padrão dele está bloqueada, a entrega agora é recusada antes de dar baixa em qualquer item — antes, a mesma mensagem aparecia, mas os outros
+itens já tinham saído do estoque.
+
+| Antes | Agora |
+|---|---|
+| *Y* (padrão *PB-01* bloqueada; 4 em *P-01*, 2 separadas para outra requisição; 3 em *A-01*); requisição com 2 de *X*, 2 de *Y* com **Sai de** *P-01* e 3 de *Y* no automático; **Entregar** → *"⟨Y⟩: Localização PB-01 está bloqueada"* **com *X* e o primeiro item de *Y* já entregues** | A mesma mensagem, e nada sai: nenhum item fica como entregue |
+| *Y* com 5 em *A-01* e o **Sai de** em *A-01* | Igual: entrega (o automático sai de *P-01* e *A-01*) |
+| A padrão desbloqueada | Igual: entrega |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Entre como **administrador**. Dois materiais sem *Controle por lote*: *X* com localização padrão *P-01*, *Y* com localização padrão *PB-01*.
+2. **Movimentações → Entrada**: 5 de *X* em *P-01*; 4 de *Y* em *P-01*; 3 de *Y* em *A-01*.
+3. Uma requisição com 2 de *Y*; aprove e separe escolhendo *P-01* (as 2 ficam guardadas lá).
+4. Outra requisição com 2 de *X*, 2 de *Y* e 3 de *Y*; aprove e separe **sem** escolher prateleira. **Localizações**: bloqueie *PB-01*.
+5. **Entregar** os três, com **Sai de** *P-01* no item de 2 de *Y* → **Confira:** *"⟨Y⟩: Localização PB-01 está bloqueada"*; *X* continua 5, *Y*
+   continua 4 em *P-01* e 3 em *A-01*, os três itens com 0 entregue.
+6. Desbloqueie *PB-01* e entregue de novo → **Confira:** passa (*P-01* fica com 2, as guardadas; *A-01* zera).
+
+**O que esta etapa NÃO cobre:** **Sai de** com lote, só lote escolhido, ou caixa separada de várias prateleiras — a recusa ainda pode vir depois
+de baixar (limitação **D (278)** do documento de novidades); um segundo item no automático do mesmo material; material com número de série ou com
+*Controle por lote*.
+
+*Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor, pela rota) provam, escrito para você
+conferir à mão.
 
 ## Etapa 277 — Entregar dois materiais com a prateleira padrão de um deles bloqueada (ENTREGUE — 2026-11-27)
 
