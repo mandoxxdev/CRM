@@ -10,6 +10,7 @@ import HistoricoEdicoes from './HistoricoEdicoes';
 import PainelTraducoes from './PainelTraducoes';
 import { traduzirPendentesDaProposta } from './traducaoChrome';
 import { ativarEdicaoBilingue, lerEdicoesBilingue, aplicarEdicoesNasClausulas } from './edicaoBilingue';
+import { instalarBarraDeFormatacao } from './barraDeFormatacao';
 import {
   lerClausulasDoSource,
   sincronizarCampoParaSource,
@@ -23,6 +24,8 @@ import {
   ehClausulaNovaVazia,
   descartarClausulasNovasVazias,
   lerTextosIniciaisDasClausulas,
+  lerHtmlsIniciaisDasClausulas,
+  conteudoParaGravar,
   restaurarMarcadoresNaLista,
 } from './clausulasInlineEditor';
 import { nomeArquivoPdfProposta } from '../../utils/nomeArquivoPdf';
@@ -92,6 +95,8 @@ export default function PropostaPreviewEditavel() {
   // Etapa 167 (RN-167.02, B1065): o texto de cada cláusula como a tela o recebeu (o servidor já resolveu os marcadores). Sobrescrito a
   // cada load do iframe (Fase 2 M4: o primeiro load pode ser o do about:blank).
   const textosIniciaisRef = useRef(new Map());
+  // O HTML de cada cláusula ao carregar: é o que diz se a FORMATAÇÃO mudou (o texto pode ser o mesmo — 27/11/2026).
+  const htmlsIniciaisRef = useRef(new Map());
 
   const [html, setHtml] = useState('');
   // Proposta bilíngue (specs/proposta-bilingue): o EDITOR é sempre em PT; "Ver em duas colunas" troca o documento por outra
@@ -355,6 +360,8 @@ export default function PropostaPreviewEditavel() {
     ativarEdicaoFotos(doc);
     ativarEdicaoVariaveisManuais(doc);
     ativarEdicaoDescricoesTabela(doc);
+    // Negrito, itálico, sublinhado e lista no corpo das cláusulas (27/11/2026). Só no corpo: o título é gravado como texto puro.
+    instalarBarraDeFormatacao(doc, '.proposal-page[data-generated="1"] [data-clausula-campo="conteudo"]');
   }
 
   // Variáveis técnicas do tipo "Manual na Proposta": o template as renderiza na seção 4
@@ -1288,7 +1295,10 @@ export default function PropostaPreviewEditavel() {
     const snapshotOriginal = clausulas; // carregado por carregarPreview() ao abrir a proposta
     // Etapa 139: a cláusula nova intocada sai do documento e a numeração se refaz sem ela (senão a CF gravava 5.26 sem 5.25).
     descartarClausulasNovasVazias(doc);
-    let listaAtual = lerClausulasDoSource(doc)
+    const doSource = lerClausulasDoSource(doc);
+    const htmlAtualPorKey = new Map();
+    doSource.forEach((c) => { if (c.key && !htmlAtualPorKey.has(c.key)) htmlAtualPorKey.set(c.key, c.conteudo); });
+    let listaAtual = doSource
       .map((c) => ({ ...c, titulo: (c.titulo || '').trim(), conteudo: htmlParaTexto(c.conteudo) }))
       // Remoção implícita: corpo+título vazios, OU cláusula nova (temp-*) intocada cujo
       // título ainda é o placeholder "Nova Cláusula" (renumerarClausulas o prefixa com
@@ -1309,6 +1319,17 @@ export default function PropostaPreviewEditavel() {
       });
     });
     listaAtual = restaurarMarcadoresNaLista(listaAtual, textosIniciaisRef.current, gravadosPorKey);
+    // Negrito, itálico, sublinhado, lista (27/11/2026): a cláusula com formatação que foi mexida vai como HTML (conteudoParaGravar).
+    const gravadoHtmlPorKey = new Map();
+    snapshotOriginal.forEach((c) => {
+      if (!c) return;
+      const key = clausulasIsDefault ? (c.numero ? `default-${c.numero}` : null) : (c.id != null ? String(c.id) : null);
+      if (key && !gravadoHtmlPorKey.has(key)) gravadoHtmlPorKey.set(key, c.conteudo);
+    });
+    listaAtual = listaAtual.map((c) => ({
+      ...c,
+      conteudo: conteudoParaGravar(c.conteudo, htmlAtualPorKey.get(c.key), htmlsIniciaisRef.current.get(c.key), gravadoHtmlPorKey.get(c.key)),
+    }));
 
     if (clausulasIsDefault) {
       const houveMudanca = listaAtual.length !== snapshotOriginal.length
@@ -1762,9 +1783,18 @@ export default function PropostaPreviewEditavel() {
               const doc = iframeRef.current?.contentDocument;
               // Duas colunas: o editor do português NÃO é ligado (Fase 2, C1-C3) — só a edição dos parágrafos das cláusulas na coluna
               // em português, que grava pela própria rota (salvarBilingue).
-              if (modoBilingue) { if (doc) { ativarEdicaoBilingue(doc, () => setMudancasPendentes(true)); ajustarEscalaCelular(doc); } return; }
+              if (modoBilingue) {
+                if (doc) {
+                  ativarEdicaoBilingue(doc, () => setMudancasPendentes(true));
+                  // A mesma barra na tela de duas colunas, sem a lista: cada parágrafo é editado sozinho (lista dentro de <p> não vale).
+                  instalarBarraDeFormatacao(doc, '.proposal-page[data-generated="1"] .bi-pt [data-pt-html]', { comLista: false });
+                  ajustarEscalaCelular(doc);
+                }
+                return;
+              }
               if (doc) {
                 textosIniciaisRef.current = lerTextosIniciaisDasClausulas(doc);
+                htmlsIniciaisRef.current = lerHtmlsIniciaisDasClausulas(doc);
                 injetarAtributosEdicao(doc);
                 ativarEdicaoClausulas(doc);
                 observarRepaginacoesClausulas(doc);

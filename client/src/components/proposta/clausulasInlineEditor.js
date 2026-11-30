@@ -376,3 +376,50 @@ export function renumerarClausulas(doc) {
   });
   return true;
 }
+
+// ── Formatação no corpo da cláusula (27/11/2026) ────────────────────────────────────────────────────────────────────────────────
+// "Devo poder colocar em NEGRITO ao editar a cláusula." O salvamento grava o corpo como TEXTO (htmlParaTexto) — e assim qualquer edição
+// numa cláusula apagava os negritos que ela já tinha, e um negrito novo nunca chegava ao banco (o texto de antes e o de depois eram iguais:
+// "nada mudou"). Regra, pela menor mudança: cláusula SEM formatação continua indo como texto, exatamente como antes (marcadores, diff e
+// testes da Etapa 167 intactos); cláusula COM formatação (negrito, itálico, sublinhado, lista) que foi MEXIDA — no texto ou só na
+// formatação — vai como HTML, com os marcadores devolvidos pela mesma restaurarMarcadores (ela compara strings, serve para o HTML).
+export const TEM_FORMATACAO = /<(b|strong|i|em|u|ul|ol)\b/i;
+
+/** O HTML do corpo como a comparação o vê: sem &nbsp; e sem o <br> que o navegador deixa no fim. */
+export function htmlDoConteudo(html) {
+  return String(html == null ? '' : html).replace(/&nbsp;/g, ' ').replace(/(<br\s*\/?>\s*)+$/i, '').trim();
+}
+
+/** O HTML de cada cláusula do #proposalSource ao carregar (a mesma chave de lerTextosIniciaisDasClausulas). */
+export function lerHtmlsIniciaisDasClausulas(doc) {
+  const mapa = new Map();
+  lerClausulasDoSource(doc).forEach((c) => {
+    if (!c.key || mapa.has(c.key)) return;
+    mapa.set(c.key, htmlDoConteudo(c.conteudo));
+  });
+  return mapa;
+}
+
+/**
+ * O corpo que vai para o servidor. `textoFinal` é o texto já com os marcadores devolvidos (o que ia antes); `htmlAtual` o HTML da tela;
+ * `htmlInicial` o HTML da tela ao carregar (undefined na cláusula nova); `gravadoHtml` o corpo gravado (com os marcadores).
+ */
+export function conteudoParaGravar(textoFinal, htmlAtual, htmlInicial, gravadoHtml) {
+  const atual = htmlDoConteudo(htmlAtual);
+  const inicial = htmlInicial == null ? null : htmlDoConteudo(htmlInicial);
+  const temFormatacao = TEM_FORMATACAO.test(atual) || (inicial != null && TEM_FORMATACAO.test(inicial));
+  if (!temFormatacao) return textoFinal; // texto puro: como sempre
+  if (inicial != null && atual === inicial) return textoFinal; // intocada: o diff de texto decide (igual = não grava)
+  if (inicial == null || typeof gravadoHtml !== 'string') return atual;
+  // O gravado em TEXTO o documento mostra em <p> (conteudoClausulaHtml do template: sem tag, cada parágrafo num <p>, escapado) — é na
+  // mesma forma que a comparação acha onde estava o valor de cada marcador.
+  return restaurarMarcadores(comoNoDocumento(gravadoHtml), inicial, atual);
+}
+
+const escapar = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+/** O corpo gravado como o template o desenha: com tag, como está; texto puro, um <p> por parágrafo. */
+export function comoNoDocumento(gravado) {
+  const bruto = String(gravado || '');
+  if (/<[a-z][\s\S]*>/i.test(bruto)) return bruto;
+  return bruto.split(/\n{2,}/).map((p) => `<p>${escapar(p.trim())}</p>`).join('') || '<p></p>';
+}
