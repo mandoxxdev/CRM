@@ -1,0 +1,9 @@
+*Planejamento — Almoxarifado: entrega de material cujo lote só está em prateleira bloqueada*
+_30/11/2026_
+
+*1. A requisição só oferece para entrega o que a entrega aceita*
+Quando a única peça que resta de um lote está numa prateleira bloqueada, a requisição oferecia essa peça para entrega e a entrega recusava ao confirmar ("prateleira bloqueada"). Passa a oferecer só o que pode sair, também na Fila. Na conferência apareceu um caso pior, corrigido junto: com outro lote livre cobrindo só parte, a entrega dava erro depois de já ter tirado peças do estoque. Agora ela recusa antes de dar baixa em qualquer coisa.
+Tempo estimado: *1h*
+
+*Total estimado: 1h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
