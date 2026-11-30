@@ -1,0 +1,9 @@
+*Planejamento — Comercial: salvar um cliente ou uma oportunidade que não existe passa a avisar*
+_30/11/2026_
+
+*1. Salvar ou excluir um cadastro que não existe mais avisa*
+Hoje, salvar um cliente ou uma oportunidade que já não existe (por exemplo, apagada por outra pessoa enquanto a tela estava aberta) responde "atualizado com sucesso" sem gravar nada. Passa a aparecer a mensagem "Cliente não encontrado" ou "Oportunidade não encontrada", e nada muda. O mesmo vale para desativar um cliente, excluir uma oportunidade e salvar ou excluir uma atividade da agenda que não existe mais.
+Tempo estimado: *45min*
+
+*Total estimado: 45min*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
