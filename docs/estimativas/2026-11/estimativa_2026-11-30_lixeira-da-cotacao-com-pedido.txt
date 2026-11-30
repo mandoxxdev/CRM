@@ -1,0 +1,9 @@
+*Planejamento — Compras: a lixeira some da cotação que já virou pedido*
+_30/11/2026_
+
+*1. A lixeira some da cotação que já gerou pedido*
+Hoje, na lista de cotações, a lixeira continua aparecendo na cotação que já gerou um pedido de compra, e o clique só mostra o aviso de que ela não pode ser excluída. A lixeira passa a aparecer só nas cotações que ainda não geraram pedido, como já acontece com o botão Gerar pedido. Para excluir uma cotação dessas, primeiro se exclui o pedido gerado, que libera a cotação.
+Tempo estimado: *45min*
+
+*Total estimado: 45min*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
