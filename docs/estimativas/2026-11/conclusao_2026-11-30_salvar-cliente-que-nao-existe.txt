@@ -1,0 +1,6 @@
+*Concluído — Comercial: salvar um cliente ou uma oportunidade que não existe passa a avisar*
+_30/11/2026_
+
+1. Salvar ou excluir um cadastro que não existe mais avisa — estimado 45min · realizado 30min
+
+*Total: estimado 45min · realizado 30min*

@@ -15,7 +15,13 @@ Medido antes (Fase 0), pelo teste novo `server/tests/api/salvarCadastroQueNaoExi
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Salvar ou excluir um cadastro que nao existe mais avisa | 45min | mudanca pequena com regra 20-30 min + fechamento (Etapas 280/281) | 45min | Etapa 282, `docs/superpowers/plans/2026-11-30-almoxarifado-etapa282-salvar-cliente-ou-oportunidade-que-nao-existe.md` | — | — | — | — |
+| 1 | Salvar ou excluir um cadastro que nao existe mais avisa | 45min | mudanca pequena com regra 20-30 min + fechamento (Etapas 280/281) | 45min | Etapa 282, `docs/superpowers/plans/2026-11-30-almoxarifado-etapa282-salvar-cliente-ou-oportunidade-que-nao-existe.md` | horas.js, grupo "Cadastro que nao existe" | 0,5 h | 30min | `b9e14e0f`, `766509c4`, `08697bc0`, `8b5d2899`, `d11d8bd7` |
 
 Medir no fechamento:
-`node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-11-30 --ate 2026-11-30 --grupos "Cadastro que nao existe=Etapa 282|cliente que nao existe"`
+`node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-11-30 --ate 2026-11-30 --grupos "Cadastro que nao existe=Etapa 282|cliente que nao existe|oportunidade que nao existe"`
+
+## Fechamento (30/11/2026)
+
+Execucao medida 0,5 h pelo horas.js (linha acima, medida depois do commit de fechamento `d11d8bd7`) -> realizado 30min. Abaixo dos 45 min:
+o conserto foi o previsto (uma linha por rota) e o fechamento mediu ~22 min. A suite test:api nao terminou (a maquina ficou sem memoria);
+esta registrado no plano. Conclusao para o WhatsApp: `conclusao_2026-11-30_salvar-cliente-que-nao-existe.txt`.
