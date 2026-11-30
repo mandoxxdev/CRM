@@ -1,0 +1,13 @@
+*Planejamento — Frota: km do cadastro do veículo e foto de tela aberta há muito tempo*
+_30/11/2026_
+
+*1. Salvar o cadastro do veículo não volta o km nem o horímetro*
+Hoje, se um motorista lança um km maior enquanto o cadastro do veículo está aberto na tela do escritório, salvar o cadastro volta o km (ou o horímetro) para o número antigo. O cadastro passa a manter o número que o motorista lançou quando o campo não foi mexido. Se o campo foi mexido e o número mudou nesse meio tempo, a tela avisa qual é o número de agora e pede para conferir e salvar de novo.
+Tempo estimado: *1h30*
+
+*2. A foto abre mesmo com a tela aberta há mais de 2 horas*
+Hoje o endereço de cada foto vence em 2 horas: na lista do escritório ou em Meus registros aberto desde cedo, clicar na miniatura abre uma página vazia. Ao clicar, o sistema passa a buscar um endereço novo da foto e abri-la, sem precisar recarregar a tela.
+Tempo estimado: *1h*
+
+*Total estimado: 2h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
