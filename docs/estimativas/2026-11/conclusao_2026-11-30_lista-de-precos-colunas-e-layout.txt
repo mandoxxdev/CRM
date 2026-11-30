@@ -1,0 +1,8 @@
+*Concluído — Lista de Preços: ocultar colunas e layout*
+_30/11/2026_
+
+1. Ocultar colunas da lista de preços — estimado 1h · realizado 15min
+2. Tabela mais limpa e valores no formato brasileiro — estimado 1h · realizado 15min
+
+*Total: estimado 2h · realizado 30min*
+_Para os valores aparecerem no formato brasileiro, a planilha que já está no sistema precisa ser importada de novo._
