@@ -1,0 +1,13 @@
+*Planejamento — Lista de Preços: ocultar colunas e layout*
+_30/11/2026_
+
+*1. Ocultar colunas da lista de preços*
+Ao importar a planilha, basta clicar no nome de uma coluna para ela não entrar. Depois de importada, um botão "Colunas" na tela mostra todas as colunas da aba para esconder ou mostrar com um clique; a escolha fica gravada na lista e vale para todos que abrirem.
+Tempo estimado: *1h*
+
+*2. Tabela mais limpa e valores no formato brasileiro*
+A tabela fica mais compacta, como uma planilha: linhas mais baixas, listras alternadas, a descrição numa linha só (o texto inteiro aparece ao passar o mouse) e as abas sem a caixa em volta da aba aberta. Os valores e preços passam a sair no formato brasileiro (R$ 26.724,05 em vez de R$ 26,724.05) — para isso a planilha precisa ser importada de novo.
+Tempo estimado: *1h*
+
+*Total estimado: 2h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
