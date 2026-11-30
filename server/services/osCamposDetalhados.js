@@ -53,6 +53,9 @@ function dataValida(v) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
   if (!m) return false;
   const [a, mes, dia] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  // Fase 5 r1: ano antes de 1900 (o "0202" de quem digita "202" no calendario) o PDF nao imprime (diaLocal.dataDoBancoBR -> '') e o rodape
+  // voltava a ser o dia da geracao — a mesma regua do dataDoBancoBR
+  if (a < 1900) return false;
   const d = new Date(Date.UTC(a, mes - 1, dia));
   return d.getUTCFullYear() === a && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia;
 }
@@ -66,8 +69,9 @@ function converter(campo, v) {
       return dataValida(v) ? { valor: v } : { erro: `${campo.rotulo} inválida. Use uma data no formato AAAA-MM-DD.` };
     case 'inteiro': {
       if (vazio) return { valor: null };
+      // Fase 5 r1: inteiro seguro — '99999999999999999999' passava como 1e20 e virava REAL na coluna INTEGER
       const n = typeof v === 'number' ? v : (typeof v === 'string' && /^\s*\d+\s*$/.test(v) ? Number(v) : NaN);
-      return Number.isInteger(n) && n >= 1 ? { valor: n } : { erro: MSG_QUANTIDADE };
+      return Number.isSafeInteger(n) && n >= 1 ? { valor: n } : { erro: MSG_QUANTIDADE };
     }
     case 'booleano':
       if (vazio || v === false || v === 0 || v === '0' || v === 'false') return { valor: 0 };

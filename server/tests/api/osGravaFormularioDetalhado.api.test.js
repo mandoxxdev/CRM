@@ -166,6 +166,9 @@ test('[RN-280.05/.06/.07/.08] conversoes aceitas: quantidade em texto, booleanos
   assert.deepStrictEqual(m, { quantidade: 7, teste_final_aprovado: 1, teste_final_reprovado: 0, checklist_inspecao: '{"solda":"OK"}', densidade: '1.5' });
   const r2 = svc().camposDetalhadosDoCorpo({ teste_final_aprovado: 0, teste_final_reprovado: 'true' });
   assert.deepStrictEqual(r2.valores, [0, 1]);
+  // a borda de baixo da regua das datas (Fase 5 r1) e a de cima da quantidade
+  assert.deepStrictEqual(svc().camposDetalhadosDoCorpo({ data_entrega: '1900-01-01', quantidade: Number.MAX_SAFE_INTEGER }).valores,
+    ['1900-01-01', Number.MAX_SAFE_INTEGER]);
 });
 
 test('[RN-280.04..08] cada recusa com a mensagem literal', () => {
@@ -173,6 +176,11 @@ test('[RN-280.04..08] cada recusa com a mensagem literal', () => {
     [{ data_entrada_pedido: '25/02/2031' }, 'Data de entrada do pedido inválida. Use uma data no formato AAAA-MM-DD.'],
     [{ data_entrega: '2031-02-30' }, 'Data de entrega inválida. Use uma data no formato AAAA-MM-DD.'],
     [{ data_entrega: '2031-03-15T10:00' }, 'Data de entrega inválida. Use uma data no formato AAAA-MM-DD.'],
+    // Fase 5 r1: ano antes de 1900 o PDF nao imprime (o rodape voltava a ser o dia da geracao)
+    [{ data_conferencia: '0202-05-01' }, 'Data da conferência inválida. Use uma data no formato AAAA-MM-DD.'],
+    [{ data_entrega: '1899-12-31' }, 'Data de entrega inválida. Use uma data no formato AAAA-MM-DD.'],
+    [{ quantidade: '99999999999999999999' }, 'Quantidade inválida. Use um número inteiro maior que zero.'],
+    [{ quantidade: 1e20 }, 'Quantidade inválida. Use um número inteiro maior que zero.'],
     [{ data_ordem_producao: 'amanha' }, 'Data da ordem de produção inválida. Use uma data no formato AAAA-MM-DD.'],
     [{ data_conferencia: 20310310 }, 'Data da conferência inválida. Use uma data no formato AAAA-MM-DD.'],
     [{ quantidade: 0 }, 'Quantidade inválida. Use um número inteiro maior que zero.'],
