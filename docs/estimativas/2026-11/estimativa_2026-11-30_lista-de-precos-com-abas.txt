@@ -1,0 +1,13 @@
+*Planejamento — Lista de Preços com abas*
+_30/11/2026_
+
+*1. Importar a planilha inteira, com todas as abas*
+Hoje só a primeira aba da planilha entra no sistema e o cabeçalho tem de estar na primeira linha. Passa a ler todas as abas: ao escolher o arquivo, abre uma janela que mostra cada aba encontrada (quantas linhas e quais colunas) para marcar quais entram e dar o nome da lista. O cabeçalho é encontrado mesmo com linhas de título acima dele, e as linhas vazias ficam de fora.
+Tempo estimado: *1h*
+
+*2. Tela da Lista de Preços no estilo de planilha*
+Cada aba da planilha vira uma aba na tela, como no Excel, com a quantidade de itens. A busca procura na aba aberta ou em todas as abas de uma vez (mostrando de qual aba é cada item). A tabela fica com o cabeçalho fixo ao rolar, valores e preços alinhados à direita, linhas compactas e a troca de lista, a data da importação e quem importou no topo.
+Tempo estimado: *1h*
+
+*Total estimado: 2h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
