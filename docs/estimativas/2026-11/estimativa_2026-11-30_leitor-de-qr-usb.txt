@@ -1,0 +1,13 @@
+*Planejamento — leitor de QR por USB no almoxarifado*
+_30/11/2026_
+
+*1. Tela Scanner aceita o leitor USB*
+A tela Scanner ganha um campo sempre visível, já selecionado ao abrir, onde o leitor de mesa ou pistola "digita" o que leu e dá Enter. O texto não passa para maiúsculas, e a leitura abre a tela do material, lote, série, prateleira ou retalho, como a câmera já faz. Hoje o leitor USB não funciona em nenhuma tela.
+Tempo estimado: *1h*
+
+*2. Ler o QR em qualquer tela (opcional)*
+O leitor passa a funcionar sem abrir o Scanner: a leitura feita em qualquer tela do almoxarifado abre o item, sem atrapalhar quem está digitando num formulário.
+Tempo estimado: *1h30*
+
+*Total estimado: 2h30 (1h só com o item 1)*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._

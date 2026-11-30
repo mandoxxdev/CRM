@@ -26,7 +26,10 @@ A fatia real da "Fase 4 — Mobilidade e automação" da spec original (seções
 
 - **Código de barras 1D** — nada no sistema gera 1D; ler o que não existe é feature morta.
 - **Coletor físico dedicado** — hardware não confirmado; a câmera do celular é o hardware
-  assumido (coletores USB/Bluetooth emulam teclado e funcionariam nos campos de busca).
+  assumido. Esta linha dizia também "(coletores USB/Bluetooth emulam teclado e funcionariam nos
+  campos de busca)" — **estava errado** (medido em 30/11/2026): o QR guarda um endereço, nenhuma
+  busca o entende, e a caixa de colar do Scanner só aparece sem câmera e sobe o texto para
+  maiúsculas. **O leitor USB está planejado em [leitor-usb.md](leitor-usb.md)** (🔴, não iniciado).
 - **App nativo / PWA / offline** — sem demanda medida; o CRA responsivo cobre o balcão.
 - **Fotografias na saída / endereçamento inteligente** — sem definição de negócio.
 - **Flags `requer_assinatura`/`requer_termo` por tipo de material** — continuam mortas; a
