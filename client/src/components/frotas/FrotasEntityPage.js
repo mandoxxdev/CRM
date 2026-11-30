@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import api from '../../services/api';
 import { fetchFrotasMeta } from '../../utils/frotasApi';
 import { toast } from 'react-toastify';
@@ -31,6 +31,8 @@ const FrotasEntityPage = ({ entityKey }) => {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
+  // Frota Etapa 11 (C15, RN-F11.09): o que o formulario leu dos campos de config.leiturasLidas ao abrir a edicao (vai no PUT).
+  const lidasRef = useRef(null);
 
   const loadAux = useCallback(async () => {
     const promises = [fetchFrotasMeta().catch(() => null)];
@@ -76,6 +78,7 @@ const FrotasEntityPage = ({ entityKey }) => {
 
   const openNew = () => {
     setEditing(null);
+    lidasRef.current = null;
     setForm(config.getDefaultForm(meta));
     setShowModal(true);
   };
@@ -92,6 +95,7 @@ const FrotasEntityPage = ({ entityKey }) => {
     (config.camposTelefone || []).forEach((k) => {
       if (merged[k]) merged[k] = mascararTelefoneCompleto(merged[k]);
     });
+    lidasRef.current = config.leiturasLidas ? Object.fromEntries(config.leiturasLidas.map((k) => [k, merged[k] ?? null])) : null;
     setForm(merged);
     setShowModal(true);
   };
@@ -117,6 +121,27 @@ const FrotasEntityPage = ({ entityKey }) => {
     }
   };
 
+  /**
+   * Frota Etapa 11 (RN-F11.09, Fase 2): o 409 LEITURA_MUDOU — um motorista lancou outro numero com o cadastro aberto. O campo que o
+   * gestor mexeu fica como ele digitou e o lido passa a ser o de agora (salvar de novo grava o dele, conferido). O campo NAO mexido
+   * passa a mostrar o numero de agora (lido e formulario): trocar so o lido faria o numero velho do formulario contar como mexido e
+   * descer a leitura na segunda gravacao.
+   */
+  const aoMudarLeitura = (atuais) => {
+    if (!lidasRef.current || !atuais || typeof atuais !== 'object') return;
+    const lidas = { ...lidasRef.current };
+    const naoMexidos = {};
+    Object.keys(lidas).forEach((k) => {
+      if (atuais[k] === undefined) return;
+      const v = form[k];
+      const mexido = !(v == null || v === '') && Number(v) !== Number(lidas[k] ?? 0);
+      if (!mexido) naoMexidos[k] = atuais[k];
+      lidas[k] = atuais[k];
+    });
+    lidasRef.current = lidas;
+    if (Object.keys(naoMexidos).length) setForm((f) => ({ ...f, ...naoMexidos }));
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -135,6 +160,7 @@ const FrotasEntityPage = ({ entityKey }) => {
       });
 
       if (editing?.id) {
+        if (lidasRef.current) payload.leituras_lidas = { ...lidasRef.current };
         await api.put(`/frotas/${config.endpoint}/${editing.id}`, payload);
         toast.success('Registro atualizado');
       } else {
@@ -145,6 +171,7 @@ const FrotasEntityPage = ({ entityKey }) => {
       loadRows();
     } catch (err) {
       toast.error(err.response?.data?.error || 'Erro ao salvar');
+      if (err.response?.status === 409 && err.response?.data?.code === 'LEITURA_MUDOU') aoMudarLeitura(err.response.data.leituras_atuais);
       // Frota Etapa 9 (A9): a entidade reage a recusa (a Viagem recarrega os destinos e limpa a selecao no "Destino nao encontrado").
       if (config.aoFalharSalvar) config.aoFalharSalvar(err, { form, setForm, editing, recarregarDestinos });
     } finally {

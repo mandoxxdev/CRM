@@ -60,6 +60,9 @@ export const ENTITY_CONFIGS = {
     breadcrumb: 'Veículos',
     newLabel: 'Novo Veículo',
     searchPlaceholder: 'Buscar por placa, modelo, marca...',
+    // Frota Etapa 11 (C15, RN-F11.09): o PUT leva o que o formulario leu destes campos; o servidor nao grava o que o gestor nao mexeu
+    // (o km lancado pelo motorista com o cadastro aberto fica) e recusa o mexido sobre um numero que mudou (409 LEITURA_MUDOU).
+    leiturasLidas: ['km_atual', 'horimetro_atual'],
     columns: [
       { key: 'placa', label: 'Placa', bold: true },
       { key: 'marca', label: 'Marca' },

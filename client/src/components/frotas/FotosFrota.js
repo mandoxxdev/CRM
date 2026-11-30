@@ -13,7 +13,7 @@
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
-import { enviarFotoFrota, removerFotoFrota } from '../../utils/frotasApi';
+import { enviarFotoFrota, removerFotoFrota, urlNovaDaFoto } from '../../utils/frotasApi';
 import { resolverUrlAssinada } from '../../utils/resolveUploadAssinadoUrl';
 
 export const MAX_FOTOS = 3;
@@ -22,9 +22,60 @@ export const DICA_LIMITE = 'Limite de 3 fotos.';
 export const MSG_FALHA_FOTO_GENERICA = 'Confira a internet e tente de novo em Meus registros.';
 export const MSG_FALHA_MAIS_FOTO = 'Não foi possível enviar a foto. Confira a internet e tente de novo.';
 export const MSG_FALHA_REMOVER = 'Não foi possível remover a foto. Confira a internet e tente de novo.';
+export const MSG_FALHA_ABRIR_FOTO = 'Não foi possível abrir a foto. Confira a internet e tente de novo.';
 
 export const urlDaFoto = (anexo) => resolverUrlAssinada(anexo?.url, PREFIXO_FOTO_FROTA);
 export const anexosDe = (linha) => (Array.isArray(linha?.anexos) ? linha.anexos : []);
+
+/**
+ * Frota Etapa 11 (C17, RN-F11.11): o clique na miniatura pede o endereco NOVO da foto — o da lista vence em 2 a 2,5 h (B56) e a tela
+ * aberta desde cedo abria uma pagina vazia. A aba abre JA (antes do pedido: depois de esperar, o navegador a bloquearia) e vai para o
+ * endereco quando ele chega. Ctrl/Shift/Alt/botao do meio ficam com o navegador (o href segue a URL da lista). Sempre pede (B103): o
+ * relogio do celular pode nao bater com o do servidor, entao olhar o `exp` da URL nao basta.
+ */
+export async function abrirFotoComEnderecoNovo(anexo, evento) {
+  if (evento) {
+    if (evento.defaultPrevented || (evento.button != null && evento.button !== 0)
+      || evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey) return;
+    evento.preventDefault();
+  }
+  let aba = null;
+  try { aba = window.open('', '_blank'); } catch (_) { aba = null; }
+  if (aba) { try { aba.opener = null; } catch (_) { /* nada */ } }
+  try {
+    const url = urlDaFoto({ url: await urlNovaDaFoto(anexo.id) });
+    if (!url) throw new Error('sem endereco');
+    if (aba) aba.location.href = url;
+    else window.open(url, '_blank', 'noopener'); // aba bloqueada: ainda tenta
+  } catch (err) {
+    if (aba) { try { aba.close(); } catch (_) { /* nada */ } }
+    toast.error(err?.response?.data?.error || MSG_FALHA_ABRIR_FOTO);
+  }
+}
+
+/**
+ * Frota Etapa 11 (RN-F11.12): a miniatura que nao carregou (o endereco venceu antes de ela aparecer — loading=lazy) pede o endereco
+ * novo UMA vez e troca o src; falhou de novo, fica como esta (sem laco de pedidos — C18).
+ */
+export function MiniaturaFoto({ anexo, className, alt }) {
+  const id = anexo?.id;
+  const urlDaLista = anexo?.url;
+  const [src, setSrc] = useState(() => urlDaFoto({ url: urlDaLista }));
+  const tentouRef = useRef(false);
+  useEffect(() => {
+    setSrc(urlDaFoto({ url: urlDaLista }));
+    tentouRef.current = false;
+  }, [id, urlDaLista]);
+  const aoFalhar = async () => {
+    if (tentouRef.current || id == null) return;
+    tentouRef.current = true;
+    try {
+      const nova = urlDaFoto({ url: await urlNovaDaFoto(id) });
+      if (nova) setSrc(nova);
+    } catch (_) { /* fica como esta */ }
+  };
+  return <img className={className} src={src} alt={alt} loading="lazy" onError={aoFalhar} />;
+}
 
 const criarPrevia = (file) => {
   try {
@@ -163,8 +214,9 @@ export function MiniaturasFotos({ anexos, onRemovida, onFalha }) {
     <ul className="frota-fotos-lista" data-testid="miniaturas-fotos">
       {lista.map((a, i) => (
         <li key={a.id} className="frota-fotos-item">
-          <a href={urlDaFoto(a)} target="_blank" rel="noopener noreferrer" className="frota-fotos-link">
-            <img className="frota-fotos-miniatura" src={urlDaFoto(a)} alt={`Foto ${i + 1}`} loading="lazy" />
+          <a href={urlDaFoto(a)} target="_blank" rel="noopener noreferrer" className="frota-fotos-link"
+            onClick={(e) => abrirFotoComEnderecoNovo(a, e)}>
+            <MiniaturaFoto anexo={a} className="frota-fotos-miniatura" alt={`Foto ${i + 1}`} />
           </a>
           {onRemovida && (
             <button type="button" className="portal-remover" disabled={removendo === a.id} onClick={() => remover(a.id)}>
@@ -253,11 +305,13 @@ export function ColunaFotos({ anexos, titulo, ehGestor, onRemovida }) {
   const podeRemover = !!(ehGestor && onRemovida);
   return (
     <span className="frota-fotos-coluna">
-      <a href={urlDaFoto(primeira)} target="_blank" rel="noopener noreferrer" className="frota-fotos-link">
-        <img className="frota-fotos-miniatura pequena" src={urlDaFoto(primeira)} alt="Foto 1" loading="lazy" />
+      <a href={urlDaFoto(primeira)} target="_blank" rel="noopener noreferrer" className="frota-fotos-link"
+        onClick={(e) => abrirFotoComEnderecoNovo(primeira, e)}>
+        <MiniaturaFoto anexo={primeira} className="frota-fotos-miniatura pequena" alt="Foto 1" />
       </a>
       {segunda && (
-        <a href={urlDaFoto(segunda)} target="_blank" rel="noopener noreferrer" className="frota-fotos-mais-n">
+        <a href={urlDaFoto(segunda)} target="_blank" rel="noopener noreferrer" className="frota-fotos-mais-n"
+          onClick={(e) => abrirFotoComEnderecoNovo(segunda, e)}>
           {`+${lista.length - 1}`}
         </a>
       )}

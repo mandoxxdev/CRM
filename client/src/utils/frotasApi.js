@@ -219,3 +219,12 @@ export async function removerFotoFrota(id) {
   const { data } = await api.delete(`/frotas/anexos/${id}`);
   return data;
 }
+
+/**
+ * Frota Etapa 11 (C17, RN-F11.10): GET /frotas/anexos/:id/url -> { id, url } — o endereco assinado NOVO da foto (o da lista vence em
+ * 2 a 2,5 h). Devolve a URL crua do servidor; quem usa resolve pelo `urlDaFoto` (base da API absoluta).
+ */
+export async function urlNovaDaFoto(id) {
+  const { data } = await api.get(`/frotas/anexos/${id}/url`);
+  return data?.url || '';
+}
