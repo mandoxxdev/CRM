@@ -1,7 +1,8 @@
-# Leitor de QR por USB (leitor que "digita") — planejado
+# Leitor de QR por USB (leitor que "digita") — item 1 entregue (Etapa 279)
 
-> **Status: 🔴 PLANEJADO (30/11/2026), nada feito.** Pedido do André antes de comprar a impressora de etiquetas e o
-> leitor. Estimativa: `docs/estimativas/2026-11/estimativa_2026-11-30_leitor-de-qr-usb.txt`.
+> **Status: 🟡 item 1 ENTREGUE (Etapa 279, 30/11/2026, `13c8534b..`) — a tela Scanner aceita o leitor USB; os itens 2 e 3
+> (opcionais) não foram feitos.** Esta linha dizia "🔴 PLANEJADO, nada feito". Pedido do André antes de comprar a impressora de
+> etiquetas e o leitor. Plano: `docs/superpowers/plans/2026-11-30-almoxarifado-etapa279-leitor-de-qr-usb.md`. Estimativa: `docs/estimativas/2026-11/estimativa_2026-11-30_leitor-de-qr-usb.txt`.
 > Feature-mãe: [README da 24](README.md) (o scanner pela câmera, Etapa 15).
 
 ## Por que
@@ -30,6 +31,10 @@ navega).
 
 ### 1. Tela Scanner aceita o leitor USB (a que destrava a compra)
 
+> **✅ Entregue na Etapa 279** — `393e37a9` (`corrigirCaixaDoLink`), `a9f6cc4b` (a tela), `a39b70df` (Fase 5). Tudo o que está abaixo foi feito, com
+> uma mudança na decisão das maiúsculas (abaixo, "Decidido"). Falta só o teste com um leitor de verdade (o aparelho não foi
+> comprado) — roteiro no guia, seção da 279, passo 7.
+
 - Campo **"Leitor de QR"** sempre visível na tela Scanner (com ou sem câmera), **com foco ao abrir** e de volta ao foco depois
   de cada leitura que não navegou.
 - Fora das maiúsculas: `data-sem-maiusculas` no formulário (a saída prevista na própria regra da 210).
@@ -39,11 +44,17 @@ navega).
   antes de prometer.
 - Câmera e leitor convivem: a câmera continua lendo enquanto o campo espera.
 - RN nova proposta: **RN-07** o texto do leitor é tratado exatamente como o QR lido pela câmera.
+- **Decidido (B1661):** a frase acima ("só baixar o caminho não basta") estava certa, e a medição achou mais: Caps Lock
+  **inverte todas** as letras — então o link invertido volta exato invertendo o texto inteiro (valores inclusive); só o leitor
+  "tudo maiúsculo" perde a caixa dos valores, e aí o sistema corrige o caminho e os nomes dos parâmetros e deixa o código do
+  lote/série/localização como chegou, com aviso. **RN-279.04** no plano.
 
 Testes: o texto digitado em maiúsculas não sobe (controle: sem o `data-sem-maiusculas` o teste cai); Enter com link de
 etiqueta navega; texto de fora do almoxarifado é só mostrado; o campo existe com a câmera ligada.
 
 ### 2. (Opcional, depois da 1) Ler o QR em qualquer tela
+
+> **Não feito (opcional).** Fora da Etapa 279 por decisão da estimativa: o item 1 já destrava a compra.
 
 Ouvir o teclado na página inteira: uma rajada de teclas muito rápida (leitor) terminando em Enter e começando por
 `http` vira navegação, sem precisar abrir o Scanner. Cuidados: não disparar quando a pessoa digita num campo de formulário

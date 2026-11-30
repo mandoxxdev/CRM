@@ -5,14 +5,19 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-11-30 (Etapa 278 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-11-30 (Etapa 279 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 18/11/2026: Etapa 238 (Compras) fechada** — no cadastro de material, *Nº do CA* e *Validade do CA* só aparecem para
 > material EPI, com a frase do que é o CA (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 238; decisão B91 de lá). A
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o
 > próximo era o item 5 (saída com lote valida a prateleira do lote, C543) — **feito na Etapa 239**, abaixo.
 >
-> **O desenvolvimento parou aqui: Etapa 278 fechada — 2026-11-30.** **O mesmo material com Sai de num item e automático no outro, com a
+> **O desenvolvimento parou aqui: Etapa 279 fechada — 2026-11-30.** **A tela Scanner aceita o leitor de QR por USB:** campo **Leitor de QR**
+> sempre visível e selecionado ao abrir, fora das maiúsculas, Enter abre como a câmera, e o link com as letras trocadas (Caps Lock) é corrigido
+> (item 1 da estimativa do leitor USB, 30/11). **Sem consulta antes do deploy.** **Nenhum clique foi dado**, e o teste com um leitor de verdade
+> **não foi executado** (roteiro na seção da 279). **Onde parou, exatamente:** a **279 está fechada**; o item 2 (ler em qualquer tela) é opcional
+> e não foi feito; a próxima está no fim do plano da 279.
+> *Antes:* **Etapa 278 fechada — 2026-11-30.** **O mesmo material com Sai de num item e automático no outro, com a
 > prateleira padrão bloqueada, é recusado antes de dar baixa em qualquer item** (fora da estimativa de 23/11; C562). **Sem consulta antes do
 > deploy.** **Nenhum clique foi dado** (roteiro na seção da 278). **Onde parou, exatamente:** a **278 está fechada**; a próxima está no fim do
 > plano da 278; o item 24 da estimativa de 23/11 (série e etiqueta obrigatórios) ainda depende de resposta.
@@ -4995,6 +5000,8 @@ e o módulo ficou usável no celular (nenhuma coluna de tabela some mais).
    com o campo `Cole aqui o conteúdo do QR (ex.: link da etiqueta)`. Cole o link de uma
    etiqueta (o QR carrega um endereço; dá para copiá-lo do PDF lendo com o celular) e
    confirme que abre a mesma tela. Cole um endereço qualquer e confirme que só exibe.
+   *(Desde a Etapa 279 esse campo se chama **Leitor de QR**, fica no topo da tela, sempre visível — com ou sem câmera —, e o
+   placeholder é `Leia a etiqueta com o leitor ou cole o link do QR`; roteiro na seção da 279.)*
 
 ### Roteiro de teste manual — Assinatura do recebedor
 
@@ -7537,6 +7544,46 @@ calado).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor) provam,
 escrito para você conferir à mão — em especial o passo 1 pela conferência da nota não foi medido na tela.
+
+## Etapa 279 — A tela Scanner aceita o leitor de QR por USB (ENTREGUE — 2026-11-30)
+
+**Em uma frase:** a tela **Scanner** ganhou o campo **Leitor de QR**, sempre visível e já selecionado ao abrir: o leitor de mesa ou pistola
+"digita" o link da etiqueta nele e dá Enter, e a tela do item abre como pela câmera — antes o leitor USB não funcionava em tela nenhuma.
+
+| Antes | Agora |
+|---|---|
+| Com a câmera ligada, a tela Scanner não tinha campo nenhum para o leitor | Campo **Leitor de QR** no topo da tela, com a câmera ligada ou não |
+| Sem câmera, a caixa *"Cole aqui o conteúdo do QR"* aparecia sem foco | O campo já vem selecionado ao abrir (no computador), e volta a ficar selecionado depois de uma leitura que não abriu nada e depois de **Ler outro** / **Copiar** |
+| O link colado ou lido subia para MAIÚSCULAS e virava *"Este QR não é uma etiqueta do almoxarifado"* | O campo não passa para maiúsculas; o link abre a tela do item |
+| Leitor com Caps Lock ligado: link com as letras trocadas, nada abria | O link é corrigido e abre, com um aviso para desligar o Caps Lock |
+
+**Roteiro de teste manual (≈5 min, num computador):**
+
+1. Entre como **administrador**. Em **Materiais**, clique no ícone de etiqueta de um material sem lote e gere o PDF; leia o QR com o celular só
+   para copiar o link (ou monte à mão: `http://localhost:3000/almoxarifado/materiais?material_id=<id>`).
+2. Menu **Almoxarifado → Scanner**. **Confira:** o campo **Leitor de QR** aparece no topo, com o texto
+   `Leia a etiqueta com o leitor ou cole o link do QR` e, embaixo, `Leitor USB: é só ler a etiqueta — ele digita aqui e confirma sozinho.`, e o
+   cursor já está piscando nele (sem clicar). Vale com a câmera autorizada ou negada.
+3. Cole o link (Ctrl+V) e aperte **Enter**. **Confira:** o texto **não** passa para maiúsculas, e abre a lista de Materiais só com aquele
+   material.
+4. Volte ao Scanner, digite `https://exemplo.com/x` e **Enter**. **Confira:** *"Este QR não é uma etiqueta do almoxarifado — por segurança, o
+   conteúdo é só exibido, nunca aberto."*, o campo fica vazio e o cursor volta a ele. Clique **Ler outro**: o cursor continua no campo.
+5. **Caps Lock:** em **Lotes e Séries**, gere a etiqueta de um lote e monte o link dela
+   (`http://localhost:3000/almoxarifado/lotes?material_id=<id>&aba=LOTES&lote=<código do lote>`). No Scanner, ligue o Caps Lock e **digite** esse
+   link segurando Shift nas maiúsculas, como faria sem o Caps Lock (é o que o leitor faz): as letras saem todas trocadas. **Enter** →
+   **Confira:** Lotes e Séries abre com a linha do lote destacada e aparece *"O leitor mandou o link com as letras invertidas (Caps Lock ligado?) e ele foi corrigido. Desligue o Caps Lock."*
+6. Cole o link todo em maiúsculas (`HTTP://LOCALHOST:3000/ALMOXARIFADO/MATERIAIS?MATERIAL_ID=<id>`) e **Enter** → **Confira:** abre e aparece
+   *"O leitor mandou o link todo em maiúsculas (Caps Lock ligado ou leitor configurado assim). A tela abriu, mas confira o lote, a série ou o código, que podem não bater."*
+7. **Com o leitor USB de verdade (não executado — o aparelho ainda não foi comprado):** com o Scanner aberto, leia as etiquetas de material,
+   lote, série, localização e retalho; cada uma abre a sua tela. Leia uma por vez e volte ao Scanner entre elas. Confira também com o Caps Lock
+   ligado. Se `/ : ? & =` saírem trocados, o leitor está com o teclado errado: configure-o para **ABNT2** (manual do aparelho).
+
+**O que esta etapa NÃO cobre:** ler o QR **em qualquer tela** sem abrir o Scanner (item 2 do planejamento, opcional — limitação **D (279)** do
+documento de novidades); a busca de Materiais/Lotes entender o link (item 3); no celular o campo não é selecionado sozinho (abriria o teclado
+por cima da câmera — toque nele para usar); leitor em teclado que não seja ABNT2.
+
+*Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos da tela provam (o campo, o foco, as maiúsculas,
+o Enter, a correção do Caps Lock), escrito para você conferir à mão; o passo 7 depende do aparelho.
 
 ## Etapa 278 — O mesmo material com "Sai de" num item e automático no outro, a prateleira padrão bloqueada (ENTREGUE — 2026-11-30)
 

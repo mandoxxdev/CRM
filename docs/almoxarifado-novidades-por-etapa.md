@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-11-30):** **Etapa 278 fechada** (**o mesmo material com Sai de num item e automático no outro, com a
+> **Onde o desenvolvimento está (2026-11-30):** **Etapa 279 fechada** (**a tela Scanner aceita o leitor de QR por USB: campo "Leitor de QR"
+> sempre visível e selecionado, fora das maiúsculas, Enter abre como a câmera, e o link com as letras trocadas pelo Caps Lock é corrigido** —
+> item 1 da estimativa do leitor USB de 30/11; decisões **B1661** e **B1662**; limitação **D (279)**; verificação **F (279)**, com o teste no
+> leitor de verdade não executado; sem consulta antes do deploy). **Próxima:** fim do plano da 279.
+> Antes: **Etapa 278 fechada** (**o mesmo material com Sai de num item e automático no outro, com a
 > prateleira padrão bloqueada, é recusado antes de dar baixa em qualquer item — antes os outros itens já tinham saído do estoque** — fora da
 > estimativa de 23/11; **C562** resolvido; decisão **B1660**; limitação **D (278)**; verificação **F (278)**; sem consulta antes do deploy).
 > **Próxima:** fim do plano da 278; o item 24 da estimativa de 23/11 ainda depende de resposta.
@@ -4959,7 +4963,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -15846,6 +15850,29 @@ devia e o estorno de uma entrada pode passar com reprovação de pé — só com
 **Descartado:** a régua "que menos bloqueia" (contaria como de pé o próprio Desbloquear que o estorno da Etapa 272 está devolvendo, e recusaria
 estornos certos). **Reversível.** `908bccae`.
 
+**B1661 (NOVA, da Etapa 279; decisão do agente) — o link que o leitor USB manda com as letras trocadas é corrigido, e de dois jeitos
+diferentes.** O planejamento pedia decidir se o Scanner tolera o link em maiúsculas (leitor com Caps Lock ou configurado errado) e medir se baixar
+o caminho bastava. Medido: não basta — todas as telas leem os nomes dos parâmetros em minúsculo (`material_id`, `loc`, `sobra_id`…), e o
+destaque do lote/série e o aviso de etiqueta do Mapa comparam o código **exato**. E há duas formas distintas: com o **Caps Lock** ligado o
+leitor inverte **todas** as letras (sobra minúscula no texto, porque o código do lote/série era maiúsculo); com o leitor configurado para
+**forçar maiúsculas** não sobra minúscula nenhuma. **Escolhido:** (1) invertido → inverter o texto inteiro, que devolve o link **exato**, valores
+inclusive, com o aviso *"O leitor mandou o link com as letras invertidas (Caps Lock ligado?) e ele foi corrigido. Desligue o Caps Lock."*; (2)
+tudo maiúsculo → baixar só o caminho e os nomes dos parâmetros (a parte do endereço que é do sistema) e deixar o código como chegou, com o aviso
+*"O leitor mandou o link todo em maiúsculas (Caps Lock ligado ou leitor configurado assim). A tela abriu, mas confira o lote, a série ou o código, que podem não bater."*. Nos dois, só abre
+se o resultado for uma tela do Almoxarifado (a regra de segurança do Scanner não mudou). **Descartado:** (a) não tolerar — o operador não saberia
+por quê, e material, localização e retalho, que abririam certo, ficariam travados; (b) baixar o texto inteiro — estragaria código cadastrado em
+maiúsculas (o normal desde a regra de maiúsculas), no caso comum; (c) só baixar a estrutura nas duas formas (a primeira versão do plano) — no
+Caps Lock o Mapa diria *"Etiqueta desatualizada: a-01 → A-01. Reimprima."* para etiqueta certa (achado da revisão do plano). **O que fica:** no
+"tudo maiúsculo", código com letra minúscula no cadastro não acende o destaque e faz o Mapa avisar etiqueta desatualizada (aviso na tela diz
+para conferir). **Reversível** (uma função, antes da regra de segurança, que fica intocada). `393e37a9`.
+
+**B1662 (NOVA, da Etapa 279; decisão do agente) — no celular e no tablet o campo do leitor não é selecionado sozinho.** O planejamento pedia o
+campo **com foco ao abrir**. Num aparelho de toque, o foco abre o teclado virtual por cima da câmera — que é o jeito de ler no celular.
+**Escolhido:** foco automático só quando o apontador principal não é de toque (computador, onde o leitor USB é usado); no toque o campo continua
+visível para colar ou tocar. **Descartado:** (a) foco sempre (teclado cobrindo a câmera no celular); (b) campo sem teclado virtual
+(`inputmode="none"`) — no celular ninguém conseguiria colar nem digitar o link. **O que fica:** tablet com leitor USB precisa de um toque no
+campo antes da primeira leitura. **Reversível** (uma condição). `a9f6cc4b`.
+
 **B1660 (NOVA, da Etapa 278; decisão do agente) — a conferência da posição padrão bloqueada passa a contar o que os itens com prateleira
 escolhida tiram antes.** O caso que a **B1659** deixou de fora (**C562**): o mesmo material com **Sai de** num item e automático no outro.
 **Escolhido:** a conferência simula a baixa dos itens com prateleira escolhida **sem lote** (o **Sai de** ou a origem da separação): desconta de
@@ -22253,6 +22280,15 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(279) O leitor de QR por USB, o que ficou de fora.** (1) O leitor só funciona com a tela **Scanner** aberta e o cursor no campo **Leitor de
+  QR**: lido em outra tela, o endereço cai como texto no campo que estiver selecionado (ler em qualquer tela é o item 2 do planejamento,
+  opcional, não feito). (2) Duas etiquetas lidas em sequência rápida: a primeira abre a tela do item e a segunda cai nessa tela — uma leitura por
+  vez, voltando ao Scanner. (3) A busca de Materiais/Lotes não entende o endereço da etiqueta (item 3, opcional). (4) Leitor configurado em
+  teclado que não seja ABNT2 troca `/ : ? & =` e nada abre — está nos requisitos de compra, não há o que corrigir no texto. (5) No "tudo
+  maiúsculo", o código com letra minúscula no cadastro não volta (**B1661**) — e isso vale também para o **Caps Lock** numa etiqueta cujo
+  endereço não tem nenhuma letra maiúscula: invertido, ele chega todo em maiúsculas e não há como distinguir do leitor que força maiúsculas.
+  Medido na revisão final: localização com código *a-01* cadastrado em minúsculo, lida com Caps Lock, abre o Mapa com *"Etiqueta desatualizada:
+  A-01 → a-01. Reimprima."*; material e retalho (só números nos valores) abrem certo.
 - **(278) A posição padrão bloqueada na entrega com Sai de, o que ainda ficou de fora.** (1) O material com a padrão bloqueada que tem, na mesma
   entrega, item com prateleira escolhida **com lote**, item só com lote escolhido, ou caixa separada de várias prateleiras: a conferência não o
   simula e a recusa ainda pode vir depois de baixar (como antes da 278; não medido se acontece na operação). (2) Só o **primeiro** item no
@@ -24031,6 +24067,11 @@ de verdade, em pasta vazia), a margem nas quatro portas (13 cenários) e o edito
 Etapa 139 no guia — numa proposta padrão, **Comercial → Propostas → Preview editável**, "+ cláusula" na CONSIDERAÇÃO FINAL, escrever,
 salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consideração final 5.26 na página de assinatura) e baixar o PDF
 (o mesmo); e "+ cláusula" deixada em branco + salvar (a consideração final continua 5.25).
+
+**(279) Nenhum clique foi dado, e o leitor USB de verdade não foi testado (o aparelho não foi comprado).** A tela foi provada pelos testes
+  automáticos da tela (18 cenários, com a regra de maiúsculas ligada de verdade) e a correção do link por 6 cenários. Vale 5 minutos: o roteiro
+  da Etapa 279 no guia (passos 1 a 6 sem leitor, colando e digitando com o Caps Lock); o passo 7, com o leitor, quando ele chegar — é o único que
+  prova o teclado ABNT2 e o Enter do aparelho.
 
 **(278) Nenhum clique foi dado.** A entrega foi provada pela rota (5 cenários novos, 12 no arquivo; a prateleira bloqueada direto no banco, o
   mesmo campo que a tela de Localizações grava). Vale 5 minutos: o roteiro da Etapa 278 no guia.
@@ -46466,12 +46507,60 @@ bloqueada → passa (o automático sai de *P-01* e *A-01* sem levar as 2 guardad
 - **Sai de** com lote, só lote escolhido, ou caixa separada de várias prateleiras do material com a padrão bloqueada — **D (278)** 1.
 - Um segundo item no automático do mesmo material — **D (278)** 2. Série e controle por lote — **D (277)** 2.
 
+## Etapa 279 — A tela Scanner aceita o leitor de QR por USB (2026-11-30)
+
+O almoxarifado vai comprar um leitor de QR de mesa ou pistola, para não depender da câmera do celular. Esse leitor funciona como um teclado: lê
+a etiqueta, "digita" o endereço dela e aperta Enter. Até aqui ele não funcionava em tela nenhuma: com a câmera ligada, a tela **Scanner** não
+tinha onde ele digitar; sem câmera, a caixa de colar não vinha selecionada e passava o endereço para MAIÚSCULAS, e aí ele deixava de ser uma
+etiqueta do almoxarifado. Agora a tela **Scanner** tem o campo **Leitor de QR**, sempre visível e já selecionado: é só abrir o Scanner e ler as
+etiquetas. Item 1 da estimativa do leitor USB (30/11); o item 2, ler em qualquer tela, é opcional e não foi feito. Decisões do agente: **B1661**
+e **B1662**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Câmera ligada: nenhum campo para o leitor USB | Campo **Leitor de QR** no topo, com a câmera ligada ou não; a câmera continua lendo |
+| Sem câmera: *"Cole aqui o conteúdo do QR (ex.: link da etiqueta)"*, sem foco | O mesmo campo, já selecionado ao abrir (no computador) |
+| O endereço subia para MAIÚSCULAS → *"Este QR não é uma etiqueta do almoxarifado…"* | O campo não passa para maiúsculas; a tela do item abre |
+| Depois de uma leitura que não abria nada, ou de **Ler outro**, o cursor ficava fora | O campo é limpo e volta a ficar selecionado |
+| Leitor com Caps Lock: endereço com as letras trocadas, nada abria | Corrigido e aberto, com aviso para desligar o Caps Lock |
+
+### As regras, com o cenário exato
+
+**1. O campo e o foco (RN-279.01/.02).** Num computador, **Almoxarifado → Scanner**: o campo **Leitor de QR** aparece no topo, com
+*"Leia a etiqueta com o leitor ou cole o link do QR"* e a dica *"Leitor USB: é só ler a etiqueta — ele digita aqui e confirma sozinho."*, e o
+cursor já está nele. Negue a câmera: aparece **Câmera indisponível** com *"… ou use o campo do leitor acima."* e o campo continua lá. No celular o
+campo aparece, mas não é selecionado sozinho (**B1662**).
+
+**2. Ler = câmera (RN-07, RN-279.03).** Cole no campo o endereço de uma etiqueta (ex.: `http://localhost:3000/almoxarifado/materiais?material_id=1`)
+e aperte **Enter**: o texto fica minúsculo e a lista de Materiais abre naquele material. Cole `https://exemplo.com/x` e **Enter**: *"Este QR não é
+uma etiqueta do almoxarifado — por segurança, o conteúdo é só exibido, nunca aberto."*, o campo fica vazio e o cursor volta a ele.
+
+**3. Caps Lock (RN-279.04).** Ligue o Caps Lock e **digite** o endereço de uma etiqueta de lote — que tem maiúsculas, ex.:
+`http://localhost:3000/almoxarifado/lotes?material_id=1&aba=LOTES&lote=L1` —, segurando Shift nas maiúsculas como faria sem o Caps Lock (é o
+que o leitor faz): sai `HTTP://LOCALHOST:3000/ALMOXARIFADO/LOTES?MATERIAL_ID=1&ABA=lotes&LOTE=l1`. **Enter**: Lotes e Séries abre no lote e aparece *"O leitor mandou o link
+com as letras invertidas (Caps Lock ligado?) e ele foi corrigido. Desligue o Caps Lock."* Cole o endereço todo em maiúsculas
+(`HTTP://LOCALHOST:3000/ALMOXARIFADO/MATERIAIS?MATERIAL_ID=1`) → abre com *"O leitor mandou o link todo em maiúsculas (Caps Lock ligado ou leitor configurado assim). A tela abriu, mas confira o
+lote, a série ou o código, que podem não bater."* Cole `HTTP://LOCALHOST:3000/CLIENTES` → só exibe, nada abre.
+
+### O que esta etapa NÃO cobre
+
+- Ler em qualquer tela sem abrir o Scanner, duas leituras em sequência rápida, a busca entender o endereço, teclado que não seja ABNT2 —
+  **D (279)**.
+- O teste com o leitor de verdade — **F (279)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 279 entregue (2026-11-30):** **a tela Scanner aceita o leitor de QR por USB** (item 1 da estimativa do leitor USB de 30/11; o item
+  2, ler em qualquer tela, não foi feito — opcional). Commits `13c8534b` (plano), `393e37a9` (a correção do link), `a9f6cc4b` (a tela), Fase 5
+  `a39b70df` (a permissão da câmera pendente) e o fechamento. **O que é seu:** as **B1661** e **B1662** (reversíveis); a limitação **(279)** em D e a verificação **(279)** em F (com o leitor
+  real ainda não testado). Sem consulta antes do deploy. **Próxima:** fim do plano da 279.
 
 - **Etapa 278 entregue (2026-11-30):** **o mesmo material com Sai de num item e automático no outro, a padrão bloqueada, é recusado antes de
   baixar qualquer item** (fora da estimativa de 23/11; **C562** resolvido). Commits `751f62bf` (estimativa), `ac9f04a1` (a conferência e o

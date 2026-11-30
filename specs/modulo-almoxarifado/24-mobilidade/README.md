@@ -8,6 +8,11 @@
 > Revisão adversarial (2 lentes): backend Aprovado (1 Minor → pendência 1 abaixo); front
 > Needs-fix-round leve — 1 Important (RN-01, prefixo sem barra) + 2 Minor, todos
 > reproduzidos e corrigidos em `a82ad43`.
+>
+> **Etapa 279 (2026-11-30, `13c8534b..`):** a tela Scanner aceita o **leitor de QR por USB** (item 1 de
+> [leitor-usb.md](leitor-usb.md)) — campo **Leitor de QR** sempre visível e com foco, fora das maiúsculas, Enter = QR da
+> câmera (**RN-07**), link com as letras trocadas (Caps Lock) corrigido. Plano:
+> `docs/superpowers/plans/2026-11-30-almoxarifado-etapa279-leitor-de-qr-usb.md`.
 
 ## O que esta feature é
 
@@ -29,7 +34,8 @@ A fatia real da "Fase 4 — Mobilidade e automação" da spec original (seções
   assumido. Esta linha dizia também "(coletores USB/Bluetooth emulam teclado e funcionariam nos
   campos de busca)" — **estava errado** (medido em 30/11/2026): o QR guarda um endereço, nenhuma
   busca o entende, e a caixa de colar do Scanner só aparece sem câmera e sobe o texto para
-  maiúsculas. **O leitor USB está planejado em [leitor-usb.md](leitor-usb.md)** (🔴, não iniciado).
+  maiúsculas. **O leitor USB está planejado em [leitor-usb.md](leitor-usb.md)** (🔴, não iniciado). *(Desde a Etapa 279 o
+  item 1 dele está entregue: a tela Scanner aceita o leitor USB — 🟡 em leitor-usb.md; ler em qualquer tela continua fora.)*
 - **App nativo / PWA / offline** — sem demanda medida; o CRA responsivo cobre o balcão.
 - **Fotografias na saída / endereçamento inteligente** — sem definição de negócio.
 - **Flags `requer_assinatura`/`requer_termo` por tipo de material** — continuam mortas; a
@@ -43,6 +49,8 @@ A fatia real da "Fase 4 — Mobilidade e automação" da spec original (seções
 - RN-04 assinatura append-only e auditada (`ASSINATURA_ENTREGA`)
 - RN-05 escrita gateada por `separar_emitir`; leitura junto da requisição
 - RN-06 mobile não esconde dado (scroll horizontal)
+- RN-07 o texto que o leitor de QR por USB digita no campo **Leitor de QR** e confirma com Enter recebe exatamente o
+  tratamento do QR lido pela câmera (a mesma RN-01 e a mesma correção de caixa da RN-279.04) — Etapa 279
 
 ## Checklist (marcar com hash ao concluir)
 
@@ -61,6 +69,12 @@ A fatia real da "Fase 4 — Mobilidade e automação" da spec original (seções
       errada e foi revalidado na branch da etapa)
 - [x] Integração: jornada entregar→assinar (`requisicaoAssinaturaJornada.api.test.js`,
       motor real, saldo conferido) — `0cf94e1`
+- [x] Leitor de QR por USB na tela Scanner (Etapa 279, RN-07 e RN-279.01 a .04): `corrigirCaixaDoLink` + testes em
+      `scannerDestino.test.js` — `393e37a9`; campo sempre visível, foco, `data-sem-maiusculas`, Enter = `tratarTexto` +
+      `ScannerAlmoxarifado.test.js` (12 cenários, com o ouvinte real das maiúsculas) — `a9f6cc4b`; Fase 5 (a permissão da câmera
+      pendente não desfaz a leitura nem deixa a câmera ligada; +6 cenários, 18 no arquivo) — `a39b70df`; plano `13c8534b`
+- [ ] Leitor USB em qualquer tela (item 2 de `leitor-usb.md`) — **não feito, opcional**: a estimativa o separou do item 1,
+      que é o que destrava a compra do aparelho
 
 ## Pendências nomeadas (abertas ao fechar a etapa)
 

@@ -73,7 +73,7 @@ certa; (d) mexer em `parseQrDestino`: a RN-01 fica literalmente intocada com a c
 - Dica abaixo do campo: `Leitor USB: é só ler a etiqueta — ele digita aqui e confirma sozinho.`
 - Avisos da correção de caixa (`toast.warning`, uma linha só cada no código):
   - invertido: `O leitor mandou o link com as letras invertidas (Caps Lock ligado?) e ele foi corrigido. Desligue o Caps Lock.`
-  - tudo maiúsculo: `O leitor mandou o link todo em maiúsculas. A tela abriu, mas confira o lote, a série ou o código, que podem não bater.`
+  - tudo maiúsculo: `O leitor mandou o link todo em maiúsculas (Caps Lock ligado ou leitor configurado assim). A tela abriu, mas confira o lote, a série ou o código, que podem não bater.`
 - Painel "Câmera indisponível": o fim da frase `, ou cole abaixo o conteúdo do QR.` passa a `, ou use o campo do leitor acima.`
 - Painel do QR que não é etiqueta: sem mudança (`Este QR não é uma etiqueta do almoxarifado — por segurança, o conteúdo é só exibido, nunca
   aberto.`).
@@ -97,10 +97,10 @@ depois do "Copiar" (achado 3). `matchMedia` protegido como em `BotaoInstalarApp.
 
 ## Tasks (tronco único — uma tela e uma função; nada paralelizável de verdade)
 
-- [ ] **T1 (tronco)** — `corrigirCaixaDoLink` + testes em `scannerDestino.test.js` (`describe('corrigirCaixaDoLink (RN-279.04)')`): as duas
+- [x] **T1 (tronco)** `393e37a9` — `corrigirCaixaDoLink` + testes em `scannerDestino.test.js` (`describe('corrigirCaixaDoLink (RN-279.04)')`): as duas
   formas medidas (tudo maiúsculo e invertida), link minúsculo → `null`, os quatro de fora → `null` mesmo depois de corrigir. Controle positivo:
   sabotar (a) o baixar dos nomes e (b) a subida de `aba` e (c) a guarda do prefixo — cada uma derruba o seu cenário.
-- [ ] **T2 (tronco)** — a tela: campo sempre visível, foco (RN-279.02), `data-sem-maiusculas`, Enter → `tratarTexto`, aviso. Teste novo
+- [x] **T2 (tronco)** `a9f6cc4b` (+ Fase 5 `a39b70df`) — a tela: campo sempre visível, foco (RN-279.02), `data-sem-maiusculas`, Enter → `tratarTexto`, aviso. Teste novo
   `client/src/components/almoxarifado/ScannerAlmoxarifado.test.js` (React 18 `createRoot` + `act`, `MemoryRouter` com rota `*` que mostra o
   `pathname+search` — molde dos testes de `maiusculasNosFormularios.test.js`; `jsqr` e `react-toastify` mockados; câmera por
   `navigator.mediaDevices.getUserMedia` falso e `HTMLMediaElement.prototype.play`):
@@ -113,8 +113,8 @@ depois do "Copiar" (achado 3). `matchMedia` protegido como em `BotaoInstalarApp.
   - RN-07/RN-01: texto de fora (`https://evil.com/x`) → painel "não é etiqueta", não navega, campo limpo e com foco de novo.
   - RN-279.04: `HTTP://LOCALHOST:3000/ALMOXARIFADO/MAPA?LOC=5&CODIGO=A-01` → navega `/almoxarifado/mapa?loc=5&codigo=A-01` e
     `toast.warning` com o texto literal; link minúsculo → navega **sem** aviso.
-- [ ] **T3** — verificação: Jest do client inteiro e `CI=true` build. Servidor intocado → sem `test:api`.
-- [ ] **T4** — fechamento (`fechar-etapa`): novidades (B1661, B1662, D (279), F (279)), spec 24 (RN-07, checklist), `leitor-usb.md`, mapa,
+- [x] **T3** — verificação: Jest do client inteiro e `CI=true` build. Servidor intocado → sem `test:api`.
+- [x] **T4** (o commit de fechamento) — fechamento (`fechar-etapa`): novidades (B1661, B1662, D (279), F (279)), spec 24 (RN-07, checklist), `leitor-usb.md`, mapa,
   guia, manual (seção do Scanner), este plano, conclusão da estimativa.
 
 Sem teste de integração com servidor: a etapa não tem rota. A "integração que cruza galhos" aqui é o teste da tela que passa pelo ouvinte real
@@ -151,3 +151,68 @@ das maiúsculas (Etapa 210) + `corrigirCaixaDoLink` + `parseQrDestino` + o rotea
 - O leitor não tem como se "desligar": se o campo perder o foco (o operador clicou noutro lugar), a leitura cai onde estiver o foco. A dica
   diz para ler com a tela Scanner aberta; o item 2 do planejamento (ouvir em qualquer tela) é o que resolveria — fica fora (D (279)).
 - Teclado do leitor em leiaute errado (não ABNT2) troca `/ : ? & =` — não há o que corrigir no texto; está nos requisitos de compra.
+
+## Fase 5 (revisor fresco, adversarial, 30/11; cenários executados em Jest e por script) — `a39b70df`
+
+1. **Importante, aceito como limitação** — Caps Lock numa etiqueta cujo endereço não tem maiúscula nenhuma (localização com código minúsculo no
+   cadastro antigo, `codigo=a-01`): invertido, chega todo maiúsculo, indistinguível do leitor que força maiúsculas → abre com `codigo=A-01` e o
+   Mapa diz *"Etiqueta desatualizada: A-01 → a-01. Reimprima."*. Sem correção possível no texto; registrado em **D (279)** 5 e na B1661.
+2. **Menor, corrigido** — no mesmo caso, material e retalho abrem certo mas o aviso do "tudo maiúsculo" não citava o Caps Lock. O texto passou a
+   `O leitor mandou o link todo em maiúsculas (Caps Lock ligado ou leitor configurado assim). A tela abriu, mas confira o lote, a série ou o
+   código, que podem não bater.`
+3. **Importante, corrigido** — nascido desta etapa (o campo agora existe com a permissão da câmera pendente): (a) leitura com a permissão
+   pendente → a permissão chegando depois ligava a câmera e trocava o painel por "Lendo…"; (a2) a recusa chegando depois o trocava por "Câmera
+   indisponível"; (b) "Ler outro" com o primeiro pedido pendente deixava o primeiro stream ligado ao sair. Conserto: número por pedido de câmera
+   (`geracaoRef`), `pararStream` invalida os pendentes e `iniciarCamera` encerra o anterior antes de pedir.
+4. **Lacunas de teste, fechadas** — três quebras passavam com os 12 verdes: tirar o foco depois do "Copiar", tirar a guarda do Enter vazio, tirar o
+   `preventDefault`. Testes novos para as três + os três da permissão pendente + dois cliques em "Ler outro" (18 no arquivo). Controle positivo
+   das 5 sabotagens do conserto: todas derrubam o seu cenário (a do `pararStream` no começo de `iniciarCamera` só caiu com o cenário dos dois
+   cliques, escrito para isso).
+
+Não quebrou (tentado pelo revisor): sair do módulo ou trocar de protocolo depois da correção (`/../`, `%2E%2E`, barra invertida, `//EVIL.COM`,
+`DATA:`, `JAVASCRIPT:` misto, usuário:senha, `%0A`, `İ`/`K` Unicode); 13 códigos (com `&`, `#`, `+`, espaço, acento, `%`, só dígitos, minúsculo)
+nas cinco etiquetas, lidos normal, com Caps Lock e tudo maiúsculo — só o caso 1 falha; Enter vazio; duas leituras seguidas; câmera e leitor ao
+mesmo tempo (sem navegar duas vezes); sair da tela com a câmera iniciando.
+
+## Divergências do plano
+
+- A primeira versão da decisão de maiúsculas (só a estrutura, nas duas formas) estava errada — Fase 2, achado 1: B1661 revista antes do código.
+- Subir o valor de `aba` (contrato congelado) era **código morto**: o controle positivo não caiu, porque nas duas formas o `aba` já chega certo.
+  Tirado na execução (`393e37a9`).
+- A proteção das letras de `%XX` (Fase 2, achado 5) ficou **sem prova na suíte**: o caso que ela evitaria já dá `null` pela inversão (um link
+  minúsculo com `%2F` inverte para caminho maiúsculo, que não é do módulo). Mantida como forma segura; declarado.
+- O aviso do "tudo maiúsculo" mudou de texto na Fase 5 (achado 2); o efeito de foco ao abrir passou para dentro de `iniciarCamera` (um lugar só).
+
+## Próxima tarefa detalhada
+
+**Voltar à fila do almoxarifado: D (278) 2** — o segundo item no automático do mesmo material, com a padrão bloqueada, ainda é recusado depois
+de baixar (~1h, motor). A descrição completa, com cenário reproduzido, contrato e pontos de atenção, está na "Próxima tarefa detalhada" do plano
+da 278 (`docs/superpowers/plans/2026-11-30-almoxarifado-etapa278-entrega-sai-de-e-automatico-com-padrao-bloqueada.md`) e não mudou: esta etapa
+não tocou em entrega nem em servidor.
+
+- **Leitor USB, item 2 (ler em qualquer tela; 1h30 estimado, opcional):** só se o André pedir depois de testar o aparelho. Contrato que ele
+  consumiria, pronto e testado: `corrigirCaixaDoLink(texto) → { link, forma } | null` e `parseQrDestino(texto)` em
+  `client/src/utils/scannerDestino.js`, e os avisos `AVISO_CAIXA` de `ScannerAlmoxarifado.js` (mover para o util se forem reusados). Pontos de
+  atenção: não disparar quando o foco está num campo de formulário (o texto do leitor cai nele), não roubar o Enter de formulários, distinguir
+  rajada do leitor (teclas muito rápidas) de digitação, e a mesma RN-01.
+- **F (279):** o teste com o leitor de verdade (passo 7 do roteiro da 279 no guia) — quando o aparelho chegar.
+- **O que já está pronto e não reabre:** o campo do Scanner, o foco, as maiúsculas, a correção de caixa e a corrida da permissão da câmera.
+- Item 24 da estimativa de 23/11 (série e etiqueta obrigatórios) ainda depende de resposta — não comece sem ela.
+
+## Verificação (medida, sobre `a39b70df` — o último conserto; o fechamento só mexe em documentos)
+
+- Jest do client inteiro (`CI=true npx react-scripts test --watchAll=false --maxWorkers=2`): **266/266 suítes, 3467/3467 testes**.
+  `ScannerAlmoxarifado.test.js` 18/0, `scannerDestino.test.js` 15/0 (9 antigos + 6 novos).
+- `CI=true npx react-scripts build`: **Compiled successfully**.
+- Servidor: `git diff --stat f46b0794 HEAD -- server/` vazio — **não mudou**; `test:api` e as outras suítes do servidor **não rodadas** (nada a
+  provar ali).
+- Nenhum clique no navegador; leitor USB real não testado (F (279)).
+
+## Retro (4 números)
+
+- Rodadas de correção até verde: 2 (a execução do plano; a Fase 5 — corrida da permissão da câmera e três lacunas de teste).
+- Achados: Fase 2 — 13 (2 críticos, 5 importantes, 6 menores; 11 aceitos, 2 só registrados), ruído 0; Fase 5 — 4 (1 limitação aceita, 1 texto,
+  1 defeito real reproduzido, 1 trio de lacunas provado com sabotagem), ruído 0.
+- Paralelismo: a Fase 2 rodou enquanto os testes da T1 eram escritos; a Fase 5 enquanto a documentação era escrita; um tronco só (nada a
+  paralelizar de verdade).
+- Defeito que escapou: (preencher na etapa seguinte). Da 278: nenhum novo.
