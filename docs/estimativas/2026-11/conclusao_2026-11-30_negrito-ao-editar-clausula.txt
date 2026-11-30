@@ -1,0 +1,7 @@
+*Concluído — formatar o texto ao editar a proposta*
+_30/11/2026_
+
+1. Barra de formatação ao editar as cláusulas da proposta — estimado 1h · realizado 1h
+
+*Total: estimado 1h · realizado 1h*
+_Junto: ao editar uma cláusula que já tinha negrito, o negrito era apagado ao salvar. Corrigido._
