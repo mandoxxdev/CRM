@@ -14265,7 +14265,7 @@ function gerarHTMLOS(os, osItens = []) {
     <div class="footer-section">
       <div class="footer-section-title">Responsável</div>
       <div class="signature-line">
-        ${os.responsavel_assinatura || os.responsavel_nome || 'Responsável'}
+        ${esc(os.responsavel_assinatura || os.responsavel_nome || 'Responsável')}
         <br>
         <small style="color: #999;">Assinatura</small>
       </div>
@@ -21069,6 +21069,11 @@ app.post('/api/operacional/ordens-servico', authenticateToken, (req, res, next) 
   if (!numero_os || !tipo_os || !data_abertura) {
     return res.status(400).json({ error: 'Número OS, tipo e data de abertura são obrigatórios' });
   }
+  // Etapa 280 (C423, RN-280.03): a Nova OS da Fabrica grava as 32 colunas do formulario detalhado que vierem (a do Comercial nao as manda).
+  const detalhe = require('./services/osCamposDetalhados').camposDetalhadosDoCorpo(req.body);
+  if (detalhe.erro) return res.status(400).json({ error: detalhe.erro });
+  const colsDetalhe = detalhe.colunas.map((c) => `, ${c}`).join('');
+  const marcasDetalhe = detalhe.colunas.map(() => ', ?').join('');
 
   const { proposta_id } = req.body;
   
@@ -21080,9 +21085,9 @@ app.post('/api/operacional/ordens-servico', authenticateToken, (req, res, next) 
     }
     
     // Agora fazer o INSERT
-    db.run(`INSERT INTO ordens_servico (numero_os, proposta_id, projeto_id, cliente_id, tipo_os, prioridade, status, data_abertura, data_prevista, descricao, observacoes, responsavel_id, valor_total, pdf_url)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [numero_os, proposta_id || null, projeto_id || null, cliente_id || null, tipo_os, prioridade || 'normal', status || 'pendente', data_abertura, data_prevista || null, descricao || null, observacoes || null, responsavel_id || null, valor_total || 0, null],
+    db.run(`INSERT INTO ordens_servico (numero_os, proposta_id, projeto_id, cliente_id, tipo_os, prioridade, status, data_abertura, data_prevista, descricao, observacoes, responsavel_id, valor_total, pdf_url${colsDetalhe})
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${marcasDetalhe})`,
+      [numero_os, proposta_id || null, projeto_id || null, cliente_id || null, tipo_os, prioridade || 'normal', status || 'pendente', data_abertura, data_prevista || null, descricao || null, observacoes || null, responsavel_id || null, valor_total || 0, null, ...detalhe.valores],
       function(err) {
         if (err) {
           if (err.message.includes('UNIQUE constraint')) {
@@ -21099,9 +21104,9 @@ app.post('/api/operacional/ordens-servico', authenticateToken, (req, res, next) 
                 });
               }
               // Retentar o INSERT
-              db.run(`INSERT INTO ordens_servico (numero_os, proposta_id, projeto_id, cliente_id, tipo_os, prioridade, status, data_abertura, data_prevista, descricao, observacoes, responsavel_id, valor_total, pdf_url)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-                [numero_os, proposta_id || null, projeto_id || null, cliente_id || null, tipo_os, prioridade || 'normal', status || 'pendente', data_abertura, data_prevista || null, descricao || null, observacoes || null, responsavel_id || null, valor_total || 0, null],
+              db.run(`INSERT INTO ordens_servico (numero_os, proposta_id, projeto_id, cliente_id, tipo_os, prioridade, status, data_abertura, data_prevista, descricao, observacoes, responsavel_id, valor_total, pdf_url${colsDetalhe})
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${marcasDetalhe})`,
+                [numero_os, proposta_id || null, projeto_id || null, cliente_id || null, tipo_os, prioridade || 'normal', status || 'pendente', data_abertura, data_prevista || null, descricao || null, observacoes || null, responsavel_id || null, valor_total || 0, null, ...detalhe.valores],
                 function(retryErr) {
                   if (retryErr) {
                     if (retryErr.message.includes('UNIQUE constraint')) {
@@ -21127,14 +21132,19 @@ app.put('/api/operacional/ordens-servico/:id', authenticateToken, checkModulePer
   const { numero_os, projeto_id, cliente_id, tipo_os, prioridade, status, data_abertura, data_prevista, data_inicio, data_conclusao, descricao, observacoes, responsavel_id, valor_total, custo_real } = req.body;
   
   const { proposta_id } = req.body;
+  // Etapa 280 (C423, RN-280.01/.02/.10, B1663): as 32 colunas do formulario detalhado (as 4 datas e o resto) que vierem no corpo — chave
+  // ausente nao toca a coluna; valor invalido -> 400 antes de ler ou gravar qualquer coisa. Antes o UPDATE as ignorava e a tela dizia "salvo".
+  const detalhe = require('./services/osCamposDetalhados').camposDetalhadosDoCorpo(req.body);
+  if (detalhe.erro) return res.status(400).json({ error: detalhe.erro });
+  const setDetalhe = detalhe.colunas.map((c) => `, ${c} = ?`).join('');
   const statusNovo = status || 'pendente';
   // Etapa 171 (RN-171.09, C2, I7): o status ANTERIOR e lido antes do UPDATE — se a OS entrou agora no conjunto fechado
   // (cancelado, cancelada, concluido, concluida, encerrada), as reservas que a compra dela prendeu voltam ao estoque e vao
   // para quem espera. Falha na liberacao nao desfaz o UPDATE: responde 200 com o que foi liberado e um `aviso`.
   db.get('SELECT status FROM ordens_servico WHERE id = ?', [id], (errAnt, anterior) => {
     if (errAnt) return res.status(500).json({ error: errAnt.message });
-    db.run(`UPDATE ordens_servico SET numero_os = ?, proposta_id = ?, projeto_id = ?, cliente_id = ?, tipo_os = ?, prioridade = ?, status = ?, data_abertura = ?, data_prevista = ?, data_inicio = ?, data_conclusao = ?, descricao = ?, observacoes = ?, responsavel_id = ?, valor_total = ?, custo_real = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-      [numero_os, proposta_id || null, projeto_id || null, cliente_id || null, tipo_os, prioridade || 'normal', statusNovo, data_abertura, data_prevista || null, data_inicio || null, data_conclusao || null, descricao || null, observacoes || null, responsavel_id || null, valor_total || 0, custo_real || null, id],
+    db.run(`UPDATE ordens_servico SET numero_os = ?, proposta_id = ?, projeto_id = ?, cliente_id = ?, tipo_os = ?, prioridade = ?, status = ?, data_abertura = ?, data_prevista = ?, data_inicio = ?, data_conclusao = ?, descricao = ?, observacoes = ?, responsavel_id = ?, valor_total = ?, custo_real = ?${setDetalhe}, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      [numero_os, proposta_id || null, projeto_id || null, cliente_id || null, tipo_os, prioridade || 'normal', statusNovo, data_abertura, data_prevista || null, data_inicio || null, data_conclusao || null, descricao || null, observacoes || null, responsavel_id || null, valor_total || 0, custo_real || null, ...detalhe.valores, id],
       async function(err) {
         if (err) {
           if (err.message.includes('UNIQUE constraint')) {
