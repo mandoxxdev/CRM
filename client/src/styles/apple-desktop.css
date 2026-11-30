@@ -144,17 +144,21 @@
   html .layout .sidebar .nav-item svg { font-size: 17px !important; min-width: 17px !important; color: var(--ds-muted) !important; }
   html .layout .sidebar .nav-item span { color: inherit !important; }
   html .layout .sidebar .nav-item:hover { background: var(--ds-panel) !important; color: var(--gmp-text) !important; }
+  /* Item ativo discreto (30/11/2026, "ficou muito infantil"): fundo cinza-claro, texto e ícone escuros — era a pílula preta. */
   html .layout .sidebar .nav-item.active,
   html .layout .sidebar .nav-item.active:hover {
-    background: var(--ds-ink) !important; color: var(--ds-ink-text) !important; font-weight: 600 !important;
+    background: rgba(0, 0, 0, 0.06) !important; color: #1d1d1f !important; font-weight: 600 !important;
   }
   html .layout .sidebar .nav-item.active svg,
-  html .layout .sidebar .nav-item.active span { color: var(--ds-ink-text) !important; }
+  html .layout .sidebar .nav-item.active span { color: #1d1d1f !important; }
   /* Medido no escuro: `[data-theme="dark"] .layout .sidebar .nav-item.active`
      do apple-theme (0,5,0) vencia a regra acima (0,4,1) e a pilula ficava azul
      translucida com o texto escuro — invisivel. Um degrau a mais, so no escuro. */
   html[data-theme="dark"] .layout .sidebar .nav-item.active,
-  html[data-theme="dark"] .layout .sidebar .nav-item.active:hover { background: var(--ds-ink) !important; color: var(--ds-ink-text) !important; }
+  html[data-theme="dark"] .layout .sidebar .nav-item.active:hover { background: rgba(255, 255, 255, 0.10) !important; color: #f5f5f7 !important; }
+  html[data-theme="dark"] .layout .sidebar .nav-item.active svg,
+  html[data-theme="dark"] .layout .sidebar .nav-item.active span { color: #f5f5f7 !important; }
+  html[data-theme="dark"] .layout .sidebar .nav-item svg { color: #98989d !important; }
   html .layout .sidebar .nav-item .chat-nav-badge { margin-left: auto; }
 
   /* Rodape: avatar + nome numa linha, "Minha Conta" e "Sair" como icones. O

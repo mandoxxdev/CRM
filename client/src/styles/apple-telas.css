@@ -92,30 +92,23 @@ html .layout .main-content :is(.ui-tab, .filter-tipo-btn, .tab-btn, .toggle-btn,
   background: var(--ds-ink, var(--gmp-primary)) !important; color: var(--ds-ink-text, #fff) !important;
 }
 
-/* ── Barra lateral com vida (24/11/2026) ──────────────────────────────────────
-   "Achei ela sem vida": os icones do menu viram LADRILHOS coloridos (como os
-   Ajustes do iPhone), cada um numa cor da paleta do sistema, e a marca da GMP
-   (catavento + "GMP Industriais" na manuscrita do site) entra no rodape — o
-   P.O. pediu o nome e o catavento "em todos os dashboards", e a barra esta em
-   todos. Vale no computador e na gaveta do celular. */
+/* ── Barra lateral sóbria (30/11/2026) ───────────────────────────────────────
+   "Isso ficou muito infantil" (print do menu com os ícones em ladrilhos coloridos e o
+   item ativo preto com contorno azul). Os ladrilhos tinham entrado em 24/11 ("achei
+   ela sem vida"); o meio-termo profissional é o das barras do Finder, do Linear e do
+   Notion: ícone de LINHA num cinza só, sem fundo; item ativo com um fundo cinza-claro
+   e o texto e o ícone escuros; o contorno azul só para quem navega pelo teclado.
+   A marca da GMP no rodapé (catavento + nome) fica — é ela que dá identidade. Vale no
+   computador e na gaveta do celular. */
 html .layout .sidebar .nav-item svg {
-  width: 26px !important; height: 26px !important; min-width: 26px !important;
-  padding: 5px; box-sizing: border-box; border-radius: 7px;
-  color: #fff !important; background: var(--nav-cor, #8E8E93);
-  transition: transform .18s cubic-bezier(.22,1,.36,1);
+  width: 18px !important; height: 18px !important; min-width: 18px !important;
+  padding: 0 !important; border-radius: 0 !important; background: none !important;
+  color: #6e6e73 !important; stroke-width: 1.8;
 }
-html .layout .sidebar .nav-item:hover svg { transform: scale(1.08); }
-html .layout .sidebar .nav-item.active svg { color: #fff !important; }
-html .layout .sidebar .sidebar-nav a.nav-item:nth-of-type(8n+1) { --nav-cor: #0A84FF; }
-html .layout .sidebar .sidebar-nav a.nav-item:nth-of-type(8n+2) { --nav-cor: #34C759; }
-html .layout .sidebar .sidebar-nav a.nav-item:nth-of-type(8n+3) { --nav-cor: #FF9500; }
-html .layout .sidebar .sidebar-nav a.nav-item:nth-of-type(8n+4) { --nav-cor: #AF52DE; }
-html .layout .sidebar .sidebar-nav a.nav-item:nth-of-type(8n+5) { --nav-cor: #32ADE6; }
-html .layout .sidebar .sidebar-nav a.nav-item:nth-of-type(8n+6) { --nav-cor: #FF3B30; }
-html .layout .sidebar .sidebar-nav a.nav-item:nth-of-type(8n+7) { --nav-cor: #5856D6; }
-html .layout .sidebar .sidebar-nav a.nav-item:nth-of-type(8n+8) { --nav-cor: #FF2D55; }
-/* o "Selecionar Modulo" (button) fica com o icone simples, sem ladrilho */
-html .layout .sidebar .nav-item-module-selector svg { width: 15px !important; height: 15px !important; min-width: 15px !important; padding: 0; background: none; color: inherit !important; }
+html .layout .sidebar .nav-item:hover svg { color: #1d1d1f !important; }
+html .layout .sidebar .nav-item-module-selector svg { width: 15px !important; height: 15px !important; min-width: 15px !important; }
+html .layout .sidebar .nav-item:focus { outline: none !important; }
+html .layout .sidebar .nav-item:focus-visible { outline: 2px solid #0071e3 !important; outline-offset: -2px !important; }
 
 html .layout .sidebar .sidebar-marca, html .mes-sidebar .sidebar-marca {
   order: 2; display: flex; align-items: center; gap: 10px;
@@ -164,16 +157,10 @@ html .mes-nav-link {
   border-left: none !important; transition: background-color .18s ease, color .18s ease;
 }
 html .mes-nav-link:hover { background: var(--ds-panel, #F5F5F7) !important; color: var(--gmp-text) !important; }
-html .mes-nav-link.active { background: var(--ds-ink, #1D1D1F) !important; color: var(--ds-ink-text, #fff) !important; font-weight: 600; border-left: none !important; }
-html .mes-nav-link svg { width: 26px; height: 26px; min-width: 26px !important; padding: 5px; box-sizing: border-box; border-radius: 7px; color: #fff !important; background: var(--nav-cor, #8E8E93); font-size: 16px !important; }
-html .mes-nav-item:nth-of-type(8n+1) .mes-nav-link { --nav-cor: #0A84FF; }
-html .mes-nav-item:nth-of-type(8n+2) .mes-nav-link { --nav-cor: #34C759; }
-html .mes-nav-item:nth-of-type(8n+3) .mes-nav-link { --nav-cor: #FF9500; }
-html .mes-nav-item:nth-of-type(8n+4) .mes-nav-link { --nav-cor: #AF52DE; }
-html .mes-nav-item:nth-of-type(8n+5) .mes-nav-link { --nav-cor: #32ADE6; }
-html .mes-nav-item:nth-of-type(8n+6) .mes-nav-link { --nav-cor: #FF3B30; }
-html .mes-nav-item:nth-of-type(8n+7) .mes-nav-link { --nav-cor: #5856D6; }
-html .mes-nav-item:nth-of-type(8n+8) .mes-nav-link { --nav-cor: #FF2D55; }
+/* Fábrica: o mesmo menu sóbrio do resto do sistema (30/11/2026, "ficou muito infantil") — ícone de linha cinza, ativo cinza-claro. */
+html .mes-nav-link.active { background: rgba(0, 0, 0, 0.06) !important; color: #1d1d1f !important; font-weight: 600; border-left: none !important; }
+html .mes-nav-link svg { width: 18px; height: 18px; min-width: 18px !important; padding: 0; border-radius: 0; color: #6e6e73 !important; background: none !important; font-size: 16px !important; }
+html .mes-nav-link.active svg, html .mes-nav-link:hover svg { color: #1d1d1f !important; }
 html .mes-nav-divider { margin: 8px 16px !important; border-top: 1px solid var(--ds-hair, rgba(0,0,0,.07)); background: none !important; }
 html .mes-nav-link.mes-nav-module-selector, html .mes-nav-link.mes-nav-module-selector:hover {
   margin: 4px 16px 14px !important; min-height: 32px; width: auto;
@@ -410,3 +397,11 @@ html .p404-btn-primario { background: var(--ds-ink, var(--gmp-primary)) !importa
 html .p404-btn-primario:hover { background: var(--ds-ink, var(--gmp-primary)) !important; opacity: .86; }
 html[data-theme="dark"] .p404-cartao { background: #1C1C1E !important; border-color: rgba(255,255,255,.08) !important; }
 html[data-theme="dark"] .p404-btn { background: #2C2C2E !important; color: #F5F5F7 !important; }
+/* Rodapé da gaveta do menu (30/11/2026, "ficou muito infantil"): a fileira de módulos em bolinhas coloridas sai (decoração — o acesso
+   continua o mesmo) e o nível de acesso ("FULL ACCESS", em degradê roxo e rosa) vira um texto cinza pequeno. */
+html .layout .sidebar .user-modulos-badges { display: none !important; }
+html .layout .sidebar .user-access-tier, html .layout .sidebar .user-access-tier[class*="tier-"] {
+  background: none !important; background-image: none !important; border: 0 !important; box-shadow: none !important;
+  color: #8e8e93 !important; padding: 0 !important; font-size: 11px !important; font-weight: 600 !important; letter-spacing: .04em !important;
+  -webkit-text-fill-color: #8e8e93 !important; text-shadow: none !important;
+}
