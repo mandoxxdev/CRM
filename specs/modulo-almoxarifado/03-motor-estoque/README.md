@@ -1,7 +1,9 @@
 # 03 — Motor de Estoque (saldos, movimentações, livro, saídas)
 
 > **Status:** 🟢 — Etapa 1 entregue (2026-08-04): motor v2 com regra crítica/emergencial/centro de custo/custo médio, livro com filtros e extrato do item, estorno com motivo (backend + tela). A validação de vencido/lote reprovado que dependia da feature 10 foi entregue na Etapa 6, Task 3 (ver [10-lotes-series-etiquetas](../10-lotes-series-etiquetas/README.md)). · **Spec original:** seções 7 (fórmula de saldo), 13 (saídas), 30 (livro de movimentações)
-> **Última atualização:** 2026-12-01 (**Etapa 296** — o relatório *Histórico de movimentações* e a planilha com o número da mesma régua (D (295) 1),
+> **Última atualização:** 2026-12-01 (**Etapa 297** — o **Extrato** com o nome e a cor dos tipos pela lista única (a cor por prefixo foi apagada) e a
+> fração com vírgula na tela Movimentações e no Extrato (D (296) 1 e 2); `2e8af858`; seção no fim.)
+> *Antes:* 2026-12-01 (**Etapa 296** — o relatório *Histórico de movimentações* e a planilha com o número da mesma régua (D (295) 1),
 > e a lista dos nomes de tipo uma só para a tela Movimentações e o painel; `e72b6649`, `98b0140d`; seção no fim.)
 > *Antes:* 2026-12-01 (**Etapa 295** — o *"Saiu de"* também no painel inicial (D (294) 1), e o Ajuste aparece nas telas com quanto
 > tirou ou pôs, não com o novo total que ele grava (C572); `62e9432c`, `9f118a9f`, Fase 5 `06daad97`; seção no fim.)
@@ -1106,4 +1108,20 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa296-painel-e-histori
   novo total do Ajuste; as telas e agora o relatório dizem o que o estorno mudou.
 - [x] **Os nomes de tipo:** a lista da tela Movimentações (`TIPOS`) mora em `client/src/components/almoxarifado/tiposDeMovimento.js`, com os tipos só
   de exibição (retenção, recebimento, terceiros) — o livro deixa de mostrá-los crus; o filtro *Tipo* não muda — `98b0140d`.
-- [ ] O **extrato** com os mesmos nomes (continua o código gravado, com a cor por prefixo) — **fora** (D (296)).
+- [ ] O **extrato** com os mesmos nomes (continua o código gravado, com a cor por prefixo) — **fora** (D (296)). *(**Feito na Etapa 297**, `2e8af858`.)*
+
+## Etapa 297 — o Extrato com os nomes de tipo e a vírgula nas linhas (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa297-nome-dos-tipos-e-virgula-no-extrato.md` (B1701). O status não muda (🟢). Só tela.
+
+- [x] **RN-297.01** — o **Extrato** do material escreve o nome e a cor do selo por `tipoDoMovimento` (a lista do painel e da tela Movimentações):
+  *Saída*, *Entrada por compra*, *Transferência* (cor da transferência; antes a do ajuste), *Devolução* (cor da devolução; antes a de entrada); as
+  saídas em terceiro e ao cliente/fornecedor em vermelho e o retorno de transformação em verde (antes, a cor neutra). A lista por prefixo
+  (`TIPO_BADGE_EXCECOES`/`tipoBadgeCls`) foi apagada — uma regra de cor só — `2e8af858`.
+- [x] **RN-297.04** — a quantidade e os saldos das linhas da tela Movimentações e do Extrato pelo `numeroPtBr` (*"−1,5 UN"*, *"+1.500 UN"*; inteiro
+  igual); o sinal, a cor e a seta continuam dos saldos crus — `2e8af858`. O `numeroPtBr` escrevia *"-0"* para o −0 e o resto de conta (−1e-7); agora o
+  zero sem sinal (revisão final) — `7249adca`.
+- [ ] Os cartões do topo do Extrato, o saldo por localização e as reservas com vírgula — **fora** (D (297)): não eram parte da D (296) 2.
+
+Testes: `ExtratoEMovimentacoesNomeEVirgula.test.js` (Jest, 3); `ExtratoMaterialSaiuDe.test.js` lê os nomes; o teste da justificativa do Extrato conta
+na coluna Motivo (o selo agora escreve *Bloqueio*).

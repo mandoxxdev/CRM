@@ -72,12 +72,12 @@ A proxima tarefa detalhada da 296 (D (296) 1 e 2). A D (296) 4 foi medida aqui e
 
 ## Tasks
 
-- [ ] **T1 (servidor, tronco)** — `tiposDeMovimento.js` (servidor), `tipo_nome` no relatorio, as colunas; teste `server/tests/api/historicoNomeDoTipo.api.test.js`
+- [x] **T1 (servidor, tronco)** — `d83f3884` (Fase 5 `7249adca`, o teste do filtro) — `tiposDeMovimento.js` (servidor), `tipo_nome` no relatorio, as colunas; teste `server/tests/api/historicoNomeDoTipo.api.test.js`
   (RN-297.02, .03, .05; rota, export, servico; paridade lendo o arquivo do cliente). Os tres testes que leem o codigo em *Tipo* passam a ler *Código do tipo*.
   `relatoriosRegistro`: `tipo_nome` em `COLUNAS_MONTADAS_EM_JS`.
-- [ ] **T2 (tela)** — Extrato pela lista (nome e cor), virgula no Extrato e na tela Movimentacoes. Jest `ExtratoEMovimentacoesNomeEVirgula.test.js`
+- [x] **T2 (tela)** — `2e8af858` (Fase 5 `7249adca`, o -0) — Extrato pela lista (nome e cor), virgula no Extrato e na tela Movimentacoes. Jest `ExtratoEMovimentacoesNomeEVirgula.test.js`
   (RN-297.01, .04); `ExtratoMaterialSaiuDe.test.js` le os nomes.
-- [ ] **Integracao** — no T1: o mesmo movimento pelo relatorio (JSON e planilha) e pelo `GET /movimentacoes` (o mesmo codigo; o nome do relatorio =
+- [x] **Integracao** — `d83f3884` — no T1: o mesmo movimento pelo relatorio (JSON e planilha) e pelo `GET /movimentacoes` (o mesmo codigo; o nome do relatorio =
   o nome da lista do cliente para esse codigo).
 
 ## Pontos de atencao
@@ -96,3 +96,51 @@ A proxima tarefa detalhada da 296 (D (296) 1 e 2). A D (296) 4 foi medida aqui e
 3. **[Baixo, absorvido — ponto de atencao]** O T2 nao pode por `import` no `tiposDeMovimento.js` do cliente (a paridade o avalia sem `export`).
 4. Sem achado: so a rota de export le `colunas` no servidor; a tabela do cliente e generica; os tres testes que leem *Tipo* na planilha estavam nomeados;
    nenhum teste afirma a lista exata de colunas; os cabecalhos acentuados ja exportavam; o sinal e a cor vem dos saldos crus (a virgula so no texto).
+
+## Fase 5 (revisor fresco, adversarial, sondas executadas no scratchpad `e297-f5`, fora do repositorio)
+
+1. **[Baixo, reproduzido, corrigido em `7249adca`]** `numeroPtBr` escrevia *"-0"* para o −0 e para o resto de conta (−1e-7) — nas linhas novas do Extrato e
+   da tela Movimentacoes e no painel (antes, *"-1e-7"*). Agora arredondado a 6 casas, o zero sem sinal; o negativo de verdade continua *"-1,5"*. Teste novo
+   no Jest; a sabotagem (voltar a `v.toLocaleString`) o derruba com *Expected "0"*.
+2. **[Teste, reproduzido, corrigido em `7249adca`]** O *"Entrada por compra" -> []* do filtro passaria com a traducao quebrada: entram os nomes de varias
+   palavras, com acento e espacos, o codigo em minusculas e o nao texto; a sabotagem (tirar o colapso de espacos) o derruba.
+3. **[Info, declarado D (297) 2]** A tela Devolucoes escreve o tipo cru e a quantidade com ponto na lista das saidas (`DevolucoesAlmoxarifado.js:266`, :326).
+4. **[Info, declarado D (297) 4]** Uma diferenca de saldo menor que 1e-6 sai no Extrato com a seta e a cor de quem subiu e o numero *"0"* (o sinal vem de
+   `deltaSaldo`, sem arredondar; anterior).
+5. Sem achado: os 34 codigos digitados como estao, em minusculas ou com espacos voltam a si mesmos; nenhum nome colide sem acento; nao texto = sem filtro;
+   `constructor`/`__proto__` nao casam; nada no servidor le colunas por posicao; todas as classes de selo existem; todo tipo do motor esta na lista.
+
+## Divergencias do plano
+
+- O filtro pelo nome (RN-297.06) nao estava na primeira versao do plano — veio da Fase 2, antes do codigo.
+- O teste da justificativa do Extrato (`ExtratoMaterialModal.test.js`) contava *"Bloqueio"* na tabela inteira; com o nome no selo contaria dois — passa a
+  contar na coluna Motivo (o que ele prova).
+- O cabecalho do mapa (`specs/modulo-almoxarifado/README.md`) nao tinha sido atualizado no fechamento da 296 (continuava "Etapa 295") — corrigido aqui.
+
+## Retro (4 numeros)
+
+- Rodadas de correcao ate verde: 2 (Fase 2 — o filtro pelo nome, antes do commit; Fase 5 — `7249adca`).
+- Achados: Fase 2 — 3 (1 medio, 2 baixos, todos absorvidos). Fase 5 — 2 reproduzidos e corrigidos, 2 informativos declarados. Ruido: 0.
+- Paralelismo: T1 e T2 sequenciais (pequenos); a Fase 2 rodou com o T1, a Fase 5 com a documentacao.
+- Defeito que escapou: (preencher na etapa seguinte). Da 296: o cabecalho do mapa sem a 296 (achado aqui).
+
+## Proxima tarefa detalhada — D (297) 1 e 2: a virgula no resto do Extrato e a tela Devolucoes com os nomes
+
+- **O que falta (medido nesta etapa):** no **Extrato** (`client/src/components/almoxarifado/ExtratoMaterialModal.js`), os cartoes do topo
+  (`material.quantidade_atual` ~:140 e os quatro seguintes), o saldo por localizacao (`s.quantidade` ~:247) e as reservas (`r.quantidade`, `utilizada`,
+  `saldo` ~:350-357) com o numero cru; o cartao *Em lote impedido* e a frase `fraseLoteImpedidoExtrato` tambem (o teste `ExtratoMaterialModal.test.js:164`
+  le *"2.5"* — muda para *"2,5"*). Na tela **Devolucoes** (`DevolucoesAlmoxarifado.js`), `rotuloSaida` (~:266) escreve `s.tipo` cru e `${s.quantidade} un`,
+  e a tabela das devolucoes (~:326) `{d.quantidade}`.
+- **Caminho provavel:** `numeroPtBr` e `tipoDoMovimento` (ja prontos, `quantidadeDoMovimento.js` e `tiposDeMovimento.js`), so tela; Jest com metade
+  positiva (inteiro igual). Cuidado: `rotuloSaida` e texto de um `<option>`/busca — procurar os testes que leem *"SAIDA"* nele antes
+  (`grep -rn "rotuloSaida\|SAIDA" client/src/components/almoxarifado/Devolucoes*.test.js`); a busca da lista pode casar pelo texto.
+- **Ja pronto, nao reabrir:** a lista dos nomes (cliente e copia do servidor com paridade), a regua do numero, o relatorio com nome e *Código do tipo*.
+- Candidatos depois: **D (296)** 5 / **(297)** 3 (o estorno do Ajuste parado), **D (293) 1** (a cadeia da entrega, ~5/1500), **D (289) 2**, **D (287) 1**.
+
+## Verificacao (rodada depois de `7249adca`, o ultimo commit de codigo, cada suite sozinha)
+
+- `npm run test:api` (`NODE_OPTIONS=--max-old-space-size=4096`): **712/716 arquivos OK**. Os 4: os aceitos, de outro desenvolvedor
+  (`listasNotificacoesPortao`, `propostaBilingueTemplate`, `propostaModeloPortao`, `propostaPdfExigeLogin`); nenhum `ENOBUFS` nesta rodada.
+  `historicoNomeDoTipo` 8/8, `historicoNumeroDoAjuste`, `relatoriosRegistro`, `integracaoRelatoriosSaldos` e `saiuDeNoExtratoEHistorico` verdes dentro dela.
+- `npm run test:almoxarifado`: **44 passou, 0 falhou**. `test:validation` 4/0, `test:safealter` 3/0, `test:sqlite` 16/0.
+- Cliente: Jest **283/283 suites, 3583/3583 testes**; build `CI=true` **Compiled successfully**.

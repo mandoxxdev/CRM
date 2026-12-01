@@ -11,11 +11,15 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-01):** **Etapa 296 fechada** (**o relatório *Histórico de movimentações* e a planilha mostram no Ajuste
+> **Onde o desenvolvimento está (2026-12-01):** **Etapa 297 fechada** (**o Extrato do material e o relatório *Histórico de movimentações* (tela e
+> planilha) mostram o nome dos tipos como a tela Movimentações — o código fica na coluna nova *Código do tipo* e o filtro de tipo aceita o nome —, e a
+> tela Movimentações e o Extrato escrevem a fração com vírgula** — estimativa própria de 01/12; **D (296)** 1, 2 e 4 resolvidas; decisão **B1701**;
+> aviso **C573**; limitação **D (297)**; verificação **F (297)**; sem consulta antes do deploy). **Próxima:** fim do plano da 297.
+> Antes: **Etapa 296 fechada** (**o relatório *Histórico de movimentações* e a planilha mostram no Ajuste
 > quanto tirou ou pôs, com a coluna nova *Saldo antes*; o Ajuste que não muda o total mostra 0 nas quatro telas; o cartão *Últimas movimentações* do
 > painel inicial mostra o selo ESTORNADA, o nome dos tipos como a tela Movimentações e a fração com vírgula** — estimativa própria de 01/12;
 > **D (295)** 1 e 2 resolvidas; decisão **B1700**; aviso **C572** resolvido; limitação **D (296)**; verificação **F (296)**; sem consulta antes do
-> deploy). **Próxima:** fim do plano da 296.
+> deploy).
 > Antes: **Etapa 295 fechada** (**a Fila de separação só mostra o projeto da OS quando ele é do mesmo
 > cliente da OS; o cartão *Últimas movimentações* do painel inicial diz de onde as peças saíram e mostra o sinal certo; e o Ajuste, na tela
 > Movimentações e no Extrato, mostra quanto tirou ou pôs, não o novo total** — estimativa própria de 01/12; **D (294)** 1 e 2 resolvidas; decisão
@@ -5034,7 +5038,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16041,6 +16045,24 @@ recusado porque o instrumento não mede (situação, calibração vencida, ou *"
 busca os instrumentos de novo e devolve para *"— sem instrumento —"* a linha cujo instrumento sumiu ou não mede mais; o valor digitado fica.
 **Descartado:** só o aviso (o instrumento continuaria oferecido sem motivo, e o Salvar seguinte tomaria a mesma recusa). **Reversível.** `3f259dae`.
 
+**B1701 (NOVA, da Etapa 297, com as duas revisões; decisão do agente) — o nome dos tipos no Extrato e no relatório, e a vírgula nas linhas.**
+(1) **D (296) 1, o Extrato:** tinha a própria lista de cores, pelo começo do nome, e escrevia o tipo cru. **Escolhido:** a lista do painel e da tela
+Movimentações (nome e cor), e a lista do Extrato **apagada** — uma regra de cor só. Mudam de cor no Extrato: a transferência (antes na cor do ajuste,
+agora ciano), a devolução (antes verde, agora roxa), as saídas em terceiro e a devolução ao cliente e ao fornecedor (antes neutras, agora vermelhas) e o
+retorno de transformação (antes neutro, agora verde) — as cores que a tela Movimentações já usava. **Descartado:** manter a cor por prefixo (duas regras
+para o mesmo tipo). (2) **D (296) 1, o relatório:** **Escolhido:** a coluna **Tipo** do *Histórico de movimentações* (tela e planilha) passa a ser o
+nome, e o código vai para a coluna nova **Código do tipo**, logo depois (os grupos e a nota do relatório falam em código); o filtro **Tipo de movimento
+(nome ou código)** aceita os dois, sem acento e sem caixa (a revisão do plano achou que quem copiava *"Saída"* da coluna para o filtro recebia a tabela
+vazia). O servidor não lê a lista da tela: tem uma cópia só dos nomes, guardada por um teste que lê o arquivo da tela e compara nome a nome.
+**Descartado:** só o nome (o código sumiria do relatório); o nome só na tela (a planilha diria outra coisa; a tabela da tela é genérica); trocar o
+código pelo nome na resposta da consulta (quebra quem lê o código); só mudar o rótulo do filtro para *"código"* (a pessoa lê o nome). (3) **D (296) 2:**
+a quantidade e os saldos das linhas da tela Movimentações e do Extrato com vírgula, pela mesma função do painel; a revisão final achou que ela escrevia
+*"-0"* para um resto de conta (−0,0000001) e para o −0 — agora o zero sai sem sinal. A planilha continua numérica. **Descartado:** a vírgula também nos
+cartões do topo do Extrato, no saldo por localização e nas reservas (fora do que a D (296) 2 nomeava — **D (297)**). (4) **D (296) 4** fecha sem
+mudança: não há tela de celular própria para movimentações (o módulo se ajusta ao celular; são as mesmas telas), e os relatórios *Consumo por OS* e
+*Custo por projeto* não têm coluna de tipo, só contam saídas (não o Ajuste que grava o total) e já escrevem número com vírgula na tela.
+**Reversível** (só leitura e tela). `d83f3884`, `2e8af858`, `7249adca`.
+
 **B1700 (NOVA, da Etapa 296, com as duas revisões; decisão do agente) — o número do Ajuste no relatório pela régua das telas, e uma lista só de
 nomes de tipo.** (1) **D (295) 1:** o relatório *Histórico de movimentações* e a planilha mostravam no Ajuste o novo total. **Escolhido:** a coluna
 *Quantidade* passa a ser o número da régua das telas (quanto o estoque mudou; com o total parado, a quantidade movida), **sem sinal** — a planilha
@@ -21393,6 +21415,11 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
      passa a mostrar 0 nas quatro telas (antes, o total gravado, sem sinal). O texto acima dizia que o relatório tinha *Saldo antes*: **estava errado**
      — só tinha *Saldo após*.)*
 
+573. **NOVO (da Etapa 297; mudança de coluna na planilha, B1701) — a coluna *Tipo* do *Histórico de movimentações* passa a ser o nome.** Na tela e na
+     planilha do relatório, a coluna **Tipo** dizia o código (*SAIDA*, *ENTRADA_COMPRA*); agora diz o nome (*Saída*, *Entrada por compra*), e o código
+     vai para a coluna nova **Código do tipo**, logo depois. **O que fazer:** quem filtra ou soma a planilha pelo código (uma tabela dinâmica, um
+     PROCV) passa a usar a coluna *Código do tipo* — a posição das colunas seguintes muda em uma. O filtro *Tipo de movimento* do relatório continua
+     aceitando o código e passa a aceitar o nome.
 
 ### D. Limitações declaradas— são decisão, não esquecimento
 
@@ -22772,6 +22799,12 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(297) O nome dos tipos e a vírgula, o que ficou de fora.** (1) Os **cartões do topo do Extrato** (Físico, Reservado, Disponível…), o **saldo por
+  localização** e as **reservas** continuam com o ponto na fração (*"2.5"*) — na mesma janela, as linhas das movimentações dizem *"2,5"*. (2) A tela de
+  **Devoluções** ainda escreve o tipo cru e a quantidade com ponto na lista de saídas que podem ser devolvidas (vista pela revisão final, fora do que a
+  etapa tocava). (3) O **estorno** de um Ajuste que não mudou o total continua com a quantidade copiada (a **(296)** 5). (4) Uma diferença de saldo
+  menor que 0,000001 aparece no Extrato com a seta e a cor de quem subiu e o número *"0"* (o sinal vem dos saldos gravados; caso de conta, não de uso).
+  (5) Nenhum clique foi dado (**F (297)**).
 - **(296) O painel e o Histórico de movimentações, o que ficou de fora.** (1) O **Extrato** do material e a coluna **Tipo** do relatório (e da
   planilha) continuam com o nome gravado do tipo (*SAIDA*, *ENTRADA_COMPRA*): o Extrato tem a própria lista de cores (pelo começo do nome; a
   transferência sai na cor do ajuste) e o filtro *Tipo* do relatório é o próprio código. (2) A tela **Movimentações** e o **Extrato** continuam com o
@@ -22779,7 +22812,9 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   Movimentações (reserva, bloqueio, quarentena…) ganharam nome, mas continuam sem opção no filtro (como antes). (4) As outras telas que listam
   movimentações (o celular, os relatórios por OS e por projeto) não foram revistas. (5) O **estorno** de um Ajuste que não mudou o total continua
   com a quantidade copiada do Ajuste (a linha do estorno não diz de que tipo era o original; ler o original custaria uma consulta por linha para um
-  caso raro). (6) Nenhum clique foi dado (**F (296)**).
+  caso raro). (6) Nenhum clique foi dado (**F (296)**). *(**Os itens 1, 2 e 4 foram resolvidos na Etapa 297** — `d83f3884` (o relatório),
+  `2e8af858` (o Extrato e a vírgula) (**B1701**); o item 4 fechou medido, sem mudança: não há tela de celular própria e os relatórios por OS e por
+  projeto não têm coluna de tipo nem contam o Ajuste. O item 5 continua, como **(297)** 3.)*
 - **(295) O projeto da Fila, o painel inicial e o número do Ajuste, o que ficou de fora.** (1) O relatório *Histórico de movimentações* e a
   planilha continuam com a coluna *Quantidade* gravada — no Ajuste, o novo total (com *Saldo antes* e *Saldo após* ao lado); as outras telas que
   listam movimentações (o celular, os relatórios por OS e por projeto) não foram revistas (**C572**). (2) O cartão do painel continua sem o selo
@@ -24689,6 +24724,10 @@ salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consid
   conta da tela Movimentações) e pelos testes da tela (o extrato e o detalhe da requisição, com o texto exato); o projeto do detalhe pelas duas rotas
   (almoxarifado e módulos). Suítes medidas: `test:api` **704/711** (os 4 de outro desenvolvedor e 3 por falta de buffer da máquina, que passaram
   sozinhos), `test:almoxarifado` **44/0**, tela **279 suítes / 3566 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 294 no guia.
+
+**(297) Nenhum clique foi dado.** O nome no relatório foi provado pela rota, pelo serviço e pela planilha baixada e lida (as colunas *Tipo* e *Código do
+  tipo*, a *Quantidade* em número), os nomes do servidor contra o arquivo da tela (nome a nome), e o filtro pelo nome pela rota; o Extrato e a vírgula
+  pelos testes da tela, com o texto e a classe exatos. Suítes medidas: `test:api` **712/716** (os 4 de outro desenvolvedor), `test:almoxarifado` **44/0**, tela **283 suítes / 3583 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 297 no guia.
 
 **(296) Nenhum clique foi dado.** O número do relatório foi provado pela rota, pelo serviço e pela planilha baixada e lida (com a coluna *Saldo
   antes*), e a régua do servidor contra o arquivo da tela (a mesma tabela de casos); o cartão do painel e a tela Movimentações pelos testes da tela, com
@@ -48079,10 +48118,60 @@ Entrada de 1500: *"+1.500 UN"*.
 
 ### O que esta etapa NÃO cobre
 
-- O **Extrato** do material e a coluna **Tipo** do relatório continuam com o nome gravado (*SAIDA*, *ENTRADA_COMPRA*) — **D (296)** 1.
-- A tela Movimentações e o Extrato continuam com o ponto na fração da quantidade — **D (296)** 2.
+- O **Extrato** do material e a coluna **Tipo** do relatório continuam com o nome gravado (*SAIDA*, *ENTRADA_COMPRA*) — **D (296)** 1. *(**Resolvido na Etapa 297**, `d83f3884`, `2e8af858`.)*
+- A tela Movimentações e o Extrato continuam com o ponto na fração da quantidade — **D (296)** 2. *(**Resolvido na Etapa 297**, `2e8af858`.)*
 - O estorno de um Ajuste que não mudou o total continua com a quantidade copiada — **D (296)** 5.
 - Nenhum clique foi dado — **F (296)**.
+
+## Etapa 297 — O Extrato e o Histórico de movimentações com o nome dos tipos; a vírgula na tela Movimentações e no Extrato (2026-12-01)
+
+Estimativa própria de 01/12 (*"O nome dos tipos no Extrato do material e no relatório Histórico de movimentações"*, 45min; *"A fração com vírgula na
+tela Movimentações e no Extrato"*, 45min). Na etapa anterior o painel inicial e a tela Movimentações passaram a escrever o nome de cada tipo
+(*Saída*, *Entrada por compra*) e o painel a usar vírgula na fração; o **Extrato** do material e o relatório **Histórico de movimentações** continuavam
+com o código cru (*SAIDA*, *ENTRADA_COMPRA*), e a tela Movimentações e o Extrato com o ponto (*"1.5"*) — a mesma movimentação escrita de dois jeitos
+conforme a tela. Agora as quatro telas usam os mesmos nomes; o Extrato, as mesmas cores; o relatório guarda o código numa coluna ao lado e o filtro
+de tipo aceita o nome; e as linhas da tela Movimentações e do Extrato escrevem a fração com vírgula. Só leitura: nenhuma regra de estoque muda.
+Decisão do agente: **B1701**; aviso **C573** (a coluna da planilha).
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| **Extrato** do material: *SAIDA*, *ENTRADA_COMPRA*, *TRANSFERENCIA*, *DEVOLUCAO* | *Saída*, *Entrada por compra*, *Transferência*, *Devolução* — os nomes da tela Movimentações |
+| Extrato: a transferência na cor do ajuste, a devolução em verde, as saídas em terceiro em cor neutra | As cores da tela Movimentações: transferência ciano, devolução roxa, saídas vermelhas |
+| Relatório **Histórico de movimentações** (tela e planilha), coluna **Tipo**: *SAIDA* | *Saída*; a coluna nova **Código do tipo**, logo depois, com *SAIDA* |
+| Filtro do relatório **Tipo de movimento**: *"Saída"* trazia a tabela vazia (só o código valia) | **Tipo de movimento (nome ou código)**: *Saída*, *saida* e *SAIDA* trazem as saídas |
+| Tela **Movimentações**: *"−1.5 UN"*, *Saldo anterior* *"2.5 UN"* | *"−1,5 UN"*, *"2,5 UN"*; *"+1.500 UN"* |
+| **Extrato**: *"−1.5"*, *Saldo Posterior* *"1.5"* | *"−1,5"*, *"1,5"* |
+
+### As regras, com o cenário exato
+
+Preparação: administrador, um material qualquer, duas prateleiras.
+
+**1. Os nomes e as cores no Extrato (RN-297.01).** **Movimentações → Nova**: Entrada de 10, **Saída** de 1,5, **Transferência** de 2 de uma prateleira
+para a outra. Clique no nome do material: o **Extrato** mostra *Entrada* (verde, seta para cima), *Saída* (vermelho, seta para baixo) e *Transferência*
+(ciano, sem seta) — antes *ENTRADA*, *SAIDA*, *TRANSFERENCIA* (esta na cor do ajuste). Estorne a Saída na tela Movimentações: no Extrato ela continua
+*Saída*, esmaecida, com o selo **ESTORNADA**, e a linha nova diz *Estorno* (laranja).
+
+**2. O nome no relatório (RN-297.02, .03, .05).** **Relatórios → Histórico de movimentações**, filtrando pelo material: a coluna **Tipo** diz *Entrada*,
+*Saída*, *Transferência*, *Estorno*; a coluna **Código do tipo**, logo depois, *ENTRADA*, *SAIDA*, *TRANSFERENCIA*, *ESTORNO*. **Exportar**: a planilha
+tem as duas colunas (texto); a *Quantidade* da Saída é o número 1,5, que soma no Excel, como *Saldo antes* e *Saldo após*.
+
+**3. O filtro pelo nome (RN-297.06).** No mesmo relatório, o campo **Tipo de movimento (nome ou código)**: *Saída* traz só as saídas; *saida* e *SAIDA*
+também (o código, como antes); *Saída para produção* traz as saídas para produção; *Saídas* (não é nome nem código) não traz nada.
+
+**4. A vírgula (RN-297.04).** Na tela **Movimentações**, a Saída do passo 1 mostra *"−1,5 UN"*, *Saldo anterior* *"10 UN"* e *Saldo posterior* *"8,5 UN"*
+(antes *"8.5 UN"*); no **Extrato**, *"−1,5"* e o saldo *"8,5"*. Uma Entrada de 1500: *"+1.500 UN"*. A transferência continua *"2 UN"*.
+
+**5. Sem permissão nova.** Quem abria o relatório, a tela Movimentações e o Extrato continua abrindo; o limite de 500 linhas e os estornados fora do
+relatório não mudam. Nenhuma mensagem de recusa nova.
+
+### O que esta etapa NÃO cobre
+
+- Os cartões do topo do Extrato, o saldo por localização e as reservas continuam com o ponto na fração — **D (297)** 1.
+- A tela de Devoluções ainda escreve o tipo cru na lista das saídas — **D (297)** 2.
+- O estorno de um Ajuste que não mudou o total continua com a quantidade copiada — **D (297)** 3.
+- Nenhum clique foi dado — **F (297)**.
 
 ## Onde estamos e o que vem a seguir
 
@@ -48090,6 +48179,12 @@ Entrada de 1500: *"+1.500 UN"*.
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 297 entregue (2026-12-01):** **o Extrato e o *Histórico de movimentações* (tela e planilha) com o nome dos tipos — o código na coluna
+  nova *Código do tipo* e o filtro aceitando o nome —; a vírgula nas linhas da tela Movimentações e do Extrato** (estimativa própria de 01/12;
+  **D (296)** 1, 2 e 4 resolvidas). Commits `a6febfd7` (estimativa), `2cdebc81` (o plano com a revisão do plano), `d83f3884` (o relatório),
+  `2e8af858` (as telas), `7249adca` (a revisão final) e o fechamento. **O que é seu:** a **B1701** (reversível); o aviso **C573** (a coluna da
+  planilha); a limitação **(297)** em D e a verificação **(297)** em F. Sem consulta antes do deploy. **Próxima:** fim do plano da 297.
 
 - **Etapa 296 entregue (2026-12-01):** **o *Histórico de movimentações* (tela e planilha) com o número do Ajuste pela régua das telas e a coluna
   *Saldo antes*; o Ajuste para o mesmo total com 0; o cartão do painel com ESTORNADA, o nome dos tipos e a vírgula** (estimativa própria de 01/12;
