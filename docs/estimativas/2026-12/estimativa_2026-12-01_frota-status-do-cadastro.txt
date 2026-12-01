@@ -1,0 +1,9 @@
+*Planejamento — Frota: salvar o cadastro do veículo não volta mais o Status*
+_01/12/2026_
+
+*1. Salvar o cadastro do veículo mantém o Status que mudou com o cadastro aberto*
+Hoje, se uma manutenção em andamento é lançada enquanto o cadastro do veículo está aberto, o veículo passa para "manutenção", mas salvar o cadastro (trocando só a cor, por exemplo) volta o Status para "ativo" sem aviso. Passa a funcionar como o km: o Status que não foi mexido no formulário não é regravado, e quem mudar o Status em cima de um que já tinha mudado recebe o aviso para conferir e salvar de novo.
+Tempo estimado: *45min*
+
+*Total estimado: 45min*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
