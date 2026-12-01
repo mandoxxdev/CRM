@@ -2899,7 +2899,7 @@ async function tetoAteABloqueada(db, item) {
  * um item separado de outras prateleiras ('2p'). `itens` sao as linhas cruas da Fila desta requisicao; `entregavel` Map(id -> numero),
  * que so diminui. So le.
  */
-async function dividirAteABloqueadaNaFila(db, itens, entregavel) {
+async function dividirAteABloqueadaNaFila(db, itens, entregavel, simulados) {
   const porMaterial = new Map();
   for (const i of itens || []) {
     if (Number(i.controle_lote) !== 1 || Number(i.controle_serie) === 1) continue;
@@ -2926,6 +2926,7 @@ async function dividirAteABloqueadaNaFila(db, itens, entregavel) {
     // eslint-disable-next-line no-await-in-loop
     const r = await lotesAteABloqueada(db, mid, saiu, fica, tirado, doMat[0].requisicao_id);
     if (!r) continue;
+    if (simulados) simulados.add(mid); // Etapa 285 (C566): o detalhe anota so os materiais simulados
     for (const i of doMat) {
       const co = comOrigem.get(i.id);
       let auto = Q.qtd(Math.max(0, num(entregavel.get(i.id)) - co));
@@ -2936,6 +2937,34 @@ async function dividirAteABloqueadaNaFila(db, itens, entregavel) {
     }
   }
   return entregavel;
+}
+
+/**
+ * Etapa 285 (C566, B1673; RN-285.01..04) — o entregavel NA ORDEM DO PEDIDO no detalhe: o mesmo numero da Fila (`dividirTetoDoLote` e
+ * `dividirAteABloqueadaNaFila`, sem mudar a conta) sobre os itens JA normalizados (`normalizarItem`), gravado em `saldo_entregavel_na_ordem`
+ * so nos itens dos materiais que a simulacao do lote so na prateleira bloqueada alcancou. A tela pre-preenche a janela e o um clique com o
+ * menor entre a conta dela e este numero: antes dividia o teto do item SOZINHO (`saldo_entregavel_lote`) e sugeria 4 e 1, que a porta recusava
+ * junto (a 2a baixa encontra o lote drenado so na bloqueada); a Fila ja mostrava 4 e 0. Os campos do item sozinho nao mudam. So le.
+ */
+async function anotarEntregavelNaOrdem(db, itens) {
+  const lista = itens || [];
+  const ids = [...new Set(lista.map((i) => Number(i.material_id)))];
+  if (lista.length < 2 || !ids.length) return itens;
+  const flags = new Map((await dbAll(db, `SELECT id, controle_lote, controle_serie FROM materiais_almoxarifado
+    WHERE id IN (${ids.map(() => '?').join(',')})`, ids)).map((m) => [Number(m.id), m]));
+  const linhas = lista.map((i) => {
+    const m = flags.get(Number(i.material_id)) || {};
+    return { ...i, controle_lote: m.controle_lote, controle_serie: m.controle_serie };
+  });
+  const dividido = dividirTetoDoLote(lista.map((i) => ({ id: i.id, material_id: i.material_id, entregavel: i.quantidade_entregavel,
+    teto: i.saldo_entregavel_lote === undefined ? null : i.saldo_entregavel_lote,
+    proprio: i.saldo_entregavel_lote_proprio === undefined ? null : i.saldo_entregavel_lote_proprio })));
+  const simulados = new Set();
+  await dividirAteABloqueadaNaFila(db, linhas, dividido, simulados);
+  for (const i of lista) {
+    if (simulados.has(Number(i.material_id))) i.saldo_entregavel_na_ordem = Q.qtd(Math.max(0, num(dividido.get(i.id))));
+  }
+  return itens;
 }
 
 /**
@@ -4791,6 +4820,7 @@ module.exports = {
   conferirAutomaticoPeloLote, // Etapa 206 (B1383)
   tetoDaEntregaPeloLote, // Etapa 206 (Fase 5, R1)
   anotarTetoDaEntregaPeloLote, // Etapa 206 (Fase 5, R1)
+  anotarEntregavelNaOrdem, // Etapa 285 (C566)
   dividirTetoDoLote, origemDaSeparacaoNaoServe, // Etapa 251 (RN-251.05, RN-251.10/11)
   maxSeparar,
   maxEntregar,

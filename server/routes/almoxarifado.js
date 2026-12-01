@@ -4125,6 +4125,7 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
           let separacoes;
           let substituicoes; // Etapa 63 (RN-03)
           let devolucoesCaixa; // Etapa 98 (T1, RN-07)
+          let normalizados; // Etapa 285 (C566)
           try {
             assinaturas = await deliverySignatureService.listarAssinaturas(db, req.params.id);
             separacoes = await requisitionService.listarSeparacoes(db, req.params.id);
@@ -4134,6 +4135,9 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
             await requisitionService.anotarTetoDaEntregaPeloLote(db, itens);
             // Etapa 270 (RN-270.04): as outras prateleiras da caixa (aditivo)
             await requisitionService.anotarPartesDaSeparacao(db, itens);
+            // Etapa 285 (C566, B1673): o entregavel na ordem do pedido (o numero da Fila) — a tela pre-preenche a entrega com ele (aditivo)
+            normalizados = (itens || []).map(requisitionService.normalizarItem);
+            await requisitionService.anotarEntregavelNaOrdem(db, normalizados);
           } catch (e) {
             return res.status(500).json({ error: e.message });
           }
@@ -4143,7 +4147,7 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
           res.json({
             ...req_row,
             itens: enrichMaterialRows(
-              (itens || []).map(requisitionService.normalizarItem),
+              normalizados,
             ),
             assinaturas_entrega: assinaturas,
             separacoes,
