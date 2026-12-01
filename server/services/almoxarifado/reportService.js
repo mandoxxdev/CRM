@@ -10,6 +10,7 @@ const { consumoJanelaSql, consumoJanelaParams } = require('./consumoSql');
 const { TIPOS_SAIDA, TIPOS_DEVOLUCAO } = require('./movementTypes');
 const { residualSemLote } = require('./lotService');
 const { QTD_DO_ITEM_SQL } = require('./receiptNotificationService');
+const { anexarPrateleirasDaBaixa, textoSaiuDe } = require('./prateleirasDaBaixa'); // Etapa 294 (B1698)
 const { loteImpedidoSql, predicadoLoteImpedidoSql, predicadoLoteVencidoSql } = require('./loteImpedido'); // Etapa 225 (B1488); 227
 const { situacaoDoLote } = require('./situacaoDoLote'); // Etapa 227 (B1499)
 
@@ -309,7 +310,12 @@ async function relatorioHistoricoMovimentacoes(db, filters = {}) {
   if (filters.data_inicio) { sql += ' AND DATE(m.created_at, ?) >= ?'; params.push(diaLocal.modificadorDoFuso(), filters.data_inicio); }
   if (filters.data_fim) { sql += ' AND DATE(m.created_at, ?) <= ?'; params.push(diaLocal.modificadorDoFuso(), filters.data_fim); }
   sql += ' ORDER BY m.created_at DESC LIMIT 500';
-  return dbAll(db, sql, params);
+  // Etapa 294 (RN-294.03, B1698): a coluna "Saiu de" — de quais prateleiras a Saida e o Ajuste tiraram, o texto da tela Movimentacoes
+  // (um helper so: `prateleirasDaBaixa`). Montada em JS depois do SELECT (`COLUNAS_MONTADAS_EM_JS` da varredura do registro). Sem registro, null.
+  const linhas = await dbAll(db, sql, params);
+  await anexarPrateleirasDaBaixa(db, linhas);
+  for (const l of linhas) { l.saiu_de = textoSaiuDe(l.prateleiras); delete l.prateleiras; }
+  return linhas;
 }
 
 /**

@@ -10,6 +10,7 @@ const multer = multerComLimiteNoErro(require('multer'));
 // Etapa 86 (RN-86.02): recusa do fileFilter com `status = 400` e `mensagemUsuario` — o handler
 // global (services/errosApi.js) responde 400 com ESTE texto (sem isso, 500 generico).
 const { erroComMensagemUsuario } = require('../../services/errosApi');
+const { anexarPrateleirasDaBaixa } = require('../../services/almoxarifado/prateleirasDaBaixa'); // Etapa 294 (B1698)
 // Etapa 215 (RN-215.02): as gravacoes de categoria saem do Almoxarifado (o cadastro e do Compras).
 const { recusarCategoriasNoAlmoxarifado } = require('../../services/compras/cadastroDeMaterial');
 const XLSX = require('xlsx');
@@ -1089,6 +1090,8 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
           WHERE m.material_id = ? ORDER BY m.id DESC LIMIT 100`, [req.params.id]),
         dbAll(db, `SELECT * FROM reservas_material_almoxarifado WHERE material_id = ? AND status = 'ATIVA' ORDER BY created_at DESC`, [req.params.id]),
       ]);
+      // Etapa 294 (RN-294.01, B1698): o "Saiu de" de cada movimentacao — o mesmo `prateleiras` do GET /movimentacoes (um helper so).
+      await anexarPrateleirasDaBaixa(db, movimentacoes);
       res.json({ material, saldos_localizacao: saldos, movimentacoes: mascararMovimentacoes(movimentacoes, req.user), reservas });
     } catch (e) { handleError(res, e); }
   });

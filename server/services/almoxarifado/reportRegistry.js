@@ -177,6 +177,8 @@ const RELATORIOS = {
       { chave: 'tipo', rotulo: 'Tipo' },
       { chave: 'quantidade', rotulo: 'Quantidade' },
       { chave: 'saldo_posterior', rotulo: 'Saldo após' },
+      // Etapa 294 (RN-294.03, B1698): de quais prateleiras a Saida e o Ajuste tiraram (texto montado em JS — reportService).
+      { chave: 'saiu_de', rotulo: 'Saiu de' },
       // Etapa 66 (T3): o nome gravado no momento (renomear o cadastro nao reescreve) e o texto
       // completo ("Nome — complemento"); valem tambem para o texto livre de antes do cadastro.
       { chave: 'motivo', rotulo: 'Motivo' },

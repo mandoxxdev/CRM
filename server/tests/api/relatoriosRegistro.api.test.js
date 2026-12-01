@@ -319,7 +319,8 @@ function getBinary(req) {
       'nome errado do parametro deveria ser ignorado (periodo inteiro), nao filtrar');
   });
 
-  const COLUNAS_MONTADAS_EM_JS = { 'saldo-por-lote': ['situacao_lote'] }; // Etapa 227 (B1503)
+  // Etapa 227 (B1503); Etapa 294 (B1698): o "Saiu de" do historico
+  const COLUNAS_MONTADAS_EM_JS = { 'saldo-por-lote': ['situacao_lote'], 'historico-movimentacoes': ['saiu_de'] };
   await test('[revisao I1] VARREDURA: toda `chave` de colunas existe no SQL real; todo `nome` de param e CONSUMIDO; `limite` bate com o LIMIT', async () => {
     // A revisao da Task 1 provou com duas sabotagens verdes que chave/nome errados numa
     // entrada NAO-testada passam em silencio (coluna vazia no XLSX; filtro ignorado que
