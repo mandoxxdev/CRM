@@ -1,0 +1,13 @@
+*Planejamento — Almoxarifado: a vírgula nas Requisições, no Recebimento e nas outras telas que faltavam*
+_01/12/2026_
+
+*1. A vírgula nas Requisições*
+Na tela de Requisições (detalhe, separação, entrega, devolução à prateleira, histórico de substituições) e no formulário de nova requisição, as quantidades e saldos com fração ainda aparecem com ponto ("2.5"). Passam a usar a vírgula, como o resto do almoxarifado ("2,5"). Os campos onde se digita a quantidade e as contas da tela não mudam.
+Tempo estimado: *1h*
+
+*2. A vírgula no Recebimento, na Conferência de estoque, nas Inspeções e nas Remessas*
+Na tela de Recebimento (esperada, saldo pendente, os avisos de divergência e de "acima do saldo"), na Conferência de estoque (quantidade do sistema, contada, diferença e acuracidade), nas Inspeções e no seu histórico, e nas Remessas a terceiros, as quantidades com fração passam a usar a vírgula. O que não couber fica anotado para a próxima vez.
+Tempo estimado: *45min*
+
+*Total estimado: 1h45*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
