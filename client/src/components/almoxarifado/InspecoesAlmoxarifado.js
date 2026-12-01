@@ -108,6 +108,30 @@ const TEXTO_AJUDA_MEDIDAS = 'Com medidas preenchidas, a divergência dimensional
   + 'características que você mediu. Divergência em algo que o plano não mede — ou numa '
   + 'característica do plano que você deixou em branco — vai em Observações.';
 
+// Etapa 286 (B1676, RN-286.06): situação do instrumento que NÃO mede na inspeção, com o rótulo — a cópia da tela de
+// `STATUS_QUE_NAO_MEDE` (server/services/almoxarifado/toolStateMachine.js); mudar lá e aqui juntos. Lista dos que NÃO
+// medem: status ausente ou desconhecido mede, como no servidor. Emprestado mede (B1677).
+const STATUS_QUE_NAO_MEDE = {
+  BAIXADA: 'baixada',
+  PERDIDA: 'perdida',
+  AVARIADA: 'avariada',
+  EM_MANUTENCAO: 'em manutenção',
+  BLOQUEADA: 'bloqueada',
+};
+const rotuloQueNaoMede = (f) => (Object.prototype.hasOwnProperty.call(STATUS_QUE_NAO_MEDE, f.status)
+  ? STATUS_QUE_NAO_MEDE[f.status] : null);
+// O instrumento que o servidor recusaria (situação ou calibração vencida) — o mesmo critério do `disabled` do seletor.
+const instrumentoNaoMede = (f) => !!rotuloQueNaoMede(f) || f.calibracao_vigente === false;
+// RN-286.08: as recusas do Salvar que dizem respeito ao instrumento (a lista de instrumentos é buscada de novo).
+const ehRecusaDoInstrumento = (msg) => typeof msg === 'string' && (msg.includes('não pode ser usada em medição')
+  || msg.includes('calibração vencida ou sem calibração registrada') || msg === 'Ferramenta não encontrada');
+// RN-286.07: o aviso da restrição da manutenção, com a régua de pontuação do Emprestar (Ferramentas).
+const avisoRestricaoInstrumento = (restricao) => {
+  const obs = String(restricao?.observacoes || '').trim();
+  if (!obs) return 'Este instrumento voltou da manutenção em uso com restrição. Confira antes de medir.';
+  return `Este instrumento voltou da manutenção em uso com restrição: ${obs}${/[.!?…]$/.test(obs) ? '' : '.'} Confira antes de medir.`;
+};
+
 // `data_entrada` vem de `recebimentos_material_almoxarifado.created_at`, sempre timestamp
 // completo (não a data "meio-dia local" que outras telas do módulo usam para campos DATE puro).
 // Etapa 162 (RN-162.08, C405): o texto do banco ('AAAA-MM-DD HH:MM:SS', UTC sem fuso) lido como UTC — o `new Date(d)` o lia como hora
@@ -210,6 +234,27 @@ const InspecoesAlmoxarifado = () => {
     }
   };
 
+  const recarregarInstrumentos = async (abertura) => {
+    let lista;
+    try {
+      lista = (await api.get('/almoxarifado/ferramentas')).data || [];
+    } catch {
+      toast.warn('Não foi possível carregar os instrumentos');
+      return;
+    }
+    if (abertura !== aberturaRef.current) return;
+    setFerramentas(lista);
+    const medem = new Set(lista.filter((f) => !instrumentoNaoMede(f)).map((f) => String(f.id)));
+    setMedidas((atual) => {
+      const novo = { ...atual };
+      Object.keys(novo).forEach((planoId) => {
+        const fid = novo[planoId]?.ferramenta_id;
+        if (fid && !medem.has(String(fid))) novo[planoId] = { ...novo[planoId], ferramenta_id: '' };
+      });
+      return novo;
+    });
+  };
+
   const abrirDecisao = (row) => {
     aberturaRef.current += 1;
     setDecisaoTarget(row);
@@ -303,7 +348,12 @@ const InspecoesAlmoxarifado = () => {
       setDecisaoTarget(null);
       loadPendentes();
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Erro ao registrar inspeção');
+      const msg = err.response?.data?.error;
+      toast.error(msg || 'Erro ao registrar inspeção');
+      // Etapa 286 (RN-286.08, B1679): a recusa foi pelo instrumento — a situação dele mudou com a janela aberta. Busca a lista de novo
+      // para o instrumento aparecer com o motivo, e devolve para "— sem instrumento —" a linha cujo instrumento sumiu ou não mede mais
+      // (Fase 2, achado 2: senão o select mostrava "sem instrumento" com o id no estado, ou o recusado seguia escolhido).
+      if (ehRecusaDoInstrumento(msg)) recarregarInstrumentos(aberturaRef.current);
     } finally {
       setSaving(false);
     }
@@ -601,17 +651,30 @@ const InspecoesAlmoxarifado = () => {
                             {ferramentas.map((f) => {
                               // D4: vencida aparece, mas desabilitada — o servidor recusaria de
                               // qualquer jeito; `null` (não exige calibração) aparece normal.
-                              // Etapa 177 Fase 5 (B1146): a baixada aparece desabilitada com o motivo — o servidor
-                              // recusa; so BAIXADA (os outros status medem como antes).
-                              const baixada = f.status === 'BAIXADA';
-                              const vencida = !baixada && f.calibracao_vigente === false;
+                              // Etapa 177 Fase 5 (B1146) e Etapa 286 (RN-286.06, B1676): baixada, perdida, avariada, em manutenção e
+                              // bloqueada aparecem desabilitadas com o motivo — o servidor recusa; a situação vence o rótulo de vencida.
+                              const naoMede = rotuloQueNaoMede(f);
+                              const vencida = !naoMede && f.calibracao_vigente === false;
+                              // RN-286.07 (B1678): a restrição da manutenção avisa, não bloqueia.
+                              const comRestricao = !naoMede && !vencida && !!f.restricao;
                               return (
-                                <option key={f.id} value={f.id} disabled={vencida || baixada}>
-                                  {f.nome}{f.codigo_patrimonio ? ` (${f.codigo_patrimonio})` : ''}{vencida ? ' (calibração vencida)' : ''}{baixada ? ' (baixada — não mede)' : ''}
+                                <option key={f.id} value={f.id} disabled={vencida || !!naoMede}>
+                                  {f.nome}{f.codigo_patrimonio ? ` (${f.codigo_patrimonio})` : ''}{vencida ? ' (calibração vencida)' : ''}{naoMede ? ` (${naoMede} — não mede)` : ''}{comRestricao ? ' (uso com restrição)' : ''}
                                 </option>
                               );
                             })}
                           </select>
+                          {(() => {
+                            const escolhido = m.ferramenta_id
+                              ? ferramentas.find((f) => String(f.id) === String(m.ferramenta_id)) : null;
+                            if (!escolhido || !escolhido.restricao || instrumentoNaoMede(escolhido)) return null;
+                            return (
+                              <p role="note" className="almox-badge almox-badge-baixo almox-aviso-restricao-instrumento"
+                                style={{ gridColumn: '1 / -1', display: 'block', whiteSpace: 'normal', margin: 0, padding: '6px 10px' }}>
+                                {avisoRestricaoInstrumento(escolhido.restricao)}
+                              </p>
+                            );
+                          })()}
                         </div>
                       );
                     })}

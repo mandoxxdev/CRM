@@ -733,22 +733,127 @@ describe('InspecoesAlmoxarifado — medidas do plano de inspeção (Etapa 29)', 
     expect(payloadEnviado().medidas[0]).toEqual({ plano_id: 1, valor_medido: '10.01', ferramenta_id: 1 });
   });
 
-  test('(5b) Etapa 177/B1146: instrumento baixado aparece desabilitado com o motivo, mesmo com calibração vigente; perdido continua oferecido', async () => {
+  test('(5b) [RN-286.06] baixado, perdido, avariado, em manutenção e bloqueado aparecem desabilitados com o motivo, mesmo com calibração vigente; emprestado e sem status são oferecidos', async () => {
+    // Etapa 286 (B1676): até a 286 este teste afirmava "perdido continua oferecido" — era o furo declarado da B1146, não uma regra.
     planoDoBanco = [PLANO_DIAMETRO];
     ferramentasDoBanco = [
       ...FERRAMENTAS,
       { id: 4, nome: 'Torquímetro', codigo_patrimonio: 'TOR-4', exige_calibracao: 1, calibracao_vigente: true, status: 'BAIXADA' },
       { id: 5, nome: 'Trena', codigo_patrimonio: 'TRE-5', exige_calibracao: 0, calibracao_vigente: null, status: 'PERDIDA' },
+      { id: 6, nome: 'Relógio', codigo_patrimonio: 'REL-6', exige_calibracao: 1, calibracao_vigente: true, status: 'AVARIADA' },
+      { id: 7, nome: 'Calibrador', codigo_patrimonio: 'CAL-7', exige_calibracao: 1, calibracao_vigente: true, status: 'EM_MANUTENCAO' },
+      { id: 8, nome: 'Goniômetro', codigo_patrimonio: 'GON-8', exige_calibracao: 0, calibracao_vigente: null, status: 'BLOQUEADA' },
+      { id: 9, nome: 'Esquadro', codigo_patrimonio: 'ESQ-9', exige_calibracao: 0, calibracao_vigente: null, status: 'EMPRESTADA' },
+      // perdido E vencido: a situação vence o rótulo de calibração (os dois não aparecem juntos)
+      { id: 10, nome: 'Súbito', codigo_patrimonio: 'SUB-10', exige_calibracao: 1, calibracao_vigente: false, status: 'PERDIDA' },
     ];
     await renderizar();
     await abrirDecisao(0);
     const opcoes = [...selectInstrumento(0).options];
     const porValor = (v) => opcoes.find((o) => o.value === v);
     expect(porValor('4').textContent).toBe('Torquímetro (TOR-4) (baixada — não mede)');
-    expect(porValor('4').disabled).toBe(true);
-    expect(porValor('5').disabled).toBe(false);
-    expect(porValor('5').textContent).not.toContain('baixada');
-    expect(porValor('1').disabled).toBe(false);
+    expect(porValor('5').textContent).toBe('Trena (TRE-5) (perdida — não mede)');
+    expect(porValor('6').textContent).toBe('Relógio (REL-6) (avariada — não mede)');
+    expect(porValor('7').textContent).toBe('Calibrador (CAL-7) (em manutenção — não mede)');
+    expect(porValor('8').textContent).toBe('Goniômetro (GON-8) (bloqueada — não mede)');
+    expect(porValor('10').textContent).toBe('Súbito (SUB-10) (perdida — não mede)');
+    ['4', '5', '6', '7', '8', '10'].forEach((v) => expect(porValor(v).disabled).toBe(true));
+    expect(porValor('9').textContent).toBe('Esquadro (ESQ-9)');
+    expect(porValor('9').disabled).toBe(false);
+    expect(porValor('1').disabled).toBe(false); // sem `status` na fixture: mede
+    expect(porValor('3').disabled).toBe(false);
+  });
+
+  test('(5c) [RN-286.07] instrumento em uso com restrição: rótulo, aviso ao escolher e o Salvar envia normalmente', async () => {
+    planoDoBanco = [PLANO_DIAMETRO];
+    ferramentasDoBanco = [
+      ...FERRAMENTAS,
+      { id: 11, nome: 'Paquímetro digital', codigo_patrimonio: 'PAQ-11', exige_calibracao: 1, calibracao_vigente: true, status: 'DISPONIVEL',
+        restricao: { manutencao_id: 3, observacoes: 'Não usar acima de 100 mm', data_fim: '2026-11-30 12:00:00' } },
+      { id: 12, nome: 'Trena longa', codigo_patrimonio: 'TRE-12', exige_calibracao: 0, calibracao_vigente: null, status: 'DISPONIVEL',
+        restricao: { manutencao_id: 4, observacoes: 'Só medida interna.', data_fim: '2026-11-30 12:00:00' } },
+      { id: 13, nome: 'Régua curta', codigo_patrimonio: 'REG-13', exige_calibracao: 0, calibracao_vigente: null, status: 'DISPONIVEL',
+        restricao: { manutencao_id: 5, observacoes: null, data_fim: '2026-11-30 12:00:00' } },
+      // restrição em instrumento que não mede: só o motivo da situação, sem o rótulo nem o aviso da restrição
+      { id: 14, nome: 'Paquímetro velho', codigo_patrimonio: 'PAQ-14', exige_calibracao: 0, calibracao_vigente: null, status: 'BAIXADA',
+        restricao: { manutencao_id: 6, observacoes: 'Motivo antigo', data_fim: '2026-11-30 12:00:00' } },
+    ];
+    await renderizar();
+    await abrirDecisao(0);
+    const porValor = (v) => [...selectInstrumento(0).options].find((o) => o.value === v);
+    expect(porValor('11').textContent).toBe('Paquímetro digital (PAQ-11) (uso com restrição)');
+    expect(porValor('11').disabled).toBe(false);
+    expect(porValor('14').textContent).toBe('Paquímetro velho (PAQ-14) (baixada — não mede)');
+    // Nada escolhido: sem aviso (a metade positiva vem logo abaixo)
+    expect(textoModal()).not.toContain('voltou da manutenção');
+    preencher(inputMedida(0), '10.01');
+    preencher(selectInstrumento(0), '11');
+    expect(textoModal()).toContain('Este instrumento voltou da manutenção em uso com restrição: Não usar acima de 100 mm. Confira antes de medir.');
+    preencher(selectInstrumento(0), '12');
+    expect(textoModal()).toContain('Este instrumento voltou da manutenção em uso com restrição: Só medida interna. Confira antes de medir.');
+    preencher(selectInstrumento(0), '13');
+    expect(textoModal()).toContain('Este instrumento voltou da manutenção em uso com restrição. Confira antes de medir.');
+    preencher(selectInstrumento(0), '11');
+    await clicarBotaoModal('Salvar');
+    expect(payloadEnviado().medidas[0]).toEqual({ plano_id: 1, valor_medido: '10.01', ferramenta_id: 11 });
+  });
+
+  test('(5d) [RN-286.08] recusa pelo instrumento: toast literal, lista buscada de novo, o instrumento que não mede volta para "sem instrumento" e o valor fica', async () => {
+    planoDoBanco = [PLANO_DIAMETRO, PLANO_ESPESSURA];
+    await renderizar();
+    await abrirDecisao(0);
+    preencher(inputMedida(0), '10.01');
+    preencher(selectInstrumento(0), '1');
+    preencher(inputMedida(1), '12.3');
+    preencher(selectInstrumento(1), '3');
+    expect(chamadasGet('/almoxarifado/ferramentas')).toHaveLength(1);
+    // Com a janela aberta, o Paquímetro (1) foi dado como avariado.
+    ferramentasDoBanco = FERRAMENTAS.map((f) => (f.id === 1 ? { ...f, status: 'AVARIADA' } : f));
+    api.post.mockRejectedValue({ response: { status: 400, data: { error: 'Ferramenta avariada não pode ser usada em medição (Paquímetro)' } } });
+    await clicarBotaoModal('Salvar');
+    await act(async () => {});
+    expect(toast.error).toHaveBeenCalledWith('Ferramenta avariada não pode ser usada em medição (Paquímetro)');
+    expect(chamadasGet('/almoxarifado/ferramentas')).toHaveLength(2);
+    expect([...selectInstrumento(0).options].find((o) => o.value === '1').textContent).toBe('Paquímetro (PAQ-1) (avariada — não mede)');
+    expect(selectInstrumento(0).value).toBe('');
+    expect(selectInstrumento(1).value).toBe('3');
+    expect(inputMedida(0).value).toBe('10.01');
+    expect(container.querySelector('.almox-modal')).not.toBeNull();
+    // O próximo Salvar vai sem o instrumento recusado e com o outro intacto.
+    api.post.mockResolvedValue({ data: { success: true, medidas_registradas: 2, divergencia_dimensional: 0 } });
+    await clicarBotaoModal('Salvar');
+    const ultimo = api.post.mock.calls[api.post.mock.calls.length - 1][1];
+    expect(ultimo.medidas[0]).toEqual({ plano_id: 1, valor_medido: '10.01' });
+    expect(ultimo.medidas[1]).toEqual({ plano_id: 2, valor_medido: '12.3', ferramenta_id: 3 });
+  });
+
+  test('(5e) [RN-286.08] instrumento desativado com a janela aberta (404): a lista é buscada de novo e a linha volta para "sem instrumento"; recusa que não é do instrumento não busca', async () => {
+    planoDoBanco = [PLANO_DIAMETRO];
+    await renderizar();
+    await abrirDecisao(0);
+    preencher(inputMedida(0), '10.01');
+    preencher(selectInstrumento(0), '3');
+    // Recusa que não é do instrumento: não busca de novo
+    api.post.mockRejectedValueOnce({ response: { status: 400, data: { error: 'Informe uma observação' } } });
+    await clicarBotaoModal('Salvar');
+    await act(async () => {});
+    expect(chamadasGet('/almoxarifado/ferramentas')).toHaveLength(1);
+    expect(selectInstrumento(0).value).toBe('3');
+    // A Régua (3) foi desativada: some da lista e a rota responde 404.
+    ferramentasDoBanco = FERRAMENTAS.filter((f) => f.id !== 3);
+    api.post.mockRejectedValueOnce({ response: { status: 404, data: { error: 'Ferramenta não encontrada' } } });
+    await clicarBotaoModal('Salvar');
+    await act(async () => {});
+    expect(toast.error).toHaveBeenCalledWith('Ferramenta não encontrada');
+    expect(chamadasGet('/almoxarifado/ferramentas')).toHaveLength(2);
+    expect(selectInstrumento(0).value).toBe('');
+    expect(inputMedida(0).value).toBe('10.01');
+    // O select vazio não basta (com o id sumido da lista ele mostraria "sem instrumento" de qualquer jeito): o estado tem de ter
+    // largado o id — o próximo Salvar vai sem instrumento, não com o 3 que daria 404 de novo.
+    api.post.mockResolvedValueOnce({ data: { success: true, medidas_registradas: 1, divergencia_dimensional: 0 } });
+    await clicarBotaoModal('Salvar');
+    const ultimo = api.post.mock.calls[api.post.mock.calls.length - 1][1];
+    expect(ultimo.medidas[0]).toEqual({ plano_id: 1, valor_medido: '10.01' });
   });
 
   test('(6) recusa do servidor vai literal ao toast e o modal continua aberto com os valores', async () => {
