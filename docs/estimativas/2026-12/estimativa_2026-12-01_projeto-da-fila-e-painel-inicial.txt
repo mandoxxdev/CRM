@@ -1,0 +1,17 @@
+*Planejamento — Almoxarifado: projeto na Fila de separação e o painel inicial*
+_01/12/2026_
+
+*1. A Fila de separação só mostra o projeto da OS quando ele é do mesmo cliente*
+Quando a requisição não tem projeto escolhido, a Fila de separação mostra o projeto da OS cadastrada. Hoje ela mostra esse projeto mesmo quando o cadastro da OS aponta um projeto de outro cliente, e o filtro Projeto coloca a requisição nele, enquanto o formulário, a entrega e o detalhe da requisição consideram a requisição sem projeto. A Fila passa a seguir a mesma regra das outras telas.
+Tempo estimado: *45min*
+
+*2. As Últimas movimentações do painel inicial dizem de onde as peças saíram*
+O cartão Últimas movimentações do painel inicial do almoxarifado passa a mostrar, embaixo de uma Saída ou de um Ajuste, de quais prateleiras as peças saíram ("Saiu de: A-01 3 · B-01 3"), como já fazem a tela Movimentações, o extrato do material e o relatório.
+Tempo estimado: *45min*
+
+*3. O painel inicial mostra o sinal certo da quantidade*
+No cartão Últimas movimentações, tudo que não é Saída aparece com "+" em verde: um Ajuste que baixou o estoque, ou o estorno de uma Entrada, aparecem como se tivessem somado. O cartão passa a usar a mesma conta da tela Movimentações: "+" em verde quando o estoque subiu, "−" em vermelho quando desceu, e sem sinal quando o total não mudou (transferência, bloqueio).
+Tempo estimado: *45min*
+
+*Total estimado: 2h15*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
