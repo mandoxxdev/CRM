@@ -1,0 +1,6 @@
+*Concluído — leitor de QR por USB em qualquer tela*
+_01/12/2026_
+
+1. Ler o QR em qualquer tela — estimado 1h30 · realizado 30min
+
+*Total: estimado 1h30 · realizado 30min*
