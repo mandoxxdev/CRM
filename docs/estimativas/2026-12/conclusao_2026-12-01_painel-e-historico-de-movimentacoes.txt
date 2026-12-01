@@ -1,0 +1,7 @@
+*Concluído — Almoxarifado: o painel inicial e o relatório Histórico de movimentações*
+_01/12/2026_
+
+1. O cartão Últimas movimentações do painel inicial com o selo ESTORNADA e o nome dos tipos — estimado 45min · realizado 30min
+2. O relatório Histórico de movimentações mostra quanto o Ajuste tirou ou pôs — estimado 1h · realizado 30min
+
+*Total: estimado 1h45 · realizado 1h*

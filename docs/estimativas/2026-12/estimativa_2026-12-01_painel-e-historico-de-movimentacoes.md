@@ -15,10 +15,17 @@ Medido antes (Fase 0, sobre `8b1054c8`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | O cartao do painel com o selo ESTORNADA, o nome dos tipos e a virgula | 45min | fatia de tela: Etapa 295 mediu 0,6 h para tres fatias | 45min | Etapa 296, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa296-painel-e-historico-de-movimentacoes.md` | — | — | — | — |
-| 2 | O Historico de movimentacoes com o numero do Ajuste pela regua das telas | 1h | fatia com relatorio e planilha (servidor + teste de paridade com a regua do cliente) | 1h | idem | — | — | — | — |
+| 1 | O cartao do painel com o selo ESTORNADA, o nome dos tipos e a virgula | 45min | fatia de tela: Etapa 295 mediu 0,6 h para tres fatias | 45min | Etapa 296, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa296-painel-e-historico-de-movimentacoes.md` | horas.js, grupo "Etapa 296" | 0,7 h (pacote, rateado 45:60) | 30min | `98b0140d`, `d09205ae`, `e60e85b3` |
+| 2 | O Historico de movimentacoes com o numero do Ajuste pela regua das telas | 1h | fatia com relatorio e planilha (servidor + teste de paridade com a regua do cliente) | 1h | idem | idem | (no pacote) | 30min | `e72b6649`, `d09205ae`, `e60e85b3` |
 
 Minimo de 45min por item (pedido do pacote).
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 296=Etapa 296|painel e historico|painel-e-historico"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,7 h pelo horas.js (grupo "Etapa 296", depois do commit de fechamento `e60e85b3`), rateada 45:60 e arredondada para cima:
+30min por item, 1h no total. Estimado 1h45 (o minimo de 45min por item pedido para o pacote), realizado 1h: duas fatias de leitura e tela que
+reaproveitaram a regua da 295; a espera das suites (~1h do test:api sozinho) nao entra no horas.js. O item 2 cresceu dentro do tempo: o Ajuste para o
+mesmo total com 0 nas quatro telas (revisao final). Conclusao para o WhatsApp: `conclusao_2026-12-01_painel-e-historico-de-movimentacoes.txt`.
