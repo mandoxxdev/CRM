@@ -97,8 +97,8 @@ separado 1 de A-01 — L1 e 1 numa rodada automatica; P-01 bloqueada depois. Pay
   como defesa (dado antigo).
 - [x] **Fase 2** — revisor fresco, sondas executadas (scratchpad `e293-f2/probe.js`, HEAD por gancho no `require`), rodando em paralelo com o T1.
   Achados abaixo; o 1 virou a RN-293.10 (commit da Fase 2).
-- [ ] **T2** — Fase 5 (revisor fresco, sondas executadas, a diferencial RN-293.09).
-- [ ] **T3** — suites sozinhas; fechamento.
+- [x] **T2** — Fase 5 (revisor fresco, sondas executadas, a diferencial RN-293.09) — nada a corrigir; 1 declarado em D (293) 1 (abaixo).
+- [x] **T3** — suites sozinhas; fechamento (numeros na Verificacao).
 
 Sem tela: um tronco so.
 
@@ -130,3 +130,72 @@ Sem tela: um tronco so.
   e saldo negativo. Nao usar `saldoDisponivelParaItem` (ha teste que conta as chamadas dela — `entregaDisponivelNegativo` RN-12).
 - O fuzz da 207 (`entregaGuardaSemLote`) espia a leitura das guardas sem lote; a extensao da 278 so le a mais com a padrao bloqueada.
 - A trava: so le, dentro da `entregarSemTrava`, sob as duas travas na entrega de verdade; nada novo grava.
+
+## Fase 5 (revisor fresco, adversarial, sondas executadas e mantidas no scratchpad `e293-f5`, fora do repositorio)
+
+**Diferencial (RN-293.09):** 1500 cenarios aleatorios (sementes 11, 12, 13; 500 cada), cada um em dois processos — o `requisitionService.js` de
+`86f4ca34` num, o de `b6a4aefb` no outro, pela rota real. Gerador novo (`gen.js` → `dif293.js`): 45% material sem lote (2-3 automaticos, guarda
+de outra requisicao 75%), 55% com lote (saldo negativo pelo cadastro 45%, senao pela configuracao geral 35%), padrao bloqueada 50%, um segundo material
+em 45% (antes do primeiro em 60%), lote BLOQUEADO 10%. Setup igual nos dois lados; **0 aceitos antes e recusados agora** (nem o inverso); os 502 aceitos
+com livro, linhas, series e entregues iguais; 0 frases mudadas (nas recusas antes e depois da baixa); o detalhe da requisicao sem diferenca. Recusas que
+moviam estoque: **32 → 7** (25 agora antes de baixar: 22 com lote, 3 sem lote); as 7 restantes, iguais antes e depois: 5 da familia (1) com guarda num
+lote (a exclusao conservadora — D (293) 1), 1 de material sem saldo negativo com linha negativa sem endereco (caminho da 239), 1 "Saldo insuficiente".
+**Controle positivo:** `sab1` (ignora a guarda) e `sab2` (recusa todo automatico depois do primeiro) acusaram 1 aceito-depois-recusado cada na semente 11
+— a sonda alcanca as bordas, ~1 em 500.
+
+**Sondas dirigidas (`probe.js`, antigo × novo):** lote BLOQUEADO com o automatico caindo no resto sem lote (antigo 400 com baixa, novo 400 sem);
+`origem_automatica` (400 sem baixa nos dois); segunda rodada (antigo com baixa, novo sem); a pendente antes de um item lote+negativo e com outro
+material antes (novo recusa antes, nomeando o mesmo item); a pendente contra um so lote em prateleira bloqueada (igual); controles 200 iguais (padrao
+nula; tres automaticos todos com fatias depois do acumulado; a reserva dividindo o segundo; "Sai de" sem lote + dois automaticos).
+
+1. **[media, anterior — declarado em D (293) 1]** familia (1) com guarda que conta em algum lote: a fila FEFO decide se a fatia sai pela prateleira
+   guardada ou sem endereco; a conferencia deixa o material de fora e a recusa vem depois de baixar (P1: L1 2 em PA, L2 2 em PB, outra requisicao com 1
+   de PA — L1; item de 3 com 1 de PB — L2 + 2 automaticos → 400 com PB/L2 1 e PA/L1 1 baixadas; P4c com a guarda do proprio item e outro material
+   antes). Igual antes e depois. A B1697 descartava "seguir a fila FEFO com guarda" por "sem caso medido" — agora medido: 5 em 1500 (contra 22 fechados).
+   Proxima tarefa.
+2. **[baixa, anterior — D (287)]** nesses casos de fora, a previa diz null e a entrega recusa (o motor no primeiro pedaco).
+- Familia (2): nenhum caso que recuse o que o antigo aceitava, nenhum que ainda mova estoque.
+- Trava e ordem: nada novo grava (so `dbGet`/leituras), tudo dentro da `entregarSemTrava`, antes do `if (simular)` e da primeira baixa.
+
+## Divergencias do plano
+
+- A Fase 2 foi despachada junto com o T1 (como na 292): o T1 foi escrito e commitado (`e9f56877`) enquanto o revisor lia o plano; o achado 1 virou
+  commit proprio (`b6a4aefb`, RN-293.10).
+- RN-293.09 (c): a 1a versao dizia "as recusas que ja vinham antes da baixa" — **estava errado** para a recusa do proprio motor no primeiro pedaco por
+  outro motivo (Fase 2, achado 2); estreitada e registrada na B1697 / D (293) 2. Na diferencial nao apareceu nenhum caso.
+- A B1697 descartava "simular a fila FEFO com guarda" por "sem caso medido" — a Fase 5 mediu 5 em 1500; continua descartado nesta etapa (outra leitura)
+  e vira a proxima tarefa.
+- A D (289) 3 nao dizia que era o material **com lote**: o sem lote ja recusava antes pela 278 (sonda A3) — dito na spec.
+- Fatia visivel: nenhuma, como previsto (os materiais destas recusas nao recebem o numero "o que sai junto" da tela — `anotarEntregavelNaOrdem` so
+  simula material com lote sem saldo negativo com prateleira bloqueada).
+
+## Retro (4 numeros)
+
+- Rodadas de correcao ate verde: 1 (Fase 2 — a recusa pendente, `b6a4aefb`); a Fase 5 nao achou nada a corrigir.
+- Achados: Fase 2 — 7 itens (1 absorvido em codigo, 1 aceito e registrado, 4 confirmacoes, 1 de redacao). Fase 5 — 0 a corrigir: 1 declarado (D (293)
+  1, anterior), 1 anterior (D (287)). Ruido: 0.
+- Paralelismo: um tronco so (sem tela); a Fase 2 rodou em paralelo com o T1; a Fase 5 com a documentacao e as suites leves.
+- Defeito que escapou: (preencher na etapa seguinte). Da 292: nenhum apontado.
+
+## Proxima tarefa detalhada — D (293) 1: material com lote que aceita saldo negativo, padrao bloqueada, com guarda que conta em algum lote
+
+- **O defeito (medido na Fase 5 da 293, sonda P1 no scratchpad `e293-f5/probe.js`):** material com lote e saldo negativo, padrao PP bloqueada. L1 2 em
+  PA, L2 2 em PB; outra requisicao separa 1 de (PA, L1). Item de 3: 1 separado de (PB, L2) + 2 automaticos → 400 *"… PP está bloqueada"* com PB/L2 1 e
+  PA/L1 1 baixadas. A fila FEFO (`lotesParaOAutomatico`) poe L1 (com guarda → `linhas`, fatia com endereco) e depois L2 (sem guarda → fatia sem
+  endereco → o motor confere a padrao). `autoPelaPadrao` deixa o material de fora quando **algum** lote tem `linhas`.
+- **Caminho provavel:** em vez de "nenhum lote com guarda", simular a fila: para cada pedaco automatico do material (na ordem do laco), ler
+  `lotesParaOAutomatico(..., { requisicaoId })` com o que as passadas 0/1 e os automaticos anteriores tiram de cada lote (o `tiradoDoLote` da 283 e a
+  conta de `soLoteAteABloqueada`), dividir com `dividirPorLotes` e recusar se alguma fatia sai sem `localizacao_id` (ou o resto sem lote sem fatias
+  da 207). Cuidado: a fila e relida na hora de cada pedaco — o lote esvaziado sai da lista; a guarda so diminui (Fase 2 da 293, achado 4).
+- **Prova:** a diferencial da 293 (`e293-f5/dif293.js`, `cmp293.js`) — as 5 recusas que ainda movem estoque das sementes 12 (55, 431) e 13 (213,
+  259, 446) devem passar a recusar sem mover; 0 aceitos-depois-recusados.
+- **Ja pronto, nao reabrir:** `autoPelaPadrao` (sem guarda), a 278 para todos os automaticos com a recusa pendente na ordem do laco, as 289/292.
+- Candidatos depois: **C571** (pede decisao — muda o que a entrega aceita; e a D (292) 1), **D (289) 2** (a janela le as series ao abrir), **D (287) 1**.
+
+## Verificacao (rodada depois de `b6a4aefb`, o ultimo commit de codigo, cada suite sozinha)
+
+- `npm run test:api` (`NODE_OPTIONS=--max-old-space-size=4096`): **705/709 arquivos OK**; os 4 que falham sao os aceitos, de outro desenvolvedor
+  (`listasNotificacoesPortao`, `propostaBilingueTemplate`, `propostaModeloPortao`, `propostaPdfExigeLogin`). `entregaPadraoBloqueadaSaldoNegativoESegundoAutomatico`
+  **9/9**, `entregaComPadraoBloqueada` 12/12, `entregaSerieAutomaticaNaPrateleiraBloqueada` 8/8 e `entregaSoLoteNaPrateleiraBloqueada` 10/10 dentro dela.
+- `npm run test:almoxarifado`: **44 passou, 0 falhou**. `test:validation` 4/0, `test:safealter` 3/0, `test:sqlite` 16/0.
+- Cliente: nao rodado — a etapa nao mexe no cliente.
