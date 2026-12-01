@@ -1,0 +1,9 @@
+*Concluído — Almoxarifado: projeto na Fila de separação e o painel inicial*
+_01/12/2026_
+
+1. A Fila de separação só mostra o projeto da OS quando ele é do mesmo cliente — estimado 45min · realizado 15min
+2. As Últimas movimentações do painel inicial dizem de onde as peças saíram — estimado 45min · realizado 15min
+3. O painel inicial mostra o sinal certo da quantidade — estimado 45min · realizado 15min
+
+*Total: estimado 2h15 · realizado 45min*
+_No item 3, o Ajuste passou a mostrar quanto tirou ou pôs também na tela Movimentações e no extrato do material (antes mostrava o novo total), e o registro do estorno passou a gravar o saldo certo quando outra saída do mesmo material acontece ao mesmo tempo._
