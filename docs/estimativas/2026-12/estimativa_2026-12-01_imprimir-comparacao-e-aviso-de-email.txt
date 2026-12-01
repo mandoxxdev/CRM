@@ -1,0 +1,13 @@
+*Planejamento — Compras: imprimir a comparação de cotações e aviso de e-mail no fornecedor*
+_01/12/2026_
+
+*1. Imprimir a comparação de cotações*
+Na tela de comparação de cotações passa a haver o botão Imprimir. A folha sai limpa, deitada, só com a tabela da comparação (cotações, preços, o menor preço de cada material e os totais) e a data em que foi impressa, sem o menu e os botões da tela. Na janela de impressão dá para escolher salvar em PDF e mandar a comparação para quem vai aprovar a compra.
+Tempo estimado: *45min*
+
+*2. Aviso de e-mail com formato errado no fornecedor*
+Na ficha do fornecedor, o e-mail digitado sem o formato de e-mail (por exemplo, sem o @ ou sem o domínio) passa a mostrar um aviso logo abaixo do campo, ao sair dele e ao abrir um cadastro antigo com o e-mail assim. É só aviso, como o do CNPJ: o cadastro continua sendo salvo.
+Tempo estimado: *45min*
+
+*Total estimado: 1h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
