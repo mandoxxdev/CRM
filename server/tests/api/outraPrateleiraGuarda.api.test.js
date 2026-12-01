@@ -231,7 +231,9 @@ process.on('exit', (code) => {
 
   // ── Fase 2 (revisor fresco) ───────────────────────────────────────────────────────────────────────────────────────────────────
   await test('[RN-284.11] parte de R1 num lote diferente da origem, o resto do lote sem endereco: a entrega de R2 e recusada pela E2, nada baixado', async () => {
-    // achado 1: a parte transforma L1 em lote com guarda e o automatico pula a linha sem endereco; sem a parte na E2 a falta ia sem lote
+    // Fase 2, achado 1: a parte transforma L1 em lote com guarda e o automatico pula a linha sem endereco; sem a parte na E2 a falta ia
+    // sem lote (linha -3, so no 704b7749). Fase 5, achado 1 (B1672): ANTES da etapa (464b3612) a entrega de R2 passava, tirando da linha
+    // sem endereco (sem tocar B) — esta recusa e nova; e a regra que ja valia para a ORIGEM de R1 no mesmo lote (declarada, D (284) 6).
     const A = await loc('EA'); const B = await loc('EB'); const m = await material({ lote: true }); const c0 = `L0-${seq}`; const c1 = `L1-${seq}`;
     await entrar(m.id, A.id, 3, c0); await entrar(m.id, B.id, 2, c1);
     const l0 = await loteId(m.id, c0); const l1 = await loteId(m.id, c1);
@@ -288,6 +290,38 @@ process.on('exit', (code) => {
     await dbRun(db, 'UPDATE localizacoes_almoxarifado SET bloqueada = 1 WHERE id = ?', [P.id]);
     await ok(entregar(r2.id, [{ item_id: r2.ids[0], quantidade_atendida: 4 }]));
     assert.deepStrictEqual(await saidas(r2.id), [[B.id, null, 3], [C.id, null, 1]]);
+  });
+
+  // ── Fase 5 (revisor fresco, sondas executadas) ─────────────────────────────────────────────────────────────────────────────────
+  await test('[RN-284.14] a 2p de R1 nao leva a outra prateleira de R3 no mesmo lugar: B 3 (R1 2, R3 1), saida avulsa de 1 -> R1 tira 1 de B', async () => {
+    // Fase 5, achado 2: sem a requisicao no livreDaParteNaEntrega a 2p de R1 levava as 2 e B ia a 0 (a peca de R3 junto)
+    const { A, B, m, r1 } = await base();
+    const C = await loc('C'); await entrar(m.id, C.id, 3);
+    const r3 = await req([[m.id, 2]]);
+    await ok(separar(r3.id, [{ item_id: r3.ids[0], quantidade_separada: 1, localizacao_origem_id: C.id }]));
+    await ok(separar(r3.id, [{ item_id: r3.ids[0], quantidade_separada: 1, localizacao_origem_id: B.id }]));
+    const s = await request(app).post(`${API}/movimentacoes/v2`).send({ material_id: m.id, tipo: 'SAIDA', quantidade: 1, motivo: 'e284',
+      justificativa: 'e284 saida avulsa', localizacao_origem_id: B.id });
+    assert.strictEqual(s.status, 201, JSON.stringify(s.body));
+    await ok(entregar(r1.id, [{ item_id: r1.ids[0], quantidade_atendida: 5 }]));
+    assert.deepStrictEqual((await saidas(r1.id)).slice(0, 2), [[A.id, null, 3], [B.id, null, 1]]);
+    assert.strictEqual(await saldo(m.id, B.id), 1);
+  });
+
+  await test('[RN-284.15] R2 entrega escolhendo so o lote L1: sai das prateleiras do lote sem as 2 de R1 em B; R1 entrega 3 de A e 2 de B', async () => {
+    // Fase 5, achado 3: sem a requisicao no fatiasDoSoLote a entrega de R2 tirava 5 de B (as 2 de R1 junto)
+    const A = await loc('SA'); const B = await loc('SB'); const C = await loc('SC'); const m = await material({ lote: true }); const c = `S1-${seq}`;
+    await entrar(m.id, A.id, 3, c); await entrar(m.id, B.id, 5, c); await entrar(m.id, C.id, 3, c);
+    const l1 = await loteId(m.id, c);
+    const r1 = await req([[m.id, 8]]);
+    await ok(separar(r1.id, [{ item_id: r1.ids[0], quantidade_separada: 3, localizacao_origem_id: A.id, lote_id: l1 }]));
+    await ok(separar(r1.id, [{ item_id: r1.ids[0], quantidade_separada: 2, localizacao_origem_id: B.id, lote_id: l1 }]));
+    const r2 = await req([[m.id, 6]]);
+    await ok(separar(r2.id, [{ item_id: r2.ids[0], quantidade_separada: 6 }]));
+    await ok(entregar(r2.id, [{ item_id: r2.ids[0], quantidade_atendida: 6, lote_id: l1 }]));
+    assert.strictEqual(await saldo(m.id, B.id, l1), 2, JSON.stringify(await saidas(r2.id)));
+    await ok(entregar(r1.id, [{ item_id: r1.ids[0], quantidade_atendida: 5 }]));
+    assert.deepStrictEqual(await saidas(r1.id), [[A.id, l1, 3], [B.id, l1, 2]]);
   });
 
   terminou = true;
