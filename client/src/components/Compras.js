@@ -11,6 +11,10 @@ import { exportToExcel } from '../utils/exportExcel';
 import { formatarDataDoBanco } from '../utils/dataLocal';
 import { baixarDocumentoPedido } from '../utils/baixarDocumentoPedido';
 import { SkeletonTable } from './SkeletonLoader';
+import { MIN_COMPARAR, MAX_COMPARAR, urlDaComparacao } from './compras/comparacaoDeCotacoes';
+
+// Etapa 304 (RN-304.01): o title do botao "Comparar cotações" enquanto ha menos de 2 marcadas.
+export const LITERAL_MARQUE_PARA_COMPARAR = 'Marque de 2 a 6 cotações para comparar';
 import './Compras.css';
 import './Loading.css';
 
@@ -63,6 +67,18 @@ const Compras = () => {
   // re-render e o closure do estado ainda le `null`, so o ref ve o primeiro.
   const [gerandoId, setGerandoId] = useState(null);
   const gerandoRef = useRef(null);
+  // Etapa 304 (RN-304.01): ids das cotacoes marcadas para comparar. Fase 2 (8): depois de cada carga da lista a selecao e
+  // PODADA para os ids presentes — sem isso, marcar 6, filtrar, marcar mais e desfiltrar levava 10 ids para a comparacao.
+  const [marcadas, setMarcadas] = useState([]);
+  useEffect(() => {
+    setMarcadas((antes) => {
+      const podadas = antes.filter((id) => cotacoes.some((c) => c.id === id));
+      return podadas.length === antes.length ? antes : podadas;
+    });
+  }, [cotacoes]);
+  // Na ordem da lista (a das colunas da comparacao).
+  const selecionadas = cotacoes.filter((c) => marcadas.includes(c.id)).map((c) => c.id);
+  const alternarMarcada = (id) => setMarcadas((antes) => (antes.includes(id) ? antes.filter((x) => x !== id) : [...antes, id]));
   // Etapa 78 (RN-78.06): id do pedido cujo "Documento (PDF)" esta em voo — trava o botao da linha
   // enquanto o Chromium do servidor gera o arquivo (um segundo clique abriria outra aba no
   // navegador compartilhado da proposta, de graca).
@@ -539,6 +555,7 @@ const Compras = () => {
         <table className="data-table">
           <thead>
             <tr>
+              <th aria-label="Comparar"></th>
               <th>Número</th>
               <th>Fornecedor</th>
               <th>Valor Total</th>
@@ -552,11 +569,21 @@ const Compras = () => {
           <tbody>
             {cotacoes.length === 0 ? (
               <tr>
-                <td colSpan="8" className="no-data">Nenhuma cotação encontrada</td>
+                <td colSpan="9" className="no-data">Nenhuma cotação encontrada</td>
               </tr>
             ) : (
               cotacoes.map(cotacao => (
                 <tr key={cotacao.id}>
+                  <td>
+                    <input
+                      type="checkbox"
+                      data-testid={`comparar-cotacao-${cotacao.id}`}
+                      aria-label={`Comparar a cotação ${cotacao.numero || `#${cotacao.id}`}`}
+                      checked={marcadas.includes(cotacao.id)}
+                      disabled={!marcadas.includes(cotacao.id) && selecionadas.length >= MAX_COMPARAR}
+                      onChange={() => alternarMarcada(cotacao.id)}
+                    />
+                  </td>
                   <td><strong>{cotacao.numero || `#${cotacao.id}`}</strong></td>
                   <td>{cotacao.fornecedor_nome || '-'}</td>
                   <td><strong>{formatCurrency(cotacao.valor_total)}</strong></td>
@@ -692,6 +719,19 @@ const Compras = () => {
             />
             Só atrasados
           </label>
+        )}
+        {/* Etapa 304 (RN-304.01): so na aba Cotacoes — comparar as marcadas, de 2 a 6. */}
+        {activeSection === 'cotacoes' && (
+          <button
+            type="button"
+            className="btn-secondary"
+            data-testid="btn-comparar-cotacoes"
+            disabled={selecionadas.length < MIN_COMPARAR}
+            title={selecionadas.length < MIN_COMPARAR ? LITERAL_MARQUE_PARA_COMPARAR : undefined}
+            onClick={() => navigate(urlDaComparacao(selecionadas))}
+          >
+            {`Comparar cotações (${selecionadas.length})`}
+          </button>
         )}
       </div>
 
