@@ -89,7 +89,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
     await dbRun(db, 'UPDATE materiais_almoxarifado SET quantidade_atual = 0.5 WHERE id = ?', [m.id]);
     const r = await put(ALMOXARIFE, m.id, { controle_serie: 0 });
     assert.strictEqual(r.status, 403, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, E1c(m.codigo, 2, '0.5', 1, 'ALMOXARIFE'));
+    assert.strictEqual(r.body.error, E1c(m.codigo, 2, '0,5', 1, 'ALMOXARIFE'));
   });
 
   await test('P4 (S21) fisico 1.0000000001 (residuo) com 3 presentes: E1c "o fisico e 1", baixar 2', async () => {

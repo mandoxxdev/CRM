@@ -242,8 +242,8 @@ process.on('exit', (code) => {
     ok(await entregar(R, I, 0.1), 'entregar 0,1');
     const r = await entregar(R, I, 0.3);
     assert.strictEqual(r.status, 400, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, `E96R-${seq}: material crítico só sai depois de separado e conferido — 0.3 excede `
-      + 'o separado ainda não entregue (0.2). Separe o restante e peça a segunda conferência.');
+    assert.strictEqual(r.body.error, `E96R-${seq}: material crítico só sai depois de separado e conferido — 0,3 excede `
+      + 'o separado ainda não entregue (0,2). Separe o restante e peça a segunda conferência.');
   });
 
   // ─────────────────────────── Fase 5, R1 — quantidade com mais de 6 casas ───────────────────────────

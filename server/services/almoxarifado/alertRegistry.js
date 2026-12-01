@@ -21,6 +21,7 @@ const { divergenciaRealSql } = require('./divergencia');
 // Etapa 162 (RN-162.07, C404, B1035, B1037): o prazo da requisicao e o vencimento da reserva sao colunas SO de data — comparadas com o
 // hoje de Brasilia (era `date('now')`, o dia UTC: das 21h a meia-noite, atrasada/vencida 3 h antes). As outras janelas (N x 24 h) ficam.
 const diaLocal = require('../diaLocal');
+const { numeroPtBr, numeroPtBrFixo } = require('./quantidadeDoMovimento'); // Etapa 302 (RN-302.03): a virgula no texto dos avisos
 
 /**
  * Status em que uma requisicao pode estar ATRASADA — DERIVADO da maquina de estados, nunca
@@ -490,9 +491,9 @@ const ALERT_REGISTRY = Object.freeze([
     assunto: (linha) => `[Almoxarifado] Estoque sem consumo — ${linha.codigo}`,
     corpo: (linha) => [
       `Material: ${linha.codigo} — ${linha.nome}`,
-      `Quantidade: ${linha.quantidade_atual} ${linha.unidade || ''}`.trim(),
+      `Quantidade: ${numeroPtBr(linha.quantidade_atual)} ${linha.unidade || ''}`.trim(),
       `Última saída: ${linha.ultima_saida || 'nunca'}`,
-      `Valor parado: R$ ${linha.valor_parado}`,
+      `Valor parado: R$ ${numeroPtBrFixo(linha.valor_parado, 2)}`,
     ].join('\n'),
   },
   {
@@ -509,9 +510,9 @@ const ALERT_REGISTRY = Object.freeze([
     assunto: (linha) => `[Almoxarifado] Estoque excessivo — ${linha.codigo}`,
     corpo: (linha) => [
       `Material: ${linha.codigo} — ${linha.nome}`,
-      `Quantidade atual: ${linha.quantidade_atual} ${linha.unidade || ''}`.trim(),
-      `Quantidade máxima: ${linha.quantidade_maxima}`,
-      `Valor parado: R$ ${linha.valor_parado}`,
+      `Quantidade atual: ${numeroPtBr(linha.quantidade_atual)} ${linha.unidade || ''}`.trim(),
+      `Quantidade máxima: ${numeroPtBr(linha.quantidade_maxima)}`,
+      `Valor parado: R$ ${numeroPtBrFixo(linha.valor_parado, 2)}`,
     ].join('\n'),
   },
   {
@@ -533,7 +534,7 @@ const ALERT_REGISTRY = Object.freeze([
     corpo: (linha) => [
       `Material: ${linha.material_codigo} — ${linha.material_nome}`,
       `Recebimento: ${linha.recebimento_numero}${linha.nota_fiscal ? ` (NF ${linha.nota_fiscal})` : ''}`,
-      `Quantidade retida: ${linha.quantidade_retida} ${linha.material_unidade || ''}`.trim(),
+      `Quantidade retida: ${numeroPtBr(linha.quantidade_retida)} ${linha.material_unidade || ''}`.trim(),
       `Entrada: ${linha.data_entrada}`,
     ].join('\n'),
   },
@@ -605,7 +606,7 @@ const ALERT_REGISTRY = Object.freeze([
     corpo: (linha) => [
       `Reserva: #${linha.id}`,
       `Material: ${linha.material_codigo} — ${linha.material_nome}`,
-      `Quantidade: ${linha.quantidade} ${linha.material_unidade || ''}`.trim(),
+      `Quantidade: ${numeroPtBr(linha.quantidade)} ${linha.material_unidade || ''}`.trim(),
       `Criada em: ${linha.created_at}`,
       `Expira em: ${linha.expira_em || '-'}`,
     ].join('\n'),
@@ -646,7 +647,7 @@ const ALERT_REGISTRY = Object.freeze([
     assunto: (linha) => `[Almoxarifado] Material reprovado — ${linha.material_codigo}`,
     corpo: (linha) => [
       `Material: ${linha.material_codigo} — ${linha.material_nome}`,
-      `Quantidade reprovada: ${linha.quantidade_reprovada}`,
+      `Quantidade reprovada: ${numeroPtBr(linha.quantidade_reprovada)}`,
       `Encaminhamento: ${linha.encaminhamento || '-'}`,
       `Recebimento: ${linha.recebimento_numero}${linha.nota_fiscal ? ` (NF ${linha.nota_fiscal})` : ''}`,
       `Inspeção em: ${linha.data_inspecao}`,
@@ -680,9 +681,9 @@ const ALERT_REGISTRY = Object.freeze([
     assunto: (linha) => `[Almoxarifado] Divergência de recebimento — ${linha.material_codigo}`,
     corpo: (linha) => [
       `Material: ${linha.material_codigo} — ${linha.material_nome}`,
-      `Quantidade esperada: ${linha.quantidade_esperada}`,
-      `Quantidade recebida: ${linha.quantidade_recebida}`,
-      `Divergência: ${linha.divergencia}`,
+      `Quantidade esperada: ${numeroPtBr(linha.quantidade_esperada)}`,
+      `Quantidade recebida: ${numeroPtBr(linha.quantidade_recebida)}`,
+      `Divergência: ${numeroPtBr(linha.divergencia)}`,
       `Recebimento: ${linha.recebimento_numero}${linha.nota_fiscal ? ` (NF ${linha.nota_fiscal})` : ''}`,
     ].join('\n'),
   },
@@ -746,7 +747,7 @@ const ALERT_REGISTRY = Object.freeze([
     corpo: (linha) => [
       `Total de lotes sem certificado (com saldo): ${linha.total}`,
       `Primeiros ${linha.lotes.length}:`,
-      ...linha.lotes.map((l) => `- ${l.codigo} · ${l.material_codigo} — ${l.material_nome} · saldo ${l.saldo} ${l.material_unidade || ''} · ${l.status}`.trim()),
+      ...linha.lotes.map((l) => `- ${l.codigo} · ${l.material_codigo} — ${l.material_nome} · saldo ${numeroPtBr(l.saldo)} ${l.material_unidade || ''} · ${l.status}`.trim()),
     ].join('\n'),
   },
   {
@@ -918,9 +919,9 @@ const ALERT_REGISTRY = Object.freeze([
     corpo: (linha) => [
       `Pedido: ${linha.numero}`,
       `Fornecedor: ${linha.fornecedor_nome || '-'}`,
-      `Quantidade pedida: ${linha.quantidade_pedida}`,
-      `Quantidade recebida: ${linha.quantidade_recebida}`,
-      `Saldo pendente: ${linha.saldo_pendente}`,
+      `Quantidade pedida: ${numeroPtBr(linha.quantidade_pedida)}`,
+      `Quantidade recebida: ${numeroPtBr(linha.quantidade_recebida)}`,
+      `Saldo pendente: ${numeroPtBr(linha.saldo_pendente)}`,
       `Previsão de entrega: ${previsaoOuNaoInformada(linha.previsao_entrega)}`,
       `Status: ${linha.status}`,
     ].join('\n'),

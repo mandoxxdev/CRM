@@ -195,7 +195,7 @@ const E1V = (n, c) => `A requisição ${n} tem material inativo: ${c}. ${REATIVE
     await dbRun(db, 'UPDATE itens_requisicao_almoxarifado SET quantidade_solicitada = 1.5 WHERE requisicao_id = ?', [r0.id]);
     const r = await request(app).post(`/api/almoxarifado/requisicoes/${r0.id}/enviar`).send({});
     assert.strictEqual(r.status, 400, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, `${m.nome}: material com controle de série exige quantidade inteira na requisição (informado: 1.5)`);
+    assert.strictEqual(r.body.error, `${m.nome}: material com controle de série exige quantidade inteira na requisição (informado: 1,5)`);
   });
 
   // P6 (S08/S31): o detalhe trata ativo NULL como inativo (a mesma leitura do motor e da porta).

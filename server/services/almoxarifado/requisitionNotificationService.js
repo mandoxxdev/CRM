@@ -3,6 +3,7 @@
  */
 const { dbAll } = require('./db');
 const alertService = require('./alertService');
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 302 (RN-302.03): a virgula no texto dos avisos
 
 const REQUISICOES_EMAILS_KEY = 'requisicoes_notificar_emails';
 const REQUISICOES_NOTIFICAR_KEY = 'requisicoes_notificar_email';
@@ -45,7 +46,7 @@ function buildRequisicaoMensagem(requisicao, itens, appBaseUrl) {
 
   const linhasItens = (itens || []).map((item, idx) => {
     const un = item.unidade ? ` ${item.unidade}` : '';
-    return `${idx + 1}. ${item.nome || item.material_nome} (${item.codigo || item.material_codigo || '—'}) — ${item.quantidade_solicitada || item.quantidade}${un}`;
+    return `${idx + 1}. ${item.nome || item.material_nome} (${item.codigo || item.material_codigo || '—'}) — ${numeroPtBr(item.quantidade_solicitada || item.quantidade)}${un}`;
   });
 
   const text = `Nova requisição de material — ORION
@@ -72,7 +73,7 @@ GMP Industriais — Orion`;
         ${alertService.escapeHtml(item.codigo || item.material_codigo || '—')}
       </td>
       <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#111827;text-align:right;font-weight:600;">
-        ${alertService.escapeHtml(qty)}${un}
+        ${alertService.escapeHtml(numeroPtBr(qty))}${un}
       </td>
     </tr>`;
   }).join('');
@@ -154,4 +155,5 @@ module.exports = {
   getRequisicaoNotificationEmails,
   isRequisicaoNotificationEnabled,
   notificarNovaRequisicao,
+  buildRequisicaoMensagem, // Etapa 302: exportada para o teste da virgula (RN-302.03)
 };

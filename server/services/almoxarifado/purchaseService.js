@@ -14,6 +14,7 @@ const {
   SOMA_POR_MATERIAL_SQL, STATUS_PEDIDO_ENCERRADO, STATUS_PEDIDO_ENCERRADO_SQL,
 } = require('./pedidoCompraSaldoSql');
 const { EPSILON_DIVERGENCIA } = require('./divergencia');
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 302 (RN-302.03): a virgula no texto dos avisos
 
 const tabelaExiste = async (db, nome) => !!(await dbGet(db,
   "SELECT name FROM sqlite_master WHERE type='table' AND name = ?", [nome]));
@@ -839,7 +840,7 @@ async function gerarSolicitacoesDaSugestao(db, usuario, materialIds) {
       }
       const linhas = [
         `Solicitações de compra geradas: ${criadas.length}`,
-        ...resumoItens.map((i) => `- ${i.codigo} — ${i.nome}: ${i.quantidade} ${i.unidade || ''}`.trim()),
+        ...resumoItens.map((i) => `- ${i.codigo} — ${i.nome}: ${numeroPtBr(i.quantidade)} ${i.unidade || ''}`.trim()),
       ];
       await notificationQueueService.enfileirar(db, {
         evento: 'SOLICITACAO_COMPRA',

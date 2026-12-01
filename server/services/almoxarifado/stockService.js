@@ -108,8 +108,8 @@ function motivoRecusaAjustePorRetencao(material, novoTotal, caixa = 0) {
   // Etapa 128 (C209): as parcelas e o retido vem de `partesDaRetencao` (a mesma conta do aviso do ajuste com endereco).
   const { partes, retido } = partesDaRetencao(material, caixa);
   if (Q.cabe(retido, novoTotal)) return null; // Etapa 96 (Fase 2, I1): a retencao e uma soma
-  return `Ajuste para ${Q.qtd(novoTotal)} ${material.unidade} deixaria o disponível negativo `
-    + `(${partes.join(', ')}, mínimo aceitável: ${Q.qtd(retido)} ${material.unidade}). Resolva a `
+  return `Ajuste para ${numeroPtBr(Q.qtd(novoTotal))} ${material.unidade} deixaria o disponível negativo `
+    + `(${partes.join(', ')}, mínimo aceitável: ${numeroPtBr(Q.qtd(retido))} ${material.unidade}). Resolva a `
     + 'retenção antes de ajustar para menos, ou ajuste para um valor maior ou igual ao mínimo.';
 }
 
@@ -128,8 +128,8 @@ function partesDaRetencao(material, caixa = 0) {
   const retido = COLUNAS_RETENCAO.reduce((soma, col) => soma + (material[col] || 0), 0) + cx;
   const partes = COLUNAS_RETENCAO
     .filter((col) => (material[col] || 0) > 0)
-    .map((col) => `${LABELS_RETENCAO[col]}: ${Q.qtd(material[col])}`);
-  if (cx > Q.QTD_FOLGA) partes.push(`separada na caixa de requisição: ${Q.qtd(cx)}`); // Etapa 97 (M6)
+    .map((col) => `${LABELS_RETENCAO[col]}: ${numeroPtBr(Q.qtd(material[col]))}`);
+  if (cx > Q.QTD_FOLGA) partes.push(`separada na caixa de requisição: ${numeroPtBr(Q.qtd(cx))}`); // Etapa 97 (M6)
   return { partes, retido };
 }
 
@@ -147,7 +147,7 @@ function avisoRetencaoDoAjuste(material, caixaComReserva = 0, { permiteNegativo 
   const { partes, retido } = partesDaRetencao(material, 0);
   const total = Number(material.quantidade_atual) || 0;
   if (!(retido > Q.QTD_FOLGA) || Q.cabe(retido, total)) return null;
-  const qtdUn = (n) => [Q.qtd(n), material.unidade].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
+  const qtdUn = (n) => [numeroPtBr(Q.qtd(n)), material.unidade].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
   const quemEstorna = material.proprietario_cliente_id ? 'perfil Administrador do almoxarifado'
     : 'perfil Administrador ou Gestor do almoxarifado';
   const acoes = [];
@@ -216,7 +216,7 @@ async function projecaoDoLoteNoAjuste(db, materialId, loteId, novoTotal) {
     fora,
     depois: Q.qtd(Number(novoTotal) - fora),
     piso: Q.qtd(parcelas.reduce((s, [, q]) => s + q, 0)),
-    partes: parcelas.filter(([, q]) => q > Q.QTD_FOLGA).map(([r, q]) => `${r}: ${q}`),
+    partes: parcelas.filter(([, q]) => q > Q.QTD_FOLGA).map(([r, q]) => `${r}: ${numeroPtBr(q)}`),
   };
 }
 
@@ -233,12 +233,12 @@ async function recusaDoLivreDoLoteNaSaida(db, material, loteId, q) {
   const un = material.unidade || 'UN';
   const um = (x) => x > Q.QTD_FOLGA && x < 2 - Q.QTD_FOLGA;
   const parcelas = [
-    sit.retido > Q.QTD_FOLGA && `${sit.retido} ${un} ${um(sit.retido) ? 'está bloqueada' : 'estão bloqueadas'} nele `
+    sit.retido > Q.QTD_FOLGA && `${numeroPtBr(sit.retido)} ${un} ${um(sit.retido) ? 'está bloqueada' : 'estão bloqueadas'} nele `
       + '(quarentena, reprovação na inspeção ou com terceiro)',
-    sit.inspecao > Q.QTD_FOLGA && `${sit.inspecao} ${un} em inspeção`,
+    sit.inspecao > Q.QTD_FOLGA && `${numeroPtBr(sit.inspecao)} ${un} em inspeção`,
   ].filter(Boolean);
-  return `No lote ${lote ? lote.codigo : loteId} há ${sit.saldo} ${un}, mas só ${sit.livre} ${um(sit.livre) ? 'pode' : 'podem'} sair: `
-    + `${parcelas.join('; ')}; não cobre a quantidade (${Q.qtd(q)}). Escolha outro lote ou diminua a quantidade.`;
+  return `No lote ${lote ? lote.codigo : loteId} há ${numeroPtBr(sit.saldo)} ${un}, mas só ${numeroPtBr(sit.livre)} ${um(sit.livre) ? 'pode' : 'podem'} sair: `
+    + `${parcelas.join('; ')}; não cobre a quantidade (${numeroPtBr(Q.qtd(q))}). Escolha outro lote ou diminua a quantidade.`;
 }
 
 /**
@@ -249,7 +249,7 @@ function recusaDoLoteNoAjuste(p, { novoTotal, unidade, codigo, estorno = false }
   const negativo = p.depois < -Q.QTD_FOLGA;
   const abaixoDoPiso = p.piso > Q.QTD_FOLGA && p.depois < p.atual - Q.QTD_FOLGA && p.depois < p.piso - Q.QTD_FOLGA;
   if (!negativo && !abaixoDoPiso) return null;
-  const un = (q) => `${Q.qtd(q)} ${unidade}`;
+  const un = (q) => `${numeroPtBr(Q.qtd(q))} ${unidade}`;
   const comPiso = p.piso > Q.QTD_FOLGA;
   const estado = comPiso
     ? `com ${un(p.depois)}, abaixo do que está preso nele (${p.partes.join(', ')}; mínimo do lote: ${un(p.piso)})`
@@ -1921,7 +1921,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
     // de origem") ja diz a coisa certa — esta mensagem ali enganaria (Fase 5).
     if (tipo !== 'TRANSFERENCIA' && saldoAqui + EPS < parseFloat(quantidade)) {
       throw Object.assign(new Error(
-        `O saldo em ${confirmadoOrigem} (${Math.round(saldoAqui * 1e6) / 1e6}) não cobre a quantidade (${parseFloat(quantidade)}) — a saída tiraria de outros endereços`,
+        `O saldo em ${confirmadoOrigem} (${numeroPtBr(saldoAqui)}) não cobre a quantidade (${numeroPtBr(parseFloat(quantidade))}) — a saída tiraria de outros endereços`,
       ), { status: 400 });
     }
   }
@@ -1939,7 +1939,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
     const saldoAqui = Number(aqui.q) || 0;
     if (saldoAqui + EPS < parseFloat(quantidade)) {
       throw Object.assign(new Error(
-        `O saldo em ${codigoOrigemEstrita} (${Math.round(saldoAqui * 1e6) / 1e6}) não cobre a quantidade (${parseFloat(quantidade)}) — a saída tiraria de outros endereços`,
+        `O saldo em ${codigoOrigemEstrita} (${numeroPtBr(saldoAqui)}) não cobre a quantidade (${numeroPtBr(parseFloat(quantidade))}) — a saída tiraria de outros endereços`,
       ), { status: 400 });
     }
   }
@@ -2265,7 +2265,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
       RETURNING id`, [quantidade, material_id, quantidade]);
     if (!claim) {
       throw Object.assign(
-        new Error(`Retorno acima do que está no terceiro: ainda há ${Q.qtd(material.quantidade_em_terceiros || 0)} ${material.unidade} lá fora`),
+        new Error(`Retorno acima do que está no terceiro: ainda há ${numeroPtBr(Q.qtd(material.quantidade_em_terceiros || 0))} ${material.unidade} lá fora`),
         { status: 400 });
     }
     saldoPosterior = saldoAnterior;
@@ -2402,7 +2402,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
           if (!atual) throw Object.assign(new Error('Reserva não encontrada para este material'), { status: 400 });
           if (atual.status !== 'ATIVA') throw Object.assign(new Error(`Reserva ${atual.status.toLowerCase()} não pode ser consumida`), { status: 400 });
           const saldoReserva = Q.qtd(atual.quantidade - (atual.quantidade_utilizada || 0));
-          throw Object.assign(new Error(`Quantidade acima do saldo da reserva: ${saldoReserva} ${material.unidade}`), { status: 400 });
+          throw Object.assign(new Error(`Quantidade acima do saldo da reserva: ${numeroPtBr(saldoReserva)} ${material.unidade}`), { status: 400 });
         }
 
         // Agora o material: baixa o físico E o reservado juntos, porque a quantidade sai do
@@ -2463,8 +2463,8 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
           [quantidade, quantidade, material_id, quantidade, quantidade]);
         if (!rowT) {
           throw Object.assign(
-            new Error(`Baixa acima do que está no terceiro: há ${Q.qtd(material.quantidade_em_terceiros || 0)} `
-              + `${material.unidade} nessa situação (físico: ${Q.qtd(material.quantidade_atual)})`),
+            new Error(`Baixa acima do que está no terceiro: há ${numeroPtBr(Q.qtd(material.quantidade_em_terceiros || 0))} `
+              + `${material.unidade} nessa situação (físico: ${numeroPtBr(Q.qtd(material.quantidade_atual))})`),
             { status: 400 });
         }
         saldoPosterior = rowT.quantidade_atual;
@@ -2502,8 +2502,8 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
           // operador procurar uma devolucao que ninguem pediu. Os dois numeros continuam.
           const oQue = tipo === 'SUCATA' ? 'Sucateamento' : 'Devolução';
           throw Object.assign(
-            new Error(`${oQue} acima do que está bloqueado: há ${Q.qtd(material.quantidade_bloqueada || 0)} `
-              + `${material.unidade} bloqueado(s) (físico: ${Q.qtd(material.quantidade_atual)})`),
+            new Error(`${oQue} acima do que está bloqueado: há ${numeroPtBr(Q.qtd(material.quantidade_bloqueada || 0))} `
+              + `${material.unidade} bloqueado(s) (físico: ${numeroPtBr(Q.qtd(material.quantidade_atual))})`),
             { status: 400 });
         }
         saldoPosterior = rowB.quantidade_atual;
@@ -2611,7 +2611,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
         const totalProjetado = (Number(proj.outras) || 0) + parseFloat(quantidade);
         if (totalProjetado < -EPS && totalProjetado + (Number(proj.absorvivel) || 0) < -EPS) {
           throw Object.assign(new Error(
-            `Ajuste deixaria o saldo do material negativo (${Math.round(totalProjetado * 1e6) / 1e6}). O material não permite saldo negativo.`,
+            `Ajuste deixaria o saldo do material negativo (${numeroPtBr(totalProjetado)}). O material não permite saldo negativo.`,
           ), { status: 400 });
         }
       }
@@ -3233,10 +3233,10 @@ async function recusaDoEstornoDeSaidaDevolvida(db, mov, unidade) {
 /** E3 da Etapa 116 (400; Fase 2, R2): a saida que ja teve devolucao. */
 function mensagemEstornoDeSaidaDevolvida(devolvida, restante, unidade) {
   if (restante > Q.QTD_FOLGA) {
-    return `Não é possível estornar: ${devolvida} ${unidade} desta saída já ${devolvida > 1 ? 'voltaram' : 'voltou'} pela devolução — o estorno devolveria `
-      + `de novo o que já voltou. Para desfazer o resto, registre a devolução dos ${restante} ${unidade} que faltam.`;
+    return `Não é possível estornar: ${numeroPtBr(devolvida)} ${unidade} desta saída já ${devolvida > 1 ? 'voltaram' : 'voltou'} pela devolução — o estorno devolveria `
+      + `de novo o que já voltou. Para desfazer o resto, registre a devolução dos ${numeroPtBr(restante)} ${unidade} que faltam.`;
   }
-  return `Não é possível estornar: esta saída já foi devolvida inteira (${devolvida} ${unidade}) — o estorno devolveria de `
+  return `Não é possível estornar: esta saída já foi devolvida inteira (${numeroPtBr(devolvida)} ${unidade}) — o estorno devolveria de `
     + 'novo o que já voltou.';
 }
 
@@ -3388,22 +3388,22 @@ async function recusaDoEstornoDeEntradaDoLoteBloqueado(db, mov, unidade) {
   const um = (x) => x > Q.QTD_FOLGA && x < 2 - Q.QTD_FOLGA;
   const tem = (x) => x > Q.QTD_FOLGA;
   if (!tem(repr) && !tem(terc)) {
-    return `Não é possível estornar: o lote ${L} tem ${bloq} ${un} ${um(bloq) ? 'bloqueada' : 'bloqueadas'} e, sem esta entrada, ficaria com `
-      + `${fica} ${un} — o bloqueio ficaria apontando para peças que não estão no lote. Desbloqueie ${Q.qtd(bloq - fica)} ${un} do lote ${L} `
+    return `Não é possível estornar: o lote ${L} tem ${numeroPtBr(bloq)} ${un} ${um(bloq) ? 'bloqueada' : 'bloqueadas'} e, sem esta entrada, ficaria com `
+      + `${numeroPtBr(fica)} ${un} — o bloqueio ficaria apontando para peças que não estão no lote. Desbloqueie ${numeroPtBr(Q.qtd(bloq - fica))} ${un} do lote ${L} `
       + `(Desbloquear Material, escolhendo o lote ${L}) e depois estorne esta entrada.`;
   }
   const partes = [
-    tem(bloq) && `${bloq} ${um(bloq) ? 'bloqueada' : 'bloqueadas'}`,
-    tem(repr) && `${repr} ${um(repr) ? 'reprovada' : 'reprovadas'} na inspeção`,
-    tem(terc) && `${terc} com terceiro`,
+    tem(bloq) && `${numeroPtBr(bloq)} ${um(bloq) ? 'bloqueada' : 'bloqueadas'}`,
+    tem(repr) && `${numeroPtBr(repr)} ${um(repr) ? 'reprovada' : 'reprovadas'} na inspeção`,
+    tem(terc) && `${numeroPtBr(terc)} com terceiro`,
   ].filter(Boolean);
   const caminhos = [
     tem(bloq) && `o bloqueio no Desbloquear Material, escolhendo o lote ${L}`,
     tem(repr) && 'a reprovação pela não conformidade',
     tem(terc) && 'a peça com terceiro pelo retorno da remessa',
   ].filter(Boolean);
-  return `Não é possível estornar: o lote ${L} tem ${presa} ${un} ${um(presa) ? 'presa' : 'presas'} nele (${partes.join('; ')}) e, sem esta `
-    + `entrada, ficaria com ${fica} ${un} — o lote ficaria apontando para peças que não estão nele. Libere ${Q.qtd(presa - fica)} ${un} do `
+  return `Não é possível estornar: o lote ${L} tem ${numeroPtBr(presa)} ${un} ${um(presa) ? 'presa' : 'presas'} nele (${partes.join('; ')}) e, sem esta `
+    + `entrada, ficaria com ${numeroPtBr(fica)} ${un} — o lote ficaria apontando para peças que não estão nele. Libere ${numeroPtBr(Q.qtd(presa - fica))} ${un} do `
     + `lote ${L} (${caminhos.join('; ')}) e depois estorne esta entrada.`;
 }
 
@@ -3657,7 +3657,7 @@ async function cancelarMovimentacao(db, user, movimentoId, motivo, opcoesEstorno
     if (emInspecao > EPSILON_DIVERGENCIA) {
       const qtdTexto = Number(emInspecao.toFixed(6));
       throw Object.assign(new Error(
-        `Esta entrada tem ${qtdTexto} ${material.unidade || 'un'} em inspeção — decida a inspeção antes de estornar a entrada`),
+        `Esta entrada tem ${numeroPtBr(qtdTexto)} ${material.unidade || 'un'} em inspeção — decida a inspeção antes de estornar a entrada`),
       { status: 400 });
     }
 
@@ -3679,7 +3679,7 @@ async function cancelarMovimentacao(db, user, movimentoId, motivo, opcoesEstorno
     const qtdReprovada = parseFloat(reprovado && reprovado.q) || 0;
     if (qtdReprovada > EPSILON_DIVERGENCIA) {
       throw Object.assign(new Error(
-        `Esta entrada teve ${Number(qtdReprovada.toFixed(6))} ${material.unidade || 'un'} reprovado(s) na inspeção — `
+        `Esta entrada teve ${numeroPtBr(qtdReprovada)} ${material.unidade || 'un'} reprovado(s) na inspeção — `
         + 'o reprovado sai pela não conformidade; esta entrada não pode ser estornada'),
       { status: 400 });
     }
@@ -4522,7 +4522,7 @@ async function cancelarMovimentacao(db, user, movimentoId, motivo, opcoesEstorno
             if (atual && Q.cabe(mov.quantidade, Number(atual.total)) && Number(atual.no_lote) < -Q.QTD_FOLGA) {
               const lt = await dbGet(db, 'SELECT codigo FROM lotes_almoxarifado WHERE id = ?', [mov.lote_id]);
               throw Object.assign(new Error(`Não é possível estornar: o bloqueio do lote ${lt ? lt.codigo : mov.lote_id} já foi desfeito `
-                + `(bloqueado no lote: ${Q.qtd(Math.max(0, Number(atual.no_lote) + Number(mov.quantidade)))} ${material.unidade})`),
+                + `(bloqueado no lote: ${numeroPtBr(Q.qtd(Math.max(0, Number(atual.no_lote) + Number(mov.quantidade))))} ${material.unidade})`),
               { status: 400 });
             }
           }
@@ -4541,11 +4541,11 @@ async function cancelarMovimentacao(db, user, movimentoId, motivo, opcoesEstorno
               const porLote = await bloqueioPorLote.bloqueadoPorLote(db, mov.material_id);
               if (porLote && Q.cabe(mov.quantidade, porLote.total)) {
                 throw Object.assign(new Error(`Não é possível estornar: o bloqueio sem lote já foi desfeito `
-                  + `(bloqueado sem lote: ${Q.qtd(porLote.sem_lote)} ${material.unidade})`), { status: 400 });
+                  + `(bloqueado sem lote: ${numeroPtBr(Q.qtd(porLote.sem_lote))} ${material.unidade})`), { status: 400 });
               }
             }
             throw Object.assign(new Error(
-              `Não é possível estornar: o bloqueio já foi desfeito (quantidade bloqueada: ${Q.qtd(material.quantidade_bloqueada || 0)})`),
+              `Não é possível estornar: o bloqueio já foi desfeito (quantidade bloqueada: ${numeroPtBr(Q.qtd(material.quantidade_bloqueada || 0))})`),
               { status: 400 });
           }
           // Etapa 118 (C238, RN-01/RN-06): desfazer = bloquear de novo (tira do disponivel) — por isso sob a trava (a secao de fora).
@@ -4578,9 +4578,9 @@ async function cancelarMovimentacao(db, user, movimentoId, motivo, opcoesEstorno
               const un = material.unidade || 'UN';
               // Fase 2 (achado 1): o Bloquear indicando o lote so vale com controle por lote e sem serie — nos outros, o caminho e sem lote
               const comLote = Number(material.controle_lote) === 1 && Number(material.controle_serie) !== 1;
-              throw Object.assign(new Error(`Não é possível estornar o desbloqueio: o lote ${r.codigo || mov.lote_id} tem ${livre} ${un} `
+              throw Object.assign(new Error(`Não é possível estornar o desbloqueio: o lote ${r.codigo || mov.lote_id} tem ${numeroPtBr(livre)} ${un} `
                 + `${livre > Q.QTD_FOLGA && livre < 2 - Q.QTD_FOLGA ? 'livre' : 'livres'} para bloquear de novo e o estorno bloquearia `
-                + `${Q.qtd(mov.quantidade)} ${un} nele — o bloqueio ficaria apontando para peças que não estão no lote. Para bloquear de novo, `
+                + `${numeroPtBr(Q.qtd(mov.quantidade))} ${un} nele — o bloqueio ficaria apontando para peças que não estão no lote. Para bloquear de novo, `
                 + `${comLote ? 'use Bloquear Material escolhendo um lote que tenha as peças.' : 'use Bloquear Material sem indicar o lote.'}`),
               { status: 400 });
             }
@@ -4730,8 +4730,8 @@ async function recriarReservasDoEstorno(db, user, liberadas, movimentoId) {
 
 /** A recusa da linha do lote no estorno da entrada — uma literal, dois lugares (pre-checagem da Fase 5 e o ramo). */
 function mensagemLoteNaoComportaEstorno(mov, quantidadeLinha) {
-  return `Não é possível estornar: o lote ${mov.lote || mov.lote_id} tem ${Q.qtd(quantidadeLinha)} `
-    + `${mov.unidade || ''} nesta localização, menos que os ${mov.quantidade} que a entrada creditou`;
+  return `Não é possível estornar: o lote ${mov.lote || mov.lote_id} tem ${numeroPtBr(Q.qtd(quantidadeLinha))} `
+    + `${mov.unidade || ''} nesta localização, menos que os ${numeroPtBr(mov.quantidade)} que a entrada creditou`;
 }
 
 /**
@@ -4934,7 +4934,7 @@ async function liberarReserva(db, user, reservaId, quantidade = null, options = 
   // saldo 0,30000000000000004; liberar os 0,3 que a tela mostra virava liberacao PARCIAL e deixava
   // a reserva ATIVA com 4e-17 (a mesma reserva zumbi do consumo fracionado).
   if (qtd > restante + EPS) {
-    throw Object.assign(new Error(`Quantidade acima do saldo da reserva: ${restante}`), { status: 400 });
+    throw Object.assign(new Error(`Quantidade acima do saldo da reserva: ${numeroPtBr(restante)}`), { status: 400 });
   }
   const total = qtd >= restante - EPS;
 

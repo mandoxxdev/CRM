@@ -210,7 +210,7 @@ const EXEC_RECUSA_CLIENTE_SEM_OS = {
 };
 
 /** Etapa 69 (fix-round da Fase 5, achado 1) — o lote do reprovado ja nao cobre a reprovada. */
-const msgLoteSemSaldo = (lote, un, reprovada) => `O lote ${lote.codigo} tem ${Math.round((Number(lote.saldo_em_estoque) || 0) * 1e6) / 1e6} ${un} em estoque, menos que o reprovado (${reprovada}) — o reprovado já saiu do lote; registre a execução sem baixa informando o motivo`;
+const msgLoteSemSaldo = (lote, un, reprovada) => `O lote ${lote.codigo} tem ${numeroPtBr(Number(lote.saldo_em_estoque) || 0)} ${un} em estoque, menos que o reprovado (${numeroPtBr(reprovada)}) — o reprovado já saiu do lote; registre a execução sem baixa informando o motivo`;
 
 /**
  * Etapa 69 (RN-03/RN-04) — as recusas da SOLICITACAO do sucateamento do reprovado, NA ORDEM do
@@ -1108,7 +1108,7 @@ async function executarLiberacao(db, user, nc, insp, previsto, justificativa, id
     efeito: 'LIBERADA',
     quantidade: previsto.quantidade,
     material_id: previsto.material_id,
-    mensagem: `${previsto.quantidade} liberado(s) do bloqueio`,
+    mensagem: `${numeroPtBr(previsto.quantidade)} liberado(s) do bloqueio`,
   };
 }
 
@@ -1242,13 +1242,13 @@ function sucateamentoDoReprovadoPrevisto(nc, insp, material, lote, solicitadoAbe
   if (menosQue(material.quantidade_bloqueada, reprovada)) {
     return recusa({
       codigo: 'SEM_BLOQUEIO', status: 400,
-      mensagem: `O material já havia saído do bloqueio — há ${Number(material.quantidade_bloqueada) || 0} ${un} bloqueado(s), a reprovação foi de ${reprovada}`,
+      mensagem: `O material já havia saído do bloqueio — há ${numeroPtBr(Number(material.quantidade_bloqueada) || 0)} ${un} bloqueado(s), a reprovação foi de ${numeroPtBr(reprovada)}`,
     });
   }
   if (menosQue(material.quantidade_atual, reprovada)) {
     return recusa({
       codigo: 'SEM_FISICO', status: 400,
-      mensagem: `Não há saldo físico deste material para sucatear — físico ${Number(material.quantidade_atual) || 0} ${un}, reprovado ${reprovada}`,
+      mensagem: `Não há saldo físico deste material para sucatear — físico ${numeroPtBr(Number(material.quantidade_atual) || 0)} ${un}, reprovado ${numeroPtBr(reprovada)}`,
     });
   }
   // (16b) Etapa 69, fix-round da Fase 5 (achado 1): o agregado (15/16) nao ve o LOTE. Com o lote do
@@ -1758,7 +1758,7 @@ async function executarDevolucaoNaTrava(db, user, nc, insp, previsto, observacoe
     material_id: previsto.material_id,
     lote_id: previsto.lote_id || null,
     movimentacao_id: mov.id,
-    mensagem: `${previsto.quantidade} devolvido(s) ao fornecedor`,
+    mensagem: `${numeroPtBr(previsto.quantidade)} devolvido(s) ao fornecedor`,
   };
 }
 /** Etapa 46 — as recusas do CANCELAMENTO, com o codigo HTTP de cada uma (secoes 5 e 9.5 do

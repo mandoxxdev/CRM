@@ -28,6 +28,7 @@
  * `notificationQueueService.js`).
  */
 const { dbGet, dbAll } = require('./db');
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 302 (RN-302.03): a virgula no texto dos avisos
 const notificationQueueService = require('./notificationQueueService');
 const { PODE_SEPARAR } = require('./requisitionStateMachine');
 // Etapa 74 (T2): o disponivel atual do material decide se a linha de quem nao ganhou reserva entra no aviso.
@@ -111,7 +112,7 @@ function caminhoRequisicoesDoModulo(moduloOrigem) {
 
 /** `String(Number(q.toFixed(6)))`: sem zeros a direita e sem ruido de ponto flutuante. */
 function fmtQtd(q) {
-  return String(Number(Number(q).toFixed(6)));
+  return numeroPtBr(Number(Number(q).toFixed(6))); // Etapa 302 (RN-302.03): a virgula
 }
 function qtdComUnidade(q, unidade) {
   return unidade ? `${fmtQtd(q)} ${unidade}` : fmtQtd(q);

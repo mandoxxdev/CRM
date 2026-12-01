@@ -116,7 +116,7 @@ let seq = 0;
       'Usuário: Maria',
       'Itens que entraram:',
       '- M1 — Chapa: 5 UN em A-01 — disponível',
-      '- M2 — Eletrodo: 0.3 KG — retido para inspeção',
+      '- M2 — Eletrodo: 0,3 KG — retido para inspeção',
       'Requisições que aguardavam estes materiais: REQ-7 (Fulano), REQ-8 (Ciclano)',
       'Link: http://x/almoxarifado/recebimentos',
     ].join('\n'));
@@ -480,7 +480,7 @@ let seq = 0;
     const n = await notaQueEntrou([{ material_id: m, qtd: 4 }, { material_id: m, qtd: 1.1 }]);
     await aviso.avisarEntradaConfirmada(db, ADMIN, n.id);
     const [l] = await filaReq(n.id);
-    assert.ok(l.corpo_texto.includes(': entrou 5.1 UN (pendente na requisição: 5 UN)'), l.corpo_texto);
+    assert.ok(l.corpo_texto.includes(': entrou 5,1 UN (pendente na requisição: 5 UN)'), l.corpo_texto);
   });
 
   await test('dedupe: a segunda chamada e DUPLICADA nos dois avisos e a fila nao cresce', async () => {

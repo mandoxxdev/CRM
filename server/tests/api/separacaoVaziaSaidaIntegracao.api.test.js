@@ -11,6 +11,7 @@
  * Executar: cd server && node tests/api/separacaoVaziaSaidaIntegracao.api.test.js
  */
 const assert = require('assert');
+const pt = (n) => String(n).replace('.', ','); // Etapa 302 (RN-302.01/.02): a virgula no texto, oraculo proprio do teste
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet, dbAll } = require('../../services/almoxarifado/db');
@@ -28,7 +29,7 @@ const S = { id: 10111, nome: 'Solic 101I', role: 'user', email: 's101i@t.com' };
 const ALMOX = { id: 10113, nome: 'Almox 101I', role: 'user', email: 'x101i@t.com', perfil_almoxarifado: PERFIS.ALMOXARIFE };
 const M2 = 'Esta requisição já teve material entregue e não pode ser cancelada; o almoxarifado pode encerrá-la.';
 const S1_SEPARAR = 'Requisição deve estar aprovada, aguardando estoque/compra, em separação ou parcialmente atendida para separar';
-const S1_SERIE = (nome, q) => `${nome}: material com controle de série exige quantidade inteira na requisição (informado: ${q})`;
+const S1_SERIE = (nome, q) => `${nome}: material com controle de série exige quantidade inteira na requisição (informado: ${pt(q)})`;
 let seq = 0;
 let terminou = false;
 process.on('exit', (code) => {

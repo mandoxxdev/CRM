@@ -12,6 +12,7 @@
  * Executar: cd server && node tests/api/ajusteEnderecoRetencao.api.test.js
  */
 const assert = require('assert');
+const pt = (n) => String(n).replace('.', ','); // Etapa 302 (RN-302.01/.02): a virgula no texto, oraculo proprio do teste
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet, dbAll } = require('../../services/almoxarifado/db');
@@ -46,7 +47,7 @@ const BLOQ = 'desbloqueie o que se perdeu (perfil Administrador ou Gestor)';
 const INSP = 'decida a inspeção (o reprovado fica bloqueado: desbloqueie depois, perfil Administrador ou Gestor)';
 const juntar = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`);
 const A2 = (cod, total, partes, retido, acoes, { quem = NOSSO, un = 'PC', terceiros = 0, permiteNegativo = false } = {}) => {
-  const q = (n) => [n, un].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
+  const q = (n) => [pt(n), un].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
   return `Ajuste gravado, mas o disponível de ${cod} ficou negativo: o estoque (${q(total)}) é menor que o retido (${partes}, total `
     + `retido: ${q(retido)})`
     + (permiteNegativo ? '.' : ', e nada dele sai pela entrega de requisição enquanto for assim.')
@@ -154,7 +155,7 @@ const A1 = (cod, total, caixa, lista) => `Ajuste gravado, mas o disponível de $
     await entrar(mat.id, 5, A);
     await dbRun(db, 'UPDATE materiais_almoxarifado SET quantidade_em_inspecao = 2, quantidade_em_terceiros = 1.5 WHERE id = ?', [mat.id]);
     const r = await ajuste(mat.id, 3, A);
-    assert.strictEqual(r.body.aviso_retencao, A2(mat.codigo, 3, 'em inspeção: 2, em terceiros: 1.5', 3.5, [INSP], { terceiros: 1.5 }));
+    assert.strictEqual(r.body.aviso_retencao, A2(mat.codigo, 3, 'em inspeção: 2, em terceiros: 1,5', 3.5, [INSP], { terceiros: 1.5 }));
   });
 
   await test('[128 RN-13] (Fase 2, I2) so em terceiros: a frase manda recontar somando o que esta no terceiro, sem "se perdeu" (Fase 5 r1: o retorno apagaria estoque)', async () => {

@@ -11,6 +11,7 @@ const trava = require('./travaPorMaterial');
 const diaLocal = require('../diaLocal');
 const { predicadoLoteImpedidoSql, predicadoLoteVencidoSql } = require('./loteImpedido'); // Etapa 232 (B1523)
 const { QTD_FOLGA: FOLGA } = require('./quantidade'); // Etapa 289: a folga do motor (`EPS`)
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 302 (RN-302.02): a virgula no texto das recusas
 
 // Etapa 61: BAIXADA = serie dada como ausente na regularizacao (nao presente; ver regularizarSeries).
 const STATUS_SERIE = ['EM_ESTOQUE', 'BLOQUEADA', 'ENTREGUE', 'SUCATEADA', 'ESTORNADA', 'BAIXADA'];
@@ -464,7 +465,7 @@ async function regularizarSeriesSemTrava(db, user, materialId, { cadastrar = [],
   if (numeros.length) {
     const max = Math.max(0, Math.floor(fisico - presentes + 1e-9));
     if (numeros.length > max) {
-      throw erro(`cadastrar ${numeros.length} serie(s) passaria o fisico (${fisico}) — presentes ${presentes}, cadastre no maximo ${max}`);
+      throw erro(`cadastrar ${numeros.length} serie(s) passaria o fisico (${numeroPtBr(fisico)}) — presentes ${presentes}, cadastre no maximo ${max}`);
     }
     for (const numero of numeros) {
       const existente = await getSeriePorNumero(db, materialId, numero);
@@ -474,7 +475,7 @@ async function regularizarSeriesSemTrava(db, user, materialId, { cadastrar = [],
   if (ids.length) {
     const max = Math.max(0, Math.floor(presentes - fisico + 1e-9));
     if (ids.length > max) {
-      throw erro(`baixar ${ids.length} serie(s) deixaria menos series que o fisico (${fisico}) — presentes ${presentes}, baixe no maximo ${max}`);
+      throw erro(`baixar ${ids.length} serie(s) deixaria menos series que o fisico (${numeroPtBr(fisico)}) — presentes ${presentes}, baixe no maximo ${max}`);
     }
     const rows = await dbAll(db, `SELECT id, numero, material_id, status FROM series_almoxarifado WHERE id IN (${ids.map(() => '?').join(',')})`, ids);
     for (const x of ids) {

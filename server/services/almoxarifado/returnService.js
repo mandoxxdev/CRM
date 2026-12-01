@@ -504,7 +504,7 @@ async function registrarDevolucao(db, user, data) {
         const linhas = [
           `Devolução: #${r.lastID}`,
           `Material: ${material.codigo}`,
-          `Quantidade: ${quantidade}`,
+          `Quantidade: ${numeroPtBr(quantidade)}`,
           `Destino: ${destinoFinal}`,
           `Movimentações emitidas: ${emitidas}`,
           `Motivo da falha: ${e.message}`,

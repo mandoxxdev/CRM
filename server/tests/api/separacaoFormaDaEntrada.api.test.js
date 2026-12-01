@@ -19,6 +19,7 @@
  * Executar: cd server && node tests/api/separacaoFormaDaEntrada.api.test.js
  */
 const assert = require('assert');
+const pt = (n) => String(n).replace('.', ','); // Etapa 302 (RN-302.01): a virgula no texto, oraculo proprio do teste
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet, dbAll } = require('../../services/almoxarifado/db');
@@ -42,7 +43,7 @@ const API = '/api/almoxarifado';
 const LIT_Q4 = 'Informe os itens separados em lista (itens_separados)';
 const q1 = (nome, bruto) => `${nome}: quantidade inválida para separar (${bruto}) — informe um número positivo, ou 0 para não separar este item`;
 const q2 = (id) => `Item ${id} não pertence a esta requisição`;
-const q3 = (nome, q) => `${nome}: material com controle de série exige quantidade inteira na separação (informado: ${q})`;
+const q3 = (nome, q) => `${nome}: material com controle de série exige quantidade inteira na separação (informado: ${pt(q)})`;
 const MSG_STATUS_SEPARAR = 'Requisição deve estar aprovada, aguardando estoque/compra, em separação ou parcialmente atendida para separar';
 
 // Espiao de notificarAprovadoresValor pelo objeto do modulo (Etapa 94 I3: a verificacao chama por ele).

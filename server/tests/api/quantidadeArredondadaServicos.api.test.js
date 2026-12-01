@@ -187,8 +187,8 @@ process.on('exit', (code) => {
     const { rem, itemId } = await legadoRetornado(0.5);
     const r = await retornar(rem.id, itemId, 0.3);
     assert.strictEqual(r.status, 400, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, `Retorno acima do enviado: o item E96S-${seq} enviou 0.5 PC, ja retornaram 0.3 e ainda estao no `
-      + 'terceiro 0.2 — este recebimento pede 0.3');
+    assert.strictEqual(r.body.error, `Retorno acima do enviado: o item E96S-${seq} enviou 0,5 PC, ja retornaram 0,3 e ainda estao no `
+      + 'terceiro 0,2 — este recebimento pede 0,3');
   });
 
   // ─────────────────────────── inspecao: o item do recebimento ───────────────────────────

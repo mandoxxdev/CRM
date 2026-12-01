@@ -24,6 +24,7 @@ const { dbRun, dbGet } = require('./db');
 const { registrarAuditoriaDoAto } = require('./audit');
 const stockService = require('./stockService');
 const Q = require('./quantidade');
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 302 (RN-302.02): a virgula no texto das recusas
 const { CAMPOS_LIDOS } = require('./camposLidos');
 
 const erro = (msg, status = 400) => Object.assign(new Error(msg), { status });
@@ -523,13 +524,13 @@ async function saldoNaoIdentificado(db, materialId, ligados) {
   const partes = [];
   if (ligados.includes('lote')) {
     const sobra = r6(Number(row.fisico || 0) - Number(row.soma_lotes || 0));
-    if (Math.abs(sobra) > EPS_CONTROLE) partes.push(`há ${String(sobra)} sem lote atribuído`);
+    if (Math.abs(sobra) > EPS_CONTROLE) partes.push(`há ${numeroPtBr(sobra)} sem lote atribuído`);
   }
   if (ligados.includes('serie')) {
     const fisico = r6(row.fisico);
     const presentes = Number(row.presentes || 0);
     if (Math.abs(fisico - presentes) > EPS_CONTROLE) {
-      partes.push(`o físico é ${String(fisico)} e há ${presentes} série(s) em estoque`);
+      partes.push(`o físico é ${numeroPtBr(fisico)} e há ${presentes} série(s) em estoque`);
     }
   }
   return partes;
@@ -641,7 +642,7 @@ function mensagemDesligarSerieSemPermissao(codigo, { presentes, fisico }, perfil
     return `${inicio}. Depois de desligar, a saída não baixa essas séries, e elas continuam "Em estoque" depois que o `
       + 'material sai. Peça ao Administrador do almoxarifado para desligar o controle.';
   }
-  const fis = ` e o físico é ${String(fisico === 0 ? 0 : fisico)}`;
+  const fis = ` e o físico é ${numeroPtBr(fisico)}`;
   if (ausentes === presentes) {
     return `${inicio}${fis}. Peça ao Administrador do almoxarifado para baixá-las em ${caminho}; sem série em estoque, `
       + 'o controle pode ser desligado.';
@@ -784,7 +785,7 @@ function saldoQuePrendeInativacao(row) {
  * que nao movimenta). `opcoes.podeMovimentar` / `opcoes.perfil` vem da rota (o servico nao checa permissao).
  */
 function mensagemInativarComSaldo(codigo, preso, { podeMovimentar = true, perfil = '' } = {}) {
-  const retidos = preso.retidos.length ? ` (${preso.retidos.map(([r, q]) => `${r} ${String(q)}`).join(', ')})` : '';
+  const retidos = preso.retidos.length ? ` (${preso.retidos.map(([r, q]) => `${r} ${numeroPtBr(q)}`).join(', ')})` : '';
   let zerar;
   if (preso.fisico < 0) zerar = 'zere o saldo com uma Entrada ou um Ajuste.';
   else if (preso.cliente) zerar = 'devolva o saldo ao cliente ("Devolver ao cliente", em Materiais de Clientes).';
@@ -794,7 +795,7 @@ function mensagemInativarComSaldo(codigo, preso, { podeMovimentar = true, perfil
   else if (preso.retidos.length) caminho = 'Libere o que está retido antes de inativar.';
   else caminho = `Antes de inativar, ${zerar}`;
   const quem = podeMovimentar ? '' : ` Seu perfil (${perfil}) não movimenta estoque: peça isso ao almoxarifado.`;
-  return `Não é possível inativar o material ${codigo}: o saldo físico é ${String(preso.fisico)}${retidos}. Material inativo `
+  return `Não é possível inativar o material ${codigo}: o saldo físico é ${numeroPtBr(preso.fisico)}${retidos}. Material inativo `
     + `não pode ser movimentado, então esse saldo ficaria preso. ${caminho}${quem}`;
 }
 

@@ -130,7 +130,7 @@ function avisoCaixaDoAjuste({ caixa, requisicoes } = {}, disponivel, material = 
   if (!(cx > Q.QTD_FOLGA) || Q.cabe(cx, disp)) return null;
   // Fase 5 (achado): a unidade nula ou vazia (legado, ou `PUT /materiais/:id` com `unidade: ''`) nao vira "null" nem espaco
   // duplo — o mesmo filtro do `sufixoCaixa`.
-  const qtdUn = (n) => [Q.qtd(n), material.unidade].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
+  const qtdUn = (n) => [numeroPtBr(Q.qtd(n)), material.unidade].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
   // Etapa 106 (RN-08, B710): o estorno de ajuste de material de CLIENTE exige `ajustar_material_cliente` (so
   // Administrador) — o aviso nao pode mandar pedir ao Gestor um estorno que o motor recusa.
   const quemEstorna = material.proprietario_cliente_id ? 'perfil Administrador do almoxarifado'

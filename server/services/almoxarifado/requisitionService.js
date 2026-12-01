@@ -381,7 +381,7 @@ function memoParteGuardadaDeOutras(db, requisicaoId) {
  * menos o ja pedido nesta chamada.
  */
 function mensagemSeparadoDeOutras({ gesto = 'separacao', cod, saldo, jaPedido, outrasQ, numeros = [], qty, irmaosQ = 0, irmaosN = 0 }) {
-  const r6 = (x) => Math.round(x * 1e6) / 1e6;
+  const r6 = numeroPtBr; // Etapa 302 (RN-302.01): a virgula
   const entrega = gesto === 'entrega';
   const plural = numeros.length > 1;
   const contando = jaPedido > 1e-9 ? ` (já contando ${r6(jaPedido)} ${entrega ? 'desta entrega' : 'desta requisição'})` : '';
@@ -396,7 +396,7 @@ function mensagemSeparadoDeOutras({ gesto = 'separacao', cod, saldo, jaPedido, o
     : `${r6(irmaosQ)} ${irmaosN > 1 ? 'já estão separados dali para outras peças desta requisição' : 'já está separado dali para outra peça desta requisição'}`;
   return `em ${cod} há ${r6(saldo)}${contando} ${entrega ? 'para esta entrega' : 'para esta separação'}, mas `
     + `${[(out || !irm) && fraseOutras, irm && fraseIrmaos].filter(Boolean).join(' e ')}; `
-    + `sobra ${r6(Math.max(0, saldo - outrasQ - (irm ? irmaosQ : 0)))}, que não cobre a quantidade (${qty}). `
+    + `sobra ${r6(Math.max(0, saldo - outrasQ - (irm ? irmaosQ : 0)))}, que não cobre a quantidade (${numeroPtBr(qty)}). `
     + (entrega ? 'Escolha outro endereço ou deixe "Qualquer endereço (automático)"'
       : 'Escolha outro endereço ou reabra a janela para ver a sugestão atual');
 }
@@ -1842,12 +1842,12 @@ async function checarOrigemItem(db, item, { origemId, loteId, lidoNorm }, qty, p
     && jaPedido > Q.QTD_FOLGA && pecasAntes > 0 && fisico + 1e-9 >= qty) ? 0 : (Number(await entrega.guardaDosIrmaos(item, origemId, loteId)) || 0);
   if (entrega && entrega.irmaos && origemId && saldo + 1e-9 < qty && jaPedido > Q.QTD_FOLGA && pecasAntes > 0
     && fisico - outrasDoParQ - irmaosDoParQ + 1e-9 >= qty) {
-    const r6 = (x) => Math.round(x * 1e6) / 1e6;
+    const r6 = numeroPtBr; // Etapa 302 (RN-302.01): a virgula
     const cod = loteCodigo ? `${codigoOrigem}, lote ${loteCodigo}` : codigoOrigem;
     const sai = jaPedido < 2 - Q.QTD_FOLGA ? 'sai' : 'saem';
     throw Object.assign(new Error(`em ${cod} há ${r6(fisico)} para esta entrega, mas ${r6(jaPedido)} ${sai} dali nesta entrega para `
       + `${pecasAntes > 1 ? 'outras peças' : 'outra peça'} desta requisição; sobra ${r6(Math.max(0, saldo))}, que não cobre a `
-      + `quantidade (${qty}). Escolha outro endereço ou deixe "Qualquer endereço (automático)"`), { status: 400 });
+      + `quantidade (${numeroPtBr(qty)}). Escolha outro endereço ou deixe "Qualquer endereço (automático)"`), { status: 400 });
   }
   if (saldo + 1e-9 < qty) {
     throw Object.assign(new Error(origemId
@@ -1871,7 +1871,7 @@ async function checarOrigemItem(db, item, { origemId, loteId, lidoNorm }, qty, p
  */
 function fraseLivreDoLote({ gesto = 'separacao', lote, saldo, podeSair, retido = 0, inspecao = 0, guardado = 0, propria = 0, jaPedido = 0,
   qty, unidade }) {
-  const r6 = (x) => Math.round(x * 1e6) / 1e6;
+  const r6 = numeroPtBr; // Etapa 302 (RN-302.01): a virgula
   const un = unidade ? ` ${unidade}` : '';
   const um = (x) => x > Q.QTD_FOLGA && x < 2 - Q.QTD_FOLGA;
   const tem = (x) => num(x) > Q.QTD_FOLGA;
@@ -1886,7 +1886,7 @@ function fraseLivreDoLote({ gesto = 'separacao', lote, saldo, podeSair, retido =
     tem(jaPedido) && `${r6(jaPedido)}${un} já ${um(jaPedido) ? 'pedida' : 'pedidas'} ${nesta}`,
   ].filter(Boolean);
   return `no lote ${lote} há ${r6(saldo)}${un}, mas só ${r6(podeSair)} ${um(podeSair) ? 'pode' : 'podem'} sair ${nesta}: `
-    + `${parcelas.join('; ')}; não cobre a quantidade (${qty})`;
+    + `${parcelas.join('; ')}; não cobre a quantidade (${numeroPtBr(qty)})`;
 }
 
 /**
@@ -1895,11 +1895,11 @@ function fraseLivreDoLote({ gesto = 'separacao', lote, saldo, podeSair, retido =
  * 0 < x < 2 (a regua de `fraseLivreDoLote`).
  */
 function fraseSoLoteSemPrateleiraLivre({ lote, pode, qty }) {
-  const r6 = (x) => Math.round(x * 1e6) / 1e6;
+  const r6 = numeroPtBr; // Etapa 302 (RN-302.01): a virgula
   const um = pode > Q.QTD_FOLGA && pode < 2 - Q.QTD_FOLGA;
   return `no lote ${lote} só ${r6(pode)} ${um ? 'pode' : 'podem'} sair de prateleira livre nesta entrega — o resto do lote está separado `
     + 'para outras requisições ou outras peças desta, em prateleira bloqueada ou sem endereço; '
-    + `não cobre a quantidade (${qty}). Escolha a prateleira no "Sai de" ou deixe "Qualquer endereço (automático)"`;
+    + `não cobre a quantidade (${numeroPtBr(qty)}). Escolha a prateleira no "Sai de" ou deixe "Qualquer endereço (automático)"`;
 }
 
 /**
@@ -1999,7 +1999,7 @@ async function validarFormaDaSeparacao(db, itens, itensSeparados) {
         serie = new Map(rows.map((r) => [Number(r.id), Number(r.controle_serie) === 1]));
       }
       if (serie.get(Number(item.material_id))) {
-        throw erro(`${item.material_nome}: material com controle de série exige quantidade inteira na separação (informado: ${q})`);
+        throw erro(`${item.material_nome}: material com controle de série exige quantidade inteira na separação (informado: ${numeroPtBr(q)})`);
       }
     }
   }
@@ -3581,8 +3581,8 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     if (qty <= 0) continue;
     const naCaixa = Q.qtd(Math.max(0, getSeparado(item) - getEntregue(item)));
     if (!Q.cabe(qty, naCaixa)) {
-      const err = new Error(`${item.material_nome}: material crítico só sai depois de separado e conferido — ${qty} excede `
-        + `o separado ainda não entregue (${naCaixa}). Separe o restante e peça a segunda conferência.`);
+      const err = new Error(`${item.material_nome}: material crítico só sai depois de separado e conferido — ${numeroPtBr(qty)} excede `
+        + `o separado ainda não entregue (${numeroPtBr(naCaixa)}). Separe o restante e peça a segunda conferência.`);
       err.status = 400;
       throw err;
     }
@@ -5112,8 +5112,8 @@ async function devolverSemTrava(db, requisicaoId, dados, user) {
     const entregue = Q.qtd(getEntregue(item));
     const naCaixa = Q.qtd(Math.max(0, separado - entregue));
     if (!Q.cabe(qty, naCaixa)) {
-      throw erroDevolucao(400, `${item.material_nome}: não é possível devolver ${qty} ${item.unidade || ''} à prateleira. `
-        + `Na caixa: ${naCaixa} (separado: ${separado}, entregue: ${entregue})`);
+      throw erroDevolucao(400, `${item.material_nome}: não é possível devolver ${numeroPtBr(qty)} ${item.unidade || ''} à prateleira. `
+        + `Na caixa: ${numeroPtBr(naCaixa)} (separado: ${numeroPtBr(separado)}, entregue: ${numeroPtBr(entregue)})`);
     }
   }
 

@@ -10,6 +10,7 @@
  */
 const { dbGet, dbAll, dbRun } = require('./db');
 const alertService = require('./alertService');
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 302 (RN-302.03): a virgula no texto dos avisos
 const requisitionNotificationService = require('./requisitionNotificationService');
 // Sem ciclo: o serviço de valor não importa este módulo. A chamada é sempre pela propriedade do
 // módulo (`requisitionValueApprovalService.getEmailsAprovadores`), não por desestruturação.
@@ -135,7 +136,7 @@ function buildMensagemLembrete(requisicao, itens, dias, appBaseUrl, settings = {
 
   const itensTexto = itens.map((item) => {
     const un = item.unidade ? ` ${item.unidade}` : '';
-    return `• ${item.material_nome || item.material_codigo} — ${item.quantidade_solicitada}${un}`;
+    return `• ${item.material_nome || item.material_codigo} — ${numeroPtBr(item.quantidade_solicitada)}${un}`;
   }).join('\n');
 
   const itensHtml = itens.map((item) => {
@@ -148,7 +149,7 @@ function buildMensagemLembrete(requisicao, itens, dias, appBaseUrl, settings = {
         ${alertService.escapeHtml(item.material_codigo || '—')}
       </td>
       <td align="right" style="padding:8px 12px;border-bottom:1px solid #e5e7eb;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:600;color:#111827;">
-        ${alertService.escapeHtml(item.quantidade_solicitada)}${un}
+        ${alertService.escapeHtml(numeroPtBr(item.quantidade_solicitada))}${un}
       </td>
     </tr>`;
   }).join('');

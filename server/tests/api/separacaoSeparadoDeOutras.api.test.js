@@ -13,6 +13,7 @@
  * Executar: cd server && node tests/api/separacaoSeparadoDeOutras.api.test.js
  */
 const assert = require('assert');
+const pt = (n) => String(n).replace('.', ','); // Etapa 302 (RN-302.01/.02): a virgula no texto, oraculo proprio do teste
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet, dbAll } = require('../../services/almoxarifado/db');
@@ -111,10 +112,10 @@ process.on('exit', (code) => {
   const trocas = (R) => dbAll(db, 'SELECT id FROM substituicoes_origem_requisicao WHERE requisicao_id = ?', [R]);
 
   // A literal C1 (contrato da Fase 2, emenda 1): sem o prefixo vem do checarOrigemItem; a separacao poe o nome do material.
-  const c1 = (m, { saldo, contando = 0, outras, numeros, sobra, qty }) => `${m.nome}: em XB-01, lote L1 há ${saldo}`
-    + `${contando ? ` (já contando ${contando} desta requisição)` : ''} para esta separação, mas ${outras} `
+  const c1 = (m, { saldo, contando = 0, outras, numeros, sobra, qty }) => `${m.nome}: em XB-01, lote L1 há ${pt(saldo)}`
+    + `${contando ? ` (já contando ${pt(contando)} desta requisição)` : ''} para esta separação, mas ${pt(outras)} `
     + `${numeros.length > 1 ? 'já estão separados dali para outras requisições' : 'já está separado dali para outra requisição'} `
-    + `(${numeros.join(', ')}); sobra ${sobra}, que não cobre a quantidade (${qty}). Escolha outro endereço ou reabra a janela para ver a sugestão atual`;
+    + `(${numeros.join(', ')}); sobra ${pt(sobra)}, que não cobre a quantidade (${pt(qty)}). Escolha outro endereço ou reabra a janela para ver a sugestão atual`;
 
   // L1 6 em XB-01 (vence antes), L2 9 na padrao XP-01 (o outro endereco).
   const cenario = async ({ l1 = 6 } = {}) => {

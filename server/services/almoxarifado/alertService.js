@@ -3,6 +3,7 @@ const http = require('http');
 const https = require('https');
 const { URL } = require('url');
 const { dbGet, dbAll, dbRun } = require('./db');
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 302 (RN-302.03): a virgula no texto dos avisos
 
 const DEFAULT_INTERVAL_HOURS = 4;
 /** Debounce curto (segundos) só para evitar duplo disparo na mesma movimentação; 0 = desligado */
@@ -229,8 +230,8 @@ function buildMensagem(material, isTeste = false, appBaseUrl = null) {
 
 Material: ${material.nome}
 Código: ${material.codigo}
-Saldo atual: ${material.quantidade_atual}${unidade}${abaixoMinimo ? ' (ABAIXO DO MÍNIMO)' : ''}
-Estoque mínimo: ${material.quantidade_minima}${unidade}
+Saldo atual: ${numeroPtBr(material.quantidade_atual)}${unidade}${abaixoMinimo ? ' (ABAIXO DO MÍNIMO)' : ''}
+Estoque mínimo: ${numeroPtBr(material.quantidade_minima)}${unidade}
 Localização: ${localizacao}
 
 ${appUrl ? `Acessar Almoxarifado: ${appUrl}\n\n` : ''}Gerado em ${geradoEm}
@@ -320,12 +321,12 @@ GMP Industriais — Orion`;
                 <tr>
                   <td width="50%" style="padding:14px 16px;border-bottom:1px solid #e5e7eb;border-right:1px solid #e5e7eb;background-color:${saldoBg};font-family:Arial,Helvetica,sans-serif;vertical-align:top;">
                     <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Saldo atual</div>
-                    <div style="font-size:20px;font-weight:bold;color:${saldoColor};line-height:1.2;">${escapeHtml(material.quantidade_atual)}${escapeHtml(unidade)}</div>
+                    <div style="font-size:20px;font-weight:bold;color:${saldoColor};line-height:1.2;">${escapeHtml(numeroPtBr(material.quantidade_atual))}${escapeHtml(unidade)}</div>
                     ${abaixoMinimo ? '<div style="font-size:11px;font-weight:bold;color:#dc2626;margin-top:4px;">Abaixo do mínimo</div>' : ''}
                   </td>
                   <td width="50%" style="padding:14px 16px;border-bottom:1px solid #e5e7eb;font-family:Arial,Helvetica,sans-serif;vertical-align:top;">
                     <div style="font-size:11px;font-weight:bold;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Estoque mínimo</div>
-                    <div style="font-size:20px;font-weight:bold;color:#111827;line-height:1.2;">${escapeHtml(material.quantidade_minima)}${escapeHtml(unidade)}</div>
+                    <div style="font-size:20px;font-weight:bold;color:#111827;line-height:1.2;">${escapeHtml(numeroPtBr(material.quantidade_minima))}${escapeHtml(unidade)}</div>
                   </td>
                 </tr>
                 <tr>
@@ -364,8 +365,8 @@ GMP Industriais — Orion`;
 📦 *${material.nome}*
 🔖 Código: ${material.codigo}
 
-📉 Saldo atual: *${material.quantidade_atual}${unidade}*
-📊 Estoque mínimo: ${material.quantidade_minima}${unidade}
+📉 Saldo atual: *${numeroPtBr(material.quantidade_atual)}${unidade}*
+📊 Estoque mínimo: ${numeroPtBr(material.quantidade_minima)}${unidade}
 📍 Localização: ${localizacao}
 
 ${appUrl ? `🔗 ${appUrl}\n\n` : ''}_GMP Industriais — Orion_
@@ -860,4 +861,5 @@ module.exports = {
   avaliarZerado,
   alertasEmailLigado,
   processarAlertaZerado,
+  buildMensagem, // Etapa 302: exportada para o teste da virgula (RN-302.03)
 };

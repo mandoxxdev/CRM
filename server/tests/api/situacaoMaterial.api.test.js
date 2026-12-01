@@ -12,6 +12,7 @@
  * Executar: cd server && node tests/api/situacaoMaterial.api.test.js
  */
 const assert = require('assert');
+const pt = (n) => String(n).replace('.', ','); // Etapa 302 (RN-302.01/.02): a virgula no texto, oraculo proprio do teste
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 // Etapa 193 (RN-193.02): PUT, DELETE e foto de /api/almoxarifado/materiais recusam para todos por padrao (o cadastro e so do
@@ -43,7 +44,7 @@ const e1 = (codigo, fisico, retidos = '', cliente = false, perfil = null) => {
   let caminho = `Antes de inativar, ${zerar}`;
   if (retidos && fisico !== 0) caminho = `Libere primeiro o que está retido e, depois, ${zerar}`;
   else if (retidos) caminho = 'Libere o que está retido antes de inativar.';
-  return `Não é possível inativar o material ${codigo}: o saldo físico é ${fisico}${retidos ? ` (${retidos})` : ''}. Material `
+  return `Não é possível inativar o material ${codigo}: o saldo físico é ${pt(fisico)}${retidos ? ` (${retidos})` : ''}. Material `
     + `inativo não pode ser movimentado, então esse saldo ficaria preso. ${caminho}${perfil ? SEM_MOVIMENTAR(perfil) : ''}`;
 };
 const E2 = (codigo) => `O material ${codigo} mudou enquanto era inativado — nada foi gravado. Recarregue a lista e tente de novo.`;
@@ -142,7 +143,7 @@ const FAM_E_SUB = 'A família escolhida é uma subfamília — escolha a famíli
     const m = await material({ quantidade_reservada: 1, quantidade_bloqueada: 1.5, quantidade_em_inspecao: 2,
       quantidade_em_terceiros: 0.25 });
     await recusa(await del(ADM_PERFIL, m.id), m,
-      e1(m.codigo, 0, 'reservado 1, bloqueado 1.5, em inspeção 2, em terceiros 0.25'));
+      e1(m.codigo, 0, 'reservado 1, bloqueado 1,5, em inspeção 2, em terceiros 0,25'));
     assert.ok(e1(m.codigo, 0, 'x').endsWith('Libere o que está retido antes de inativar.'));
   });
 
@@ -181,7 +182,7 @@ const FAM_E_SUB = 'A família escolhida é uma subfamília — escolha a famíli
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     assert.strictEqual((await linha(livre.id)).ativo, 0);
     const preso = await material({ quantidade_reservada: 6e-7 });
-    await recusa(await del(ENGENHARIA, preso.id), preso, e1(preso.codigo, 0, 'reservado 0.000001', false, 'ENGENHARIA'));
+    await recusa(await del(ENGENHARIA, preso.id), preso, e1(preso.codigo, 0, 'reservado 0,000001', false, 'ENGENHARIA'));
   });
 
   await test('[RN-02] PUT { ativo: 0 } sem saldo: 200, inativa e audita a ATUALIZACAO', async () => {
@@ -546,7 +547,7 @@ const FAM_E_SUB = 'A família escolhida é uma subfamília — escolha a famíli
     ['quantidade_em_terceiros', 'em terceiros', 0.25]]) {
     await test(`[F5 P1] DELETE com so ${rot} ${q} (fisico 0): 400 E1, continua ativo`, async () => {
       const m = await material({ [col]: q });
-      await recusa(await del(ALMOXARIFE, m.id), m, e1(m.codigo, 0, `${rot} ${q}`));
+      await recusa(await del(ALMOXARIFE, m.id), m, e1(m.codigo, 0, `${rot} ${pt(q)}`));
     });
   }
 

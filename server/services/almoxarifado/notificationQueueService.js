@@ -17,6 +17,7 @@ const movementTypes = require('./movementTypes');
 // toolReminderService so requer `./db` — sem ciclo, top-level seguro (Etapa 12, Task 3).
 const toolReminderService = require('./toolReminderService');
 const diaLocal = require('../diaLocal');
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 302 (RN-302.03): a virgula no texto dos avisos
 // thirdPartyService NAO pode vir para o topo: ele requer `./stockService`, que por sua vez requer
 // ESTE arquivo no topo dele (Task 2). Um require de topo aqui fecharia o ciclo
 // notificationQueueService -> thirdPartyService -> stockService -> notificationQueueService, e o
@@ -363,9 +364,9 @@ async function enfileirarMovimentacao(db, movimentacao, materialRow, user) {
     // Revisao da Task 2 (M4): em AJUSTE/AJUSTE_INVENTARIO a quantidade e o VALOR ABSOLUTO
     // aplicado (novo total), nao o delta — o mesmo rotulo "Quantidade" para as duas contas
     // faria o leitor somar um novo-total como se fosse delta.
-    `${['AJUSTE', 'AJUSTE_INVENTARIO'].includes(movimentacao.tipo) ? 'Quantidade (novo total)' : 'Quantidade'}: ${movimentacao.quantidade} ${materialRow.unidade || ''}`.trim(),
-    `Saldo anterior: ${movimentacao.saldo_anterior}`,
-    `Saldo posterior: ${movimentacao.saldo_posterior}`,
+    `${['AJUSTE', 'AJUSTE_INVENTARIO'].includes(movimentacao.tipo) ? 'Quantidade (novo total)' : 'Quantidade'}: ${numeroPtBr(movimentacao.quantidade)} ${materialRow.unidade || ''}`.trim(),
+    `Saldo anterior: ${numeroPtBr(movimentacao.saldo_anterior)}`,
+    `Saldo posterior: ${numeroPtBr(movimentacao.saldo_posterior)}`,
   ];
   // lote_codigo (Fase 2): sempre o loteCodigoFinal que o gancho resolveu, NUNCA o lote cru — ver
   // a nota do brief da Task 2 sobre o lote_id vir null quando a chamada usou o CODIGO do lote.
@@ -526,7 +527,7 @@ async function varrerLotesVencendo(db) {
       `Lote: ${lote.codigo}`,
       `Material: ${lote.material_codigo} — ${lote.material_nome}`,
       `Validade: ${lote.data_validade}`,
-      `Saldo: ${lote.saldo} ${lote.material_unidade || ''}`.trim(),
+      `Saldo: ${numeroPtBr(lote.saldo)} ${lote.material_unidade || ''}`.trim(),
     ];
     const r = await enfileirar(db, {
       evento: 'LOTE_VENCENDO',

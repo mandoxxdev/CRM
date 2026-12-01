@@ -601,7 +601,7 @@ process.on('exit', (code) => {
     const b = await dbGet(db, "SELECT id FROM movimentacoes_almoxarifado WHERE material_id = ? AND tipo = 'BLOQUEIO'", [m]);
     const c = await como('ADMIN').post(`${API}/movimentacoes/${b.id}/cancelar`, { motivo: 'teste da etapa 96' });
     assert.strictEqual(c.status, 400, JSON.stringify(c.body));
-    assert.strictEqual(c.body.error, 'Não é possível estornar: o bloqueio já foi desfeito (quantidade bloqueada: 0.2)');
+    assert.strictEqual(c.body.error, 'Não é possível estornar: o bloqueio já foi desfeito (quantidade bloqueada: 0,2)');
   });
 
   // ─────────────────────────── Fase 5, testes 1 — as guardas de folga que ninguem testava ───────────────────────────
@@ -689,7 +689,7 @@ process.on('exit', (code) => {
     await dbRun(db, 'UPDATE movimentacoes_almoxarifado SET quantidade = ? WHERE id = ?', [1.0000000000000002, e.id]); // livro legado
     const c = await como('ADMIN').post(`${API}/movimentacoes/${e.id}/cancelar`, { motivo: 'teste da etapa 96' });
     assert.strictEqual(c.status, 400, JSON.stringify(c.body));
-    assert.strictEqual(c.body.error, 'Não é possível estornar: o lote L96F5M tem 0.3 PC nesta localização, menos que os 1 que a entrada creditou');
+    assert.strictEqual(c.body.error, 'Não é possível estornar: o lote L96F5M tem 0,3 PC nesta localização, menos que os 1 que a entrada creditou');
   });
 
   terminou = true;

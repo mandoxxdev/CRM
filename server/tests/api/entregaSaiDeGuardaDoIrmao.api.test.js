@@ -11,6 +11,7 @@
  * Executar: cd server && node tests/api/entregaSaiDeGuardaDoIrmao.api.test.js
  */
 const assert = require('assert');
+const pt = (n) => String(n).replace('.', ','); // Etapa 302 (RN-302.01/.02): a virgula no texto, oraculo proprio do teste
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet, dbAll } = require('../../services/almoxarifado/db');
@@ -123,16 +124,16 @@ process.on('exit', (code) => {
   const e1 = (m, { cod = 'GI-A', saldo, contando = 0, outras = null, irmaos = null, sobra, qty }) => {
     const partes = [];
     if (outras) {
-      partes.push(`${outras.q} ${outras.numeros.length > 1 ? 'já estão separados dali para outras requisições' : 'já está separado dali para outra requisição'} `
+      partes.push(`${pt(outras.q)} ${outras.numeros.length > 1 ? 'já estão separados dali para outras requisições' : 'já está separado dali para outra requisição'} `
         + `(${outras.numeros.join(', ')})`);
     }
     if (irmaos) {
       partes.push(outras
-        ? `${irmaos.q} para ${irmaos.n > 1 ? 'outras peças' : 'outra peça'} desta requisição`
-        : `${irmaos.q} ${irmaos.n > 1 ? 'já estão separados dali para outras peças desta requisição' : 'já está separado dali para outra peça desta requisição'}`);
+        ? `${pt(irmaos.q)} para ${irmaos.n > 1 ? 'outras peças' : 'outra peça'} desta requisição`
+        : `${pt(irmaos.q)} ${irmaos.n > 1 ? 'já estão separados dali para outras peças desta requisição' : 'já está separado dali para outra peça desta requisição'}`);
     }
-    return `${m.nome}: em ${cod} há ${saldo}${contando ? ` (já contando ${contando} desta entrega)` : ''} para esta entrega, mas `
-      + `${partes.join(' e ')}; sobra ${sobra}, que não cobre a quantidade (${qty}). ${CONSELHO}`;
+    return `${m.nome}: em ${cod} há ${pt(saldo)}${contando ? ` (já contando ${pt(contando)} desta entrega)` : ''} para esta entrega, mas `
+      + `${partes.join(' e ')}; sobra ${pt(sobra)}, que não cobre a quantidade (${pt(qty)}). ${CONSELHO}`;
   };
   const fisica = (m, saldo, qty, cod = 'GI-A') => `${m.nome}: O saldo em ${cod} (${saldo}) não cobre a quantidade (${qty}) — a saída tiraria de outros endereços`;
   const naoServeMais = (m, saldo, qty) => `${m.nome}: a origem da separação (GI-A) não serve mais (O saldo em GI-A (${saldo}) não cobre a `

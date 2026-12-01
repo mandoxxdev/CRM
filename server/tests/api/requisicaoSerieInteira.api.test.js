@@ -13,6 +13,7 @@
  * Executar: cd server && node tests/api/requisicaoSerieInteira.api.test.js
  */
 const assert = require('assert');
+const pt = (n) => String(n).replace('.', ','); // Etapa 302 (RN-302.01/.02): a virgula no texto, oraculo proprio do teste
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet } = require('../../services/almoxarifado/db');
@@ -27,7 +28,7 @@ function test(name, fn) {
 const ADMIN = { id: 1, nome: 'Adm 101T2', role: 'admin', is_superadmin: 1, email: 'a101t2@t.com' };
 const S = { id: 10121, nome: 'Solicitante 101T2', role: 'user', email: 's101t2@t.com' }; // sem perfil
 // Literal congelada do plano (Contrato, S1).
-const S1 = (nome, q) => `${nome}: material com controle de série exige quantidade inteira na requisição (informado: ${q})`;
+const S1 = (nome, q) => `${nome}: material com controle de série exige quantidade inteira na requisição (informado: ${pt(q)})`;
 let seq = 0;
 let terminou = false;
 process.on('exit', (code) => {

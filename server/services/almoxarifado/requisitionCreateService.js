@@ -10,6 +10,7 @@
  * existente/ativo, whitelist por setor) e da persistência + efeitos colaterais.
  */
 const { dbRun, dbGet, dbAll } = require('./db');
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 302 (RN-302.01): a virgula no texto da recusa
 const sectorMaterialService = require('./sectorMaterialService');
 const requisitionNotificationService = require('./requisitionNotificationService');
 const purchaseNotifyService = require('./requisitionPurchaseNotifyService');
@@ -156,7 +157,7 @@ function recusaFracaoDeSerie(itens) {
     if (Number(item.controle_serie) !== 1) continue;
     const q = Q.qtd(item.quantidade);
     if (!Number.isInteger(q)) {
-      return `${item.nome}: material com controle de série exige quantidade inteira na requisição (informado: ${q})`;
+      return `${item.nome}: material com controle de série exige quantidade inteira na requisição (informado: ${numeroPtBr(q)})`;
     }
   }
   return null;

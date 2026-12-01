@@ -20,6 +20,7 @@
  * Executar: cd server && node tests/api/portasAvulsasCaixa.api.test.js
  */
 const assert = require('assert');
+const pt = (n) => String(n).replace('.', ','); // Etapa 302 (RN-302.01/.02): a virgula no texto, oraculo proprio do teste
 // Etapa 300 (D (299) 3, B1704): as recusas de saldo escrevem o numero em pt-BR (virgula na fracao, ponto no milhar)
 const br = (n) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 6 });
 const path = require('path');
@@ -302,8 +303,8 @@ const S = (c, un, lista) => ` — ${br(c)} ${un} estão separados para ${lista}$
     FROM reservas_material_almoxarifado WHERE requisicao_id=? AND status='ATIVA'`, [R])).q);
   const SA = (a, c = 4) => S(c, 'PC', `a requisição ${a.numero}`);
   const M1 = (n) => `Saldo insuficiente. Disponível: ${n} PC`;
-  const M6 = (total, partes, minimo) => `Ajuste para ${total} PC deixaria o disponível negativo (${partes}, mínimo aceitável: `
-    + `${minimo} PC). Resolva a retenção antes de ajustar para menos, ou ajuste para um valor maior ou igual ao mínimo.`;
+  const M6 = (total, partes, minimo) => `Ajuste para ${pt(total)} PC deixaria o disponível negativo (${partes}, mínimo aceitável: `
+    + `${pt(minimo)} PC). Resolva a retenção antes de ajustar para menos, ou ajuste para um valor maior ou igual ao mínimo.`;
   const ultimaMov = async (m, tipo) => (await dbGet(db, 'SELECT id FROM movimentacoes_almoxarifado WHERE material_id=? AND tipo=? ORDER BY id DESC LIMIT 1', [m, tipo])).id;
 
   await test('[97 RN-01] saida comum pelo servico, em laco de tipos (SAIDA, SAIDA_PRODUCAO emergencial, SAIDA_MONTAGEM, SAIDA_ASSISTENCIA, AJUSTE_NEGATIVO, PERDA, SUCATA): cada um 400 M1+S, nada muda, e A entrega 4', async () => {

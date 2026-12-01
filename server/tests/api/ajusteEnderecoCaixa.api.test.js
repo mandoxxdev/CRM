@@ -14,6 +14,7 @@
  * Executar: cd server && node tests/api/ajusteEnderecoCaixa.api.test.js
  */
 const assert = require('assert');
+const pt = (n) => String(n).replace('.', ','); // Etapa 302 (RN-302.01/.02): a virgula no texto, oraculo proprio do teste
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet, dbAll } = require('../../services/almoxarifado/db');
@@ -40,7 +41,7 @@ process.on('exit', (code) => {
 });
 
 // Literal A1 (plano, "Contrato congelado").
-const A1 = (cod, total, caixa, lista) => `Ajuste gravado, mas o disponível de ${cod} ficou em ${total} PC, abaixo dos ${caixa} PC `
+const A1 = (cod, total, caixa, lista) => `Ajuste gravado, mas o disponível de ${cod} ficou em ${pt(total)} PC, abaixo dos ${pt(caixa)} PC `
   + `separados para ${lista}: a entrega fica limitada ao disponível. Se o material está na caixa, a contagem não o incluiu `
   + '— estorne o ajuste que baixou o estoque (perfil Administrador ou Gestor do almoxarifado); se ele se perdeu, devolva-o '
   + 'à prateleira na requisição.';

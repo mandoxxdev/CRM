@@ -3,6 +3,7 @@
  * não estão integralmente em estoque.
  */
 const alertService = require('./alertService');
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 302 (RN-302.03): a virgula no texto dos avisos
 const {
   loadItensComDisponibilidade,
   filterItensSemEstoqueCompleto,
@@ -50,7 +51,7 @@ function buildComprasMensagem(requisicao, itensPendentes, appBaseUrl) {
   const linhasItens = itensPendentes.map((item, idx) => {
     const un = item.unidade ? ` ${item.unidade}` : '';
     const status = DISPONIBILIDADE_LABELS[item.disponibilidade] || item.disponibilidade;
-    return `${idx + 1}. ${item.material_nome || '—'} (${item.material_codigo || '—'}) — Qtd solicitada: ${item.quantidade}${un} — Situação: ${status}`;
+    return `${idx + 1}. ${item.material_nome || '—'} (${item.material_codigo || '—'}) — Qtd solicitada: ${numeroPtBr(item.quantidade)}${un} — Situação: ${status}`;
   });
 
   const text = `Solicitação de compra — ORION
@@ -82,7 +83,7 @@ GMP Industriais — Orion`;
         ${alertService.escapeHtml(item.material_codigo || '—')}
       </td>
       <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#111827;text-align:right;font-weight:600;">
-        ${alertService.escapeHtml(item.quantidade)}${un}
+        ${alertService.escapeHtml(numeroPtBr(item.quantidade))}${un}
       </td>
       <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;font-family:Arial,Helvetica,sans-serif;font-size:13px;text-align:center;">
         <span style="display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600;background:${style.bg};color:${style.color};border:1px solid ${style.border};">

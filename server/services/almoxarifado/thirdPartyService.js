@@ -414,9 +414,9 @@ async function validarRetornoDoItem(db, { remessaId, itemRemessaId, quantidade, 
     // o item aparece em varias linhas do MESMO recebimento, diz isso tambem — senao o operador
     // olha uma linha de 60, ve 100 no terceiro e conclui que o sistema esta errado (foi o que a
     // Task 5 aprendeu no envio).
-    throw erro(`Retorno acima do enviado: o item ${item.material_codigo} enviou ${Q.qtd(item.quantidade)} `
-      + `${item.unidade}, ja retornaram ${Q.qtd(Number(item.quantidade_retornada || 0))} e ainda estao no terceiro `
-      + `${restante} — este recebimento pede ${Q.qtd(qtd)}${linhas > 1 ? ` em ${linhas} linhas` : ''}`);
+    throw erro(`Retorno acima do enviado: o item ${item.material_codigo} enviou ${numeroPtBr(Q.qtd(item.quantidade))} `
+      + `${item.unidade}, ja retornaram ${numeroPtBr(Q.qtd(Number(item.quantidade_retornada || 0)))} e ainda estao no terceiro `
+      + `${numeroPtBr(restante)} — este recebimento pede ${numeroPtBr(Q.qtd(qtd))}${linhas > 1 ? ` em ${linhas} linhas` : ''}`);
   }
   return item;
 }
@@ -619,8 +619,8 @@ async function encerrarRemessa(db, user, remessaId, data = {}) {
       // abertura item a item leva a unidade de cada um.
       const unidades = [...new Set(pendentes.map((p) => p.unidade || ''))];
       const unidadeTotal = unidades.length === 1 && unidades[0] ? ` ${unidades[0]}` : '';
-      throw erro(`A remessa ${remessa.numero} tem ${total}${unidadeTotal} que nunca voltaram `
-        + `(${pendentes.map((p) => `${p.material_codigo}: ${p.pendente} ${p.unidade || ''}`.trim()).join('; ')}). `
+      throw erro(`A remessa ${remessa.numero} tem ${numeroPtBr(total)}${unidadeTotal} que nunca voltaram `
+        + `(${pendentes.map((p) => `${p.material_codigo}: ${numeroPtBr(p.pendente)} ${p.unidade || ''}`.trim()).join('; ')}). `
         + `Para encerrar, informe o destino desse saldo: ${DESTINOS_ENCERRAMENTO.join(' ou ')}, `
         + 'mais a justificativa.');
     }

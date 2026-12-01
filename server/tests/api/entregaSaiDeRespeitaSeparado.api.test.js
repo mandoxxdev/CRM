@@ -13,6 +13,7 @@
  * Executar: cd server && node tests/api/entregaSaiDeRespeitaSeparado.api.test.js
  */
 const assert = require('assert');
+const pt = (n) => String(n).replace('.', ','); // Etapa 302 (RN-302.01/.02): a virgula no texto, oraculo proprio do teste
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet, dbAll } = require('../../services/almoxarifado/db');
@@ -110,10 +111,10 @@ process.on('exit', (code) => {
   const nMov = async (m) => Number((await dbGet(db, 'SELECT COUNT(*) as n FROM movimentacoes_almoxarifado WHERE material_id = ?', [m.id])).n);
 
   // A literal E1 (contrato congelado): o prefixo do material vem do laco da entrega.
-  const e1 = (m, { saldo, contando = 0, outras, numeros, sobra, qty, cod = 'XB-01, lote L1' }) => `${m.nome}: em ${cod} há ${saldo}`
-    + `${contando ? ` (já contando ${contando} desta entrega)` : ''} para esta entrega, mas ${outras} `
+  const e1 = (m, { saldo, contando = 0, outras, numeros, sobra, qty, cod = 'XB-01, lote L1' }) => `${m.nome}: em ${cod} há ${pt(saldo)}`
+    + `${contando ? ` (já contando ${pt(contando)} desta entrega)` : ''} para esta entrega, mas ${pt(outras)} `
     + `${numeros.length > 1 ? 'já estão separados dali para outras requisições' : 'já está separado dali para outra requisição'} `
-    + `(${numeros.join(', ')}); sobra ${sobra}, que não cobre a quantidade (${qty}). Escolha outro endereço ou deixe "Qualquer endereço (automático)"`;
+    + `(${numeros.join(', ')}); sobra ${pt(sobra)}, que não cobre a quantidade (${pt(qty)}). Escolha outro endereço ou deixe "Qualquer endereço (automático)"`;
 
   // L1 6 em XB-01 (vence antes), L2 9 na padrao XP-01 (o outro endereco).
   const cenario = async ({ l1 = 6 } = {}) => {

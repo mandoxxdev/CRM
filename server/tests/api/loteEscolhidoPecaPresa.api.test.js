@@ -531,7 +531,7 @@ process.on('exit', (code) => {
       `no lote L9 há 6, mas só 0 podem sair nesta entrega: 1 está bloqueada ${PRESA}; 2 em inspeção; 1 já separada dele para outras `
       + 'requisições ou outras peças desta; 2 já pedidas nesta entrega; não cobre a quantidade (1)');
     assert.strictEqual(f({ gesto: 'separacao', lote: 'L9', saldo: 0.3, podeSair: 0.1, retido: 0.2, inspecao: 0, guardado: 0, jaPedido: 0, qty: 0.2, unidade: 'kg' }),
-      `no lote L9 há 0.3 kg, mas só 0.1 pode sair nesta separação: 0.2 kg está bloqueada ${PRESA}; não cobre a quantidade (0.2)`);
+      `no lote L9 há 0,3 kg, mas só 0,1 pode sair nesta separação: 0,2 kg está bloqueada ${PRESA}; não cobre a quantidade (0,2)`);
   });
 
   console.log(`\n${passed} passou, ${failed} falhou\n`);

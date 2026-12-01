@@ -13,6 +13,7 @@
  * Executar: cd server && node tests/api/ajusteComLoteNaoNegativa.api.test.js
  */
 const assert = require('assert');
+const pt = (n) => String(n).replace('.', ','); // Etapa 302 (RN-302.01/.02): a virgula no texto, oraculo proprio do teste
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet, dbAll } = require('../../services/almoxarifado/db');
@@ -34,10 +35,10 @@ const USERS = {
   ALMOX: { id: 25301, nome: 'Almox 253', role: 'user', email: 'x253@t.com', perfil_almoxarifado: PERFIS.ALMOXARIFE },
 };
 const API = '/api/almoxarifado';
-const MSG = (x, l, d, f, m) => `Ajuste para ${x} UN indicando o lote ${l} deixaria o lote com saldo negativo (${d} UN): fora do lote ${l} `
-  + `há ${f} UN. Para baixar só este lote, o novo total tem de ser de no mínimo ${m} UN; para baixar mais, faça o ajuste sem indicar o lote.`;
-const MSG_EST = (t, l, f, d) => `Não é possível estornar: o estorno volta o total para ${t} UN, mas fora do lote ${l} já há ${f} UN — `
-  + `o lote ${l} ficaria com saldo negativo (${d} UN). Faça um novo ajuste em vez de estornar.`;
+const MSG = (x, l, d, f, m) => `Ajuste para ${pt(x)} UN indicando o lote ${l} deixaria o lote com saldo negativo (${pt(d)} UN): fora do lote ${l} `
+  + `há ${pt(f)} UN. Para baixar só este lote, o novo total tem de ser de no mínimo ${pt(m)} UN; para baixar mais, faça o ajuste sem indicar o lote.`;
+const MSG_EST = (t, l, f, d) => `Não é possível estornar: o estorno volta o total para ${pt(t)} UN, mas fora do lote ${l} já há ${pt(f)} UN — `
+  + `o lote ${l} ficaria com saldo negativo (${pt(d)} UN). Faça um novo ajuste em vez de estornar.`;
 
 (async () => {
   console.log('\n=== Etapa 253: o Ajuste com lote nao deixa o lote negativo ===\n');

@@ -14,6 +14,7 @@
  * Executar: cd server && node tests/api/separacaoFormaDaEntradaIntegracao.api.test.js
  */
 const assert = require('assert');
+const pt = (n) => String(n).replace('.', ','); // Etapa 302 (RN-302.01): a virgula no texto, oraculo proprio do teste
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet, dbAll } = require('../../services/almoxarifado/db');
@@ -39,7 +40,7 @@ const API = '/api/almoxarifado';
 const VAZIA = 'Nenhum item separado';
 const q1 = (nome, bruto) => `${nome}: quantidade inválida para separar (${bruto}) — informe um número positivo, ou 0 para não separar este item`;
 const q2 = (id) => `Item ${id} não pertence a esta requisição`;
-const q3 = (nome, q) => `${nome}: material com controle de série exige quantidade inteira na separação (informado: ${q})`;
+const q3 = (nome, q) => `${nome}: material com controle de série exige quantidade inteira na separação (informado: ${pt(q)})`;
 
 // A50 — o texto do plano (letra A), lido como esta: requisicoes com caixa fracionaria em material com serie.
 const A50 = `SELECT r.id AS requisicao_id, r.numero, r.status, ir.id AS item_id, m.codigo, m.nome,
@@ -198,7 +199,7 @@ process.on('exit', (code) => {
       setor: 'Comercial', urgencia: 'NORMAL', os_referencia: 'OS-99i', itens: [{ material_id: m.id, quantidade: 1.5 }],
     });
     recusa(pedido15, 400,
-      `${m.nome}: material com controle de série exige quantidade inteira na requisição (informado: 1.5)`, 'criar 1,5 pela rota');
+      `${m.nome}: material com controle de série exige quantidade inteira na requisição (informado: 1,5)`, 'criar 1,5 pela rota');
     const a = await criar([[m, 2]]);
     await dbRun(db, 'UPDATE itens_requisicao_almoxarifado SET quantidade_solicitada = 1.5 WHERE id = ?', [a.ids[0]]);
     await aprovar(a.R);

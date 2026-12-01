@@ -115,7 +115,7 @@ const E4 = (codigo) => `O cadastro do material ${codigo} mudou enquanto era salv
 
   await test('[RN-01] ruido de ponto flutuante sai arredondado a 6 casas (0.1 + 0.2 -> 0.3)', async () => {
     const m = await material({ extra: { quantidade_atual: 0.1 + 0.2 } });
-    await recusa(ALMOXARIFE, m, { controle_lote: 1 }, 'lote', 'há 0.3 sem lote atribuído', 'ALMOXARIFE');
+    await recusa(ALMOXARIFE, m, { controle_lote: 1 }, 'lote', 'há 0,3 sem lote atribuído', 'ALMOXARIFE');
   });
 
   await test('[RN-01] fisico 0 com 2 series presentes (desligou e saiu sem serie): religar a serie e recusado', async () => {
@@ -297,7 +297,7 @@ const E4 = (codigo) => `O cadastro do material ${codigo} mudou enquanto era salv
     const r = await put(ALMOXARIFE, m.id, { controle_lote: 1 });
     assert.strictEqual(injecoes.length, 0, 'injecao nao consumida');
     assert.strictEqual(r.status, 403, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, e1(m.codigo, 'lote', 'há 0.4 sem lote atribuído', 'ALMOXARIFE'));
+    assert.strictEqual(r.body.error, e1(m.codigo, 'lote', 'há 0,4 sem lote atribuído', 'ALMOXARIFE'));
     assert.strictEqual((await linha(m.id)).controle_lote, 0);
   });
 
@@ -308,7 +308,7 @@ const E4 = (codigo) => `O cadastro do material ${codigo} mudou enquanto era salv
     const r = await put(ENGENHARIA, m.id, { controle_serie: 1 });
     assert.strictEqual(injecoes.length, 0, 'injecao nao consumida');
     assert.strictEqual(r.status, 403, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, e1(m.codigo, 'serie', 'o físico é 0.4 e há 0 série(s) em estoque', 'ENGENHARIA'));
+    assert.strictEqual(r.body.error, e1(m.codigo, 'serie', 'o físico é 0,4 e há 0 série(s) em estoque', 'ENGENHARIA'));
   });
 
   await test('[RN-06 F5] janela com os dois ligando: Entrada COM lote de 2 -> E1 so pela serie (as reguas se somam por AND)', async () => {
@@ -334,7 +334,7 @@ const E4 = (codigo) => `O cadastro do material ${codigo} mudou enquanto era salv
 
   await test('[RN-01 F5] serie com fisico 0.1 + 0.2: a mensagem diz "o fisico e 0.3"', async () => {
     const m = await material({ extra: { quantidade_atual: 0.1 + 0.2 } });
-    await recusa(ALMOXARIFE, m, { controle_serie: 1 }, 'serie', 'o físico é 0.3 e há 0 série(s) em estoque', 'ALMOXARIFE');
+    await recusa(ALMOXARIFE, m, { controle_serie: 1 }, 'serie', 'o físico é 0,3 e há 0 série(s) em estoque', 'ALMOXARIFE');
   });
 
   await test('[RN-06 F5] troca de familia (ativa) mantendo o lote ligado, pelo Almoxarife: 200 e grava a familia', async () => {
