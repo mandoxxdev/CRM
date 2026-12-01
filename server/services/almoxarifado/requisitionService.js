@@ -1421,6 +1421,34 @@ async function lerProjetosDaFila(db, reqs) {
   }));
 }
 
+/**
+ * Etapa 294 (D (260) 2, RN-294.05, B1698): o projeto do DETALHE da requisicao — o gravado na requisicao; sem ele, o da OS cadastrada
+ * (`projeto_da_os`) SO quando o projeto e do mesmo cliente da OS: a regua da Etapa 260 (`projetosAux.projetoDaOsSql` — a do formulario e da
+ * conferencia da criacao; Fase 2 da 294, achado 1: a regua da Fila, `lerProjetosDaFila`, nao confere o cliente e diria o projeto de outro
+ * cliente que a criacao e a entrega ignoram). Aditivo: `projeto_id` do detalhe continua o gravado. Projeto que nao existe mais (ou sem a
+ * tabela/coluna): `projeto_nome` null. So leitura; nunca derruba o detalhe (erro inesperado: sem projeto, registrado no log).
+ */
+async function projetoDoDetalhe(db, reqRow) {
+  try {
+    let pid = reqRow.projeto_id ? Number(reqRow.projeto_id) : null;
+    const daOs = !pid;
+    if (!pid && reqRow.os_id && await tabelaTemColunas(db, 'ordens_servico', ['id'])) {
+      const { projetoDaOsSql } = require('./projetosAux');
+      const os = await dbGet(db, `SELECT ${await projetoDaOsSql(db, 'os')} AS pid FROM ordens_servico os WHERE os.id = ?`, [reqRow.os_id]);
+      pid = os && os.pid ? Number(os.pid) : null;
+    }
+    let nome = null;
+    if (pid && await tabelaTemColunas(db, 'projetos', ['id', 'nome'])) {
+      const p = await dbGet(db, 'SELECT nome FROM projetos WHERE id = ?', [pid]);
+      nome = (p && p.nome) || null;
+    }
+    return { projeto_nome: nome, projeto_da_os: !!nome && daOs };
+  } catch (e) {
+    console.error('[almoxarifado] projeto do detalhe da requisicao:', e.message);
+    return { projeto_nome: null, projeto_da_os: false };
+  }
+}
+
 /** Etapa 255 (RN-255.02): o caminho da origem separada na arvore da coleta ('ALM / pai / endereco'), ou null. */
 function caminhoDaOrigem(arvore, origemId) {
   if (!origemId || !arvore) return null;
@@ -5228,6 +5256,7 @@ async function listarDevolucoesCaixa(db, requisicaoId) {
 
 module.exports = {
   listarFilaSeparacao,
+  projetoDoDetalhe, // Etapa 294 (RN-294.05)
   sugestaoDeColetaDaRequisicao, // Etapa 189 (T1)
   compararPrioridade, // Etapa 74 (T0): a ordem unica da fila e da reserva na chegada
   listarSubstituicoes,

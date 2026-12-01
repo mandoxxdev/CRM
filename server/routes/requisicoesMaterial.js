@@ -349,7 +349,10 @@ module.exports = function registerRequisicoesMaterialRoutes(app, db, authenticat
             // TODO item sumiria, em silencio. Achado da revisao do plano.
             const itensSanitizados = (itens || []).map((row) => enrichMaterialRow(sanitizeRequisicaoItemForSector(row)));
 
-            res.json({ ...reqRow, itens: itensSanitizados });
+            // Etapa 294 (RN-294.05, B1698): o projeto do detalhe (o gravado; sem ele, o da OS cadastrada do mesmo cliente) — aditivo; o
+            // helper nunca rejeita (erro: sem projeto, no log).
+            requisitionService.projetoDoDetalhe(db, reqRow)
+              .then((projetoDetalhe) => res.json({ ...reqRow, ...projetoDetalhe, itens: itensSanitizados }));
 
           }
 
