@@ -2681,7 +2681,20 @@ async function soLoteAteABloqueada(db, planos, origemPorItem) {
     || (b.quantidade - a.quantidade) || (a.id - b.id);
   for (const { plano, pd, loteId } of soLote) {
     const linhas = linhasDe.get(`${Number(plano.item.material_id)}|${loteId}`);
-    if (!linhas) continue;
+    if (!linhas) {
+      // Fase 5 (achado 1, reproduzido): o material que aceita saldo negativo — o motor confere a PADRAO na saida pelo lote sem endereco
+      // (`validarLocalizacaoParaMovimento(resolveLocalizacaoSaida(material, null))`), em qualquer estado do saldo: a mesma conferencia aqui,
+      // antes de qualquer baixa, com a mesma frase (antes vinha depois de baixar os itens anteriores).
+      // eslint-disable-next-line no-await-in-loop
+      const mat = await dbGet(db, 'SELECT * FROM materiais_almoxarifado WHERE id = ?', [plano.item.material_id]);
+      try {
+        // eslint-disable-next-line no-await-in-loop
+        if (mat) await stockService.validarLocalizacaoParaMovimento(db, mat.localizacao_padrao_id || null, mat, 'origem');
+      } catch (e) {
+        return `${plano.item.material_nome}: ${e.message}`;
+      }
+      continue;
+    }
     const comSaldo = linhas.filter((x) => x.quantidade > Q.QTD_FOLGA).sort(ordemDoMotor);
     if (comSaldo.length && comSaldo[0].bloqueada) return `${plano.item.material_nome}: Localização ${comSaldo[0].codigo} está bloqueada`;
     let falta = pd.quantidade;

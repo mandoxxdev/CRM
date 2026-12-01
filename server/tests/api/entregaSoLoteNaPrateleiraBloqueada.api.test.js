@@ -239,6 +239,16 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     } finally { await desbloquearTudo(); }
   });
 
+  await test('[RN-289.11] (Fase 5, achado 1) saldo negativo com a padrao P01 bloqueada: o so lote recusa nomeando P01 ANTES de baixar; controle P01 livre', async () => {
+    const { m, R, payload } = await montarBase({ negativo: 1 });
+    await bloquearLoc(P01, 1);
+    try {
+      await recusa(R, m, payload, BLOQ(m, P01));
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), BLOQ(m, P01), 'a previa herda');
+    } finally { await desbloquearTudo(); }
+    await ok(entregar(R, payload));
+  });
+
   await test('[RN-289.06] a previa da entrega (Etapa 287) herda: devolve a frase da .01 (controle: null com B01 livre)', async () => {
     const { m, R, payload } = await montarBase();
     assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), null, 'controle');
