@@ -262,6 +262,12 @@ const linhaDoLoteDaSeparacao = (item) => (item && item.lote_separacao_esta_imped
 } : null);
 // Etapa 231 (C532, B1518): a opção da janela de entrega quando a parte planejada pendente está num lote impedido — nada pré-escolhido.
 const VALOR_ESCOLHER_ORIGEM = '__escolher__';
+// Etapa 287 (C570, B1682): a prateleira da separação foi bloqueada depois (`origem_separacao_bloqueada` do detalhe) — a entrega que sai de lá
+// é recusada ("Localização X está bloqueada"). null fora disso.
+const fraseOrigemBloqueada = (item) => (item && item.origem_separacao_bloqueada === true
+  ? `Já separado de ${item.origem_separacao_codigo}: a prateleira está bloqueada. Essa parte não sai até a prateleira ser desbloqueada na tela `
+    + 'Localizações — na entrega, escolha outro endereço.'
+  : null);
 // Etapa 226 (B1497, Fase 2 I1/I2): a planejada do item está num lote impedido e o "Sai de" não a escolheu (separação em automático; entrega
 // em '' sem `automatico`, quando o servidor aplica a planejada) — a parte já separada de lá não sai. null fora disso.
 const frasePlanejadaImpedida = (item, rows, saldosFalharam = false) => {
@@ -270,7 +276,7 @@ const frasePlanejadaImpedida = (item, rows, saldosFalharam = false) => {
   // Etapa 231 (B1518; Fase 5): a linha de saldo impedida; senão (busca falha, ou o detalhe relido diz impedido com a janela aberta) o detalhe.
   const linha = saldosFalharam ? null : (rows || []).find((r) => valorOrigem(r) === valorPlanejada(item));
   const s = linha && opcaoImpedida(linha) ? linha : linhaDoLoteDaSeparacao(item);
-  if (!s || !opcaoImpedida(s)) return null;
+  if (!s || !opcaoImpedida(s)) return fraseOrigemBloqueada(item); // Etapa 287 (C570): ou a prateleira bloqueada
   return `Já separado de ${s.localizacao_codigo}${s.lote ? ` — lote ${s.lote}` : ''}: ${situacaoDoLote(s)}. Essa parte não sai até o lote `
     + 'ser liberado na tela Lotes e Séries — na entrega, escolha outro endereço.';
 };
@@ -290,6 +296,7 @@ const pendentePlanejado = (item) => {
 // dúvida, segura: a porta recusaria). `rows` null/`saldosFalharam`: só o detalhe.
 const planejadaPendenteImpedida = (item, rows, saldosFalharam = false) => {
   if (!temPlanejada(item) || !(pendentePlanejado(item) > 1e-9)) return false;
+  if (item.origem_separacao_bloqueada === true) return true; // Etapa 287 (C570, B1682): a prateleira da separação bloqueada depois
   if (linhaDoLoteDaSeparacao(item)) return true;
   if (saldosFalharam) return false;
   const s = (rows || []).find((r) => valorOrigem(r) === valorPlanejada(item));
@@ -304,7 +311,7 @@ const naoCobreNaQuantidade = (item, quantidade) => item.lote_separacao_nao_cobre
 const itensEntregaDiretaImpedida = (itens) => {
   const qtds = quantidadesIniciaisEntrega(itens);
   return (itens || []).filter((i) => (parseFloat(qtds[i.id]) || 0) > 0 && temPlanejada(i) && pendentePlanejado(i) > 1e-9
-    && (i.lote_separacao_esta_impedido === true || naoCobreNaQuantidade(i, qtds[i.id])));
+    && (i.lote_separacao_esta_impedido === true || naoCobreNaQuantidade(i, qtds[i.id]) || i.origem_separacao_bloqueada === true));
 };
 // Etapa 251 (RN-251.12; C518): a parte guardada num lote cuja peça presa não a deixa sair (`lote_separacao_nao_cobre` do detalhe) — a entrega
 // de um clique sai da origem da separação e é recusada ("não serve mais"); o caminho é a janela, no automático.
@@ -317,10 +324,17 @@ const fraseEntregaDiretaNaoCobre = (i) => {
   return `${i.material_nome}: separado de ${i.origem_separacao_codigo} — lote ${i.lote_separacao_codigo}: ${separadas}, ${sai} (peça presa no `
     + 'lote). A entrega direta sairia de lá e seria recusada — use "Entregar escolhendo de onde sai…".';
 };
-const fraseEntregaDiretaImpedida = (i) => (i.lote_separacao_esta_impedido !== true && i.lote_separacao_nao_cobre === true
-  ? fraseEntregaDiretaNaoCobre(i)
-  : `${i.material_nome}: separado de ${i.origem_separacao_codigo} — lote ${i.lote_separacao_codigo} `
-  + `(${situacaoDoLote(linhaDoLoteDaSeparacao(i))}). A entrega direta sairia de lá e seria recusada — use "Entregar escolhendo de onde sai…".`);
+const fraseEntregaDiretaImpedida = (i) => {
+  // Etapa 287 (C570, B1682): só a prateleira bloqueada (o lote impedido ou com peça presa diz a frase dele)
+  if (i.lote_separacao_esta_impedido !== true && i.lote_separacao_nao_cobre !== true && i.origem_separacao_bloqueada === true) {
+    return `${i.material_nome}: separado de ${i.origem_separacao_codigo} — a prateleira está bloqueada. A entrega direta sairia de lá e seria `
+      + 'recusada — use "Entregar escolhendo de onde sai…".';
+  }
+  return (i.lote_separacao_esta_impedido !== true && i.lote_separacao_nao_cobre === true
+    ? fraseEntregaDiretaNaoCobre(i)
+    : `${i.material_nome}: separado de ${i.origem_separacao_codigo} — lote ${i.lote_separacao_codigo} `
+    + `(${situacaoDoLote(linhaDoLoteDaSeparacao(i))}). A entrega direta sairia de lá e seria recusada — use "Entregar escolhendo de onde sai…".`);
+};
 // Etapa 98 (T4): a caixa do item na régua do servidor (`Q.qtd`, 6 casas) — o que o "Devolver à prateleira" pode tirar.
 const caixaDoItem = (item) => Math.round(pendenteSeparado(item) * 1e6) / 1e6;
 const MOTIVO_DEVOLUCAO_MAX = 500;
@@ -2498,7 +2512,7 @@ const RequisicoesList = () => {
                         onClick={(e) => { if (!bloquearSeNaoPode('separar_emitir', e)) return; handleConfirmarEntrega({ direto: true }); }}
                         disabled={saving || conferenciaPendente || entregaDiretaImpedida.length > 0}
                         title={conferenciaPendente ? TITLE_CONFERENCIA_PENDENTE : (entregaDiretaImpedida.length > 0
-                          ? 'O lote de onde a peça foi separada não sai — use "Entregar escolhendo de onde sai…"'
+                          ? 'O lote ou a prateleira de onde a peça foi separada não sai — use "Entregar escolhendo de onde sai…"'
                           : 'Entrega os itens separados e dá baixa no estoque — a movimentação fica registrada no livro')}>
                         <FiTruck size={14} /> {saving ? 'Confirmando...' : 'Confirmar Entrega e Baixar Estoque'}
                       </button>
@@ -2536,7 +2550,7 @@ const RequisicoesList = () => {
                         onClick={(e) => { if (!bloquearSeNaoPode('separar_emitir', e)) return; handleConfirmarEntrega({ direto: true }); }}
                         disabled={saving || conferenciaPendente || entregaDiretaImpedida.length > 0}
                         title={conferenciaPendente ? TITLE_CONFERENCIA_PENDENTE : (entregaDiretaImpedida.length > 0
-                          ? 'O lote de onde a peça foi separada não sai — use "Entregar escolhendo de onde sai…"'
+                          ? 'O lote ou a prateleira de onde a peça foi separada não sai — use "Entregar escolhendo de onde sai…"'
                           : 'Entrega os itens separados e dá baixa no estoque — a movimentação fica registrada no livro')}>
                         <FiTruck size={14} /> {saving ? 'Confirmando...' : 'Confirmar Entrega e Baixar Estoque'}
                       </button>
@@ -3097,7 +3111,8 @@ const RequisicoesList = () => {
                         }}>
                         {/* Etapa 231 (B1518): só enquanto está escolhida — escolhido outro endereço, ela sai. */}
                         {origensEntrega[item.id]?.valor === VALOR_ESCOLHER_ORIGEM && (
-                          <option value={VALOR_ESCOLHER_ORIGEM}>Escolha de onde sai (o lote da separação não sai)</option>
+                          <option value={VALOR_ESCOLHER_ORIGEM}>{item.origem_separacao_bloqueada === true && item.lote_separacao_esta_impedido !== true
+                            ? 'Escolha de onde sai (a prateleira da separação está bloqueada)' : 'Escolha de onde sai (o lote da separação não sai)'}</option>
                         )}
                         {saldosEntregaFalhos[item.material_id] && temPlanejada(item)
                           && !planejadaPendenteImpedida(item, null, true) && (
@@ -3105,7 +3120,10 @@ const RequisicoesList = () => {
                         )}
                         <option value="">Qualquer endereço (automático)</option>
                         {(saldosEntrega[item.material_id] || []).map(s => (
-                          <option key={valorOrigem(s)} value={valorOrigem(s)} disabled={opcaoDesabilitada(s)}>{rotuloOrigem(s, irmaosNoPar(detalhe.itens, item, valorOrigem(s)))}</option>
+                          // Etapa 287 (C570, B1682): a prateleira bloqueada não sai (a entrega recusa "Localização X está bloqueada")
+                          <option key={valorOrigem(s)} value={valorOrigem(s)} disabled={opcaoDesabilitada(s) || s.localizacao_bloqueada === true}>
+                            {rotuloOrigem(s, irmaosNoPar(detalhe.itens, item, valorOrigem(s)))}{s.localizacao_bloqueada === true ? ' — prateleira bloqueada' : ''}
+                          </option>
                         ))}
                       </select>
                       {/* Etapa 226 (B1495/B1497): a escolhida num lote impedido; ou, sem escolha nem automático (o servidor aplica a
