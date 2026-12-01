@@ -13,6 +13,7 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import MovimentacoesAlmoxarifado from './MovimentacoesAlmoxarifado';
 import ExtratoMaterialModal from './ExtratoMaterialModal';
+import { numeroPtBr } from './quantidadeDoMovimento';
 import api from '../../services/api';
 
 jest.mock('../../services/api', () => ({
@@ -93,6 +94,15 @@ describe('Etapa 297 (RN-297.01): o Extrato com o nome e a cor da lista única', 
 });
 
 describe('Etapa 297 (RN-297.04): a fração com vírgula', () => {
+  test('Fase 5: numeroPtBr não escreve "-0" (o -0 e o resto de conta −1e-7); o negativo de verdade continua com sinal', () => {
+    expect(numeroPtBr(-0)).toBe('0');
+    expect(numeroPtBr(-1e-7)).toBe('0');
+    expect(numeroPtBr(1e-7)).toBe('0');
+    expect(numeroPtBr(-1.5)).toBe('-1,5');
+    expect(numeroPtBr(0.000001)).toBe('0,000001');
+    expect(numeroPtBr(1234567.1234567)).toBe('1.234.567,123457');
+  });
+
   test('Extrato: "−1,5" e saldo "1"; "+1.500" e saldo "1.501"; "−0,25" e saldo "7"; a transferência "4 PC"', async () => {
     const [s, compra, transf, , ajn, futuro] = await extrato();
     // colunas: Data, Tipo, Quantidade, Saldo Posterior, Motivo

@@ -194,6 +194,12 @@ function listaDoCliente() {
     assert.deepStrictEqual(await filtrar('Transferência'), [t]);
     assert.deepStrictEqual(await filtrar('Entrada por compra'), [], 'o nome de outro tipo: so ele (nenhum neste material)');
     assert.deepStrictEqual(await filtrar('Saídas'), [], 'texto que nao e nome nem codigo: nada');
+    // Fase 5: o '[]' de "Entrada por compra" acima passaria com a traducao quebrada — a metade positiva dos nomes de varias palavras
+    assert.strictEqual(tiposDoServidor.codigoDoTipo(' Entrada  por   compra '), 'ENTRADA_COMPRA');
+    assert.strictEqual(tiposDoServidor.codigoDoTipo('SAÍDA PARA PRODUÇÃO'), 'SAIDA_PRODUCAO');
+    assert.strictEqual(tiposDoServidor.codigoDoTipo('ajuste (inventario)'), 'AJUSTE_INVENTARIO');
+    assert.strictEqual(tiposDoServidor.codigoDoTipo('saida_producao'), 'SAIDA_PRODUCAO', 'o codigo em minusculas, como antes');
+    assert.strictEqual(tiposDoServidor.codigoDoTipo(['a', 'b']), '', 'nao texto: sem filtro, como antes');
     const reg = (await request(app).get(`${API}/relatorios`)).body;
     const hist = (Array.isArray(reg) ? reg : reg.relatorios).find((x) => (x.tipo || x.chave) === 'historico-movimentacoes');
     assert.strictEqual(hist.params.find((p) => p.nome === 'tipo').rotulo, 'Tipo de movimento (nome ou código)');

@@ -34,7 +34,10 @@ export function quantidadeDoMovimento(m) {
 export function numeroPtBr(n) {
   if (n === null || n === undefined || n === '') return '';
   const v = Number(n);
-  return Number.isFinite(v) ? v.toLocaleString('pt-BR', { maximumFractionDigits: 6 }) : String(n);
+  if (!Number.isFinite(v)) return String(n);
+  // Etapa 297 (Fase 5): o resto de conta com fracao (-1e-7) e o -0 saiam "-0" — arredondado a 6 casas, o zero sem sinal
+  const r = Math.round(v * 1e6) / 1e6;
+  return (r === 0 ? 0 : r).toLocaleString('pt-BR', { maximumFractionDigits: 6 });
 }
 
 export default quantidadeDoMovimento;
