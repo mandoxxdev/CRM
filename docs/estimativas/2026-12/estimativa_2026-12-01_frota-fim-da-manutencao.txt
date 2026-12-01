@@ -1,0 +1,13 @@
+*Planejamento — Frota: concluir a manutenção libera o veículo*
+_01/12/2026_
+
+*1. Concluir a manutenção devolve o veículo para Ativo*
+Hoje, lançar uma manutenção "em andamento" põe o veículo em manutenção, mas concluir (ou excluir) essa manutenção não o libera: o veículo continua "em manutenção" até alguém trocar o Status à mão no cadastro, e enquanto isso o motorista não consegue registrar a saída com ele ("Veículo em manutenção. Fale com o gestor da frota."). Passa a liberar sozinho quando não sobra outra manutenção em andamento do mesmo veículo. Veículo inativo ou vendido não muda de Status por causa de manutenção.
+Tempo estimado: *1h15*
+
+*2. Status na lista de Manutenções e aviso do veículo ao salvar*
+A lista de Manutenções ganha a coluna Status (Planejada, Em andamento, Concluída), o formulário passa a mostrar esses mesmos nomes, e ao salvar ou excluir aparece o aviso de quando o veículo voltou para Ativo ou entrou em manutenção.
+Tempo estimado: *45min*
+
+*Total estimado: 2h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
