@@ -62,7 +62,7 @@ Nenhuma rota, coluna nem campo novo.
   não valem. Controle positivo por sabotagem (perl, cópia, md5).
 - [x] **T3** — `f0caaab0`. — o teste da 275 (`[RN-275.06 o caminho]`) dizia "o detalhe mostra 1 — declarado, D (275) 1": passa a conferir 0.
 - [x] **T4** — rodada (achados e tratamento na seção "Fase 5" abaixo; correção em `af78ea24`). — Fase 5 (revisor fresco, adversarial, sonda executada).
-- [x] **T5** — FECHAHASH. — fechamento (`fechar-etapa`, sem 7½ e 8).
+- [x] **T5** — `b63af06c` (documentação), `e173967c` (estimativa). — fechamento (`fechar-etapa`, sem 7½ e 8).
 
 ## Pontos de atenção
 
@@ -123,5 +123,5 @@ diferencial de 300 cenários: nenhuma entrega que passava passou a ser recusada,
 - `entregaLoteSoNaPrateleiraBloqueada.api.test.js`: **17/17**; `entregaDosDoisItensDoLote` 6/6, `saidaLotePrateleiraDoLote` 14/14,
   `entregaLoteImpedido` 33/33, `entregaComPadraoBloqueada` 12/12.
 - `npm run test:almoxarifado`: **44 passou, 0 falhou**.
-- `npm run test:api` (suíte inteira, sozinha): SUITERESULT
+- `npm run test:api` (suíte inteira, sozinha): **695/699 arquivos OK**; os 4 que falham são os aceitos, de outro desenvolvedor (`propostaBilingueTemplate`, `propostaPdfExigeLogin`, `listasNotificacoesPortao`, `propostaModeloPortao`) — nenhum do almoxarifado.
 - Cliente: não mudou nesta etapa (nem o Jest nem o build da tela foram rodados — nada a verificar ali).
