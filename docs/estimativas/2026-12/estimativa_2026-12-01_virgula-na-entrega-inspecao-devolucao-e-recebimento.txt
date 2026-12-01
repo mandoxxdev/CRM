@@ -1,0 +1,13 @@
+*Planejamento — Almoxarifado: a vírgula nas mensagens da entrega, da inspeção, da devolução e do recebimento*
+_01/12/2026_
+
+*1. A vírgula na mensagem de entrega recusada*
+Quando a entrega de uma requisição é recusada por falta de saldo ("não é possível entregar 0.3 PC. Máximo: 0.2"), a mensagem ainda escreve a fração com ponto, enquanto a separação, na mesma tela, já usa vírgula. Passa a usar a vírgula também no restante da mesma mensagem: disponível negativo, material em inspeção, lote que não pode sair e lote separado para outra requisição.
+Tempo estimado: *1h*
+
+*2. A vírgula nas mensagens da inspeção, da não conformidade, da devolução e do recebimento*
+As recusas "Informe o lote: só 0.5 UN bloqueado(s) sem lote", a frase equivalente da não conformidade, "Aprovado + reprovado tem de fechar com o retido", "Devolução acima do entregue" e "Quantidade recebida maior que a esperada" ainda escrevem a fração com ponto. Passam a usar a vírgula, como o resto do almoxarifado. As mensagens que não couberem ficam anotadas para a próxima vez.
+Tempo estimado: *1h*
+
+*Total estimado: 2h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
