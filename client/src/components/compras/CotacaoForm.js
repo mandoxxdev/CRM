@@ -21,6 +21,7 @@ import { formatarErroPermissao } from '../../utils/permissaoErro';
 import FornecedorModal, { colocarNoTopo, juntarListaCarregada } from './FornecedorModal';
 import useAtalhoF2 from './useAtalhoF2';
 import { useCodigosDoFornecedor, CelulaCodigo } from './codigosDoFornecedor';
+import { useUltimosPrecos, UltimoPreco } from './ultimoPreco';
 import {
   fornecedorInativo, fornecedoresParaEscolha, rotuloDoFornecedor, AVISO_FORNECEDOR_INATIVO_COTACAO,
 } from './fornecedoresParaEscolha';
@@ -87,6 +88,8 @@ const CotacaoForm = () => {
   // no 409 do Salvar, com o formulario inteiro editado e perdido. Molde: `soStatus` do pedido.
   const [convertida, setConvertida] = useState(false);
   const [pedidoGerado, setPedidoGerado] = useState({ id: null, numero: '' });
+  // Etapa 308 (RN-308.03 a 06): o último preço comprado; a convertida sem o pedido que ela gerou (Fase 2 (7)).
+  const ultimosPrecos = useUltimosPrecos(itens, fornecedorId, pedidoGerado.id);
   // Etapa 173 (RN-173.01): a janela do F2 — cadastra o fornecedor sem sair da cotação.
   const [novoFornecedorAberto, setNovoFornecedorAberto] = useState(false);
 
@@ -406,6 +409,13 @@ const CotacaoForm = () => {
                         onChange={(ev) => alterarItem(it.chave, 'valor_unitario', ev.target.value)}
                         disabled={convertida}
                         style={{ width: 110 }}
+                      />
+                      <UltimoPreco
+                        item={it}
+                        precos={ultimosPrecos}
+                        travado={convertida}
+                        onUsar={(v) => alterarItem(it.chave, 'valor_unitario', v)}
+                        prefixo="cotacao-"
                       />
                     </td>
                     <td>{formatCurrency((Number(it.quantidade) || 0) * (Number(it.valor_unitario) || 0))}</td>

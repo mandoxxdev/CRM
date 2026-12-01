@@ -80,6 +80,7 @@ import './PedidoCompraForm.css';
 import FornecedorModal, { colocarNoTopo, juntarListaCarregada } from './FornecedorModal';
 import useAtalhoF2 from './useAtalhoF2';
 import { useCodigosDoFornecedor, CelulaCodigo } from './codigosDoFornecedor';
+import { useUltimosPrecos, UltimoPreco } from './ultimoPreco';
 import {
   fornecedorInativo, fornecedoresParaEscolha, rotuloDoFornecedor, AVISO_FORNECEDOR_INATIVO_PEDIDO,
 } from './fornecedoresParaEscolha';
@@ -416,6 +417,8 @@ const PedidoCompraForm = () => {
   const [carregando, setCarregando] = useState(edicao);
   // 0|1 do servidor -> boolean local. Só existe no modo edição (a criação não tem recebimento).
   const [soStatus, setSoStatus] = useState(false);
+  // Etapa 308 (RN-308.03 a 06): o último preço comprado de cada material; em edição, sem o próprio pedido.
+  const ultimosPrecos = useUltimosPrecos(itens, fornecedorId, edicao ? id : null);
   // Etapa 78 (RN-78.06): "Documento (PDF)" em voo — trava o botão enquanto o servidor gera o PDF.
   const [baixandoDocumento, setBaixandoDocumento] = useState(false);
 
@@ -1184,6 +1187,12 @@ const PedidoCompraForm = () => {
                               value={it.valor_unitario}
                               onChange={(ev) => alterarItem(it.chave, 'valor_unitario', ev.target.value)}
                               style={{ width: 110 }}
+                            />
+                            <UltimoPreco
+                              item={it}
+                              precos={ultimosPrecos}
+                              travado={soStatus}
+                              onUsar={(v) => alterarItem(it.chave, 'valor_unitario', v)}
                             />
                           </td>
                           {/* O subtotal é o `valor_linha` do SERVIDOR; antes da primeira resposta
