@@ -5331,7 +5331,8 @@ e aperta **Enter** salva sem sair do campo — nesse caso o aviso não chega a a
 
 **Os outros caminhos que também editam fornecedor** são os modais da tela do grupo homologado (14c.5).
 Todos gravam no mesmo cadastro; a diferença é que só a edição de **Compras → Fornecedores** tem o campo
-**Status**, e só o modal **Editar fornecedor** do grupo tem a **foto**.
+**Status**. A janela **Editar fornecedor** do grupo mostra os mesmos três avisos acima (CNPJ com dígito errado, CNPJ já cadastrado, e-mail
+fora do formato), com as mesmas regras e frases, também sem impedir o salvar — ver 14c.5.
 
 ### 14c.5 Grupos de fornecedores homologados
 
@@ -5358,6 +5359,15 @@ recusa da lixeira, 14b.5).
   escolhendo *"Sem grupo"* no lápis de Compras → Fornecedores.
 - **Editar fornecedor** no modal grava e mostra *"Fornecedor atualizado"*. O modal **não** tem o
   campo Status — para inativar, use o lápis de Compras → Fornecedores.
+  Abaixo do **CNPJ** e do **E-mail** aparecem, em laranja, os mesmos avisos da ficha (14c.2): *"CNPJ inválido. Verifique os dígitos."*,
+  *"CNPJ já cadastrado em outro fornecedor: ⟨nomes⟩. Confira antes de salvar."* e *"E-mail fora do formato: ⟨endereços⟩. Confira antes de
+  salvar."* — nas mesmas condições (14 dígitos errados avisam na hora, inclusive ao abrir; incompleto e e-mail, só depois de sair do campo ou
+  ao abrir a edição de um cadastro assim; digitar de novo esconde até sair). Nenhum impede o **Salvar**, e o que é gravado é o que foi
+  digitado; só a razão social vazia é recusada, com *"Razão social é obrigatória"*. O CNPJ desta janela não tem máscara (texto livre): com 15
+  dígitos ou mais, o aviso de dígito errado só aparece ao sair do campo. O aviso de CNPJ repetido compara com a lista de fornecedores que a
+  tela leu ao abrir e relê a cada salvar, vincular ou remover — um fornecedor cadastrado por outra pessoa enquanto a tela está aberta só
+  entra depois de recarregar a página; se essa lista não puder ser lida, o aviso de repetido não aparece. Cada vez que a janela abre, os
+  avisos começam do cadastro aberto.
 
 ### 14c.6 A lista de cotações
 

@@ -7,6 +7,10 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 
 > ## Onde o desenvolvimento está — 2026-12-01 (Etapa 302 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
+> **Depois disto, 01/12/2026: Etapa 307 (Compras) fechada** — a janela **Editar fornecedor** da tela do grupo homologado mostra os
+> mesmos avisos da ficha do fornecedor (CNPJ com dígito errado, CNPJ já cadastrado, e-mail fora do formato), sem impedir o salvar (seção e
+> roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 307; decisões B107 e B108 de lá).
+>
 > **Depois disto, 01/12/2026: Etapa 306 (Compras) fechada** — a tela Comparar cotações ganha o botão **Imprimir** (folha limpa, A4
 > deitada, com a hora da impressão; *Salvar como PDF* pela janela do navegador), e a ficha do fornecedor avisa o e-mail fora do formato, sem
 > impedir o salvar (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 306; decisões B105 e B106 de lá).

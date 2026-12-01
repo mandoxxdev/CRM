@@ -74,8 +74,8 @@ de ser gravado) → abrir outro fornecedor: avisos do outro (RN-307.05). **Cance
 
 | # | Task | Tipo | Estado |
 |---|---|---|---|
-| T1 | Avisos no modal + `noValidate` + import do CSS; testes num arquivo novo `FornecedoresDoGrupoAvisos.test.js` montado pela rota real (`AppRoutes` + `MemoryRouter`, molde `CompararCotacoes.test.js`), RN-307.01 a 05 | tronco (executor único) | a fazer |
-| T2 | Fechamento (novidades, spec/mapa corrigindo "nunca teve suíte", manual, guia, plano, estimado × realizado) | — | a fazer |
+| T1 | Avisos no modal + `noValidate` + import do CSS; testes num arquivo novo `FornecedoresDoGrupoAvisos.test.js` montado pela rota real (`AppRoutes` + `MemoryRouter`, molde `CompararCotacoes.test.js`), RN-307.01 a 05 | tronco (executor único) | feita `b804f03b` (Fase 5 `99c6dc1a`) |
+| T2 | Fechamento (novidades, spec/mapa corrigindo "nunca teve suíte", manual, guia, plano, estimado × realizado) | — | feita (commit de fechamento) |
 
 Integração: os cenários entram pela URL `/compras/fornecedores-homologados/grupo/7` com o `AppRoutes` real → cartão → lápis → modal → Salvar →
 `PUT` (corpo conferido inteiro).
@@ -91,3 +91,63 @@ Integração: os cenários entram pela URL `/compras/fornecedores-homologados/gr
 6. **Informativo:** literais, `data-testid`, `role` e classe iguais à ficha; a lista traz todos os status; B108 não abre brecha (o
    `required` da razão social já é coberto pelo toast; `maxLength` do telefone limita a digitação, não o envio); nada compartilhado com outras
    suítes.
+
+## Execução (2026-12-01)
+
+- **T1** — `b804f03b`. Os testes (307a)–(307k) num arquivo novo, `FornecedoresDoGrupoAvisos.test.js`, montado pela URL real com `AppRoutes`
+  (molde `CompararCotacoes.test.js`), vermelhos antes da implementação (9/9 na primeira rodada; (307j) e (307k) vieram da Fase 2). Os campos
+  CNPJ e E-mail do modal ganharam `data-testid` (`grupo-editar-cnpj`, `grupo-editar-email`). **13 sabotagens** por `perl` com âncora contada
+  (= 1) e `md5sum` antes/depois/restaurado por cópia, **todas vermelhas**: incompleto avisando sem sair do campo, digitar sem esconder, os
+  estados sem zerar ao abrir, repetido sem "conferível", o próprio na lista, aviso de e-mail durante a digitação, sair do e-mail sem efeito,
+  sem `noValidate`, classe errada, salvar bloqueado pelo aviso, repetido comparando só com o grupo, "digitando" ligado ao abrir, régua de 15
+  dígitos.
+- **Divergência do plano:** a RN-307.05 mandava zerar no `useEffect([editingFornecedor])`; a Fase 5 mostrou que o efeito deixava o primeiro
+  desenho do modal com o estado do anterior — o preenchimento foi para o clique do lápis (`abrirEdicaoFornecedor`), e o efeito saiu.
+
+## Fase 5 (revisor fresco, adversarial, com sondas executadas) — achados
+
+1. **Médio, reproduzido e corrigido — o "conferível" do aviso de inválido sem prova:** trocar `editCnpjConferivel` por "tem dígito" passava
+   19/19 (nenhum cenário com letra **e** dígitos incompletos). O (307c) ganhou *"DE 123"* + sair do campo → sem aviso; a sabotagem fica
+   vermelha.
+2. **Baixo, reproduzido e corrigido — abrir outro fornecedor desenhava os avisos do anterior:** o preenchimento num efeito rodava depois do
+   primeiro commit; com *"11.2"* e *"x"* deixados em A, abrir B (vazio) inseria os dois avisos de A e os tirava no mesmo clique (sem piscada
+   visível no React 18, mas duas regiões `role="status"` anunciadas). Agora o preenchimento e o zerar rodam no clique. (307l) espiona
+   `appendChild`/`insertBefore` no momento da inserção (um `MutationObserver` só via o estado final — a primeira versão do teste passava com o
+   defeito). Sabotagens: o preenchimento adiado para depois da abertura → (307l) vermelho; sem o zerar → (307h), (307i) vermelhos.
+- Conferido e certo pelo revisor: as regras seguem a ficha linha a linha (funções, frases, `role`, classe, condições); o próprio sai pelo `id`;
+  lista que falha = sem repetido; o `PUT` igual; `noValidate` sem brecha; a suíte antiga continua verde; Vincular, Remover, Novo, F2 e foto
+  não tocados.
+
+## Verificação final (depois do último conserto, `99c6dc1a`)
+
+- client `CI=true npx react-scripts test --watchAll=false --maxWorkers=2` **291/291 suítes, 3709/3709 testes**.
+- `CI=true npx react-scripts build` **Compiled successfully**.
+- **Servidor não rodado:** nada de `server/` mudou nesta etapa (`git diff ed8847fe HEAD -- server` vazio); as suítes do servidor ficam como
+  na 304 (718/722 com as 4 aceitas de outro desenvolvedor; 44/44; 4/4; 3/3; 16/16).
+
+## Próxima tarefa detalhada
+
+A fila do Compras (`specs/modulo-compras/README.md`) segue sem item pedido executável: o **9** espera a compradora. Candidatos sem resposta de
+negócio, medir antes de prometer (Fase 0):
+- **Máscara de CNPJ no modal *Editar fornecedor* do grupo** (`FornecedoresDoGrupo.js`, campo `grupo-editar-cnpj`, hoje texto livre): a
+  ficha usa `formatarCNPJ` ao digitar e `formatarCNPJCompleto` ao abrir (só mascara 14 dígitos sem letra — o texto livre antigo fica como
+  está, F1 da 34). Com a máscara, o caso dos 15 dígitos da RN-307.01 deixa de existir. Pequeno (~30 min); sozinho não fecha 1h.
+- **Cenário do selo "Inativo" no cartão do grupo** (o F3-cliente da Etapa 40, `data-testid="fornecedor-inativo"`): verificado só por build
+  desde a 40 — entra em `FornecedoresDoGrupoAvisos.test.js` ou na suíte da 103 (mesmo molde de montagem).
+- **Recusa de CNPJ ou de e-mail (B103/B106 virarem bloqueio)** continua **não** executável sem o Compras dizer o que fazer com os cadastros
+  antigos.
+- Pontos de atenção: a tela do grupo agora tem **duas** suítes — `FornecedoresDoGrupo.test.js` (Etapa 103, monta o componente num `Route` com
+  o mesmo caminho) e `FornecedoresDoGrupoAvisos.test.js` (307, monta pelo `AppRoutes`). O modal é preenchido em `abrirEdicaoFornecedor`
+  (no clique), não mais num efeito; quem abrir o modal por outro caminho tem de chamar essa função. O aviso de repetido usa
+  `todosFornecedores` (B107).
+
+### Retro
+
+- Rodadas de correção até verde: 1 (Fase 5).
+- Achados da revisão: Fase 2, 6 (2 importantes — repetido sem "conferível", campo sem máscara aceitando 15 dígitos —, 3 menores, 1
+  informativo); Fase 5, 1 médio + 1 baixo, os dois reais e reproduzidos, 0 ruído.
+- Paralelismo: nenhum galho (um executor); os revisores rodaram enquanto o executor escrevia testes e documentação.
+- Sabotagens: 13 (T1) + 3 (Fase 5) — todas vermelhas no fim. Um teste nasceu vazio e foi pego antes do commit: a primeira versão do (307l)
+  usava `MutationObserver` e passava com o defeito.
+- Defeito que escapou: — (preencher na próxima etapa). Da 306: nenhum conhecido; a premissa "a tela nunca teve suíte" do plano dela estava
+  errada (corrigida aqui).

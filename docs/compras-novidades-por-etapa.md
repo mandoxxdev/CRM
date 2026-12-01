@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-01 — Etapa 306 entregue:** a tela **Comparar cotações** ganha o botão **Imprimir** (folha
+> **Onde o desenvolvimento está:** **2026-12-01 — Etapa 307 entregue:** a janela **Editar fornecedor** da tela do grupo homologado mostra os mesmos avisos
+> da ficha — CNPJ com dígito errado, CNPJ já cadastrado em outro fornecedor e e-mail fora do formato —, sem impedir o salvar (B107, B108).
+> Antes: **2026-12-01 — Etapa 306 entregue:** a tela **Comparar cotações** ganha o botão **Imprimir** (folha
 > limpa, A4 deitada, com a hora da impressão; *Salvar como PDF* pela janela do navegador), e a ficha do fornecedor **avisa** o e-mail fora do
 > formato — sem impedir o salvar (B105, B106). Antes: **2026-12-01 — Etapa 305 entregue:** a tela **Comparar cotações** ganha o botão **Exportar Excel**
 > (duas folhas, preços como números), e a ficha do fornecedor **avisa** o CNPJ com dígito errado e o CNPJ que já é de outro fornecedor —
@@ -717,6 +719,16 @@
   estão) e recusar no salvar (o mesmo motivo da B103: travaria cadastro antigo sem o Compras decidir). O formato é o comum (um `@`, sem
   espaço, domínio com ponto): *"Fulano <fulano@x.com>"* é acusado — é só aviso. **Reversível:** virar recusa é trocar o aviso por erro no
   salvar e pôr a conferência no servidor. `15be1446`.
+- **B107 — 01/12/2026 (Etapa 307): na janela Editar fornecedor do grupo homologado, o aviso de CNPJ repetido usa a lista que a tela já
+  carregou.** A tela do grupo já lê todos os fornecedores ao abrir (e de novo a cada salvar, vincular ou remover); o aviso compara com ela.
+  **Descartado:** uma leitura nova a cada CNPJ completo, como na ficha — só pegaria o fornecedor que outra pessoa cadastrou com a tela
+  aberta, e o aviso não impede nada. Logo depois de salvar, abrir outro fornecedor antes de a lista recarregar compara com a de antes do
+  salvar (uma fração de segundo). **Reversível:** trocar pela leitura da ficha. `b804f03b`.
+- **B108 — 01/12/2026 (Etapa 307): a janela Editar fornecedor do grupo deixa de usar a conferência do navegador.** Sem isso, o navegador
+  barrava *"compras@"* com o balão dele, antes do aviso, e deixava passar *"a@x"* — uma régua diferente da ficha (que nunca usou a do
+  navegador) e um bloqueio que a B106 diz que não existe. **Descartado:** manter o balão (bloqueio parcial e diferente da ficha). A razão
+  social vazia, único campo obrigatório da janela, continua recusada pela própria tela (*"Razão social é obrigatória"*). **Reversível.**
+  `b804f03b`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -899,6 +911,70 @@
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
 
+## Etapa 307 — Avisos de CNPJ e de e-mail também na edição pelo grupo homologado (2026-12-01)
+
+**Em uma frase.** Os avisos de CNPJ com dígito errado, de CNPJ já cadastrado em outro fornecedor e de e-mail fora do formato existiam só na
+ficha do fornecedor; quem editava pelo lápis do cartão em **Compras → Fornecedores homologados → (grupo)** gravava o mesmo cadastro sem ver
+nenhum deles. Agora a janela **Editar fornecedor** do grupo mostra os mesmos três avisos, com as mesmas frases — e, como na ficha, nenhum
+impede o salvar (B107, B108).
+
+### O que há de novo (visível para o usuário)
+
+- **Compras → Fornecedores homologados → (um grupo) → lápis do cartão:** abaixo do CNPJ, em laranja, *"CNPJ inválido. Verifique os
+  dígitos."* e *"CNPJ já cadastrado em outro fornecedor: ⟨nomes⟩. Confira antes de salvar."*; abaixo do E-mail, *"E-mail fora do formato:
+  ⟨o que foi digitado⟩. Confira antes de salvar."*.
+- O e-mail digitado como *"compras@"* não é mais barrado pelo balão do navegador antes de salvar: passa a valer a mesma regra da ficha
+  (aviso, sem bloqueio — B108).
+
+### Por baixo do capô
+
+- Nenhuma rota nova e nada mudou no servidor; o que a janela grava é o mesmo de antes.
+- As regras e as frases são as da ficha do fornecedor (as mesmas funções); a única diferença é de onde vem a lista para o aviso de CNPJ
+  repetido: a da própria tela do grupo, que já trazia todos os fornecedores (B107).
+- A tela do grupo ganhou um segundo arquivo de testes, montado pelo endereço real da tela (o primeiro, dos grupos desativados, existe desde
+  a Etapa 103). A revisão final achou que, ao abrir outro fornecedor, a janela chegava a desenhar por um instante os campos e
+  avisos do anterior; agora ela já abre preenchida com o cadastro clicado.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Editar fornecedor pelo grupo: CNPJ com dígito errado ou repetido salvava sem aviso | Os dois avisos de CNPJ da ficha, abaixo do campo (salva igual) |
+| Editar fornecedor pelo grupo: e-mail fora do formato salvava sem aviso — ou era barrado pelo balão do navegador, conforme o formato | *"E-mail fora do formato: ⟨…⟩. Confira antes de salvar."* abaixo do campo; nada barra o salvar |
+
+### As regras, com o cenário exato
+
+- **RN-307.01** — Abra o lápis de um fornecedor gravado com CNPJ de 14 dígitos errado (ex.: `11.222.333/0001-82`) → *"CNPJ inválido.
+  Verifique os dígitos."* já aparece. Apague e digite `11.222.333` → nada enquanto digita; clique em outro campo → o aviso aparece; volte a
+  digitar → some até sair de novo. CNPJ com letra (*"ISENTO"*) ou vazio → nada. O campo desta janela não tem máscara: com 15 dígitos ou mais,
+  o aviso só aparece ao sair do campo.
+- **RN-307.02** — Digite o CNPJ de outro fornecedor (com ou sem pontuação, de outro grupo, sem grupo ou inativo) → *"CNPJ já cadastrado em
+  outro fornecedor: ⟨razão social, senão nome fantasia, senão "Fornecedor #número"; " (inativo)" quando inativo⟩. Confira antes de
+  salvar."*. O próprio fornecedor nunca acusa a si mesmo. Se a lista de fornecedores não carregou com a tela, esse aviso não aparece.
+- **RN-307.03** — No E-mail digite `compras@acme` → nada enquanto digita; saia do campo → *"E-mail fora do formato: compras@acme. Confira
+  antes de salvar."*. Fornecedor gravado com *"a@x.com; errado"* → ao abrir o lápis, o aviso já cita só *"errado"*.
+- **RN-307.04** — Com qualquer aviso, clique **Salvar** → *"Fornecedor atualizado"*, grava o que foi digitado. *"compras@"* também salva
+  (antes o balão do navegador barrava; B108). Razão social vazia continua recusada: *"Razão social é obrigatória"*.
+- **RN-307.05** — Feche a janela (Cancelar, × ou clicando fora) e abra o lápis de outro fornecedor → os avisos são os do cadastro aberto, sem
+  herdar o "saiu do campo" nem o "digitando" do anterior.
+
+### Roteiro de teste manual (clicável)
+
+1. **Compras → Fornecedores homologados** → abra um grupo com pelo menos um fornecedor → clique no **lápis** do cartão.
+2. No **CNPJ**, digite o CNPJ de outro fornecedor cadastrado → *"CNPJ já cadastrado em outro fornecedor: …"*. Troque o último dígito → *"CNPJ
+   inválido. Verifique os dígitos."*.
+3. No **E-mail**, digite `compras@acme` e clique em outro campo → *"E-mail fora do formato: compras@acme. Confira antes de salvar."*.
+4. Volte o CNPJ e o e-mail ao que eram e clique **Salvar** → *"Fornecedor atualizado"* (se quiser ver que o aviso não barra, salve com o
+   aviso na tela e depois corrija o cadastro).
+
+### O que a etapa NÃO cobre
+
+- Nenhum dos avisos **recusa** o salvar — nem na tela nem no servidor (B103, B106).
+- O CNPJ desta janela continua **sem máscara** (texto livre, como sempre foi); a máscara é da ficha do fornecedor.
+- O aviso de CNPJ repetido usa a lista carregada quando a tela do grupo abriu (recarregada a cada salvar): um fornecedor que outra pessoa
+  cadastrou enquanto a tela estava aberta só entra depois de recarregar a página (B107).
+- A janela **Vincular fornecedor** não tem campos de CNPJ nem de e-mail, e grava o cadastro como está: não avisa nada.
+
 ## Etapa 306 — Imprimir a comparação de cotações; aviso de e-mail fora do formato no fornecedor (2026-12-01)
 
 **Em uma frase.** A comparação de cotações saía em planilha, mas não em papel: quem leva a comparação para a aprovação da compra tinha de
@@ -970,7 +1046,8 @@ impedir o salvar (B105, B106).
 - O e-mail fora do formato **não é recusado** — nem na tela nem no servidor (B106). Digitar e apertar **Enter** salva sem sair do campo: aí o
   aviso não chega a aparecer antes do salvar (aparece ao reabrir a edição).
 - O formato aceito é o comum; um e-mail escrito como *"Fulano <fulano@x.com>"* ou separado por `/` é acusado (só aviso).
-- O aviso de e-mail é da ficha do fornecedor (página e F2); os modais antigos da tela do grupo homologado não o têm.
+- ~~O aviso de e-mail é da ficha do fornecedor (página e F2); os modais antigos da tela do grupo homologado não o têm.~~ **Desde a Etapa
+  307** a janela *Editar fornecedor* do grupo homologado tem os avisos de CNPJ e de e-mail (`b804f03b`).
 
 ## Etapa 305 — A comparação de cotações no Excel; aviso de CNPJ com erro ou repetido no fornecedor (2026-12-01)
 
