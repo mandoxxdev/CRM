@@ -1,0 +1,13 @@
+*Planejamento — Almoxarifado: o nome dos tipos e a vírgula no Extrato, na tela Movimentações e no relatório*
+_01/12/2026_
+
+*1. O nome dos tipos no Extrato do material e no relatório Histórico de movimentações*
+No Extrato do material e na coluna Tipo do relatório Histórico de movimentações (tela e planilha), o tipo aparece com o nome cru (SAIDA, ENTRADA_COMPRA, TRANSFERENCIA), enquanto o painel inicial e a tela Movimentações já mostram Saída, Entrada por compra, Transferência. Os dois passam a usar os mesmos nomes e as mesmas cores; o relatório mantém o código numa coluna ao lado, para quem usa o filtro por tipo.
+Tempo estimado: *45min*
+
+*2. A fração com vírgula na tela Movimentações e no Extrato*
+Na tela Movimentações e no Extrato do material, a quantidade e os saldos com fração saem com ponto ("1.5"), enquanto o painel inicial já usa vírgula ("1,5"). As duas telas passam a escrever os números como o resto do sistema. A planilha do relatório continua com números de verdade, que somam.
+Tempo estimado: *45min*
+
+*Total estimado: 1h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
