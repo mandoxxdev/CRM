@@ -861,3 +861,85 @@ describe('FornecedorForm — Etapa 305: aviso de CNPJ', () => {
     expect([aviso('duplicado'), aviso('invalido'), listaLida()]).toEqual([null, null, 0]);
   });
 });
+
+/**
+ * Etapa 306 (RN-306.05 a 08, B106) — o aviso de e-mail fora do formato na ficha, pela página real. Só aviso: o Salvar continua e o
+ * corpo é o mesmo.
+ */
+describe('FornecedorForm — Etapa 306: aviso de e-mail', () => {
+  const aviso = () => container.querySelector('[data-testid="aviso-email-invalido"]');
+  const remontar = () => {
+    act(() => root.unmount());
+    root = createRoot(container);
+  };
+
+  test('(306f1) RN-306.06 digitando nao avisa; ao sair avisa (role status, classe dos avisos); digitar de novo esconde ate sair', async () => {
+    await renderEm('/compras/fornecedores/novo');
+    await digitar('email', 'compras@acme');
+    expect(aviso()).toBeNull();
+    await sairDoCampo('email');
+    expect(aviso().textContent).toBe('E-mail fora do formato: compras@acme. Confira antes de salvar.');
+    expect(aviso().getAttribute('role')).toBe('status');
+    expect(aviso().className).toBe('fornecedor-aviso-campo');
+    expect(alerta()).toBeNull();
+    await digitar('email', 'compras@acme.com');
+    expect(aviso()).toBeNull();
+    await sairDoCampo('email');
+    expect(aviso()).toBeNull();
+    await digitar('email', 'compras@acme.');
+    expect(aviso()).toBeNull();
+    await sairDoCampo('email');
+    expect(aviso()).not.toBeNull();
+    await digitar('email', '');
+    await sairDoCampo('email');
+    expect(aviso()).toBeNull();
+  });
+
+  test('(306f2) RN-306.07 com o aviso, o POST sai com o e-mail como digitado', async () => {
+    await renderEm('/compras/fornecedores/novo');
+    await digitar('razao', 'Nova Acme');
+    await digitar('email', 'compras arroba acme');
+    await sairDoCampo('email');
+    expect(aviso()).not.toBeNull();
+    await submeter();
+    expect(api.post).toHaveBeenCalledTimes(1);
+    expect(api.post.mock.calls[0][1].email).toBe('compras arroba acme');
+    expect(alerta()).toBeNull();
+  });
+
+  test('(306f3) RN-306.05/06/07 edicao de cadastro antigo com dois enderecos: avisa ao abrir so o pedaco ruim; o PUT sai igual', async () => {
+    api.get.mockImplementation((url) => (url === '/compras/fornecedores/7'
+      ? Promise.resolve({ data: { ...FORNECEDOR_7, email: 'contato@tecnopar.com.br; vendas tecnopar' } })
+      : respostaPadrao(url)));
+    await renderEm('/compras/fornecedores/editar/7');
+    expect(aviso().textContent).toBe('E-mail fora do formato: vendas tecnopar. Confira antes de salvar.');
+    await submeter();
+    expect(api.put).toHaveBeenCalledTimes(1);
+    expect(api.put.mock.calls[0][1].email).toBe('contato@tecnopar.com.br; vendas tecnopar');
+    // metade positiva: os dois bons, separados por virgula, nao avisam
+    api.get.mockImplementation((url) => (url === '/compras/fornecedores/7'
+      ? Promise.resolve({ data: { ...FORNECEDOR_7, email: 'contato@tecnopar.com.br, vendas@tecnopar.com.br' } })
+      : respostaPadrao(url)));
+    remontar();
+    await renderEm('/compras/fornecedores/editar/7');
+    expect(campo('email').value).toBe('contato@tecnopar.com.br, vendas@tecnopar.com.br');
+    expect(aviso()).toBeNull();
+  });
+
+  test('(306f4) RN-306.06 a consulta do CNPJ preenche um e-mail fora do formato: avisa sem passar pelo campo', async () => {
+    api.get.mockImplementation((url) => (url === `/cnpj/${CNPJ_VALIDO}`
+      ? Promise.resolve({ data: { ...RESPOSTA_CNPJ, data: { ...RESPOSTA_CNPJ.data, email: 'acme(at)acme.com.br' } } })
+      : respostaPadrao(url)));
+    await renderEm('/compras/fornecedores/novo');
+    await digitar('cnpj', CNPJ_VALIDO);
+    await sairDoCampo('cnpj');
+    expect(campo('email').value).toBe('acme(at)acme.com.br');
+    expect(aviso().textContent).toBe('E-mail fora do formato: acme(at)acme.com.br. Confira antes de salvar.');
+  });
+
+  test('(306f5) RN-306.08 os avisos de CNPJ usam a mesma classe generica', async () => {
+    await renderEm('/compras/fornecedores/novo');
+    await digitar('cnpj', '11.222.333/0001-82');
+    expect(container.querySelector('[data-testid="aviso-cnpj-invalido"]').className).toBe('fornecedor-aviso-campo');
+  });
+});

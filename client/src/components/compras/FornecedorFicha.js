@@ -8,6 +8,7 @@ import {
   AVISO_CNPJ_INVALIDO, avisoCnpjDuplicado, cnpjSoComDigitos, fornecedoresComMesmoCnpj, nomeNoAvisoCnpj,
 } from '../../utils/cnpj';
 import { formatarCPF, validarCPF, CPF_INVALIDO, CPF_E_CNPJ } from '../../utils/cpf';
+import { emailsForaDoFormato, avisoEmailForaDoFormato } from '../../utils/email';
 import { getFotoUrlFornecedor, uploadFotoFornecedor, recusaDaFotoFornecedor, TIPOS_FOTO_FORNECEDOR } from './fotoFornecedor';
 import './FornecedorForm.css';
 
@@ -185,6 +186,12 @@ const FornecedorFicha = ({
       .catch(() => {});
     return () => { vivo = false; };
   }, [cnpjParaConferir, fornecedorId]);
+
+  /* ── Etapa 306: aviso de e-mail fora do formato (RN-306.05/06, B106) — só aviso, o salvar não muda ── */
+  // Digitando, não avisa; ao sair do campo, sim. Valor que chega sem digitação (edição aberta, consulta do CNPJ) avisa direto.
+  const [emailDigitando, setEmailDigitando] = useState(false);
+  const emailsRuins = emailsForaDoFormato(form.email);
+  const avisoEmail = !emailDigitando && emailsRuins.length > 0;
 
   /* ── CNPJ ─────────────────────────────────────────────────────────── */
   const buscarCNPJ = useCallback(async (cnpjMascarado) => {
@@ -370,10 +377,10 @@ const FornecedorFicha = ({
                 </div>
                 {/* Etapa 305: role="status", não "alert" — o alert é o erro do salvar, e isto não impede salvar (B103). */}
                 {avisoCnpjInvalido && (
-                  <div role="status" data-testid="aviso-cnpj-invalido" className="fornecedor-aviso-cnpj">{AVISO_CNPJ_INVALIDO}</div>
+                  <div role="status" data-testid="aviso-cnpj-invalido" className="fornecedor-aviso-campo">{AVISO_CNPJ_INVALIDO}</div>
                 )}
                 {cnpjDuplicados.length > 0 && (
-                  <div role="status" data-testid="aviso-cnpj-duplicado" className="fornecedor-aviso-cnpj">
+                  <div role="status" data-testid="aviso-cnpj-duplicado" className="fornecedor-aviso-campo">
                     {avisoCnpjDuplicado(cnpjDuplicados.map(nomeNoAvisoCnpj).join(', '))}
                   </div>
                 )}
@@ -435,7 +442,12 @@ const FornecedorFicha = ({
               </Campo>
               <Campo id="fornecedor-email" label="E-mail">
                 <input id="fornecedor-email" data-testid="fornecedor-email" type="email"
-                  value={form.email} onChange={(e) => set('email', e.target.value)} />
+                  value={form.email} onChange={(e) => { setEmailDigitando(true); set('email', e.target.value); }}
+                  onBlur={() => setEmailDigitando(false)} />
+                {/* Etapa 306: role="status", como os do CNPJ — não impede salvar (B106). */}
+                {avisoEmail && (
+                  <div role="status" data-testid="aviso-email-invalido" className="fornecedor-aviso-campo">{avisoEmailForaDoFormato(emailsRuins)}</div>
+                )}
               </Campo>
             </div>
           </section>
