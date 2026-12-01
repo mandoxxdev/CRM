@@ -5,7 +5,7 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-11-30 (Etapa 282 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-11-30 (Etapa 283 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 30/11/2026: Etapa 281 (Compras) fechada** — na lista de cotações a lixeira só aparece na cotação que ainda não gerou
 > pedido, como o *Gerar pedido* (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 281; decisão B96 de lá).
@@ -15,7 +15,12 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o
 > próximo era o item 5 (saída com lote valida a prateleira do lote, C543) — **feito na Etapa 239**, abaixo.
 >
-> **O desenvolvimento parou aqui: Etapa 282 fechada — 2026-11-30.** **Salvar um cliente ou uma oportunidade que não existe mais avisa:**
+> **O desenvolvimento parou aqui: Etapa 283 fechada — 2026-11-30.** **Num material com Controle por lote, o lote que só tem saldo em prateleira
+> bloqueada:** a requisição e a Fila mostram só o que a entrega aceita, e a entrega que chegaria a ele é recusada antes de dar baixa (antes,
+> com outro lote cobrindo parte, a recusa vinha depois de tirar esse lote do estoque) — D (275) 1 e C565; estimativa própria de 30/11. **Sem
+> consulta antes do deploy.** **Nenhum clique foi dado** (roteiro na seção da 283). **Onde parou, exatamente:** a **283 está fechada**; a próxima
+> é o **C566** (a janela de entrega da requisição pré-preenche o que a Fila mostra), no fim do plano da 283.
+> *Antes:* **Etapa 282 fechada — 2026-11-30.** **Salvar um cliente ou uma oportunidade que não existe mais avisa:**
 > *"Cliente não encontrado"* / *"Oportunidade não encontrada"* em vez de "atualizado com sucesso" sem gravar nada; o mesmo para desativar
 > cliente, excluir oportunidade e salvar ou excluir atividade (D (138); núcleo/Comercial, estimativa própria de 30/11). **Sem consulta antes
 > do deploy.** **Nenhum clique foi dado** (roteiro na seção da 282). **Onde parou, exatamente:** a **282 está fechada**; a próxima está no fim
@@ -7557,6 +7562,41 @@ calado).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor) provam,
 escrito para você conferir à mão — em especial o passo 1 pela conferência da nota não foi medido na tela.
+## Etapa 283 — O lote que só está em prateleira bloqueada: a requisição mostra o que a entrega aceita (ENTREGUE — 2026-11-30)
+
+**Em uma frase:** num material com *Controle por lote*, quando o que sobra de um lote está só numa prateleira bloqueada, a tela da requisição e a
+Fila deixam de oferecer essas peças para entregar, e a entrega que chegaria a elas é recusada antes de dar baixa — antes, a tela oferecia e a
+entrega recusava ao confirmar, às vezes depois de já ter tirado do estoque as peças de outro lote.
+
+| Antes | Agora |
+|---|---|
+| Entregue o item que levou as 3 de *A-01*, o outro item (a última peça do lote está em *B-01*, bloqueada) mostrava **1** e a entrega recusava | Mostra **0**; a entrega continua recusando, nada sai |
+| *L1* só em *B-01* (bloqueada) e *L2* com 2 livres; requisição de 3 → mostrava 3; entregar 3 dava erro **com 2 já baixadas** | Mostra **2**; entregar 3 → erro **antes** de baixar; entregar 2 → passa |
+| *L2* com 2 em *A-01* e 1 em *B-01* (bloqueada), requisição de 3 | Igual: mostra 3 e entrega |
+| Dois itens do mesmo material (1 e 2) e o *L2* com 1 em *A-01* e 2 em *B-01* (bloqueada): a **Fila** mostrava **1 e 2**, e entregar os dois juntos dava erro | A Fila mostra **1 e 0** — o que sai junto, na ordem do pedido (abrindo a requisição, cada item mostra o que entrega sozinho) |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Entre como **administrador**. Crie um material com *Controle por lote*.
+2. **Movimentações → Entrada**: 1 no lote *L1* em *B-01*; 2 no lote *L2* em *A-01*.
+3. Uma requisição de 3 do material; aprove e separe **sem** escolher prateleira. **Localizações**: bloqueie *B-01*.
+4. Abra a requisição → **Confira:** o item mostra **2** para entregar (na **Fila** também).
+5. **Entregar** 3 → **Confira:** *"⟨material⟩: Localização B-01 está bloqueada"*; o *L2* continua com 2 em **Lotes e Séries**; o item com 0 entregue.
+6. **Entregar** 2 → **Confira:** passa; o *L2* zera.
+7. Desbloqueie *B-01* e abra a requisição → **Confira:** o item mostra **1**; entregar 1 passa (sai do *L1*).
+8. (Dois itens) Outro material com *Controle por lote*: **Entrada** de 1 no *L1* em *B-01*, de 1 no *L2* em *A-01* e de 2 no *L2* em *B-01*.
+   Requisição com dois itens do material (1 e 2), separados sem escolher prateleira; bloqueie *B-01*. **Fila de separação** → **Confira:** os
+   itens mostram **1** e **0** para entregar. **Entregar** só o primeiro (1) → passa.
+
+**O que esta etapa NÃO cobre:** o item cuja parte automática sai em duas saídas (a da reserva e a que passa dela) — a tela conta uma saída só, e a
+entrega confere e recusa antes de baixar; item separado de várias prateleiras, item com número de série e material que aceita saldo negativo ficam
+como antes (limitação **D (283)** do documento de novidades). A janela de **Entregar** da requisição, com dois itens do mesmo material, ainda soma
+os dois e pode sugerir 1 e 2 no exemplo do passo 8 — a entrega recusa sem tirar nada (**C566**, a próxima). E o "Sai de" escolhido só pelo lote,
+num lote que só está em prateleira bloqueada, entregue junto com outro item, ainda dá erro depois de baixar o outro item (**C567**, anterior).
+
+*Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor, pela rota) provam, escrito para você
+conferir à mão.
+
 
 ## Etapa 282 — Salvar um cliente ou uma oportunidade que não existe mais avisa (ENTREGUE — 2026-11-30)
 
@@ -7769,7 +7809,7 @@ antes de baixar qualquer coisa, em vez de dar erro depois de já ter tirado as p
 5. **Entregar** só o primeiro (3) → **Confira:** passa, de *A-01*.
 
 **O que esta etapa NÃO cobre:** depois do passo 5, o segundo item mostra 1 para entregar e a entrega recusa com *"Localização B-01 está
-bloqueada"*, sem baixar (**D (275)** 1 do documento de novidades); a conferência do sucateamento olha o bloqueado do material inteiro (**D (275)**
+bloqueada"*, sem baixar (**D (275)** 1 do documento de novidades — *resolvido na Etapa 283: mostra 0*); a conferência do sucateamento olha o bloqueado do material inteiro (**D (275)**
 2); material **sem** controle por lote com saldo em lote (**C558**, a próxima).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor, pela rota e pelo serviço) provam,

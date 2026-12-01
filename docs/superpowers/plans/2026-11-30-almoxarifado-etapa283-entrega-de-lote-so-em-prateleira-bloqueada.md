@@ -56,13 +56,13 @@ Nenhuma rota, coluna nem campo novo.
 
 ## Tasks
 
-- [ ] **T1** (tronco) — teste `entregaLoteSoNaPrateleiraBloqueada.api.test.js` (RN-283.01 a .07), vermelho sobre HEAD.
-- [ ] **T2** (tronco) — `cabeAntesDoLoteSoNaBloqueada` (nova, só lê) + marca `so_bloqueado` em `lotesParaOAutomatico` (aditivo); a conferência
+- [x] **T1** (tronco) — `f0caaab0` (4 vermelhos sobre HEAD na primeira versão; 12 cenários no commit) — teste `entregaLoteSoNaPrateleiraBloqueada.api.test.js` (RN-283.01 a .07), vermelho sobre HEAD.
+- [x] **T2** (tronco) — `f0caaab0`. **Divergiu do plano:** em vez de `cabeAntesDoLoteSoNaBloqueada` + marca `so_bloqueado`, `lotesAteABloqueada` + `simularAteABloqueada` (a Fase 2 mostrou que uma baixa anterior drena a livre de um lote e a seguinte o encontra só na bloqueada: a conta por soma não bastava). Texto original: `cabeAntesDoLoteSoNaBloqueada` (nova, só lê) + marca `so_bloqueado` em `lotesParaOAutomatico` (aditivo); a conferência
   ganha a segunda passada (depois das recusas de lote impedido e E2); `tetoDaEntregaPeloLote` usa a mesma conta quando os dois gatilhos de antes
   não valem. Controle positivo por sabotagem (perl, cópia, md5).
-- [ ] **T3** — o teste da 275 (`[RN-275.06 o caminho]`) dizia "o detalhe mostra 1 — declarado, D (275) 1": passa a conferir 0.
-- [ ] **T4** — Fase 5 (revisor fresco, adversarial, sonda executada).
-- [ ] **T5** — fechamento (`fechar-etapa`, sem 7½ e 8).
+- [x] **T3** — `f0caaab0`. — o teste da 275 (`[RN-275.06 o caminho]`) dizia "o detalhe mostra 1 — declarado, D (275) 1": passa a conferir 0.
+- [x] **T4** — rodada (achados e tratamento na seção "Fase 5" abaixo; correção em `af78ea24`). — Fase 5 (revisor fresco, adversarial, sonda executada).
+- [x] **T5** — FECHAHASH. — fechamento (`fechar-etapa`, sem 7½ e 8).
 
 ## Pontos de atenção
 
@@ -71,3 +71,57 @@ Nenhuma rota, coluna nem campo novo.
 - Não afrouxa a porta: a recusa só antecipa o que o motor recusava no meio do laço.
 - Fora: material sem controle de lote (Etapa 276: sai "sem lote"), item com série, o lote com guarda (a fila já só traz o livre das prateleiras
   usáveis).
+
+## Fase 5 — revisor fresco (adversarial, sonda executada) e o que virou cada achado
+
+O revisor rodou um diferencial pela rota (300 cenários aleatórios, serviço de `f0caaab0~1` × `f0caaab0`): **nenhuma entrega que passava antes
+passou a ser recusada**. Achados:
+
+- **T1 (regressão do `f0caaab0`, corrigida em `af78ea24`).** Item separado de duas prateleiras — 2 do *L2* em *A-01* (a origem) e 1 **sem lote**
+  em *C-01* (a outra prateleira da caixa, Etapa 270) — com o *L1* só em *B-01* bloqueada: o detalhe e a Fila mostravam **2** e a entrega aceitava
+  **3** (a parte de *C-01* sai por endereço antes do automático). `tetoAteABloqueada` ignorava as outras prateleiras ('2p'). **Agora** devolve
+  null (o número de antes) quando o item tem outras partes efetivas — a mesma exclusão da prévia da porta (Fase 2, achado 5). Teste
+  `[RN-283.12]`; sabotagem (tirar a guarda) derruba só ele.
+- **T6 (corrigida em `af78ea24`).** Dois itens do mesmo material (4 e 3; *L1* 2 só em *B-01*, *L2* 2 em *A-01* e 3 em *B-01*, 2 sem lote): a Fila
+  dividia o teto somado (`dividirTetoDoLote`) e mostrava **4 e 1**; juntos, a porta recusava (a 1ª baixa leva 2 de *A-01* e 2 de *B-01*; a 2ª
+  encontra o *L2* só na bloqueada). **Agora** a Fila passa os itens do mesmo material por `dividirAteABloqueadaNaFila`: o um clique de cada item
+  tira da guarda dele e as partes automáticas são baixas simuladas em sequência, na ordem do pedido (`baixarNaSimulacao`, a mesma da porta) —
+  cada item leva até o que uma baixa alcança depois das anteriores (4 e 0; no caso da RN-283.08, 1 e 0). Só diminui o número. Testes
+  `[RN-283.13]`, `[RN-283.13b]`; sabotagem (tirar a chamada) derruba os dois e o `.14`.
+- **T5 (corrigida em `af78ea24`).** A prévia nomeava outra prateleira bloqueada que não a do motor (*B-01* em vez de *C-01*): a simulação mantinha
+  a ordem da 1ª fila (o lote que começou livre na frente), e o motor refaz a fila por vencimento. **Agora** cada grupo (com livre / só na
+  bloqueada) vai na ordem de vencimento (`fefo` lido de `listarLotesDoMaterial`). Teste `[RN-283.14]`; sabotagem (ordem neutra) derruba ele
+  **pela asserção da frase** (`Z274B-01` em vez de `Z274C-01`).
+- **T2 (declarado, não corrigido — D (283) 1, agora medido).** A parte automática do item dividida em duas baixas (a reserva e o que passa dela):
+  o teto conta uma baixa só (mostra 3) e a porta recusa antes de baixar (sonda do revisor: 400, livro vazio).
+- **T3 (anterior à etapa; registrado como C567, não corrigido).** "Sai de" só pelo lote (sem prateleira) num lote que só está em prateleira
+  bloqueada, com outro item antes na mesma entrega: a recusa vem depois de baixar o outro item (igual antes e depois do `f0caaab0`).
+- **Detalhe com dois itens (achado desta rodada; registrado como C566).** A janela de entrega do detalhe pré-preenche pela conta somada da tela
+  (`maxEntregaNaTela` com `saldo_entregavel_lote` = o teto do item sozinho): no caso do T6 ela sugere 4 e 1, e a porta recusa antes de baixar. A
+  Fila já mostra 4 e 0. Consertar mexe na tela — a próxima tarefa.
+- **Lacunas de teste fechadas:** bloqueada em *C-01* e não só em *B-01* (`[RN-283.14]`, `[RN-283.15]`); o '2p' (`[RN-283.12]`); a Fila com dois
+  itens do mesmo material (`[RN-283.13]`, `[RN-283.13b]`, `[RN-283.14]`).
+
+Sondas do revisor re-rodadas sobre a correção: T1 3/3 e entrega 3 (200); T5 recusa nomeando *SC-01*, livro vazio; T6 Fila [4,0] e [1,0];
+diferencial de 300 cenários: nenhuma entrega que passava passou a ser recusada, e a Fila só diminui (nunca passa do detalhe); entregar junto o que a Fila mostra: 112 passam e 11 recusam (com `f0caaab0`: 99 e 24) — os 11 recusavam igual antes (a reserva dividida da D (283) 1, a E2 e a origem bloqueada).
+
+## Próxima tarefa detalhada — C566: a janela de entrega do detalhe pré-preenche o que a Fila mostra
+
+- **O defeito:** `quantidadesIniciaisEntrega` (`client/src/components/almoxarifado/RequisicoesList.js`) divide `saldo_entregavel_lote` (o teto do
+  item **sozinho**) entre os irmãos do mesmo material somando o que cada um tira; com o lote só na bloqueada, a 2ª baixa pode encontrar um lote
+  drenado (T6) e a soma promete mais do que a porta aceita junto.
+- **Contrato proposto (aditivo):** `GET /api/almoxarifado/requisicoes/:id` ganha por item `saldo_entregavel_na_ordem` (número, só quando a regra
+  vale) = o resultado de `dividirAteABloqueadaNaFila` sobre os itens da requisição na ordem do pedido (a mesma função da Fila, sem mudar). A tela
+  pré-preenche `min(maxEntregaNaTela(...), saldo_entregavel_na_ordem)`; o máximo digitável (`maxHoje`) não muda — digitar acima continua
+  recusado pela porta, antes de baixar.
+- **Pontos de atenção:** os campos do item sozinho (`quantidade_entregavel`, `saldo_entregavel*`) não mudam (vários testes os ancoram); Jest da
+  tela (`RequisicoesList`) com `</dev/null`; o caso do item com '2p' fica fora como na Fila.
+- **Já pronto, não reabrir:** a prévia da porta (`simularAteABloqueada`), o teto do item sozinho (`tetoAteABloqueada`) e a divisão da Fila.
+
+## Verificação (rodada depois de `af78ea24`)
+
+- `entregaLoteSoNaPrateleiraBloqueada.api.test.js`: **17/17**; `entregaDosDoisItensDoLote` 6/6, `saidaLotePrateleiraDoLote` 14/14,
+  `entregaLoteImpedido` 33/33, `entregaComPadraoBloqueada` 12/12.
+- `npm run test:almoxarifado`: **44 passou, 0 falhou**.
+- `npm run test:api` (suíte inteira, sozinha): SUITERESULT
+- Cliente: não mudou nesta etapa (nem o Jest nem o build da tela foram rodados — nada a verificar ali).
