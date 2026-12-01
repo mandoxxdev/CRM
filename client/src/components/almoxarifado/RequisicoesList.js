@@ -2093,6 +2093,8 @@ const RequisicoesList = () => {
                     ['Tipo', TIPO_REQUISICAO_LABELS[detalhe.tipo_requisicao] || detalhe.tipo_requisicao || '—'],
                     ['Departamento', detalhe.departamento || '—'],
                     ['OS / Referência', detalhe.os_referencia || '—'],
+                    // Etapa 294 (RN-294.06, B1698): o projeto gravado; sem ele, o da OS cadastrada (do mesmo cliente) — dito "(da OS)".
+                    ['Projeto', detalhe.projeto_nome ? `${detalhe.projeto_nome}${detalhe.projeto_da_os ? ' (da OS)' : ''}` : '—'],
                     ['Urgência', URGENCIA_INFO[detalhe.urgencia]?.label || detalhe.urgencia],
                     ['Data', formatDate(detalhe.created_at)],
                     ...(detalhe.valor_total != null ? [['Valor Total', formatMoeda(detalhe.valor_total)]] : []),
