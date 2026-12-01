@@ -17,10 +17,17 @@ Medido antes (Fase 0, sobre `a177ec55`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | O estorno do Ajuste que nao mudou o total mostra 0 | 1h | Etapa 296 (a regua e a paridade) ~1h; leitura em quatro portas, sem motor | 1h | Etapa 300, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa300-estorno-do-ajuste-e-virgula-nas-mensagens.md` | horas.js, grupo "Etapa 300" | — | — | — |
-| 2 | A virgula nas recusas de saldo, na recontagem, no Rendimento e nas Regras de aprovacao | 1h | Etapas 298-299 mediram 0,4-0,8 h por pacote de virgula; aqui com mensagens do servidor e testes literais | 1h | idem | idem | — | — | — |
+| 1 | O estorno do Ajuste que nao mudou o total mostra 0 | 1h | Etapa 296 (a regua e a paridade) ~1h; leitura em quatro portas, sem motor | 1h | Etapa 300, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa300-estorno-do-ajuste-e-virgula-nas-mensagens.md` | horas.js, grupo "Etapa 300" | 0,7 h (pacote, rateado 1:1) | 30min | `58ae0492`, `a31c69cd` |
+| 2 | A virgula nas recusas de saldo, na recontagem, no Rendimento e nas Regras de aprovacao | 1h | Etapas 298-299 mediram 0,4-0,8 h por pacote de virgula; aqui com mensagens do servidor e testes literais | 1h | idem | idem | (no pacote) | 30min | `d7231df7`, `bec9994f`, `a31c69cd` |
 
 Minimo de 45min por item (pedido do pacote).
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 300=Etapa 300|estorno do ajuste|estorno-do-ajuste"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,7 h pelo horas.js (grupo "Etapa 300", depois do commit de fechamento `a31c69cd`), rateada 1:1 pela execucao estimada e arredondada
+para cima: 30min por item, 1h no total. Estimado 2h (o minimo pedido e a regua de motor), realizado 1h: a regua das telas e a funcao da virgula ja
+existiam (Etapas 295-299); o item 1 foi so leitura. A revisao final achou quatro testes que montavam a recusa com o numero cru, corrigidos dentro do
+tempo. Conclusao para o WhatsApp: `conclusao_2026-12-01_estorno-do-ajuste-e-virgula-nas-mensagens.txt`.

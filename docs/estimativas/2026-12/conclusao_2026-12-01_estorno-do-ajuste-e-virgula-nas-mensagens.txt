@@ -1,0 +1,7 @@
+*Concluído — Almoxarifado: o estorno do ajuste sem mudança e a vírgula nas mensagens que faltavam*
+_01/12/2026_
+
+1. O estorno de um ajuste que não mudou o total passa a mostrar 0 — estimado 1h · realizado 30min
+2. A vírgula nas mensagens de saldo insuficiente, na recontagem, no rendimento e nas regras de aprovação — estimado 1h · realizado 30min
+
+*Total: estimado 2h · realizado 1h*
