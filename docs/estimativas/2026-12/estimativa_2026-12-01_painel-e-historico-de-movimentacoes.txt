@@ -1,0 +1,13 @@
+*Planejamento — Almoxarifado: o painel inicial e o relatório Histórico de movimentações*
+_01/12/2026_
+
+*1. O cartão Últimas movimentações do painel inicial com o selo ESTORNADA e o nome dos tipos*
+No cartão Últimas movimentações do painel inicial, uma movimentação estornada aparece como se valesse, alguns tipos aparecem com o nome cru (TRANSFERENCIA, ESTORNO, RESERVA) e a quantidade com fração sai com ponto ("1.5"). O cartão passa a mostrar o selo ESTORNADA com a linha esmaecida, os mesmos nomes da tela Movimentações (Transferência, Estorno, Reserva) e a fração com vírgula ("1,5"), como o resto do sistema.
+Tempo estimado: *45min*
+
+*2. O relatório Histórico de movimentações mostra quanto o Ajuste tirou ou pôs*
+No relatório Histórico de movimentações, na tela e na planilha, o Ajuste de 10 para 7 aparece com quantidade 7 (o novo total), enquanto a tela Movimentações, o extrato e o painel já mostram 3. O relatório passa a usar a mesma conta (quanto o estoque mudou) e ganha a coluna Saldo antes, ao lado de Saldo após, para conferir a conta.
+Tempo estimado: *1h*
+
+*Total estimado: 1h45*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
