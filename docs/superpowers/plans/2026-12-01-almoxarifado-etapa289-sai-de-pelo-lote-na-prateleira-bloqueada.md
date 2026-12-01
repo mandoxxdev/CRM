@@ -95,8 +95,8 @@ Cenario base (material com lote, sem serie, padrao P-01 livre): L2 2 em A-01, L1
   automatico e o reler; C2 o reler pela regra da 232 → o reler; C3 `!!` no lugar de `=== true` → o `=== true`; C4 sem a precedencia do impedido →
   o impedido; C5 sem a frase → o automatico. As 11 suites `RequisicoesEntrega*` 94/94.
 - [x] **Fase 2** — revisor fresco (abaixo).
-- [ ] **T3** — Fase 5 (revisor fresco, sondas executadas, a diferencial RN-289.09).
-- [ ] **T4** — suites sozinhas; fechamento.
+- [x] **T3** — Fase 5 (revisor fresco, sondas executadas, a diferencial RN-289.09) — achado absorvido em `444441f9` (abaixo).
+- [x] **T4** — suites sozinhas; fechamento (numeros na Verificacao).
 
 ## Fase 2 (revisor fresco, uma passada, leitura)
 
@@ -121,3 +121,59 @@ Cenario base (material com lote, sem serie, padrao P-01 livre): L2 2 em A-01, L1
 - A trava: a simulacao so le, dentro da `entregarSemTrava`, sob as duas travas na entrega de verdade; nada novo grava.
 - O codigo da recusa e o da primeira bloqueada com saldo > folga na ordem do motor (`padrao` primeiro, depois a maior, depois o id), relida
   depois das tiradas simuladas.
+
+## Fase 5 (revisor fresco, adversarial, sondas executadas e mantidas no scratchpad `e289-f5`, fora do repositorio)
+
+**Diferencial (RN-289.09):** 3000 cenarios aleatorios (sementes 11-13 mistas, 21-23 focadas em so lote; 2503 com so lote, 2229 com so lote e
+prateleira bloqueada, 613 com serie), cada um em dois processos — o `requisitionService.js` de `584b1751` injetado no cache do `require` num, o novo
+no outro. Controle positivo: uma copia sabotada (recusa com qualquer linha bloqueada) acusou 14 aceitos-depois-recusados em 200. Antigo 618 aceitos /
+2382 recusados; novo 618 / 2382. **Nenhum aceito antes e recusado agora**, nenhuma frase mudada nas recusas que ja vinham antes da baixa, aceitos com
+as mesmas saidas. 78 recusas antigas baixavam estoque; **73 agora recusam sem baixar**; as 5 restantes, iguais antes e depois, eram todas de material
+com saldo negativo e a padrao bloqueada (achado 1). A previa mudou em 90 cenarios, sempre para a frase com que a entrega recusa. 390 entregas com serie
+marcada pelo campo novo: nenhuma aceita pelo servidor.
+
+1. **[media, reproduzido, absorvido — `444441f9`, `[RN-289.11]`]** material com saldo negativo, padrao bloqueada, so lote depois de outro item: o
+   motor confere a **padrao** (nao a prateleira do lote) e recusava com o outro item baixado (fisico 3 → 1). → a mesma conferencia da padrao na
+   simulacao, antes de qualquer baixa. Sabotagens S10/S11 → .11. **Diferencial refeita** (1500 cenarios, sementes 11, 12, 21): 0 aceitos antes e
+   recusados agora, 0 frases mudadas, 34 de 35 recusas que moviam agora sem mover; a que sobra nao tem so lote (par + planejada + par, material com
+   saldo negativo e a padrao bloqueada na parte automatica) — declarada em D (289) 3.
+- Lido e nao quebrou: a ordem das conferencias (depois da 278/283, antes do `if (simular)`), a trava (so le, dentro da `entregarSemTrava`), a ordem
+  `ordemDoMotor` igual a `ORDEM_LINHAS_DO_LOTE_SQL(true)` (inclusive padrao nula), `fatiasDoSoLote`.
+
+## Divergencias do plano
+
+- B1686 dizia que o pedaco com serie nao tirava nada da simulacao (o motor tiraria pelas series): **estava errado** (Fase 2, achado 1) — a entrega nao
+  pede `saidaPelaSerie`; o pedaco com serie tira igual, `[RN-289.10]`.
+- RN-289.05e e RN-289.10 nasceram na revisao do plano; o cenario da linha sem endereco da RN-289.07 mudou no controle positivo (S7: mover a linha nao
+  derrubava; inserir uma linha sem endereco ao lado da bloqueada derruba).
+- A numeracao: RN-289.08 e a tela; RN-289.09 a diferencial (Fase 5); RN-289.10 a da Fase 2; RN-289.11 a da Fase 5.
+- O "saldo negativo fica de fora" da B1686 estava incompleto: o motor confere a padrao nesse material (Fase 5); a conferencia entrou.
+
+## Retro (4 numeros)
+
+- Rodadas de correcao ate verde: 2 (Fase 2 — a serie tira igual, antes do commit; Fase 5 — a padrao do saldo negativo).
+- Achados: Fase 2 — 7 itens (1 absorvido, 2 ja cobertos com cenario novo, 1 de redacao, 1 declarado em D, 2 de sonda/leitura); Fase 5 — 1 reproduzido
+  e absorvido. Ruido: 0.
+- Paralelismo: tronco num executor; T2 (tela) contra o contrato depois do tronco; as revisoes rodaram em paralelo com a tela e a documentacao.
+- Defeito que escapou: (preencher na etapa seguinte). Da 288: nenhum apontado.
+
+## Proxima tarefa detalhada — D (289) 1: a parte automatica do item com serie e lote entra na conferencia antes da baixa
+
+- **O defeito:** o pedaco **automatico** (passada 2) de item com serie em material com lote vai ao motor com `lote_id` = o lote das series e sem
+  endereco (`requisitionService.js`, `baixar`: `seriesPorItem.get(item.id)?.loteSeries`), e o motor confere o endereco do lote
+  (`validarEnderecoDoLoteNaSaida`). Exemplo (Fase 2, achado 5): item separado de A-01/L1 (1), entregue 2 com S1 (A-01) e S2 (L1, B-01 bloqueada) → a
+  passada 0 esvazia A-01 e o automatico recusa depois de baixar.
+- **Caminho provavel:** estender `soLoteAteABloqueada` aos pedacos da passada 2 de item com serie com `loteSeries` (depois de todos os da passada 1 e
+  da '2p'). O obstaculo: a '2p' de material com serie (Etapa 270 grava a outra prateleira tambem com serie) tira por endereco antes da passada 2 —
+  simular a '2p' de serie (ou excluir o material com '2p') para nao recusar a mais. A 283 deixa o material com serie fora (`foraDaPreviaDoLote`).
+- **Prova:** a diferencial da 289 (no scratchpad, fora do repositorio) adaptada para series com quantidade acima do separado.
+- **Ja pronto, nao reabrir:** a simulacao do so lote (B1686), o campo da lista de series e a janela (B1687), a previa da 287.
+- Candidatos depois: **C571** (o automatico que tira de prateleira bloqueada — muda o que a entrega aceita, pede decisao), **D (287) 1**.
+
+## Verificacao (rodada depois de `444441f9`, cada suite sozinha)
+
+- `npm run test:api` (`NODE_OPTIONS=--max-old-space-size=4096`): **702/706 arquivos OK**; os 4 que falham sao os aceitos, de outro desenvolvedor
+  (`listasNotificacoesPortao`, `propostaBilingueTemplate`, `propostaModeloPortao`, `propostaPdfExigeLogin` — rodados sozinhos depois, os 4 saem
+  com 1). `entregaSoLoteNaPrateleiraBloqueada.api.test.js` **10/10** dentro dela.
+- `npm run test:almoxarifado`: **44 passou, 0 falhou**. `test:validation` 4/0, `test:safealter` 3/0, `test:sqlite` 16/0.
+- Cliente (depois de `33301bd6`; a 444441f9 so mexe no servidor): Jest **273/273 suites, 3509/3509 testes**; `CI=true react-scripts build` saida 0.
