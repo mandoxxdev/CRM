@@ -113,3 +113,33 @@ das medidas e na leitura do histórico).
   spec 09, mapa, guia, manual, este plano.
 
 ## Estado
+
+- [x] **Estimativa** — `c8f251cc` (1h15; a lista de 30/11 dizia 2h a 3h — a ligação já existia, ver Fase 0).
+- [x] **Fase 2** — revisor fresco, 5 achados, todos aceitos: (1) o 404 *"Ferramenta não encontrada"* (instrumento desativado com a janela aberta)
+  fora da recarga → entrou na RN-286.08; (2) a seleção sobrevivia à recarga (o select mostrava *"sem instrumento"* com o id no estado, ou o recusado
+  seguia escolhido) → a recarga limpa a linha; (3) a restrição da baixa revertida → D (286) 1; (4) T3 não é integração → renomeado; (5) a
+  situação conferida fora de trava → D (286) 2. Q2, Q3 sem problema; Q4: QUALIDADE recebe `status` e `restricao` pela lista branca da rota.
+- [x] **T1 (tronco, servidor)** — `c4a3facd`. `medidasInspecao.api.test.js` 30/30. Controle positivo: tirar `AVARIADA` da lista derruba (10c) e
+  (10d); conferir a calibração antes da situação derruba (10f). (10g) (ato não parcial) **não foi sabotado**: pela leitura, a validação inteira
+  roda antes de qualquer gravação desde a 27 (o defeito parece inalcançável por este caminho); o cenário fica como guarda, sem prova de que sabe falhar.
+- [x] **T2 (galho, tela)** — `3f259dae` (com o plano). `InspecoesAlmoxarifado.test.js` 54/54. Seis sabotagens, cada uma derrubando o cenário certo
+  (lista sem `AVARIADA` → (5b)/(5d); sem rótulo de restrição → (5c); sem o 404 na recarga → (5e); sem limpar a seleção → (5d) e, depois de
+  reforçado com a asserção do payload, (5e) — **antes do reforço o (5e) passava com a seleção presa**, porque o select sem a opção mostra vazio
+  de qualquer jeito; a vencida vencendo a situação → (5b); sem o aviso → (5c)).
+- [x] **T3** — a literal do servidor pela rota ((10d)) e a mesma frase no toast ((5d)), copiada à mão (não é integração; Fase 2, achado 4).
+- [x] **Fase 5** — revisor fresco com sondas executadas: **nenhum defeito de comportamento** no servidor nem na tela (QUALIDADE e usuário sem
+  perfil recebem `status`/`restricao`; a ordem e o antes-do-claim conferidos; `ferramenta_id` em texto recusado igual; a recarga atrasada
+  não pousa na janela nova). **Achado real, de teste:** quatro sabotagens da tela passavam os 54 cenários — (A) sem a guarda `aberturaRef` na
+  recarga, (B) a frase de calibração fora da recarga, (C) a limpeza só por situação (o vencido continuava escolhido), (D) o aviso de restrição
+  em instrumento que não mede. A afirmação de T2 acima ("cada sabotagem derrubando o cenário certo") **valia para as seis feitas, não para a
+  regra inteira**. Novos (5f) (calibração vencida: recarga e payload sem o instrumento) e (5g) (recarga atrasada de janela fechada) e o fim do
+  (5c) (instrumento que não mede, escolhido à força, sem aviso): **56/56**, e as quatro sabotagens agora caem — A → (5g), B e C → (5f), D → (5c).
+  Ruído: zero. Também medido (baixo, por desenho): status desconhecido/sujo no banco (`EM_CALIBRACAO`, minúsculo, espaço) mede — inalcançável
+  pela API (todas as transições usam as constantes; o schema de edição não aceita `status`).
+
+## Retro
+
+- Rodadas de correção até verde: 1 (o reforço da Fase 5, só teste).
+- Achados: Fase 2 — 5 reais, 0 ruído; Fase 5 — 1 real (4 lacunas de teste), 0 ruído.
+- Paralelismo: nenhum galho paralelo de fato (T2 rodou depois de T1, contra o contrato); sem retrabalho.
+- Defeito que escapou: preencher na etapa seguinte.

@@ -793,6 +793,10 @@ describe('InspecoesAlmoxarifado — medidas do plano de inspeção (Etapa 29)', 
     expect(textoModal()).toContain('Este instrumento voltou da manutenção em uso com restrição: Só medida interna. Confira antes de medir.');
     preencher(selectInstrumento(0), '13');
     expect(textoModal()).toContain('Este instrumento voltou da manutenção em uso com restrição. Confira antes de medir.');
+    // Fase 5: o instrumento que não mede não mostra o aviso da restrição, mesmo escolhido à força (a opção é desabilitada)
+    preencher(selectInstrumento(0), '14');
+    expect(selectInstrumento(0).value).toBe('14');
+    expect(textoModal()).not.toContain('voltou da manutenção');
     preencher(selectInstrumento(0), '11');
     await clicarBotaoModal('Salvar');
     expect(payloadEnviado().medidas[0]).toEqual({ plano_id: 1, valor_medido: '10.01', ferramenta_id: 11 });
@@ -854,6 +858,61 @@ describe('InspecoesAlmoxarifado — medidas do plano de inspeção (Etapa 29)', 
     await clicarBotaoModal('Salvar');
     const ultimo = api.post.mock.calls[api.post.mock.calls.length - 1][1];
     expect(ultimo.medidas[0]).toEqual({ plano_id: 1, valor_medido: '10.01' });
+  });
+
+  test('(5f) [RN-286.08] recusa por calibração vencida também busca a lista de novo e larga o instrumento vencido (Fase 5)', async () => {
+    planoDoBanco = [PLANO_DIAMETRO];
+    await renderizar();
+    await abrirDecisao(0);
+    preencher(inputMedida(0), '10.01');
+    preencher(selectInstrumento(0), '1');
+    // A calibração do Paquímetro (1) venceu com a janela aberta.
+    ferramentasDoBanco = FERRAMENTAS.map((f) => (f.id === 1 ? { ...f, calibracao_vigente: false } : f));
+    api.post.mockRejectedValueOnce({ response: { status: 400, data: { error: 'Ferramenta com calibração vencida ou sem calibração registrada (Paquímetro)' } } });
+    await clicarBotaoModal('Salvar');
+    await act(async () => {});
+    expect(chamadasGet('/almoxarifado/ferramentas')).toHaveLength(2);
+    expect([...selectInstrumento(0).options].find((o) => o.value === '1').textContent).toBe('Paquímetro (PAQ-1) (calibração vencida)');
+    expect(selectInstrumento(0).value).toBe('');
+    api.post.mockResolvedValueOnce({ data: { success: true, medidas_registradas: 1, divergencia_dimensional: 0 } });
+    await clicarBotaoModal('Salvar');
+    const ultimo = api.post.mock.calls[api.post.mock.calls.length - 1][1];
+    expect(ultimo.medidas[0]).toEqual({ plano_id: 1, valor_medido: '10.01' });
+  });
+
+  test('(5g) [RN-286.08] a recarga atrasada de uma janela fechada não mexe na janela aberta depois (Fase 5)', async () => {
+    planoDoBanco = [PLANO_DIAMETRO];
+    let soltarRecarga;
+    let chamadas = 0;
+    const getPadrao = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => {
+      if (url === '/almoxarifado/ferramentas') {
+        chamadas += 1;
+        // a 2ª chamada é a recarga da janela A: fica pendurada e volta com o Paquímetro avariado
+        if (chamadas === 2) return new Promise((resolve) => { soltarRecarga = resolve; });
+      }
+      return getPadrao(url, cfg);
+    });
+    await renderizar();
+    await abrirDecisao(0);
+    preencher(inputMedida(0), '10.01');
+    preencher(selectInstrumento(0), '1');
+    api.post.mockRejectedValueOnce({ response: { status: 400, data: { error: 'Ferramenta avariada não pode ser usada em medição (Paquímetro)' } } });
+    await clicarBotaoModal('Salvar');
+    await act(async () => {});
+    expect(chamadas).toBe(2);
+    // Fecha a janela A e abre a B, que escolhe o Paquímetro (que, nela, mede).
+    await clicarBotaoModal('Cancelar');
+    await abrirDecisao(0);
+    preencher(inputMedida(0), '10.02');
+    preencher(selectInstrumento(0), '1');
+    expect(selectInstrumento(0).value).toBe('1');
+    // A recarga de A chega agora: não pode pousar em B.
+    await act(async () => {
+      soltarRecarga({ data: FERRAMENTAS.map((f) => (f.id === 1 ? { ...f, status: 'AVARIADA' } : f)) });
+    });
+    expect(selectInstrumento(0).value).toBe('1');
+    expect([...selectInstrumento(0).options].find((o) => o.value === '1').textContent).toBe('Paquímetro (PAQ-1)');
   });
 
   test('(6) recusa do servidor vai literal ao toast e o modal continua aberto com os valores', async () => {
