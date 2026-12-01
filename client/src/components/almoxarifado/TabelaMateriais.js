@@ -13,6 +13,7 @@
  */
 import React, { useMemo } from 'react';
 import { FiSearch, FiImage, FiPackage, FiAlertTriangle } from 'react-icons/fi';
+import { numeroPtBr } from './quantidadeDoMovimento'; // Etapa 298 (RN-298.04, B1702): a fracao com virgula
 import { resolveMaterialPhotoUrl } from '../../utils/resolveMaterialPhotoUrl';
 import { prefixarAlmoxarifado } from '../../utils/localizacaoLabel';
 import { SkeletonTable } from '../SkeletonLoader';
@@ -36,7 +37,7 @@ export const DICA_LOTE_IMPEDIDO = 'Em lote bloqueado, reprovado ou vencido, fora
   + 'até o lote ser liberado na tela Lotes e Séries. O extrato mostra os dois números.';
 export const temLoteImpedido = (m) => m.lote_impedido != null && Number.isFinite(Number(m.lote_impedido))
   && Number(m.lote_impedido) > 0;
-export const seloLoteImpedido = (m) => `${Number(m.lote_impedido)}${m.unidade ? ` ${m.unidade}` : ''} em lote impedido`;
+export const seloLoteImpedido = (m) => `${numeroPtBr(m.lote_impedido)}${m.unidade ? ` ${m.unidade}` : ''} em lote impedido`;
 
 // Etapa 260 (RN-260.02, B1610): a linha abaixo do nome — os fornecedores da seção Fornecedores do material (até três, depois "+N").
 // Sem nenhum vinculado, o texto antigo do Fornecedor Principal que a 212 não converteu (marcado como antigo); sem os dois, nada.
@@ -223,11 +224,11 @@ export function TabelaMateriais({ materiais, loading, renderAcoes, mostrarCadast
                       <div className="almox-stock-bar">
                         <div className={`almox-stock-fill ${status.cls}`} style={{ width: `${pct}%` }} />
                       </div>
-                      <span style={{ fontWeight: 600 }}>{m.quantidade_atual}</span>
+                      <span style={{ fontWeight: 600 }}>{numeroPtBr(m.quantidade_atual)}</span>
                       <span style={{ color: 'var(--gmp-text-light)', fontSize: '0.8rem' }}>{m.unidade}</span>
                     </div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--gmp-text-light)' }}>
-                      Mín: {m.quantidade_minima > 0 ? m.quantidade_minima : '—'} · Máx: {m.quantidade_maxima > 0 ? m.quantidade_maxima : '—'}
+                      Mín: {m.quantidade_minima > 0 ? numeroPtBr(m.quantidade_minima) : '—'} · Máx: {m.quantidade_maxima > 0 ? numeroPtBr(m.quantidade_maxima) : '—'}
                     </div>
                     {/* Etapa 223 (RN-223.08, B1482): quanto do estoque esta em lote impedido — so com numero > 0 (o campo so vem
                         quando a tela pede: a do Compras nao pede, RN-223.09). */}

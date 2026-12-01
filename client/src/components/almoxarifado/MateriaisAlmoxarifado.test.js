@@ -606,9 +606,9 @@ describe('MateriaisAlmoxarifado — o selo de lote impedido (Etapa 223)', () => 
     expect(selo('IMP-001').textContent.trim()).toBe('6 PC em lote impedido');
     expect(selo('IMP-001').getAttribute('title')).toBe(DICA);
     expect(linhaDe('IMP-001').textContent).toContain('10');
-    expect(selo('IMP-007').textContent.trim()).toBe('2.5 KG em lote impedido');
+    expect(selo('IMP-007').textContent.trim()).toBe('2,5 KG em lote impedido'); // Etapa 298 (RN-298.04): a virgula
     // Fase 5 (mutacoes C1, C2): menos de 1 e material inativo tambem mostram
-    expect(selo('IMP-008').textContent.trim()).toBe('0.5 KG em lote impedido');
+    expect(selo('IMP-008').textContent.trim()).toBe('0,5 KG em lote impedido');
     expect(selo('IMP-009').textContent.trim()).toBe('6 PC em lote impedido');
   });
 

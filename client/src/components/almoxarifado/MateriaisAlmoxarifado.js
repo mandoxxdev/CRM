@@ -17,6 +17,7 @@ import PlanoInspecaoModal from './PlanoInspecaoModal';
 import { FiltrosMateriais, TabelaMateriais, estaInativo } from './TabelaMateriais';
 import { AVISO_CADASTRO_NO_COMPRAS, ROTAS_ALMOXARIFADO_CONSULTA } from './rotasCadastroMaterial';
 import { montarEtiquetaMaterial } from '../../utils/etiquetasPdf';
+import { numeroPtBr } from './quantidadeDoMovimento'; // Etapa 298 (RN-298.04, B1702): a fracao com virgula
 import './Almoxarifado.css';
 
 // Etapa 26: a lista de categorias saiu daqui (era a TERCEIRA cópia hardcoded — a que a varredura
@@ -288,7 +289,7 @@ const MateriaisAlmoxarifado = () => {
                 <div style={{ background: 'var(--gmp-bg)', borderRadius: 8, padding: '12px 16px', marginBottom: 16, border: '1px solid var(--gmp-border)' }}>
                   <div style={{ fontWeight: 700, color: 'var(--gmp-text)' }}>{selectedMaterial.nome}</div>
                   <div style={{ fontSize: '0.8rem', color: 'var(--gmp-text-light)', marginTop: 4 }}>
-                    Saldo atual: <strong>{selectedMaterial.quantidade_atual} {selectedMaterial.unidade}</strong>
+                    Saldo atual: <strong>{numeroPtBr(selectedMaterial.quantidade_atual)} {selectedMaterial.unidade}</strong>
                   </div>
                 </div>
 

@@ -67,10 +67,10 @@ describe('AlmoxarifadoDashboard — cartão "Tempo médio de recebimento" (Etapa
   test('(+) média 6.5 h e mediana 4 h: "6.50h", legenda com a janela efetiva e a mediana', async () => {
     await renderizar(com({ media_horas: 6.5, mediana_horas: 4, considerados: 3, incompletos: 0 }));
     expect(kpi()).toBeTruthy();
-    expect(kpi().textContent).toBe('6.50h');
+    expect(kpi().textContent).toBe('6,50h'); // Etapa 298 (RN-298.04): a virgula
     const cartao = kpi().closest('.almox-kpi-card').textContent;
     expect(cartao).toContain('Tempo médio de recebimento');
-    expect(cartao).toContain('Janela de 45 dias · da chegada à entrada no estoque · mediana 4.00h');
+    expect(cartao).toContain('Janela de 45 dias · da chegada à entrada no estoque · mediana 4,00h');
     expect(cartao).not.toContain('fora da conta');
     expect(secao().querySelectorAll('.almox-kpi-card').length).toBe(5);
   });
@@ -81,6 +81,7 @@ describe('AlmoxarifadoDashboard — cartão "Tempo médio de recebimento" (Etapa
     const cartao = kpi().closest('.almox-kpi-card').textContent;
     expect(cartao).toContain('sem recebimentos concluídos no período');
     expect(cartao).not.toContain('mediana');
+    expect(cartao).not.toContain('0,00h'); // Etapa 298: a virgula (com ponto, passaria sem provar nada)
     expect(cartao).not.toContain('0.00h');
     expect(cartao).not.toMatch(/undefined|NaN|null/);
     expect(cartao).toContain('Tempo médio de recebimento'); // metade positiva: o cartão está lá

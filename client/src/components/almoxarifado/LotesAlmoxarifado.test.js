@@ -245,7 +245,7 @@ describe('LotesAlmoxarifado', () => {
     await clicarAcao(1, 'Anexar certificado');
     selecionarArquivo(campoPorLabel('Arquivo (PDF ou imagem)'), new File(['x'], 'c.pdf', { type: 'application/pdf' }));
     await clicarBotaoModal('Anexar');
-    const texto = '2.5 KG reservado(s) para quem esperava este material (2 requisição(ões)).';
+    const texto = '2,5 KG reservado(s) para quem esperava este material (2 requisição(ões)).';
     expect(toast.info).toHaveBeenNthCalledWith(1, texto);
     expect(toast.info).toHaveBeenNthCalledWith(2, texto);
   });

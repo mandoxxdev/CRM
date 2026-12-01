@@ -7,6 +7,7 @@ import {
 import api from '../../services/api';
 import { prefixarAlmoxarifado } from '../../utils/localizacaoLabel';
 import AvisoSomenteLeitura from './AvisoSomenteLeitura';
+import { numeroPtBr } from './quantidadeDoMovimento'; // Etapa 298 (RN-298.04, B1702): a fracao com virgula
 import './Almoxarifado.css';
 
 /* ===================== TAB FAMÍLIAS DE MATERIAL ===================== */
@@ -251,7 +252,7 @@ const FamiliasDeMaterial = ({ rotas, podeGravar = false, aviso = null, linkDoIte
             <tr key={item.id}>
               <td><span style={{ fontFamily: 'monospace', color: '#4facfe' }}>{item.codigo}</span></td>
               <td>{item.nome}</td>
-              <td>{item.quantidade_atual} {item.unidade}</td>
+              <td>{numeroPtBr(item.quantidade_atual)} {item.unidade}</td>
               <td style={{ color: 'var(--gmp-text-light)', fontSize: '0.8rem' }}>
                 {prefixarAlmoxarifado(item.localizacao, item.almoxarifado_codigo) || '—'}
               </td>

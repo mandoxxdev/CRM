@@ -16,6 +16,7 @@ import EtiquetasPdfModal from './EtiquetasPdfModal';
 import AvisoDaListaRecusada from './AvisoDaListaRecusada';
 import { montarEtiquetaRetalho } from '../../utils/etiquetasPdf';
 import { formatLocalizacaoLabel } from '../../utils/localizacaoLabel';
+import { numeroPtBr } from './quantidadeDoMovimento'; // Etapa 298 (RN-298.04, B1702): a fracao com virgula
 import './Almoxarifado.css';
 
 /**
@@ -755,7 +756,7 @@ const SobrasAlmoxarifado = () => {
                           </div>
                         )}
                       </td>
-                      <td>{s.quantidade} {s.material_unidade || ''}</td>
+                      <td>{numeroPtBr(s.quantidade)} {s.material_unidade || ''}</td>
                       <td>{s.classificacao || '—'}</td>
                       <td><span className={`almox-badge almox-badge-${info.cls}`}>{info.label}</span></td>
                       <td>{s.solicitante_nome || '—'}</td>
@@ -930,7 +931,7 @@ const SobrasAlmoxarifado = () => {
                         <select className="almox-form-select" value={form.lote_origem_id}
                           onChange={(e) => setForm((f) => ({ ...f, lote_origem_id: e.target.value }))}>
                           <option value="">Selecionar lote...</option>
-                          {lotesOrigem.map((l) => <option key={l.id} value={l.id}>{l.codigo} — saldo {l.saldo}</option>)}
+                          {lotesOrigem.map((l) => <option key={l.id} value={l.id}>{l.codigo} — saldo {numeroPtBr(l.saldo)}</option>)}
                         </select>
                       </div>
                     )}
@@ -1146,7 +1147,7 @@ const SobrasAlmoxarifado = () => {
                     <select className="almox-form-select" value={formSuc.lote_id}
                       onChange={(e) => setFormSuc((f) => ({ ...f, lote_id: e.target.value }))}>
                       <option value="">Selecionar lote...</option>
-                      {lotesSuc.map((l) => <option key={l.id} value={l.id}>{l.codigo} — saldo {l.saldo}</option>)}
+                      {lotesSuc.map((l) => <option key={l.id} value={l.id}>{l.codigo} — saldo {numeroPtBr(l.saldo)}</option>)}
                     </select>
                   </div>
                 )}

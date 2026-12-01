@@ -997,7 +997,7 @@ describe('MovimentacoesAlmoxarifado — aviso do pedido de compra no estorno (Et
     }) } });
     await estornar();
     expect(toast.success).toHaveBeenCalledWith('Movimentação estornada!');
-    expect(toast.info.mock.calls).toEqual([['Pedido de compra PC-0007: o saldo a receber voltou a 0.3']]);
+    expect(toast.info.mock.calls).toEqual([['Pedido de compra PC-0007: o saldo a receber voltou a 0,3']]); // Etapa 298 (RN-298.04): a virgula
     expect(toast.error).not.toHaveBeenCalled();
   });
 

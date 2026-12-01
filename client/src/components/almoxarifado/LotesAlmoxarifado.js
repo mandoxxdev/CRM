@@ -13,6 +13,7 @@ import { montarEtiquetaLote, montarEtiquetaSerie } from '../../utils/etiquetasPd
 // gravado e nunca visualizável: a tela só o lia como booleano ("Certificado anexado").
 import { resolveMaterialPhotoUrl } from '../../utils/resolveMaterialPhotoUrl';
 import { formatarInstanteDoBanco } from '../../utils/dataLocal';
+import { numeroPtBr } from './quantidadeDoMovimento'; // Etapa 298 (RN-298.04, B1702): a fracao com virgula
 import './Almoxarifado.css';
 
 /**
@@ -80,7 +81,7 @@ const proximoStatusSugerido = (atual) => (atual === 'ATIVO' ? 'BLOQUEADO' : 'ATI
 export const textoReservaDaLiberacao = (data) => {
   const r = data && data.reservado_para_quem_esperava;
   if (!r || !(Number(r.quantidade) > 0)) return null;
-  return `${r.quantidade}${r.unidade ? ` ${r.unidade}` : ''} reservado(s) para quem esperava este material (${r.requisicoes} requisição(ões)).`;
+  return `${numeroPtBr(r.quantidade)}${r.unidade ? ` ${r.unidade}` : ''} reservado(s) para quem esperava este material (${r.requisicoes} requisição(ões)).`;
 };
 const avisarReservaDaLiberacao = (data) => {
   const t = textoReservaDaLiberacao(data);
@@ -565,7 +566,7 @@ const LotesAlmoxarifado = () => {
                     <td style={{ fontSize: '0.85rem' }}>{l.fornecedor_nome || '—'}</td>
                     <td style={{ fontSize: '0.85rem' }}>{l.nota_fiscal || '—'}</td>
                     <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>
-                      {l.saldo} {materialSelecionado?.unidade || ''}
+                      {numeroPtBr(l.saldo)} {materialSelecionado?.unidade || ''}
                     </td>
                     <td>
                       <div className="almox-actions">

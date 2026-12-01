@@ -126,7 +126,7 @@ describe('AlmoxarifadoDashboard — cartões de indicadores (RN-06)', () => {
   test('cartão de giro mostra o índice exato da fixture e a janela efetiva na legenda', async () => {
     await renderizar();
     const secao = secaoIndicadores();
-    expect(secao.querySelector('[data-testid="kpi-giro"]').textContent).toBe('0.50');
+    expect(secao.querySelector('[data-testid="kpi-giro"]').textContent).toBe('0,50'); // Etapa 298 (RN-298.04): a virgula
     expect(secao.textContent).toContain('Janela de 45 dias');
   });
 
@@ -142,7 +142,7 @@ describe('AlmoxarifadoDashboard — cartões de indicadores (RN-06)', () => {
   test('cartão de atendimento mostra as horas exatas da fixture e legenda "todo o histórico" (NÃO janelado — desvio declarado)', async () => {
     await renderizar();
     const secao = secaoIndicadores();
-    expect(secao.querySelector('[data-testid="kpi-atendimento"]').textContent).toBe('7.25h');
+    expect(secao.querySelector('[data-testid="kpi-atendimento"]').textContent).toBe('7,25h'); // Etapa 298 (RN-298.04)
     expect(secao.textContent).toContain('todo o histórico');
     // O cartão de atendimento não pode citar a janela em dias, ao contrário dos outros dois.
     const legendaAtendimento = secao.querySelector('[data-testid="kpi-atendimento"]')
@@ -191,7 +191,7 @@ describe('AlmoxarifadoDashboard — falha localizada do endpoint de indicadores'
     await clicar(botao('Tentar novamente', secao));
 
     expect(secaoIndicadores().querySelector('[data-testid="indicadores-erro"]')).toBeNull();
-    expect(secaoIndicadores().querySelector('[data-testid="kpi-giro"]').textContent).toBe('0.50');
+    expect(secaoIndicadores().querySelector('[data-testid="kpi-giro"]').textContent).toBe('0,50'); // Etapa 298 (RN-298.04): a virgula
   });
 
   test('rede fora do ar SÓ no indicadores (sem response) mostra o painel, e nunca derruba o dashboard inteiro', async () => {

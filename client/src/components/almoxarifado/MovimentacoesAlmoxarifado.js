@@ -727,9 +727,9 @@ const MovimentacoesAlmoxarifado = () => {
     if (!Number.isFinite(saldo) || saldo <= 0) return;
     const numero = pc.numero || `#${pc.id}`;
     if (pc.reaberto === true) {
-      toast.info(`Pedido de compra ${numero} reaberto: faltam ${saldo} para receber`);
+      toast.info(`Pedido de compra ${numero} reaberto: faltam ${numeroPtBr(saldo)} para receber`);
     } else {
-      toast.info(`Pedido de compra ${numero}: o saldo a receber voltou a ${saldo}`);
+      toast.info(`Pedido de compra ${numero}: o saldo a receber voltou a ${numeroPtBr(saldo)}`);
     }
   };
 
@@ -960,7 +960,7 @@ const MovimentacoesAlmoxarifado = () => {
                           projeto do dono, recusada pelo motor em qualquer outro caso). */}
                       {materiais.map(m => (
                         <option key={m.id} value={m.id}>
-                          {rotuloMaterialComDono(m, `${m.codigo} — ${m.nome} (Saldo: ${m.quantidade_atual} ${m.unidade})`)}
+                          {rotuloMaterialComDono(m, `${m.codigo} — ${m.nome} (Saldo: ${numeroPtBr(m.quantidade_atual)} ${m.unidade})`)}
                         </option>
                       ))}
                     </select>
@@ -1178,7 +1178,7 @@ const MovimentacoesAlmoxarifado = () => {
                               onClick={() => { destinoDeSugestao.current = true; setForm((f) => ({ ...f, localizacao_destino_id: String(s.localizacao_id) })); }}
                               title={s.endereco_completo}>
                               {s.codigo} · {s.motivo === 'PADRAO' ? 'padrão do material'
-                                : s.motivo === 'JA_TEM_O_MATERIAL' ? `já tem este material (${s.quantidade_no_endereco})` : 'vazia'}
+                                : s.motivo === 'JA_TEM_O_MATERIAL' ? `já tem este material (${numeroPtBr(s.quantidade_no_endereco)})` : 'vazia'}
                             </button>
                           ))}
                         </div>
@@ -1241,15 +1241,15 @@ const MovimentacoesAlmoxarifado = () => {
                             const vencidoLiberado = l.vencido && l.vencimento_liberado;
                             return (
                               <option key={l.id} value={l.id} disabled={!loteDisponivelParaTipo(l, form.tipo)}>
-                                {l.codigo} — saldo {l.saldo}
+                                {l.codigo} — saldo {numeroPtBr(l.saldo)}
                                 {/* Etapa 241 (C542, RN-241.05): o livre do lote (a reserva é do material) quando é menor que o saldo — só na
                                     Saída e na Perda: a Transferência não confere o livre no motor. */}
                                 {TIPOS_SAIDA_LOTE.includes(form.tipo) && l.livre != null && Number(l.livre) + 1e-9 < Number(l.saldo)
-                                  ? ` — livre ${l.livre}` : ''}
+                                  ? ` — livre ${numeroPtBr(l.livre)}` : ''}
                                 {/* Etapa 264 (RN-264.05, B1623): as peças presas no lote (quarentena, reprovação, terceiros), que o
                                     livre já desconta — só na Saída e na Perda, onde o motor confere. */}
                                 {TIPOS_SAIDA_LOTE.includes(form.tipo) && Number(l.bloqueado_no_lote) > 1e-6
-                                  ? ` (${l.bloqueado_no_lote} ${Number(l.bloqueado_no_lote) < 2 ? 'bloqueada' : 'bloqueadas'} no lote)` : ''}
+                                  ? ` (${numeroPtBr(l.bloqueado_no_lote)} ${Number(l.bloqueado_no_lote) < 2 ? 'bloqueada' : 'bloqueadas'} no lote)` : ''}
                                 {l.data_validade ? ` — vence ${l.data_validade}` : ''}
                                 {vencidoLiberado ? ' (vencido, liberado)' : l.vencido ? ' (vencido)' : ''}
                                 {l.status !== 'ATIVO' ? ` (${l.status.toLowerCase()})` : ''}
@@ -1518,7 +1518,7 @@ const MovimentacoesAlmoxarifado = () => {
               <div style={{ background: 'var(--gmp-bg)', borderRadius: 8, padding: '12px 16px', marginBottom: 16, border: '1px solid var(--gmp-border)' }}>
                 <div style={{ fontWeight: 700, color: 'var(--gmp-text)' }}>{estornoTarget.material_nome}</div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--gmp-text-light)', marginTop: 4 }}>
-                  {tipoInfo(estornoTarget.tipo).label} de {estornoTarget.quantidade} {estornoTarget.unidade} em {formatDate(estornoTarget.created_at)}
+                  {tipoInfo(estornoTarget.tipo).label} de {numeroPtBr(estornoTarget.quantidade)} {estornoTarget.unidade} em {formatDate(estornoTarget.created_at)}
                 </div>
               </div>
               <div className="almox-field">

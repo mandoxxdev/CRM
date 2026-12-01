@@ -40,4 +40,16 @@ export function numeroPtBr(n) {
   return (r === 0 ? 0 : r).toLocaleString('pt-BR', { maximumFractionDigits: 6 });
 }
 
+/**
+ * Etapa 298 (RN-298.04, B1702) — o numero com um numero fixo de casas, em pt-BR ("0,50", "6,50", "1.234,57"): os indicadores do painel inicial
+ * (giro, tempo medio de atendimento e de recebimento), que escreviam `toFixed(2)` com ponto. Sem numero, como `numeroPtBr`.
+ */
+export function numeroPtBrFixo(n, casas) {
+  if (n === null || n === undefined || n === '') return '';
+  const v = Number(n);
+  if (!Number.isFinite(v)) return String(n);
+  const r = Number(v.toFixed(casas));
+  return (r === 0 ? 0 : r).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+}
+
 export default quantidadeDoMovimento;

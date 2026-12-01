@@ -6,7 +6,7 @@ import { getEffectiveUser } from '../../services/permissionsCache';
 import api from '../../services/api';
 import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
-import { quantidadeDoMovimento, numeroPtBr } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05); Etapa 296 (RN-296.03): a virgula
+import { quantidadeDoMovimento, numeroPtBr, numeroPtBrFixo } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05); Etapa 296 (RN-296.03): a virgula
 import { tipoDoMovimento } from './tiposDeMovimento'; // Etapa 296 (RN-296.01, B1700): os nomes da tela Movimentacoes
 import { hojeLocalISO } from '../../utils/dataLocal';
 import { FiPackage, FiAlertTriangle, FiDollarSign, FiActivity, FiArrowRight, FiRefreshCw, FiClock, FiAlertOctagon, FiFileText, FiCheckCircle, FiLayers, FiClipboard, FiMap, FiSettings, FiTruck, FiTrendingUp } from 'react-icons/fi';
@@ -374,7 +374,7 @@ const AlmoxarifadoDashboard = () => {
               <div className="almox-kpi-card">
                 <div className="almox-kpi-icon primary"><FiTrendingUp /></div>
                 <div className="almox-kpi-info">
-                  <div className="almox-kpi-value" data-testid="kpi-giro">{indicadores.giro.indice.toFixed(2)}</div>
+                  <div className="almox-kpi-value" data-testid="kpi-giro">{numeroPtBrFixo(indicadores.giro.indice, 2)}</div>
                   <div className="almox-kpi-label">Giro de estoque</div>
                   <div style={{ fontSize: '0.7rem', color: 'var(--gmp-text-light)' }}>
                     {/* Revisao final (lente A I2): D4 exige a aproximacao ESCRITA na tela — a
@@ -397,7 +397,7 @@ const AlmoxarifadoDashboard = () => {
                 <div className="almox-kpi-icon purple"><FiClock /></div>
                 <div className="almox-kpi-info">
                   <div className="almox-kpi-value" data-testid="kpi-atendimento">
-                    {indicadores.atendimento_requisicoes.media_horas.toFixed(2)}h
+                    {numeroPtBrFixo(indicadores.atendimento_requisicoes.media_horas, 2)}h
                   </div>
                   <div className="almox-kpi-label">Tempo médio de atendimento</div>
                   <div style={{ fontSize: '0.7rem', color: 'var(--gmp-text-light)' }}>
@@ -441,12 +441,12 @@ const AlmoxarifadoDashboard = () => {
                     <div className="almox-kpi-icon warning"><FiClock /></div>
                     <div className="almox-kpi-info">
                       <div className="almox-kpi-value" data-testid="kpi-tempo-recebimento">
-                        {temMedia ? `${tr.media_horas.toFixed(2)}h` : '—'}
+                        {temMedia ? `${numeroPtBrFixo(tr.media_horas, 2)}h` : '—'}
                       </div>
                       <div className="almox-kpi-label">Tempo médio de recebimento</div>
                       <div style={{ fontSize: '0.7rem', color: 'var(--gmp-text-light)' }}>
                         Janela de {indicadores.janela_dias} dias · da chegada à entrada no estoque
-                        {temMedia && temMediana ? ` · mediana ${tr.mediana_horas.toFixed(2)}h` : ''}
+                        {temMedia && temMediana ? ` · mediana ${numeroPtBrFixo(tr.mediana_horas, 2)}h` : ''}
                       </div>
                       {!temMedia && (
                         <div style={{ fontSize: '0.7rem', color: 'var(--gmp-text-light)' }}>
@@ -494,9 +494,9 @@ const AlmoxarifadoDashboard = () => {
                     </div>
                     <div className="almox-alerta-qtd">
                       <span style={{ fontWeight: 700, color: status === 'critico' ? 'var(--gmp-error)' : 'var(--gmp-warning)' }}>
-                        {m.quantidade_atual}
+                        {numeroPtBr(m.quantidade_atual)}
                       </span>
-                      <span style={{ color: 'var(--gmp-text-light)', fontSize: '0.75rem' }}> / {m.quantidade_minima} {m.unidade}</span>
+                      <span style={{ color: 'var(--gmp-text-light)', fontSize: '0.75rem' }}> / {numeroPtBr(m.quantidade_minima)} {m.unidade}</span>
                     </div>
                   </div>
                 );

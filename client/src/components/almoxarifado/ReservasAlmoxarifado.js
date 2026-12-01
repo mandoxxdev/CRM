@@ -9,6 +9,7 @@ import { useAuth } from '../../context/AuthContext';
 import AvisoDaListaRecusada, { OpcaoForaDaLista } from './AvisoDaListaRecusada';
 import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { hojeLocalISO } from '../../utils/dataLocal';
+import { numeroPtBr } from './quantidadeDoMovimento'; // Etapa 298 (RN-298.04, B1702): a fracao com virgula
 import './Almoxarifado.css';
 
 /**
@@ -46,12 +47,12 @@ const statusInfo = (s) => STATUS.find((x) => x.value === s) || { label: s || '�
 export const AVISO_LOTE_IMPEDIDO_RESERVA = 'Peças em lote bloqueado, reprovado ou vencido não entram na reserva.';
 // Etapa 222 (RN-222.09, B1478): o mesmo aviso com o numero do material escolhido (lido do extrato).
 export const avisoLoteImpedidoComNumero = (n, unidade) =>
-  `${n}${unidade ? ` ${unidade}` : ''} deste material estão em lote bloqueado, reprovado ou vencido e não entram na reserva.`;
+  `${numeroPtBr(n)}${unidade ? ` ${unidade}` : ''} deste material estão em lote bloqueado, reprovado ou vencido e não entram na reserva.`;
 // Etapa 223 (RN-223.10, B1483): na lista de materiais (linhas do `/estoque`), o numero DEPOIS do parentese do Disponivel — o impedido
 // pode passar do disponivel (B1381/B1471), dentro do parentese pareceria parte dele (Fase 2 M2). So com numero finito > 0.
 export const sufixoLoteImpedido = (m) => {
   const n = m.lote_impedido;
-  return n != null && Number.isFinite(Number(n)) && Number(n) > 0 ? ` · ${Number(n)} em lote impedido` : '';
+  return n != null && Number.isFinite(Number(n)) && Number(n) > 0 ? ` · ${numeroPtBr(n)} em lote impedido` : '';
 };
 
 const FORM_VAZIO = {
@@ -248,7 +249,7 @@ const ReservasAlmoxarifado = () => {
     const saldo = Number(liberarTarget.saldo ?? 0);
     const parcial = liberarQtd === '' ? null : parseFloat(liberarQtd);
     if (parcial !== null && !(parcial > 0 && parcial <= saldo)) {
-      toast.error(`Quantidade deve ficar entre 0 e ${saldo}`);
+      toast.error(`Quantidade deve ficar entre 0 e ${numeroPtBr(saldo)}`);
       return;
     }
     setAcaoSaving(true);
@@ -436,11 +437,11 @@ const ReservasAlmoxarifado = () => {
                       </button>
                       <div style={{ fontSize: '0.75rem', color: 'var(--gmp-text-light)' }}>{r.material_codigo}</div>
                     </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{r.quantidade} {un}</td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{numeroPtBr(r.quantidade)} {un}</td>
                     <td style={{ whiteSpace: 'nowrap', color: usada > 0 ? 'var(--gmp-text)' : 'var(--gmp-text-light)' }}>
-                      {usada} {un}
+                      {numeroPtBr(usada)} {un}
                     </td>
-                    <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{saldo} {un}</td>
+                    <td style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{numeroPtBr(saldo)} {un}</td>
                     <td>
                       <span className={`almox-badge almox-badge-${s.cls}`}>{s.label}</span>
                       {vencida && (
@@ -531,7 +532,7 @@ const ReservasAlmoxarifado = () => {
                       <option value="">Selecionar material...</option>
                       {materiais.map((m) => (
                         <option key={m.id} value={m.id}>
-                          {m.codigo} — {m.nome} (Disponível: {m.quantidade_disponivel} {m.unidade}){sufixoLoteImpedido(m)}
+                          {m.codigo} — {m.nome} (Disponível: {numeroPtBr(m.quantidade_disponivel)} {m.unidade}){sufixoLoteImpedido(m)}
                         </option>
                       ))}
                     </select>
@@ -543,7 +544,7 @@ const ReservasAlmoxarifado = () => {
                       onChange={(e) => setForm((f) => ({ ...f, quantidade: e.target.value }))} />
                     {materialSelecionado && (
                       <small style={{ color: 'var(--gmp-text-light)' }}>
-                        Disponível: {materialSelecionado.quantidade_disponivel} {materialSelecionado.unidade}
+                        Disponível: {numeroPtBr(materialSelecionado.quantidade_disponivel)} {materialSelecionado.unidade}
                       </small>
                     )}
                     {/* Etapa 221 (RN-221.10, B1472): o servidor nao deixa reservar peca de lote impedido; o "Disponivel" acima ainda a
@@ -640,7 +641,7 @@ const ReservasAlmoxarifado = () => {
             <div className="almox-modal-body">
               <p style={{ marginTop: 0 }}>
                 <strong>{liberarTarget.material_nome}</strong> — saldo reservado{' '}
-                <strong>{liberarTarget.saldo} {liberarTarget.material_unidade}</strong>
+                <strong>{numeroPtBr(liberarTarget.saldo)} {liberarTarget.material_unidade}</strong>
               </p>
               {liberarTarget.origem === 'REQUISICAO' && (
                 <div className="almox-badge almox-badge-baixo" style={{ display: 'block', padding: '8px 10px', marginBottom: 12, lineHeight: 1.4 }}>
@@ -652,7 +653,7 @@ const ReservasAlmoxarifado = () => {
               <div className="almox-field">
                 <label className="almox-label">Quantidade a liberar</label>
                 <input className="almox-input" type="number" min="0" step="any"
-                  placeholder={`Tudo (${liberarTarget.saldo})`}
+                  placeholder={`Tudo (${numeroPtBr(liberarTarget.saldo)})`}
                   value={liberarQtd} onChange={(e) => setLiberarQtd(e.target.value)} />
                 <small style={{ color: 'var(--gmp-text-light)' }}>Em branco libera o saldo inteiro.</small>
               </div>
@@ -683,7 +684,7 @@ const ReservasAlmoxarifado = () => {
             </div>
             <div className="almox-modal-body">
               <p style={{ marginTop: 0 }}>
-                <strong>{transferirTarget.material_nome}</strong> — {transferirTarget.saldo} {transferirTarget.material_unidade}
+                <strong>{transferirTarget.material_nome}</strong> — {numeroPtBr(transferirTarget.saldo)} {transferirTarget.material_unidade}
                 {' '}atualmente em <strong>{destinoLabel(transferirTarget) || 'sem destino'}</strong>.
               </p>
               <p style={{ fontSize: '0.82rem', color: 'var(--gmp-text-light)', marginTop: 0 }}>
