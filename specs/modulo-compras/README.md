@@ -294,7 +294,7 @@ callback do `CREATE TABLE cotacoes` (`server/index.js`, perto da linha 19525), e
 CORE que o harness nao stuba"* — falsa desde `008a041`) **não foi tocada**~~ — **corrigida na Etapa 281** (`1344dfa2`,
 `3618a5fc`): o comentário diz agora que o `CREATE` local é no-op desde `008a041` (a tabela no harness) e que `pedido_id` entrou
 no harness em `8d81cc52` (Etapa 41 T1); e os que a 40 já
-declarava — ~~foto do fornecedor na tela nova~~ (feita na Etapa 263, `9bf903a8`; esta lista não tinha sido atualizada); `cidade`/`estado`/`cep`; CNPJ/e-mail; perfis no core
+declarava — ~~foto do fornecedor na tela nova~~ (feita na Etapa 263, `9bf903a8`; esta lista não tinha sido atualizada); ~~`cidade`/`estado`/`cep`~~ — **esta lista estava desatualizada** (medido na Fase 0 da Etapa 304, 01/12/2026): a ficha do fornecedor tem **CEP** (que consulta o endereço e preenche só os vazios), **Cidade** e **Estado** desde a Etapa 34 (`977c6022`, 06/10/2026), e a ficha componente da 173 (`1f889f51`, `FornecedorFicha.js`) os manteve; CNPJ/e-mail; perfis no core
 (G30); paginação; suíte para `FornecedoresDoGrupo.js`.
 
 ## O que a Etapa 40 mudou nas abas Fornecedores e Cotações (`7ccfc85..03cd048`)
@@ -342,8 +342,8 @@ e cotações"*.
 
 **O que ainda NÃO existia em Compras depois da 40** (todos por decisão, declarados): ~~itens de cotação
 e "converter cotação em pedido" (o próximo alcançável — ver o plano da 40, "Próxima tarefa
-detalhada")~~ — **entregues na Etapa 41** (`7d9e7d7..ffba9b9`, seção acima); foto do fornecedor na tela nova (segue no modal do grupo); `cidade`/`estado`/`cep` na
-tela; validação de formato de CNPJ/e-mail e `UNIQUE` de CNPJ; ~~`assertFornecedor` checando `status`
+detalhada")~~ — **entregues na Etapa 41** (`7d9e7d7..ffba9b9`, seção acima); foto do fornecedor na tela nova (segue no modal do grupo); ~~`cidade`/`estado`/`cep` na
+tela~~ (verdade nesta linha até a unificação de 07/10/2026; desde ela **estava desatualizado**: a Etapa 34 da `main`, `977c6022`, já trazia CEP, Cidade e Estado na ficha — corrigido na Fase 0 da Etapa 304); validação de formato de CNPJ/e-mail e `UNIQUE` de CNPJ; ~~`assertFornecedor` checando `status`
 (pedido e cotação aceitam fornecedor inativo)~~ — feito na Etapa 303 (`7b6884a2`, `aaae225b`); perfis no core (G30); paginação da lista de
 fornecedores; suíte para `FornecedoresDoGrupo.js` (o arquivo não tem teste — o F3-cliente foi
 verificado só por build e suíte inteira).
