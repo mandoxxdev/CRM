@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-01 — Etapa 304 entregue:** na aba **Cotações** dá para marcar de 2 a 6 cotações e
+> **Onde o desenvolvimento está:** **2026-12-01 — Etapa 305 entregue:** a tela **Comparar cotações** ganha o botão **Exportar Excel**
+> (duas folhas, preços como números), e a ficha do fornecedor **avisa** o CNPJ com dígito errado e o CNPJ que já é de outro fornecedor —
+> sem impedir o salvar (B103, B104). Antes: **2026-12-01 — Etapa 304 entregue:** na aba **Cotações** dá para marcar de 2 a 6 cotações e
 > **compará-las lado a lado** — uma coluna por cotação, uma linha por material, o menor preço unitário destacado, *"não cotado"* e o total
 > no rodapé; só consulta (B99 a B102). Antes: **2026-12-01 — Etapa 303 entregue:** o **pedido de compra**, a **cotação** e a **importação de planilha**
 > recusam fornecedor **inativo** novo; a lista do pedido e da cotação mostra só os ativos, e o gravado que ficou inativo aparece marcado
@@ -690,6 +692,18 @@
   da lista (para o limite de seis não estourar); a revisão do código mostrou que a busca é feita no servidor e a poda desmarcava as outras ao
   buscar a próxima cotação. **Escolhido:** a seleção fica, na ordem em que foi marcada; o limite conta também as escondidas; excluir tira.
   **Descartado:** a poda. **Reversível.** `22e43391`.
+- **B103 — 01/12/2026 (Etapa 305): CNPJ com dígito errado ou já cadastrado só avisa, não impede salvar.** A ficha do fornecedor (Novo,
+  Editar e a janela do F2) mostra abaixo do campo *"CNPJ inválido. Verifique os dígitos."* ou *"CNPJ já cadastrado em outro fornecedor:
+  ⟨nomes⟩. Confira antes de salvar."*. **Descartado:** recusar no salvar (tela ou servidor) e o `UNIQUE` de CNPJ — há cadastros antigos com
+  CNPJ em texto livre ("ISENTO", estrangeiro, 11 dígitos) e com duplicata; travar o salvar deles sem o Compras dizer o que fazer com as
+  duplicatas impediria editar qualquer outro campo desses fornecedores. CNPJ com letra (texto livre antigo) não é conferido. **Reversível:**
+  virar recusa é trocar o aviso por erro no salvar e pôr a recusa no servidor (com a consulta das duplicatas antes do deploy). `60fe851e`.
+- **B104 — 01/12/2026 (Etapa 305): a planilha da comparação tem duas folhas e três colunas por cotação.** *Comparação* (uma linha por
+  material: preço unitário, quantidade e unidade de cada cotação, o menor preço e quem o fez) e *Cotações* (o cabeçalho de cada uma). Preço,
+  quantidade e total saem como número. **Descartado:** uma folha só com o cabeçalho das cotações em linhas de título acima da tabela (quebra
+  o filtro e a ordenação do Excel, que pedem uma linha de títulos só) e exportar a tabela da tela como está (o preço sairia como texto
+  "R$ 1,50"). Sem cores na planilha: o destaque vira as colunas *Menor preço* e *Fornecedor do menor preço*. **Reversível.** `9c48dc53`,
+  `979e3960`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -862,7 +876,8 @@
   mais frouxo — mas a divergência existe desde antes e precisa fechar quando o core ganhar perfis.
 - **G4** O cadastro de fornecedor aceita CNPJ em texto livre (sem validação de dígitos no servidor,
   sem `UNIQUE`). A tela nova valida os dígitos só para **consultar**; gravar continua livre, de
-  propósito (há CNPJ legado fora do padrão — A2).
+  propósito (há CNPJ legado fora do padrão — A2). **Desde a Etapa 305** a ficha **avisa** o dígito errado e o CNPJ já cadastrado em
+  outro fornecedor, sem recusar (B103); o servidor continua sem conferir e sem `UNIQUE`.
 
 ---
 
@@ -870,6 +885,75 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 305 — A comparação de cotações no Excel; aviso de CNPJ com erro ou repetido no fornecedor (2026-12-01)
+
+**Em uma frase.** A comparação de cotações só existia na tela: para levá-la a uma planilha o comprador copiava à mão. Agora o botão
+**Exportar Excel** da tela **Comparar cotações** baixa a comparação com os preços como números, prontos para somar e filtrar. E a ficha do
+fornecedor, que deixava salvar um CNPJ com dígito errado sem dizer nada e não mostrava que o CNPJ já era de outro cadastro, passa a
+**avisar** as duas coisas logo abaixo do campo — sem impedir o salvar (B103, B104).
+
+### O que há de novo (visível para o usuário)
+
+- **Compras → Cotações → Comparar cotações:** o botão **Exportar Excel**, ao lado de *Voltar para Cotações*, quando a tabela está na tela.
+- **Ficha do fornecedor** (Novo, Editar e a janela do F2): abaixo do CNPJ, em laranja, *"CNPJ inválido. Verifique os dígitos."* ou
+  *"CNPJ já cadastrado em outro fornecedor: ⟨nomes⟩. Confira antes de salvar."*.
+
+### Por baixo do capô
+
+- Nenhuma rota nova e nada mudou no servidor. A planilha sai da mesma conta que desenha a tela (o destaque de menor preço não é
+  recalculado); o aviso de repetido lê a lista de fornecedores que já existia.
+- A pendência **G4** (letra D) dizia que gravar CNPJ "continua livre, de propósito". Continua livre — agora com aviso.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Comparação de cotações: só na tela | **Exportar Excel** baixa duas folhas: *Comparação* e *Cotações* |
+| Preço copiado à mão para a planilha | Preço, quantidade, menor preço e total saem como **número** |
+| CNPJ com dígito errado: salvava sem aviso | *"CNPJ inválido. Verifique os dígitos."* abaixo do campo (salva igual) |
+| CNPJ de outro fornecedor: ninguém via | *"CNPJ já cadastrado em outro fornecedor: ⟨nomes⟩. Confira antes de salvar."* (salva igual) |
+
+### As regras, com o cenário exato
+
+- **RN-305.01** — Abra uma comparação de duas cotações → o botão **Exportar Excel** aparece. Abra o endereço com uma cotação só, ou com uma
+  cotação excluída → a mensagem de erro, **sem** o botão. Clique → baixa o arquivo e aparece *"Exportação realizada com sucesso!"*; se a
+  exportação falhar, *"Erro ao exportar dados"*.
+- **RN-305.02** — O arquivo se chama `comparacao-cotacoes-AAAA-MM-DD.xlsx` (a data de hoje) e tem duas folhas: **Comparação** e **Cotações**.
+- **RN-305.03** — Os títulos das colunas usam o número da cotação (*"Preço unit. COT-0012"*); cotação sem número vira *"#⟨id⟩"*; número repetido ganha *" (#⟨id⟩)"*, para nenhuma coluna apagar
+  a outra.
+- **RN-305.04** — Folha **Comparação**: *Material*; para cada cotação, *Preço unit.*, *Qtd* e *Un*; depois *Menor preço* e *Fornecedor do
+  menor preço*. Material que a cotação não tem → *"não cotado"* no preço; item sem preço → *"sem preço"*; duas linhas do material na
+  cotação → *"UN (2 linhas)"*; unidades diferentes na linha → *"Unidades diferentes — compare com cuidado"* no lugar do fornecedor; empate →
+  os fornecedores juntos (*"A / B"*). Nenhuma das cotações com itens → uma linha *"Nenhuma das cotações tem itens"*.
+- **RN-305.05** — Folha **Cotações**: *Cotação*, *Fornecedor*, *Data*, *Validade*, *Vencida* (*Sim*/*Não*), *Situação*, *Itens cotados*,
+  *Materiais na comparação*, *Valor total*.
+- **RN-305.06** — No Excel, selecione as células de preço → a barra de status mostra a **soma** (são números, não texto).
+- **RN-305.07** — Na ficha, digite `11.222.333/0001-82` → *"CNPJ inválido. Verifique os dígitos."* na hora. Digite só `11.222.333` → nada
+  enquanto digita; saia do campo → o aviso. Volte a digitar → some até sair de novo. CNPJ antigo com letra (ex.: *"DE…"*, *"ISENTO"*) →
+  sem aviso.
+- **RN-305.08** — Num cadastro novo, digite o CNPJ de um fornecedor já cadastrado → *"CNPJ já cadastrado em outro fornecedor: ⟨razão
+  social⟩. Confira antes de salvar."* (inativo aparece com *"(inativo)"*; vários, separados por vírgula). Abra a edição de um fornecedor
+  cujo CNPJ também está em outro cadastro → o aviso já aparece ao abrir. O próprio fornecedor nunca se acusa.
+- **RN-305.09** — Com qualquer um dos dois avisos, clique **Salvar** → salva normalmente (*"Fornecedor salvo"*). É aviso, não recusa (B103).
+
+### Roteiro de teste manual (clicável)
+
+1. **Compras → Cotações**: marque duas cotações com pelo menos um material em comum → **Comparar cotações (2)**.
+2. Clique **Exportar Excel** → abra o arquivo baixado. **Confira:** folha *Comparação* com uma linha por material e as colunas de cada
+   cotação; o *Menor preço* e o fornecedor dele batem com o destaque verde da tela; *"não cotado"* onde a tela diz *"não cotado"*;
+   selecionar os preços mostra a soma. Folha *Cotações* com o fornecedor, as datas, *Vencida* e o *Valor total* de cada uma.
+3. **Compras → Fornecedores → Novo Fornecedor**: digite no CNPJ `11.222.333/0001-82` → aviso *"CNPJ inválido. Verifique os dígitos."*.
+4. Troque pelo CNPJ de um fornecedor que já está na lista → *"CNPJ já cadastrado em outro fornecedor: ⟨nome⟩. Confira antes de salvar."*.
+5. Preencha a razão social e **Salvar** → salva (o aviso não impede). Exclua o cadastro de teste se não for usá-lo.
+
+### O que a etapa NÃO cobre
+
+- O CNPJ repetido ou com dígito errado **não é recusado** — nem na tela nem no servidor (B103): o cadastro antigo tem CNPJ em texto livre e
+  duplicatas, e o que fazer com elas é decisão do Compras.
+- O aviso não confere CNPJ com letra (texto livre antigo, como *"ISENTO"* ou documento estrangeiro).
+- A comparação continua sem impressão; a planilha não leva cores (o *menor preço* vem em colunas próprias).
+- E-mail continua sem conferência de formato.
 
 ## Etapa 304 — Comparar cotações lado a lado (2026-12-01)
 
@@ -933,7 +1017,7 @@ unitário de cada material destacado e o total de cada cotação no rodapé. É 
 - Não existe "pedido de cotação" (o grupo de cotações de um mesmo pedido de preço, com os fornecedores convidados): o comprador escolhe na
   hora quais comparar (B99).
 - A comparação não gera pedido nem aprova cotação: para isso, volte à lista (**Gerar pedido**, como antes).
-- Não há exportação da comparação para Excel nem impressão.
+- ~~Não há exportação da comparação para Excel~~ (feita na Etapa 305, acima) nem impressão.
 - A seleção da aba é da tela: ao voltar da comparação, as caixas vêm desmarcadas (o endereço da comparação guarda o grupo — dá para voltar
   a ele pelo navegador).
 

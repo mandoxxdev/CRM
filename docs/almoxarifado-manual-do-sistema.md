@@ -5196,7 +5196,7 @@ os campos já na primeira tela, sem precisar salvar e voltar para completar; o l
 | **Identificação** | **Razão social** | **Obrigatória.** É o único campo que a ficha exige |
 | | **Nome fantasia**, **Inscrição estadual** | Texto livre, opcionais |
 | | **CPF** | Opcional, para fornecedor **pessoa física**; máscara *000.000.000-00*. Os dígitos verificadores são conferidos. Um fornecedor tem **CPF ou CNPJ**, não os dois |
-| | **CNPJ** | Opcional; ganha a máscara *00.000.000/0000-00* enquanto se digita. No cadastro **novo**, sair do campo com um CNPJ completo e válido consulta o CNPJ e **preenche** razão social, nome fantasia, endereço, cidade, estado, CEP, telefone e e-mail com o que a consulta trouxer. A **lupa** ao lado consulta a qualquer momento; na **edição** ela só preenche os campos que estão **vazios** — o que já foi digitado fica. CNPJ com dígito errado na lupa: *"CNPJ inválido. Verifique os dígitos."*; consulta que falha: *"Não foi possível consultar o CNPJ"*. O servidor não confere o CNPJ, e dois fornecedores podem ter o mesmo |
+| | **CNPJ** | Opcional; ganha a máscara *00.000.000/0000-00* enquanto se digita. No cadastro **novo**, sair do campo com um CNPJ completo e válido consulta o CNPJ e **preenche** razão social, nome fantasia, endereço, cidade, estado, CEP, telefone e e-mail com o que a consulta trouxer. A **lupa** ao lado consulta a qualquer momento; na **edição** ela só preenche os campos que estão **vazios** — o que já foi digitado fica. CNPJ com dígito errado na lupa: *"CNPJ inválido. Verifique os dígitos."*; consulta que falha: *"Não foi possível consultar o CNPJ"*. Abaixo do campo aparecem dois **avisos** (em laranja, sem impedir o salvar — ver 14c.4). O servidor não confere o CNPJ, e dois fornecedores podem ter o mesmo |
 | | **Grupo homologado** | Opcional. *"Sem grupo"* ou um dos grupos ativos. Escolher *"Sem grupo"* na edição **tira** o fornecedor do grupo. Um fornecedor de grupo que foi desativado aparece como *"Grupo desativado (#⟨número⟩)"* e continua nele ao salvar |
 | | **Status** | **Só na edição.** *Ativo* ou *Inativo*. Todo fornecedor **nasce ativo** |
 | **Contato** | **Nome do vendedor**, **E-mail** | Texto livre, opcionais |
@@ -5307,6 +5307,18 @@ mas **não** aparece no seletor do Recebimento até ser salvo uma vez pelo lápi
 
 Todas aparecem na faixa vermelha da ficha — na tela **"Novo fornecedor"**/**"Editar fornecedor"** ou dentro
 da janela do F2.
+
+**O que a ficha só avisa (e salva assim mesmo).** Dois avisos de CNPJ aparecem em laranja logo abaixo do campo, na tela e na janela do
+F2. Nenhum deles impede o **Salvar**, e o que é gravado é o que foi digitado:
+
+| Situação | Aviso |
+|---|---|
+| CNPJ com os **14 dígitos** e os dígitos verificadores errados — na hora, inclusive ao abrir a edição de um cadastro assim | *"CNPJ inválido. Verifique os dígitos."* |
+| CNPJ com **1 a 13 dígitos** — só depois de sair do campo; voltar a digitar esconde o aviso até sair de novo | *"CNPJ inválido. Verifique os dígitos."* |
+| CNPJ completo e válido que **outro** fornecedor já tem (ativo ou inativo; a comparação é só pelos dígitos, com ou sem pontos e barra) — ao digitar, ao colar, depois da consulta do CNPJ ou ao abrir a edição | *"CNPJ já cadastrado em outro fornecedor: ⟨nomes⟩. Confira antes de salvar."* — cada nome é a razão social (ou o nome fantasia, ou *"Fornecedor #⟨número⟩"*), com *"(inativo)"* quando inativo, separados por vírgula |
+
+O fornecedor que está sendo editado nunca acusa a si mesmo. Campo vazio não avisa, e um CNPJ antigo gravado com **letras** (*"ISENTO"*, um
+documento estrangeiro) não é conferido. Se a lista de fornecedores não puder ser lida, o aviso de CNPJ repetido simplesmente não aparece.
 
 **Os outros caminhos que também editam fornecedor** são os modais da tela do grupo homologado (14c.5).
 Todos gravam no mesmo cadastro; a diferença é que só a edição de **Compras → Fornecedores** tem o campo
@@ -5548,6 +5560,24 @@ A tela **Comparar cotações** é **só consulta** — nada é gravado, nenhum s
 O link **Voltar para Cotações** volta à lista. Se o endereço da tela não tiver de 2 a 6 cotações, a tela diz *"Escolha de 2 a 6 cotações
 na aba Cotações para comparar."*; se alguma das cotações não puder ser lida (por exemplo, foi excluída depois de marcada), diz *"Não foi
 possível carregar as cotações para comparar."*.
+
+**Exportar Excel.** Com a tabela na tela, o botão **Exportar Excel** (ao lado de *Voltar para Cotações*) baixa o arquivo
+*comparacao-cotacoes-⟨AAAA-MM-DD⟩.xlsx* (a data de hoje) e mostra *"Exportação realizada com sucesso!"* (ou *"Erro ao exportar dados"*, se
+falhar). O botão não aparece enquanto a tela carrega nem quando ela mostra uma das mensagens acima. O arquivo tem duas folhas:
+
+- **Comparação** — uma linha por material, na ordem da tela. Colunas: *Material* (código — descrição); para cada cotação, na ordem das
+  colunas da tela, *Preço unit. ⟨número da cotação⟩*, *Qtd ⟨número⟩* e *Un ⟨número⟩*; depois *Menor preço* e *Fornecedor do menor preço*.
+  O preço e a quantidade são **números** na planilha (dá para somar e filtrar). Material que a cotação não tem: *"não cotado"* no preço e
+  quantidade e unidade vazias; item sem preço: *"sem preço"*; material em duas ou mais linhas da cotação: a unidade com *"(2 linhas)"*, e,
+  se as linhas estão em unidades diferentes, a quantidade fica vazia e a unidade mostra *"UN / CX"*. *Menor preço* e *Fornecedor do menor
+  preço* repetem o destaque verde da tela, pela mesma regra: empate lista os fornecedores separados por *" / "*; linha com unidades
+  diferentes mostra *"Unidades diferentes — compare com cuidado"* no lugar do fornecedor; sem destaque, as duas ficam vazias. Se nenhuma
+  das cotações tem itens, a folha tem uma linha só: *"Nenhuma das cotações tem itens"*.
+- **Cotações** — uma linha por cotação: *Cotação* (o número), *Fornecedor*, *Data*, *Validade* (DD/MM/AAAA), *Vencida* (*Sim*/*Não*),
+  *Situação* (*Em análise*, *Aprovado*, *Rejeitado* ou *Cancelado*), *Itens cotados*, *Materiais na comparação* e *Valor total* (número).
+
+Cotação sem número aparece nos títulos como *"#⟨id⟩"*; duas cotações com o mesmo número ganham *" (#⟨id⟩)"* na segunda, para uma coluna
+não apagar a outra. A planilha não leva cores.
 
 ---
 

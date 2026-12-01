@@ -105,9 +105,9 @@
 
 | # | Task | Tipo | Estado |
 |---|---|---|---|
-| T1 | `planilhaDaComparacao` + literais movidas (`comparacaoDeCotacoes.js`); botão na `CompararCotacoes.js`; testes em `comparacaoDeCotacoes.test.js` (RN-305.03 a 06, `xlsx` real) e `CompararCotacoes.test.js` (RN-305.01/02 pela URL, mock de `exportMultipleSheets`) | tronco | — |
-| T2 | `cnpj.js` (literal, `fornecedoresComMesmoCnpj`) + avisos na `FornecedorFicha.js`; testes em `cnpj.test.js` e `FornecedorForm.test.js` (RN-305.07 a 09, pela página) | galho (arquivos e regra disjuntos de T1) | — |
-| T3 | Fechamento (novidades de compras, spec/mapa, manual, guia, plano, estimado × realizado) | — | — |
+| T1 | `planilhaDaComparacao` + literais movidas (`comparacaoDeCotacoes.js`); botão na `CompararCotacoes.js`; testes em `comparacaoDeCotacoes.test.js` (RN-305.03 a 06, `xlsx` real) e `CompararCotacoes.test.js` (RN-305.01/02 pela URL, mock de `exportMultipleSheets`) | tronco | feita `9c48dc53` (Fase 5 `979e3960`) |
+| T2 | `cnpj.js` (literal, `fornecedoresComMesmoCnpj`) + avisos na `FornecedorFicha.js`; testes em `cnpj.test.js` e `FornecedorForm.test.js` (RN-305.07 a 09, pela página) | galho (arquivos e regra disjuntos de T1) — rodou em sequência, executor único | feita `60fe851e` |
+| T3 | Fechamento (novidades de compras, spec/mapa, manual, guia, plano, estimado × realizado) | — | feita (commit de fechamento) |
 
 Integração: T1 entra pela URL com `AppRoutes` (rota real → tela → botão → helper); T2 pela página real `/compras/fornecedores/editar/:id` e
 `/novo` (GET da lista → aviso → POST/PUT inalterado). Os dois itens não se cruzam (nenhuma regra comum), então não há cenário que cruze T1 e T2.
@@ -153,3 +153,33 @@ Integração: T1 entra pela URL com `AppRoutes` (rota real → tela → botão �
   Conferido e certo pelo revisor: números como tipo `n` mesmo com preço em texto vindo do servidor, nomes das folhas, ordem dos títulos,
   largura de coluna com número, F2 sem `fornecedorId` (cadastro novo, todo igual conta), lista sem paginação e com inativos, leitura só ao
   completar um CNPJ válido (não a cada tecla), `role="status"` sem colisão.
+
+- **Verificação final** (depois do último conserto, `979e3960`, cada suíte sozinha): client `CI=true npx react-scripts test --watchAll=false
+  --maxWorkers=2` **289/289 suítes, 3682/3682 testes**; `CI=true npx react-scripts build` **Compiled successfully**. **Servidor não rodado:**
+  esta etapa não mexeu em nada de `server/` (`git diff 318be290 -- server` vazio), então `test:api`, `test:almoxarifado`, `test:validation`,
+  `test:safealter` e `test:sqlite` ficaram como na 304 (718/722 com as 4 aceitas de outro desenvolvedor; 44/44; 4/4; 3/3; 16/16).
+
+## Próxima tarefa detalhada
+
+A fila do Compras (`specs/modulo-compras/README.md`) segue sem item pedido executável: o **9** espera a compradora. Candidatos sem resposta de
+negócio, medir antes de prometer (Fase 0):
+- **Aviso de e-mail com formato errado na ficha do fornecedor** — o mesmo molde do aviso de CNPJ desta etapa (`role="status"`, classe
+  `.fornecedor-aviso-cnpj` — renomear para algo genérico se for reaproveitar —, só aviso, servidor inalterado). Pequeno (~30 a 45 min);
+  sozinho não fecha 1h — juntar com outro.
+- **Imprimir a comparação de cotações** — a tela já tem tudo (`montarComparacao`); uma folha de impressão (CSS `@media print` ou janela) com
+  as colunas da tela. Ponto de atenção: até 6 colunas cabem em paisagem; a tabela tem `overflowX: auto`.
+- **Recusa de CNPJ (B103 virar bloqueio)** **não** é executável sem o Compras dizer o que fazer com as duplicatas antigas; antes dela, a
+  consulta de duplicatas em produção (`SELECT` por dígitos) entraria na letra A.
+- Pontos de atenção herdados: a planilha é `planilhaDaComparacao(montarComparacao(...))` em `comparacaoDeCotacoes.js` — qualquer mudança de
+  regra do destaque mora em `montarComparacao` e a planilha acompanha sozinha. O aviso de CNPJ lê a lista inteira de fornecedores uma vez
+  por CNPJ válido completado (não a cada tecla); se a lista crescer para milhares, trocar por `?search=` (busca no servidor) + o mesmo filtro
+  por dígitos de `fornecedoresComMesmoCnpj`.
+
+### Retro
+
+- Rodadas de correção até verde: 1 (Fase 5).
+- Achados da revisão: Fase 2, 8 (2 importantes — id da rota como texto e chave vazia na planilha —, 6 menores; 1 deles, o render da troca de
+  URL, consertado sem cenário possível, declarado); Fase 5, 1 real (colisão do sufixo) + 2 de teste, 0 ruído.
+- Paralelismo: nenhum galho em paralelo (T2 independente, mas curto; um executor só). Os revisores rodaram enquanto o executor escrevia.
+- Sabotagens: 13 (T1) + 11 (T2, 2 delas acharam furo de teste) + 1 (Fase 5) — todas vermelhas no fim.
+- Defeito que escapou: — (preencher na próxima etapa). Da 304: nenhum conhecido.
