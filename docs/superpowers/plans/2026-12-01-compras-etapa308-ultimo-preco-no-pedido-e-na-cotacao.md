@@ -109,9 +109,9 @@ pedido** não passa pelo formulário (o preço vem da cotação, como antes).
 
 | # | Task | Tipo | Estado |
 |---|---|---|---|
-| T1 | Servidor: `ultimosPrecos.js` + rota; teste `comprasUltimosPrecos.api.test.js` (RN-308.01, 02, 07; integração: criar pedidos pela rota real e ler) | tronco | — |
-| T2 | Tela: `ultimoPreco.js` + as duas telas; testes `UltimoPreco.test.js` montados pelo `AppRoutes` nas URLs reais do pedido e da cotação (RN-308.03 a 06) | galho (contra o contrato acima) | — |
-| T3 | Fechamento | — | — |
+| T1 | Servidor: `ultimosPrecos.js` + rota; teste `comprasUltimosPrecos.api.test.js` (RN-308.01, 02, 07; integração: criar pedidos pela rota real e ler) | tronco | feita `3d6ac9d0` (Fase 2 `71be2347`, Fase 5 `40169450`) |
+| T2 | Tela: `ultimoPreco.js` + as duas telas; testes `UltimoPreco.test.js` montados pelo `AppRoutes` nas URLs reais do pedido e da cotação (RN-308.03 a 06) | galho (contra o contrato acima) | feita `74535f6c` (Fase 5 `40169450`) |
+| T3 | Fechamento | — | feita (commit de fechamento) |
 
 Integração que cruza: o (308i) do servidor cria pedidos pelo `POST /api/compras/pedidos` real (não por `INSERT`) e lê pela rota nova — prova
 que o que a tela grava é o que a leitura acha.
@@ -121,7 +121,8 @@ que o que a tela grava é o que a leitura acha.
 1. **Alto — *Usar* copiava preço de outra unidade:** o último em CX, o item em UN, sem aviso (unidades diferentes) e com *Usar* oferecido.
    RN-308.04: o botão some quando a unidade da referência é outra.
 2. **Alto — `data_pedido = ''` legado:** o `COALESCE` só troca NULL; o pedido antigo ia para o fim e a data saía vazia. RN-308.01 com
-   `NULLIF(TRIM(…), '')`. (O histórico da 214 tem a mesma falha — **D (308) 1**, fora desta etapa.)
+   `NULLIF(TRIM(…), '')`. (O histórico da 214 tem a mesma falha — **G19** de `docs/compras-novidades-por-etapa.md`, fora desta etapa;
+   o plano chamava de "D (308) 1", régua do almoxarifado — o documento do Compras declara dívida na letra G.)
 3. **Alto — forma da chamada não congelada:** texto com vírgulas no `params`; o servidor também lê o array (contrato).
 4. **Médio — espaço inquebrável e casas:** o rótulo e o aviso usam `toLocaleString('pt-BR', currency, 2 a 4 casas)` (o preço de 4 casas aparece
    inteiro); os testes trocam U+00A0 por espaço, como o molde; *"igual"* compara o número cru.
@@ -131,7 +132,66 @@ que o que a tela grava é o que a leitura acha.
    e prova que *Usar* muda só a linha clicada e que o aviso de cada linha é do valor dela.
 7. **Baixo — cotação convertida mostrava o próprio pedido:** lê com `excluir_pedido` = o pedido gerado.
 8. **Baixo — fornecedor sem nome (excluído):** o rótulo pula o nome (sem *"· null ·"*).
-9. **Baixo — mais de 200 materiais:** o 400 cai no `catch` e a tela fica sem rótulo; aceito e declarado (**D (308) 2**), ninguém "conserta" o 400.
+9. **Baixo — mais de 200 materiais:** o 400 cai no `catch` e a tela fica sem rótulo; aceito e declarado (**G18**; o plano chamava de "D (308) 2"), ninguém "conserta" o 400.
 10. **Baixo — suítes antigas:** o hook usa `Promise.resolve().then(() => api.get(…))` com `catch`, e resposta em lista vale como "sem dado".
 11. **Baixo — quando relê:** a chave é a lista **ordenada e sem repetição** dos ids + fornecedor + pedido; o rótulo some durante a leitura nova
     (como o código do fornecedor) — aceito.
+
+## Execução (2026-12-01)
+
+- **T1** — `3d6ac9d0`. Teste escrito antes (9/9 vermelhos: 404), serviço com `ROW_NUMBER() OVER (PARTITION BY material)` (o SQLite do
+  projeto tem janela), rota ao lado de `pedidos-aux/opcoes`. **11 sabotagens** por `perl` com âncora contada (= 1) e `md5sum` antes/depois/
+  restaurado por cópia, todas vermelhas no cenário certo (filtro de status, de preço, ordem, desempate, `excluir_pedido`, máximo, status sem
+  caixa, nome fantasia, data de criação, `fornecedor_id`, portão do módulo).
+- **Fase 2** — `71be2347`: data em branco e fuso (308e2), forma da chamada (308e3); 3 sabotagens vermelhas.
+- **T2** — `74535f6c`. **Divergência do processo:** o componente foi escrito antes do teste (o teste passou 9/9 de primeira); a prova é o
+  controle positivo — **16 sabotagens**, todas vermelhas (exclusão do próprio pedido e do pedido gerado, travado no pedido e na cotação, os
+  dois limites exatos do aviso, unidade no botão e no aviso, "já igual", segunda linha, forma `params` em texto, preferência pelo do
+  fornecedor, *Usar* por linha, ordem da chave, aviso travado, o componente desligado).
+- Integração que cruza: o servidor cria os pedidos pelo `POST` real e lê pela rota nova (308a–308e4); a tela entra pelas URLs reais
+  (`/compras/pedidos/novo`, `/editar/418`, `/compras/cotacoes/nova`, `/editar/771`, e a URL da Reposição no 308s).
+
+## Fase 5 (revisor fresco, adversarial, com sondas executadas) — achados
+
+1. **Médio, reproduzido e corrigido (`40169450`) — pedido aberto pela Reposição:** o *Gerar pedido* da Reposição não manda `unidade` e a
+   linha nascia em UN; material em KG perdia o *Usar* e o aviso (unidade diferente) e a coluna mostrava UN (o servidor grava a do cadastro). A
+   pré-carga já buscava o material pelo código (NCM e peso) e agora copia também a unidade do cadastro quando a URL não traz. (308s).
+2. **Baixo, reproduzido e corrigido — preço legado gravado como texto:** `'12,50'` ou `''` passavam no `> 0` (texto > número no SQLite) e
+   viravam *"R$ NaN"*. A consulta exige `typeof` integer/real. (308e4).
+3. **Baixo, reproduzido e corrigido — a guarda de resposta velha sem teste:** tirar o `vivo` passava 9/9. (308t).
+- Conferido e certo pelo revisor: porta igual à do pedido (nada novo exposto); os 7 status; exclusão do pedido em edição e do gerado pela
+  cotação; *Usar* por linha; o aviso não muda o payload; as suítes antigas do pedido e da cotação verdes (89/89 com a nova).
+- 3 sabotagens dos consertos, todas vermelhas.
+
+## Próxima tarefa detalhada
+
+Sem item pedido executável na fila do Compras (o **9** espera a compradora). Candidatos sem resposta de negócio, medir antes (Fase 0):
+- **G19 — o histórico de preços do material com data em branco** (`services/compras/fornecedoresDoMaterial.js:194`,
+  `historicoDePrecos`): trocar `COALESCE(c.data_cotacao, date(c.created_at))` e o do pedido pela expressão `DATA_DO_PEDIDO` de
+  `ultimosPrecos.js` (`NULLIF(TRIM(…), '')` + `date(created_at, '-3 hours')`) e, pela Fase 5 desta, filtrar preço gravado como texto.
+  Pequeno; sozinho não fecha 45 min — juntar com o próximo.
+- **Máscara de CNPJ no modal Editar fornecedor do grupo** (próxima tarefa do plano da 307, ainda aberta).
+- **Último preço na tela de recebimento por nota sem pedido?** Não: o recebimento não pergunta preço por regra (o preço é do pedido) — não
+  abrir.
+- Pontos de atenção: `GET /api/compras/pedidos-aux/ultimos-precos` aceita `materiais` em texto com vírgulas (ou repetido); o hook
+  `useUltimosPrecos` lê por chave ordenada de ids + fornecedor + pedido excluído; o limite do aviso é `2·r` / `r/2` em `avisoDePreco`
+  (`client/src/components/compras/ultimoPreco.js`).
+
+### Retro
+
+- Rodadas de correção até verde: 2 (Fase 2 no servidor, Fase 5).
+- Achados: Fase 2, 11 (3 altos incorporados como regra, 2 médios, o resto declarado); Fase 5, 3 reais e reproduzidos (1 médio, 2 baixos),
+  0 ruído.
+- Paralelismo: nenhum galho em paralelo de fato (um executor); os dois revisores rodaram enquanto o executor escrevia a tela e a
+  documentação.
+- Sabotagens: 11 + 3 (servidor), 16 (tela), 3 (Fase 5) — todas vermelhas.
+- Defeito que escapou: — (preencher na próxima etapa). Da 307: nenhum conhecido.
+
+## Verificação final (depois do último conserto, `40169450`, cada suíte sozinha — 2026-12-01)
+
+- `npm run test:api` (com `NODE_OPTIONS=--max-old-space-size=4096`): **719/723 arquivos OK** — as 4 que falham são as aceitas, de outra
+  frente (`listasNotificacoesPortao` 1, `propostaBilingueTemplate` 1, `propostaModeloPortao` 2, `propostaPdfExigeLogin` 1; conferido no log
+  que são exatamente essas); nenhum ENOBUFS.
+- `test:almoxarifado` **44/44**; `test:validation` **4/4**; `test:safealter` **3/3**; `test:sqlite` **16/16**.
+- Tela: Jest `--maxWorkers=2` **292/292 suítes, 3720/3720 testes**; `build` com `CI=true` **"Compiled successfully."**.
+- Etapa: servidor `comprasUltimosPrecos` **12/12**; tela `UltimoPreco` **11/11**.

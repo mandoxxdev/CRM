@@ -4886,6 +4886,36 @@ total para digitar: o valor gravado é sempre o derivado dos itens.
 > não alimenta esse cálculo. Pedido aberto antes de fechar a cotação é caso legítimo — o aviso
 > existe para a decisão ser sua, não do sistema.
 
+**O último preço comprado aparece embaixo do valor unitário.** Ao incluir um material, a linha mostra, em letra pequena abaixo do campo
+**Valor unitário**, por quanto ele foi comprado da última vez:
+
+- com o fornecedor do pedido escolhido e já tendo comprado dele: *"Último deste fornecedor: R$ 11,00/KG · PC-… · 02/10/2026"*
+  (preço por unidade, número do pedido e data do pedido);
+- se a compra mais recente desse material foi de **outro** fornecedor, uma segunda linha: *"Último de outro fornecedor: R$ 12,50/KG ·
+  Parafusos Sul · PC-… · 10/11/2026"*;
+- sem fornecedor escolhido, ou se esse fornecedor nunca vendeu o material: *"Último: R$ 12,50/KG · Parafusos Sul · PC-… ·
+  10/11/2026"* (com o nome do fornecedor);
+- material nunca comprado: nada aparece.
+
+O "último" é a linha de **pedido de compra** mais recente daquele material **com preço maior que zero**, de pedido que não está
+**cancelado** nem **rejeitado** — os pendentes, em análise, aprovados, enviados e recebidos contam. Mais recente é pela **data do pedido**
+(pedido antigo sem data usa o dia em que foi criado); no mesmo dia, o pedido lançado por último. Cotação **não** conta: é oferta, não compra.
+Ao editar um pedido, ele mesmo fica de fora (senão mostraria o próprio preço). Trocar o fornecedor ou incluir e tirar materiais atualiza o
+texto.
+
+Ao lado do texto, o botão **Usar** copia esse preço para o valor unitário **daquela linha** (as outras linhas do mesmo material não mudam).
+Ele some quando o valor digitado já é igual ao último preço e quando o último preço é de **outra unidade** (comprado em CX, item em UN):
+nesse caso o texto mostra a unidade da compra anterior e a comparação fica com você.
+
+**Preço muito diferente do último gera um aviso — só aviso.** Com a mesma unidade, se o valor digitado for **mais que o dobro** do último
+preço, aparece em laranja *"Atenção: R$ 1.250,00 é mais que o dobro do último preço (R$ 11,00). Confira antes de salvar."*; se for **menos
+que a metade**, *"Atenção: R$ 5,49 é menos que a metade do último preço (R$ 11,00). Confira antes de salvar."*. Exatamente o dobro ou
+exatamente a metade não avisam. O aviso **não impede o salvar**: o pedido grava o valor digitado. Serve para pegar erro de digitação (uma
+vírgula no lugar errado), não para fixar preço.
+
+No pedido que já teve recebimento (só o status pode mudar) o texto do último preço continua aparecendo, sem o botão **Usar** e sem o aviso.
+Se o sistema não conseguir ler os preços anteriores, a linha simplesmente fica sem o texto — o pedido continua funcionando normalmente.
+
 Salvo o pedido, a tela volta para a lista e o número gerado aparece na mensagem de sucesso.
 
 ### 14b.2b Pedido para uma OS
@@ -5423,6 +5453,9 @@ unitário de todas as linhas.
 - **Valor unitário** pode ficar vazio: a linha entra com **0**, e a tela avisa em âmbar *"Item sem
   preço entra na cotação com valor unitário 0."* enquanto houver alguma linha sem preço. Não pode
   ser negativo.
+- Abaixo do **Valor unitário** aparece o **último preço comprado** do material, com o botão **Usar** e o aviso de preço mais que o
+  dobro ou menos que a metade, exatamente como no pedido de compra (seção 14b.2). Na cotação que já virou pedido, o pedido gerado por
+  ela fica de fora da conta, e só o texto aparece (sem **Usar** e sem aviso).
 - Toda linha é um material **do catálogo** do almoxarifado; não existe linha de texto livre.
 - O código, a descrição e a unidade são **copiados do material no momento em que a cotação é
   gravada**: renomear o material depois não muda o texto das cotações já gravadas — até que a

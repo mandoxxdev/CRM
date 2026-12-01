@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-01 — Etapa 307 entregue:** a janela **Editar fornecedor** da tela do grupo homologado mostra os mesmos avisos
+> **Onde o desenvolvimento está:** **2026-12-01 — Etapa 308 entregue:** no pedido de compra e na cotação, embaixo do valor unitário de
+> cada item, aparece o **último preço comprado** do material (com o pedido e a data), o botão **Usar** e um aviso quando o digitado é mais
+> que o dobro ou menos que a metade dele — sem impedir o salvar (B109 a B111).
+> Antes: **2026-12-01 — Etapa 307 entregue:** a janela **Editar fornecedor** da tela do grupo homologado mostra os mesmos avisos
 > da ficha — CNPJ com dígito errado, CNPJ já cadastrado em outro fornecedor e e-mail fora do formato —, sem impedir o salvar (B107, B108).
 > Antes: **2026-12-01 — Etapa 306 entregue:** a tela **Comparar cotações** ganha o botão **Imprimir** (folha
 > limpa, A4 deitada, com a hora da impressão; *Salvar como PDF* pela janela do navegador), e a ficha do fornecedor **avisa** o e-mail fora do
@@ -729,6 +732,19 @@
   navegador) e um bloqueio que a B106 diz que não existe. **Descartado:** manter o balão (bloqueio parcial e diferente da ficha). A razão
   social vazia, único campo obrigatório da janela, continua recusada pela própria tela (*"Razão social é obrigatória"*). **Reversível.**
   `b804f03b`.
+- **B109 — 01/12/2026 (Etapa 308): o "último preço" embaixo do valor unitário é o de PEDIDO de compra, não o de cotação.** Entra a linha
+  de pedido mais recente do material com preço maior que zero, de pedido que não está cancelado nem rejeitado (pendente, em análise,
+  aprovado, enviado e recebido contam — a mesma régua do histórico de preços do material). **Descartado:** só pedidos recebidos (o aprovado
+  ainda não entregue é o preço mais atual combinado) e incluir cotações (oferta, inclusive rejeitada, não é preço pago). **Reversível:** a
+  condição da consulta. `3d6ac9d0`.
+- **B110 — 01/12/2026 (Etapa 308): o aviso de preço fora do comum é "mais que o dobro ou menos que a metade", só na mesma unidade, e não
+  bloqueia.** **Descartado:** um percentual pequeno (20 a 30%) — avisaria a cada reajuste e o aviso deixaria de ser lido; recusar o salvar
+  (o preço pode mesmo dobrar). Compra anterior em outra unidade não é comparada e não oferece **Usar**. **Reversível:** o limite é uma
+  constante da tela. `74535f6c`.
+- **B111 — 01/12/2026 (Etapa 308): a leitura do último preço tem porta própria, a do pedido de compra (módulo Compras).** O histórico de
+  preços do material (Etapa 214) fica na porta de quem cadastra material; o comprador comum não o alcança. **Descartado:** abrir a porta do
+  histórico (ele traz também as cotações — decisão separada). Quem abre o pedido já vê os pedidos com preço na aba Pedidos: nada novo é
+  exposto. **Reversível.** `3d6ac9d0`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -890,6 +906,12 @@
   `valor_total` cru. Devolvê-lo faria o formulário, o **PDF enviado ao fornecedor** e o recebimento
   mostrarem linhas que somam `0,33` com total `0,315` — troca a divergência entre telas por uma
   divergência **dentro do documento**. Fica como está: o primeiro salvar grava o recalculado.
+- **G18** (Etapa 308) O último preço é lido para até **200 materiais diferentes** por vez; um pedido com mais que isso fica sem o texto
+  em todas as linhas (a leitura é recusada com *"No máximo 200 materiais por consulta"* e a tela segue sem ela). Pedido desse tamanho não foi
+  visto; se aparecer, a tela passa a ler em partes.
+- **G19** (Etapa 308, achado da revisão do plano) O **histórico de preços** do cadastro do material (Etapa 214) trata a data do pedido só
+  quando ela é nula: o pedido antigo gravado com data **em branco** (o formulário de antes mandava texto vazio) vai para o fim da lista e
+  aparece sem data. O último preço da 308 já trata os dois casos; o histórico fica como está até alguém pedir.
 - **G11** `?familia_id=<id de subfamília>` digitado na URL de Materiais antes de a lista de famílias
   carregar manda só `familia_id` e devolve zero linhas até mexer no filtro. Nenhum link do sistema
   gera essa URL. Correção: incluir `familias` nas dependências da busca (um GET a mais).
@@ -910,6 +932,79 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 308 — O último preço comprado ao digitar o valor do item (2026-12-01)
+
+**Em uma frase.** Ao digitar o valor unitário de um item no pedido de compra ou na cotação, o comprador não via por quanto aquele material
+tinha sido comprado da última vez — o histórico de preços mora no cadastro do material, e só para quem cadastra material. Agora o último
+preço pago aparece embaixo do campo, com o número do pedido e a data, um botão **Usar** que copia o valor e um aviso quando o digitado é mais
+que o dobro ou menos que a metade dele — o tipo de erro de uma vírgula fora do lugar, que vira pedido emitido ao fornecedor e custo médio
+errado no recebimento (B109 a B111).
+
+### O que há de novo (visível para o usuário)
+
+- **Compras → Pedidos → Novo (ou editar) → itens** e **Compras → Cotações → Nova (ou editar) → itens:** embaixo do **Valor unitário**,
+  em letra pequena, *"Último deste fornecedor: R$ 11,00/KG · PC-… · 02/10/2026"* — ou *"Último: R$ 12,50/KG · Parafusos Sul · PC-… ·
+  10/11/2026"* quando não há compra do fornecedor escolhido — e, se a compra mais recente foi de outro fornecedor, *"Último de outro
+  fornecedor: …"*.
+- O botão **Usar**, ao lado, põe esse preço no valor unitário da linha.
+- Em laranja, *"Atenção: R$ 1.250,00 é mais que o dobro do último preço (R$ 11,00). Confira antes de salvar."* (ou *"… é menos que a metade
+  do último preço …"*). Só avisa: o salvar continua.
+
+### Por baixo do capô
+
+- Uma leitura nova, só de consulta, na mesma porta do pedido de compra (quem abre o pedido já pode ler) — a do histórico de preços continua
+  restrita a quem cadastra material (B111).
+- "Último" é a linha de **pedido** mais recente do material com preço maior que zero, fora pedido cancelado ou rejeitado; cotação não conta
+  (B109). Pedido antigo gravado sem data usa o dia em que foi criado, no horário de Brasília.
+- A revisão do plano trocou três coisas antes do código: o **Usar** some quando a compra anterior foi em outra unidade (copiaria o preço da
+  caixa numa linha em unidade); a data em branco dos pedidos antigos deixou de mandá-los para o fim da fila; e a cotação que já virou pedido
+  não mostra o próprio pedido como "último".
+- A revisão final achou e corrigiu dois casos: o pedido aberto pelo **Gerar pedido** da Reposição nascia com a linha em *UN* mesmo para
+  material em *KG* (sem **Usar** e sem aviso) — agora pega a unidade do cadastro; e preço antigo gravado como texto aparecia como
+  *"R$ NaN"* — agora não conta.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Para saber o último preço pago, era preciso sair do pedido e abrir o cadastro do material (e só quem cadastra material via) | O último preço aparece embaixo do valor unitário, no pedido e na cotação, para quem usa o Compras |
+| O valor era digitado sempre à mão | **Usar** copia o último preço para a linha |
+| Um *1250* no lugar de *12,50* passava calado | Aviso laranja de preço mais que o dobro ou menos que a metade do último (na mesma unidade), sem impedir o salvar |
+
+### As regras, com o cenário exato
+
+- **RN-308.01** — Compre o material *M* do fornecedor *A* a R$ 10,00 (pedido de 01/11) e do *B* a R$ 11,00 (pedido de 05/11). Num pedido
+  novo sem fornecedor escolhido, inclua *M* → *"Último: R$ 11,00/UN · ⟨B⟩ · PC-… · 05/11/2026"*. Cancele o pedido do *B* → passa a mostrar o
+  do *A*. Pedido com preço 0 não conta. Ao **editar** o pedido do *B*, ele mesmo não aparece como "último".
+- **RN-308.02/03** — Escolha o fornecedor *A* → *"Último deste fornecedor: R$ 10,00/UN · PC-… · 01/11/2026"* e, embaixo, *"Último de outro
+  fornecedor: R$ 11,00/UN · ⟨B⟩ · PC-… · 05/11/2026"*. Troque para *B* → só *"Último deste fornecedor: R$ 11,00/UN …"*. Material nunca
+  comprado → nada.
+- **RN-308.04** — Clique **Usar** → o valor unitário da linha vira o do último; o botão some (o valor já é igual). Duas linhas do mesmo
+  material: muda só a clicada. Compra anterior em *CX* e o item em *UN* → o texto diz */CX* e não há **Usar**.
+- **RN-308.05** — Com o último a R$ 11,00 na mesma unidade: digite *1250* → *"Atenção: R$ 1.250,00 é mais que o dobro do último preço
+  (R$ 11,00). Confira antes de salvar."*; *22* → nada (exatamente o dobro); *5,49* → *"Atenção: R$ 5,49 é menos que a metade do último preço
+  (R$ 11,00). Confira antes de salvar."*; *5,50* → nada. **Salvar** com o aviso na tela → o pedido grava o valor digitado.
+- **RN-308.04/05 (travados)** — Pedido que já teve recebimento e cotação que já virou pedido: só o texto, sem **Usar** e sem aviso. Na
+  cotação convertida, o pedido que ela gerou fica de fora da conta.
+- **RN-308.07** — Sem o módulo Compras, a leitura é recusada como o resto do pedido; se ela falhar, a tela fica sem o texto e o pedido salva
+  normalmente.
+
+### Roteiro de teste manual (clicável)
+
+1. **Compras → Pedidos → Novo Pedido** → escolha um fornecedor → busque um material que já foi comprado → **+**.
+2. Embaixo do **Valor unitário** aparece *"Último …"* com o preço, o pedido e a data. Clique **Usar** → o valor é preenchido.
+3. Digite um valor 3 vezes maior → aviso laranja *"Atenção: … é mais que o dobro do último preço …"*. Volte ao valor do último → o aviso some.
+4. Troque o fornecedor → o texto muda para o último deste fornecedor (ou *"Último:"* com o nome de quem vendeu).
+5. **Compras → Cotações → Nova Cotação** → mesmo material → o mesmo texto, **Usar** e aviso.
+
+### O que a etapa NÃO cobre
+
+- O aviso **não recusa** nada e o limite (dobro/metade) é fixo — não há configuração (B110).
+- Preço de **cotação** não entra como "último" (B109); o histórico completo, com cotações, continua no cadastro do material.
+- Compra anterior em **outra unidade** não é convertida (1 CX = 12 UN): o texto mostra a unidade dela e não há comparação.
+- Pedido com **mais de 200 materiais diferentes**: a leitura é recusada e a tela fica sem o texto (**G18**).
+- O histórico de preços do cadastro do material ainda ordena mal o pedido antigo gravado com data em branco (**G19**).
 
 ## Etapa 307 — Avisos de CNPJ e de e-mail também na edição pelo grupo homologado (2026-12-01)
 

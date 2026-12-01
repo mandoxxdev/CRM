@@ -7,6 +7,10 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 
 > ## Onde o desenvolvimento está — 2026-12-01 (Etapa 302 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
+> **Depois disto, 01/12/2026: Etapa 308 (Compras) fechada** — no pedido de compra e na cotação, embaixo do valor unitário de cada item,
+> aparece o último preço comprado do material (pedido e data), o botão **Usar** e um aviso quando o digitado é mais que o dobro ou menos que a
+> metade dele, sem impedir o salvar (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 308; decisões B109 a B111 de lá).
+>
 > **Depois disto, 01/12/2026: Etapa 307 (Compras) fechada** — a janela **Editar fornecedor** da tela do grupo homologado mostra os
 > mesmos avisos da ficha do fornecedor (CNPJ com dígito errado, CNPJ já cadastrado, e-mail fora do formato), sem impedir o salvar (seção e
 > roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 307; decisões B107 e B108 de lá).
