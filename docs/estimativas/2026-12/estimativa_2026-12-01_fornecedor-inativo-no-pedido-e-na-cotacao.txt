@@ -1,0 +1,13 @@
+*Planejamento — Compras: fornecedor inativo fora do pedido e da cotação*
+_01/12/2026_
+
+*1. O pedido de compra e a cotação recusam fornecedor inativo*
+Hoje o fornecedor marcado como Inativo em Compras → Fornecedores ainda pode receber um pedido de compra ou uma cotação nova, inclusive pela importação de planilha, e o pedido sai para quem a empresa deixou de usar. Passa a valer a mesma regra que o "Gerar pedido" da cotação já segue: pedido e cotação novos, ou trocados para outro fornecedor, recusam o inativo com uma mensagem que diz como reativar. O pedido e a cotação antigos de um fornecedor que ficou inativo depois continuam podendo ser abertos e salvos.
+Tempo estimado: *1h*
+
+*2. A lista de fornecedores do pedido e da cotação mostra só os ativos*
+A escolha do fornecedor no pedido e na cotação deixa de oferecer os inativos. Quando o pedido ou a cotação já gravados são de um fornecedor que ficou inativo, ele continua aparecendo, marcado como "(inativo)", com um aviso explicando que ele não pode ser escolhido de novo.
+Tempo estimado: *45min*
+
+*Total estimado: 1h45*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
