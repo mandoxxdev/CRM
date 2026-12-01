@@ -172,6 +172,10 @@ describe('FornecedoresDoGrupo — RN-307.01 CNPJ com dígito errado no modal Edi
     await digitar('cnpj', '');
     await sairDoCampo('cnpj');
     expect(aviso('cnpj-invalido')).toBeNull();
+    // Fase 5 (1): letra MAIS dígitos incompletos (texto livre antigo, "DE 123") também não é conferido, nem depois de sair.
+    await digitar('cnpj', 'DE 123');
+    await sairDoCampo('cnpj');
+    expect(aviso('cnpj-invalido')).toBeNull();
     // Metade positiva no mesmo cenário: a régua funciona nesta tela.
     await digitar('cnpj', '11222333000182');
     confereAviso(aviso('cnpj-invalido'), LITERAL_CNPJ_INVALIDO);
@@ -293,6 +297,43 @@ describe('FornecedoresDoGrupo — RN-307.05 cada abertura começa limpa', () => 
     confereAviso(aviso('email-invalido'), literalEmail('sem-arroba'));
     expect(campo('cnpj').value).toBe('11.222');
     expect(aviso('cnpj-invalido')).toBeNull(); // incompleto e ainda não saiu do campo NESTA abertura
+  });
+
+  test('(307l) Fase 5 (2): abrir outro fornecedor não põe na tela, nem por um instante, os avisos do anterior', async () => {
+    servidor([forn(11, { email: '' }), forn(12, { email: '', cnpj: '' })]);
+    await renderizar();
+    await abrirEdicao(0);
+    await digitar('email', 'x');
+    await sairDoCampo('email');
+    await digitar('cnpj', '11.2');
+    await sairDoCampo('cnpj');
+    // Metade positiva: os dois avisos estão na tela antes de fechar.
+    confereAviso(aviso('cnpj-invalido'), LITERAL_CNPJ_INVALIDO);
+    confereAviso(aviso('email-invalido'), literalEmail('x'));
+    await clicar(botaoComTexto(/^Cancelar$/));
+    // Espiona as insercoes no DOM NO MOMENTO em que acontecem (um MutationObserver so veria o estado final).
+    const inseridos = [];
+    const anotar = (no) => {
+      if (!no || no.nodeType !== 1) return;
+      [no, ...no.querySelectorAll('[data-testid^="aviso-"]')].forEach((el) => {
+        const id = el.getAttribute('data-testid');
+        if (id && id.startsWith('aviso-')) inseridos.push(id);
+      });
+    };
+    const appendOriginal = Node.prototype.appendChild;
+    const insertOriginal = Node.prototype.insertBefore;
+    Node.prototype.appendChild = function espiaAppend(no) { anotar(no); return appendOriginal.call(this, no); };
+    Node.prototype.insertBefore = function espiaInsert(no, ref) { anotar(no); return insertOriginal.call(this, no, ref); };
+    try {
+      await abrirEdicao(1);
+      await act(async () => { await flush(); });
+    } finally {
+      Node.prototype.appendChild = appendOriginal;
+      Node.prototype.insertBefore = insertOriginal;
+    }
+    expect(inseridos).toEqual([]);
+    expect(campo('email').value).toBe('');
+    expect(campo('cnpj').value).toBe('');
   });
 
   test('(307i) o mesmo fornecedor reaberto pelo × também começa limpo', async () => {

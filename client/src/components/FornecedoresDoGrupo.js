@@ -87,24 +87,25 @@ const FornecedoresDoGrupo = () => {
     loadData();
   }, [grupoId]);
 
-  useEffect(() => {
-    if (editingFornecedor) {
-      setEditRazao(editingFornecedor.razao_social || '');
-      setEditFantasia(editingFornecedor.nome_fantasia || '');
-      setEditCnpj(editingFornecedor.cnpj || '');
-      setEditContato(editingFornecedor.contato || '');
-      setEditEmail(editingFornecedor.email || '');
-      // Fornecedor cadastrado antes da máscara abre já formatado. mascararTelefoneCompleto
-      // devolve o original quando não reconhece a quantidade de dígitos, então telefone com
-      // ramal ou número estrangeiro continua intacto ao abrir a edição.
-      setEditTelefone(mascararTelefoneCompleto(editingFornecedor.telefone));
-      setEditEndereco(editingFornecedor.endereco || '');
-      setEditFotoFile(null);
-      setEditPreviewUrl(editingFornecedor.foto ? getFotoUrlFornecedor(editingFornecedor.foto) : null);
-      setEditCnpjSaiu(false);
-      setEditEmailDigitando(false);
-    }
-  }, [editingFornecedor]);
+  // Etapa 307 (Fase 5, 2): o formulario e preenchido NO CLIQUE, junto com a abertura, e nao num efeito depois dela — no efeito, o
+  // primeiro desenho do modal saia com os campos e os avisos do fornecedor aberto antes (RN-307.05).
+  const abrirEdicaoFornecedor = (f) => {
+    setEditRazao(f.razao_social || '');
+    setEditFantasia(f.nome_fantasia || '');
+    setEditCnpj(f.cnpj || '');
+    setEditContato(f.contato || '');
+    setEditEmail(f.email || '');
+    // Fornecedor cadastrado antes da máscara abre já formatado. mascararTelefoneCompleto
+    // devolve o original quando não reconhece a quantidade de dígitos, então telefone com
+    // ramal ou número estrangeiro continua intacto ao abrir a edição.
+    setEditTelefone(mascararTelefoneCompleto(f.telefone));
+    setEditEndereco(f.endereco || '');
+    setEditFotoFile(null);
+    setEditPreviewUrl(f.foto ? getFotoUrlFornecedor(f.foto) : null);
+    setEditCnpjSaiu(false);
+    setEditEmailDigitando(false);
+    setEditingFornecedor(f);
+  };
 
   const handleEditFotoChange = (e) => {
     const file = e.target.files?.[0];
@@ -491,7 +492,7 @@ const FornecedoresDoGrupo = () => {
                       type="button"
                       className="btn-icon-card"
                       title="Editar fornecedor"
-                      onClick={() => setEditingFornecedor(f)}
+                      onClick={() => abrirEdicaoFornecedor(f)}
                     >
                       <FiEdit2 />
                     </button>
