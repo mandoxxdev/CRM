@@ -5,7 +5,7 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 289 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 290 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 30/11/2026: Etapa 281 (Compras) fechada** — na lista de cotações a lixeira só aparece na cotação que ainda não gerou
 > pedido, como o *Gerar pedido* (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 281; decisão B96 de lá).
@@ -15,7 +15,12 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o
 > próximo era o item 5 (saída com lote valida a prateleira do lote, C543) — **feito na Etapa 239**, abaixo.
 >
-> **O desenvolvimento parou aqui: Etapa 289 fechada — 2026-12-01.** **A entrega pelo lote guardado só em prateleira bloqueada:** quando um item
+> **O desenvolvimento parou aqui: Etapa 290 fechada — 2026-12-01** (Comercial e Fábrica). **O Salvar dos detalhes da OS grava, e o lembrete
+> de proposta no calendário abre só o lembrete:** na tela de detalhes da Ordem de Serviço, o **SALVAR ALTERAÇÕES** grava as especificações
+> técnicas alteradas dos itens — aparecem ao reabrir e no PDF gerado depois (**C563**); no calendário de **Atividades**, o clique no lembrete de
+> uma proposta abre só a janela do lembrete (**C564**). **Sem consulta antes do deploy.** **Nenhum clique foi dado** (roteiro na seção da 290).
+> **Onde parou, exatamente:** a **290 está fechada**; a próxima está no fim do plano da 290.
+> *Antes:* **Etapa 289 fechada — 2026-12-01.** **A entrega pelo lote guardado só em prateleira bloqueada:** quando um item
 > sai pelo lote (o lote das séries marcadas, com o **Sai de** no automático) e o lote só tem peças em prateleira bloqueada, a entrega é recusada
 > **antes** de tirar qualquer peça (**C567**), e a janela de entrega apaga a série desse lote com o motivo. **Sem consulta antes do deploy.** **Nenhum
 > clique foi dado** (roteiro na seção da 289). **Onde parou, exatamente:** a **289 está fechada**; a próxima está no fim do plano da 289.
@@ -7591,6 +7596,42 @@ calado).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor) provam,
 escrito para você conferir à mão — em especial o passo 1 pela conferência da nota não foi medido na tela.
+## Etapa 290 — O Salvar dos detalhes da OS grava, e o lembrete de proposta no calendário abre só o lembrete (ENTREGUE — 2026-12-01)
+
+**Em uma frase:** na tela de detalhes da Ordem de Serviço, o **SALVAR ALTERAÇÕES** dizia que tinha salvo as especificações técnicas dos itens sem
+gravar nada; agora grava, e elas aparecem ao reabrir e no PDF gerado depois. No calendário de **Atividades**, o clique no lembrete de uma proposta
+abre só a janela do lembrete (antes abria também a de editar atividade, que não funciona para lembrete). *(Não é do Almoxarifado: é do Comercial e
+da Fábrica; está aqui porque os dois avisos nasceram em etapas deste guia.)*
+
+| Antes | Agora |
+|---|---|
+| **Ver Detalhes** da OS → mudar uma especificação → **SALVAR ALTERAÇÕES** → *"Alterações salvas com sucesso"*, e ao reabrir voltava o valor antigo | O mesmo aviso, e ao reabrir (e no PDF gerado depois) aparece o valor novo |
+| **SALVAR ALTERAÇÕES** sem mudar nada → *"Alterações salvas com sucesso"* | *"Nenhuma alteração para salvar."* |
+| Outra pessoa salvou a mesma OS enquanto a tela estava aberta | *"O item foi alterado ao mesmo tempo por outra pessoa. Recarregue a tela e salve de novo."*, e nada é gravado |
+| OS cujos itens vêm só da proposta: editava e "salvava" | Só consulta, sem o botão, com *"Os itens desta OS vêm da proposta: as especificações são só para consulta."* |
+| Calendário de Atividades → clique no lembrete de proposta: duas janelas (lembrete e editar atividade) | Só a janela do lembrete |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Entre como **administrador**. **Comercial → Ordens de Serviço → Propostas Aprovadas**, numa proposta cujo produto tem especificações
+   técnicas: **Criar OS**, preencha e **CONFIRMAR E CRIAR OS**.
+2. Na lista de OS, **Ver Detalhes** na OS criada. Na tabela *Especificações Técnicas*, clique num valor (ex.: *Motor Central (CV)*), selecione o
+   texto, digite *7,5* e clique fora. **SALVAR ALTERAÇÕES**. **Confira:** *"Alterações salvas com sucesso"*.
+3. **Voltar** e **Ver Detalhes** de novo. **Confira:** *7,5*. **GERAR PDF** (ou **REGENERAR PDF**). **Confira:** o PDF imprime *7,5*.
+4. Sem mexer, **SALVAR ALTERAÇÕES**. **Confira:** *"Nenhuma alteração para salvar."*
+5. Abra o **Ver Detalhes** da mesma OS em outra aba. Na primeira aba mude um valor e salve; na segunda (sem recarregar), mude outro e salve.
+   **Confira:** *"O item foi alterado ao mesmo tempo por outra pessoa. Recarregue a tela e salve de novo."*; recarregue a segunda aba e veja o
+   valor salvo na primeira.
+6. Numa proposta, marque um lembrete. **Comercial → Atividades** → visão **Calendário** → clique no lembrete. **Confira:** abre só a janela
+   *"Lembrete: …"* (com **Visualizar Proposta** e **Remover Lembrete**), sem a janela **Editar Atividade** por trás.
+7. Ainda no calendário, clique numa atividade de verdade. **Confira:** abre **Editar Atividade**, como antes.
+
+**O que esta etapa NÃO cobre:** um valor apagado (em branco) some da tabela e, salvo assim, não volta pela tela — **D (290)** 1; OS cujos itens vêm
+só da proposta não gravam especificações (**B1690**); o PDF já guardado só muda ao gerar de novo.
+
+*Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor de verdade e telas) provam, escrito para
+você conferir à mão.
+
 ## Etapa 289 — A entrega pelo lote guardado só em prateleira bloqueada: a recusa vem antes de tirar qualquer peça (ENTREGUE — 2026-12-01)
 
 **Em uma frase:** quando um item da entrega sai pelo lote (o lote das séries marcadas, com o **Sai de** no automático) e esse lote só tem peças em

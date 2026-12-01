@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-01):** **Etapa 289 fechada** (**a entrega pelo lote guardado só em prateleira bloqueada — o lote das séries com o
+> **Onde o desenvolvimento está (2026-12-01):** **Etapa 290 fechada** (**o SALVAR ALTERAÇÕES dos detalhes da OS grava as especificações dos
+> itens — aparecem ao reabrir e no PDF gerado depois —, e o lembrete de proposta no calendário de Atividades abre só a janela do lembrete** —
+> Comercial e Fábrica, estimativa própria de 01/12; **C563** e **C564** resolvidos; decisões **B1688** a **B1692**; limitação **D (290)**; verificação
+> **F (290)**; sem consulta antes do deploy). **Próxima:** fim do plano da 290 (a parte automática do item com série, **D (289)** 1, que a 290 não tocou).
+> Antes: **Etapa 289 fechada** (**a entrega pelo lote guardado só em prateleira bloqueada — o lote das séries com o
 > Sai de no automático, ou só o lote pela integração — recusa antes de tirar qualquer peça, e a janela de entrega apaga a série desse lote** —
 > estimativa própria de 01/12; **C567** resolvido (com o caminho da tela, pelas séries, que não estava registrado); decisões **B1686** e **B1687**;
 > limitação **D (289)**; verificação **F (289)**; sem consulta antes do deploy). **Próxima:** fim do plano da 289 (a parte automática do item com série, **D (289)** 1).
@@ -5004,7 +5008,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16011,6 +16015,38 @@ recusado porque o instrumento não mede (situação, calibração vencida, ou *"
 busca os instrumentos de novo e devolve para *"— sem instrumento —"* a linha cujo instrumento sumiu ou não mede mais; o valor digitado fica.
 **Descartado:** só o aviso (o instrumento continuaria oferecido sem motivo, e o Salvar seguinte tomaria a mesma recusa). **Reversível.** `3f259dae`.
 
+**B1688 (NOVA, da Etapa 290; decisão do agente) — o SALVAR ALTERAÇÕES dos detalhes da OS grava, em vez de a edição sair da tela.** O C563: o botão
+só mostrava *"Alterações salvas com sucesso"*, sem chamar o servidor. O plano da 280 sugeria, como caminho reversível, tirar a edição. Medido: o
+lugar de gravar já existia — as observações do item da OS guardam as especificações (a criação da OS pelo Comercial grava ali), a tela as lê com
+prioridade sobre as do produto e o PDF as usa no lugar das do produto. **Escolhido:** uma rota nova, que grava só as especificações do item, com o
+mesmo acesso das telas que abrem a OS (Comercial ou Fábrica). **Descartado:** tirar a edição (perde o que a tela já sabia ler e o PDF já imprimia);
+usar a gravação de item que existia (troca o item inteiro e barra o Comercial, que é quem abre a tela). **Reversível** (rota nova, sem coluna nova).
+`1221dd82`, `5d553a0e`, `013db878`.
+
+**B1689 (NOVA, da Etapa 290; decisão do agente) — grava-se o conjunto inteiro das especificações do item, não só o campo mudado.** O PDF usa as
+especificações do item **no lugar** das do produto quando há alguma; gravar só o campo mudado faria o PDF imprimir uma linha só. **Escolhido:** o
+conjunto que a tela mostra (o do produto mais o já gravado mais o editado), e as outras informações das observações do item ficam como estavam.
+Duas telas abertas: a segunda a salvar é recusada (*"O item foi alterado ao mesmo tempo por outra pessoa. Recarregue a tela e salve de novo."*),
+porque levaria o conjunto antigo e apagaria a primeira (achado da revisão do plano). **Descartado:** gravar só a diferença (o PDF perderia as
+outras); a última gravação vence (apagaria em silêncio). **Reversível.** `1221dd82`, `5d553a0e`.
+
+**B1690 (NOVA, da Etapa 290; decisão do agente) — OS sem itens próprios: as especificações só para consulta.** Quando a OS não tem itens próprios,
+a tela mostra os itens da proposta — não há onde gravar. **Escolhido:** os valores não abrem para edição, o **SALVAR ALTERAÇÕES** some e a frase
+*"Os itens desta OS vêm da proposta: as especificações são só para consulta."* aparece acima dos itens. **Descartado:** criar os itens da OS no
+salvar (muda a lista de itens da OS e o PDF sem pedido); gravar na proposta (é outra tela, das Propostas). **Reversível.** `5d553a0e`.
+
+**B1691 (NOVA, da Etapa 290; decisão do agente) — o lembrete de proposta no calendário abre só a janela do lembrete.** O C564. **Escolhido:** o
+clique no lembrete de proposta não abre o editor de atividade; a janela do lembrete (**Visualizar Proposta**, **Remover Lembrete**) continua
+abrindo. A atividade de verdade do tipo *Lembrete* continua abrindo o editor (o que distingue é ser lembrete de proposta, não o tipo).
+**Descartado:** abrir direto a proposta (a janela já leva lá, e é por ela que se remove o lembrete). **Reversível.** `6a1ab9d9`.
+
+**B1692 (NOVA, da Etapa 290, da revisão final; decisão do agente) — GERAR PDF com especificação alterada e não salva avisa e não gera.** O PDF da
+OS sai do que está gravado; com uma alteração na tela ainda não salva, ele saía sem ela e a tela dizia *"PDF gerado e salvo com sucesso!"*.
+**Escolhido:** o **GERAR PDF** (e o **REGENERAR PDF**) avisa *"Há alterações não salvas nas especificações: clique em SALVAR ALTERAÇÕES antes de
+gerar o PDF."* e não gera. **Descartado:** salvar sozinho antes de gerar (grava sem o clique de quem decide); gerar assim mesmo com um aviso (o PDF
+errado seria guardado na OS). Na mesma revisão, a gravação nova ficou, com o portão das Propostas desligado, na régua antiga do módulo (Comercial
+ou Fábrica), não só no login — desligar não abre mais do que havia antes. **Reversível.** `013db878`.
+
 **B1686 (NOVA, da Etapa 289, com a revisão do plano; decisão do agente) — a entrega simula a saída pelo lote sem prateleira antes de baixar.** O
 C567: o item que sai pelo lote sem dizer a prateleira (o lote das séries com o **Sai de** no automático, ou só o lote pela integração) era conferido
 pela prateleira do lote só na hora da saída dele, depois de os itens com prateleira escolhida já terem saído. **Escolhido:** antes de qualquer baixa, a
@@ -21142,12 +21178,17 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
      automático sairia sem prateleira: recusa antes, com a mesma frase, e nada sai. O caso parecido em que o automático passa a sair por
      prateleira depois do **Sai de** continua entregando (**B1660**). Ficam de fora a prateleira escolhida com lote e as outras prateleiras da
      caixa — **D (278)**.)*
-563. **NOVO (da medição da Etapa 280; do Comercial, anterior a ela; lido no código) — o Salvar da tela de detalhes da OS não grava nada.** Em
+563. **✅ RESOLVIDO NA ETAPA 290 (B1688 a B1690, B1692, `1221dd82`, `5d553a0e`, `013db878`) — NOVO (da medição da Etapa 280; do Comercial, anterior a ela; lido no código) — o Salvar da tela de detalhes da OS não grava nada.** Em
      **Comercial → Ordens de Serviço → Ver Detalhes** (e **Ver OS** nas Propostas Aprovadas), as especificações técnicas dos itens podem ser
      editadas e o botão **SALVAR ALTERAÇÕES** responde *"Alterações salvas com sucesso"* — mas nada vai para o servidor: ao reabrir, as especificações são
      as de antes, e o PDF também. **O que fazer:** não editar as especificações por essa tela; elas vêm da proposta. Gravar é uma etapa
      própria (a gravação dos itens da OS existe, mas não recebe as especificações) ou tirar a edição da tela — pergunta de produto.
-564. **NOVO (da medição da Etapa 282; do Comercial, anterior a ela; lido no código) — o lembrete de proposta abre o editor de atividade no
+     *(**Resolvido na Etapa 290** — `1221dd82`, `5d553a0e`, `013db878`. Medido antes (sobre `39e3917f`, no código): a descrição estava certa. O
+     lugar de gravar já existia — as observações do item da OS guardam as especificações, a tela as lê e o PDF as usa — e faltava só a rota. Agora o
+     botão grava as especificações de cada item alterado (o conjunto inteiro, **B1689**), recusa quando outra pessoa salvou o mesmo item no meio,
+     diz *"Nenhuma alteração para salvar."* sem nada alterado, e o **GERAR PDF** avisa a alteração não salva (**B1692**). A OS cujos itens vêm só
+     da proposta fica só para consulta (**B1690**). Fica de fora o valor apagado — **D (290)** 1.)*
+564. **✅ RESOLVIDO NA ETAPA 290 (B1691, `6a1ab9d9`) — NOVO (da medição da Etapa 282; do Comercial, anterior a ela; lido no código) — o lembrete de proposta abre o editor de atividade no
      calendário, e o salvar e o excluir dele não fazem nada.** Em **Comercial → Atividades**, na visão **Calendário**, o lembrete de uma proposta
      aparece junto das atividades e o clique abre a janela do lembrete **e também** a de editar e excluir atividade (as
      duas telas tratam o clique; lido no código, não clicado). Até a Etapa 282, **Salvar** mostrava *"Atividade
@@ -21155,6 +21196,8 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
      *"Erro ao atualizar atividade. Tente novamente."* (ou *"Erro ao excluir atividade. Tente novamente."*) — honesto, mas tentar de novo não
      adianta. **O que fazer:** o lembrete se muda (ou se apaga) na própria proposta. Consertar é tirar a edição do lembrete no calendário (ou
      levar ao lembrete da proposta) — etapa própria, de tela.
+     *(**Resolvido na Etapa 290** — `6a1ab9d9` (**B1691**). Medido antes (sobre `39e3917f`, no código): a descrição estava certa. Agora o clique no
+     lembrete de proposta abre só a janela do lembrete; a atividade de verdade — também a criada com o tipo *Lembrete* — abre o editor como antes.)*
 565. **NOVO (da medição da Etapa 283; reproduzido; o comportamento é anterior) — entrega de material com *Controle por lote* em que um lote só tem
      saldo em prateleira bloqueada e outro lote livre cobre só parte: a recusa vinha depois de baixar o lote livre.** Medido pela rota: *L1* com 1
      só em *B-01* (bloqueada) e *L2* com 2 em *A-01*; requisição de 3 separada no automático; a requisição mostrava **3** para entregar e
@@ -22595,6 +22638,11 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(290) Os detalhes da OS e o lembrete no calendário, o que ficou de fora.** (1) Na tabela de especificações dos detalhes da OS, um valor apagado
+  (deixado em branco) some da tabela na hora; salvo assim, ele vale sobre o do produto — ao reabrir e no PDF a linha não aparece — e não há como
+  trazê-lo de volta pela tela (para trocar um valor, selecione o texto e digite por cima). (2) OS sem itens próprios (os itens vêm só da proposta):
+  as especificações não se gravam pela OS (**B1690**); a criação da OS pelo Comercial só grava os itens para quem também tem acesso à Fábrica.
+  (3) A rota antiga de gravar o item inteiro da OS continua como estava (nenhuma tela a chama).
 - **(289) O lote escolhido sem prateleira conferido antes de baixar, o que ficou de fora.** (1) A parte **automática** de um item com série (o que
   passa do que foi separado de uma prateleira) também sai pelo lote das séries, sem prateleira, e pode ser recusada depois de baixar a parte
   separada (item separado de *A-01*/*L1* 1, entregue 2 com S1 de *A-01* e S2 do *L1* em *B-01* bloqueada) — achado da revisão do plano, não medido
@@ -22654,12 +22702,12 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   requisição com dois itens do mesmo material ainda soma os dois (**C566**); a Fila já mostra o que sai junto.
 - **(282) Salvar o que não existe, o que ficou de fora.** (1) O desativar cliente e o calendário de Atividades mostram o aviso de erro fixo
   que já tinham (*"Erro ao desativar cliente"*, *"Erro ao atualizar atividade. Tente novamente."*), não a frase *"… não encontrado"* do
-  servidor; só o **Editar** do cliente mostra a frase. (2) O lembrete de proposta no calendário (**C564**). (3) As outras rotas de gravar do
+  servidor; só o **Editar** do cliente mostra a frase. (2) O lembrete de proposta no calendário (**C564**) — *resolvido na Etapa 290*. (3) As outras rotas de gravar do
   Comercial (projetos, logo do cliente) não foram revistas aqui; a proposta já respondia *"Proposta não encontrada"*.
 - **(280) O formulário da OS que grava tudo, o que ficou de fora.** (1) Um texto do formulário apagado (deixado em branco) volta, ao reabrir, com
   o padrão da tela — *Revisão* 00, *Frete* EXW, *Montagem* Inclusa, *Nível Necessidade* Normal, *Equipamento* PADRÃO, *Área de Instalação* Segura
   — e é gravado assim no próximo **Salvar** (a tela preenche o padrão quando o campo está vazio; o servidor grava o que ela manda). (2) O
-  **SALVAR ALTERAÇÕES** da tela de detalhes da OS não grava (**C563**). (3) Início, conclusão e custo real da OS (**B1666**). (4) O PDF já
+  **SALVAR ALTERAÇÕES** da tela de detalhes da OS não grava (**C563**) — *resolvido na Etapa 290*. (3) Início, conclusão e custo real da OS (**B1666**). (4) O PDF já
   guardado só muda ao gerar de novo. (5) A tela não mudou: nenhum campo novo; das recusas novas, a tela só alcança a da data com ano antes de 1900
   digitado à mão (ex.: *01/05/0202*), que aparece como aviso vermelho e não salva — o resto só uma integração alcança.
 - **(279) O leitor de QR por USB, o que ficou de fora.** (1) O leitor só funciona com a tela **Scanner** aberta e o cursor no campo **Leitor de
@@ -24450,6 +24498,11 @@ de verdade, em pasta vazia), a margem nas quatro portas (13 cenários) e o edito
 Etapa 139 no guia — numa proposta padrão, **Comercial → Propostas → Preview editável**, "+ cláusula" na CONSIDERAÇÃO FINAL, escrever,
 salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consideração final 5.26 na página de assinatura) e baixar o PDF
 (o mesmo); e "+ cláusula" deixada em branco + salvar (a consideração final continua 5.25).
+
+**(290) Nenhum clique foi dado.** A gravação foi provada pela rota (o servidor de verdade: grava, relê pelo que a tela lê, recusa o item de outra
+  OS, o corpo inválido, as observações fora do formato, as duas telas abertas e quem não tem Comercial nem Fábrica) e a tela e o calendário pelos
+  testes da tela (jsdom). O PDF não foi gerado (precisa do navegador do servidor): ele lê as mesmas observações que a prova confere. Vale 5
+  minutos: o roteiro da Etapa 290 no guia.
 
 **(289) Nenhum clique foi dado.** A conferência foi provada pela rota (o lote só na prateleira bloqueada, pelas séries e sem elas, esvaziado por
   outra parte da mesma entrega, o material com saldo negativo e a padrão bloqueada; o que já passava continua passando) e a série apagada pelo teste
@@ -47014,7 +47067,7 @@ final inválido. Use verdadeiro ou falso."*, *"Documentações inválidas. Envie
 
 ### O que esta etapa NÃO cobre
 
-- O **Salvar** da tela de detalhes da OS (*Ver Detalhes*/*Ver OS*, que edita as especificações dos itens) continua sem gravar (**C563**).
+- O **Salvar** da tela de detalhes da OS (*Ver Detalhes*/*Ver OS*, que edita as especificações dos itens) continua sem gravar (**C563**) — *resolvido na Etapa 290*.
 - Texto do formulário apagado volta, ao reabrir, com o padrão da tela (**D (280)**). Datas de início/conclusão e custo real da OS — **B1666**.
 - O PDF já guardado só muda ao **Gerar PDF** de novo. Nenhum clique foi dado — **F (280)**.
 
@@ -47060,7 +47113,7 @@ muda na proposta (**C564**). Uma atividade de verdade continua salvando e exclui
 ### O que esta etapa NÃO cobre
 
 - O desativar e o calendário mostram o aviso de erro fixo da tela, não a frase do servidor — **D (282)**.
-- O lembrete de proposta no calendário continua abrindo o editor de atividade (**C564**).
+- O lembrete de proposta no calendário continua abrindo o editor de atividade (**C564**) — *resolvido na Etapa 290*.
 - Nenhum clique foi dado — **F (282)**.
 ## Etapa 283 — A requisição só oferece para entrega o que a entrega aceita quando o lote só está em prateleira bloqueada, e a recusa vem antes de baixar (2026-11-30)
 
@@ -47455,12 +47508,75 @@ lote que começa numa prateleira livre sai inteiro (primeiro a livre, depois a b
   a padrão bloqueada, foram resolvidas na mesma revisão).
 - Nenhum clique foi dado — **F (289)**.
 
+## Etapa 290 — O Salvar dos detalhes da OS grava, e o lembrete de proposta no calendário abre só o lembrete (2026-12-01)
+
+Estimativa própria de 01/12 (*"O Salvar da tela de detalhes da Ordem de Serviço passa a gravar"*, 1h15; *"O lembrete de proposta no calendário de
+Atividades abre só o lembrete"*, 45min). *(Não é do Almoxarifado: é do Comercial e da Fábrica; está aqui porque os dois avisos nasceram em etapas
+deste documento — a 280 e a 282.)* Dois botões que diziam uma coisa e faziam outra. Na tela de detalhes da Ordem de Serviço, as especificações
+técnicas dos itens podiam ser alteradas e o **SALVAR ALTERAÇÕES** dizia *"Alterações salvas com sucesso"* sem gravar nada (**C563**): ao reabrir,
+voltava tudo, e o PDF também. No calendário de **Atividades**, o clique no lembrete de uma proposta abria, junto com a janela do lembrete, a de
+editar atividade, cujos botões não funcionam para um lembrete (**C564**). Decisões do agente: **B1688** a **B1692**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| **Ver Detalhes** da OS → mudar *Motor Central (CV)* de 5 para 7,5 → **SALVAR ALTERAÇÕES** → *"Alterações salvas com sucesso"*; ao reabrir, 5 — e o PDF gerado depois, 5 | O mesmo aviso, e ao reabrir aparece 7,5; o PDF gerado depois imprime 7,5 |
+| **SALVAR ALTERAÇÕES** sem mudar nada → *"Alterações salvas com sucesso"* | *"Nenhuma alteração para salvar."* |
+| Duas pessoas com a mesma OS aberta: a segunda a salvar apagaria o que a primeira salvou (se o salvar gravasse) | A segunda recebe *"O item foi alterado ao mesmo tempo por outra pessoa. Recarregue a tela e salve de novo."* e nada dela é gravado |
+| OS sem itens próprios (os itens vêm da proposta): os valores abriam para edição e o **SALVAR ALTERAÇÕES** dizia que salvou | Os valores aparecem só para consulta, sem o botão, com a frase *"Os itens desta OS vêm da proposta: as especificações são só para consulta."* |
+| **GERAR PDF** com uma especificação alterada e não salva → *"PDF gerado e salvo com sucesso!"*, e o PDF sem a alteração | *"Há alterações não salvas nas especificações: clique em SALVAR ALTERAÇÕES antes de gerar o PDF."* — e o PDF não é gerado |
+| Calendário de **Atividades** → clique no lembrete de proposta: a janela do lembrete **e** a de editar atividade (Salvar → *"Erro ao atualizar atividade. Tente novamente."*) | Só a janela do lembrete (**Visualizar Proposta**, **Remover Lembrete**) |
+| Atividade de verdade (inclusive do tipo *Lembrete*) → clique: a janela de editar | Igual |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. Uma proposta aprovada com um produto que tem especificações técnicas (ex.: *Material de Contato* e *Motor Central
+(CV)*). **Comercial → Ordens de Serviço → Propostas Aprovadas** → **Criar OS**, preencha e **CONFIRMAR E CRIAR OS** (a OS nasce com os itens da
+proposta).
+
+**1. O Salvar grava (RN-290.08).** Na OS criada, **Ver Detalhes**. Na tabela *Especificações Técnicas* do item, clique no valor de *Motor Central
+(CV)*, troque por *7,5* e saia do campo. **SALVAR ALTERAÇÕES** → *"Alterações salvas com sucesso"*. **Voltar** e **Ver Detalhes** de novo: *7,5*.
+**GERAR PDF** (ou **REGENERAR PDF**): o PDF imprime *7,5*.
+
+**2. Nada mudado (RN-290.09).** Sem mexer em nada, **SALVAR ALTERAÇÕES** → *"Nenhuma alteração para salvar."*
+
+**3. Duas telas abertas (RN-290.05, RN-290.10).** Abra o **Ver Detalhes** da mesma OS em duas abas. Na primeira, mude um valor e salve. Na segunda
+(sem recarregar), mude outro valor e salve → *"O item foi alterado ao mesmo tempo por outra pessoa. Recarregue a tela e salve de novo."* Recarregue a
+segunda aba: aparece o que a primeira salvou.
+
+**3b. O PDF sai do que está salvo (RN-290.14).** Mude um valor e, sem salvar, clique **GERAR PDF** → *"Há alterações não salvas nas especificações:
+clique em SALVAR ALTERAÇÕES antes de gerar o PDF."*, e nenhum PDF é gerado. **SALVAR ALTERAÇÕES** e **GERAR PDF** de novo: o PDF sai com o valor novo.
+
+**4. Itens que vêm da proposta (RN-290.11).** Uma OS que não tem itens próprios (os itens vêm só da proposta) → **Ver
+Detalhes**: acima dos itens, *"Os itens desta OS vêm da proposta: as especificações são só para consulta."*; clicar num valor não abre o campo; o
+**SALVAR ALTERAÇÕES** não aparece (o **GERAR PDF** continua). Se a leitura dos itens da OS falhar (sem conexão, por exemplo), a frase é outra —
+*"Não foi possível carregar os itens desta OS: as especificações abaixo são as da proposta, só para consulta. Recarregue a tela para editar."* — e
+o botão também não aparece.
+
+**5. O lembrete no calendário (RN-290.12, RN-290.13).** Numa proposta, marque um lembrete. **Comercial → Atividades** → visão **Calendário** →
+clique no lembrete: abre só a janela *"Lembrete: ⟨número da proposta⟩"*, com **Visualizar Proposta** e **Remover Lembrete**. Clique numa atividade
+de verdade — também numa criada com o tipo *Lembrete* — : abre a janela **Editar Atividade**, como antes.
+
+### O que esta etapa NÃO cobre
+
+- Um valor apagado (deixado em branco) some da tabela na hora e, salvo assim, não volta pela tela — **D (290)** 1.
+- OS cujos itens vêm só da proposta: as especificações não se gravam pela OS (**B1690**) — **D (290)** 2.
+- O PDF já guardado só muda ao gerar de novo (como na Etapa 280).
+- Nenhum clique foi dado — **F (290)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 290 entregue (2026-12-01):** **o SALVAR ALTERAÇÕES dos detalhes da OS grava as especificações, e o lembrete de proposta no calendário
+  abre só o lembrete** (Comercial e Fábrica; estimativa própria de 01/12; **C563** e **C564** resolvidos). Commits `dadf4a2d` (estimativa),
+  `1221dd82` (a rota), `5d553a0e` (a tela da OS), `6a1ab9d9` (o calendário), `013db878` (a revisão final), `8645d2e6` (os inventários de rotas da OS) e o fechamento. **O que é seu:**
+  as **B1688** a **B1692** (reversíveis); a limitação **(290)** em D e a verificação **(290)** em F. Sem consulta antes do deploy. **Próxima:** fim
+  do plano da 290.
 
 - **Etapa 289 entregue (2026-12-01):** **a entrega pelo lote guardado só em prateleira bloqueada recusa antes de tirar qualquer peça, e a janela
   apaga a série desse lote** (estimativa própria de 01/12; **C567** resolvido). Commits `65940ab6` (estimativa), `f786441b` (a conferência e o

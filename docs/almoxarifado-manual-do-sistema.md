@@ -8865,9 +8865,18 @@ O sistema guarda o instante de cada registro no horário universal (três horas 
   uma data no formato AAAA-MM-DD."* (e *"Data de entrada do pedido inválida. …"*, *"Data da ordem de produção inválida. …"*, *"Data da
   conferência inválida. …"* — só vale um dia que existe no calendário, de 1900 em diante, sem hora), *"Quantidade inválida. Use um número inteiro maior que
   zero."*, *"Teste final inválido. Use verdadeiro ou falso."*, *"Documentações inválidas. Envie um objeto JSON."*, *"Configurações do
-  equipamento inválidas. Envie um objeto JSON."* e *"Checklist de inspeção inválido. Envie um objeto JSON."*. Na tela de detalhes da OS
-  (**Ver Detalhes** do Comercial), as especificações técnicas dos itens podem ser alteradas na tela, mas o **SALVAR ALTERAÇÕES** não as grava:
-  ao reabrir, e no PDF, valem as especificações de antes.
+  equipamento inválidas. Envie um objeto JSON."* e *"Checklist de inspeção inválido. Envie um objeto JSON."*.
+- **A tela de detalhes da OS** (**Ver Detalhes** nas **Ordens de Serviço** do Comercial, **Ver OS** nas **Propostas Aprovadas**) mostra as
+  especificações técnicas de cada item: as gravadas no item da OS valem sobre as do cadastro do produto. Clicando num valor, ele pode ser
+  alterado; o **SALVAR ALTERAÇÕES** grava, de cada item alterado, o conjunto de especificações que a tela mostra para ele, e é esse conjunto que
+  aparece ao reabrir e que o PDF gerado depois imprime (no lugar das do produto). Sem nada alterado, a tela diz *"Nenhuma alteração para
+  salvar."* e nada é enviado. Se outra pessoa salvou o mesmo item depois que a tela foi aberta, nada é gravado e aparece *"O item foi alterado ao
+  mesmo tempo por outra pessoa. Recarregue a tela e salve de novo."*; se as observações do item não estão no formato que guarda as
+  especificações, *"As observações deste item não estão no formato esperado; as especificações não foram salvas."*. Os itens são salvos um a
+  um: na primeira recusa a tela para, mostra a frase, e o item recusado e os seguintes continuam por salvar; enquanto salva, os valores não abrem para edição. O **GERAR PDF** sai do que está salvo: com uma alteração ainda não salva, ele não gera e avisa *"Há alterações não salvas nas especificações: clique em SALVAR ALTERAÇÕES antes de gerar o PDF."*. Um valor deixado em branco some da
+  tabela e, salvo assim, não aparece mais nem na tela nem no PDF. Quando a OS não tem itens próprios (os itens vêm só da proposta), as
+  especificações aparecem só para consulta, sem o botão de salvar, com a frase *"Os itens desta OS vêm da proposta: as especificações são só
+  para consulta."*; se a leitura dos itens da OS falhar, a frase é *"Não foi possível carregar os itens desta OS: as especificações abaixo são as da proposta, só para consulta. Recarregue a tela para editar."*
 - **O Chat, Compras e o Almoxarifado** mostram a data e a hora de **Brasília**, no formato de cada lugar:
   - no **Chat**, a hora de cada mensagem é a do relógio (*HH:MM*) para a de hoje, *Ontem* para a de ontem e a data (*DD/MM/AA*) para as
     anteriores; o separador entre os dias diz *Hoje*, *Ontem* ou a data (*DD/MM/AAAA*); na lista de conversas, ao lado do nome, a hora (hoje),
@@ -8903,8 +8912,8 @@ endereço com um número que não existe) não grava nada e diz por quê: *"Clie
 cliente"*, e no calendário de **Atividades** *"Erro ao atualizar atividade. Tente novamente."* ou *"Erro ao excluir atividade. Tente
 novamente."*. A razão social e o título vazios são recusados antes (*"Razão social é obrigatória"*, *"Título é obrigatório"*). Desativar um
 cliente que já está inativo continua aceito. O **lembrete de proposta** que aparece no calendário de Atividades não é uma atividade: o
-calendário abre para ele também a janela de editar atividade, mas o **Salvar** e o **Excluir** dela respondem com o erro acima e não mudam o
-lembrete — o lembrete se muda ou se remove na própria proposta (ou pelo **Remover Lembrete** da janela do lembrete).
+clique nele abre só a janela do lembrete (**Visualizar Proposta** e **Remover Lembrete**), não a de editar atividade — o lembrete se muda na
+própria proposta. Uma atividade criada com o tipo *Lembrete* é uma atividade e abre a janela de editar como as outras.
 
 ---
 
