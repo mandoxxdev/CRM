@@ -1,0 +1,13 @@
+*Planejamento — Ordem de Serviço e calendário de Atividades: dois botões que não faziam o que diziam*
+_01/12/2026_
+
+*1. O Salvar da tela de detalhes da Ordem de Serviço passa a gravar*
+Na tela de detalhes da Ordem de Serviço (aberta por Ver Detalhes no Comercial e na Fábrica), as especificações técnicas dos itens podiam ser alteradas e o botão Salvar Alterações dizia que tinha salvo, mas nada era gravado: ao reabrir, voltava tudo como antes, e o PDF também. As especificações alteradas passam a ser gravadas no item da ordem, aparecem ao reabrir e saem no PDF gerado depois. Quando a ordem não tem itens próprios (os itens vêm só da proposta), a tela mostra as especificações sem permitir edição e explica o motivo, em vez de fingir que salvou.
+Tempo estimado: *1h15*
+
+*2. O lembrete de proposta no calendário de Atividades abre só o lembrete*
+No calendário de Atividades, clicar no lembrete de uma proposta abria, junto com a janela do lembrete, a janela de editar e excluir atividade, cujos botões não funcionam para um lembrete. O clique passa a abrir só a janela do lembrete, que já leva à proposta e permite remover o lembrete. As atividades de verdade continuam abrindo a janela de edição como antes.
+Tempo estimado: *45min*
+
+*Total estimado: 2h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
