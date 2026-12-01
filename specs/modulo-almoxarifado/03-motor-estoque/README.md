@@ -1,7 +1,9 @@
 # 03 — Motor de Estoque (saldos, movimentações, livro, saídas)
 
 > **Status:** 🟢 — Etapa 1 entregue (2026-08-04): motor v2 com regra crítica/emergencial/centro de custo/custo médio, livro com filtros e extrato do item, estorno com motivo (backend + tela). A validação de vencido/lote reprovado que dependia da feature 10 foi entregue na Etapa 6, Task 3 (ver [10-lotes-series-etiquetas](../10-lotes-series-etiquetas/README.md)). · **Spec original:** seções 7 (fórmula de saldo), 13 (saídas), 30 (livro de movimentações)
-> **Última atualização:** 2026-12-01 (**Etapa 297** — o **Extrato** com o nome e a cor dos tipos pela lista única (a cor por prefixo foi apagada) e a
+> **Última atualização:** 2026-12-01 (**Etapa 298** — a vírgula nos cartões do topo, no saldo por localização e nas reservas do **Extrato**
+> (D (297) 1) e nas escolhas da tela Movimentações (material, lote, sugestão, estorno); `30923135`, `41e25767`; seção no fim.)
+> *Antes:* 2026-12-01 (**Etapa 297** — o **Extrato** com o nome e a cor dos tipos pela lista única (a cor por prefixo foi apagada) e a
 > fração com vírgula na tela Movimentações e no Extrato (D (296) 1 e 2); `2e8af858`; seção no fim.)
 > *Antes:* 2026-12-01 (**Etapa 296** — o relatório *Histórico de movimentações* e a planilha com o número da mesma régua (D (295) 1),
 > e a lista dos nomes de tipo uma só para a tela Movimentações e o painel; `e72b6649`, `98b0140d`; seção no fim.)
@@ -1121,7 +1123,24 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa297-nome-dos-tipos-e
 - [x] **RN-297.04** — a quantidade e os saldos das linhas da tela Movimentações e do Extrato pelo `numeroPtBr` (*"−1,5 UN"*, *"+1.500 UN"*; inteiro
   igual); o sinal, a cor e a seta continuam dos saldos crus — `2e8af858`. O `numeroPtBr` escrevia *"-0"* para o −0 e o resto de conta (−1e-7); agora o
   zero sem sinal (revisão final) — `7249adca`.
-- [ ] Os cartões do topo do Extrato, o saldo por localização e as reservas com vírgula — **fora** (D (297)): não eram parte da D (296) 2.
+- [ ] Os cartões do topo do Extrato, o saldo por localização e as reservas com vírgula — **fora** (D (297)): não eram parte da D (296) 2. *(**Feito na
+  Etapa 298**, `30923135`.)*
 
 Testes: `ExtratoEMovimentacoesNomeEVirgula.test.js` (Jest, 3); `ExtratoMaterialSaiuDe.test.js` lê os nomes; o teste da justificativa do Extrato conta
 na coluna Motivo (o selo agora escreve *Bloqueio*).
+
+## Etapa 298 — a vírgula no resto do Extrato e nas escolhas da tela Movimentações (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa298-virgula-no-extrato-e-nas-devolucoes.md` (B1702). O status não muda (🟢). Só tela.
+
+- [x] **RN-298.01** — os cartões do topo do **Extrato** (Físico, Reservado, Bloqueado, Em inspeção, Disponível, Em lote impedido) e a frase do lote
+  impedido pelo `numeroPtBr` (*"2,5"*, *"1.500"*; os quatro com `|| 0` continuam *"0"* sem valor) — `30923135`.
+- [x] **RN-298.02** — o saldo por localização e as reservas do Extrato (Quantidade, Utilizada, Saldo; a conta 0,3 − 0,1 sai *"0,2"*) — `30923135`.
+- [x] **RN-298.04** (parte da feature 03) — tela Movimentações: a escolha do material *"(Saldo: 2,5 KG)"*, a do lote (*saldo*, *livre*, *bloqueada(s) no
+  lote*), a sugestão *"já tem este material (2,5)"*, a janela do estorno e os avisos do pedido de compra (*"faltam 0,3"*) — `41e25767`. Sem teste
+  próprio: a opção do lote, a sugestão e a janela do estorno (F (298)).
+- [x] **RN-298.05** — o valor dos campos numéricos e o que se envia não mudam — `30923135`, `41e25767`.
+- [ ] O estorno de um Ajuste que não mudou o total com a quantidade copiada — **fora** (D (298) 2, era a D (297) 3).
+
+Testes: `ExtratoEDevolucoesVirgula.test.js` (Jest, 7), `VirgulaNasTelasDoAlmoxarifado.test.js` (Jest, 7); `ExtratoMaterialModal.test.js` lê *"2,5"* no
+cartão do lote impedido.

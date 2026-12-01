@@ -121,6 +121,19 @@ ou integração grava como veio.
 A busca acha o texto em qualquer caixa, também nas letras com acento: *"são"* acha *"SÃO JOÃO"*, e *"SÃO"* acha um cadastro antigo
 *"são josé"*. O acento não é ignorado: *"sao"* não acha *"SÃO"*.
 
+### Números na tela
+
+As quantidades e os saldos aparecem com **vírgula na fração e ponto no milhar** — *"2,5"*, *"0,25"*, *"1.500"* —, com até seis casas e sem zeros
+sobrando (*"2,5"*, não *"2,50"*); o número inteiro aparece sem casas (*"10"*), e um resto de conta menor que 0,000001 aparece como *"0"*, sem sinal.
+Valem assim: a tela **Movimentações** (as linhas, a escolha do material e do lote, a sugestão de destino, a janela do estorno), o **Extrato** do
+material inteiro (cartões, saldo por localização, movimentações e reservas), o **painel inicial**, **Reservas**, **Devoluções**, **Materiais** (também
+em **Compras → Materiais**), **Lotes e Séries**, **Sobras** e **Famílias**. Os indicadores do painel (*Giro de estoque*, *Tempo médio de
+atendimento*, *Tempo médio de recebimento* e a mediana) aparecem sempre com **duas casas** (*"0,50"*, *"7,25h"*).
+
+Os **campos onde se digita** a quantidade são campos numéricos do navegador: aceitam o que o navegador aceita (em geral o ponto, *2.5*), e o valor
+gravado é o número digitado. As telas **Requisições**, **Recebimentos**, **Conferência de estoque**, **Inspeções** e **Remessas a terceiros** ainda
+escrevem a fração com ponto (*"2.5"*). A planilha dos relatórios traz números de verdade (o Excel mostra no formato do computador).
+
 ---
 
 ## 2. Cadastro de materiais
@@ -3869,6 +3882,8 @@ Campos: material, quantidade, **motivo** (obrigatório), condição, destino, en
 ### 12.2 Citar a entrega original — opcional, mas validado
 
 O vínculo com a saída original é **opcional**. Sem ele, é uma **devolução avulsa** — o caminho para sobra antiga ou material entregue antes de o sistema existir. Nesse caso não há teto de quantidade nem lote a herdar.
+
+Na lista, cada entrega aparece como *"⟨data⟩ · ⟨tipo⟩ · ⟨quantidade⟩ un · ⟨requisição⟩ · OS ⟨n⟩ · ⟨quem lançou⟩ · lote ⟨lote⟩ · devolvível ⟨n⟩"* (as partes que não existem ficam de fora): o tipo pelo nome — *Saída*, *Saída para produção*, *Saída para montagem*, *Saída para assistência* — e os números com vírgula na fração (*"1,5 un"*, *"devolvível 0,5"*). A tabela das devoluções mostra a quantidade do mesmo jeito.
 
 Quando a entrega **é** citada, o sistema valida sete coisas, cada uma com a recusa específica — uma mensagem genérica de "saída inválida" deixaria o operador sem saber se errou o material, se a entrega foi estornada ou se já devolveu tudo:
 

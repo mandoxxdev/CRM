@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-01):** **Etapa 297 fechada** (**o Extrato do material e o relatório *Histórico de movimentações* (tela e
+> **Onde o desenvolvimento está (2026-12-01):** **Etapa 298 fechada** (**o Extrato inteiro escreve a fração com vírgula (cartões, saldo por
+> localização, reservas); a tela Devoluções mostra o nome do tipo da entrega e a vírgula; e as telas Reservas, Materiais (também a do Compras), painel
+> inicial, Lotes, Sobras, Famílias e as escolhas da tela Movimentações deixam de escrever "2.5"** — estimativa própria de 01/12; **D (297)** 1 e 2
+> resolvidas; decisão **B1702**; limitação **D (298)**; verificação **F (298)**; sem consulta antes do deploy). **Próxima:** fim do plano da 298.
+> Antes: **Etapa 297 fechada** (**o Extrato do material e o relatório *Histórico de movimentações* (tela e
 > planilha) mostram o nome dos tipos como a tela Movimentações — o código fica na coluna nova *Código do tipo* e o filtro de tipo aceita o nome —, e a
 > tela Movimentações e o Extrato escrevem a fração com vírgula** — estimativa própria de 01/12; **D (296)** 1, 2 e 4 resolvidas; decisão **B1701**;
 > aviso **C573**; limitação **D (297)**; verificação **F (297)**; sem consulta antes do deploy). **Próxima:** fim do plano da 297.
@@ -5038,7 +5042,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16045,6 +16049,21 @@ recusado porque o instrumento não mede (situação, calibração vencida, ou *"
 busca os instrumentos de novo e devolve para *"— sem instrumento —"* a linha cujo instrumento sumiu ou não mede mais; o valor digitado fica.
 **Descartado:** só o aviso (o instrumento continuaria oferecido sem motivo, e o Salvar seguinte tomaria a mesma recusa). **Reversível.** `3f259dae`.
 
+**B1702 (NOVA, da Etapa 298, com as duas revisões; decisão do agente) — a vírgula no resto do Extrato e nas outras telas; o nome do tipo na tela
+Devoluções.** (1) **D (297) 1 e 2:** **Escolhido:** a mesma função das etapas anteriores (fração com vírgula, milhar com ponto, até seis casas, o zero
+sem sinal) nos cartões do topo do Extrato, no saldo por localização, nas reservas, e na lista das entregas e na tabela da tela Devoluções; o tipo da
+entrega pelo nome da lista única (*Saída para produção*). Consequência: número inteiro de mil para cima passa a *"1.500"* nessas telas (como no
+painel e na tela Movimentações). (2) **A varredura:** **Escolhido:** levar a mesma função às telas de consulta simples — Reservas, Materiais (a mesma
+tabela do **Compras → Materiais**), o modal de Materiais, o alerta de mínimo do painel, Lotes, Sobras, Famílias e as escolhas da tela Movimentações
+(material, lote, *livre*, *bloqueada(s) no lote*, sugestão de destino, janela do estorno, avisos do pedido de compra). Os indicadores do painel
+(*Giro*, tempos médios e mediana), que saíam com duas casas e ponto, passam a duas casas com vírgula (*"0,50"*). **Descartado (por ora):**
+Requisições, Recebimentos, Conferência de estoque, Inspeções e Remessas a terceiros — têm conta junto do texto ou dezenas de testes que o leem
+(**D (298)** 1). (3) **O que se digita não muda:** os campos numéricos continuam do navegador e o número enviado é o mesmo. A revisão do plano achou
+que o modal **Liberar** de Reservas mostraria *"saldo reservado 1,5"* logo acima da sugestão *"Tudo (1.5)"*: **escolhido** pôr a vírgula também na
+sugestão e na mensagem *"Quantidade deve ficar entre 0 e 1,5"*; **descartado** deixar as duas com ponto (o mesmo número de dois jeitos no mesmo
+modal). A revisão final achou mais três no modal da tela Devoluções (a dica *"Devolvível nesta entrega"*, o lote e a recusa *"Esta entrega ainda
+aceita 1,5 de devolução"*), também trocados. **Reversível** (só tela). `30923135`, `41e25767`, `7d771707`.
+
 **B1701 (NOVA, da Etapa 297, com as duas revisões; decisão do agente) — o nome dos tipos no Extrato e no relatório, e a vírgula nas linhas.**
 (1) **D (296) 1, o Extrato:** tinha a própria lista de cores, pelo começo do nome, e escrevia o tipo cru. **Escolhido:** a lista do painel e da tela
 Movimentações (nome e cor), e a lista do Extrato **apagada** — uma regra de cor só. Mudam de cor no Extrato: a transferência (antes na cor do ajuste,
@@ -22799,12 +22818,19 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(298) A vírgula nas telas, o que ficou de fora.** (1) As telas **Requisições** (separação, entrega, saldo do item, *"separou X de Y"*),
+  **Recebimentos** (esperada, saldo pendente, *"Acima do saldo"*), **Conferência de estoque** (sistema, contada, divergência, acuracidade),
+  **Inspeções**, **Histórico de inspeções** e **Remessas a terceiros**, a faixa de tolerância e as *Regras de aprovação* continuam com o ponto na
+  fração: têm conta junto do texto ou dezenas de testes que o leem — merecem etapa própria. (2) O **estorno** de um Ajuste que não mudou o total
+  continua com a quantidade copiada (a **(297)** 3). (3) Um resto de conta abaixo de 0,000001 no lote impedido aparece como *"0 em lote impedido"*
+  (antes *"1e-7"*): quem decide mostrar o aviso olha o número cru (caso de conta, não de uso; revisão final). (4) Nenhum clique foi dado (**F (298)**).
 - **(297) O nome dos tipos e a vírgula, o que ficou de fora.** (1) Os **cartões do topo do Extrato** (Físico, Reservado, Disponível…), o **saldo por
   localização** e as **reservas** continuam com o ponto na fração (*"2.5"*) — na mesma janela, as linhas das movimentações dizem *"2,5"*. (2) A tela de
   **Devoluções** ainda escreve o tipo cru e a quantidade com ponto na lista de saídas que podem ser devolvidas (vista pela revisão final, fora do que a
   etapa tocava). (3) O **estorno** de um Ajuste que não mudou o total continua com a quantidade copiada (a **(296)** 5). (4) Uma diferença de saldo
   menor que 0,000001 aparece no Extrato com a seta e a cor de quem subiu e o número *"0"* (o sinal vem dos saldos gravados; caso de conta, não de uso).
-  (5) Nenhum clique foi dado (**F (297)**).
+  (5) Nenhum clique foi dado (**F (297)**). *(**Os itens 1 e 2 foram resolvidos na Etapa 298** — `30923135` (o Extrato e a tela Devoluções),
+  `7d771707` (o resto do modal de Devoluções) (**B1702**). O item 3 continua, como **(298)** 2.)*
 - **(296) O painel e o Histórico de movimentações, o que ficou de fora.** (1) O **Extrato** do material e a coluna **Tipo** do relatório (e da
   planilha) continuam com o nome gravado do tipo (*SAIDA*, *ENTRADA_COMPRA*): o Extrato tem a própria lista de cores (pelo começo do nome; a
   transferência sai na cor do ajuste) e o filtro *Tipo* do relatório é o próprio código. (2) A tela **Movimentações** e o **Extrato** continuam com o
@@ -24724,6 +24750,13 @@ salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consid
   conta da tela Movimentações) e pelos testes da tela (o extrato e o detalhe da requisição, com o texto exato); o projeto do detalhe pelas duas rotas
   (almoxarifado e módulos). Suítes medidas: `test:api` **704/711** (os 4 de outro desenvolvedor e 3 por falta de buffer da máquina, que passaram
   sozinhos), `test:almoxarifado` **44/0**, tela **279 suítes / 3566 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 294 no guia.
+
+**(298) Nenhum clique foi dado.** A vírgula e o nome do tipo foram provados pelos testes da tela, com o texto exato e números com fração (o Extrato,
+  a tela Devoluções, Reservas, a lista de Materiais, a escolha do material na tela Movimentações, o painel); **sem teste próprio**, trocados pela mesma
+  função e conferidos pela leitura: a coluna Saldo de Lotes, as Sobras, Famílias, o *"Saldo atual"* do modal de Materiais, o alerta de mínimo do
+  painel, a opção de lote, a sugestão de destino, a janela do estorno e o aviso *"reaberto: faltam"* da tela Movimentações. Suítes medidas: tela
+  **285 suítes / 3597 testes**, build sem aviso; o servidor não mudou (o teste que lê a régua da tela no servidor, 8/0). Vale 5 minutos: o roteiro
+  da Etapa 298 no guia.
 
 **(297) Nenhum clique foi dado.** O nome no relatório foi provado pela rota, pelo serviço e pela planilha baixada e lida (as colunas *Tipo* e *Código do
   tipo*, a *Quantidade* em número), os nomes do servidor contra o arquivo da tela (nome a nome), e o filtro pelo nome pela rota; o Extrato e a vírgula
@@ -48173,12 +48206,72 @@ relatório não mudam. Nenhuma mensagem de recusa nova.
 - O estorno de um Ajuste que não mudou o total continua com a quantidade copiada — **D (297)** 3.
 - Nenhum clique foi dado — **F (297)**.
 
+## Etapa 298 — A vírgula no resto do Extrato e nas outras telas; a tela Devoluções com o nome do tipo (2026-12-01)
+
+Estimativa própria de 01/12 (*"A vírgula no Extrato do material e os nomes na tela Devoluções"*, 45min; *"A vírgula nas outras telas do
+almoxarifado"*, 45min). A etapa anterior pôs a vírgula nas linhas de movimentação do Extrato e da tela Movimentações; na mesma janela do Extrato, os
+cartões do topo, o saldo por localização e as reservas continuavam com o ponto (*"2.5"*), e a tela **Devoluções** mostrava o tipo cru
+(*SAIDA_PRODUCAO*) na lista das entregas. Agora o Extrato inteiro escreve a fração com vírgula, a tela Devoluções diz *Saída para produção*, e uma
+varredura levou a vírgula às outras telas de consulta do almoxarifado (Reservas, Materiais, painel inicial, Lotes, Sobras, Famílias e as escolhas da
+tela Movimentações). Só tela: nenhuma regra de estoque muda, e o que se digita nos campos de quantidade continua igual.
+Decisão do agente: **B1702**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| **Extrato**, cartões do topo: *Físico* *"2.5"*, *Reservado* *"0.5"*, *Em lote impedido* *"2.5"* e a frase *"2.5 KG em lote…"* | *"2,5"*, *"0,5"*, *"2,5"*, *"2,5 KG em lote…"*; *"1.500"* para mil e quinhentos |
+| Extrato, saldo por localização *"1.5 KG"*; reservas *"2.5 KG"* e o saldo da reserva *"0.19999999999999998 KG"* (0,3 − 0,1) | *"1,5 KG"*; *"2,5 KG"* e *"0,2 KG"* |
+| **Devoluções**, lista das entregas: *"10/08/2026 · SAIDA_PRODUCAO · 2.5 un · … · devolvível 1.5"* | *"10/08/2026 · Saída para produção · 2,5 un · … · devolvível 1,5"* |
+| Devoluções, tabela, coluna **Qtd**: *"1.5"* | *"1,5"* |
+| Devoluções, escolhida a entrega: *"Devolvível nesta entrega: 1.5 KG"*, o lote *"L-1 — saldo 2.5"*, a recusa *"Esta entrega ainda aceita 1.5 de devolução"* | *"1,5 KG"*, *"saldo 2,5"*, *"aceita 1,5"* |
+| **Reservas**: Quantidade, Consumido e Saldo *"2.75 KG"*, *"1.25 KG"*; *"(Disponível: 2.5 KG) · 2.5 em lote impedido"*; *"Tudo (1.5)"* | *"2,75 KG"*, *"1,25 KG"*; *"(Disponível: 2,5 KG) · 2,5 em lote impedido"*; *"Tudo (1,5)"* |
+| **Materiais** (e **Compras → Materiais**): saldo *"2.5"*, *"Mín: 0.5 · Máx: 1000"*, selo *"2.5 KG em lote impedido"* | *"2,5"*, *"Mín: 0,5 · Máx: 1.000"*, *"2,5 KG em lote impedido"* |
+| **Painel inicial**: *Giro de estoque* *"0.50"*, *Tempo médio* *"7.25h"*, *"mediana 4.00h"*; *Estoque crítico* *"2.5 / 10 KG"* | *"0,50"*, *"7,25h"*, *"mediana 4,00h"*; *"2,5 / 10 KG"* |
+| **Lotes**: saldo *"2.5 KG"* e *"2.5 KG reservado(s) para quem esperava…"*; **Sobras**: *"1.5 KG"* e *"— saldo 2.5"*; **Famílias**: saldo | Com vírgula |
+| **Movimentações**: *"(Saldo: 2.5 KG)"* na escolha do material, *"— saldo 2.5 — livre 1.5"* na do lote, o estorno *"de 2.5 KG"*, *"faltam 0.3 para receber"* | Com vírgula |
+
+### As regras, com o cenário exato
+
+Preparação: administrador, um material de unidade **KG** com controle por lote, duas prateleiras.
+
+**1. O Extrato (RN-298.01, .02).** **Movimentações → Nova**: Entrada de **2,5** (no campo, *2.5*). Clique no nome do material: os cartões dizem
+*Físico* *"2,5"* e *Disponível* *"2,5"* (antes *"2.5"*), o saldo por localização *"2,5 KG"*. **Reservas → Nova Reserva** de 0,5 desse material e
+volte ao Extrato: *Reservado* *"0,5"*, e a reserva em *Reservas ativas* com *"0,5 KG"*, *"0 KG"*, *"0,5 KG"*. Um número inteiro aparece como sempre
+(*"10"*).
+
+**2. A tela Devoluções (RN-298.03).** **Movimentações → Nova**: uma **Saída** de 1,5 do material. **Devoluções → Nova Devolução**, escolha o
+material: a entrega aparece como *"⟨data⟩ · Saída · 1,5 un · ⟨quem⟩ · devolvível 1,5"* (antes *SAIDA* e *"1.5"*). Registre a devolução de 0,5: na
+tabela, a coluna **Qtd** diz *"0,5"*; a entrega passa a *"devolvível 1"*. As entregas gravadas com os tipos antigos de saída aparecem como *Saída para
+produção*, *Saída para montagem* e *Saída para assistência* (antes *SAIDA_PRODUCAO*…).
+
+**3. As outras telas (RN-298.04, .06).** **Reservas**: a reserva de 0,5 diz *"0,5 KG"* nas três colunas; o ícone **Liberar** abre *"saldo reservado
+0,5 KG"* e o campo sugere *"Tudo (0,5)"*; liberar 2 (no campo, *2*) recusa com *"Quantidade deve ficar entre 0 e 0,5"*. **Materiais**: a coluna do
+saldo *"2,5"*. **Painel inicial**: *Giro de estoque* com duas casas e vírgula (*"0,50"*). **Movimentações → Nova**, Saída: a escolha do material
+diz *"(Saldo: 2,5 KG)"*.
+
+**4. O que não muda (RN-298.05).** Os campos onde se digita a quantidade continuam como antes (o navegador decide se aceita *2,5* ou *2.5*); o que
+vai para o sistema é o mesmo número. A planilha dos relatórios continua com números de verdade.
+
+### O que esta etapa NÃO cobre
+
+- As telas **Requisições** (separação, entrega, saldo do item), **Recebimentos** (esperada, saldo do pedido, *"Acima do saldo"*), **Conferência de
+  estoque**, **Inspeções** e **Remessas a terceiros** continuam com o ponto na fração — **D (298)** 1.
+- O estorno de um Ajuste que não mudou o total continua com a quantidade copiada — **D (298)** 2 (era a **D (297)** 3).
+- Nenhum clique foi dado — **F (298)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 298 entregue (2026-12-01):** **a vírgula no Extrato inteiro e nas telas de consulta (Reservas, Materiais, painel, Lotes, Sobras, Famílias,
+  as escolhas da tela Movimentações); a tela Devoluções com o nome do tipo da entrega** (estimativa própria de 01/12; **D (297)** 1 e 2 resolvidas).
+  Commits `250d9685` (estimativa), `30923135` (o Extrato e Devoluções), `41e25767` (a varredura), `7d771707` (a revisão final) e o fechamento.
+  **O que é seu:** a **B1702** (reversível); a limitação **(298)** em D e a verificação **(298)** em F. Sem consulta antes do deploy. **Próxima:** fim do
+  plano da 298.
 
 - **Etapa 297 entregue (2026-12-01):** **o Extrato e o *Histórico de movimentações* (tela e planilha) com o nome dos tipos — o código na coluna
   nova *Código do tipo* e o filtro aceitando o nome —; a vírgula nas linhas da tela Movimentações e do Extrato** (estimativa própria de 01/12;

@@ -37,7 +37,10 @@
 > DELETE), anexar comprovante numa devolução antiga é legítimo — e é justamente quando o
 > comprovante costuma chegar. Zero linhas de servidor. A frase "plugar aqui é uma linha", que esta
 > spec repetia desde a Etapa 32, **estava errada** — ver a correção no item de checklist de fotos.
-> **Última atualização:** 2026-10-09 (**Etapa 97** — a perna `SUCATA` da devolução fica na régua de hoje (`parDaDevolucao` no 4º argumento do motor, `65dc74b2`): a régua nova das portas avulsas (o livre de caixa) não a recusa depois de a `ENTRADA_DEVOLUCAO` gravar, o que deixaria a devolução pela metade no legado; e os destinos de duas pernas (`QUARENTENA` e `SUCATA`) rodam sob **uma** trava do material (`3810f79a`, Fase 5) — uma separação não cai mais entre a entrada e a segunda perna (**C192**). O plano dizia que a perna podia ficar na régua de hoje porque "o par soma zero" — **estava errado** sem a trava. Range `eb7cd9d8..3fc39310`. Continua 🟢. Ver a seção "Etapa 97" no fim.)
+> **Última atualização:** 2026-12-01 (**Etapa 298** — a lista das entregas com o nome do tipo (*Saída para produção*, não *SAIDA_PRODUCAO*) e a
+> fração com vírgula na lista, na dica *"Devolvível nesta entrega"*, no lote, na recusa local e na tabela (D (297) 2); `30923135`, `7d771707`. Continua 🟢.
+> Seção no fim.)
+> *Antes:* 2026-10-09 (**Etapa 97** — a perna `SUCATA` da devolução fica na régua de hoje (`parDaDevolucao` no 4º argumento do motor, `65dc74b2`): a régua nova das portas avulsas (o livre de caixa) não a recusa depois de a `ENTRADA_DEVOLUCAO` gravar, o que deixaria a devolução pela metade no legado; e os destinos de duas pernas (`QUARENTENA` e `SUCATA`) rodam sob **uma** trava do material (`3810f79a`, Fase 5) — uma separação não cai mais entre a entrada e a segunda perna (**C192**). O plano dizia que a perna podia ficar na régua de hoje porque "o par soma zero" — **estava errado** sem a trava. Range `eb7cd9d8..3fc39310`. Continua 🟢. Ver a seção "Etapa 97" no fim.)
 > Antes: 2026-09-16 (Etapa 34 — anexos na tela; antes: 2026-08-12 — Etapa 7
 > (Tasks 1, 3, 4, 5, 7) + o conserto de compensação fora do plano)
 > Antes: 2026-08-11 — auditoria de cauda: corrigida a descrição da movimentação (anterior à Etapa 6) e registradas as decisões da Etapa 6 que afetam esta feature (isenção de lote, RETRABALHO neutro, SUCATA com justificativa)
@@ -584,3 +587,15 @@ exclusão e o estorno da saída pelo livro **não** a usam (a exclusão já pula
 
 Continua 🟢. Testes: `devolucaoDepoisDeExclusaoInterrompida.api.test.js` (10; 7 de 8 vermelhos no código de antes), `DevolucoesAlmoxarifado.test.js`
 (+1, 32 no total); `devolucaoEntregasAntigas` (a lista de campos ganhou `quantidade_exclusao`).
+
+## Etapa 298 — o nome do tipo e a vírgula na tela Devoluções (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa298-virgula-no-extrato-e-nas-devolucoes.md` (B1702). Só tela; nenhuma regra muda.
+
+- [x] **RN-298.03** — a opção da entrega: o tipo pelo `tipoDoMovimento` (*Saída*, *Saída para produção*; desconhecido como gravado) e os números pelo
+  `numeroPtBr` (*"2,5 un"*, *"devolvível 1,5"*, *"devolvido 0,5"*, *"0,5 já voltou…"*, a da exclusão igual); a tabela, coluna **Qtd** — `30923135`.
+- [x] **Fase 5** — a dica *"Devolvível nesta entrega: 1,5 KG"*, o lote *"L-1 — saldo 2,5"* e a recusa local *"Esta entrega ainda aceita 1,5 de
+  devolução"*, que ficaram com o ponto no mesmo modal — `7d771707`. O `max` do campo de quantidade continua *"1.5"* (atributo do campo numérico).
+- As comparações (`saldo_devolvivel > 0`, *voltou*/*voltaram*, o limite) continuam no número cru; a busca das entregas é do servidor e não lê o texto.
+
+Continua 🟢. Testes: `ExtratoEDevolucoesVirgula.test.js` (3 de Devoluções); `DevolucoesAlmoxarifado.test.js` sem mudança (inteiros).

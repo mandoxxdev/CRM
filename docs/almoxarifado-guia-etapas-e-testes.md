@@ -5,7 +5,7 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 297 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 298 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 30/11/2026: Etapa 281 (Compras) fechada** — na lista de cotações a lixeira só aparece na cotação que ainda não gerou
 > pedido, como o *Gerar pedido* (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 281; decisão B96 de lá).
@@ -15,7 +15,12 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o
 > próximo era o item 5 (saída com lote valida a prateleira do lote, C543) — **feito na Etapa 239**, abaixo.
 >
-> **O desenvolvimento parou aqui: Etapa 297 fechada — 2026-12-01.** **O nome dos tipos e a vírgula:** o **Extrato** do material e a coluna
+> **O desenvolvimento parou aqui: Etapa 298 fechada — 2026-12-01.** **A vírgula no resto das telas:** o **Extrato** inteiro (cartões, saldo por
+> localização, reservas), a tela **Devoluções** (com o nome do tipo da entrega: *Saída*, *Saída para produção*), **Reservas**, **Materiais** (também
+> a do Compras), **painel inicial**, **Lotes**, **Sobras**, **Famílias** e as escolhas da tela **Movimentações** escrevem a fração com vírgula. **Sem
+> consulta antes do deploy.** **Nenhum clique foi dado** (roteiro na seção da 298). **Onde parou, exatamente:** a **298 está fechada**; a próxima está
+> no fim do plano da 298.
+> *Antes:* **Etapa 297 fechada — 2026-12-01.** **O nome dos tipos e a vírgula:** o **Extrato** do material e a coluna
 > **Tipo** do relatório **Histórico de movimentações** (tela e planilha) mostram o nome dos tipos como a tela Movimentações (o código fica na coluna
 > nova **Código do tipo**, e o filtro de tipo aceita o nome); a tela **Movimentações** e o **Extrato** escrevem a fração com vírgula. **Sem consulta
 > antes do deploy.** **Nenhum clique foi dado** (roteiro na seção da 297). **Onde parou, exatamente:** a **297 está fechada**; a próxima está no fim do
@@ -7627,6 +7632,36 @@ calado).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor) provam,
 escrito para você conferir à mão — em especial o passo 1 pela conferência da nota não foi medido na tela.
+## Etapa 298 — A vírgula no resto do Extrato e nas outras telas; a tela Devoluções com o nome do tipo (ENTREGUE — 2026-12-01)
+
+**Em uma frase:** o **Extrato** do material passa a escrever a fração com vírgula também nos cartões do topo, no saldo por localização e nas
+reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *Saída para produção*) e a vírgula; e as telas **Reservas**, **Materiais**
+(também a do Compras), **painel inicial**, **Lotes**, **Sobras**, **Famílias** e as escolhas da tela **Movimentações** deixam de escrever *"2.5"*.
+
+| Antes | Agora |
+|---|---|
+| **Extrato**: *Físico* *"2.5"*, saldo por localização *"1.5 KG"*, reserva com saldo *"0.19999999999999998 KG"* | *"2,5"*, *"1,5 KG"*, *"0,2 KG"* |
+| **Devoluções**: *"· SAIDA_PRODUCAO · 2.5 un · … · devolvível 1.5"*; **Qtd** *"1.5"* | *"· Saída para produção · 2,5 un · … · devolvível 1,5"*; *"1,5"* |
+| **Reservas**: *"2.75 KG"*, *"(Disponível: 2.5 KG)"*, *"Tudo (1.5)"* | *"2,75 KG"*, *"(Disponível: 2,5 KG)"*, *"Tudo (1,5)"* |
+| **Materiais**: *"2.5"*, *"Mín: 0.5 · Máx: 1000"* | *"2,5"*, *"Mín: 0,5 · Máx: 1.000"* |
+| **Painel inicial**: *Giro* *"0.50"*, *Tempo médio* *"7.25h"* | *"0,50"*, *"7,25h"* |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Entre como **administrador**. Um material de unidade **KG**. **Movimentações → Nova**: Entrada de 2,5 (no campo, *2.5*).
+2. Clique no nome do material → o **Extrato** mostra *Físico* *"2,5"*, *Disponível* *"2,5"* e o saldo por localização *"2,5 KG"* (antes com ponto).
+3. **Reservas → Nova Reserva** de 0,5 desse material: a escolha do material dizia *"(Disponível: 2,5 KG)"*; a linha nova mostra *"0,5 KG"*. Ícone
+   **Liberar**: *"saldo reservado 0,5 KG"* e o campo sugere *"Tudo (0,5)"*. Cancele. Volte ao Extrato: *Reservado* *"0,5"* e a reserva em *Reservas
+   ativas* com *"0,5 KG"*.
+4. **Movimentações → Nova**: uma **Saída** de 1,5 (a escolha do material diz *"(Saldo: 2,5 KG)"*). **Devoluções → Nova Devolução**, o material: a
+   entrega aparece como *"⟨data⟩ · Saída · 1,5 un · … · devolvível 1,5"*. Registre 0,5: a coluna **Qtd** diz *"0,5"*.
+5. **Materiais**: a coluna do saldo diz *"1,5"* (2,5 − 1,5 + 0,5 da devolução com destino Estoque).
+   **Painel inicial**: os indicadores com duas casas e vírgula (*"0,50"*).
+
+**O que a etapa não cobre:** as telas **Requisições**, **Recebimentos**, **Conferência de estoque**, **Inspeções** e **Remessas a terceiros**
+continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
+de novidades.
+
 ## Etapa 297 — O Extrato e o Histórico de movimentações com o nome dos tipos; a vírgula na tela Movimentações e no Extrato (ENTREGUE — 2026-12-01)
 
 **Em uma frase:** o **Extrato** do material e a coluna **Tipo** do relatório **Histórico de movimentações** (tela e planilha) deixam de mostrar o nome
