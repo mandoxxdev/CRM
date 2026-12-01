@@ -4,16 +4,10 @@ import jsQR from 'jsqr';
 import { toast } from 'react-toastify';
 import AlmoxPageHeader from './AlmoxPageHeader';
 import { FiCamera, FiCopy, FiRefreshCw, FiAlertTriangle } from 'react-icons/fi';
-import { parseQrDestino, corrigirCaixaDoLink } from '../../utils/scannerDestino';
+import { destinoDoTextoLido, AVISO_CAIXA } from '../../utils/scannerDestino';
 import './Almoxarifado.css';
 
 const INTERVALO_LEITURA_MS = 150; // throttle do loop de decodificacao
-
-// Etapa 279 (RN-279.04): o leitor USB mandou o link com as letras trocadas e a tela abriu corrigida.
-const AVISO_CAIXA = {
-  INVERTIDA: 'O leitor mandou o link com as letras invertidas (Caps Lock ligado?) e ele foi corrigido. Desligue o Caps Lock.',
-  MAIUSCULAS: 'O leitor mandou o link todo em maiúsculas (Caps Lock ligado ou leitor configurado assim). A tela abriu, mas confira o lote, a série ou o código, que podem não bater.',
-};
 
 // Etapa 279 (RN-279.02): no aparelho de toque (celular) o foco abriria o teclado por cima da camera (B1662).
 const ehAparelhoDeToque = () =>
@@ -61,13 +55,12 @@ const ScannerAlmoxarifado = () => {
 
   // RN-07: a camera e o leitor USB passam pelo MESMO tratamento — RN-01 e a correcao de caixa (RN-279.04)
   const tratarTexto = useCallback((texto) => {
-    const corrigido = corrigirCaixaDoLink(texto);
-    const destino = parseQrDestino(corrigido ? corrigido.link : texto);
+    const lido = destinoDoTextoLido(texto);
     pararStream();
     if (navigator.vibrate) navigator.vibrate(80);
-    if (destino) {
-      if (corrigido) toast.warning(AVISO_CAIXA[corrigido.forma]);
-      navigate(destino);
+    if (lido) {
+      if (lido.forma) toast.warning(AVISO_CAIXA[lido.forma]);
+      navigate(lido.destino);
       return;
     }
     // RN-01: conteudo que nao e do modulo e exibido, nunca navegado

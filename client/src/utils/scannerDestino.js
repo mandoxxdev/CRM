@@ -93,3 +93,22 @@ export function corrigirCaixaDoLink(texto) {
     .join('&');
   return { link: `${url.origin}${caminho}${query ? `?${query}` : ''}`, forma: 'MAIUSCULAS' };
 }
+
+// Etapa 279 (RN-279.04): o leitor USB mandou o link com as letras trocadas e a tela abriu corrigida. Desde a Etapa 291
+// mora aqui: o campo do Scanner e o ouvinte de qualquer tela (LeitorQrGlobal) mostram o mesmo aviso.
+export const AVISO_CAIXA = {
+  INVERTIDA: 'O leitor mandou o link com as letras invertidas (Caps Lock ligado?) e ele foi corrigido. Desligue o Caps Lock.',
+  MAIUSCULAS: 'O leitor mandou o link todo em maiúsculas (Caps Lock ligado ou leitor configurado assim). A tela abriu, mas confira o lote, a série ou o código, que podem não bater.',
+};
+
+/**
+ * Etapa 291 (RN-07, RN-291.04) — uma regra so para tudo o que le QR: a camera, o campo do Scanner e o leitor USB em
+ * qualquer tela. Corrige a caixa (RN-279.04) e decide pela RN-01. Devolve `{ destino, forma }` (`forma` null quando
+ * nada foi corrigido) ou `null` quando o texto nao abre nada.
+ */
+export function destinoDoTextoLido(texto) {
+  const corrigido = corrigirCaixaDoLink(texto);
+  const destino = parseQrDestino(corrigido ? corrigido.link : texto);
+  if (!destino) return null;
+  return { destino, forma: corrigido ? corrigido.forma : null };
+}
