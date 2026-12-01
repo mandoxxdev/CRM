@@ -16,10 +16,17 @@ Medido antes (Fase 0, sobre `39e3917f`, lido no codigo):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | O Salvar da tela de detalhes da OS passa a gravar | 1h15 | mudanca de tela + rota pequena com regra ~1h a 1h30 (a 280: 1h30 estimado) | 1h15 | Etapa 290, `docs/superpowers/plans/2026-12-01-crm-etapa290-os-detalhes-e-lembrete-no-calendario.md` | — | — | — | — |
-| 2 | O lembrete de proposta no calendario abre so o lembrete | 45min | fatia de tela so ~45 min (o plano da 282 dizia 30-45 min) | 45min | idem | — | — | — | — |
+| 1 | O Salvar da tela de detalhes da OS passa a gravar | 1h15 | mudanca de tela + rota pequena com regra ~1h a 1h30 (a 280: 1h30 estimado) | 1h15 | Etapa 290, `docs/superpowers/plans/2026-12-01-crm-etapa290-os-detalhes-e-lembrete-no-calendario.md` | horas.js, grupo "Etapa 290" | 0,44 h (rateio do pacote) | 30min | `1221dd82`, `5d553a0e`, `013db878`, `8645d2e6`, `6c646f90` |
+| 2 | O lembrete de proposta no calendario abre so o lembrete | 45min | fatia de tela so ~45 min (o plano da 282 dizia 30-45 min) | 45min | idem | horas.js, grupo "Etapa 290" | 0,26 h (rateio do pacote) | 30min | `6a1ab9d9`, `6c646f90` |
 
 As duas rodam no mesmo pacote; no fechamento a execucao do pacote e rateada pela estimada.
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 290=Etapa 290|os-detalhes-e-lembrete"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,7 h pelo horas.js (o pacote inteiro, grupo "Etapa 290", depois do commit de fechamento `6c646f90`), rateada pela estimada
+(1h15 : 45min) -> 0,44 h e 0,26 h -> 30min e 30min (arredondado para cima, minimo 30min). Estimado 2h, realizado 1h: abaixo da regua — a
+gravacao ja tinha lugar pronto (a tela e o PDF ja liam), e as duas revisoes rodaram em paralelo com o teste e a documentacao; a espera das suites
+(~1h, sozinhas) nao entra no horas.js. Conclusao para o WhatsApp: `conclusao_2026-12-01_os-detalhes-e-lembrete-no-calendario.txt`.

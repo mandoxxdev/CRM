@@ -1,0 +1,7 @@
+*Concluído — Ordem de Serviço e calendário de Atividades: dois botões que não faziam o que diziam*
+_01/12/2026_
+
+1. O Salvar da tela de detalhes da Ordem de Serviço passa a gravar — estimado 1h15 · realizado 30min
+2. O lembrete de proposta no calendário de Atividades abre só o lembrete — estimado 45min · realizado 30min
+
+*Total: estimado 2h · realizado 1h*
