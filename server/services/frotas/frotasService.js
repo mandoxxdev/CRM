@@ -87,6 +87,37 @@ function numeroOpcional(v) {
   return n;
 }
 
+const MSG_KM_INVALIDO = 'KM inválido';
+const MSG_HORIMETRO_INVALIDO = 'Horímetro inválido';
+
+/**
+ * Frota Etapa 12 (E11, RN-F12.01): o km das telas do gestor pela regua do portal e do horimetro — numero finito >= 0 ou texto so com
+ * digitos e ponto decimal. Ausente, null e '' -> null (nao informado). O resto -> 400 'KM inválido' (antes "130,5" e "abc" viravam NaN e
+ * gravavam NULL; no cadastro do veiculo apagavam o km; negativo gravava). `msg` deixa o cadastro usar a mesma regua no horimetro.
+ */
+function lerKmDoGestor(v, msg = MSG_KM_INVALIDO) {
+  if (v === undefined || v === null || v === '') return null;
+  const textoTorto = typeof v === 'string' && !/^\d+(\.\d+)?$/.test(v.trim());
+  const n = typeof v === 'boolean' || textoTorto || (typeof v !== 'number' && typeof v !== 'string') ? NaN : Number(v);
+  if (!Number.isFinite(n) || n < 0) {
+    const err = new Error(msg);
+    err.status = 400;
+    throw err;
+  }
+  return n;
+}
+
+/**
+ * RN-F12.03/04: o km de um PUT. Nao informado -> `undefined` (quem chama decide: manter ou apagar). Igual ao gravado (nao nulo) -> o
+ * gravado, sem conferencia: o formulario manda de volta o que leu, e um numero gravado antes da regua (negativo) nao trava a edicao.
+ */
+function kmDoPut(v, gravado, msg = MSG_KM_INVALIDO) {
+  if (v === undefined || v === null || v === '') return undefined;
+  if (gravado != null && typeof v !== 'boolean' && typeof v !== 'object' && String(v).trim() !== ''
+    && Number(v) === Number(gravado)) return gravado;
+  return lerKmDoGestor(v, msg);
+}
+
 /**
  * Frota Etapa 8 (RN-F8.15, ajuste 9): marca 0/1 vinda da tela (checkbox manda true/false; select manda '1'/'0'; JSON manda 1/0).
  * `true`, `'1'` e `1` viram 1; qualquer outra coisa, 0. `undefined` e tratado por quem chama (no PUT, ausente mantem).
@@ -308,7 +339,7 @@ async function createVeiculo(db, userOrData, maybeData) {
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [
     placa, data.modelo || null, data.marca || null, data.ano || null,
     data.tipo_id || null, data.tipo_texto || null, data.status || 'ativo',
-    Number(data.km_atual) || 0, Number(data.horimetro_atual) || 0, data.tipo_medicao || 'km',
+    lerKmDoGestor(data.km_atual) ?? 0, lerKmDoGestor(data.horimetro_atual, MSG_HORIMETRO_INVALIDO) ?? 0, data.tipo_medicao || 'km', // Frota Etapa 12 (RN-F12.02): km e horimetro tortos -> 400
     data.combustivel || 'diesel', data.consumo_medio_esperado != null ? Number(data.consumo_medio_esperado) : null,
     data.setor_responsavel || null, data.centro_custo || null, data.motorista_id || null,
     data.cor || null, data.chassi || null, data.renavam || null, data.observacoes || null,
@@ -362,13 +393,14 @@ function erroLeituraMudou(row, campos) {
  * Para cada leitura: { set, params, where, whereParams, conferir }. `conferir` = o campo mexido com lido (o 409 se o gravado nao for nem
  * o lido nem o enviado). Sem lido, o de hoje — mas o vazio mantem a COLUNA (antes regravava o valor lido pelo servico).
  */
-function planoDasLeituras(data, lidas) {
+function planoDasLeituras(data, lidas, current) {
   const set = []; const params = []; const where = []; const whereParams = []; const conferir = [];
   for (const { campo } of LEITURAS_DO_CADASTRO) {
     const bruto = data[campo];
     const vazio = bruto == null || bruto === '';
     if (vazio) { set.push(`${campo}=${campo}`); continue; }
-    const enviado = Number(bruto);
+    // Frota Etapa 12 (RN-F12.02/03): torto -> 400 (antes NaN gravava NULL e apagava a leitura); igual ao gravado passa
+    const enviado = kmDoPut(bruto, current?.[campo], campo === 'horimetro_atual' ? MSG_HORIMETRO_INVALIDO : MSG_KM_INVALIDO);
     if (lidas && Object.prototype.hasOwnProperty.call(lidas, campo)) {
       if (enviado === lidas[campo]) { set.push(`${campo}=${campo}`); continue; } // RN-F11.02
       set.push(`${campo}=?`); params.push(enviado); // RN-F11.03/05, condicional
@@ -403,7 +435,7 @@ async function updateVeiculo(db, id, data) {
     }
   }
   // Frota Etapa 11 (C15): km e horimetro pela regra das leituras lidas (RN-F11.01..06)
-  const leituras = planoDasLeituras(data, lidas);
+  const leituras = planoDasLeituras(data, lidas, current);
   const conflito = camposEmConflito(current, leituras.conferir);
   if (conflito.length) throw erroLeituraMudou(current, conflito); // RN-F11.04
   if (_ganchos.antesDoUpdateVeiculo) await _ganchos.antesDoUpdateVeiculo();
@@ -550,20 +582,22 @@ async function createManutencao(db, user, data) {
     err.status = 400;
     throw err;
   }
+  const kmManutencao = lerKmDoGestor(data.km_manutencao); // Frota Etapa 12 (RN-F12.02)
+  const proximaRevisaoKm = lerKmDoGestor(data.proxima_revisao_km);
   const r = await dbRun(db, `INSERT INTO frotas_manutencoes
     (veiculo_id, tipo, descricao, oficina, custo, pecas_descricao, km_manutencao, data_manutencao,
      proxima_revisao_km, proxima_revisao_data, status, usuario_id, usuario_nome, observacoes, requisicao_almox_id)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [
     data.veiculo_id, data.tipo || 'preventiva', data.descricao, data.oficina || null,
-    Number(data.custo) || 0, data.pecas_descricao || null, data.km_manutencao != null ? Number(data.km_manutencao) : null,
+    Number(data.custo) || 0, data.pecas_descricao || null, kmManutencao,
     data.data_manutencao || hojeLocalISO(), // Etapa 164 (RN-164.06, B1048): o dia de Brasilia, nao o UTC
-    data.proxima_revisao_km != null ? Number(data.proxima_revisao_km) : null,
+    proximaRevisaoKm,
     data.proxima_revisao_data || null, data.status || 'concluida',
     user?.id || null, user?.nome || user?.name || null, data.observacoes || null,
     data.requisicao_almox_id || null,
   ]);
-  if (data.km_manutencao != null) {
-    await updateKmVeiculoSeMaior(db, data.veiculo_id, data.km_manutencao);
+  if (kmManutencao != null) {
+    await updateKmVeiculoSeMaior(db, data.veiculo_id, kmManutencao);
   }
   if (data.status === 'em_andamento') {
     await dbRun(db, "UPDATE frotas_veiculos SET status = 'manutencao', updated_at = CURRENT_TIMESTAMP WHERE id = ?", [data.veiculo_id]);
@@ -580,6 +614,9 @@ async function updateManutencao(db, id, data, user) {
   }
   const esc = await escopoDoUsuario(db, user); // RN-F1.15: a manutencao do MOTORISTA e a que ele lancou
   if (esc && Number(current.usuario_id) !== Number(esc.usuarioId)) throw erroSoOsSeus();
+  // Frota Etapa 12 (RN-F12.02/03/04): torto -> 400; igual ao gravado passa; nao informado mantem (antes '' gravava 0)
+  const kmManutencao = kmDoPut(data.km_manutencao, current.km_manutencao) ?? current.km_manutencao;
+  const proximaRevisaoKm = kmDoPut(data.proxima_revisao_km, current.proxima_revisao_km) ?? current.proxima_revisao_km;
   await dbRun(db, `UPDATE frotas_manutencoes SET
     veiculo_id=?, tipo=?, descricao=?, oficina=?, custo=?, pecas_descricao=?, km_manutencao=?,
     data_manutencao=?, proxima_revisao_km=?, proxima_revisao_data=?, status=?, observacoes=?,
@@ -588,9 +625,9 @@ async function updateManutencao(db, id, data, user) {
     data.veiculo_id ?? current.veiculo_id, data.tipo ?? current.tipo, data.descricao ?? current.descricao,
     data.oficina ?? current.oficina, data.custo != null ? Number(data.custo) : current.custo,
     data.pecas_descricao ?? current.pecas_descricao,
-    data.km_manutencao != null ? Number(data.km_manutencao) : current.km_manutencao,
+    kmManutencao,
     data.data_manutencao ?? current.data_manutencao,
-    data.proxima_revisao_km != null ? Number(data.proxima_revisao_km) : current.proxima_revisao_km,
+    proximaRevisaoKm,
     data.proxima_revisao_data ?? current.proxima_revisao_data, data.status ?? current.status,
     data.observacoes ?? current.observacoes,
     data.requisicao_almox_id ?? current.requisicao_almox_id, id,
@@ -673,6 +710,35 @@ async function comLitrosPorHora(db, rows) {
  * Frota Etapa 4 (RN-F4.03): filtro de periodo com cada data opcional — a regua da planilha (`substr(col,1,10)`), para a tela e a
  * planilha mostrarem a mesma coisa. `expr` e uma expressao SQL que da o dia 'AAAA-MM-DD'.
  */
+const MSG_DATA_INICIAL = 'Data inicial inválida. Use o formato AAAA-MM-DD.';
+const MSG_DATA_FINAL = 'Data final inválida. Use o formato AAAA-MM-DD.';
+
+/** RN-F12.05: '' ou ausente -> null; 'AAAA-MM-DD' (hora depois aceita) de um dia que existe -> 'AAAA-MM-DD'; o resto -> 400 `msg`. */
+function lerDiaDoPeriodo(v, msg) {
+  if (v === undefined || v === null || v === '') return null;
+  const m = typeof v === 'string' ? /^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/.exec(v.trim()) : null;
+  if (!m) throw erro(400, msg);
+  const [ano, mes, dia] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const d = new Date(0);
+  d.setUTCFullYear(ano, mes - 1, dia);
+  if (d.getUTCFullYear() !== ano || d.getUTCMonth() !== mes - 1 || d.getUTCDate() !== dia) throw erro(400, msg); // 2026-02-30
+  return `${m[1]}-${m[2]}-${m[3]}`;
+}
+
+/**
+ * Frota Etapa 12 (E15, RN-F12.05/06): o periodo dos relatorios e da planilha. Antes uma data torta comparava como texto e o invertido
+ * dava tabelas vazias, sem aviso. Devolve `{ data_inicio, data_fim }` normalizados (ou null); torta ou invertido -> 400.
+ */
+function lerPeriodo({ data_inicio: inicioBruto, data_fim: fimBruto } = {}) {
+  const data_inicio = lerDiaDoPeriodo(inicioBruto, MSG_DATA_INICIAL);
+  const data_fim = lerDiaDoPeriodo(fimBruto, MSG_DATA_FINAL);
+  if (data_inicio && data_fim && data_inicio > data_fim) {
+    const br = (iso) => iso.split('-').reverse().join('/');
+    throw erro(400, `A data inicial (${br(data_inicio)}) é depois da data final (${br(data_fim)}). Corrija o período.`);
+  }
+  return { data_inicio, data_fim };
+}
+
 function filtroDoPeriodo(expr, { data_inicio: inicio, data_fim: fim } = {}) {
   const partes = [];
   const params = [];
@@ -763,7 +829,7 @@ async function createAbastecimento(db, user, dataBruta) {
   const litros = lerLitrosDoGestor(data.litros);
   const valorTotal = Number(data.valor_total) || 0;
   const valorLitro = data.valor_litro != null ? Number(data.valor_litro) : (litros > 0 ? valorTotal / litros : 0);
-  const km = data.km_abastecimento != null && data.km_abastecimento !== '' ? Number(data.km_abastecimento) : null;
+  const km = lerKmDoGestor(data.km_abastecimento); // Frota Etapa 12 (RN-F12.01/02): torto -> 400 (antes NaN gravava NULL)
   const horimetro = numeroOpcional(data.horimetro_abastecimento); // Frota Etapa 3 (RN-F3.04/15): fora da regua do km/L
   const r = await dbRun(db, `INSERT INTO frotas_abastecimentos
     (veiculo_id, motorista_id, data_abastecimento, litros, valor_total, valor_litro, posto,
@@ -798,7 +864,7 @@ async function updateAbastecimento(db, id, dataBruta, user) {
   if (data.valor_litro != null && data.valor_litro !== '') valorLitro = Number(data.valor_litro);
   else if ((data.litros != null || data.valor_total != null) && litros > 0) valorLitro = (Number(valorTotal) || 0) / litros;
   const km = 'km_abastecimento' in data
-    ? (data.km_abastecimento != null && data.km_abastecimento !== '' ? Number(data.km_abastecimento) : null)
+    ? (kmDoPut(data.km_abastecimento, current.km_abastecimento) ?? null) // Frota Etapa 12 (RN-F12.03/04): null e '' apagam (o de hoje)
     : current.km_abastecimento;
   const veiculoId = data.veiculo_id ?? current.veiculo_id;
   // Frota Etapa 3 (RN-F3.15): o gestor corrige a leitura de horas; ausente no corpo mantem, vazio apaga (como o km)
@@ -1076,8 +1142,10 @@ async function createViagem(db, user, dataBruta) {
     err.status = 400;
     throw err;
   }
-  const kmSaida = data.km_saida != null ? Number(data.km_saida) : null;
-  const kmRetorno = data.km_retorno != null ? Number(data.km_retorno) : null;
+  // Frota Etapa 12 (RN-F12.01/02/04): torto -> 400 (antes NaN gravava NULL; '' gravava 0)
+  const kmSaida = lerKmDoGestor(data.km_saida);
+  const kmRetorno = lerKmDoGestor(data.km_retorno);
+  const kmRodadoPedido = lerKmDoGestor(data.km_rodado);
   conferirKmDoRetorno(kmSaida, kmRetorno);
   const horSaida = numeroOpcional(data.horimetro_saida); // Frota Etapa 3 (RN-F3.15)
   const horRetorno = numeroOpcional(data.horimetro_retorno);
@@ -1100,7 +1168,7 @@ async function createViagem(db, user, dataBruta) {
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [
       data.veiculo_id, data.motorista_id || null, data.data_saida || null, data.data_retorno || null,
       kmSaida, kmRetorno,
-      data.km_rodado != null ? Number(data.km_rodado) : (kmSaida != null && kmRetorno != null ? kmRetorno - kmSaida : null),
+      kmRodadoPedido != null ? kmRodadoPedido : (kmSaida != null && kmRetorno != null ? kmRetorno - kmSaida : null),
       dest ? dest.nome : (data.destino || null), data.finalidade || null,
       data.setor || null, status, data.observacoes || null,
       user?.id || null, user?.nome || user?.name || null, origemDaViagem(data.origem, null), horSaida, horRetorno,
@@ -1154,9 +1222,10 @@ async function updateViagem(db, id, dataBruta, user) {
     }
     const data = await conferirDonoPorMotorista(db, user, current, dataBruta); // RN-F1.15 / RN-F1.19
     if (data.status != null && data.status !== current.status) conferirQuemDecideAViagem(user, data.status); // RN-F1.20
-    let kmRodado = data.km_rodado;
-    const kmSaida = data.km_saida != null ? Number(data.km_saida) : current.km_saida;
-    const kmRetorno = data.km_retorno != null ? Number(data.km_retorno) : current.km_retorno;
+    // Frota Etapa 12 (RN-F12.02/03/04): torto -> 400; igual ao gravado passa; nao informado mantem (antes '' gravava 0)
+    let kmRodado = kmDoPut(data.km_rodado, current.km_rodado) ?? null;
+    const kmSaida = kmDoPut(data.km_saida, current.km_saida) ?? current.km_saida;
+    const kmRetorno = kmDoPut(data.km_retorno, current.km_retorno) ?? current.km_retorno;
     conferirKmDoRetorno(kmSaida, kmRetorno);
     // Frota Etapa 3 (RN-F3.15): como o km — null/ausente no corpo mantem o gravado (o formulario manda null em campo vazio)
     const horSaida = numeroOpcional(data.horimetro_saida) ?? current.horimetro_saida;
@@ -1428,7 +1497,8 @@ async function enderecoDaOrigem(db) {
   const uf = (c.empresa_estado || '').toUpperCase();
   const cidadeUf = cidade && uf ? `${cidade}/${uf}` : (cidade || uf);
   const digCep = (c.empresa_cep || '').replace(/\D/g, '');
-  const cep = digCep.length === 8 ? `${digCep.slice(0, 5)}-${digCep.slice(5)}` : (c.empresa_cep || '');
+  // Frota Etapa 12 (C28, RN-F12.09, B108): CEP sem 8 digitos sai da linha (antes saia cru: "CEP 123")
+  const cep = digCep.length === 8 ? `${digCep.slice(0, 5)}-${digCep.slice(5)}` : '';
   return [c.empresa_endereco || '', cidadeUf, cep ? `CEP ${cep}` : ''].filter(Boolean).join(', ');
 }
 
@@ -1574,7 +1644,7 @@ async function createChecklist(db, user, dataBruta) {
     data_checklist: data.data_checklist,
     observacoes: data.observacoes,
     tipo_registro: 'inspecao',
-    km: data.km,
+    km: lerKmDoGestor(data.km), // Frota Etapa 12 (RN-F12.02): torto -> 400 (antes NaN gravava NULL)
     itens,
     avarias: validarAvarias(data.avarias), // Fase5-6: antes gravava qualquer coisa e a planilha saia "undefined: undefined"
     legados: Object.fromEntries(ITENS_LEGADOS.map((k) => [k, data[k]])),
@@ -1788,7 +1858,8 @@ async function getDashboard(db) {
 
 // ── Relatórios ───────────────────────────────────────────────────────────────
 
-async function relatorioCustosPorVeiculo(db, periodo = {}) {
+async function relatorioCustosPorVeiculo(db, periodoBruto = {}) {
+  const periodo = lerPeriodo(periodoBruto); // Frota Etapa 12 (RN-F12.05/06/07): torta ou invertido -> 400
   // Frota Etapa 4: cada data opcional (RN-F4.03); multas pelo dia da infracao/lancamento e sem as contestadas (RN-F4.01/02, A7)
   const fMan = filtroDoPeriodo('substr(data_manutencao, 1, 10)', periodo);
   const fAbs = filtroDoPeriodo('substr(data_abastecimento, 1, 10)', periodo);
@@ -1838,7 +1909,7 @@ async function relatorioCustosPorVeiculo(db, periodo = {}) {
  * linhas do periodo (B47 — antes, so das linhas com km/L). Ordem por placa. So veiculos ativos (RN-F4.14).
  */
 async function relatorioConsumo(db, { veiculo_id, data_inicio, data_fim } = {}) {
-  const f = filtroDoPeriodo('substr(a.data_abastecimento, 1, 10)', { data_inicio, data_fim });
+  const f = filtroDoPeriodo('substr(a.data_abastecimento, 1, 10)', lerPeriodo({ data_inicio, data_fim })); // Frota Etapa 12 (RN-F12.07)
   let sql = `SELECT a.id, a.veiculo_id, a.litros, a.valor_total, a.consumo_medio, v.placa, v.tipo_medicao
     FROM frotas_abastecimentos a
     JOIN frotas_veiculos v ON a.veiculo_id = v.id
@@ -1877,7 +1948,7 @@ module.exports = {
   listViagens, createViagem, updateViagem, aprovarViagem, deleteViagem,
   listChecklists, createChecklist, deleteChecklist,
   getDashboard, getAlertas, diasAte,
-  relatorioCustosPorVeiculo, relatorioConsumo,
+  relatorioCustosPorVeiculo, relatorioConsumo, lerPeriodo, lerKmDoGestor,
   // Frota Etapa 4
   litrosPorHora, comLitrosPorHora, filtroDoPeriodo, diaDaMultaSql,
   // Frotas Etapa 1

@@ -9,7 +9,9 @@ const XLSX = require('xlsx');
 const { dbAll } = require('./db');
 const { hojeLocalISO } = require('../diaLocal');
 const { ITENS_CHECKLIST, LEGADO_DE_ITEM, situacaoDoRegistro } = require('./schema');
-const { diasAte, registroComItens, comLitrosPorHora, diaDaMultaSql } = require('./frotasService');
+const {
+  diasAte, registroComItens, comLitrosPorHora, diaDaMultaSql, lerPeriodo,
+} = require('./frotasService');
 
 const SITUACAO_VEICULO = { ativo: 'Ativo', manutencao: 'Em manutenção', inativo: 'Inativo', vendido: 'Vendido' };
 const STATUS_VIAGEM = {
@@ -205,7 +207,8 @@ async function abaMultas(db, periodo) {
 }
 
 /** Monta o .xlsx e devolve `{ buffer, nomeArquivo }`. */
-async function exportarPlanilha(db, periodo = {}) {
+async function exportarPlanilha(db, periodoBruto = {}) {
+  const periodo = lerPeriodo(periodoBruto); // Frota Etapa 12 (RN-F12.05/06/07): torta ou invertido -> 400, antes de montar
   const hoje = hojeLocalISO();
   const livro = XLSX.utils.book_new();
   const abas = [
