@@ -582,6 +582,10 @@ function normalizarItem(item) {
       lote_separacao_esta_impedido: Number(item.lote_separacao_esta_impedido) === 1,
       lote_separacao_vencido_sem_liberacao: Number(item.lote_separacao_vencido_sem_liberacao) === 1,
     } : {}),
+    // Etapa 287 (C570, B1682): a prateleira da separacao bloqueada, booleano so quando a rota do detalhe a trouxe (aditivo).
+    ...(Object.prototype.hasOwnProperty.call(item, 'origem_separacao_bloqueada') ? {
+      origem_separacao_bloqueada: Number(item.origem_separacao_bloqueada) === 1,
+    } : {}),
     ...camposTetoLote,
     ...camposNaoCobre,
   };
@@ -2946,7 +2950,7 @@ async function dividirAteABloqueadaNaFila(db, itens, entregavel, simulados) {
  * menor entre a conta dela e este numero: antes dividia o teto do item SOZINHO (`saldo_entregavel_lote`) e sugeria 4 e 1, que a porta recusava
  * junto (a 2a baixa encontra o lote drenado so na bloqueada); a Fila ja mostrava 4 e 0. Os campos do item sozinho nao mudam. So le.
  */
-async function anotarEntregavelNaOrdem(db, itens) {
+async function anotarEntregavelNaOrdem(db, itens, opcoes = {}) {
   const lista = itens || [];
   const ids = [...new Set(lista.map((i) => Number(i.material_id)))];
   if (lista.length < 2 || !ids.length) return itens;
@@ -2964,7 +2968,86 @@ async function anotarEntregavelNaOrdem(db, itens) {
   for (const i of lista) {
     if (simulados.has(Number(i.material_id))) i.saldo_entregavel_na_ordem = Q.qtd(Math.max(0, num(dividido.get(i.id))));
   }
+  // Etapa 287 (C569, B1681): o numero da Fila nao e o da porta numa segunda rodada — conferido pela previa da propria entrega.
+  if (opcoes.requisicaoId != null && PODE_ENTREGAR.includes(opcoes.status)) {
+    for (const mid of simulados) {
+      // eslint-disable-next-line no-await-in-loop
+      await ajustarNaOrdemPelaPrevia(db, opcoes.requisicaoId, lista.filter((i) => Number(i.material_id) === Number(mid)));
+    }
+  }
   return itens;
+}
+
+/**
+ * Etapa 287 (C569, B1680) — a previa da propria entrega (`entregarSemTrava` em modo `simular`: as mesmas leituras e recusas ate antes da
+ * primeira baixa, sem a conferencia obrigatoria e sem a alcada). -> null (a entrega aceita) ou a mensagem da recusa (4xx). Erro sem status
+ * 4xx relanca. So le; sem trava (quem entrega de verdade confere de novo sob as duas travas).
+ */
+async function previaDaEntrega(db, requisicaoId, itensAtendidos) {
+  try {
+    await entregarSemTrava(db, requisicaoId, itensAtendidos, null, null, { simular: true });
+    return null;
+  } catch (e) {
+    if (e && Number(e.status) >= 400 && Number(e.status) < 500) return e.message;
+    throw e;
+  }
+}
+
+/**
+ * Etapa 287 (C569, B1681; Fase 2, achados 1 e 2) — confere `saldo_entregavel_na_ordem` dos itens de UM material (na ordem do pedido) pela
+ * previa da propria entrega. O um clique deles (cada item com o campo, sem origem) passa -> nada muda. Senao, NA ORDEM DO PEDIDO: comeca com
+ * todos em 0; cada item, com os anteriores ja fixados e os de tras em 0, leva o campo se passar; senao o maior que passa (inteiro quando o campo
+ * e inteiro; senao bisseccao a 6 casas, para baixo); 0 passa sempre (e o estado anterior, ja conferido). Todo numero gravado passou na previa
+ * com os anteriores; o campo so diminui. Item cuja origem da separacao a tela nao oferece no um clique (lote impedido, peca presa que nao a
+ * deixa sair, prateleira bloqueada — a janela abre em "Escolha de onde sai" ou no automatico) entra na previa como a janela o manda no
+ * automatico (`origem_automatica`). Teto de previas: `MAX_PREVIAS_NA_ORDEM` (estourou: os itens ainda nao conferidos ficam 0, com log).
+ * A previa cobre as recusas da porta ate antes da primeira baixa; as do motor dentro do laco (serie, '2p', saldo negativo) ficam fora — e esses
+ * materiais ja nao recebem o campo (Fase 2, achado 4).
+ */
+const MAX_PREVIAS_NA_ORDEM = 40;
+function origemQueAJanelaNaoOferece(i) {
+  const caixa = Math.max(0, getSeparado(i) - getEntregue(i));
+  if (!i.origem_separacao_id || !(Math.min(parteDaOrigem(i), caixa) > Q.QTD_FOLGA)) return false;
+  return i.origem_separacao_bloqueada === true || i.lote_separacao_esta_impedido === true || i.lote_separacao_nao_cobre === true;
+}
+async function ajustarNaOrdemPelaPrevia(db, requisicaoId, doMat) {
+  const itensM = doMat.filter((i) => i.saldo_entregavel_na_ordem !== undefined);
+  const campo = new Map(itensM.map((i) => [i.id, Q.qtd(Math.max(0, num(i.saldo_entregavel_na_ordem)))]));
+  const q = new Map(campo);
+  let previas = 0;
+  const passa = async () => {
+    const payload = itensM.filter((i) => q.get(i.id) > Q.QTD_FOLGA).map((i) => ({ item_id: Number(i.id), quantidade_atendida: q.get(i.id),
+      ...(origemQueAJanelaNaoOferece(i) ? { origem_automatica: true } : {}) }));
+    if (!payload.length) return true;
+    previas++;
+    return (await module.exports.previaDaEntrega(db, requisicaoId, payload)) === null;
+  };
+  if (await passa()) return;
+  for (const i of itensM) q.set(i.id, 0);
+  for (const it of itensM) {
+    const original = campo.get(it.id);
+    if (!(original > Q.QTD_FOLGA)) continue;
+    if (previas >= MAX_PREVIAS_NA_ORDEM) {
+      console.error(`[almoxarifado] entregavel na ordem: teto de previas na requisicao ${requisicaoId}`);
+      break; // este e os de tras ficam 0 (ja estao)
+    }
+    q.set(it.id, original);
+    // eslint-disable-next-line no-await-in-loop
+    if (await passa()) continue;
+    // lo passa (0: o estado anterior), hi recusa (o campo)
+    let lo = 0; let hi = original;
+    const inteiro = Number.isInteger(original);
+    const passoMin = inteiro ? 1 : 1e-6;
+    for (let passo = 0; passo < 12 && hi - lo > passoMin + 1e-12 && previas < MAX_PREVIAS_NA_ORDEM; passo++) {
+      const meio = inteiro ? Math.floor((lo + hi) / 2) : Math.floor(((lo + hi) / 2) * 1e6) / 1e6;
+      if (meio <= lo || meio >= hi) break;
+      q.set(it.id, meio);
+      // eslint-disable-next-line no-await-in-loop
+      if (await passa()) lo = meio; else hi = meio;
+    }
+    q.set(it.id, lo);
+  }
+  for (const i of itensM) i.saldo_entregavel_na_ordem = Q.qtd(q.get(i.id));
 }
 
 /**
@@ -3213,7 +3296,11 @@ function entregarRequisicao(db, requisicaoId, itensAtendidos, user, alertService
     () => comTravaDaRequisicao(db, requisicaoId, () => entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertService)));
 }
 
-async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertService) { // eslint-disable-line no-unused-vars
+async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertService, opcoes = {}) { // eslint-disable-line no-unused-vars
+  // Etapa 287 (C569, B1680): `simular` = a previa da propria entrega (o detalhe da requisicao a usa para pre-preencher so o que a entrega
+  // aceita) — as mesmas leituras e recusas ate antes da primeira baixa, sem a conferencia obrigatoria (nao depende da quantidade) e sem a
+  // alcada (grava status e manda e-mail). Devolve null em vez de baixar. Fora das travas (so le).
+  const simular = opcoes.simular === true;
   const reqRow = await dbGet(db, 'SELECT * FROM requisicoes_almoxarifado WHERE id = ?', [requisicaoId]);
   if (!reqRow) {
     const err = new Error('Requisição não encontrada');
@@ -3234,7 +3321,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
   // PARCIALMENTE_ATENDIDA a conferência da primeira rodada continua valendo (D3 só limpa com
   // rodada nova), e uma requisição antiga sem conferência volta a EM_SEPARACAO por "Iniciar
   // Separação" para alguém conferir.
-  assertConferidaSeObrigatorio(reqRow, itens);
+  if (!simular) assertConferidaSeObrigatorio(reqRow, itens); // Etapa 287 (B1680): a previa nao zera o campo pela conferencia
   // Etapa 270 (RN-270.10..14, B1645): as outras prateleiras da caixa de cada item, limitadas pela caixa de ANTES da entrega (o retrato do
   // item: o finally regrava o limitado menos o que saiu de cada uma). Dentro das duas travas da entrega.
   const partesAntesEntrega = await lerPartesDaSeparacao(db, itens.map((i) => i.id));
@@ -3655,7 +3742,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     throw err;
   }
 
-  await valueApprovalService.verificarBloqueioLiberacao(db, requisicaoId);
+  if (!simular) await valueApprovalService.verificarBloqueioLiberacao(db, requisicaoId); // Etapa 287 (B1680): a previa nao grava
 
   const entregas = [];
 
@@ -3996,7 +4083,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     const codigo = await r.codigoDe(chegou.lote_id);
     throw Object.assign(new Error(`${autos[chegou.indice].item.material_nome}: Localização ${codigo} está bloqueada`), { status: 400 });
   }
-
+  if (simular) return null; // Etapa 287 (B1680): a previa para aqui — todas as recusas da entrega ja rodaram, nenhuma baixa
 
   // Etapa 63 (Fase 5): o registro sai num finally — se um pedaco falhar depois de outro ja baixado, o livro mostra a saida e a troca nao
   // pode ficar sem registro. Etapa 136 (RN-05): o finally cobre as tres passadas — todo item que teve baixa, nao so o da vez.
@@ -4821,6 +4908,7 @@ module.exports = {
   tetoDaEntregaPeloLote, // Etapa 206 (Fase 5, R1)
   anotarTetoDaEntregaPeloLote, // Etapa 206 (Fase 5, R1)
   anotarEntregavelNaOrdem, // Etapa 285 (C566)
+  previaDaEntrega, // Etapa 287 (C569, B1680)
   dividirTetoDoLote, origemDaSeparacaoNaoServe, // Etapa 251 (RN-251.05, RN-251.10/11)
   maxSeparar,
   maxEntregar,

@@ -4098,6 +4098,8 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
                      tm.nome as tipo_nome, tm.icone as tipo_icone, tm.is_epi, tm.requer_assinatura,
                      -- Etapa 59: a origem planejada na separação, para a tela mostrar "separado de X".
                      lsep.codigo as origem_separacao_codigo, ltsep.codigo as lote_separacao_codigo,
+                     -- Etapa 287 (C570, B1682): a prateleira da separacao bloqueada depois (a entrega de um clique a recusa) — booleano, aditivo
+                     CASE WHEN COALESCE(lsep.bloqueada, 0) = 1 THEN 1 ELSE 0 END as origem_separacao_bloqueada,
                      -- Etapa 231 (C532, B1517): a situacao do lote da separacao, aditiva — a tela nao pre-escolhe a origem impedida e apaga o
                      -- botao de um clique antes do clique. A regua da 224 (o 'hoje' de Brasilia); falsos sem lote (normalizarItem converte).
                      ltsep.status as lote_separacao_status, ltsep.data_validade as lote_separacao_validade,
@@ -4139,7 +4141,8 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
             normalizados = (itens || []).map(requisitionService.normalizarItem);
             // Fase 2 (achado 1): falhou, o detalhe sai sem o campo (a tela faz a conta de antes) — nunca 500 por um numero de pre-preenchimento.
             try {
-              await requisitionService.anotarEntregavelNaOrdem(db, normalizados);
+              // Etapa 287 (C569, B1681): e conferido pela previa da propria entrega (so com a requisicao em status de entrega)
+              await requisitionService.anotarEntregavelNaOrdem(db, normalizados, { requisicaoId: Number(req.params.id), status: req_row.status });
             } catch (eNaOrdem) {
               console.error('[almoxarifado] entregavel na ordem do pedido:', eNaOrdem.message);
               normalizados.forEach((i) => { delete i.saldo_entregavel_na_ordem; });
