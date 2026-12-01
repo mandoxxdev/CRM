@@ -50,6 +50,26 @@ const COLUNA_FOTOS = {
   ),
 };
 
+// Frota Etapa 14 (RN-F14.10): os nomes do Status da manutencao (os da planilha); o valor gravado nao muda
+export const STATUS_MANUTENCAO = { agendada: 'Planejada', em_andamento: 'Em andamento', concluida: 'Concluída' };
+
+/**
+ * Frota Etapa 14 (RN-F14.09/12): os avisos do veiculo que a manutencao mudou (ou segurou) — a resposta de salvar e de excluir.
+ * Mensagens literais do plano: docs/superpowers/plans/2026-12-01-frotas-etapa14-fim-da-manutencao.md.
+ */
+export function avisosDoVeiculo(resposta) {
+  const r = resposta || {};
+  const avisos = [];
+  (Array.isArray(r.veiculos_alterados) ? r.veiculos_alterados : []).forEach((v) => {
+    if (v.status === 'ativo') avisos.push({ tipo: 'info', texto: `O veículo ${v.placa} voltou para Ativo.` });
+    else if (v.status === 'manutencao') avisos.push({ tipo: 'info', texto: `O veículo ${v.placa} entrou em manutenção.` });
+  });
+  (Array.isArray(r.veiculos_mantidos) ? r.veiculos_mantidos : []).forEach((v) => {
+    avisos.push({ tipo: 'warning', texto: `O veículo ${v.placa} continua em manutenção: há outra manutenção em andamento dele.` });
+  });
+  return avisos;
+}
+
 const fmtBrl = (v) =>new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
 
 export const ENTITY_CONFIGS = {
@@ -208,7 +228,9 @@ export const ENTITY_CONFIGS = {
       { key: 'oficina', label: 'Oficina' },
       { key: 'custo', label: 'Custo', format: (r) => fmtBrl(r.custo) },
       { key: 'proxima_revisao_data', label: 'Próx. Revisão' },
+      { key: 'status', label: 'Status', format: (r) => STATUS_MANUTENCAO[r.status] || r.status || '-' }, // Frota Etapa 14 (RN-F14.10)
     ],
+    avisosDaResposta: avisosDoVeiculo, // Frota Etapa 14 (RN-F14.09/12)
     filters: [
       { key: 'tipo', label: 'Tipo', options: [
         { value: '', label: 'Todos' },
@@ -232,7 +254,7 @@ export const ENTITY_CONFIGS = {
       { key: 'km_manutencao', label: 'KM na manutenção', type: 'number' },
       { key: 'proxima_revisao_km', label: 'Próxima revisão (KM)', type: 'number' },
       { key: 'proxima_revisao_data', label: 'Próxima revisão (data)', type: 'date' },
-      { key: 'status', label: 'Status', type: 'select', options: ['agendada','em_andamento','concluida'].map((s) => ({ value: s, label: s.replace('_', ' ') })) },
+      { key: 'status', label: 'Status', type: 'select', options: Object.entries(STATUS_MANUTENCAO).map(([value, label]) => ({ value, label })) }, // RN-F14.10
       { key: 'pecas_descricao', label: 'Peças utilizadas', type: 'textarea', full: true },
       { key: 'requisicao_almox_id', label: 'Nº requisição almoxarifado (opcional)', type: 'number' },
       { key: 'observacoes', label: 'Observações', type: 'textarea', full: true },

@@ -100,11 +100,18 @@ const FrotasEntityPage = ({ entityKey }) => {
     setShowModal(true);
   };
 
+  // Frota Etapa 14 (RN-F14.09/12): a entidade traduz a resposta em avisos (a manutencao: o veiculo voltou, entrou ou continua)
+  const mostrarAvisos = (data) => {
+    if (!config.avisosDaResposta) return;
+    config.avisosDaResposta(data).forEach((a) => (a.tipo === 'warning' ? toast.warning : toast.info)(a.texto));
+  };
+
   const handleDelete = async (id) => {
     if (!window.confirm('Confirma a exclusão deste registro?')) return;
     try {
-      await api.delete(`/frotas/${config.endpoint}/${id}`);
+      const resp = await api.delete(`/frotas/${config.endpoint}/${id}`);
       toast.success('Registro excluído');
+      mostrarAvisos(resp?.data);
       loadRows();
     } catch (err) {
       toast.error(err.response?.data?.error || 'Erro ao excluir');
@@ -164,11 +171,13 @@ const FrotasEntityPage = ({ entityKey }) => {
 
       if (editing?.id) {
         if (lidasRef.current) payload.leituras_lidas = { ...lidasRef.current };
-        await api.put(`/frotas/${config.endpoint}/${editing.id}`, payload);
+        const resp = await api.put(`/frotas/${config.endpoint}/${editing.id}`, payload);
         toast.success('Registro atualizado');
+        mostrarAvisos(resp?.data);
       } else {
-        await api.post(`/frotas/${config.endpoint}`, payload);
+        const resp = await api.post(`/frotas/${config.endpoint}`, payload);
         toast.success('Registro criado');
+        mostrarAvisos(resp?.data);
       }
       setShowModal(false);
       loadRows();
