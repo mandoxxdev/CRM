@@ -7,6 +7,10 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 
 > ## Onde o desenvolvimento está — 2026-12-01 (Etapa 302 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
+> **Depois disto, 01/12/2026: Etapa 304 (Compras) fechada** — na aba Cotações dá para marcar de 2 a 6 cotações e compará-las lado a
+> lado: uma coluna por cotação, uma linha por material, o menor preço unitário destacado e o total no rodapé; só consulta (seção e roteiro em
+> `docs/compras-novidades-por-etapa.md`, Etapa 304; decisões B99 a B102 de lá).
+>
 > **Depois disto, 01/12/2026: Etapa 303 (Compras) fechada** — o pedido de compra, a cotação e a importação de planilha recusam fornecedor
 > inativo novo; a lista do pedido e da cotação mostra só os ativos, e o gravado que ficou inativo aparece marcado *(inativo)*, com aviso, e
 > continua salvando (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 303; decisões B97 e B98 de lá).

@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-01 — Etapa 303 entregue:** o **pedido de compra**, a **cotação** e a **importação de planilha**
+> **Onde o desenvolvimento está:** **2026-12-01 — Etapa 304 entregue:** na aba **Cotações** dá para marcar de 2 a 6 cotações e
+> **compará-las lado a lado** — uma coluna por cotação, uma linha por material, o menor preço unitário destacado, *"não cotado"* e o total
+> no rodapé; só consulta (B99 a B102). Antes: **2026-12-01 — Etapa 303 entregue:** o **pedido de compra**, a **cotação** e a **importação de planilha**
 > recusam fornecedor **inativo** novo; a lista do pedido e da cotação mostra só os ativos, e o gravado que ficou inativo aparece marcado
 > *(inativo)*, com aviso, e continua salvando (B97, B98). Antes: **2026-11-30 — Etapa 281 entregue:** na lista de cotações a **lixeira** só aparece na cotação que ainda não
 > gerou pedido, como o **Gerar pedido** (B96). Antes: **2026-11-25 — Etapa 263 entregue:** a ficha do fornecedor (Novo, Editar e a janela do F2) mostra,
@@ -668,6 +670,26 @@
   a recusa nova, a linha iria para *Ignorados* mandando reativar o cadastro errado. Agora o ativo vem primeiro; sem duplicata nada muda. A
   coluna *Fornecedor_id*, quando vem, continua valendo como está escrita. **Descartado:** manter o mais antigo (o caso que muda é justamente
   o que passaria a falhar sempre). **Reversível** (a ordem de uma consulta). `7b6884a2`.
+- **B99 — 01/12/2026 (Etapa 304): comparar cotações sem criar um "processo de cotação".** O comprador marca de 2 a 6 cotações na aba
+  Cotações e abre **Comparar cotações**; nada é gravado. A lista do que não existia em Compras dizia que comparar exigia um "processo de
+  cotação com N fornecedores — entidade nova": isso vale para **agrupar** as cotações de um mesmo pedido de preço (quem foi convidado, quando
+  fecha, quem aprova), não para comparar as que o comprador escolhe. **Descartado:** criar o "pedido de cotação" agora (cadastro novo do
+  Compras com regras que só a compradora sabe — fica para quando ela pedir); comparar sozinho "todas as cotações em análise do material"
+  (misturaria pedidos de preço diferentes sem o comprador escolher). **Reversível** (uma tela de consulta). `b799ac77`, `63c20ef1`, `22e43391`.
+- **B100 — 01/12/2026 (Etapa 304): o destaque "menor preço" tem três cuidados.** (1) Só destaca quando duas ou mais cotações têm preço para
+  o material; (2) unidades diferentes entre as que têm preço (ou dentro da mesma cotação) tiram o destaque e a linha avisa *"Unidades
+  diferentes — compare com cuidado"*; (3) preço zero ou vazio aparece como *"sem preço"* e fica fora da disputa (o preço é opcional no item, e
+  destacar o zero como o mais barato enganaria). Empate destaca todas; cotação vencida, rejeitada ou cancelada também disputa (o comprador a
+  marcou) e a coluna mostra o selo ou o status. **Descartado:** destacar o menor **total** (cotações com itens diferentes não se comparam pelo
+  total); converter unidades (não há tabela de conversão). **Reversível.** `b799ac77`, `22e43391`.
+- **B101 — 01/12/2026 (Etapa 304): o mesmo material em duas linhas da mesma cotação vira uma célula.** Mostra o menor preço maior que zero
+  entre as linhas, a soma das quantidades e *"(2 linhas)"*; se as linhas estão em unidades diferentes, não soma (mostra *"UN / CX"*) e a
+  linha fica sem destaque. **Descartado:** uma linha da tabela por item (desalinharia a comparação por material). **Reversível.**
+  `b799ac77`, `22e43391`.
+- **B102 — 01/12/2026 (Etapa 304): a seleção da aba sobrevive à busca e ao filtro.** A revisão do plano mandou podar a seleção a cada carga
+  da lista (para o limite de seis não estourar); a revisão do código mostrou que a busca é feita no servidor e a poda desmarcava as outras ao
+  buscar a próxima cotação. **Escolhido:** a seleção fica, na ordem em que foi marcada; o limite conta também as escondidas; excluir tira.
+  **Descartado:** a poda. **Reversível.** `22e43391`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -847,6 +869,73 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+
+## Etapa 304 — Comparar cotações lado a lado (2026-12-01)
+
+**Em uma frase.** Para saber qual fornecedor fez o melhor preço, o comprador abria uma cotação de cada vez e comparava de cabeça. Agora, na
+aba **Cotações**, ele marca de 2 a 6 cotações e abre **Comparar cotações**: uma coluna por cotação, uma linha por material, o menor preço
+unitário de cada material destacado e o total de cada cotação no rodapé. É só consulta — nada é gravado e a escolha continua sendo dele
+(B99 a B102).
+
+### O que há de novo (visível para o usuário)
+
+- **Compras → Cotações:** uma caixa de seleção no começo de cada linha e o botão **Comparar cotações (N)** ao lado dos filtros.
+- A tela **Comparar cotações**: número (clicável), fornecedor, data, validade (selo *Vencida*) e status de cada cotação; preço unitário,
+  quantidade e unidade por material; *"não cotado"*, *"sem preço"*, *"menor preço"*; *"Itens cotados: X de Y"* e o valor total no rodapé.
+
+### Por baixo do capô
+
+- Nenhuma rota nova no servidor: a tela lê cada cotação pela mesma leitura da tela de edição. Nada é gravado.
+- A comparação casa as cotações pelo **material** do item (todo item de cotação é escolhido do catálogo).
+- A lista *"O que ainda NÃO existe em Compras"* dizia que comparar cotações exigia um "processo de cotação" (entidade nova). **Estava
+  exagerado:** isso vale para *agrupar* cotações num pedido de preço; comparar as que o comprador marca não precisa (B99). E o item
+  *cidade/estado/CEP na tela do fornecedor* daquela lista **estava desatualizado** — a ficha tem esses campos desde a Etapa 34.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Comparar preços: abrir uma cotação por vez | Marcar de 2 a 6 na aba e abrir **Comparar cotações** |
+| Nada dizia qual fornecedor tinha o menor preço de cada material | O menor preço unitário da linha fica destacado (*"menor preço"*) |
+| Material que um fornecedor não cotou: só percebido abrindo cada uma | *"não cotado"* na célula e *"Itens cotados: X de Y"* no rodapé |
+| Cotação vencida: só pela coluna Validade da lista | Selo *Vencida* na coluna da comparação |
+
+### As regras, com o cenário exato
+
+- **RN-304.01** — Na aba **Cotações**, sem nada marcado, o botão diz **Comparar cotações (0)** e está desabilitado; com o mouse em cima:
+  *"Marque de 2 a 6 cotações para comparar"*. Marque uma → *(1)*, ainda desabilitado. Marque outra → *(2)*, habilitado. Marque seis → as
+  outras caixas travam. Marque duas, busque uma terceira pelo número, marque-a e limpe a busca → *(3)*, as três marcadas (a seleção
+  sobrevive à busca e ao filtro; o limite de seis conta também as escondidas). Exclua uma marcada → sai da seleção.
+- **RN-304.02** — Clique em **Comparar cotações** → abre a comparação com as marcadas, na ordem em que foram marcadas. Abrir o endereço da comparação com
+  uma cotação só, ou mais de seis → *"Escolha de 2 a 6 cotações na aba Cotações para comparar."*. Cotação excluída depois de marcada →
+  *"Não foi possível carregar as cotações para comparar."*. Em todos os casos, **Voltar para Cotações** volta à lista.
+- **RN-304.03** — Cada coluna: número (clicável, abre a cotação), fornecedor, *Data*, *Validade*; validade anterior a hoje → selo
+  **Vencida**; *Aprovado*/*Rejeitado*/*Cancelado* aparece; cotação sem itens → *"Cotação sem itens — só o valor total"*.
+- **RN-304.04** — Uma linha por material (código — descrição); célula com preço, quantidade e unidade, ou *"não cotado"*. Material em duas
+  linhas da mesma cotação → menor preço, soma das quantidades, *"(2 linhas)"*; em unidades diferentes dentro da cotação (10 UN e 1 CX), não soma: mostra *"UN / CX"* e a linha fica sem destaque (B101).
+- **RN-304.05** — Cote o material *M* em duas cotações, a R$ 10,00 e a R$ 9,25 → a de R$ 9,25 fica verde com *"menor preço"*. Mesmo preço
+  nas duas → as duas destacadas. Só uma cotou → sem destaque. Item sem preço ou com preço zero → *"sem preço"*, fora da disputa. Unidades
+  diferentes entre as que têm preço → sem destaque e *"Unidades diferentes — compare com cuidado"* (B100).
+- **RN-304.06** — Rodapé: *"Itens cotados: X de Y"* e o **Valor total** gravado de cada cotação.
+
+### Roteiro de teste manual (clicável)
+
+1. **Compras → Cotações → Nova Cotação**: fornecedor *A*, dois materiais (*M1* a R$ 10,00 e *M2* a R$ 5,00). Salvar.
+2. **Nova Cotação** de novo: fornecedor *B*, *M1* a R$ 9,25 e *M3* a R$ 7,00, validade de ontem. Salvar.
+3. Na lista, marque as duas → **Comparar cotações (2)**.
+4. **Confira:** duas colunas (A e B), a de B com o selo *Vencida*; linhas *M1*, *M2*, *M3*; *M1* de B verde com *"menor preço"*; *M2* em B e
+   *M3* em A como *"não cotado"*; rodapé *"Itens cotados: 2 de 3"* nas duas e o valor total de cada uma.
+5. Clique no número da cotação A → abre a edição dela. Volte e clique **Voltar para Cotações**.
+
+### O que a etapa NÃO cobre
+
+- Não existe "pedido de cotação" (o grupo de cotações de um mesmo pedido de preço, com os fornecedores convidados): o comprador escolhe na
+  hora quais comparar (B99).
+- A comparação não gera pedido nem aprova cotação: para isso, volte à lista (**Gerar pedido**, como antes).
+- Não há exportação da comparação para Excel nem impressão.
+- A seleção da aba é da tela: ao voltar da comparação, as caixas vêm desmarcadas (o endereço da comparação guarda o grupo — dá para voltar
+  a ele pelo navegador).
 
 ## Etapa 303 — Fornecedor inativo fora do pedido e da cotação (2026-12-01)
 

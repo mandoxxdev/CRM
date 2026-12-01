@@ -5357,6 +5357,9 @@ tem lixeira).
 **Exportar Excel** nesta aba gera uma linha por cotação com **Número, Fornecedor, Valor, Status,
 Data, Validade** e, por último, **Pedido** (o número do pedido gerado, ou vazio).
 
+A primeira coluna da lista é uma caixa de seleção: marcando de 2 a 6 cotações, o botão **Comparar cotações** abre as marcadas lado a
+lado (14c.10).
+
 ### 14c.7 Criar e editar uma cotação
 
 **Compras → Cotações → Nova Cotação** abre a tela **"Nova cotação"**, com o aviso *"O número é o do
@@ -5512,6 +5515,39 @@ da cotação **continua Aprovado** — o sistema não o desfaz. Gerar de novo cr
 novo**, a partir das linhas **da cotação** — o que tiver sido alterado no pedido anterior (previsão,
 quantidades) **não é reaproveitado**. Um pedido gerado que **já teve recebimento** não pode ser
 excluído, e por isso a cotação dele fica presa a ele.
+
+### 14c.10 Comparar cotações lado a lado
+
+Na lista de cotações (14c.6), cada linha tem uma **caixa de seleção** na primeira coluna. Marque de **2 a 6** cotações e clique em
+**Comparar cotações (N)** — o botão fica acima da lista, ao lado dos filtros, e mostra quantas estão marcadas. Com menos de duas ele fica
+desabilitado e, ao parar o mouse em cima, diz *"Marque de 2 a 6 cotações para comparar"*. Com seis marcadas, as caixas das outras ficam
+travadas até desmarcar uma. A seleção **continua valendo ao buscar ou filtrar**: dá para marcar duas, buscar a terceira pelo número,
+marcá-la e limpar a busca — as três seguem marcadas, e o número do botão conta também as que a busca escondeu (o limite de seis também).
+Excluir uma cotação marcada tira ela da seleção.
+
+A tela **Comparar cotações** é **só consulta** — nada é gravado, nenhum status muda e nenhum pedido é gerado (para gerar, volte à lista e use
+**Gerar pedido**, 14c.9). Ela mostra:
+
+- **Uma coluna por cotação**, na ordem em que foram marcadas: o número (clicável — abre a cotação), o fornecedor, a data e a validade. Validade anterior
+  a hoje ganha o selo **Vencida**; status *Aprovado*, *Rejeitado* ou *Cancelado* aparece embaixo (o *Em Análise* não aparece). Cotação
+  sem itens mostra *"Cotação sem itens — só o valor total"*.
+- **Uma linha por material**, na ordem em que aparecem (primeiro os da primeira coluna, item por item, depois os novos da segunda, e assim
+  por diante), com o código e a descrição. Cada célula traz o **preço unitário** (com até quatro casas depois da vírgula, quando o preço tem) e, embaixo, a quantidade e a unidade. O material que uma
+  cotação não tem aparece como *"não cotado"*; o item gravado sem preço (ou com preço zero) aparece como *"sem preço"*.
+- **O menor preço** de cada linha fica destacado em verde, com a marca *"menor preço"*. A regra: entre as cotações que têm preço maior
+  que zero para o material, ganha a de menor preço unitário (empate destaca todas as empatadas). Não há destaque quando só uma cotação
+  tem preço para o material, nem quando as cotações com preço estão em **unidades diferentes** — nesse caso a linha avisa *"Unidades
+  diferentes — compare com cuidado"*. Cotação vencida, rejeitada ou cancelada também disputa o menor preço (foi o comprador que a marcou);
+  a coluna mostra o selo ou o status.
+- Se a mesma cotação tem o material em **duas ou mais linhas**, a célula mostra o menor preço entre elas, a soma das quantidades e
+  *"(2 linhas)"*. Se essas linhas estão em unidades diferentes (por exemplo 10 UN e 1 CX), as quantidades não são somadas: a célula mostra
+  só as unidades (*"UN / CX"*) e a linha fica sem destaque de menor preço.
+- **No rodapé**, por cotação: *"Itens cotados: X de Y"* (quantos dos materiais da tabela ela cotou) e o **Valor total** gravado na
+  cotação. O total não é usado para destacar ninguém: cotações com itens diferentes não se comparam pelo total.
+
+O link **Voltar para Cotações** volta à lista. Se o endereço da tela não tiver de 2 a 6 cotações, a tela diz *"Escolha de 2 a 6 cotações
+na aba Cotações para comparar."*; se alguma das cotações não puder ser lida (por exemplo, foi excluída depois de marcada), diz *"Não foi
+possível carregar as cotações para comparar."*.
 
 ---
 
