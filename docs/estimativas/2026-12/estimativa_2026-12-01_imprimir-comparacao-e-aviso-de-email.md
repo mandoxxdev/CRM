@@ -15,10 +15,17 @@ Medido antes (Fase 0, sobre `8f0f896a`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Imprimir a comparacao de cotacoes (botao, folha limpa deitada, data da impressao) | 45min | Etapa 305 Excel (0,2 h + fechamento) | 45min | Etapa 306, `docs/superpowers/plans/2026-12-01-compras-etapa306-imprimir-comparacao-e-aviso-email.md` | — | — | — | — |
-| 2 | Aviso de e-mail com formato errado na ficha do fornecedor (so aviso) | 45min | Etapa 305 aviso de CNPJ (0,1 h + fechamento) | 45min | idem | — | — | — | — |
+| 1 | Imprimir a comparacao de cotacoes (botao, folha limpa deitada, data da impressao) | 45min | Etapa 305 Excel (0,2 h + fechamento) | 45min | Etapa 306, `docs/superpowers/plans/2026-12-01-compras-etapa306-imprimir-comparacao-e-aviso-email.md` | horas.js, grupo "Imprimir" | 0,2 h | 30min | `d946ced2`, `9bc078a3` (plano `6324fc64`, fechamento `4f0c7aec`, rateados) |
+| 2 | Aviso de e-mail com formato errado na ficha do fornecedor (so aviso) | 45min | Etapa 305 aviso de CNPJ (0,1 h + fechamento) | 45min | idem | horas.js, grupo "Email" | 0,2 h | 30min | `15be1446` (fechamento `4f0c7aec`, rateado) |
 
 Minimo de 45min por item (pedido do pacote).
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Imprimir=Etapa 306.*(imprim|impress)|imprimir a comparacao;Email=Etapa 306.*(e-mail|email)|aviso de e-mail"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida pelo horas.js depois do commit de fechamento `4f0c7aec`: Imprimir 0,2 h, Email 0,2 h (o plano, a Fase 5 e o fechamento
+rateados). Arredondado para cima no minimo de 30min por tarefa: 30min + 30min = 1h. Estimado 1h30: como na 305, o grosso do tempo foram as
+suites da tela, as sabotagens e a prova da folha no navegador, que rodaram dentro das sessoes curtas medidas entre commits.
+Conclusao para o WhatsApp: `conclusao_2026-12-01_imprimir-comparacao-e-aviso-de-email.txt`.

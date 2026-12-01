@@ -1,0 +1,7 @@
+*Concluído — Compras: imprimir a comparação de cotações e aviso de e-mail no fornecedor*
+_01/12/2026_
+
+1. Imprimir a comparação de cotações — estimado 45min · realizado 30min
+2. Aviso de e-mail com formato errado no fornecedor — estimado 45min · realizado 30min
+
+*Total: estimado 1h30 · realizado 1h*
