@@ -1,0 +1,199 @@
+/**
+ * Etapa 304 (RN-304.02 a 06) — a tela "Comparar cotações", montada pela URL (`AppRoutes` + `MemoryRouter`), como o molde de
+ * `CotacaoForm.test.js`: sem a rota em `App.js` o cenario cai no `*` e fica VERMELHO.
+ * Ids fora do conjunto ocupado pelas outras suites: cotacoes 3041-3046, materiais 30401-30404.
+ *
+ * Executar:
+ *   cd client && CI=true npx react-scripts test --watchAll=false src/components/compras/CompararCotacoes.test.js </dev/null
+ */
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { MemoryRouter } from 'react-router-dom';
+import { AppRoutes } from '../../App';
+import api from '../../services/api';
+import { idsDaBusca, LITERAL_QUANTIDADE, LITERAL_FALHA } from './CompararCotacoes';
+
+jest.mock('../../services/api', () => ({
+  __esModule: true,
+  default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), patch: jest.fn(), delete: jest.fn() },
+}));
+jest.mock('../../utils/exportExcel', () => ({ exportToExcel: jest.fn() }));
+jest.mock('react-toastify', () => ({
+  toast: { success: jest.fn(), error: jest.fn(), info: jest.fn(), warn: jest.fn(), warning: jest.fn() },
+  ToastContainer: () => null,
+}));
+jest.mock('../../routes/lazyModules', () => {
+  const ReactMock = require('react');
+  const { Outlet } = require('react-router-dom');
+  const reais = {
+    Compras: require('../Compras').default,
+    CompararCotacoes: require('./CompararCotacoes').default,
+    Layout: () => ReactMock.createElement(Outlet),
+  };
+  const vazios = {};
+  return new Proxy({}, {
+    get(_alvo, prop) {
+      if (prop === '__esModule') return true;
+      if (reais[prop]) return reais[prop];
+      if (!vazios[prop]) {
+        const Stub = () => ReactMock.createElement('div', { 'data-stub': String(prop) });
+        Stub.displayName = `Stub(${String(prop)})`;
+        vazios[prop] = Stub;
+      }
+      return vazios[prop];
+    },
+  });
+});
+jest.mock('../../components/ProtectedModuleRoute', () => ({ __esModule: true, default: ({ children }) => children }));
+jest.mock('../../components/ProtectedModuleConfigRoute', () => ({ __esModule: true, default: ({ children }) => children }));
+jest.mock('../../components/ProtectedAlmoxConfigRoute', () => ({ __esModule: true, default: ({ children }) => children }));
+jest.mock('../../components/almoxarifado/RequisicoesMaterialContext', () => ({
+  RequisicoesMaterialProvider: ({ children }) => children,
+  useRequisicoesMaterial: () => ({}),
+}));
+jest.mock('../../context/AuthContext', () => ({
+  AuthProvider: ({ children }) => children,
+  useAuth: () => ({ user: { id: 64, nome: 'Comprador Teste' }, loading: false }),
+}));
+
+const item = (id, material_id, valor_unitario, extra = {}) => ({
+  id, material_id, codigo: `ALM-${material_id}`, descricao: `Chapa ${material_id}`, unidade: 'KG', quantidade: 2, valor_unitario,
+  codigo_fornecedor: null, ...extra,
+});
+const base = {
+  data_cotacao: '2026-11-20', status: 'em_analise', observacoes: null, pedido_id: null, pedido_numero: null,
+};
+const COTACOES = {
+  3041: { ...base, id: 3041, numero: 'COT-3041', fornecedor_id: 1, fornecedor_nome: 'Aços Vale Ltda', validade: '2099-12-31',
+    valor_total: 50, itens: [item(1, 30401, 10), item(2, 30402, 15)] },
+  3042: { ...base, id: 3042, numero: 'COT-3042', fornecedor_id: 2, fornecedor_nome: 'Parafusos Sul', validade: '2020-01-01',
+    status: 'rejeitado', valor_total: 36.5, itens: [item(3, 30401, 9.25), item(4, 30403, 7, { quantidade: 1.5 })] },
+  3043: { ...base, id: 3043, numero: 'COT-3043', fornecedor_id: 3, fornecedor_nome: 'Metal Norte', validade: null,
+    valor_total: 1500, itens: [] },
+  3044: { ...base, id: 3044, numero: 'COT-3044', fornecedor_id: 4, fornecedor_nome: 'Ferro Leste', validade: '2099-12-31',
+    valor_total: 20, itens: [item(5, 30401, 9.25, { unidade: 'UN' })] },
+};
+
+let container;
+let root;
+beforeEach(() => {
+  global.IS_REACT_ACT_ENVIRONMENT = true;
+  api.get.mockImplementation((url) => {
+    const m = /^\/compras\/cotacoes\/(\d+)$/.exec(url);
+    if (m && COTACOES[m[1]]) return Promise.resolve({ data: COTACOES[m[1]] });
+    if (m) return Promise.reject(Object.assign(new Error('404'), { response: { status: 404, data: { error: 'Cotação não encontrada' } } }));
+    if (url === '/compras/cotacoes' || url === '/compras/fornecedores' || url === '/compras/pedidos') return Promise.resolve({ data: [] });
+    return Promise.reject(new Error(`URL inesperada no teste: ${url}`));
+  });
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+afterEach(() => { act(() => root.unmount()); container.remove(); jest.clearAllMocks(); });
+
+const esperarEfeitos = async () => { await act(async () => { await new Promise((r) => setTimeout(r, 0)); }); };
+async function renderizarEm(rota) {
+  await act(async () => { root.render(<MemoryRouter key={rota} initialEntries={[rota]}><AppRoutes /></MemoryRouter>); });
+  await esperarEfeitos();
+  await esperarEfeitos();
+}
+const texto = (el = container) => el.textContent.replace(/ /g, ' ');
+const porTestId = (id) => container.querySelector(`[data-testid="${id}"]`);
+const urlsLidas = () => api.get.mock.calls.map((c) => c[0]);
+
+describe('Etapa 304 — Comparar cotações', () => {
+  test('(304t1) RN-304.02 a rota existe: monta a comparacao, le cada GET /:id e nao mostra a tabela da aba', async () => {
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,3042');
+    expect(porTestId('comparar-cotacoes')).not.toBeNull();
+    expect(porTestId('tabela-comparacao')).not.toBeNull();
+    expect(urlsLidas()).toEqual(expect.arrayContaining(['/compras/cotacoes/3041', '/compras/cotacoes/3042']));
+    expect(urlsLidas()).not.toContain('/compras/cotacoes');
+    expect(container.querySelector('a[href="/compras/cotacoes"]').textContent).toBe('Voltar para Cotações');
+    expect(api.post).not.toHaveBeenCalled();
+    expect(api.put).not.toHaveBeenCalled();
+    expect(api.delete).not.toHaveBeenCalled();
+  });
+
+  test('(304t2) RN-304.03 colunas na ordem da URL: numero com link, fornecedor, datas, Vencida, status, sem itens', async () => {
+    await renderizarEm('/compras/cotacoes/comparar?ids=3042,3041,3043');
+    const ths = [...container.querySelectorAll('thead th')].map((th) => th.getAttribute('data-testid'));
+    expect(ths).toEqual([null, 'coluna-3042', 'coluna-3041', 'coluna-3043']);
+    const c42 = porTestId('coluna-3042');
+    expect(c42.querySelector('a').getAttribute('href')).toBe('/compras/cotacoes/editar/3042');
+    expect(texto(c42)).toContain('Parafusos Sul');
+    expect(texto(c42)).toContain('Data: 20/11/2026');
+    expect(texto(c42)).toContain('Validade: 01/01/2020');
+    expect(porTestId('vencida-3042').textContent).toBe('Vencida');
+    expect(porTestId('status-3042').textContent).toBe('Rejeitado');
+    expect(porTestId('vencida-3041')).toBeNull();
+    expect(porTestId('status-3041')).toBeNull();
+    expect(texto(porTestId('coluna-3043'))).toContain('Validade: -');
+    expect(porTestId('sem-itens-3043').textContent).toBe('Cotação sem itens — só o valor total');
+    expect(porTestId('sem-itens-3041')).toBeNull();
+  });
+
+  test('(304t3) RN-304.04/05 uma linha por material, "não cotado", menor preço destacado so no menor', async () => {
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,3042');
+    const linhas = [...container.querySelectorAll('tbody tr')].map((tr) => tr.getAttribute('data-testid'));
+    expect(linhas).toEqual(['linha-30401', 'linha-30402', 'linha-30403']);
+    expect(texto(porTestId('linha-30401'))).toContain('ALM-30401 — Chapa 30401');
+    expect(texto(porTestId('celula-30401-3041'))).toContain('R$ 10,00');
+    expect(texto(porTestId('celula-30401-3042'))).toContain('R$ 9,25');
+    expect(porTestId('menor-preco-30401-3042').textContent).toBe('menor preço');
+    expect(porTestId('menor-preco-30401-3041')).toBeNull();
+    expect(porTestId('celula-30402-3042').textContent).toBe('não cotado');
+    expect(porTestId('celula-30403-3041').textContent).toBe('não cotado');
+    expect(texto(porTestId('celula-30403-3042'))).toContain('1,5 KG');
+    // material cotado so por uma: sem destaque
+    expect(porTestId('menor-preco-30403-3042')).toBeNull();
+  });
+
+  test('(304t4) RN-304.05 unidades diferentes: nenhum destaque e o aviso na linha', async () => {
+    await renderizarEm('/compras/cotacoes/comparar?ids=3042,3044');
+    expect(porTestId('unidades-diferentes-30401').textContent).toBe('Unidades diferentes — compare com cuidado');
+    expect(porTestId('menor-preco-30401-3042')).toBeNull();
+    expect(porTestId('menor-preco-30401-3044')).toBeNull();
+    expect(texto(porTestId('celula-30401-3044'))).toContain('R$ 9,25');
+  });
+
+  test('(304t5) RN-304.06 rodape: itens cotados X de Y e o valor total gravado', async () => {
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,3042,3043');
+    expect(porTestId('cotados-3041').textContent).toBe('Itens cotados: 2 de 3');
+    expect(porTestId('cotados-3042').textContent).toBe('Itens cotados: 2 de 3');
+    expect(porTestId('cotados-3043').textContent).toBe('Itens cotados: 0 de 3');
+    expect(texto(porTestId('total-3042'))).toBe('R$ 36,50');
+    expect(texto(porTestId('total-3043'))).toBe('R$ 1.500,00');
+  });
+
+  test('(304t6) RN-304.02 menos de 2, mais de 6 ou id invalido: a literal, sem chamar o servidor', async () => {
+    for (const rota of [
+      '/compras/cotacoes/comparar?ids=3041',
+      '/compras/cotacoes/comparar',
+      '/compras/cotacoes/comparar?ids=3041,3041',
+      '/compras/cotacoes/comparar?ids=1,2,3,4,5,6,7',
+      '/compras/cotacoes/comparar?ids=3041,abc,3042',
+    ]) {
+      api.get.mockClear();
+      await renderizarEm(rota);
+      expect([rota, porTestId('comparar-erro') && porTestId('comparar-erro').textContent]).toEqual([rota, LITERAL_QUANTIDADE]);
+      expect(urlsLidas().filter((u) => /^\/compras\/cotacoes\/\d+$/.test(u))).toEqual([]);
+      expect(porTestId('comparar-voltar').textContent).toBe('Voltar para Cotações');
+    }
+  });
+
+  test('(304t7) RN-304.02 uma leitura falha (404): a literal de falha, sem tabela', async () => {
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,9999');
+    expect(porTestId('comparar-erro').textContent).toBe(LITERAL_FALHA);
+    expect(porTestId('tabela-comparacao')).toBeNull();
+  });
+
+  test('(304t8) Fase 2 (1) idsDaBusca: vazio ignorado, repetido sai, qualquer pedaco invalido zera a lista', () => {
+    expect(idsDaBusca('?ids=3,1,3,')).toEqual([3, 1]);
+    expect(idsDaBusca('?ids= 5 , 7')).toEqual([5, 7]);
+    expect(idsDaBusca('?ids=5,abc,7')).toEqual([]);
+    expect(idsDaBusca('?ids=5,1.5')).toEqual([]);
+    expect(idsDaBusca('?ids=5,-3')).toEqual([]);
+    expect(idsDaBusca('?ids=0,5')).toEqual([]);
+    expect(idsDaBusca('')).toEqual([]);
+  });
+});

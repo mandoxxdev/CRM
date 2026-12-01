@@ -1,0 +1,177 @@
+/**
+ * Etapa 304 (RN-304.02 a 06) — Compras → Cotações → "Comparar cotações": as cotações marcadas na aba, lado a lado.
+ * Rota `/compras/cotacoes/comparar?ids=1,2,3`. Lê `GET /compras/cotacoes/:id` de cada uma (nenhuma rota nova) e só mostra:
+ * nada é gravado (B99). A conta mora em `comparacaoDeCotacoes.js`.
+ */
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import api from '../../services/api';
+import { montarComparacao, MIN_COMPARAR, MAX_COMPARAR } from './comparacaoDeCotacoes';
+
+export const LITERAL_QUANTIDADE = 'Escolha de 2 a 6 cotações na aba Cotações para comparar.';
+export const LITERAL_FALHA = 'Não foi possível carregar as cotações para comparar.';
+export const LITERAL_NAO_COTADO = 'não cotado';
+export const LITERAL_SEM_PRECO = 'sem preço';
+export const LITERAL_MENOR_PRECO = 'menor preço';
+export const LITERAL_VENCIDA = 'Vencida';
+export const LITERAL_UNIDADES_DIFERENTES = 'Unidades diferentes — compare com cuidado';
+export const LITERAL_SEM_ITENS = 'Cotação sem itens — só o valor total';
+export const LITERAL_VOLTAR = 'Voltar para Cotações';
+
+const ROTULO_STATUS = { aprovado: 'Aprovado', rejeitado: 'Rejeitado', cancelado: 'Cancelado' };
+
+/**
+ * `?ids=3,1,3,` -> [3, 1]: inteiros positivos, sem repetição, na ordem da URL; pedaço vazio é ignorado.
+ * Fase 2 (1): qualquer outro pedaço que não seja inteiro positivo (`abc`, `1.5`, `-3`, `0`) invalida a lista inteira -> [].
+ */
+export function idsDaBusca(search) {
+  const bruto = new URLSearchParams(search || '').get('ids') || '';
+  const vistos = [];
+  for (const parte of bruto.split(',')) {
+    const t = parte.trim();
+    if (t === '') continue;
+    if (!/^\d+$/.test(t) || Number(t) <= 0) return [];
+    const n = Number(t);
+    if (!vistos.includes(n)) vistos.push(n);
+  }
+  return vistos;
+}
+
+const hojeLocalISO = () => {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+const moeda = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const quantidade = (q) => Number(q || 0).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
+const dataBR = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '-';
+};
+
+const CompararCotacoes = () => {
+  const { search } = useLocation();
+  const ids = useMemo(() => idsDaBusca(search), [search]);
+  const quantidadeValida = ids.length >= MIN_COMPARAR && ids.length <= MAX_COMPARAR;
+  const [cotacoes, setCotacoes] = useState(null);
+  const [falhou, setFalhou] = useState(false);
+
+  useEffect(() => {
+    if (!quantidadeValida) return undefined;
+    let vivo = true;
+    setCotacoes(null); setFalhou(false);
+    Promise.all(ids.map((id) => api.get(`/compras/cotacoes/${id}`).then((r) => r.data)))
+      .then((lista) => { if (vivo) setCotacoes(lista); })
+      .catch(() => { if (vivo) setFalhou(true); });
+    return () => { vivo = false; };
+  }, [ids, quantidadeValida]);
+
+  const comparacao = useMemo(() => (cotacoes ? montarComparacao(cotacoes, hojeLocalISO()) : null), [cotacoes]);
+
+  const voltar = (
+    <Link to="/compras/cotacoes" data-testid="comparar-voltar">{LITERAL_VOLTAR}</Link>
+  );
+
+  let corpo;
+  if (!quantidadeValida) {
+    corpo = <div role="alert" data-testid="comparar-erro">{LITERAL_QUANTIDADE}</div>;
+  } else if (falhou) {
+    corpo = <div role="alert" data-testid="comparar-erro">{LITERAL_FALHA}</div>;
+  } else if (!comparacao) {
+    corpo = <div>Carregando...</div>;
+  } else {
+    const { colunas, linhas } = comparacao;
+    corpo = (
+      <div className="table-container" style={{ overflowX: 'auto' }}>
+        <table className="data-table" data-testid="tabela-comparacao">
+          <thead>
+            <tr>
+              <th>Material</th>
+              {colunas.map((c) => (
+                <th key={c.id} data-testid={`coluna-${c.id}`} style={{ verticalAlign: 'top' }}>
+                  <div><Link to={`/compras/cotacoes/editar/${c.id}`}>{c.numero || `#${c.id}`}</Link></div>
+                  <div>{c.fornecedor_nome || '-'}</div>
+                  <div style={{ fontWeight: 'normal' }}>Data: {dataBR(c.data_cotacao)}</div>
+                  <div style={{ fontWeight: 'normal' }}>
+                    Validade: {dataBR(c.validade)}
+                    {c.vencida && (
+                      <span data-testid={`vencida-${c.id}`} className="status-badge"
+                        style={{ marginLeft: 6, backgroundColor: '#dc354520', color: '#dc3545' }}>{LITERAL_VENCIDA}</span>
+                    )}
+                  </div>
+                  {ROTULO_STATUS[c.status] && (
+                    <div style={{ fontWeight: 'normal' }} data-testid={`status-${c.id}`}>{ROTULO_STATUS[c.status]}</div>
+                  )}
+                  {c.semItens && (
+                    <div style={{ fontWeight: 'normal', fontStyle: 'italic' }} data-testid={`sem-itens-${c.id}`}>{LITERAL_SEM_ITENS}</div>
+                  )}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {linhas.map((l) => (
+              <tr key={l.material_id} data-testid={`linha-${l.material_id}`}>
+                <td>
+                  <div>{l.rotulo}</div>
+                  {l.unidadesDiferentes && (
+                    <div data-testid={`unidades-diferentes-${l.material_id}`} style={{ color: '#b26a00', fontSize: 12 }}>
+                      {LITERAL_UNIDADES_DIFERENTES}
+                    </div>
+                  )}
+                </td>
+                {colunas.map((c) => {
+                  const cel = l.celulas[c.id];
+                  const testId = `celula-${l.material_id}-${c.id}`;
+                  if (!cel) return <td key={c.id} data-testid={testId} style={{ color: '#888' }}>{LITERAL_NAO_COTADO}</td>;
+                  return (
+                    <td key={c.id} data-testid={testId}
+                      style={cel.menor ? { backgroundColor: '#28a74520', fontWeight: 'bold' } : undefined}>
+                      <div>{cel.preco === null ? LITERAL_SEM_PRECO : moeda(cel.preco)}</div>
+                      <div style={{ fontWeight: 'normal', fontSize: 12 }}>
+                        {quantidade(cel.quantidade)} {cel.unidade}
+                        {cel.linhas > 1 && ` (${cel.linhas} linhas)`}
+                      </div>
+                      {cel.menor && (
+                        <div data-testid={`menor-preco-${l.material_id}-${c.id}`} style={{ color: '#1e7e34', fontSize: 12 }}>
+                          {LITERAL_MENOR_PRECO}
+                        </div>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Itens cotados</td>
+              {colunas.map((c) => (
+                <td key={c.id} data-testid={`cotados-${c.id}`}>{`Itens cotados: ${c.cotados} de ${linhas.length}`}</td>
+              ))}
+            </tr>
+            <tr>
+              <td><strong>Valor total</strong></td>
+              {colunas.map((c) => (
+                <td key={c.id} data-testid={`total-${c.id}`}><strong>{moeda(c.valor_total)}</strong></td>
+              ))}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    );
+  }
+
+  return (
+    <div className="compras-container" data-testid="comparar-cotacoes">
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
+        <h2 style={{ margin: 0 }}>Comparar cotações</h2>
+        {voltar}
+      </div>
+      <p style={{ marginTop: 0 }}>Só consulta: nada é gravado. O menor preço unitário de cada material aparece destacado.</p>
+      {corpo}
+    </div>
+  );
+};
+
+export default CompararCotacoes;

@@ -69,6 +69,7 @@ import {
   GruposFornecedores,
   FornecedoresDoGrupo,
   CotacaoForm,
+  CompararCotacoes,
   MateriaisCompras,
   FamiliasCompras,
   TiposMaterialCompras,
@@ -422,6 +423,8 @@ export function AppRoutes() {
         {/* Etapa 40, Task 5: os dois caminhos da aba Cotações que caiam no `*` */}
         <Route path="cotacoes/nova" element={<CotacaoForm />} />
         <Route path="cotacoes/editar/:id" element={<CotacaoForm />} />
+        {/* Etapa 304 (RN-304.02): comparar as cotacoes marcadas na aba (so leitura). */}
+        <Route path="cotacoes/comparar" element={<CompararCotacoes />} />
         {/* Etapa 192 (RN-192.10): Materiais no Compras — a lista e o MESMO formulario do Almoxarifado, pelas portas do
             Compras (ROTAS_COMPRAS). Sem estas rotas os tres caminhos cairiam no `*` (a lista de fornecedores). */}
         <Route path="materiais" element={<MateriaisCompras />} />
