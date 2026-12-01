@@ -2214,7 +2214,7 @@ Clicar no nome do material — no livro de Movimentações ou no ícone "Extrato
 - **Reservas ativas:** quantidade, quanto já foi utilizado, saldo, destino (OS/projeto), solicitante e prazos.
 
 No **livro** (tela de Movimentações), a justificativa diferente do motivo aparece da mesma forma, abaixo do motivo.
-A coluna Quantidade mostra o **sinal real** do movimento (+ ou −) calculado pela diferença entre saldo anterior e saldo posterior — e não pelo nome do tipo. Isso importa porque Transferência, Bloqueio, Reserva e Liberação **não mexem no físico** (aparecem sem sinal), e um Estorno pode ir em qualquer direção conforme o que reverte.
+A coluna Quantidade mostra o **sinal real** do movimento (+ ou −) calculado pela diferença entre saldo anterior e saldo posterior — e não pelo nome do tipo. Isso importa porque Transferência, Bloqueio, Reserva e Liberação **não mexem no físico** (aparecem sem sinal, com a quantidade movida), e um Estorno pode ir em qualquer direção conforme o que reverte. O **número** ao lado do sinal é quanto o estoque mudou (saldo posterior − saldo anterior, sem o sinal): na Saída e na Entrada é a própria quantidade lançada; no **Ajuste**, que se lança com o **novo total**, é a diferença — o Ajuste de 10 para 7 aparece como *"−3"* e o de 10 para 12 como *"+2"*; o novo total está na coluna do saldo posterior. O **Extrato** do material e o cartão *Últimas movimentações* do painel inicial usam a mesma conta. O relatório *Histórico de movimentações* e a planilha mostram a quantidade como foi lançada (no Ajuste, o novo total), ao lado do *Saldo antes* e do *Saldo após*.
 
 Abaixo da quantidade, a linha de uma **Saída** (de qualquer tipo de saída, inclusive a entrega de uma requisição) diz **de quais prateleiras as
 peças saíram e quanto de cada uma**: *"Saiu de: A-01 3 · B-02 3"*. Vale também com uma prateleira só, e com a origem escolhida à mão. Linhas de
@@ -2225,7 +2225,7 @@ hora. Não aparece nada: nas entradas, transferências, estornos e demais movime
 mexeu na posição padrão; no ajuste em que a posição padrão subiu (ela estava negativa, num material que permite saldo negativo); e nas
 saídas e ajustes registrados antes de o sistema guardar de onde tirou. A mesma linha aparece no **Extrato** do material, embaixo da
 quantidade de cada lançamento, e o relatório *Histórico de movimentações* tem a coluna **Saiu de** com o mesmo texto, sem o *"Saiu de:"*
-(*"A-01 3 · B-02 3"*), na tela e na planilha (21d). O painel inicial do almoxarifado não o mostra.
+(*"A-01 3 · B-02 3"*), na tela e na planilha (21d). O cartão *Últimas movimentações* do painel inicial também mostra a linha *"Saiu de: …"*, embaixo de quem lançou e quando.
 
 ### 6.10 Estorno — o engano se desfaz, nunca se apaga
 
@@ -3634,7 +3634,9 @@ tem de passar em todos). As opções de cada filtro saem das requisições que e
 
 - **Setor:** o setor da requisição (o mesmo que aparece ao lado do solicitante). Espaços no começo e no fim não contam: *"Produção"* e
   *" Produção "* são o mesmo setor. **Sem setor** junta as requisições sem setor preenchido.
-- **Projeto:** o projeto da requisição; quando ela não tem projeto, o projeto da **OS cadastrada** que ela cita (7.1). A OS digitada só como
+- **Projeto:** o projeto da requisição; quando ela não tem projeto, o projeto da **OS cadastrada** que ela cita (7.1) — só quando esse projeto
+  existe e é do **mesmo cliente** da OS (a OS e o projeto sem cliente contam como do mesmo), a mesma conferência do formulário e do detalhe da
+  requisição; um projeto de outro cliente no cadastro da OS não conta, e a requisição fica em **Sem projeto**. A OS digitada só como
   texto, sem estar cadastrada, não traz projeto. Projeto sem nome (apagado do cadastro) aparece como *"Projeto #⟨número⟩"*. Dois projetos
   com o mesmo nome continuam separados, com o número ao lado: *"Linha 2 (#7)"* e *"Linha 2 (#12)"*. **Sem projeto** junta as que não têm nenhum dos dois.
 - **Localização:** de onde pegar cada item — o endereço da dica (*"Pegar em …"*) e, para o que já foi separado, o endereço de separação

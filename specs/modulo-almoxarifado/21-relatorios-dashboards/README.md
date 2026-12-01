@@ -1,5 +1,6 @@
 # 21 — Relatórios, Dashboards e Indicadores
 
+> **+ Etapa 295 (2026-12-01, `62e9432c`, `9f118a9f`): o cartão *Últimas movimentações* do painel inicial diz de onde as peças saíram e mostra o sinal pelo saldo (D (294) 1; B1699)** — seção "Etapa 295", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 294 (2026-12-01, `458262f2`, Fase 5 `835ca5b6`): o *Histórico de movimentações* ganha a coluna *Saiu de* (de quais prateleiras a Saída e o Ajuste tiraram), na tela e na planilha (D (261) 4; B1698)** — seção "Etapa 294", no fim; o status não muda (🟡: previsto × realizado).
 
 > **+ Etapa 227 (2026-11-13, `2460585f`): o *Saldo por lote* ganha a coluna *Situação* — as palavras do extrato (*Bloqueado*, *Reprovado*, *Vencido em dd/mm/aaaa*) pela régua da aprovação, na tela e na planilha (D (225); B1498–B1503; C533)** — ver a seção "Etapa 227", no fim; o status não muda (falta para 🟢 continua só previsto × realizado).
@@ -332,3 +333,17 @@ Fase 5). Fecha o **D (225)**. Só leitura: nenhuma rota, banco, trava ou perfil 
   `COLUNAS_MONTADAS_EM_JS` da varredura do `relatoriosRegistro`); a planilha herda pelo registro — `458262f2`; a lista crua `prateleiras` não sai no JSON (asserção da Fase 5, `835ca5b6`).
 - [x] **RN-294.04** — o mesmo movimento pelas três portas (Movimentações, extrato, relatório) dá o mesmo texto — `458262f2`.
 - Testes: `saiuDeNoExtratoEHistorico.api.test.js` (a planilha baixada e lida), `relatoriosRegistro.api.test.js` (20).
+
+## Etapa 295 (2026-12-01) — o painel inicial diz de onde as peças saíram, com o sinal certo
+
+- Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa295-projeto-da-fila-e-painel-inicial.md` (B1699). O status não muda (🟡: falta só
+  previsto × realizado).
+- [x] **RN-295.03** — `GET /api/almoxarifado/dashboard`: cada item de `ultimasMovimentacoes` tem `prateleiras` (o helper `anexarPrateleirasDaBaixa`
+  da Etapa 294), igual campo a campo ao `GET /movimentacoes` — `62e9432c`.
+- [x] **RN-295.04** — o cartão escreve *"Saiu de: …"* embaixo de *usuário · data* (a frase das outras telas) — `9f118a9f`.
+- [x] **RN-295.05** — o sinal pela diferença do saldo e o número pelo que mudou (`quantidadeDoMovimento`, a mesma régua da tela Movimentações e do
+  extrato, spec 03): antes *"-"* só na Saída e *"+"* verde em todo o resto — `9f118a9f`.
+- [x] **RN-295.06** — a leitura das prateleiras falhando: 200 sem o *"Saiu de"* — `62e9432c`.
+- [ ] O relatório *Histórico de movimentações* e a planilha com a quantidade do Ajuste pela mesma régua — **fora** (D (295) 1; continuam com a
+  quantidade gravada, o novo total, ao lado dos saldos).
+- Testes: `painelSaiuDe.api.test.js` (4), `AlmoxarifadoDashboardSaiuDe.test.js` (Jest, 3).

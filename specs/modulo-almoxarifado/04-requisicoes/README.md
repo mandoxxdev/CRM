@@ -1,5 +1,8 @@
 # 04 — Requisições de Materiais
 
+> **+ Etapa 295 (2026-12-01, `d02c1273`, Fase 5 `06daad97`): a Fila de separação diz o projeto da OS só quando é do mesmo cliente da OS (D (294) 2; B1699)** — seção
+> "Etapa 295" no fim. Continua 🟢.
+>
 > **+ Etapa 294 (2026-12-01, `aa92e277`, `00ecd1c7`, Fase 5 `835ca5b6`): o detalhe da requisição mostra o Projeto (o gravado, ou o da OS do mesmo
 > cliente com "(da OS)"; D (260) 2; B1698)** — seção "Etapa 294" no fim. O item C202 do checklist estava desmarcado e errado desde a Etapa 101 (dito ali). Continua 🟢.
 
@@ -555,7 +558,20 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa294-saiu-de-no-extra
   projeto"), com teste de erro do banco e do helper rejeitando — `835ca5b6`.
 - [x] **RN-294.06** — o detalhe mostra **Projeto** (*"Ponte"*, *"Galpão (da OS)"*, *"—"*) ao lado de *OS / Referência* — `00ecd1c7`.
 - [x] **RN-294.07** — sem gate novo: o detalhe dos módulos continua só do dono ou do admin (403 a outro) — `aa92e277`.
-- [ ] A **Fila de separação** continua com a régua dela (projeto da OS sem conferir o cliente) — **fora** (D (294) 2).
+- [x] A **Fila de separação** continua com a régua dela (projeto da OS sem conferir o cliente) — **fora** (D (294) 2). **Feito na Etapa 295** (`d02c1273`; seção abaixo).
 - [ ] A edição do projeto depois de criada e a cesta **Solicitação de material** — **fora** (D (260)).
 
 Testes: `projetoNoDetalheDaRequisicao.api.test.js` (7; 5 sabotagens + 2 da Fase 5), `RequisicoesDetalheProjeto.test.js` (Jest, 3; 2 sabotagens).
+
+## Etapa 295 — o projeto da Fila de separação pela régua do mesmo cliente (D (294) 2) (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa295-projeto-da-fila-e-painel-inicial.md` (RN-295.01, .02, .07; B1699). Continua 🟢.
+
+- [x] **RN-295.01** — `lerProjetosDaFila` (Etapa 255) lê o projeto da OS por `projetosAux.projetoDaOsSql` (a régua da 260): só quando o projeto existe
+  e é do mesmo cliente da OS (sem cliente dos dois lados conta como igual). OS que aponta projeto apagado → sem projeto (antes: o id sem nome). O
+  projeto gravado na requisição continua vencendo sem conferir cliente. Pela rota e pelo serviço — `d02c1273`.
+- [x] **RN-295.02** — paridade com o detalhe (`GET /requisicoes/:id`, Etapa 294): o mesmo projeto, ou nenhum, nos cinco casos — `d02c1273`.
+- [x] **RN-295.07** — sem gate novo; sem a coluna de cliente no projeto, a OS com cliente não casa — `d02c1273`.
+- [ ] A edição do projeto depois de criada e a cesta **Solicitação de material** — **fora** (D (260)).
+
+Testes: `filaProjetoMesmoCliente.api.test.js` (5; 4 vermelhos antes do conserto), `filaSeparacaoFiltros.api.test.js` (9, sem mudança).

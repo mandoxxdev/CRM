@@ -5,7 +5,7 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 294 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 295 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 30/11/2026: Etapa 281 (Compras) fechada** — na lista de cotações a lixeira só aparece na cotação que ainda não gerou
 > pedido, como o *Gerar pedido* (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 281; decisão B96 de lá).
@@ -7615,6 +7615,34 @@ calado).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor) provam,
 escrito para você conferir à mão — em especial o passo 1 pela conferência da nota não foi medido na tela.
+## Etapa 295 — A Fila de separação só mostra o projeto da OS do mesmo cliente; o painel inicial diz de onde as peças saíram, com o sinal certo (ENTREGUE — 2026-12-01)
+
+**Em uma frase:** a **Fila de separação** deixa de pôr a requisição no projeto de **outro cliente** que o cadastro da OS aponta (segue a regra do
+formulário e do detalhe); o cartão *Últimas movimentações* do **painel inicial** passa a dizer de onde as peças saíram e a mostrar o sinal certo; e o
+**Ajuste** aparece, nas três telas, com quanto tirou ou pôs, não com o novo total.
+
+| Antes | Agora |
+|---|---|
+| Fila: requisição sem projeto, de uma OS do cliente *A* que aponta um projeto do cliente *B* → *"Projeto: ⟨de B⟩"* | Sem projeto (no filtro, **Sem projeto**) — como o detalhe |
+| Painel, *Últimas movimentações*: Saída de 6 → *"-6 UN"* | *"−6 UN"* e, embaixo, *"Saiu de: A-01 3 · B-01 3"* |
+| Painel: Ajuste de 10 para 7 → *"+7 UN"* verde; transferência → *"+4 UN"* verde | *"−3 UN"* vermelho; *"4 UN"* cinza |
+| Movimentações e Extrato: Ajuste de 10 para 7 → *"−7"* | *"−3"* |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Entre como **administrador**. Um material sem lote com endereço padrão *A-01*. **Movimentações → Nova**: Entrada de 3 (sem endereço) e Entrada de
+   5 em *B-01*; depois uma **Saída** de 6 sem escolher de onde sai.
+2. Abra o **painel inicial** do almoxarifado → no cartão *Últimas movimentações*, a Saída mostra *"−6 UN"* em vermelho e, embaixo, *"Saiu de: A-01 3 ·
+   B-01 3"*. As Entradas, *"+3 UN"* e *"+5 UN"* em verde, sem a linha.
+3. **Movimentações → Nova**: Entrada de 8 (total 10), depois um **Ajuste** para 7. No painel, *"−3 UN"* em vermelho; na tela **Movimentações** e no
+   **Extrato** (clique no nome do material), *"−3"* — antes, *"−7"*.
+4. Num cliente com uma OS cujo cadastro aponta um projeto de **outro** cliente: crie e aprove uma requisição dessa OS sem projeto. Na **Fila de
+   separação**, a linha não diz *"Projeto: …"* e o filtro **Projeto** a mostra em **Sem projeto**. Uma OS com projeto do mesmo cliente continua
+   mostrando *"Projeto: ⟨nome⟩"*.
+
+**O que a etapa não cobre:** o relatório *Histórico de movimentações* e a planilha continuam com a quantidade gravada (no Ajuste, o novo total); o
+cartão do painel continua sem o selo *ESTORNADA* — limitação **D (295)** do documento de novidades.
+
 ## Etapa 294 — O extrato e o Histórico de movimentações dizem de onde as peças saíram; o detalhe da requisição mostra o projeto (ENTREGUE — 2026-12-01)
 
 **Em uma frase:** o *"Saiu de"* — de quais prateleiras uma Saída ou um Ajuste tirou as peças —, que só a tela **Movimentações** mostrava, passa a

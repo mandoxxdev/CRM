@@ -101,3 +101,52 @@ Cenario base do painel: material sem lote, posicao padrao A-01; Entrada 3 sem en
 5. **[Info]** O filtro de projeto guardado no navegador pode apontar um projeto que sumiu da Fila — ja acontecia com projeto apagado. A entrega so le o
    projeto gravado e a OS: a requisicao (b) entrega pela OS, coerente com o "sem projeto" da Fila. Os saldos de movimentacao sao `NOT NULL`; TRANSFERENCIA,
    BLOQUEIO e DESBLOQUEIO tem delta 0 (cinza, sem sinal, como na tela Movimentacoes). Nenhum teste existente afirmava o comportamento antigo.
+
+## Fase 5 (revisor fresco, adversarial, sondas executadas no scratchpad `e295-f5`, fora do repositorio)
+
+1. **[Reproduzido, corrigido em `06daad97`]** O livro do **estorno** gravava o *saldo antes* lido **antes** da trava (`cancelarMovimentacao`): uma Saida
+   do mesmo material no meio deixava o ESTORNO do Ajuste 10 -> 7 com *7 -> 8* (o total foi de 5 para 8) e — achado ao escrever o teste, alem do que o
+   revisor disse — o da Saida de 4 com *6 -> 10* (total 9). O total sempre certo (credito relativo); anterior a 295, mas com a regua nova a tela diria
+   *"+1"*. Agora o total e relido no comeco da secao. Teste `estornoSaldoAntesNaSecao.api.test.js` (3; os dois casos vermelhos antes, o controle verde).
+   As 24 suites de estorno rodadas sozinhas: todas com saida 0.
+2. **[Absorvido em `06daad97`]** O comentario de `projetoDoDetalhe` dizia que a Fila nao confere o cliente — corrigido.
+3. **[Declarado, D (295) 2]** A quantidade do cartao sai com ponto na fracao (*"−1.5 UN"*, como a tela Movimentacoes) e o *"Saiu de"* com virgula.
+4. **[Nao reproduzivel em linha nova]** A tela Movimentacoes e o extrato decidem o sinal pelo delta sem arredondar e a regua arredonda: so linha
+   antiga com ruido de ponto flutuante abaixo de 5e-7 mostraria sinal com a quantidade gravada. Nao tocado.
+5. Sem achado: exposicao (o painel e o `GET /movimentacoes` atras do mesmo middleware do modulo, os dois pela mascara de EPI); os consumidores da Fila
+   (`filtrosFilaSeparacao.js`) leem so `projeto_id`/`projeto_nome`; o AJUSTE com localizacao grava a prateleira em `quantidade` e o total nos saldos
+   (|delta| e o que saiu do total — melhora); nenhuma linha do banco local com |delta| diferente da quantidade fora do AJUSTE.
+
+## Divergencias do plano
+
+- O numero do Ajuste nas tres telas (decisao 4) nao estava no plano: veio da Fase 2. A estimativa nao foi revista (cabe no item 3).
+- A correcao do livro do estorno (motor) nao estava no escopo: veio da Fase 5, reproduzida.
+- O `catch` do painel zera `prateleiras` explicitamente (Fase 2, achado 2).
+
+## Retro (4 numeros)
+
+- Rodadas de correcao ate verde: 2 (Fase 2 — a regua do numero, antes do commit das telas; Fase 5 — `06daad97`).
+- Achados: Fase 2 — 5 itens (1 alto e 1 baixo absorvidos, 1 declarado, 2 informativos). Fase 5 — 1 reproduzido e corrigido (com um segundo caso
+  achado no teste), 1 comentario corrigido, 1 declarado, 1 nao reproduzivel. Ruido: 0.
+- Paralelismo: um tronco so; a Fase 2 rodou em paralelo com o T1, a Fase 5 com a documentacao.
+- Defeito que escapou: (preencher na etapa seguinte). Da 294: o comentario de `projetoDoDetalhe` ficou desatualizado quando a Fila mudou (corrigido aqui).
+
+## Proxima tarefa detalhada — D (295) 2: o cartao *Ultimas movimentacoes* com o selo ESTORNADA e o nome dos tipos
+
+- **O que falta (medido nesta etapa):** o cartao (`AlmoxarifadoDashboard.js`, `tipoLabel` ~158 e o `.map` ~564) so conhece ENTRADA, SAIDA, AJUSTE,
+  DEVOLUCAO — os outros saem crus (*TRANSFERENCIA*, *ESTORNO*, *BLOQUEIO*, *AJUSTE_INVENTARIO*); e nao mostra o selo **ESTORNADA** (`m.cancelado`), que a
+  tela Movimentacoes mostra (`MovimentacoesAlmoxarifado.js`, `tipoInfo` + `almox-badge-cancelado`). O `GET /dashboard` ja devolve `m.*` (com `cancelado`).
+- **Caminho provavel:** reaproveitar o rotulo da tela Movimentacoes (extrair `tipoInfo`/a lista de tipos para um modulo do cliente, como
+  `quantidadeDoMovimento.js`) e por o selo ao lado do tipo, com opacidade na linha estornada. So tela; Jest com a lista de tipos (metade positiva:
+  ENTRADA continua *Entrada*).
+- **Ja pronto, nao reabrir:** o *"Saiu de"* e o numero nas tres telas (`quantidadeDoMovimento`), o projeto da Fila.
+- Candidatos depois: **D (295) 1** (a coluna *Quantidade* do relatorio e da planilha pela mesma regua — muda o que a planilha exporta; decidir se vira uma
+  coluna nova *Movimentou* em vez de trocar a de hoje), **D (293) 1** (a cadeia da entrega, ~5/1500), **D (289) 2**, **D (287) 1**.
+
+## Verificacao (rodada depois de `06daad97`, o ultimo commit de codigo, cada suite sozinha)
+
+- `npm run test:api` (`NODE_OPTIONS=--max-old-space-size=4096`): **710/714 arquivos OK**. Os 4: os aceitos, de outro desenvolvedor
+  (`listasNotificacoesPortao`, `propostaBilingueTemplate`, `propostaModeloPortao`, `propostaPdfExigeLogin`); nenhum `ENOBUFS` nesta rodada.
+  `filaProjetoMesmoCliente` 5/5, `painelSaiuDe` 4/4, `estornoSaldoAntesNaSecao` 3/3, `filaSeparacaoFiltros` 9/9 dentro dela.
+- `npm run test:almoxarifado`: **44 passou, 0 falhou**. `test:validation` 4/0, `test:safealter` 3/0, `test:sqlite` 16/0.
+- Cliente: Jest **281/281 suites, 3571/3571 testes**; build `CI=true` **Compiled successfully**.
