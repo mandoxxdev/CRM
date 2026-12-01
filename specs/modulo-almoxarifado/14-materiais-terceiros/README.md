@@ -1,5 +1,7 @@
 # 14 — Materiais Enviados a Terceiros
 
+> **+ Etapa 300 (2026-12-01, `d7231df7`): o aviso do *Rendimento* da transformação e a recusa do envio (*"disponivel 0,2 PC, a remessa pede 0,3"*) com vírgula (D (299) 3; B1704)** — seção "Etapa 300" no fim. O status não muda.
+
 > **+ Etapa 299 (2026-12-01, `064a7977`): a fração com vírgula no detalhe da remessa (Qtd, Retornado, Transformado, Baixado, Pendente), nos retornos recebidos e nas opções *"ainda no terceiro"* (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
 
 > **+ Etapa 186 (2026-10-22, T1 `225ee70b`, T2 `e0851eea`, T5 `9ea04c28`, Fase 5 `f541130a`): o PDF da remessa cabe na folha — cada célula quebra em linhas, nada é cortado; a assinatura cabe e nunca fica sozinha nem numa página sem identificação; quantidades em formato brasileiro (B1230, B1232–B1235, B1238; resolve a C445 e a B1220 da 185)** — ver a seção "Etapa 186", no fim. O status não muda.
@@ -581,3 +583,12 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa299-virgula-nas-requ
 - [ ] O aviso *"Rendimento: 93.75% …"* da transformação — **fora** (D (299) 3).
 
 Testes: três cenários `[RN-299.07]` no fim de `RemessasTerceirosAlmoxarifado.test.js`. Sem teste próprio: a tabela dos itens a enviar, a dos resultados da transformação e a opção do consumo.
+
+## Etapa 300 — o Rendimento e a recusa do envio com vírgula (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa300-estorno-do-ajuste-e-virgula-nas-mensagens.md` (B1704). O status não muda.
+
+- [x] **RN-300.07** — o aviso *"Rendimento: 93,76% (saíram 12,5 kg, voltaram 11,72 kg)"* (antes com ponto) — `d7231df7`. O número que o servidor manda (`rendimento_percentual`, `peso_saida`, `peso_retorno`) não muda.
+- [x] **RN-300.05** — a recusa do envio *"⟨código⟩: disponivel 0,2 PC, a remessa pede 0,3 em 2 linhas"* e o sufixo da caixa (*"— 1,5 UN estão separados para …"*) — `d7231df7`.
+
+Testes: `RemessasTerceirosTransformacao.test.js` *"RN-300.07"*; `quantidadeArredondadaServicos.api.test.js` :167 e :184 passam a vírgula.

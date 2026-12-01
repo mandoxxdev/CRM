@@ -1,5 +1,6 @@
 # 21 — Relatórios, Dashboards e Indicadores
 
+> **+ Etapa 300 (2026-12-01, `58ae0492`): o estorno de um Ajuste que não mudou o total mostra **0** (não o total copiado) no *Histórico de movimentações* (tela e planilha) e no cartão *Últimas movimentações* (D (298) 2; B1704)** — seção "Etapa 300", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 297 (2026-12-01, `d83f3884`, Fase 5 `7249adca`): o *Histórico de movimentações* (tela e planilha) com o nome do tipo na coluna *Tipo*, o código na coluna nova *Código do tipo* e o filtro *Tipo de movimento (nome ou código)* (D (296) 1; B1701; C573)** — seção "Etapa 297", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 296 (2026-12-01, `e72b6649`, `98b0140d`): o *Histórico de movimentações* (tela e planilha) com a *Quantidade* pela régua das telas (no Ajuste, quanto mudou) e a coluna *Saldo antes*; o cartão *Últimas movimentações* com o selo ESTORNADA, o nome dos tipos e a vírgula (D (295) 1 e 2; B1700)** — seção "Etapa 296", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 295 (2026-12-01, `62e9432c`, `9f118a9f`): o cartão *Últimas movimentações* do painel inicial diz de onde as peças saíram e mostra o sinal pelo saldo (D (294) 1; B1699)** — seção "Etapa 295", no fim; o status não muda (🟡: previsto × realizado).
@@ -377,3 +378,12 @@ Fase 5). Fecha o **D (225)**. Só leitura: nenhuma rota, banco, trava ou perfil 
 - [x] **RN-297.05** — sem gate novo; *Quantidade*, *Saldo antes* e *Saldo após* continuam números na planilha — `d83f3884`.
 - [x] **RN-297.06** — o filtro *Tipo de movimento (nome ou código)* aceita o nome (sem acento e sem caixa) ou o código (revisão do plano) — `d83f3884`.
 - Testes: `historicoNomeDoTipo.api.test.js` (8); os três que liam o código na coluna *Tipo* da planilha passam a ler *Código do tipo*.
+
+## Etapa 300 (2026-12-01) — o estorno do Ajuste parado com 0
+
+- Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa300-estorno-do-ajuste-e-virgula-nas-mensagens.md` (B1704). O status não muda (🟡: falta só previsto × realizado).
+- [x] **RN-300.01** — `historico-movimentacoes` (lista e planilha) e o cartão do painel: a linha ESTORNO de um Ajuste (ou Ajuste de inventário) que não mudou o total sai com **0**; o estorno do Ajuste que mudou o total continua com a diferença, o da transferência com a movida — `58ae0492`.
+- [x] **RN-300.03** — o painel (`ultimasMovimentacoes[]`) recebe `tipo_original` (o tipo do movimento estornado, pelo vínculo `movimento_estorno_id`; `null` nas outras linhas); o relatório usa e **apaga** o campo (nenhuma coluna nova) — `58ae0492`.
+- [x] **RN-300.04** — a paridade das duas réguas com os casos de ESTORNO, e do `numeroPtBr`/`numeroPtBrFixo` — `58ae0492`.
+- Esta seção corrige a da Etapa 296, que dizia *"o estorno de um Ajuste, o que o estorno mudou"*: **estava incompleta** — valia para o Ajuste que mudou o total; o do Ajuste parado saía com o total copiado até aqui (era a D (296) 5).
+- Testes: `estornoDoAjusteParado.api.test.js` (8), `AlmoxarifadoDashboardEstornadaETipos.test.js` (Jest, +1).

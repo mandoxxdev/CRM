@@ -86,14 +86,14 @@ as frases de tres casas), **D (293) 1** (motor).
 
 ## Tasks
 
-- [ ] **T1 (tronco, servidor)** — `quantidadeDoMovimento.js` do servidor: `anexarTipoDoOriginal`, a regua com `tipo_original`, `numeroPtBr` e
+- [x] **T1 (tronco, servidor)** — `58ae0492` — `quantidadeDoMovimento.js` do servidor: `anexarTipoDoOriginal`, a regua com `tipo_original`, `numeroPtBr` e
   `numeroPtBrFixo`; as quatro portas chamam o helper. Teste novo `server/tests/api/estornoDoAjusteParado.api.test.js` (RN-300.01 a .04, pela rota e pelo
   servico do relatorio, com a planilha); `historicoNumeroDoAjuste.api.test.js` ganha os casos de paridade.
-- [ ] **T2 (galho, tela)** — `client/.../quantidadeDoMovimento.js` le `tipo_original`; Jest nas tres telas (painel, Movimentacoes, Extrato) com a linha
+- [x] **T2 (tela; nao era galho — Fase 2)** — `58ae0492` — `client/.../quantidadeDoMovimento.js` le `tipo_original`; Jest nas tres telas (painel, Movimentacoes, Extrato) com a linha
   ESTORNO parada de AJUSTE (*"0 UN"*) e de TRANSFERENCIA (a quantidade).
-- [ ] **T3 (servidor)** — a virgula nas recusas (RN-300.05, .06). Os testes listados na Fase 0 passam a virgula; teste novo das que nao tinham fracao
+- [x] **T3 (servidor)** — `d7231df7`, `bec9994f` — a virgula nas recusas (RN-300.05, .06). Os testes listados na Fase 0 passam a virgula; teste novo das que nao tinham fracao
   (bloquear, inspecao, terceiro, recontagem com 2,5%).
-- [ ] **T4 (tela)** — Rendimento e Regras (RN-300.07), Jest.
+- [x] **T4 (tela)** — `d7231df7` — Rendimento e Regras (RN-300.07), Jest.
 - **Integracao:** o T1 entra pela rota (as tres portas) e pelo servico (o relatorio + planilha) com o mesmo estorno; o T2 le o mesmo contrato.
 
 ## Contratos
@@ -132,3 +132,57 @@ as frases de tres casas), **D (293) 1** (motor).
   :167, :184, :230; `loteImpedido.api.test.js:43`; `separavelDivididoIntegracao.api.test.js:106` (com `br()`); `ConferenciaEstoque.test.js:340`
   (mensagem simulada). Jest novos: `TabRegrasAprovacao.test.js`, `RemessasTerceirosTransformacao.test.js`. Sabotagem por arquivo (o `numeroPtBr`
   trocado por identidade em cada um dos seis servicos, e a recontagem): cada uma derruba a sua; 4 no cliente, cada uma derruba a sua.
+- [x] **Fase 5** — `bec9994f` (abaixo).
+
+## Fase 5 (revisor fresco, adversarial, sondas executadas e apagadas)
+
+1. **[Alto, reproduzido, corrigido em `bec9994f`]** O `d7231df7` deixava quatro arquivos da suite vermelhos: `devolverSeparado` e `portasAvulsasCaixa`
+   montam o sufixo da caixa com o numero interpolado (*"— 0.333333 KG estão separados"*), `separacaoTetoFisico` e `separacaoTetoFisicoIntegracao`
+   montam a recusa da separacao do mesmo jeito. A Fase 0 so tinha procurado o numero **literal** com ponto (`grep [0-9]\.[0-9]`); os helpers que
+   interpolam escaparam. Os quatro passam o numero por um `br()` local (`toLocaleString('pt-BR')`, independente do modulo). O revisor rodou os 71
+   arquivos que citam as frases, um por um: os outros 67 verdes; `test:almoxarifado` 44/44.
+2. **[Baixo, por leitura, registrado]** O estorno cujo original nao tem o vinculo (`movimento_estorno_id`) continua com a gravada; o
+   `documento_vinculado = 'ESTORNO-<id>'` serviria de reserva, nao usado (texto, nao vinculo — B1704). Na base local nao ha estorno sem vinculo; fica
+   **D (300)** 3.
+3. Sem achado: so `cancelarMovimentacao` grava ESTORNO e o vinculo (se o vinculo falha, a linha ESTORNO e apagada); as quatro portas usam `m.*`;
+   `/movimentacoes` e o Extrato respondem 500 se o helper falhar (como ja fazia o `anexarPrateleirasDaBaixa`), o painel tem try/catch; sonda de
+   desempenho com 200 mil linhas e 10 mil estornos, sem indice: **116 ms**; ninguem le o numero de dentro das mensagens.
+
+## Divergencias do plano
+
+- T1 e T2 foram juntos (`58ae0492`): a paridade le o arquivo do cliente (Fase 2, 5).
+- A paridade dos casos de ESTORNO e do `numeroPtBr` ficou no teste novo `estornoDoAjusteParado`, nao no `historicoNumeroDoAjuste`.
+- Entraram pela Fase 2: a recusa da separacao e a do envio de remessa (por causa dos sufixos). Ficou de fora: o *"Informe o lote"* (a NC le a lista).
+- O manual ainda dizia que Requisicoes, Recebimentos, Conferencia, Inspecoes e Remessas *"ainda escrevem a fracao com ponto"* — **estava errado desde
+  a 299** (o fechamento dela nao apagou a frase); corrigido.
+- A spec 21 dizia (Etapa 296) *"o estorno de um Ajuste, o que o estorno mudou"* — **incompleta**: valia para o Ajuste que mudou o total; corrigido la.
+
+## Retro (4 numeros)
+
+- Rodadas de correcao ate verde: 1 (Fase 5 — `bec9994f`).
+- Achados: Fase 2 — 5 (3 medios absorvidos, 2 baixos registrados). Fase 5 — 1 alto (testes) corrigido, 1 baixo registrado. Ruido: 0.
+- Paralelismo: T1/T2 e T3/T4 sequenciais; a Fase 2 rodou junto com o T1, a Fase 5 com os documentos.
+- Defeito que escapou: (preencher na etapa seguinte). Da 299: a frase do manual que dizia que as cinco telas ainda tinham ponto (achada aqui).
+
+## Proxima tarefa detalhada — D (300) 1: a virgula na recusa da entrega
+
+- **O que falta:** a recusa da entrega (`requisitionService.js` :3955 e :4021, *"⟨material⟩: não é possível entregar 0.3 PC. Máximo: 0.2 (pendente: 0.2,
+  disponível: 0.2)"*) e os finais que entram nela — `sufixoDisponivelNegativo` (:472, o `qu` de :472/:498 com `Q.qtd`), `sufixoInspecaoDaRecusa`
+  (:519) — e as duas frases do lote que nao pode sair (:2905-2912, :2952-2953, `qu` com `Q.qtd(num(q))`). Hoje, na mesma tela, a separacao sai com
+  virgula e a entrega com ponto.
+- **Caminho:** o `numeroPtBr` do servidor (`server/services/almoxarifado/quantidadeDoMovimento.js`, paridade em `estornoDoAjusteParado` RN-300.04) no
+  TEXTO, como na 300. Medir ANTES os testes que montam a frase com numero **interpolado** (o erro da Fase 5 desta etapa): `grep -rln "não é possível
+  entregar" server/tests/api` da 20 arquivos; procurar os helpers que interpolam (`${q}`, `${max}`) alem dos literais `quantidadeArredondadaRequisicao`
+  :202, :212. Rodar os 20, um por um, antes da suite.
+- **Pontos de atencao:** so texto, nenhum campo do JSON; o *"Informe o lote"* (`stockService.js:2175-2180`) so junto com a frase da NC
+  (`nonConformityService.js:1098-1101`, que junta `e.sem_lote`, `previsto.quantidade` e `e.lotes_texto`) — trocar os dois lados de uma vez ou nenhum.
+- **Ja pronto, nao reabrir:** o estorno do Ajuste parado (300), as recusas de saldo do motor, a separacao, a remessa, a sucata e a recontagem (300); a
+  virgula nas telas (296-299).
+- Candidatos depois: **D (300)** 1 restante (devolucao, recebimento, inspecao), **D (299) 2**, **D (293) 1**, **D (289) 2**.
+
+## Verificacao (rodada depois de `bec9994f`, o ultimo commit de codigo, cada suite sozinha)
+
+- Servidor: `test:api` **714/718 arquivos** (8863 ✓, 5 ✗) — as 4 falhas aceitas, de outro desenvolvimento: `listasNotificacoesPortao` (1),
+  `propostaBilingueTemplate` (1), `propostaModeloPortao` (2), `propostaPdfExigeLogin` (1); nenhum ENOBUFS. `test:almoxarifado` **44/44**;
+  `test:validation` 4/4, `test:safealter` 3/3, `test:sqlite` 16/16.
+- Cliente: Jest **286/286 suites, 3619/3619 testes** (`--maxWorkers=2`); build `CI=true` **Compiled successfully**.

@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-01):** **Etapa 299 fechada** (**as Requisições (detalhe, separação, entrega, devolução à prateleira,
+> **Onde o desenvolvimento está (2026-12-01):** **Etapa 300 fechada** (**o estorno de um Ajuste que não mudou o total mostra 0 no painel, na tela
+> Movimentações, no Extrato e no relatório *Histórico de movimentações* (tela e planilha); as recusas de saldo, a recusa da recontagem, o aviso do
+> *Rendimento* e as *Regras de aprovação* escrevem a fração com vírgula** — estimativa própria de 01/12; **D (298)** 2 e **D (299)** 3 resolvidas;
+> decisão **B1704**; limitação **D (300)**; verificação **F (300)**; sem consulta antes do deploy). **Próxima:** fim do plano da 300.
+> Antes: **Etapa 299 fechada** (**as Requisições (detalhe, separação, entrega, devolução à prateleira,
 > substituições, o *"Sai de"*), o formulário da requisição, o Recebimento, a Conferência de estoque, as Inspeções e seu histórico e as Remessas a
 > terceiros deixam de escrever "2.5"** — estimativa própria de 01/12; **D (298)** 1 resolvida; decisão **B1703**; limitação **D (299)**; verificação
 > **F (299)**; sem consulta antes do deploy). **Próxima:** fim do plano da 299.
@@ -5046,7 +5050,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16053,6 +16057,20 @@ recusado porque o instrumento não mede (situação, calibração vencida, ou *"
 busca os instrumentos de novo e devolve para *"— sem instrumento —"* a linha cujo instrumento sumiu ou não mede mais; o valor digitado fica.
 **Descartado:** só o aviso (o instrumento continuaria oferecido sem motivo, e o Salvar seguinte tomaria a mesma recusa). **Reversível.** `3f259dae`.
 
+**B1704 (NOVA, da Etapa 300, com as duas revisões; decisão do agente) — o estorno do Ajuste parado por leitura, e a vírgula só no texto das recusas.**
+(1) **D (298) 2, o estorno do Ajuste que não mudou o total:** a linha *Estorno* guarda a quantidade do Ajuste estornado (o total, *10*) com o saldo
+parado, e as telas mostravam *10*. **Escolhido:** mostrar **0** lendo de que tipo era o movimento estornado (o vínculo que o estorno já grava) — no
+painel, na tela Movimentações, no Extrato e no relatório *Histórico de movimentações* (tela e planilha); vale também para as linhas antigas.
+**Descartado:** gravar 0 (ou a diferença) na linha do estorno — mudaria o que o estoque registra, outras contas leem esse número, e as linhas antigas
+continuariam erradas. O estorno do Ajuste de inventário é recusado pelo sistema: o caso só existe em dado antigo (revisão do plano). (2) **D (299) 3,
+a vírgula nas mensagens:** **Escolhido:** a mesma função das telas (vírgula na fração, ponto no milhar, até seis casas) **no texto** das recusas de
+saldo (Saída, bloquear, desbloquear, reserva, inspeção, envio a terceiro, consumir reserva, lote, sucata, estornar desbloqueio), nos dois finais que
+entram nelas (*"— 1,5 UN estão separados para …"*, *"Não entram 0,3 em lote …"*) e, por eles, na recusa da **separação** e do **envio de remessa** (a
+revisão do plano viu que a mensagem misturaria *"separar 0.5 … Não entram 0,3"*); na recusa da recontagem (*"10,00% (limite 2,5%)"*); no aviso do
+*Rendimento* e nas *Regras de aprovação*. Nenhum número dos dados muda. **Descartado (por ora):** as outras ~90 mensagens com número — a entrega
+(*"não é possível entregar"*), o *"Informe o lote: só X bloqueado(s) sem lote"* (a lista dele entra na frase da não conformidade, que tem números
+dela, com ponto — trocar só um lado misturaria), devolução, recebimento, inspeção (**D (300)**). **Reversível** (só leitura e texto). `58ae0492`, `d7231df7`, `bec9994f`.
+
 **B1703 (NOVA, da Etapa 299, com as duas revisões; decisão do agente) — a vírgula nas Requisições, no Recebimento e nas telas que faltavam.**
 (1) **D (298) 1:** **Escolhido:** a mesma função das etapas 296 a 298 (fração com vírgula, milhar com ponto, até seis casas, o zero sem sinal) no
 detalhe da requisição (saldo, Solicitado/Separado/Entregue/Pendente, *"separou X de Y"*, substituições, devolvido à prateleira, *"Na caixa"*), nas
@@ -22838,11 +22856,19 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(300) O estorno do Ajuste parado e a vírgula nas mensagens, o que ficou de fora.** (1) As outras mensagens com número que vêm do sistema
+  continuam com ponto: a entrega (*"não é possível entregar 0.5 PC. Máximo: …"*, e os finais da inspeção e do disponível negativo), o *"Informe o lote:
+  só 0.5 PC bloqueado(s) sem lote"* e a frase da não conformidade que o usa, devolução, recebimento, inspeção, cadastro (~90). Numa mesma tela, a
+  recusa da **separação** sai com vírgula e a da **entrega** com ponto. (2) Nada gravado mudou: a linha *Estorno* do Ajuste parado guarda o total
+  copiado — quem ler o banco ou uma integração que leia a quantidade do livro vê *10*; as quatro telas e a planilha mostram *0*. (3) O estorno cujo
+  movimento original não é achado (dado antigo sem o vínculo) continua com o número gravado. (4) Nenhum clique foi dado (**F (300)**).
 - **(299) A vírgula nas telas, o que ficou de fora.** (1) A **faixa de tolerância** das Inspeções continua com ponto, de propósito (**B1703** 4). (2) As
   frases da Fila e da entrega que já tinham vírgula seguem com até três casas, e as novas com até seis: um número com mais de três casas (raro)
   aparece arredondado numa frase e inteiro na outra. (3) As **mensagens que vêm do servidor** (recusas, *"10.00% (limite 2%)"* da conferência) e o aviso
   *"Rendimento: 93.75%"* da transformação nas Remessas continuam com ponto; as *Regras de aprovação* (*"quantidade ≥ X"*) também. (4) A **Conferência**
   com divergência de −0,001 mostra *"0,00"* (antes *"-0.00"*), com a cor de divergência negativa. (5) Nenhum clique foi dado (**F (299)**).
+  *(**O item 3 foi resolvido na Etapa 300**, em parte — `d7231df7` (**B1704**): as recusas de saldo, a recontagem, o *Rendimento* e as *Regras de
+  aprovação* com vírgula; as outras mensagens do servidor continuam, como **(300)** 1.)*
 - **(298) A vírgula nas telas, o que ficou de fora.** (1) As telas **Requisições** (separação, entrega, saldo do item, *"separou X de Y"*),
   **Recebimentos** (esperada, saldo pendente, *"Acima do saldo"*), **Conferência de estoque** (sistema, contada, divergência, acuracidade),
   **Inspeções**, **Histórico de inspeções** e **Remessas a terceiros**, a faixa de tolerância e as *Regras de aprovação* continuam com o ponto na
@@ -22850,7 +22876,8 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   continua com a quantidade copiada (a **(297)** 3). (3) Um resto de conta abaixo de 0,000001 no lote impedido aparece como *"0 em lote impedido"*
   (antes *"1e-7"*): quem decide mostrar o aviso olha o número cru (caso de conta, não de uso; revisão final). (4) Nenhum clique foi dado (**F (298)**).
   *(**O item 1 foi resolvido na Etapa 299** — `cf0c6149` (Requisições), `064a7977` (Recebimento, Conferência, Inspeções, Remessas), `641323fb`
-  (revisão final) (**B1703**); a faixa de tolerância ficou com ponto de propósito. Os itens 2 e 3 continuam.)*
+  (revisão final) (**B1703**); a faixa de tolerância ficou com ponto de propósito. Os itens 2 e 3 continuam.)* *(**O item 2 foi resolvido na Etapa
+  300** — `58ae0492` (**B1704**): o estorno do Ajuste parado mostra 0 nas quatro telas e na planilha.)*
 - **(297) O nome dos tipos e a vírgula, o que ficou de fora.** (1) Os **cartões do topo do Extrato** (Físico, Reservado, Disponível…), o **saldo por
   localização** e as **reservas** continuam com o ponto na fração (*"2.5"*) — na mesma janela, as linhas das movimentações dizem *"2,5"*. (2) A tela de
   **Devoluções** ainda escreve o tipo cru e a quantidade com ponto na lista de saídas que podem ser devolvidas (vista pela revisão final, fora do que a
@@ -24784,6 +24811,15 @@ salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consid
   painel, a opção de lote, a sugestão de destino, a janela do estorno e o aviso *"reaberto: faltam"* da tela Movimentações. Suítes medidas: tela
   **285 suítes / 3597 testes**, build sem aviso; o servidor não mudou (o teste que lê a régua da tela no servidor, 8/0). Vale 5 minutos: o roteiro
   da Etapa 298 no guia.
+
+**(300) Nenhum clique foi dado.** O 0 do estorno foi provado pela rota (tela Movimentações, Extrato, painel), pelo relatório e pela planilha, e
+  pelos testes das três telas; a vírgula das recusas, por mensagem exata (Saída, milhar, bloquear, desbloquear, reserva, recontagem, o final da caixa,
+  separação, envio de remessa, sucata, lote) — sabotagem por arquivo, cada uma derrubando a sua. **Sem teste próprio**, trocadas pela mesma função e
+  conferidas pela leitura: *"Quantidade em inspeção insuficiente"*, *"… para enviar ao terceiro"* (pelo motor), *"… para consumir a reserva"*,
+  *"Saldo livre do lote … insuficiente para bloquear"*, *"Quantidade bloqueada insuficiente no lote"*, *"Não é possível estornar o desbloqueio"* e as
+  duas da Saída por endereço (*"O saldo em A-01 (…) não cobre …"*, *"Saldo insuficiente no lote … Disponível"* da requisição). Suítes medidas:
+  servidor **714/718 arquivos** (as quatro falhas aceitas são de propostas e notificações, de outro desenvolvimento), almoxarifado 44/44; tela **286
+  suítes / 3619 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 300 no guia.
 
 **(299) Nenhum clique foi dado.** A vírgula foi provada pelos testes da tela, com o texto exato e números com fração (o detalhe da requisição, as
   janelas de separação e de entrega, o aviso da *Parcialmente Atendida*, o formulário e a busca de material, os avisos do Recebimento, a Conferência
@@ -48351,12 +48387,70 @@ número. A faixa de tolerância das inspeções continua com ponto (*"[10.005 ; 
 - O estorno de um Ajuste que não mudou o total continua com a quantidade copiada — **D (298)** 2.
 - Nenhum clique foi dado — **F (299)**.
 
+## Etapa 300 — O estorno do Ajuste que não mudou o total e a vírgula nas mensagens (2026-12-01)
+
+Estimativa própria de 01/12 (*"O estorno de um ajuste que não mudou o total passa a mostrar 0"*, 1h; *"A vírgula nas mensagens de saldo
+insuficiente, na recontagem, no rendimento e nas regras de aprovação"*, 1h). Quando se estorna um Ajuste que não mudou o total (por exemplo, um
+Ajuste de 10 para 10, feito para corrigir a prateleira ou só registrar), a linha do estorno mostrava *"10 UN"*, como se dez peças tivessem voltado —
+o próprio Ajuste já mostrava *"0"* desde a Etapa 296. E as mensagens que o sistema devolve quando recusa uma saída por falta de saldo ainda
+escreviam *"2.5"*, enquanto as telas ao redor escreviam *"2,5"*. Agora o estorno mostra 0 e essas mensagens usam a vírgula. Nada do que o estoque
+grava muda. Decisão do agente: **B1704**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Estorno de um Ajuste de 10 para 10: *"10 UN"* no painel, na tela Movimentações e no Extrato; *10* na coluna Quantidade do *Histórico de movimentações* e da planilha | *"0 UN"*; *0* |
+| Estorno de um Ajuste de 10 para 7: *"+3 UN"* | igual |
+| Saída acima do saldo: *"Saldo insuficiente. Disponível: 2.5 UN"*; *"Disponível: 1500.25 UN"* | *"Disponível: 2,5 UN"*; *"Disponível: 1.500,25 UN"* |
+| *"Saldo disponível insuficiente para bloquear: 2.5 UN"*, *"Quantidade bloqueada insuficiente: 1.5"*, reserva *"Saldo disponível insuficiente: 2.5"* | Com vírgula |
+| Separação: *"⟨material⟩: não é possível separar 0.01 PC. Máximo: 0 (…)"*; envio de remessa *"disponivel 0.2 PC, a remessa pede 0.3 em 2 linhas"*; sucata *"disponivel 0.3 PC, solicitado 0.300001"* | *"0,01"*; *"0,2 PC … 0,3"*; *"0,3 PC … 0,300001"* |
+| Conferência: *"Recontagem necessária antes de concluir: CHP-3MM - 10.00% (limite 2.5%)"* | *"… 10,00% (limite 2,5%)"* |
+| Remessas: *"Rendimento: 93.76% (saíram 12.5 kg, voltaram 11.72 kg)"* | *"Rendimento: 93,76% (saíram 12,5 kg, voltaram 11,72 kg)"* |
+| Regras de aprovação: *"Algum item com quantidade ≥ 2.5"* | *"≥ 2,5"* |
+
+### As regras, com o cenário exato
+
+Preparação: administrador, um material de unidade **UN** com saldo **10**.
+
+**1. O estorno do Ajuste parado (RN-300.01, .02).** **Movimentações → Nova**, **Ajuste** para *10* (o mesmo total), com motivo e justificativa: a linha
+diz *"0 UN"*. Estorne o Ajuste (com um motivo): a linha *Estorno* diz *"0 UN"* (antes *"10 UN"*) — também no **Extrato** do material, no cartão
+*Últimas movimentações* do painel e na coluna Quantidade do **Histórico de movimentações** (e da planilha: *0*). Metade positiva: um Ajuste para *7* e o
+estorno dele — a linha do estorno diz *"+3 UN"*. O estorno de uma transferência continua com a quantidade transferida.
+
+**2. As recusas de saldo (RN-300.05).** Com um material de saldo 2,5 (Entrada de *2.5*): **Saída** de *3* → *"Saldo insuficiente. Disponível: 2,5 UN"*;
+**Bloquear** *3* (tela do material) → *"Saldo disponível insuficiente para bloquear: 2,5 UN"*; **Reserva** manual de *3* → *"Saldo disponível
+insuficiente: 2,5"*. Com 1500,25: Saída de *1600* → *"Saldo insuficiente. Disponível: 1.500,25 UN"*. O inteiro continua sem casas (*"Disponível: 10
+UN"*).
+
+**3. A recontagem (RN-300.06).** **Conferências de Estoque**, nova conferência com tolerância *2.5*; num material de saldo 100, conte *90* e clique
+**Concluir** → *"Recontagem necessária antes de concluir: ⟨código⟩ - 10,00% (limite 2,5%)"*.
+
+**4. Rendimento e Regras (RN-300.07).** Numa transformação de remessa com materiais de peso cadastrado, o aviso depois de confirmar diz *"Rendimento:
+93,76% (saíram 12,5 kg, voltaram 11,72 kg)"* (os números do seu caso). **Configurações → Regras de aprovação**: uma regra com *quantidade a partir de*
+*2.5* aparece como *"Algum item com quantidade ≥ 2,5"*.
+
+**5. O que não muda (RN-300.08).** Os números que o sistema guarda e manda para a tela; os campos onde se digita; as outras mensagens (entrega,
+*"Informe o lote"*, devolução, recebimento, inspeção) — **D (300)**.
+
+### O que esta etapa NÃO cobre
+
+- As outras mensagens com número que vêm do sistema continuam com ponto (a recusa da **entrega**, o *"Informe o lote"*, devolução, recebimento,
+  inspeção) — **D (300)** 1.
+- O número gravado na linha do estorno não muda (só o que as telas e a planilha mostram) — **D (300)** 2.
+- Nenhum clique foi dado — **F (300)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 300 entregue (2026-12-01):** **o estorno de um Ajuste que não mudou o total mostra 0 (painel, tela Movimentações, Extrato, relatório e
+  planilha); a vírgula nas recusas de saldo, na recontagem da conferência, no *Rendimento* e nas *Regras de aprovação*** (estimativa própria de 01/12;
+  **D (298)** 2 e **D (299)** 3 resolvidas). Commits `8ea38d76` (estimativa), `58ae0492`, `d7231df7`, `bec9994f` e o fechamento. **O que é seu:** a **B1704** (reversível); a
+  limitação **(300)** em D e a verificação **(300)** em F. Sem consulta antes do deploy. **Próxima:** fim do plano da 300.
 
 - **Etapa 299 entregue (2026-12-01):** **a vírgula nas Requisições (detalhe, separação, entrega, *"Sai de"*, devolução à prateleira, substituições), no
   formulário, no Recebimento, na Conferência de estoque, nas Inspeções e no histórico e nas Remessas a terceiros** (estimativa própria de 01/12;

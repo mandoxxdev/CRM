@@ -1,5 +1,7 @@
 # 06 — Motor de Aprovações
 
+> **+ Etapa 300 (2026-12-01, `d7231df7`): a regra de aprovação diz *"Algum item com quantidade ≥ 2,5"* (antes *"2.5"*) (D (299) 3; B1704)** — seção "Etapa 300", no fim.
+
 > **+ Etapa 160 (2026-10-19, `d5cd52ea`): os filtros de usuário das Regras de aprovação e da Liberação por valor aparam (C395)** — ver a seção "Etapa 160", no fim.
 
 > **Status:** 🟡 — segregação/emergencial/rejeição justificada/auditoria entregues (Etapa 3, 2026-08-05); **regras configuráveis com N aprovações, avaliador no envio, gate nas duas lanes, lembrete por pendência e as duas telas entregues na Etapa 47 (2026-09-30)**. **Etapa 48 (2026-09-30): urgência e material de cliente como critério, urgência como lista fechada, e a fila da lane simples.** Falta para 🟢: **material fora da lista técnica** (depende da feature 22, que não existe) e **dupla aprovação de ajuste** (espera a decisão **B11**) — nenhum dos dois cabe numa etapa sem essas dependências · **Spec original:** seção 6
@@ -201,3 +203,11 @@ Plano: `docs/superpowers/plans/2026-10-19-almoxarifado-etapa160-filtros-da-fabri
 Almoxarifado (nenhuma rota ignora uma chave que a tela manda; o defeito estava na comparação).
 
 - [x] **RN-160.06 (C395)** — *"Buscar usuário..."* das Regras de aprovação e da Liberação por valor pela `casaBusca` (nome, e-mail); antes testava o termo aparado e comparava sem aparar — `d5cd52ea`, asserções `ff3e7d78`. Nenhuma regra de aprovação mudou.
+
+## Etapa 300 — a quantidade da regra com vírgula (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa300-estorno-do-ajuste-e-virgula-nas-mensagens.md` (B1704). O status não muda. Só tela.
+
+- [x] **RN-300.07** — a lista das *Regras de aprovação* escreve *"Algum item com quantidade ≥ 2,5"*; o inteiro *"≥ 50"*; o campo continua numérico com o valor cru — `d7231df7`.
+
+Teste: `TabRegrasAprovacao.test.js` *"RN-300.07"*.

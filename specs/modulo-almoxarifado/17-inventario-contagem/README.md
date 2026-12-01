@@ -1,5 +1,7 @@
 # 17 — Inventário e Contagem Cíclica
 
+> **+ Etapa 300 (2026-12-01, `d7231df7`): a recusa da recontagem com vírgula — *"MAT-1 - 10,00% (limite 2,5%)"* (D (299) 3; B1704)** — seção "Etapa 300" no fim. O status não muda.
+
 > **+ Etapa 299 (2026-12-01, `064a7977`): a fração com vírgula na quantidade do sistema e na contada; a divergência e a acuracidade com duas casas e vírgula (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
 
 > **Status:** 🟢 no que as duas rodadas se propuseram — Etapa 10 (motor: `AJUSTE_INVENTARIO`
@@ -263,6 +265,14 @@ conclui). `test:api` 338/338 (4163 ✓). Continua 🟢.
 Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa299-virgula-nas-requisicoes-e-recebimentos.md` (B1703). Só tela; o status não muda.
 
 - [x] **RN-299.05** — sistema *"2,5 UN"*, contada *"2,25 UN"*, divergência *"-0,50"* / *"+1,25"*, acuracidade *"92,31%"* e *"98,50%"* — `064a7977` (a contada da concluída testada em `641323fb`).
-- [ ] A mensagem do servidor *"10.00% (limite 2%)"* com vírgula — **fora** (D (299) 3): é texto do servidor.
+- [x] A mensagem do servidor *"10.00% (limite 2%)"* com vírgula — *feita na Etapa 300* (`d7231df7`): *"10,00% (limite 2,5%)"*. Este item dizia "fora".
 
 Testes: dois cenários `[RN-299.05]` em `ConferenciaEstoque.test.js`; a visão Acuracidade passa a ler *"92,31%"* e *"98,50%"*, e o `not.toMatch` cobre o *"0,00%"*.
+
+## Etapa 300 — a recusa da recontagem com vírgula (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa300-estorno-do-ajuste-e-virgula-nas-mensagens.md` (B1704). O status não muda (🟢).
+
+- [x] **RN-300.06** — *"Recontagem necessária antes de concluir: VR300-C - 10,00% (limite 2,5%)"*: o percentual com duas casas e o limite pelo `numeroPtBr` do servidor; o inteiro continua *"(limite 2%)"* — `d7231df7`.
+
+Testes: `virgulaNasRecusasDeSaldo.api.test.js` *"[RN-300.06]"*; `conferenciaTolerancia` e `auditoriaConfiguracaoJornada` (*"(limite 2%)"*) sem mudança; `ConferenciaEstoque.test.js` com a mensagem simulada em vírgula.

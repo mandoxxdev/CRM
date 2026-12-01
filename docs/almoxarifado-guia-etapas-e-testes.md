@@ -5,7 +5,7 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 299 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 300 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 30/11/2026: Etapa 281 (Compras) fechada** — na lista de cotações a lixeira só aparece na cotação que ainda não gerou
 > pedido, como o *Gerar pedido* (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 281; decisão B96 de lá).
@@ -15,7 +15,12 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o
 > próximo era o item 5 (saída com lote valida a prateleira do lote, C543) — **feito na Etapa 239**, abaixo.
 >
-> **O desenvolvimento parou aqui: Etapa 299 fechada — 2026-12-01.** **A vírgula nas telas de trabalho:** as **Requisições** (detalhe, separação,
+> **O desenvolvimento parou aqui: Etapa 300 fechada — 2026-12-01.** **O estorno de um Ajuste que não mudou o total mostra 0** (painel, tela
+> Movimentações, Extrato e o relatório *Histórico de movimentações*, tela e planilha), e **a vírgula nas recusas de saldo** (*"Saldo insuficiente.
+> Disponível: 2,5 UN"*), na recusa da recontagem da conferência (*"10,00% (limite 2,5%)"*), no aviso do *Rendimento* e nas *Regras de aprovação*.
+> **Sem consulta antes do deploy.** **Nenhum clique foi dado** (roteiro na seção da 300). **Onde parou, exatamente:** a **300 está fechada**; a
+> próxima está no fim do plano da 300.
+> *Antes:* **Etapa 299 fechada — 2026-12-01.** **A vírgula nas telas de trabalho:** as **Requisições** (detalhe, separação,
 > entrega, o *"Sai de"*, devolução à prateleira, substituições), o formulário da requisição, o **Recebimento**, a **Conferência de estoque**, as
 > **Inspeções** e o histórico e as **Remessas a terceiros** escrevem a fração com vírgula. **Sem consulta antes do deploy.** **Nenhum clique foi dado**
 > (roteiro na seção da 299). **Onde parou, exatamente:** a **299 está fechada**; a próxima está no fim do plano da 299.
@@ -7666,6 +7671,38 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 300 — O estorno do Ajuste que não mudou o total e a vírgula nas mensagens (ENTREGUE — 2026-12-01)
+
+**Em uma frase:** estornar um Ajuste que não mudou o total deixava, na linha do estorno, o total copiado (*"10 UN"*, como se dez peças tivessem
+voltado) — agora mostra **0**, como o próprio Ajuste; e as recusas de saldo que vêm do sistema, a recusa da recontagem, o aviso do *Rendimento* e as
+*Regras de aprovação* passam a escrever a fração com vírgula.
+
+| Antes | Agora |
+|---|---|
+| Estorno de um Ajuste de 10 para 10: *"10 UN"* no painel, na tela Movimentações e no Extrato; *10* na coluna Quantidade do relatório e da planilha | *"0 UN"*; *0* |
+| Saída acima do saldo: *"Saldo insuficiente. Disponível: 2.5 UN"* | *"Saldo insuficiente. Disponível: 2,5 UN"* (milhar: *"1.500,25 UN"*) |
+| Bloquear acima do livre: *"Saldo disponível insuficiente para bloquear: 2.5 UN"* | *"… 2,5 UN"* |
+| Conferência: *"Recontagem necessária antes de concluir: MAT-1 - 10.00% (limite 2.5%)"* | *"… 10,00% (limite 2,5%)"* |
+| Remessas, transformação: *"Rendimento: 93.76% (saíram 12.5 kg, voltaram 11.72 kg)"* | *"Rendimento: 93,76% (saíram 12,5 kg, voltaram 11,72 kg)"* |
+| Configurações → Regras de aprovação: *"Algum item com quantidade ≥ 2.5"* | *"≥ 2,5"* |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Entre como **administrador**. Um material de unidade **UN** com saldo **10** (**Movimentações → Nova**, Entrada de *10*).
+2. **Movimentações → Nova**, tipo **Ajuste**, quantidade *10* (o mesmo total), com motivo e justificativa: a linha do Ajuste mostra *"0 UN"*.
+3. Estorne esse Ajuste (o ícone de estorno na linha, com um motivo). A linha **Estorno** mostra *"0 UN"* (antes *"10 UN"*). Abra o **Extrato** do
+   material (clique no nome): a mesma linha com *"0 UN"*. No **painel inicial**, o cartão *Últimas movimentações*: *"0 UN"*.
+4. **Relatórios → Histórico de movimentações** do material: a linha do estorno com Quantidade *0*; exporte a planilha — *0* na coluna Quantidade.
+5. Metade positiva: faça um Ajuste de 10 para *7* e estorne — a linha do estorno mostra *"+3 UN"*.
+6. **Movimentações → Nova**, Saída de *11*: a recusa diz *"Saldo insuficiente. Disponível: 10 UN"*. Com um material de saldo 2,5 (Entrada de *2.5*),
+   Saída de *3*: *"Saldo insuficiente. Disponível: 2,5 UN"*.
+7. **Conferências de Estoque** com tolerância *2.5*: conte 90 num material de saldo 100 e tente concluir → *"Recontagem necessária antes de concluir:
+   ⟨código⟩ - 10,00% (limite 2,5%)"*.
+
+**O que a etapa não cobre:** as outras mensagens com número que vêm do sistema — a entrega (*"não é possível entregar 0.5 PC. Máximo: …"*), o
+*"Informe o lote: só X bloqueado(s) sem lote"*, devolução, recebimento, inspeção — continuam com ponto; nada gravado mudou (a linha do estorno guarda
+o mesmo número de antes, só a tela e o relatório mostram 0) — limitação **D (300)** do documento de novidades.
 
 ## Etapa 299 — A vírgula nas Requisições, no Recebimento e nas telas que faltavam (ENTREGUE — 2026-12-01)
 

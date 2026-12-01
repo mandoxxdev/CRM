@@ -1,7 +1,9 @@
 # 03 — Motor de Estoque (saldos, movimentações, livro, saídas)
 
 > **Status:** 🟢 — Etapa 1 entregue (2026-08-04): motor v2 com regra crítica/emergencial/centro de custo/custo médio, livro com filtros e extrato do item, estorno com motivo (backend + tela). A validação de vencido/lote reprovado que dependia da feature 10 foi entregue na Etapa 6, Task 3 (ver [10-lotes-series-etiquetas](../10-lotes-series-etiquetas/README.md)). · **Spec original:** seções 7 (fórmula de saldo), 13 (saídas), 30 (livro de movimentações)
-> **Última atualização:** 2026-12-01 (**Etapa 298** — a vírgula nos cartões do topo, no saldo por localização e nas reservas do **Extrato**
+> **Última atualização:** 2026-12-01 (**Etapa 300** — o estorno de um Ajuste que não mudou o total mostra **0** na tela Movimentações e no Extrato
+> (D (298) 2), e as recusas de saldo do motor escrevem a fração com vírgula (D (299) 3); `58ae0492`, `d7231df7`; seção no fim.)
+> *Antes:* 2026-12-01 (**Etapa 298** — a vírgula nos cartões do topo, no saldo por localização e nas reservas do **Extrato**
 > (D (297) 1) e nas escolhas da tela Movimentações (material, lote, sugestão, estorno); `30923135`, `41e25767`; seção no fim.)
 > *Antes:* 2026-12-01 (**Etapa 297** — o **Extrato** com o nome e a cor dos tipos pela lista única (a cor por prefixo foi apagada) e a
 > fração com vírgula na tela Movimentações e no Extrato (D (296) 1 e 2); `2e8af858`; seção no fim.)
@@ -1140,7 +1142,18 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa298-virgula-no-extra
   lote*), a sugestão *"já tem este material (2,5)"*, a janela do estorno e os avisos do pedido de compra (*"faltam 0,3"*) — `41e25767`. Sem teste
   próprio: a opção do lote, a sugestão e a janela do estorno (F (298)).
 - [x] **RN-298.05** — o valor dos campos numéricos e o que se envia não mudam — `30923135`, `41e25767`.
-- [ ] O estorno de um Ajuste que não mudou o total com a quantidade copiada — **fora** (D (298) 2, era a D (297) 3).
+- [x] O estorno de um Ajuste que não mudou o total com a quantidade copiada — *feito na Etapa 300* (`58ae0492`): mostra 0. Este item dizia "fora".
 
 Testes: `ExtratoEDevolucoesVirgula.test.js` (Jest, 7), `VirgulaNasTelasDoAlmoxarifado.test.js` (Jest, 7); `ExtratoMaterialModal.test.js` lê *"2,5"* no
 cartão do lote impedido.
+
+## Etapa 300 — o estorno do Ajuste parado e a vírgula nas recusas de saldo (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa300-estorno-do-ajuste-e-virgula-nas-mensagens.md` (B1704). O status não muda (🟢). Nada gravado muda: a linha ESTORNO continua com a quantidade copiada do original.
+
+- [x] **RN-300.01/.02** — na tela Movimentações e no Extrato, o estorno de um Ajuste (ou Ajuste de inventário) que não mudou o total mostra **0 UN**; o do Ajuste que mudou, a diferença; o da transferência parada, a movida; o estorno sem original achado, a gravada — `58ae0492`. O estorno do Ajuste de inventário é recusado pelo motor: o caso só existe em dado antigo (revisão do plano).
+- [x] **RN-300.03** — `GET /movimentacoes` e `GET /materiais/:id/extrato` devolvem `tipo_original` (helper `anexarTipoDoOriginal`, uma consulta por bloco de 500 estornos) — `58ae0492`.
+- [x] **RN-300.05** — as recusas de saldo do motor com vírgula no texto: *"Saldo insuficiente. Disponível: 0,2 PC"*, *"… para bloquear: 2,5 UN"*, *"Quantidade bloqueada insuficiente: 1,5"*, *"Quantidade em inspeção insuficiente"*, *"… para enviar ao terceiro"*, *"… para consumir a reserva"*, *"Saldo insuficiente no lote L. Disponível: 0,3 PC"*, *"Saldo disponível insuficiente: 0,2"*, *"Não é possível estornar o desbloqueio: …"*; os sufixos da caixa e do lote impedido; a separação (*"não é possível separar 0,01 PC. Máximo: 0 …"*) e a sucata — `d7231df7`. O milhar com ponto (*"1.500,25 UN"*). Nenhum campo numérico do JSON muda.
+- [ ] As outras mensagens com número (entrega *"não é possível entregar"*, *"Informe o lote: só X bloqueado(s) sem lote"*, devolução, recebimento, inspeção…) — **fora** (D (300)): ~90 mensagens; o *"Informe o lote"* alimenta a frase da não conformidade, que tem números dela.
+
+Testes: `estornoDoAjusteParado.api.test.js` (8), `virgulaNasRecusasDeSaldo.api.test.js` (8); passam a vírgula: `quantidadeArredondada` (6), `quantidadeArredondadaServicos` (3), `loteImpedido` (1), `separavelDivididoIntegracao` (1). Jest: `QuantidadeDoAjusteNasTelas.test.js` (+2).

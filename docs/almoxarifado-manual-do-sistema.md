@@ -133,12 +133,13 @@ divergência e de *"Acima do saldo"*, a esperada, o saldo pendente), as **Confer
 terceiros**. Os indicadores do painel (*Giro de estoque*, *Tempo médio de atendimento*, *Tempo médio de recebimento* e a mediana) e, nas
 Conferências, a **divergência** e a **acuracidade** aparecem sempre com **duas casas** (*"0,50"*, *"7,25h"*, *"-0,50"*, *"92,31%"*). As frases da
 Fila de separação e as dicas da entrega mostram até **três** casas. Ficam com **ponto**: os campos onde se digita a quantidade (o navegador decide),
-a **faixa de tolerância** e o valor medido das inspeções (digitado com ponto decimal), as mensagens de recusa escritas pelo servidor e o
-*"Rendimento"* da transformação nas Remessas.
+a **faixa de tolerância** e o valor medido das inspeções (digitado com ponto decimal) e as mensagens de recusa da **entrega** (*"não é possível
+entregar …"*), do *"Informe o lote"*, da devolução, do recebimento e da inspeção. As recusas de **saldo** (Saída, bloqueio, desbloqueio, reserva,
+envio a terceiro, separação, sucata, lote), a recusa da **recontagem** da conferência, o aviso do *"Rendimento"* da transformação nas Remessas e a
+descrição das *Regras de aprovação* (*"Algum item com quantidade ≥ 2,5"*) já escrevem com vírgula.
 
 Os **campos onde se digita** a quantidade são campos numéricos do navegador: aceitam o que o navegador aceita (em geral o ponto, *2.5*), e o valor
-gravado é o número digitado. As telas **Requisições**, **Recebimentos**, **Conferência de estoque**, **Inspeções** e **Remessas a terceiros** ainda
-escrevem a fração com ponto (*"2.5"*). A planilha dos relatórios traz números de verdade (o Excel mostra no formato do computador).
+gravado é o número digitado. A planilha dos relatórios traz números de verdade (o Excel mostra no formato do computador).
 
 ---
 
@@ -2233,7 +2234,7 @@ Clicar no nome do material — no livro de Movimentações ou no ícone "Extrato
 - **Reservas ativas:** quantidade, quanto já foi utilizado, saldo, destino (OS/projeto), solicitante e prazos.
 
 No **livro** (tela de Movimentações), a justificativa diferente do motivo aparece da mesma forma, abaixo do motivo.
-A coluna Quantidade mostra o **sinal real** do movimento (+ ou −) calculado pela diferença entre saldo anterior e saldo posterior — e não pelo nome do tipo. Isso importa porque Transferência, Bloqueio, Reserva e Liberação **não mexem no físico** (aparecem sem sinal, com a quantidade movida), e um Estorno pode ir em qualquer direção conforme o que reverte. O **número** ao lado do sinal é quanto o estoque mudou (saldo posterior − saldo anterior, sem o sinal): na Saída e na Entrada é a própria quantidade lançada; no **Ajuste**, que se lança com o **novo total**, é a diferença — o Ajuste de 10 para 7 aparece como *"−3"* e o de 10 para 12 como *"+2"*; o novo total está na coluna do saldo posterior. Um Ajuste para o mesmo total (10 para 10) não mexe em nada e aparece como *"0"*. O **Extrato** do material e o cartão *Últimas movimentações* do painel inicial usam a mesma conta. Nas três telas a fração sai com vírgula e o milhar com ponto — *"−1,5 UN"*, *"+1.500 UN"* —, também nas colunas de saldo; o número inteiro sai como sempre (*"4 UN"*). O relatório *Histórico de movimentações* e a planilha usam o mesmo número, **sem sinal** (a planilha fica numérica, para somar): o sentido se lê nas colunas *Saldo antes* e *Saldo após*, lado a lado (21d).
+A coluna Quantidade mostra o **sinal real** do movimento (+ ou −) calculado pela diferença entre saldo anterior e saldo posterior — e não pelo nome do tipo. Isso importa porque Transferência, Bloqueio, Reserva e Liberação **não mexem no físico** (aparecem sem sinal, com a quantidade movida), e um Estorno pode ir em qualquer direção conforme o que reverte. O **número** ao lado do sinal é quanto o estoque mudou (saldo posterior − saldo anterior, sem o sinal): na Saída e na Entrada é a própria quantidade lançada; no **Ajuste**, que se lança com o **novo total**, é a diferença — o Ajuste de 10 para 7 aparece como *"−3"* e o de 10 para 12 como *"+2"*; o novo total está na coluna do saldo posterior. Um Ajuste para o mesmo total (10 para 10) não mexe em nada e aparece como *"0"* — e o **estorno** dele também (*"0"*): a linha *Estorno* guarda o mesmo número do Ajuste estornado, e a tela olha de que tipo era o movimento estornado para mostrar o que de fato mudou. O estorno de um Ajuste que mudou o total mostra a diferença (estornar o Ajuste de 10 para 7 aparece como *"+3"*); o de uma transferência, a quantidade transferida. O **Extrato** do material e o cartão *Últimas movimentações* do painel inicial usam a mesma conta. Nas três telas a fração sai com vírgula e o milhar com ponto — *"−1,5 UN"*, *"+1.500 UN"* —, também nas colunas de saldo; o número inteiro sai como sempre (*"4 UN"*). O relatório *Histórico de movimentações* e a planilha usam o mesmo número, **sem sinal** (a planilha fica numérica, para somar): o sentido se lê nas colunas *Saldo antes* e *Saldo após*, lado a lado (21d).
 
 A coluna Tipo diz o nome do movimento: *Entrada*, *Saída*, *Transferência*, *Ajuste*, *Perda*, *Devolução*, *Sucata*, *Entrada (retalho)*, *Ajuste (inventário)*, *Devolução ao fornecedor* e *Estorno* — os onze do filtro **Tipo** — e, para os movimentos que nascem de outros processos e não estão no filtro, *Reserva*, *Liberação de reserva*, *Bloqueio*, *Desbloqueio*, *Quarentena*, *Liberação da inspeção*, *Reprovação na inspeção*, *Decisão de inspeção*, *Entrada por compra*, *Entrada manual*, *Entrada por devolução*, *Ajuste positivo*, *Ajuste negativo*, *Saída para produção*, *Saída para montagem*, *Saída para assistência*, *Devolução ao cliente*, *Remessa a terceiro*, *Retorno de terceiro*, *Perda em terceiro*, *Consumo em terceiro*, *Retorno de transformação* e *Retrabalho*. O cartão *Últimas movimentações* do painel inicial e o **Extrato** do material usam os mesmos nomes e as mesmas cores (as entradas em verde, as saídas em vermelho, a transferência em ciano, a devolução em roxo, o estorno em laranja, o ajuste e os movimentos que só retêm peças — reserva, bloqueio, quarentena — em azul-claro; um tipo que o sistema não conhece aparece como foi gravado, em azul-claro). O relatório *Histórico de movimentações* usa os mesmos nomes na coluna **Tipo** (21d).
 
@@ -4168,6 +4169,9 @@ percentual (sobre a quantidade do sistema) passa da tolerância e **ainda não f
 bloqueia a conclusão da conferência **inteira** — com ou sem aplicar ajustes:
 
 > `Recontagem necessária antes de concluir: <código> - <percentual>% (limite <tolerância>%)`
+
+O percentual sai com duas casas e a tolerância como foi configurada, os dois com vírgula: *"Recontagem necessária antes de concluir: CHP-3MM -
+10,00% (limite 2,5%)"*; vários itens vêm separados por *"; "*.
 
 Recontar aquele item (mesmo dando o mesmo número) libera a conclusão.
 
@@ -7000,7 +7004,7 @@ A guarda é **simétrica** — vale nos dois sentidos. O caso perigoso não é c
 
 Depois de confirmada a transformação, a tela mostra um aviso informativo:
 
-> *"Rendimento: 93.75% (saíram 80 kg, voltaram 75 kg)"*
+> *"Rendimento: 93,75% (saíram 80 kg, voltaram 75 kg)"*
 
 **O rendimento nunca impede a operação.** Ele é calculado **depois** do efeito, aparece como informação e não bloqueia nada. Quando não há como calculá-lo, a tela diz **quais** materiais estão sem peso cadastrado:
 
@@ -8396,7 +8400,7 @@ entradas por compra; um texto que não é nome nem código não traz nada — e 
 
 A coluna **Quantidade** é quanto o estoque mudou, **sem sinal** — a mesma conta da tela **Movimentações** (6.9): na saída e na entrada, a
 quantidade lançada; no **Ajuste**, que se lança com o novo total, a diferença (o Ajuste de 10 para 7 sai **3**, o de 10 para 12 sai **2**); o estorno
-de um ajuste, o que o estorno mudou; o Ajuste para o mesmo total, **0**; a transferência, o bloqueio e a reserva, que não mudam o total, a
+de um ajuste, o que o estorno mudou (o estorno de um Ajuste para o mesmo total, **0**); o Ajuste para o mesmo total, **0**; a transferência, o bloqueio e a reserva, que não mudam o total, a
 quantidade movida. Ao lado vêm **Saldo antes** e
 **Saldo após** (o total do material antes e depois), de onde se lê se subiu ou desceu. A nota do relatório diz isso na tela.
 
@@ -8656,9 +8660,9 @@ Consequências:
 
 **Ao comparar, o pedido igual ao que existe sempre passa — e nunca passa mais do que existe.** Toda verificação de saldo (saída, transferência, reserva, bloqueio e desbloqueio, envio e retorno de terceiro, inspeção, separação, entrega, devolução, estorno) aceita o pedido quando ele é **menor ou igual** ao disponível com uma margem de um bilionésimo (0,000000001) — só o bastante para absorver o resíduo que o computador deixa ao somar decimais. A margem é menor que meia unidade da sexta casa: com 0,2 disponível, uma saída de **0,200001** é recusada:
 
-> *"Saldo insuficiente. Disponível: 0.2 PC"*
+> *"Saldo insuficiente. Disponível: 0,2 PC"*
 
-e uma reserva de 0,200001, com *"Saldo disponível insuficiente: 0.2"*. As mensagens de recusa mostram sempre o número arredondado, com ponto decimal.
+e uma reserva de 0,200001, com *"Saldo disponível insuficiente: 0,2"*. As recusas de saldo mostram sempre o número arredondado a seis casas, com vírgula na fração e ponto no milhar (*"Disponível: 1.500,25 UN"*).
 
 **Quantidade que arredonda a zero** (0,0000004, por exemplo) é tratada como zero, e cada porta dá a recusa de quantidade inválida que já dava:
 
