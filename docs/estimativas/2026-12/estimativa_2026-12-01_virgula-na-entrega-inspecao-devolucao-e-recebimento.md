@@ -15,11 +15,17 @@ Medido antes (Fase 0, sobre `80b901e4`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | A virgula na recusa da entrega | 1h | Etapa 300 (a virgula nas recusas de saldo): 0,7 h o pacote de dois itens | 1h | Etapa 301, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa301-virgula-na-entrega-inspecao-devolucao-e-recebimento.md` | — | — | — | — |
-| 2 | A virgula na inspecao, na nao conformidade, na devolucao e no recebimento | 1h | idem; mais arquivos de teste citando as frases | 1h | idem | — | — | — | — |
+| 1 | A virgula na recusa da entrega | 1h | Etapa 300 (a virgula nas recusas de saldo): 0,7 h o pacote de dois itens | 1h | Etapa 301, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa301-virgula-na-entrega-inspecao-devolucao-e-recebimento.md` | horas.js, grupo "Etapa 301" | 0,6 h (pacote, rateado 1:1) | 30min | `82107453`, `6f9b12d4` |
+| 2 | A virgula na inspecao, na nao conformidade, na devolucao e no recebimento | 1h | idem; mais arquivos de teste citando as frases | 1h | idem | idem | (no pacote) | 30min | `9e3aa3f7`, `6f9b12d4` |
 
 Minimo de 45min por item (pedido do pacote). Os testes das recusas que a Etapa 300 mudou sem teste proprio (inspecao, terceiro, consumir reserva,
 lote ao bloquear, estornar desbloqueio) entram dentro do item 2 se couberem.
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 301=Etapa 301|virgula na entrega|virgula-na-entrega"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,6 h pelo horas.js (grupo "Etapa 301", depois do commit de fechamento `6f9b12d4`), rateada 1:1 pela execucao estimada e arredondada
+para cima: 30min por item, 1h no total. Estimado 2h (o minimo pedido), realizado 1h: a funcao da virgula ja existia (Etapa 300) e a revisao final nao
+achou nada a corrigir. Conclusao para o WhatsApp: `conclusao_2026-12-01_virgula-na-entrega-inspecao-devolucao-e-recebimento.txt`.
