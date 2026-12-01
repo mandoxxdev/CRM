@@ -535,7 +535,7 @@ describe('Etapa 303 — fornecedor inativo na cotacao', () => {
     ...FORNECEDORES,
     { id: 377, razao_social: 'Ferragens Antigas', status: 'inativo' },
     { id: 378, razao_social: 'Legado Sem Status', status: null },
-    { id: 379, razao_social: 'Outro Inativo', status: 'inativo' },
+    { id: 379, razao_social: 'Outro Inativo', status: 'Inativo ' }, // legado com caixa e espaco (Fase 5)
   ];
   const COTACAO_780 = { ...COTACAO_760, id: 780, numero: 'COT-2026-780', fornecedor_id: 377, fornecedor_nome: 'Ferragens Antigas' };
   const AVISO = 'Fornecedor inativo — a cotação pode ser salva com ele, mas ele não pode ser escolhido em cotações novas. '

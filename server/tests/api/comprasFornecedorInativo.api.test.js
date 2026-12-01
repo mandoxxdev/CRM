@@ -133,7 +133,8 @@ const INATIVO_GERAR = 'Fornecedor inativo — reative-o em Compras → Fornecedo
   });
 
   await test('(6) B98 importacao com dois cadastros do mesmo CNPJ (o antigo inativo, o novo ativo): o pedido vai para o ATIVO', async () => {
-    const velho = await novoForn('FORN DUP VELHO E303', 'inativo', '77888999000122');
+    // Fase 5: o legado com caixa e espaco ('Inativo ') — um ORDER BY status cru o poria na frente do 'ativo' (I < a).
+    const velho = await novoForn('FORN DUP VELHO E303', 'Inativo ', '77888999000122');
     const novo = await novoForn('FORN DUP NOVO E303', 'ativo', '77.888.999/0001-22');
     assert.ok(velho < novo, 'controle: o inativo e o MAIS ANTIGO (o que o ORDER BY id escolhia)');
     const r = await request(app).post('/api/compras/pedidos/importar').send({ linhas: [

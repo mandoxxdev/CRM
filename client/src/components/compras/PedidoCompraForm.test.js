@@ -1946,7 +1946,7 @@ describe('Etapa 303 — fornecedor inativo no pedido', () => {
     ...FORNECEDORES,
     { id: 377, razao_social: 'Ferragens Antigas', status: 'inativo' },
     { id: 378, razao_social: 'Legado Sem Status', status: null },
-    { id: 379, razao_social: 'Outro Inativo', status: 'inativo' },
+    { id: 379, razao_social: 'Outro Inativo', status: 'Inativo ' }, // legado com caixa e espaco (Fase 5)
   ];
   const AVISO = 'Fornecedor inativo — o pedido pode ser salvo com ele, mas ele não pode ser escolhido em pedidos novos. '
     + 'Para voltar a usá-lo, reative-o em Compras → Fornecedores.';
