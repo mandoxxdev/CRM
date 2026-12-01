@@ -316,3 +316,36 @@ test('(308r) RN-308.03 a leitura falhou: sem rótulo, e o pedido continua salvan
   await submeter('form-pedido-compra');
   expect(postPedido()).toHaveLength(1);
 });
+
+test('(308s) Fase 5 (1) pedido vindo da Reposição (sem unidade na URL): a linha fica com a unidade do cadastro, e "Usar" e o aviso valem', async () => {
+  await renderizarEm('/compras/pedidos/novo?solicitacao=77&material=907&quantidade=6&material_nome=Chapa%20A%C3%A7o%203mm&codigo=ALM-0907');
+  await selecionar(porTestId('pedido-fornecedor'), '312');
+  expect(textoDe('ultimo-preco-907')).toContain('Último deste fornecedor: R$ 11,00/KG');
+  expect(porTestId('usar-ultimo-preco-907')).not.toBeNull();
+  digitar(porTestId('valor-item-907'), '100');
+  await esperarEfeitos();
+  expect(textoDe('aviso-preco-907')).toContain('R$ 100,00 é mais que o dobro do último preço (R$ 11,00)');
+});
+
+test('(308t) RN-308.06 resposta velha que chega depois da nova não vale (trocar 312 → 355, a do 312 chega por último)', async () => {
+  const pendentes = [];
+  const base = api.get.getMockImplementation();
+  api.get.mockImplementation((url, config) => {
+    if (url === URL_PRECOS && config && config.params && config.params.fornecedor_id) {
+      return new Promise((resolve) => pendentes.push({ forn: config.params.fornecedor_id, responder: () => resolve({ data: precosDoServidor(config.params) }) }));
+    }
+    return base(url, config);
+  });
+  await renderizarEm('/compras/pedidos/novo');
+  await selecionar(porTestId('pedido-fornecedor'), '312');
+  await adicionarNoPedido(907);
+  await selecionar(porTestId('pedido-fornecedor'), '355');
+  const do312 = pendentes.filter((p) => p.forn === '312').pop();
+  const do355 = pendentes.filter((p) => p.forn === '355').pop();
+  expect(do312 && do355).toBeTruthy();
+  await act(async () => { do355.responder(); });
+  await esperarEfeitos();
+  await act(async () => { do312.responder(); });
+  await esperarEfeitos();
+  expect(textoDe('ultimo-preco-907')).toContain('Último deste fornecedor: R$ 12,50/KG · PC-2026-600');
+});

@@ -128,6 +128,18 @@ const MAXIMO = 'No máximo 200 materiais por consulta';
     assert.deepStrictEqual(Object.keys(r2.body).sort(), [String(m1), String(m2)].sort(), JSON.stringify(r2.body));
   });
 
+  await test('(308e4) Fase 5 (2): preco gravado como TEXTO (legado: "12,50" ou vazio) nao e referencia — texto e sempre > 0 no SQLite', async () => {
+    const m = await novoMat('E308-7');
+    const bom = await pedido(fA, '2026-07-01', [{ material_id: m, quantidade: 1, valor_unitario: 3 }]);
+    const virgula = await pedido(fA, '2026-07-10', [{ material_id: m, quantidade: 1, valor_unitario: 4 }]);
+    const vazio = await pedido(fA, '2026-07-11', [{ material_id: m, quantidade: 1, valor_unitario: 5 }]);
+    await dbRun(db, "UPDATE itens_pedido_compra SET valor_unitario = '12,50' WHERE pedido_id = ?", [virgula.id]);
+    await dbRun(db, "UPDATE itens_pedido_compra SET valor_unitario = '' WHERE pedido_id = ?", [vazio.id]);
+    const r = await ler({ materiais: String(m) });
+    assert.strictEqual(r.body[m].ultimo.pedido_id, bom.id, JSON.stringify(r.body));
+    assert.strictEqual(r.body[m].ultimo.valor_unitario, 3);
+  });
+
   await test('(308f) RN-308.07 materiais ausente, vazio ou lixo -> 200 {}; ids invalidos ignorados; fornecedor/excluir invalidos = ausentes', async () => {
     for (const q of [{}, { materiais: '' }, { materiais: 'abc,-1,0,1.5' }]) {
       const r = await ler(q);

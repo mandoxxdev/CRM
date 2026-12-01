@@ -522,8 +522,14 @@ const PedidoCompraForm = () => {
             .then((res) => {
               const achado = (res.data || []).find((m) => Number(m.id) === Number(materialParam));
               if (!vivoPre || !achado) return;
-              setItens((atuais) => atuais.map((it) => (Number(it.material_id) === Number(materialParam)
-                && it.ncm === '' && it.peso_unitario === '' ? { ...it, ...ncmEPesoDoMaterial(achado) } : it)));
+              // Etapa 308 (Fase 5): a Reposição não manda a unidade, e a linha nascia em UN — o material em KG perdia o Usar e o
+              // aviso do último preço (unidade diferente). Sem `unidade` na URL, vale a do cadastro achado.
+              const unidadeDoCadastro = !params.get('unidade') && achado.unidade ? { unidade: achado.unidade } : {};
+              setItens((atuais) => atuais.map((it) => {
+                if (Number(it.material_id) !== Number(materialParam)) return it;
+                const ncmEPeso = it.ncm === '' && it.peso_unitario === '' ? ncmEPesoDoMaterial(achado) : {};
+                return { ...it, ...ncmEPeso, ...unidadeDoCadastro };
+              }));
             })
             .catch(() => {});
           return () => { vivoPre = false; };

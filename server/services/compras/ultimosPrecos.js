@@ -51,7 +51,7 @@ async function maisRecentes(db, materiais, { fornecedorId, excluirPedido }) {
   if (fornecedorId != null) { filtro += ' AND p.fornecedor_id = ?'; params.push(fornecedorId); }
   if (excluirPedido != null) { filtro += ' AND p.id <> ?'; params.push(excluirPedido); }
   const linhas = await dbAll(db, `SELECT * FROM (${SELECT_LINHA}
-      WHERE i.material_id IN (${marcas}) AND COALESCE(i.valor_unitario, 0) > 0
+      WHERE i.material_id IN (${marcas}) AND typeof(i.valor_unitario) IN ('integer', 'real') AND i.valor_unitario > 0
         AND LOWER(TRIM(COALESCE(p.status, ''))) NOT IN ('cancelado', 'rejeitado')${filtro}
     ) WHERE ordem = 1`, params);
   const mapa = new Map();
