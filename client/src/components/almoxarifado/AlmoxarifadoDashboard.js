@@ -6,6 +6,7 @@ import { getEffectiveUser } from '../../services/permissionsCache';
 import api from '../../services/api';
 import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
+import { quantidadeDoMovimento } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05)
 import { hojeLocalISO } from '../../utils/dataLocal';
 import { FiPackage, FiAlertTriangle, FiDollarSign, FiActivity, FiArrowRight, FiRefreshCw, FiClock, FiAlertOctagon, FiFileText, FiCheckCircle, FiLayers, FiClipboard, FiMap, FiSettings, FiTruck, FiTrendingUp } from 'react-icons/fi';
 import './Almoxarifado.css';
@@ -568,9 +569,18 @@ const AlmoxarifadoDashboard = () => {
                     <div className="almox-mov-meta">
                       {m.usuario_nome} · {formatarInstanteDoBanco(m.created_at, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
                     </div>
+                    {/* Etapa 295 (RN-295.04, B1699): de quais prateleiras a Saída e o Ajuste tiraram — a mesma frase da tela Movimentações
+                        e do extrato; sem registro, nada. */}
+                    {Array.isArray(m.prateleiras) && m.prateleiras.length > 0 && (
+                      <div data-testid="painel-prateleiras" className="almox-mov-meta">
+                        {`Saiu de: ${m.prateleiras.map((p) => `${p.padrao ? 'posição padrão' : (p.codigo || 'sem endereço')} ${
+                          Number(p.quantidade).toLocaleString('pt-BR', { maximumFractionDigits: 6 })}`).join(' · ')}`}
+                      </div>
+                    )}
                   </div>
-                  <div className="almox-mov-qtd" style={{ color: m.tipo === 'SAIDA' ? 'var(--gmp-error)' : 'var(--gmp-success)' }}>
-                    {m.tipo === 'SAIDA' ? '-' : '+'}{m.quantidade} {m.unidade}
+                  {/* Etapa 295 (RN-295.05): o sinal pelo saldo e o número do que entrou ou saiu — antes "+" verde em tudo que não era Saída. */}
+                  <div className="almox-mov-qtd" style={{ color: quantidadeDoMovimento(m).cor }}>
+                    {quantidadeDoMovimento(m).sinal}{quantidadeDoMovimento(m).numero} {m.unidade}
                   </div>
                 </div>
               ))

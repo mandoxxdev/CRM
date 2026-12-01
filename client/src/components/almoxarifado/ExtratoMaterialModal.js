@@ -10,6 +10,7 @@ import { justificativaDiferente } from '../../utils/justificativaMovimentacao';
 import SeloProprietario from './SeloProprietario';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
 import { situacaoDoLote, DICA_LOTE_IMPEDIDO } from '../../utils/situacaoDoLote';
+import { quantidadeDoMovimento } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05): o Ajuste diz o que tirou, nao o novo total
 import './Almoxarifado.css';
 
 // Tipos de movimento cobrem os 20 valores do motor v2 (ver stockService); mapeamos por
@@ -304,7 +305,7 @@ const ExtratoMaterialModal = ({ materialId, onClose }) => {
                               ) : null}
                             </td>
                             <td style={{ fontWeight: 700, color: deltaColor }}>
-                              {delta === 0 ? `${m.quantidade} ${material.unidade}` : `${delta > 0 ? '+' : '−'}${m.quantidade}`}
+                              {delta === 0 ? `${m.quantidade} ${material.unidade}` : `${delta > 0 ? '+' : '−'}${quantidadeDoMovimento(m).numero}`}
                               {/* Etapa 294 (RN-294.02, B1698): de quais prateleiras a Saída e o Ajuste tiraram — o `prateleiras` do servidor e a
                                   mesma frase da tela Movimentações; sem registro, nada. */}
                               {Array.isArray(m.prateleiras) && m.prateleiras.length > 0 && (

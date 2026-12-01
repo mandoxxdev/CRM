@@ -16,6 +16,7 @@ import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
 import { situacaoDoLote } from '../../utils/situacaoDoLote';
 import { fraseDoLoteDasSeries } from '../../utils/loteDasSeries';
+import { quantidadeDoMovimento } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05): o Ajuste diz o que tirou, nao o novo total
 import './Almoxarifado.css';
 
 // SUCATA e PERDA foram isentos da guarda de vencimento na Task 3 (Etapa 6) justamente para que
@@ -880,7 +881,7 @@ const MovimentacoesAlmoxarifado = () => {
                         color: deltaColor,
                         fontSize: '0.9rem'
                       }}>
-                        {delta === 0 ? `${m.quantidade} ${m.unidade}` : `${delta > 0 ? '+' : '−'}${m.quantidade} ${m.unidade}`}
+                        {delta === 0 ? `${m.quantidade} ${m.unidade}` : `${delta > 0 ? '+' : '−'}${quantidadeDoMovimento(m).numero} ${m.unidade}`}
                       </span>
                       {/* Etapa 261 (RN-261.05; B1615): de quais prateleiras a Saída e o Ajuste tiraram as peças — o registro do
                           servidor (`prateleiras`); sem registro, nada, como antes. */}
