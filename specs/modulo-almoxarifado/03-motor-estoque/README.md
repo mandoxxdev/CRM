@@ -1,7 +1,9 @@
 # 03 — Motor de Estoque (saldos, movimentações, livro, saídas)
 
 > **Status:** 🟢 — Etapa 1 entregue (2026-08-04): motor v2 com regra crítica/emergencial/centro de custo/custo médio, livro com filtros e extrato do item, estorno com motivo (backend + tela). A validação de vencido/lote reprovado que dependia da feature 10 foi entregue na Etapa 6, Task 3 (ver [10-lotes-series-etiquetas](../10-lotes-series-etiquetas/README.md)). · **Spec original:** seções 7 (fórmula de saldo), 13 (saídas), 30 (livro de movimentações)
-> **Última atualização:** 2026-12-01 (**Etapa 295** — o *"Saiu de"* também no painel inicial (D (294) 1), e o Ajuste aparece nas telas com quanto
+> **Última atualização:** 2026-12-01 (**Etapa 296** — o relatório *Histórico de movimentações* e a planilha com o número da mesma régua (D (295) 1),
+> e a lista dos nomes de tipo uma só para a tela Movimentações e o painel; `e72b6649`, `98b0140d`; seção no fim.)
+> *Antes:* 2026-12-01 (**Etapa 295** — o *"Saiu de"* também no painel inicial (D (294) 1), e o Ajuste aparece nas telas com quanto
 > tirou ou pôs, não com o novo total que ele grava (C572); `62e9432c`, `9f118a9f`, Fase 5 `06daad97`; seção no fim.)
 > *Antes:* 2026-12-01 (**Etapa 294** — o *"Saiu de"* também no extrato do material e no relatório *Histórico de movimentações*, tela e planilha, por um helper só (D (261) 4); `458262f2`, `04f0c2dc`, `835ca5b6`; seção no fim.)
 > *Antes:* 2026-11-24 (**Etapa 261** — o estorno do Ajuste **com** localização respeita a contagem mais recente (D (258) 5) e o `GET /movimentacoes` diz de quais prateleiras a Saída e o Ajuste tiraram (D (252) 1); a RN-258.07 passa a contar como vivo o ajuste cujo estorno não concluiu — ver a seção da Etapa 261.) Antes: 2026-11-20 (**Etapa 259** — a exclusão da requisição lê o registro de linhas baixadas da saída (o desta feature, Etapa 257) e devolve a cada uma; o item "A exclusão da requisição" da Etapa 257 abaixo **estava aberto e foi resolvido** — a regra está na feature 04.) Antes: 2026-11-20 (**Etapa 258** — o estorno do Ajuste sem localização desfaz a diferença, não volta a um valor fixo (C550, `8f0ce1f5`, Fase 2 `3dc41e84`, Fase 5 `1663f022`); os itens "O SET absoluto do total no estorno sem localização" (256) e "C550" (257) abaixo **estavam abertos e foram resolvidos**.) Antes: 2026-11-20 (**Etapa 257** — o estorno da Saída devolve às prateleiras de onde a baixa saiu (C544, `9fda71f7`); a pendência "Estorno de saída que drenou mais de uma localização volta consolidado" abaixo **estava aberta e foi resolvida**.) Antes: 2026-11-20 (**Etapa 256** — o estorno do Ajuste sem localização devolve às prateleiras de onde a baixa saiu (C549, `84f75167`).) Antes: 2026-10-19 (**Etapa 156** — na tela de Movimentações, o seletor **Projeto** diz o motivo quando a lista de projetos volta recusada (C366, `75e772cf`); o motor não muda.) Antes: 2026-10-16 (**Etapa 128 — a contagem por endereço abaixo do retido avisa (C209)**: `aviso_retencao` no `AJUSTE` com localização que deixa o disponível negativo, com a ação de cada retenção; `e62dc05f`, Fase 5 `37110f59` — ver o fim.)
@@ -1090,6 +1092,18 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa295-projeto-da-fila-
 - [x] **Fase 5:** o livro do **estorno** relê o total dentro da seção da trava do material (`cancelarMovimentacao`): a leitura era de antes da trava, e
   uma Saída no meio gravava o *saldo antes* errado (estorno do Ajuste 10 → 7 com Saída de 2 no meio: *7 → 8* num total de 5 para 8; o da Saída, *6 → 10*
   com o total em 9). O total sempre esteve certo; anterior à 295 — `06daad97` (`estornoSaldoAntesNaSecao.api.test.js`, 3).
-- [ ] O relatório *Histórico de movimentações* e a planilha — **fora** (D (295) 1).
+- [ ] O relatório *Histórico de movimentações* e a planilha — **fora** (D (295) 1). *(**Feito na Etapa 296**, `e72b6649`.)*
 
 Testes: `QuantidadeDoAjusteNasTelas.test.js` (Jest, 2), `AlmoxarifadoDashboardSaiuDe.test.js` (Jest, 3, com a régua).
+
+## Etapa 296 — o número do Ajuste no relatório e a lista dos nomes de tipo (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa296-painel-e-historico-de-movimentacoes.md` (B1700). O status não muda (🟢). Só leitura e tela.
+
+- [x] **A régua no servidor:** `server/services/almoxarifado/quantidadeDoMovimento.js` (`numeroDoMovimento`) é a cópia, para o relatório, do `numero`
+  de `client/.../quantidadeDoMovimento.js`; o teste `historicoNumeroDoAjuste.api.test.js` (RN-296.06) avalia o arquivo do cliente e compara as duas —
+  `e72b6649`. O **estorno** copia a `quantidade` do original (`stockService.js`, `'ESTORNO', mov.quantidade`): o estorno de um Ajuste também gravava o
+  novo total do Ajuste; as telas e agora o relatório dizem o que o estorno mudou.
+- [x] **Os nomes de tipo:** a lista da tela Movimentações (`TIPOS`) mora em `client/src/components/almoxarifado/tiposDeMovimento.js`, com os tipos só
+  de exibição (retenção, recebimento, terceiros) — o livro deixa de mostrá-los crus; o filtro *Tipo* não muda — `98b0140d`.
+- [ ] O **extrato** com os mesmos nomes (continua o código gravado, com a cor por prefixo) — **fora** (D (296)).

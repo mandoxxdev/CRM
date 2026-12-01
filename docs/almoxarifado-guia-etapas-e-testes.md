@@ -5,7 +5,7 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 295 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 296 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 30/11/2026: Etapa 281 (Compras) fechada** — na lista de cotações a lixeira só aparece na cotação que ainda não gerou
 > pedido, como o *Gerar pedido* (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 281; decisão B96 de lá).
@@ -15,7 +15,14 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o
 > próximo era o item 5 (saída com lote valida a prateleira do lote, C543) — **feito na Etapa 239**, abaixo.
 >
-> **O desenvolvimento parou aqui: Etapa 294 fechada — 2026-12-01.** **De onde as peças saíram e o projeto da requisição:** o *"Saiu de"* (de quais
+> **O desenvolvimento parou aqui: Etapa 296 fechada — 2026-12-01.** **O painel inicial e o Histórico de movimentações:** o cartão *Últimas
+> movimentações* mostra o selo **ESTORNADA**, o nome dos tipos como a tela Movimentações e a fração com vírgula; o relatório **Histórico de
+> movimentações** (tela e planilha) mostra no Ajuste quanto tirou ou pôs, com a coluna **Saldo antes**. **Sem consulta antes do deploy.** **Nenhum
+> clique foi dado** (roteiro na seção da 296). **Onde parou, exatamente:** a **296 está fechada**; a próxima está no fim do plano da 296.
+> *Antes:* **Etapa 295 fechada — 2026-12-01.** A **Fila de separação** só mostra o projeto da OS quando ele é do mesmo cliente; o cartão *Últimas
+> movimentações* do painel diz de onde as peças saíram, com o sinal certo; o Ajuste mostra quanto tirou ou pôs na tela Movimentações e no Extrato
+> (roteiro na seção da 295). *(Este cabeçalho não tinha sido atualizado no fechamento da 295 — continuava dizendo "Etapa 294"; corrigido aqui.)*
+> *Antes:* **Etapa 294 fechada — 2026-12-01.** **De onde as peças saíram e o projeto da requisição:** o *"Saiu de"* (de quais
 > prateleiras uma Saída ou um Ajuste tirou) aparece também no **Extrato** do material e no relatório **Histórico de movimentações** (tela e
 > planilha); o detalhe da requisição ganha o campo **Projeto**. **Sem consulta antes do deploy.** **Nenhum clique foi dado** (roteiro na seção da
 > 294). **Onde parou, exatamente:** a **294 está fechada**; a próxima está no fim do plano da 294.
@@ -7615,6 +7622,35 @@ calado).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor) provam,
 escrito para você conferir à mão — em especial o passo 1 pela conferência da nota não foi medido na tela.
+## Etapa 296 — O painel inicial com o selo ESTORNADA e o nome dos tipos; o Histórico de movimentações diz quanto o Ajuste tirou ou pôs (ENTREGUE — 2026-12-01)
+
+**Em uma frase:** o cartão *Últimas movimentações* do **painel inicial** passa a mostrar a movimentação estornada com o selo **ESTORNADA**, o nome de
+cada tipo como a tela Movimentações (*Transferência*, *Estorno*, *Reserva* — não mais o nome cru) e a fração com vírgula; e o relatório
+**Histórico de movimentações** (tela e planilha) passa a mostrar no Ajuste quanto o estoque mudou, não o novo total, com a coluna nova **Saldo antes**.
+
+| Antes | Agora |
+|---|---|
+| Painel, *Últimas movimentações*: *TRANSFERENCIA*, *ESTORNO*, *RESERVA*, *AJUSTE_INVENTARIO* (nome cru) | *Transferência*, *Estorno*, *Reserva*, *Ajuste (inventário)* — os nomes da tela Movimentações |
+| Painel: a Saída estornada aparecia igual às outras | Esmaecida, com o selo **ESTORNADA** embaixo do tipo |
+| Painel: Saída de 1,5 → *"−1.5 UN"* | *"−1,5 UN"*; 1500 → *"+1.500 UN"* |
+| Tela **Movimentações**: *RESERVA*, *BLOQUEIO*, *QUARENTENA* (nome cru) | *Reserva*, *Bloqueio*, *Quarentena* (o filtro **Tipo** não muda) |
+| Relatório **Histórico de movimentações** (tela e planilha): Ajuste de 10 para 7 com **Quantidade 7** | **Quantidade 3**, e a coluna nova **Saldo antes** (10) ao lado de **Saldo após** (7) |
+| Ajuste para o mesmo total (10 para 10): *"10"* no relatório, na tela Movimentações, no Extrato e no painel | **0** nas quatro |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Entre como **administrador**. Um material qualquer. **Movimentações → Nova**: Entrada de 10, depois um **Ajuste** para 7.
+2. **Relatórios → Histórico de movimentações**, filtrando pelo material → o Ajuste com **Quantidade 3**, **Saldo antes 10** e **Saldo após 7**; a
+   Entrada com 10, 0 e 10. **Exportar** → a planilha tem as mesmas colunas e números.
+3. Na tela **Movimentações**, estorne o Ajuste (seta curva, com um motivo). Abra o **painel inicial** → no cartão *Últimas movimentações*, o Ajuste
+   aparece esmaecido com o selo **ESTORNADA**, e a linha nova diz **Estorno** (não *ESTORNO*).
+4. **Movimentações → Nova**: uma Saída de 1,5 → no painel, *"−1,5 UN"*.
+5. Uma reserva ou um bloqueio do material aparece como *Reserva* / *Bloqueio* no painel e na tela **Movimentações**.
+6. Um **Ajuste** para o mesmo total que o material já tem → *"0"* no painel, na tela Movimentações, no Extrato e no relatório (antes, o total).
+
+**O que a etapa não cobre:** o **Extrato** do material e a coluna **Tipo** do relatório continuam com o nome gravado do tipo (*SAIDA*,
+*ENTRADA_COMPRA*); a tela Movimentações e o Extrato continuam com o ponto na fração da quantidade — limitação **D (296)** do documento de novidades.
+
 ## Etapa 295 — A Fila de separação só mostra o projeto da OS do mesmo cliente; o painel inicial diz de onde as peças saíram, com o sinal certo (ENTREGUE — 2026-12-01)
 
 **Em uma frase:** a **Fila de separação** deixa de pôr a requisição no projeto de **outro cliente** que o cadastro da OS aponta (segue a regra do

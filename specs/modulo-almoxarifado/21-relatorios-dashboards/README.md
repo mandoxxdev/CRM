@@ -1,5 +1,6 @@
 # 21 — Relatórios, Dashboards e Indicadores
 
+> **+ Etapa 296 (2026-12-01, `e72b6649`, `98b0140d`): o *Histórico de movimentações* (tela e planilha) com a *Quantidade* pela régua das telas (no Ajuste, quanto mudou) e a coluna *Saldo antes*; o cartão *Últimas movimentações* com o selo ESTORNADA, o nome dos tipos e a vírgula (D (295) 1 e 2; B1700)** — seção "Etapa 296", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 295 (2026-12-01, `62e9432c`, `9f118a9f`): o cartão *Últimas movimentações* do painel inicial diz de onde as peças saíram e mostra o sinal pelo saldo (D (294) 1; B1699)** — seção "Etapa 295", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 294 (2026-12-01, `458262f2`, Fase 5 `835ca5b6`): o *Histórico de movimentações* ganha a coluna *Saiu de* (de quais prateleiras a Saída e o Ajuste tiraram), na tela e na planilha (D (261) 4; B1698)** — seção "Etapa 294", no fim; o status não muda (🟡: previsto × realizado).
 
@@ -344,6 +345,23 @@ Fase 5). Fecha o **D (225)**. Só leitura: nenhuma rota, banco, trava ou perfil 
 - [x] **RN-295.05** — o sinal pela diferença do saldo e o número pelo que mudou (`quantidadeDoMovimento`, a mesma régua da tela Movimentações e do
   extrato, spec 03): antes *"-"* só na Saída e *"+"* verde em todo o resto — `9f118a9f`.
 - [x] **RN-295.06** — a leitura das prateleiras falhando: 200 sem o *"Saiu de"* — `62e9432c`.
-- [ ] O relatório *Histórico de movimentações* e a planilha com a quantidade do Ajuste pela mesma régua — **fora** (D (295) 1; continuam com a
-  quantidade gravada, o novo total, ao lado dos saldos).
+- [x] O relatório *Histórico de movimentações* e a planilha com a quantidade do Ajuste pela mesma régua — *feito na Etapa 296* (`e72b6649`). Este item
+  dizia "ao lado dos saldos": **estava errado** — o relatório só tinha *Saldo após*; a coluna *Saldo antes* entrou na 296.
 - Testes: `painelSaiuDe.api.test.js` (4), `AlmoxarifadoDashboardSaiuDe.test.js` (Jest, 3).
+
+## Etapa 296 (2026-12-01) — o Histórico de movimentações com o número da régua; o painel com ESTORNADA e o nome dos tipos
+
+- Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa296-painel-e-historico-de-movimentacoes.md` (B1700). O status não muda (🟡: falta só
+  previsto × realizado).
+- [x] **RN-296.04** — `historico-movimentacoes` (lista e planilha): a coluna *Quantidade* pela régua das telas (`numeroDoMovimento`, cópia no
+  servidor de `quantidadeDoMovimento`): no Ajuste de 10 para 7, **3** (antes 7, o novo total); o estorno de um Ajuste, o que o estorno mudou; sem
+  sinal, numérica — `e72b6649`. O Ajuste para o mesmo total (saldo parado) sai com **0**, não o total gravado (revisão final, nas quatro telas) — `d09205ae`.
+- [x] **RN-296.05** — a coluna *Saldo antes* (`saldo_anterior`) entre *Quantidade* e *Saldo após*, na lista de colunas, na tela e na planilha — `e72b6649`.
+- [x] **RN-296.06** — a paridade: o teste lê o arquivo do cliente e compara as duas réguas numa tabela de casos — `e72b6649`.
+- [x] **RN-296.01** — o cartão do painel com o nome e a cor do tipo pela lista da tela Movimentações (`tiposDeMovimento.js`), com os tipos só de exibição
+  (Reserva, Bloqueio, Quarentena, ...); a tela Movimentações pela mesma lista; o filtro Tipo com as mesmas 11 opções — `98b0140d`.
+- [x] **RN-296.02** — o selo *ESTORNADA* e a linha esmaecida no cartão — `98b0140d`.
+- [x] **RN-296.03** — a quantidade do cartão em pt-BR (*"−1,5 UN"*, *"+1.500 UN"*) — `98b0140d`.
+- [ ] A coluna *Tipo* do relatório e da planilha com o nome (continua o código gravado, *ENTRADA_COMPRA*; um teste o afirma e o filtro *Tipo* do
+  relatório é o código) — **fora** (D (296)).
+- Testes: `historicoNumeroDoAjuste.api.test.js` (7), `AlmoxarifadoDashboardEstornadaETipos.test.js` (Jest, 6).

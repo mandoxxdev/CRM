@@ -78,9 +78,9 @@ ja deixaram de mostrar — o C572 avisa a diferenca). As duas fecham o assunto "
 
 - [x] **T1 (servidor)** — `e72b6649` — `numeroDoMovimento` + o relatorio + a coluna. Teste `server/tests/api/historicoNumeroDoAjuste.api.test.js`
   (RN-296.04, .05, .06, .07; pela rota, pelo export e pelo servico; a paridade lendo o arquivo do cliente).
-- [ ] **T2 (tela)** — `tiposDeMovimento.js`, o cartao (nomes, selo, virgula) e a tela Movimentacoes pela lista. Jest
+- [x] **T2 (tela)** — `98b0140d` (Fase 5 `d09205ae`) — `tiposDeMovimento.js`, o cartao (nomes, selo, virgula) e a tela Movimentacoes pela lista. Jest
   `AlmoxarifadoDashboardEstornadaETipos.test.js` (RN-296.01 a .03) e as suites existentes do painel, da tela Movimentacoes e dos relatorios.
-- [ ] **Integracao** — no T1, o mesmo Ajuste pelo relatorio e pelo `GET /movimentacoes` (saldos iguais; o numero do relatorio = |depois − antes| do
+- [x] **Integracao** — `e72b6649` — no T1, o mesmo Ajuste pelo relatorio e pelo `GET /movimentacoes` (saldos iguais; o numero do relatorio = |depois − antes| do
   livro).
 
 ## Pontos de atencao
@@ -105,3 +105,51 @@ ja deixaram de mostrar — o C572 avisa a diferenca). As duas fecham o assunto "
 5. **[Baixo, absorvido]** Os rotulos dos 11 vem de `TIPOS` (*"Ajuste (inventário)"*), nao da auditoria (*"Ajuste de inventário"*).
 6. **[Info, D (296)]** A coluna *Tipo* do relatorio e da planilha continua com o nome gravado (`ENTRADA_COMPRA`; um teste o afirma) — o cartao dira
    *"Entrada por compra"*. Nenhum consumidor soma a coluna *Quantidade* (a tela formata, a planilha projeta); nenhum teste afirmava a gravada do Ajuste.
+
+## Fase 5 (revisor fresco, adversarial, sondas executadas no scratchpad `e296-f5`, fora do repositorio)
+
+1. **[Medio, reproduzido, corrigido em `d09205ae`]** O Ajuste para o **mesmo total** (ou a prateleira para o que ja tinha) grava o total em `quantidade`
+   com os saldos iguais; a regua tratava o saldo parado como transferencia e mostrava a gravada: o relatorio dizia *Quantidade 10* com *Saldo antes* =
+   *Saldo apos* (contra a nota nova, e somando na planilha); o painel, a tela Movimentacoes e o extrato, *"10"*. Agora o AJUSTE e o AJUSTE_INVENTARIO
+   parados saem com 0, nas duas copias da regua (paridade com os casos novos). A tela Movimentacoes e o extrato escreviam a gravada no ramo sem sinal
+   por conta propria — passam a usar a regua. Testes: o caso pela rota (`historicoNumeroDoAjuste`, 8) e `QuantidadeDoAjusteNasTelas` (+2) e o painel
+   (+1); a sabotagem de cada copia derruba os seus. Anterior a 296 nas telas (desde a 295). O estorno de um Ajuste parado continua com a copiada (D (296) 5).
+2. **[Baixo, declarado D (296) 1]** O extrato tem a propria lista de cores e escreve o tipo cru — a lista unica vale para o painel e a tela Movimentacoes.
+3. **[Cosmetico, nao reproduzido, absorvido]** O selo do painel sem `flexShrink: 0` poderia espremer nome longo — acrescentado em `d09205ae`.
+4. Sem achado: todos os outros tipos gravam saldos cujo |delta| e a quantidade (entradas e saidas pelo motor, inclusive DEVOLUCAO_FORNECEDOR, PERDA e
+   CONSUMO em terceiro, material de cliente, estornos); retencao e transferencia com o total parado; a quantidade ja chega arredondada a 6 casas; a
+   mascara de EPI so toca a justificativa; `cancelado` vem inteiro; todas as classes usadas existem no CSS; `constructor` coberto.
+
+## Divergencias do plano
+
+- O Ajuste parado com 0 (Fase 5) nao estava no plano e mexe tambem na tela Movimentacoes e no extrato (o ramo sem sinal deles).
+- O cabecalho do guia nao tinha sido atualizado no fechamento da 295 (continuava "Etapa 294") — corrigido no fechamento desta.
+
+## Retro (4 numeros)
+
+- Rodadas de correcao ate verde: 2 (Fase 2 — o estorno do Ajuste no teste, antes do commit; Fase 5 — `d09205ae`).
+- Achados: Fase 2 — 6 (3 medios absorvidos, 2 baixos — 1 absorvido, 1 declarado —, 1 informativo declarado). Fase 5 — 1 reproduzido e corrigido,
+  1 declarado, 1 cosmetico absorvido. Ruido: 0.
+- Paralelismo: T1 e T2 sequenciais (o T2 mexe no arquivo que a paridade do T1 le); a Fase 2 rodou com o T1, a Fase 5 com a documentacao.
+- Defeito que escapou: (preencher na etapa seguinte). Da 295: o Ajuste parado com a gravada nas tres telas (achado aqui) e o cabecalho do guia.
+
+## Proxima tarefa detalhada — D (296) 1 e 2: o Extrato com os nomes dos tipos e as telas Movimentacoes e Extrato com virgula
+
+- **O que falta (medido nesta etapa):** o **Extrato** (`client/src/components/almoxarifado/ExtratoMaterialModal.js`, `TIPO_BADGE_EXCECOES` +
+  `tipoBadgeCls` ~:16-33, e `{m.tipo}` ~:300) escreve o tipo cru e tem cores proprias (TRANSFERENCIA na cor do ajuste, DEVOLUCAO na de entrada). A tela
+  **Movimentacoes** (`MovimentacoesAlmoxarifado.js` ~:874-890) e o Extrato (~:308, :322) escrevem quantidade e saldos com ponto (`${m.saldo_anterior}`).
+- **Caminho provavel:** o Extrato passa a usar `tipoDoMovimento` (`tiposDeMovimento.js`, Etapa 296) para o nome e a cor (decidir se a cor por prefixo
+  dos tipos so de exibicao continua — a lista ja da `entrada` aos `ENTRADA_*`); quantidade e saldos pelo `numeroPtBr` (`quantidadeDoMovimento.js`) nas
+  duas telas, inteiros iguais. So tela; Jest com metade positiva (inteiro continua igual) e os testes existentes que leem *"−1.5"* ou o tipo cru no extrato
+  (procurar antes: `grep -rn "SAIDA\b" client/src/components/almoxarifado/Extrato*.test.js`).
+- **Ja pronto, nao reabrir:** a regua do numero (duas copias com paridade), a lista dos tipos, o relatorio com *Saldo antes*.
+- Candidatos depois: a coluna **Tipo** do relatorio com o nome (muda a planilha; o filtro *Tipo* do relatorio e o codigo — talvez uma coluna nova),
+  **D (296)** 5 (o estorno do Ajuste parado), **D (293) 1** (a cadeia da entrega, ~5/1500), **D (289) 2**, **D (287) 1**.
+
+## Verificacao (rodada depois de `d09205ae`, o ultimo commit de codigo, cada suite sozinha)
+
+- `npm run test:api` (`NODE_OPTIONS=--max-old-space-size=4096`): **711/715 arquivos OK**. Os 4: os aceitos, de outro desenvolvedor
+  (`listasNotificacoesPortao`, `propostaBilingueTemplate`, `propostaModeloPortao`, `propostaPdfExigeLogin`); nenhum `ENOBUFS` nesta rodada.
+  `historicoNumeroDoAjuste` 8/8, `relatoriosRegistro` e `saiuDeNoExtratoEHistorico` verdes dentro dela.
+- `npm run test:almoxarifado`: **44 passou, 0 falhou**. `test:validation` 4/0, `test:safealter` 3/0, `test:sqlite` 16/0.
+- Cliente: Jest **282/282 suites, 3579/3579 testes**; build `CI=true` **Compiled successfully**.
