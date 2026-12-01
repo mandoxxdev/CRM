@@ -5,16 +5,21 @@
  */
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import { FiDownload } from 'react-icons/fi';
 import api from '../../services/api';
-import { montarComparacao, MIN_COMPARAR, MAX_COMPARAR } from './comparacaoDeCotacoes';
+import { exportMultipleSheets } from '../../utils/exportExcel';
+import {
+  montarComparacao, planilhaDaComparacao, MIN_COMPARAR, MAX_COMPARAR,
+  LITERAL_NAO_COTADO, LITERAL_SEM_PRECO, LITERAL_UNIDADES_DIFERENTES,
+} from './comparacaoDeCotacoes';
 
 export const LITERAL_QUANTIDADE = 'Escolha de 2 a 6 cotações na aba Cotações para comparar.';
 export const LITERAL_FALHA = 'Não foi possível carregar as cotações para comparar.';
-export const LITERAL_NAO_COTADO = 'não cotado';
-export const LITERAL_SEM_PRECO = 'sem preço';
+// Etapa 305: estas três moram em `comparacaoDeCotacoes.js` (a planilha usa as mesmas) e são re-exportadas daqui.
+export { LITERAL_NAO_COTADO, LITERAL_SEM_PRECO, LITERAL_UNIDADES_DIFERENTES };
 export const LITERAL_MENOR_PRECO = 'menor preço';
 export const LITERAL_VENCIDA = 'Vencida';
-export const LITERAL_UNIDADES_DIFERENTES = 'Unidades diferentes — compare com cuidado';
 export const LITERAL_SEM_ITENS = 'Cotação sem itens — só o valor total';
 export const LITERAL_VOLTAR = 'Voltar para Cotações';
 
@@ -63,16 +68,33 @@ const CompararCotacoes = () => {
     let vivo = true;
     setCotacoes(null); setFalhou(false);
     Promise.all(ids.map((id) => api.get(`/compras/cotacoes/${id}`).then((r) => r.data)))
-      .then((lista) => { if (vivo) setCotacoes(lista); })
+      .then((lista) => { if (vivo) setCotacoes({ chave: ids.join(','), lista }); })
       .catch(() => { if (vivo) setFalhou(true); });
     return () => { vivo = false; };
   }, [ids, quantidadeValida]);
 
-  const comparacao = useMemo(() => (cotacoes ? montarComparacao(cotacoes, hojeLocalISO()) : null), [cotacoes]);
+  // Etapa 305 (Fase 2, 4): a lista lida vem com os ids que a pediram; na troca de URL, o render antes do efeito nao mostra (nem
+  // exporta) a comparacao anterior — so a que bate com os ids da URL.
+  const chaveAtual = ids.join(',');
+  const comparacao = useMemo(
+    () => (cotacoes && cotacoes.chave === chaveAtual ? montarComparacao(cotacoes.lista, hojeLocalISO()) : null),
+    [cotacoes, chaveAtual],
+  );
 
   const voltar = (
     <Link to="/compras/cotacoes" data-testid="comparar-voltar">{LITERAL_VOLTAR}</Link>
   );
+
+  // Etapa 305 (RN-305.01/02): a comparação da tela em planilha — a mesma `comparacao` que desenha a tabela, nada recalculado.
+  const exportar = () => {
+    try {
+      exportMultipleSheets(planilhaDaComparacao(comparacao), `comparacao-cotacoes-${hojeLocalISO()}`);
+      toast.success('Exportação realizada com sucesso!');
+    } catch (e) {
+      toast.error('Erro ao exportar dados');
+    }
+  };
+  const mostraTabela = quantidadeValida && !falhou && Boolean(comparacao);
 
   let corpo;
   if (!quantidadeValida) {
@@ -168,7 +190,15 @@ const CompararCotacoes = () => {
     <div className="compras-container" data-testid="comparar-cotacoes">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
         <h2 style={{ margin: 0 }}>Comparar cotações</h2>
-        {voltar}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          {mostraTabela && (
+            <button type="button" className="btn-secondary" data-testid="btn-exportar-comparacao"
+              title="Exportar para Excel" onClick={exportar}>
+              <FiDownload /> Exportar Excel
+            </button>
+          )}
+          {voltar}
+        </div>
       </div>
       <p style={{ marginTop: 0 }}>Só consulta: nada é gravado. O menor preço unitário de cada material aparece destacado.</p>
       {corpo}

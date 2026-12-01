@@ -2,7 +2,8 @@
  * Etapa 304 (RN-304.03 a 06, B100, B101) — a conta da comparacao de cotacoes, sem tela.
  * A tela (`CompararCotacoes.js`) so desenha o que `montarComparacao` devolve; as regras do destaque moram aqui.
  */
-import { montarComparacao } from './comparacaoDeCotacoes';
+import * as XLSX from 'xlsx';
+import { montarComparacao, planilhaDaComparacao } from './comparacaoDeCotacoes';
 
 const HOJE = '2026-12-01';
 const cot = (id, extra = {}) => ({
@@ -152,5 +153,125 @@ describe('Etapa 304 — montarComparacao', () => {
     expect(r.colunas.map((c) => c.semItens)).toEqual([false, false, true]);
     expect(r.colunas.map((c) => c.cotados)).toEqual([1, 2, 0]);
     expect(r.colunas[2].valor_total).toBe(1500);
+  });
+});
+
+/**
+ * Etapa 305 (RN-305.03 a 06, B104) — a planilha da comparacao. Traduz o retorno de `montarComparacao`; o destaque vem de
+ * `cel.menor`, nunca recalculado aqui.
+ */
+describe('Etapa 305 — planilhaDaComparacao', () => {
+  const folha = (folhas, nome) => folhas.find((f) => f.name === nome).data;
+
+  test('(305p1) RN-305.02/04 duas folhas; Comparação com 3 colunas por cotacao na ordem da tela, numero como numero', () => {
+    const r = montarComparacao([
+      cot(1, { itens: [item(50, 10, { quantidade: 2 }), item(51, 3)] }),
+      cot(2, { itens: [item(50, 9.5, { quantidade: 4 })] }),
+    ], HOJE);
+    const folhas = planilhaDaComparacao(r);
+    expect(folhas.map((f) => f.name)).toEqual(['Comparação', 'Cotações']);
+    const linhas = folha(folhas, 'Comparação');
+    expect(Object.keys(linhas[0])).toEqual([
+      'Material', 'Preço unit. COT-1', 'Qtd COT-1', 'Un COT-1', 'Preço unit. COT-2', 'Qtd COT-2', 'Un COT-2',
+      'Menor preço', 'Fornecedor do menor preço',
+    ]);
+    expect(linhas[0]).toEqual({
+      Material: 'M-50 — Material 50', 'Preço unit. COT-1': 10, 'Qtd COT-1': 2, 'Un COT-1': 'UN',
+      'Preço unit. COT-2': 9.5, 'Qtd COT-2': 4, 'Un COT-2': 'UN', 'Menor preço': 9.5, 'Fornecedor do menor preço': 'Fornecedor 2',
+    });
+    // material que a cotacao 2 nao tem: "não cotado", sem quantidade nem unidade; sem destaque (so uma com preco)
+    expect(linhas[1]).toEqual({
+      Material: 'M-51 — Material 51', 'Preço unit. COT-1': 3, 'Qtd COT-1': 1, 'Un COT-1': 'UN',
+      'Preço unit. COT-2': 'não cotado', 'Qtd COT-2': '', 'Un COT-2': '', 'Menor preço': '', 'Fornecedor do menor preço': '',
+    });
+  });
+
+  test('(305p2) RN-305.04 sem preço, empate, unidades diferentes, unidade mista e "2 linhas"', () => {
+    const r = montarComparacao([
+      cot(1, { itens: [item(50, 5), item(51, 0), item(52, 7, { unidade: 'KG' }), item(53, 2, { unidade: 'UN' }), item(53, 3, { unidade: 'CX' }), item(54, 1), item(54, 2)] }),
+      cot(2, { fornecedor_nome: '', itens: [item(50, 5), item(51, 4), item(52, 6, { unidade: 'UN' }), item(53, 1), item(54, 1)] }),
+    ], HOJE);
+    const [l50, l51, l52, l53, l54] = folha(planilhaDaComparacao(r), 'Comparação');
+    // empate: os dois; fornecedor vazio cai para o rotulo da cotacao
+    expect([l50['Menor preço'], l50['Fornecedor do menor preço']]).toEqual([5, 'Fornecedor 1 / COT-2']);
+    // preco zero: "sem preço" com a quantidade e a unidade; nao disputa (so uma com preco -> sem destaque)
+    expect([l51['Preço unit. COT-1'], l51['Qtd COT-1'], l51['Un COT-1'], l51['Menor preço']]).toEqual(['sem preço', 1, 'UN', '']);
+    // unidades diferentes na linha: o aviso no lugar do fornecedor, sem menor preco
+    expect([l52['Menor preço'], l52['Fornecedor do menor preço']]).toEqual(['', 'Unidades diferentes — compare com cuidado']);
+    // unidade mista dentro da cotacao: sem quantidade, as unidades juntas e as 2 linhas
+    expect([l53['Preço unit. COT-1'], l53['Qtd COT-1'], l53['Un COT-1']]).toEqual([2, '', 'UN / CX (2 linhas)']);
+    // material repetido na mesma unidade: soma e "(2 linhas)"
+    expect([l54['Qtd COT-1'], l54['Un COT-1']]).toEqual([2, 'UN (2 linhas)']);
+  });
+
+  test('(305p3) RN-305.03 rotulo: numero vazio vira #id; rotulo repetido ganha (#id) e nenhuma coluna se perde', () => {
+    const r = montarComparacao([
+      cot(7, { numero: 'COT-X', itens: [item(50, 1)] }),
+      cot(8, { numero: 'COT-X', itens: [item(50, 2)] }),
+      cot(9, { numero: null, itens: [item(50, 3)] }),
+    ], HOJE);
+    const folhas = planilhaDaComparacao(r);
+    const chaves = Object.keys(folha(folhas, 'Comparação')[0]);
+    expect(chaves.filter((k) => k.startsWith('Preço unit.'))).toEqual(['Preço unit. COT-X', 'Preço unit. COT-X (#8)', 'Preço unit. #9']);
+    expect(folha(folhas, 'Comparação')[0]['Preço unit. COT-X (#8)']).toBe(2);
+    expect(folha(folhas, 'Cotações').map((c) => c['Cotação'])).toEqual(['COT-X', 'COT-X (#8)', '#9']);
+  });
+
+  test('(305p4) RN-305.05 folha Cotações: datas, vencida, situacao, itens e valor total como numero', () => {
+    const r = montarComparacao([
+      cot(1, { validade: '2026-11-30', status: 'rejeitado', valor_total: 36.5, itens: [item(50, 1)] }),
+      cot(2, { data_cotacao: null, validade: null, status: null, valor_total: null, fornecedor_nome: null, itens: [item(50, 1), item(51, 1)] }),
+      cot(3, { status: 'em_analise', valor_total: '1500.25' }),
+    ], HOJE);
+    expect(folha(planilhaDaComparacao(r), 'Cotações')).toEqual([
+      { 'Cotação': 'COT-1', Fornecedor: 'Fornecedor 1', Data: '20/11/2026', Validade: '30/11/2026', Vencida: 'Sim', 'Situação': 'Rejeitado',
+        'Itens cotados': 1, 'Materiais na comparação': 2, 'Valor total': 36.5 },
+      { 'Cotação': 'COT-2', Fornecedor: '', Data: '', Validade: '', Vencida: 'Não', 'Situação': 'Em análise',
+        'Itens cotados': 2, 'Materiais na comparação': 2, 'Valor total': 0 },
+      { 'Cotação': 'COT-3', Fornecedor: 'Fornecedor 3', Data: '20/11/2026', Validade: '10/12/2026', Vencida: 'Não', 'Situação': 'Em análise',
+        'Itens cotados': 0, 'Materiais na comparação': 2, 'Valor total': 1500.25 },
+    ]);
+  });
+
+  test('(305p5) RN-305.06 com o xlsx de verdade: preco, quantidade, menor preco e total gravados como numero (tipo n)', () => {
+    const r = montarComparacao([
+      cot(1, { valor_total: 20, itens: [item(50, 10, { quantidade: 2 })] }),
+      cot(2, { valor_total: 19, itens: [item(50, 9.5, { quantidade: 2 })] }),
+    ], HOJE);
+    const [comparacao, cotacoes] = planilhaDaComparacao(r);
+    const ws = XLSX.utils.json_to_sheet(comparacao.data);
+    // linha 2 (a 1 e o titulo): B=preco COT-1, C=qtd COT-1, E=preco COT-2, H=menor preco
+    expect(['B2', 'C2', 'E2', 'H2'].map((c) => [ws[c].t, ws[c].v])).toEqual([['n', 10], ['n', 2], ['n', 9.5], ['n', 9.5]]);
+    expect([ws.A1.v, ws.H1.v]).toEqual(['Material', 'Menor preço']);
+    const ws2 = XLSX.utils.json_to_sheet(cotacoes.data);
+    expect([ws2.I1.v, ws2.I2.t, ws2.I2.v, ws2.G2.t]).toEqual(['Valor total', 'n', 20, 'n']);
+  });
+});
+
+describe('Etapa 305 — planilhaDaComparacao, Fase 2', () => {
+  test('(305p6) Fase 2 (2) a 1a linha "não cotado" na cotacao A: toda linha tem toda chave, titulos na ordem (xlsx real)', () => {
+    const r = montarComparacao([
+      cot(1, { itens: [item(51, 3)] }),
+      cot(2, { itens: [item(50, 9), item(51, 4)] }),
+    ], HOJE);
+    // a 1a linha da tabela e o 51 (aparece primeiro na cotacao 1); o 50 so a 2 cotou
+    const data = planilhaDaComparacao(r)[0].data;
+    const chaves = Object.keys(data[0]);
+    for (const row of data) expect(Object.keys(row)).toEqual(chaves);
+    const ws = XLSX.utils.json_to_sheet(data);
+    expect(['A1', 'B1', 'C1', 'D1', 'E1', 'F1', 'G1', 'H1', 'I1'].map((c) => ws[c].v)).toEqual([
+      'Material', 'Preço unit. COT-1', 'Qtd COT-1', 'Un COT-1', 'Preço unit. COT-2', 'Qtd COT-2', 'Un COT-2', 'Menor preço', 'Fornecedor do menor preço',
+    ]);
+    expect([ws.B3.v, ws.C3.v, ws.D3.v, ws.E3.v]).toEqual(['não cotado', '', '', 9]);
+  });
+
+  test('(305p7) Fase 2 (3) nenhuma cotacao com itens: a folha Comparação tem uma linha que explica, com os titulos', () => {
+    const r = montarComparacao([cot(1), cot(2)], HOJE);
+    const [comparacao, cotacoes] = planilhaDaComparacao(r);
+    expect(comparacao.data).toEqual([{
+      Material: 'Nenhuma das cotações tem itens', 'Preço unit. COT-1': '', 'Qtd COT-1': '', 'Un COT-1': '',
+      'Preço unit. COT-2': '', 'Qtd COT-2': '', 'Un COT-2': '', 'Menor preço': '', 'Fornecedor do menor preço': '',
+    }]);
+    expect(cotacoes.data.map((c) => c['Materiais na comparação'])).toEqual([0, 0]);
   });
 });

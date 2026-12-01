@@ -11,13 +11,15 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '../../App';
 import api from '../../services/api';
-import { idsDaBusca, LITERAL_QUANTIDADE, LITERAL_FALHA } from './CompararCotacoes';
+import { toast } from 'react-toastify';
+import { exportMultipleSheets } from '../../utils/exportExcel';
+import { idsDaBusca, LITERAL_QUANTIDADE, LITERAL_FALHA, LITERAL_NAO_COTADO, LITERAL_SEM_PRECO } from './CompararCotacoes';
 
 jest.mock('../../services/api', () => ({
   __esModule: true,
   default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), patch: jest.fn(), delete: jest.fn() },
 }));
-jest.mock('../../utils/exportExcel', () => ({ exportToExcel: jest.fn() }));
+jest.mock('../../utils/exportExcel', () => ({ exportToExcel: jest.fn(), exportMultipleSheets: jest.fn() }));
 jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn(), info: jest.fn(), warn: jest.fn(), warning: jest.fn() },
   ToastContainer: () => null,
@@ -224,5 +226,71 @@ describe('Etapa 304 — Comparar cotações', () => {
     expect(idsDaBusca('?ids=5,-3')).toEqual([]);
     expect(idsDaBusca('?ids=0,5')).toEqual([]);
     expect(idsDaBusca('')).toEqual([]);
+  });
+});
+
+/**
+ * Etapa 305 (RN-305.01/02) — o botao "Exportar Excel" da comparacao, pela URL real. A planilha em si (colunas, numeros) e
+ * provada em `comparacaoDeCotacoes.test.js` com o `xlsx` de verdade; aqui, que o botao passa a comparacao DA TELA ao helper.
+ */
+describe('Etapa 305 — Exportar a comparação', () => {
+  const hoje = () => {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  };
+  const clicarExportar = async () => {
+    await act(async () => { porTestId('btn-exportar-comparacao').click(); });
+  };
+
+  test('(305t1) RN-305.01/02 com a tabela: o botao exporta as duas folhas da comparacao da tela, com o nome do dia', async () => {
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,3042');
+    const botao = porTestId('btn-exportar-comparacao');
+    expect(botao.textContent.trim()).toBe('Exportar Excel');
+    await clicarExportar();
+    expect(exportMultipleSheets).toHaveBeenCalledTimes(1);
+    const [folhas, nome] = exportMultipleSheets.mock.calls[0];
+    expect(nome).toBe(`comparacao-cotacoes-${hoje()}`);
+    expect(folhas.map((f) => f.name)).toEqual(['Comparação', 'Cotações']);
+    expect(folhas[0].data.map((l) => l.Material)).toEqual(['ALM-30401 — Chapa 30401', 'ALM-30402 — Chapa 30402', 'ALM-30403 — Chapa 30403']);
+    expect(folhas[0].data[0]).toMatchObject({
+      'Preço unit. COT-3041': 10, 'Preço unit. COT-3042': 9.25, 'Menor preço': 9.25, 'Fornecedor do menor preço': 'Parafusos Sul',
+    });
+    expect(folhas[0].data[1]['Preço unit. COT-3042']).toBe(LITERAL_NAO_COTADO);
+    expect(folhas[1].data.map((c) => [c['Cotação'], c.Vencida, c['Situação'], c['Valor total']]))
+      .toEqual([['COT-3041', 'Não', 'Em análise', 50], ['COT-3042', 'Sim', 'Rejeitado', 36.5]]);
+    expect(toast.success).toHaveBeenCalledWith('Exportação realizada com sucesso!');
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  test('(305t2) RN-305.01 sem tabela (quantidade invalida, falha, carregando) nao ha botao; com a tabela ha', async () => {
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041');
+    expect([porTestId('comparar-erro') !== null, porTestId('btn-exportar-comparacao')]).toEqual([true, null]);
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,9999');
+    expect([porTestId('comparar-erro').textContent, porTestId('btn-exportar-comparacao')]).toEqual([LITERAL_FALHA, null]);
+    api.get.mockImplementation(() => new Promise(() => {}));
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,3042');
+    expect([container.textContent.includes('Carregando...'), porTestId('btn-exportar-comparacao')]).toEqual([true, null]);
+  });
+
+  test('(305t3) RN-305.01 a exportacao falha: toast de erro, sem o de sucesso', async () => {
+    exportMultipleSheets.mockImplementationOnce(() => { throw new Error('disco cheio'); });
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,3042');
+    await clicarExportar();
+    expect(toast.error).toHaveBeenCalledWith('Erro ao exportar dados');
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  test('(305t4) trocar de comparacao: o botao exporta a nova, nunca a anterior', async () => {
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,3042');
+    await act(async () => { navegar('/compras/cotacoes/comparar?ids=3044,3042'); });
+    await esperarEfeitos();
+    await esperarEfeitos();
+    await clicarExportar();
+    const [folhas] = exportMultipleSheets.mock.calls[0];
+    expect(folhas[1].data.map((c) => c['Cotação'])).toEqual(['COT-3044', 'COT-3042']);
+    // 30401 em UN (3044) e KG (3042): o aviso no lugar do fornecedor, como na tela; e o preco sem destaque
+    expect(folhas[0].data[0]['Fornecedor do menor preço']).toBe('Unidades diferentes — compare com cuidado');
+    expect(LITERAL_SEM_PRECO).toBe('sem preço');
   });
 });

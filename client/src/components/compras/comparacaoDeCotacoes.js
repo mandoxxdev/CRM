@@ -97,3 +97,85 @@ export function montarComparacao(cotacoes, hojeISO) {
 
   return { colunas, linhas };
 }
+
+/** Literais da comparacao que a tela e a planilha dividem (Etapa 305: movidas de `CompararCotacoes.js`, que as re-exporta). */
+export const LITERAL_NAO_COTADO = 'não cotado';
+export const LITERAL_SEM_PRECO = 'sem preço';
+export const LITERAL_UNIDADES_DIFERENTES = 'Unidades diferentes — compare com cuidado';
+export const LITERAL_PLANILHA_SEM_MATERIAIS = 'Nenhuma das cotações tem itens';
+
+const SITUACAO = { em_analise: 'Em análise', aprovado: 'Aprovado', rejeitado: 'Rejeitado', cancelado: 'Cancelado' };
+const dataBRouVazio = (v) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ''));
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+};
+
+/**
+ * Etapa 305 (RN-305.02 a 06, B104) — a comparacao em duas folhas para o `exportMultipleSheets`. Recebe o retorno de
+ * `montarComparacao` e so traduz: o destaque e o de `cel.menor` (nao recalcula). Preco, quantidade, menor preco, itens e
+ * valor total saem como `number` — o `json_to_sheet` os grava como celula numerica.
+ */
+export function planilhaDaComparacao(comparacao) {
+  const { colunas = [], linhas = [] } = comparacao || {};
+  // RN-305.03: o rotulo da cotacao nos titulos; repetido ganha "(#id)" — chave repetida no json_to_sheet apaga uma coluna.
+  const usados = new Set();
+  const rotulos = {};
+  for (const c of colunas) {
+    let r = c.numero ? String(c.numero) : `#${c.id}`;
+    if (usados.has(r)) r = `${r} (#${c.id})`;
+    usados.add(r);
+    rotulos[c.id] = r;
+  }
+
+  const folhaComparacao = linhas.map((l) => {
+    const row = { Material: l.rotulo };
+    const vencedores = [];
+    let menorPreco = '';
+    for (const c of colunas) {
+      const r = rotulos[c.id];
+      const cel = l.celulas[c.id];
+      if (!cel) {
+        row[`Preço unit. ${r}`] = LITERAL_NAO_COTADO;
+        row[`Qtd ${r}`] = '';
+        row[`Un ${r}`] = '';
+        continue;
+      }
+      row[`Preço unit. ${r}`] = cel.preco === null ? LITERAL_SEM_PRECO : cel.preco;
+      row[`Qtd ${r}`] = cel.quantidade === null ? '' : cel.quantidade;
+      row[`Un ${r}`] = cel.linhas > 1 ? `${cel.unidade} (${cel.linhas} linhas)` : cel.unidade;
+      if (cel.menor) {
+        vencedores.push(c.fornecedor_nome || r);
+        menorPreco = cel.preco;
+      }
+    }
+    row['Menor preço'] = menorPreco;
+    row['Fornecedor do menor preço'] = l.unidadesDiferentes ? LITERAL_UNIDADES_DIFERENTES : vencedores.join(' / ');
+    return row;
+  });
+
+  // Fase 2 (3): sem material nenhum (todas as cotacoes sem itens) o json_to_sheet de [] sairia sem titulo — uma linha explica.
+  if (folhaComparacao.length === 0) {
+    const vazia = { Material: LITERAL_PLANILHA_SEM_MATERIAIS };
+    for (const c of colunas) {
+      const r = rotulos[c.id];
+      vazia[`Preço unit. ${r}`] = ''; vazia[`Qtd ${r}`] = ''; vazia[`Un ${r}`] = '';
+    }
+    vazia['Menor preço'] = '';
+    vazia['Fornecedor do menor preço'] = '';
+    folhaComparacao.push(vazia);
+  }
+
+  const folhaCotacoes = colunas.map((c) => ({
+    'Cotação': rotulos[c.id],
+    Fornecedor: c.fornecedor_nome || '',
+    Data: dataBRouVazio(c.data_cotacao),
+    Validade: dataBRouVazio(c.validade),
+    Vencida: c.vencida ? 'Sim' : 'Não',
+    'Situação': c.status ? (SITUACAO[c.status] || c.status) : SITUACAO.em_analise,
+    'Itens cotados': c.cotados,
+    'Materiais na comparação': linhas.length,
+    'Valor total': Number(c.valor_total) || 0,
+  }));
+
+  return [{ name: 'Comparação', data: folhaComparacao }, { name: 'Cotações', data: folhaCotacoes }];
+}
