@@ -17,9 +17,15 @@ Medido antes (Fase 0, sobre `2cdf106b`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Comparar cotacoes lado a lado (selecao na aba, tela de comparacao, menor preco destacado, total por cotacao) | 1h30 | Etapa 214 historico de precos 1,8 h (com rota nova); aqui so tela, sem rota | 1h30 | Etapa 304, `docs/superpowers/plans/2026-12-01-compras-etapa304-comparar-cotacoes.md` | — | — | — | — |
+| 1 | Comparar cotacoes lado a lado (selecao na aba, tela de comparacao, menor preco destacado, total por cotacao) | 1h30 | Etapa 214 historico de precos 1,8 h (com rota nova); aqui so tela, sem rota | 1h30 | Etapa 304, `docs/superpowers/plans/2026-12-01-compras-etapa304-comparar-cotacoes.md` | horas.js, grupo "Etapa 304" | 0,7 h | 45min | `9d571180`, `b799ac77`, `63c20ef1`, `22e43391`, `04c8c8d5` |
 
 Minimo de 45min por item (pedido do pacote).
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 304=Etapa 304|comparar cotac"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,7 h pelo horas.js (grupo "Etapa 304", depois do commit de fechamento `04c8c8d5`), arredondada para cima: 45min.
+Estimado 1h30, realizado 45min: so tela, sem rota nova; o grosso do tempo foi a suite inteira (que o horas.js nao conta como sessao).
+Conclusao para o WhatsApp: `conclusao_2026-12-01_comparar-cotacoes.txt`.
