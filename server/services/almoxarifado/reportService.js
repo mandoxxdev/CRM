@@ -11,7 +11,7 @@ const { TIPOS_SAIDA, TIPOS_DEVOLUCAO } = require('./movementTypes');
 const { residualSemLote } = require('./lotService');
 const { QTD_DO_ITEM_SQL } = require('./receiptNotificationService');
 const { anexarPrateleirasDaBaixa, textoSaiuDe } = require('./prateleirasDaBaixa'); // Etapa 294 (B1698)
-const { numeroDoMovimento } = require('./quantidadeDoMovimento'); // Etapa 296 (B1700): o numero da regua das telas
+const { numeroDoMovimento, anexarTipoDoOriginal } = require('./quantidadeDoMovimento'); // Etapa 296 (B1700): o numero da regua das telas
 const { nomeDoTipo, codigoDoTipo } = require('./tiposDeMovimento'); // Etapa 297 (B1701): o nome do tipo da lista unica do cliente (copia com paridade)
 const { loteImpedidoSql, predicadoLoteImpedidoSql, predicadoLoteVencidoSql } = require('./loteImpedido'); // Etapa 225 (B1488); 227
 const { situacaoDoLote } = require('./situacaoDoLote'); // Etapa 227 (B1499)
@@ -317,12 +317,14 @@ async function relatorioHistoricoMovimentacoes(db, filters = {}) {
   // (um helper so: `prateleirasDaBaixa`). Montada em JS depois do SELECT (`COLUNAS_MONTADAS_EM_JS` da varredura do registro). Sem registro, null.
   const linhas = await dbAll(db, sql, params);
   await anexarPrateleirasDaBaixa(db, linhas);
+  await anexarTipoDoOriginal(db, linhas); // Etapa 300 (D (298) 2, RN-300.01, B1704): o estorno do Ajuste parado conta 0; o campo sai depois
   // Etapa 296 (D (295) 1, RN-296.04, B1700): a coluna Quantidade pela regua das telas (Movimentacoes, extrato, painel) — o AJUSTE grava o NOVO
   // total; aqui sai quanto o estoque mudou (|depois − antes|; parado, a gravada), sem sinal (o sentido se le em Saldo antes e Saldo apos).
   // Etapa 297 (D (296) 1, RN-297.02, B1701): a coluna Tipo com o nome (o painel e a tela Movimentacoes ja escreviam); o codigo continua em `tipo`
   // (coluna "Código do tipo": o Grupo e a nota falam em codigo; o filtro Tipo de movimento aceita o nome ou o codigo).
   for (const l of linhas) {
     l.saiu_de = textoSaiuDe(l.prateleiras); delete l.prateleiras; l.quantidade = numeroDoMovimento(l); l.tipo_nome = nomeDoTipo(l.tipo);
+    delete l.tipo_original;
   }
   return linhas;
 }

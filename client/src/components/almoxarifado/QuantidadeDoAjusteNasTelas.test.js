@@ -111,3 +111,39 @@ describe('Etapa 296 (Fase 5): o Ajuste que não muda o total', () => {
     expect(tr.querySelectorAll('td')[2].textContent).toMatch(/^4 PC/);
   });
 });
+
+// Etapa 300 (D (298) 2, RN-300.01, B1704): o ESTORNO do Ajuste parado copia o total (10) e tambem fica parado — as telas mostravam "10 PC". O
+// servidor manda `tipo_original` (o tipo do movimento estornado); a régua conta o estorno de AJUSTE/AJUSTE_INVENTARIO parado como o proprio: 0. O
+// estorno da transferência parada continua com a movida; o estorno sem original achado, com a gravada.
+describe('Etapa 300: o estorno do Ajuste que não mudou o total', () => {
+  const ESTORNOS = [
+    { id: 23, tipo: 'ESTORNO', tipo_original: 'AJUSTE', quantidade: 10, saldo_anterior: 10, saldo_posterior: 10 },
+    { id: 22, tipo: 'ESTORNO', tipo_original: 'TRANSFERENCIA', quantidade: 4, saldo_anterior: 10, saldo_posterior: 10 },
+    { id: 21, tipo: 'ESTORNO', tipo_original: null, quantidade: 6, saldo_anterior: 10, saldo_posterior: 10 },
+  ].map((m) => ({ ...MOVS[0], ...m }));
+  beforeEach(() => {
+    api.get.mockImplementation((url) => {
+      if (url === '/almoxarifado/movimentacoes') return Promise.resolve({ data: ESTORNOS });
+      if (url === '/almoxarifado/materiais/5/extrato') {
+        return Promise.resolve({ data: { material: MATERIAL, saldos_localizacao: [], movimentacoes: ESTORNOS, reservas: [] } });
+      }
+      return Promise.resolve({ data: [] });
+    });
+  });
+
+  test('tela Movimentações: o estorno do Ajuste parado "0 PC"; o da transferência "4 PC"; sem original, "6 PC"', async () => {
+    await act(async () => { root.render(<MemoryRouter><MovimentacoesAlmoxarifado /></MemoryRouter>); });
+    const [aj, tr, sem] = linhas('.almox-table tbody tr');
+    expect(aj.querySelectorAll('td')[3].textContent).toMatch(/^0 PC/);
+    expect(tr.querySelectorAll('td')[3].textContent).toMatch(/^4 PC/);
+    expect(sem.querySelectorAll('td')[3].textContent).toMatch(/^6 PC/);
+  });
+
+  test('extrato do material: o estorno do Ajuste parado "0 PC"; o da transferência "4 PC"; sem original, "6 PC"', async () => {
+    await act(async () => { root.render(<ExtratoMaterialModal materialId={5} onClose={() => {}} />); });
+    const [aj, tr, sem] = linhas('tbody tr').slice(-3);
+    expect(aj.querySelectorAll('td')[2].textContent).toMatch(/^0 PC/);
+    expect(tr.querySelectorAll('td')[2].textContent).toMatch(/^4 PC/);
+    expect(sem.querySelectorAll('td')[2].textContent).toMatch(/^6 PC/);
+  });
+});

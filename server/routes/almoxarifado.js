@@ -26,6 +26,7 @@ const alertRegistry = require('../services/almoxarifado/alertRegistry');
 const requisitionReminderService = require('../services/almoxarifado/requisitionReminderService');
 const requisitionService = require('../services/almoxarifado/requisitionService');
 const { anexarPrateleirasDaBaixa } = require('../services/almoxarifado/prateleirasDaBaixa'); // Etapa 294 (B1698)
+const { anexarTipoDoOriginal } = require('../services/almoxarifado/quantidadeDoMovimento'); // Etapa 300 (D (298) 2, B1704)
 // Etapa 114 (C229): a requisicao com item de material inativo (envio do rascunho).
 const requisicaoMaterialInativo = require('../services/almoxarifado/requisicaoMaterialInativo');
 const { proximoCodigoLocalizacao } = require('../services/almoxarifado/localizacaoCodigo');
@@ -584,6 +585,14 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
                   } catch (e) {
                     console.error('[almoxarifado] painel: prateleiras da baixa:', e.message);
                     for (const u of ultimas) u.prateleiras = [];
+                  }
+                  // Etapa 300 (D (298) 2, RN-300.03, B1704): o tipo do original no ESTORNO — a regua da tela zera o estorno do Ajuste parado.
+                  // Falhando, o painel responde sem ele (o estorno mostra a gravada, como antes).
+                  try {
+                    await anexarTipoDoOriginal(db, ultimas);
+                  } catch (e) {
+                    console.error('[almoxarifado] painel: tipo do original:', e.message);
+                    for (const u of ultimas) u.tipo_original = null;
                   }
                   stats.ultimasMovimentacoes = mascararMovimentacoes(ultimas, req.user);
 
@@ -1431,6 +1440,7 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
       if (err) return res.status(500).json({ error: err.message });
       try {
         await anexarPrateleirasDaBaixa(db, rows);
+        await anexarTipoDoOriginal(db, rows); // Etapa 300 (D (298) 2, RN-300.03, B1704)
       } catch (e) {
         return res.status(500).json({ error: e.message });
       }

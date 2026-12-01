@@ -11,6 +11,7 @@ const multer = multerComLimiteNoErro(require('multer'));
 // global (services/errosApi.js) responde 400 com ESTE texto (sem isso, 500 generico).
 const { erroComMensagemUsuario } = require('../../services/errosApi');
 const { anexarPrateleirasDaBaixa } = require('../../services/almoxarifado/prateleirasDaBaixa'); // Etapa 294 (B1698)
+const { anexarTipoDoOriginal } = require('../../services/almoxarifado/quantidadeDoMovimento'); // Etapa 300 (D (298) 2, B1704)
 // Etapa 215 (RN-215.02): as gravacoes de categoria saem do Almoxarifado (o cadastro e do Compras).
 const { recusarCategoriasNoAlmoxarifado } = require('../../services/compras/cadastroDeMaterial');
 const XLSX = require('xlsx');
@@ -1092,6 +1093,7 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
       ]);
       // Etapa 294 (RN-294.01, B1698): o "Saiu de" de cada movimentacao — o mesmo `prateleiras` do GET /movimentacoes (um helper so).
       await anexarPrateleirasDaBaixa(db, movimentacoes);
+      await anexarTipoDoOriginal(db, movimentacoes); // Etapa 300 (D (298) 2, RN-300.03, B1704): o tipo do original no ESTORNO
       res.json({ material, saldos_localizacao: saldos, movimentacoes: mascararMovimentacoes(movimentacoes, req.user), reservas });
     } catch (e) { handleError(res, e); }
   });

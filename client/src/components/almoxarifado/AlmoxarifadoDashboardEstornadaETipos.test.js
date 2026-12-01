@@ -161,3 +161,17 @@ describe('Tela Movimentações — o mesmo nome pela mesma lista (RN-296.01)', (
     expect([...filtro.options].filter((o) => o.value).map((o) => o.value)).toEqual(TIPOS_DO_LIVRO.map((t) => t.value));
   });
 });
+
+// Etapa 300 (D (298) 2, RN-300.01, B1704): o estorno do Ajuste parado (o servidor manda `tipo_original`) "0 UN", nao a gravada; o da transferencia
+// parada continua com a movida.
+describe('Painel inicial — o estorno do Ajuste que não mudou o total (Etapa 300)', () => {
+  test('RN-300.01: o estorno do Ajuste parado "0 UN"; o da transferência parada "4 UN"', async () => {
+    mockarApi([
+      mov(31, { tipo: 'ESTORNO', tipo_original: 'AJUSTE', quantidade: 10, saldo_anterior: 10, saldo_posterior: 10 }),
+      mov(32, { tipo: 'ESTORNO', tipo_original: 'TRANSFERENCIA', quantidade: 4, saldo_anterior: 9, saldo_posterior: 9 }),
+    ]);
+    await renderizar();
+    expect(qtd(31).textContent).toBe('0 UN');
+    expect(qtd(32).textContent).toBe('4 UN');
+  });
+});
