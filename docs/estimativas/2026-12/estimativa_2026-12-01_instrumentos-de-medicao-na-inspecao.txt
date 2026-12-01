@@ -1,0 +1,10 @@
+*Planejamento — Almoxarifado: instrumentos de medição na inspeção*
+_01/12/2026_
+
+*1. Instrumento perdido, avariado, em manutenção ou bloqueado não mede na inspeção*
+Na inspeção dos materiais recebidos, o instrumento escolhido para registrar a medida passa a ser conferido pela situação dele no cadastro de ferramentas, não só pela calibração. Instrumento perdido, avariado, em manutenção ou bloqueado aparece na lista com o motivo e não pode ser escolhido, e o sistema recusa a medida com uma mensagem clara, como já faz com o instrumento baixado. O instrumento que voltou da manutenção em uso com restrição continua medindo, mas a tela mostra a restrição ao escolhê-lo. O instrumento emprestado continua medindo.
+Tempo estimado: *1h15*
+
+*Total estimado: 1h15*
+_A lista anterior previa 2h a 3h para este item. Conferido antes de começar: a ligação entre o cadastro de ferramentas e a inspeção já existe (o instrumento com calibração vencida e o baixado já não medem); falta só a conferência da situação do instrumento e o aviso da restrição._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
