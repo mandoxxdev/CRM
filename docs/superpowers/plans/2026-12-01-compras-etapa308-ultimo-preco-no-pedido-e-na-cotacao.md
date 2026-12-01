@@ -46,7 +46,7 @@ Candidatos medidos e descartados (Fase 0, sobre `978d8103`):
 ## Regras de negócio
 
 - **RN-308.01 — qual é o último preço.** Para cada material, a linha de pedido de compra mais recente com `valor_unitario > 0`, de pedido cujo
-  status (sem caixa e sem espaço) não é `cancelado` nem `rejeitado`; ordem: data do pedido (`data_pedido`, senão a data de criação) decrescente,
+  status (sem caixa e sem espaço) não é `cancelado` nem `rejeitado`; ordem: data do pedido (`data_pedido`; vazia, em branco ou NULL — o formulário antigo mandava `''` — vale a data de criação no fuso de Brasília, `date(created_at, '-3 hours')`; Fase 2 (2) e (5)) decrescente,
   depois o id do pedido e o da linha decrescentes. `excluir_pedido` tira o pedido em edição (senão o pedido mostraria o próprio preço).
 - **RN-308.02 — do mesmo fornecedor.** Com `fornecedor_id`, a mesma régua restrita aos pedidos desse fornecedor vem em `do_fornecedor`.
 - **RN-308.03 — o que a tela mostra abaixo do valor unitário** (`data-testid="ultimo-preco-<material_id>"` no pedido,
@@ -58,8 +58,9 @@ Candidatos medidos e descartados (Fase 0, sobre `978d8103`):
   - material nunca comprado (ou a leitura falhou, ou ainda não voltou): nada.
 - **RN-308.04 — botão "Usar".** Ao lado do rótulo da referência, `data-testid="usar-ultimo-preco-<material_id>"` (cotação:
   `cotacao-usar-ultimo-preco-…`), `type="button"`, texto *"Usar"*, `title` *"Usar o último preço"*: põe o preço da referência no valor unitário
-  da **linha** (só dela, pela chave local). Não aparece quando o valor digitado já é igual à referência, nem no pedido só-status
-  (`teve_recebimento`) nem na cotação convertida.
+  da **linha** (só dela, pela chave local). Não aparece quando o valor digitado já é igual à referência (comparação do número cru, não do
+  texto arredondado), quando a **unidade da referência é outra** que a do item (Fase 2 (1): *Usar* copiaria o preço da CX numa linha em UN),
+  nem no pedido só-status (`teve_recebimento`) nem na cotação convertida.
 - **RN-308.05 — aviso de preço fora do comum** (`data-testid="aviso-preco-<material_id>"`, cotação `cotacao-aviso-preco-…`, `role="status"`):
   com valor digitado `v > 0`, referência `r > 0` e **a mesma unidade** (sem caixa e sem espaço) do item e da referência:
   - `v > 2·r` → *"Atenção: R$ 1.250,00 é mais que o dobro do último preço (R$ 12,50). Confira antes de salvar."*
@@ -87,7 +88,9 @@ Candidatos medidos e descartados (Fase 0, sobre `978d8103`):
   }
 }
 ```
-Material sem compra não aparece na resposta. Erros: 401, 403 (portão), 400 `{ "error": "No máximo 200 materiais por consulta" }`, 500
+Material sem compra não aparece na resposta. **Forma da chamada (Fase 2 (3), congelada):** a tela manda
+`api.get('/compras/pedidos-aux/ultimos-precos', { params: { materiais: '1,2,3', fornecedor_id, excluir_pedido } })` — `materiais` é **um
+texto** com os ids separados por vírgula; repetido (`materiais=1&materiais=2`) ou `materiais[]=…` também é lido (os pedaços são juntados). Erros: 401, 403 (portão), 400 `{ "error": "No máximo 200 materiais por consulta" }`, 500
 `{ "error": <mensagem> }`.
 
 Serviço: `server/services/compras/ultimosPrecos.js` (`ultimosPrecos(db, { materiais, fornecedorId, excluirPedido })`, `lerIds`).
@@ -98,7 +101,8 @@ Tela: `client/src/components/compras/ultimoPreco.js` (`useUltimosPrecos`, `Ultim
 Pedido novo → escolher fornecedor → buscar material → **Adicionar** (lê; aparece o rótulo) → digitar valor (aviso acompanha) ou **Usar**
 (valor = referência, aviso some) → trocar o fornecedor (lê de novo, rótulo muda) → **Salvar** → `POST` com o valor digitado (o aviso não muda o
 payload; o servidor não sabe do aviso) → a lista. Editar o pedido → `GET /:id` → lê com `excluir_pedido` = o próprio id → **Salvar** `PUT`.
-Pedido com recebimento → só rótulo, sem botão nem aviso; o `PATCH` de status não muda. Cotação: mesmo fluxo sem `excluir_pedido`; **Gerar
+Pedido com recebimento → só rótulo, sem botão nem aviso; o `PATCH` de status não muda. Cotação: mesmo fluxo; a **convertida** lê com
+`excluir_pedido` = o pedido que ela gerou (Fase 2 (7): senão mostraria o próprio preço como "último"); **Gerar
 pedido** não passa pelo formulário (o preço vem da cotação, como antes).
 
 ## Tasks
@@ -111,3 +115,23 @@ pedido** não passa pelo formulário (o preço vem da cotação, como antes).
 
 Integração que cruza: o (308i) do servidor cria pedidos pelo `POST /api/compras/pedidos` real (não por `INSERT`) e lê pela rota nova — prova
 que o que a tela grava é o que a leitura acha.
+
+## Fase 2 (revisor fresco, as quatro perguntas) — achados incorporados
+
+1. **Alto — *Usar* copiava preço de outra unidade:** o último em CX, o item em UN, sem aviso (unidades diferentes) e com *Usar* oferecido.
+   RN-308.04: o botão some quando a unidade da referência é outra.
+2. **Alto — `data_pedido = ''` legado:** o `COALESCE` só troca NULL; o pedido antigo ia para o fim e a data saía vazia. RN-308.01 com
+   `NULLIF(TRIM(…), '')`. (O histórico da 214 tem a mesma falha — **D (308) 1**, fora desta etapa.)
+3. **Alto — forma da chamada não congelada:** texto com vírgulas no `params`; o servidor também lê o array (contrato).
+4. **Médio — espaço inquebrável e casas:** o rótulo e o aviso usam `toLocaleString('pt-BR', currency, 2 a 4 casas)` (o preço de 4 casas aparece
+   inteiro); os testes trocam U+00A0 por espaço, como o molde; *"igual"* compara o número cru.
+5. **Médio — data de criação em UTC:** a reserva usa `date(created_at, '-3 hours')` (Brasília sem horário de verão); a tela formata a data
+   partindo o texto, nunca por `new Date`.
+6. **Médio — duas linhas do mesmo material:** os `data-testid` seguem o padrão por material (`valor-item-<id>`); o teste usa `querySelectorAll`
+   e prova que *Usar* muda só a linha clicada e que o aviso de cada linha é do valor dela.
+7. **Baixo — cotação convertida mostrava o próprio pedido:** lê com `excluir_pedido` = o pedido gerado.
+8. **Baixo — fornecedor sem nome (excluído):** o rótulo pula o nome (sem *"· null ·"*).
+9. **Baixo — mais de 200 materiais:** o 400 cai no `catch` e a tela fica sem rótulo; aceito e declarado (**D (308) 2**), ninguém "conserta" o 400.
+10. **Baixo — suítes antigas:** o hook usa `Promise.resolve().then(() => api.get(…))` com `catch`, e resposta em lista vale como "sem dado".
+11. **Baixo — quando relê:** a chave é a lista **ordenada e sem repetição** dos ids + fornecedor + pedido; o rótulo some durante a leitura nova
+    (como o código do fornecedor) — aceito.

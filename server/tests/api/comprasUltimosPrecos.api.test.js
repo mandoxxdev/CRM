@@ -108,6 +108,26 @@ const MAXIMO = 'No máximo 200 materiais por consulta';
     assert.strictEqual(r.body[m].ultimo.pedido_id, mesmoDia.id, 'empate de data: o pedido de id maior');
   });
 
+  await test('(308e2) Fase 2 (2)(5): data_pedido vazia ou em branco (legado) vale a data de criacao em Brasilia (-3 h)', async () => {
+    const m = await novoMat('E308-6');
+    const datado = await pedido(fA, '2026-08-10', [{ material_id: m, quantidade: 1, valor_unitario: 4 }]);
+    const vazio = await pedido(fA, '2026-08-01', [{ material_id: m, quantidade: 1, valor_unitario: 9 }]);
+    // 01:30 UTC de 15/08 = 22:30 de 14/08 em Brasilia.
+    await dbRun(db, "UPDATE pedidos_compra SET data_pedido = '  ', created_at = '2026-08-15 01:30:00' WHERE id = ?", [vazio.id]);
+    const r = await ler({ materiais: String(m) });
+    assert.strictEqual(r.body[m].ultimo.pedido_id, vazio.id, 'data em branco nao pode ir para o fim da fila');
+    assert.strictEqual(r.body[m].ultimo.data, '2026-08-14', 'a data de criacao no dia de Brasilia, nao em UTC');
+    assert.ok(datado.id);
+  });
+
+  await test('(308e3) Fase 2 (3): materiais repetido na query (materiais=1&materiais=2) e materiais[] tambem sao lidos', async () => {
+    const r = await request(app).get(`${URL}?materiais=${m1}&materiais=${m2}`);
+    assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+    assert.deepStrictEqual(Object.keys(r.body).sort(), [String(m1), String(m2)].sort());
+    const r2 = await request(app).get(`${URL}?materiais[]=${m1}&materiais[]=${m2}`);
+    assert.deepStrictEqual(Object.keys(r2.body).sort(), [String(m1), String(m2)].sort(), JSON.stringify(r2.body));
+  });
+
   await test('(308f) RN-308.07 materiais ausente, vazio ou lixo -> 200 {}; ids invalidos ignorados; fornecedor/excluir invalidos = ausentes', async () => {
     for (const q of [{}, { materiais: '' }, { materiais: 'abc,-1,0,1.5' }]) {
       const r = await ler(q);

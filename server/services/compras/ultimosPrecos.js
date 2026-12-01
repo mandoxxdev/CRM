@@ -28,12 +28,18 @@ function lerIds(texto) {
   return [...vistos];
 }
 
+/**
+ * A data do pedido; vazia, em branco ou NULL (o formulario antigo mandava '' — Fase 2 (2)) vale a data de criacao no dia de Brasilia
+ * (`created_at` e UTC; -3 h, Brasilia sem horario de verao — Fase 2 (5)).
+ */
+const DATA_DO_PEDIDO = "substr(COALESCE(NULLIF(TRIM(p.data_pedido), ''), date(p.created_at, '-3 hours')), 1, 10)";
+
 const SELECT_LINHA = `SELECT i.material_id, p.id AS pedido_id, p.numero,
-    substr(COALESCE(p.data_pedido, date(p.created_at)), 1, 10) AS data,
+    ${DATA_DO_PEDIDO} AS data,
     p.fornecedor_id, COALESCE(NULLIF(TRIM(f.nome_fantasia), ''), f.razao_social) AS fornecedor_nome,
     i.valor_unitario, i.unidade,
     ROW_NUMBER() OVER (PARTITION BY i.material_id
-      ORDER BY substr(COALESCE(p.data_pedido, date(p.created_at)), 1, 10) DESC, p.id DESC, i.id DESC) AS ordem
+      ORDER BY ${DATA_DO_PEDIDO} DESC, p.id DESC, i.id DESC) AS ordem
   FROM itens_pedido_compra i
   JOIN pedidos_compra p ON p.id = i.pedido_id
   LEFT JOIN fornecedores f ON f.id = p.fornecedor_id`;
