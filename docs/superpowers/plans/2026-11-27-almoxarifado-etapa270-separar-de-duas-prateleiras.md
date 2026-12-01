@@ -180,7 +180,8 @@ item 3 do fim do plano da 259: *depois de uma falha inesperada no meio da exclus
 ## Pontos de atenção
 
 - A outra prateleira **não** entra em `PARTE_ORIGEM_SQL` nem em nenhuma guarda — se um dia entrar, todas as contas de "separado para outra
-  requisição" mudam juntas (B1643).
+  requisição" mudam juntas (B1643). *(**Deixou de valer na Etapa 284** (B1669, `704b7749`): ela entrou, pela tabela derivada
+  `itensEPartesSql` — as contas de "separado para outra requisição" mudaram juntas; ver o plano da 284.)*
 - Quem encolher a caixa por uma porta nova tem de chamar `regravarPartesLimitadas` depois de gravar (B1644).
 - A sub-passada `'2p'` só pega pedaço automático (`passada === 2`, sem origem) e muta `pedaco.quantidade`; a passada 2 pula o pedaço zerado.
 
