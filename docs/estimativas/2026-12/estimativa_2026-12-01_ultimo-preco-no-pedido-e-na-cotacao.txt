@@ -1,0 +1,9 @@
+*Planejamento — Compras: último preço comprado no pedido e na cotação*
+_01/12/2026_
+
+*1. Último preço comprado ao lado do valor, com aviso de preço fora do comum*
+Hoje, ao digitar o valor unitário de um item no pedido de compra ou na cotação, o comprador não vê por quanto o material foi comprado da última vez: para saber, precisa sair da tela e abrir o cadastro do material. Abaixo do campo de valor passa a aparecer o último preço pago pelo material (de preferência ao mesmo fornecedor), com o número do pedido e a data, e um botão para usar esse valor. Se o valor digitado for mais que o dobro ou menos que a metade do último preço, na mesma unidade, aparece um aviso para conferir antes de salvar, o que pega erros de digitação como uma vírgula no lugar errado. É só aviso: nada é bloqueado.
+Tempo estimado: *1h30*
+
+*Total estimado: 1h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
