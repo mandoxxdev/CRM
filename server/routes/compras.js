@@ -515,6 +515,13 @@ app.get('/api/compras/pedidos-aux/opcoes', authenticateToken, checkModulePermiss
   }
 });
 
+/**
+ * Etapa 308 (RN-308.01, 02 e 07) — o ultimo preco comprado de cada material, abaixo do valor unitario no formulario do pedido e da
+ * cotacao. Portao do PEDIDO (modulo Compras), nao o do cadastro de material como o historico da 214 (B111). So leitura.
+ */
+app.get('/api/compras/pedidos-aux/ultimos-precos', authenticateToken, checkModulePermission('compras'),
+  require('../services/compras/ultimosPrecos').criarHandler(db));
+
 // Cotações
 // Etapa 41 (RN-F04): a lista ganha `pedido_numero` por `LEFT JOIN pedidos_compra` (o `c.*` ja traz
 // `pedido_id`). A lista NAO carrega itens — quem precisa deles le `GET /cotacoes/:id`.
