@@ -1,0 +1,13 @@
+*Planejamento — Almoxarifado: entrega de peça separada de duas prateleiras, com prateleira bloqueada*
+_01/12/2026_
+
+*1. A entrega recusa antes de tirar qualquer peça do estoque*
+Quando uma peça foi separada de duas prateleiras e uma prateleira por onde a entrega passaria está bloqueada (a do lote, ou o endereço padrão do material), a entrega era recusada só depois de já ter tirado do estoque a parte da primeira prateleira, deixando a entrega pela metade no histórico. A conferência feita antes da baixa passa a incluir esse caso: a recusa vem antes, com a mesma mensagem, e nada sai do estoque. O que a entrega já aceitava continua aceito.
+Tempo estimado: *1h30*
+
+*2. A janela de entrega sugere para essa peça só o que sai*
+Para a mesma peça, a janela "Entregar" e o botão de entrega direta vinham preenchidos com a quantidade inteira, que a entrega recusa quando a prateleira está bloqueada. O número sugerido passa a ser o que sai de verdade (por exemplo, só a parte da primeira prateleira), e o restante fica para depois.
+Tempo estimado: *45min*
+
+*Total estimado: 2h15*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
