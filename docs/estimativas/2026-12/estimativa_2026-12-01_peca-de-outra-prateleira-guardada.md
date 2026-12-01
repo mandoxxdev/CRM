@@ -15,10 +15,17 @@ Medido antes (Fase 0, leitura do codigo sobre `271ee337`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | A peca separada de outra prateleira fica guardada contra outras requisicoes | 2h30 | fatia do motor ~1h15 a 1h30; esta toca ~10 leitores da guarda e a entrega (o porte da 270, itens 19+20 = 3h30 estimadas) | 2h30 | Etapa 284, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa284-outra-prateleira-guarda.md` | — | — | — | — |
+| 1 | A peca separada de outra prateleira fica guardada contra outras requisicoes | 2h30 | fatia do motor ~1h15 a 1h30; esta toca ~10 leitores da guarda e a entrega (o porte da 270, itens 19+20 = 3h30 estimadas) | 2h30 | Etapa 284, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa284-outra-prateleira-guarda.md` | horas.js, grupo "Outra prateleira guardada" | 0,9 h | 1h | `bbc0e705`, `464b3612`, `704b7749`, `e080284e`, `b75021ac`, `21c9509d` |
 
 Caminho escolhido (reversivel): as outras prateleiras entram na mesma conta de "separado para outra requisicao" que a origem ja usa
 (uma tabela derivada que soma as partes efetivas as origens), so contra OUTRAS requisicoes.
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-01 --grupos "Outra prateleira guardada=Etapa 284|outra prateleira guardada|peca-de-outra-prateleira"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,9 h pelo horas.js (`--desde 2026-12-01 --ate 2026-12-01 --grupos "Outra prateleira guardada=..."`, depois do commit de
+fechamento `21c9509d`) -> 1h (arredondado para cima). Estimado 2h30, realizado 1h: a regua "toca ~10 leitores da guarda" superestimou — uma
+tabela derivada unica cobriu os leitores, e as duas revisoes (plano e final) rodaram em paralelo com a documentacao e as suites. A espera da
+suite completa (~1h, sozinha) nao entra no horas.js. Conclusao para o WhatsApp: `conclusao_2026-12-01_peca-de-outra-prateleira-guardada.txt`.
