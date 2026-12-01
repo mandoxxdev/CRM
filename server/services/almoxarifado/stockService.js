@@ -4026,6 +4026,11 @@ async function cancelarMovimentacao(db, user, movimentoId, motivo, opcoesEstorno
     // C534) as duas rodam aqui dentro (`contaDaNotaSobTrava` e o catch abaixo). As `naTravaDoMaterial` de dentro (as escritas do motor chamadas daqui) passam direto.
     await trava.naTravaDoMaterial(mov.material_id, async () => {
       try {
+        // Etapa 295 (Fase 5, achado 1; B1699): o "saldo antes" do livro do estorno relido DENTRO da secao. A leitura de cima e de antes da
+        // trava: uma Saida do mesmo material no meio deixava o ESTORNO do Ajuste com 7 -> 8 num total que foi de 5 para 8, e o da Saida com
+        // 6 -> 10 num total que ficou em 9 (o credito e relativo; so o livro errava). As telas mostram o numero por |depois - antes| desde a 295.
+        const totalNaSecao = await dbGet(db, 'SELECT quantidade_atual FROM materiais_almoxarifado WHERE id = ?', [mov.material_id]);
+        if (totalNaSecao) { saldoAntes = totalNaSecao.quantidade_atual; saldoDepois = saldoAntes; }
         // Etapa 248 (C525 + C534): a conta do estorno da nota (pre-checagem do lote + soltar a reserva da chegada) sob a trava,
         // colada no debito — a liberacao, o bloqueio e a correcao de validade do lote (que pegam esta trava) esperam o estorno inteiro.
         // Etapa 262 (RN-262.04): as duas guardas da entrada da devolucao de novo, sob a trava e antes de qualquer efeito (o catch desfaz

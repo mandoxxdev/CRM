@@ -1429,8 +1429,8 @@ async function lerProjetosDaFila(db, reqs) {
 /**
  * Etapa 294 (D (260) 2, RN-294.05, B1698): o projeto do DETALHE da requisicao — o gravado na requisicao; sem ele, o da OS cadastrada
  * (`projeto_da_os`) SO quando o projeto e do mesmo cliente da OS: a regua da Etapa 260 (`projetosAux.projetoDaOsSql` — a do formulario e da
- * conferencia da criacao; Fase 2 da 294, achado 1: a regua da Fila, `lerProjetosDaFila`, nao confere o cliente e diria o projeto de outro
- * cliente que a criacao e a entrega ignoram). Aditivo: `projeto_id` do detalhe continua o gravado. Projeto que nao existe mais (ou sem a
+ * conferencia da criacao; Fase 2 da 294, achado 1: a regua da Fila, `lerProjetosDaFila`, nao conferia o cliente e diria o projeto de outro
+ * cliente que a criacao e a entrega ignoram — desde a Etapa 295, D (294) 2, a Fila usa a mesma regua). Aditivo: `projeto_id` do detalhe continua o gravado. Projeto que nao existe mais (ou sem a
  * tabela/coluna): `projeto_nome` null. So leitura; nunca derruba o detalhe (erro inesperado: sem projeto, registrado no log).
  */
 async function projetoDoDetalhe(db, reqRow) {
