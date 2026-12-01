@@ -393,8 +393,9 @@ const leituraGravada = (row, campo) => Number(row?.[campo] ?? 0) || 0;
 // voltava a 'ativo' quando o gestor salvava so a cor. O Status e texto: comparacao aparada, NULL/'' gravado = 'ativo'.
 const MSG_STATUS_INVALIDO = 'Status inválido';
 const NOME_DO_STATUS = { ativo: 'Ativo', manutencao: 'Manutenção', inativo: 'Inativo', vendido: 'Vendido' }; // os do filtro da lista
-const SQL_STATUS_GRAVADO = "COALESCE(NULLIF(status, ''), 'ativo')";
-const statusGravado = (row) => (row?.status == null || row.status === '' ? 'ativo' : String(row.status));
+// Fase 5 (2, 3): aparado — um Status antigo gravado com espacos (o servidor aceitava texto livre) nao trava nem repete o 409
+const SQL_STATUS_GRAVADO = "COALESCE(NULLIF(TRIM(status), ''), 'ativo')";
+const statusGravado = (row) => (row?.status == null ? '' : String(row.status).trim()) || 'ativo';
 
 /** RN-F13.07: vazio -> null (quem chama decide); texto da lista (aparado) -> ele; o resto -> 400 'Status inválido'. */
 function lerStatusDoVeiculo(v) {
@@ -412,7 +413,7 @@ function lerStatusDoVeiculo(v) {
 function planoDoStatus(data, lidas, current) {
   const manter = { set: ['status=status'], params: [], where: [], whereParams: [], conferir: [] };
   const bruto = data.status;
-  if (bruto === undefined || bruto === null || bruto === '') return manter;
+  if (bruto === undefined || bruto === null || (typeof bruto === 'string' && bruto.trim() === '')) return manter; // so espacos = vazio (Fase 5, 2)
   const temLido = !!lidas && Object.prototype.hasOwnProperty.call(lidas, 'status');
   const texto = typeof bruto === 'string' ? bruto.trim() : null;
   if (temLido && texto === lidas.status) return manter;
@@ -528,7 +529,9 @@ async function updateVeiculo(db, id, data) {
     // RN-F11.06: um lancamento mudou a leitura entre a conferencia acima e o UPDATE — nada gravado; o 409 com o numero de agora
     const agora = await getVeiculo(db, id);
     if (!agora) throw erro(404, 'Veículo não encontrado');
-    throw erroLeituraMudou(agora, camposEmConflito(agora, leituras.conferir).concat(leituras.conferir.map((c) => c.campo)));
+    // Fase 5 (1): a mensagem do campo que mudou de verdade; so sem nenhum (mudou e voltou), a do primeiro conferido
+    const mudaram = camposEmConflito(agora, leituras.conferir);
+    throw erroLeituraMudou(agora, mudaram.length ? mudaram : leituras.conferir.map((c) => c.campo));
   }
   return getVeiculo(db, id);
 }

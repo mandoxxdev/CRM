@@ -253,6 +253,54 @@ test('RN-F13.07 Status antigo fora da lista igual ao gravado passa (nao trava a 
   assert.strictEqual(v.status, 'ativo');
 });
 
+test('Fase5-1 corrida com km e Status mexidos, so o Status mudou no meio (gancho): a mensagem e a do Status, nao a do km', async () => {
+  const { ctx, veic, lerDaLista, corpo, salvar, car } = await montar();
+  const lido = await lerDaLista();
+  frotasService._ganchos.antesDoUpdateVeiculo = async () => {
+    frotasService._ganchos.antesDoUpdateVeiculo = null;
+    await frotasService.createManutencao(ctx.db, { id: 1 }, { veiculo_id: car.id, descricao: 'Freio', status: 'em_andamento' });
+  };
+  try {
+    const r = await salvar(corpo(lido, { km_atual: 1900, status: 'inativo' }));
+    assert.strictEqual(r.status, 409, JSON.stringify(r.body));
+    assert.strictEqual(r.body.error, MSG_STATUS('Manutenção'), 'o km nao mudou: a mensagem do km apontava o numero lido');
+    const v = await veic();
+    assert.strictEqual(v.status, 'manutencao');
+    assert.strictEqual(v.km_atual, 1800);
+  } finally { frotasService._ganchos.antesDoUpdateVeiculo = null; }
+});
+
+test('Fase5-2 Status gravado so com espacos (antigo): salvar a cor sem mexer -> 200; enviado so com espacos = vazio', async () => {
+  const { ctx, veic, lerDaLista, corpo, salvar, car } = await montar();
+  await dbRun(ctx.db, "UPDATE frotas_veiculos SET status = ' ' WHERE id = ?", [car.id]);
+  const lido = await lerDaLista();
+  const r = await salvar(corpo(lido, { cor: 'azul' }, { status: lido.status }));
+  assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+  const r2 = await salvar({ ...lido, status: '   ', cor: 'verde' });
+  assert.strictEqual(r2.status, 200, JSON.stringify(r2.body));
+  const v = await veic();
+  assert.strictEqual(v.cor, 'verde');
+  assert.strictEqual(v.status, ' ', 'nao mexido: a coluna fica');
+});
+
+test('Fase5-3 Status gravado com espacos nas pontas (antigo): mexido grava; mudou no meio -> 409 com o nome, e salvar de novo passa', async () => {
+  const { ctx, veic, lerDaLista, corpo, salvar, car } = await montar();
+  await dbRun(ctx.db, "UPDATE frotas_veiculos SET status = ' manutencao' WHERE id = ?", [car.id]);
+  const lido = await lerDaLista();
+  const ok = await salvar(corpo(lido, { status: 'ativo' }, { status: lido.status }));
+  assert.strictEqual(ok.status, 200, JSON.stringify(ok.body));
+  assert.strictEqual((await veic()).status, 'ativo');
+  const lido2 = await lerDaLista();
+  await dbRun(ctx.db, "UPDATE frotas_veiculos SET status = ' manutencao ' WHERE id = ?", [car.id]);
+  const r = await salvar(corpo(lido2, { status: 'inativo' }));
+  assert.strictEqual(r.status, 409, JSON.stringify(r.body));
+  assert.strictEqual(r.body.error, MSG_STATUS('Manutenção'));
+  assert.strictEqual(r.body.leituras_atuais.status, 'manutencao');
+  const r2 = await salvar({ ...lido2, status: 'inativo', leituras_lidas: r.body.leituras_atuais });
+  assert.strictEqual(r2.status, 200, JSON.stringify(r2.body));
+  assert.strictEqual((await veic()).status, 'inativo');
+});
+
 test('RN-F13.08 sem leituras_lidas.status (chave parcial ou ausente): o de hoje — o enviado grava por cima', async () => {
   const { veic, lerDaLista, manutencaoEmAndamento, salvar } = await montar();
   const lido = await lerDaLista();
