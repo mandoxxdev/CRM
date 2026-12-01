@@ -1,0 +1,9 @@
+*Planejamento — Compras: avisos de CNPJ e de e-mail também na edição pelo grupo homologado*
+_01/12/2026_
+
+*1. Avisos de CNPJ e de e-mail na edição do fornecedor pelo grupo homologado*
+Em Fornecedores homologados, ao abrir um grupo e editar um fornecedor pelo lápis do cartão, a janela de edição passa a mostrar os mesmos avisos da ficha do fornecedor: CNPJ com os dígitos errados, CNPJ já cadastrado em outro fornecedor e e-mail fora do formato. É só aviso: o cadastro continua sendo salvo como antes.
+Tempo estimado: *45min*
+
+*Total estimado: 45min*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
