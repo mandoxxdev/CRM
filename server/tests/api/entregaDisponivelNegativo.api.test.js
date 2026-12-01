@@ -305,6 +305,33 @@ const E190_OUTRA_LEGADO = (nome) => ` — o disponível de ${nome} está negativ
     assert.deepStrictEqual([depois.mov, depois.res, depois.item], [antes.mov, antes.res, antes.item], 'a recusa do laco baixou algo');
   });
 
+  // Etapa 301 (RN-301.01): a mesma re-checagem do laco com fracao — a recusa da leitura fresca tambem escreve a virgula (so o gancho a alcanca).
+  await test('[RN-301.01] a re-checagem do laco com fracao: "não é possível entregar 0,5 PC" e "(1,5 PC bloqueados)"', async () => {
+    const c = await comReserva();
+    const nome = await nomeDe(c.m);
+    const orig = db.get;
+    let leituras = 0; let disparou = false;
+    db.get = function gancho(sql, ...args) {
+      if (/as caixa_outras_requisicoes/.test(sql) && /as permite_negativo/.test(sql)) {
+        leituras++;
+        if (leituras === 2) {
+          disparou = true;
+          const self = this;
+          db.run('UPDATE materiais_almoxarifado SET quantidade_bloqueada = 1.5 WHERE id = ?', [c.m],
+            () => orig.call(self, sql, ...args));
+          return self;
+        }
+      }
+      return orig.call(this, sql, ...args);
+    };
+    let e;
+    try { e = await entregar(c.R, [[c.ids[0], 0.5]]); } finally { db.get = orig; }
+    assert.ok(disparou, `o gancho nao chegou a segunda leitura (leituras: ${leituras})`);
+    assert.strictEqual(e.status, 400, JSON.stringify(e.body));
+    assert.strictEqual(e.body.error, `${nome}: não é possível entregar 0,5 PC. Máximo: 0 (pendente: 4, disponível: 0)`
+      + E190_COM(nome, '1,5 PC bloqueados'));
+  });
+
   await test('[98 RN-12] retencoes em ordem: bloqueado e em inspecao (escritor de legado) nas ⟨partes⟩', async () => {
     const c = await comReserva();
     const nome = await nomeDe(c.m);
@@ -312,7 +339,7 @@ const E190_OUTRA_LEGADO = (nome) => ` — o disponível de ${nome} está negativ
     await dbRun(db, 'UPDATE materiais_almoxarifado SET quantidade_em_inspecao = 2, quantidade_em_terceiros = 0.5 WHERE id=?', [c.m]);
     const e = await entregar(c.R, [[c.ids[0], 1]]);
     assert.strictEqual(e.status, 400, JSON.stringify(e.body));
-    assert.strictEqual(e.body.error, BASE(nome, 1, 4) + E190_COM(nome, '1 PC bloqueados, 2 PC em inspeção, 0.5 PC em terceiros'));
+    assert.strictEqual(e.body.error, BASE(nome, 1, 4) + E190_COM(nome, '1 PC bloqueados, 2 PC em inspeção, 0,5 PC em terceiros')); // Etapa 301: a virgula (RN-301.01)
   });
 
   await test('[98 RN-12] legado: reserva maior que o fisico sem retencao -> E190 "reservado alem do fisico" e "o que passa do fisico"', async () => {

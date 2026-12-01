@@ -471,7 +471,7 @@ function permiteNegativoSql(alias) {
  */
 function sufixoDisponivelNegativo(nomeMaterial, unidade, saldo) {
   if (saldo.permite_negativo || !(num(saldo.disponivel_material) < -Q.QTD_FOLGA)) return '';
-  const qu = (q) => [Q.qtd(q), unidade].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
+  const qu = (q) => [numeroPtBr(Q.qtd(q)), unidade].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
   const partes = [[saldo.bloqueada, 'bloqueados'], [saldo.em_inspecao, 'em inspeção'], [saldo.em_terceiros, 'em terceiros']]
     .filter(([q]) => num(q) > Q.QTD_FOLGA).map(([q, rotulo]) => `${qu(num(q))} ${rotulo}`);
   const destaRequisicao = num(saldo.reservado_para_item) + num(saldo.disponivel_material) > Q.QTD_FOLGA; // Fase 5
@@ -497,7 +497,7 @@ function sufixoInspecaoNaEntrega(unidade, saldo, max, maxSemInspecao, lotes) {
   if (!saldo.permite_negativo && num(saldo.disponivel_material) < -Q.QTD_FOLGA) return '';
   const insp = Q.qtd(num(saldo.em_inspecao));
   if (!(insp > Q.QTD_FOLGA) || !(num(maxSemInspecao) > num(max) + Q.QTD_FOLGA)) return '';
-  const qu = (q) => [Q.qtd(q), unidade].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
+  const qu = (q) => [numeroPtBr(Q.qtd(q)), unidade].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
   const comLote = (lotes || []).filter((l) => num(l.q) > Q.QTD_FOLGA);
   const semLote = Q.qtd(insp - comLote.reduce((s, l) => s + num(l.q), 0));
   let onde = '';
@@ -506,8 +506,8 @@ function sufixoInspecaoNaEntrega(unidade, saldo, max, maxSemInspecao, lotes) {
   if (semLote < -Q.QTD_FOLGA) onde = '';
   else if (comLote.length === 1 && !(semLote > Q.QTD_FOLGA)) onde = ` (lote ${comLote[0].codigo})`;
   else if (comLote.length) {
-    onde = ` (${comLote.length > 1 ? 'lotes' : 'lote'} ${comLote.map((l) => `${l.codigo} ${Q.qtd(num(l.q))}`).join(', ')}`
-      + `${semLote > Q.QTD_FOLGA ? `, sem lote ${semLote}` : ''})`;
+    onde = ` (${comLote.length > 1 ? 'lotes' : 'lote'} ${comLote.map((l) => `${l.codigo} ${numeroPtBr(Q.qtd(num(l.q)))}`).join(', ')}`
+      + `${semLote > Q.QTD_FOLGA ? `, sem lote ${numeroPtBr(semLote)}` : ''})`;
   }
   return ` — ${qu(insp)} em inspeção${onde} só saem depois de decidida a inspeção`;
 }
@@ -2904,7 +2904,7 @@ async function claimSemLoteLevaGuarda(db, materialId, quantidade, saiuDaOrigemPo
  * por "nada sai deste material" — quando o automatico deste material nao tem de onde tirar nada.
  */
 function fraseEntregaLoteImpedido(nomeMaterial, qtyDoItem, unidade, falta, impedidos, nadaSai) {
-  const qu = (q, un) => [Q.qtd(num(q)), un].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
+  const qu = (q, un) => [numeroPtBr(Q.qtd(num(q))), un].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
   const motivoDoLote = (l) => {
     if (l.status !== 'ATIVO') return String(l.status).toLowerCase();
     const [aaaa, mm, dd] = String(l.data_validade || '').substr(0, 10).split('-');
@@ -2951,7 +2951,7 @@ async function outrasCaixasNoMaterial(db, materialId, requisicaoId, saiuSimulado
 
 /** Etapa 273 (C485, E2 do plano) — a recusa da entrega cuja falta vem do lote guardado por outra requisicao (prateleira bloqueada/sem endereco). */
 function fraseEntregaGuardaDeOutra(nomeMaterial, qtyDoItem, unidade, falta, outra, nadaSai) {
-  const qu = (q) => [Q.qtd(num(q)), unidade].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
+  const qu = (q) => [numeroPtBr(Q.qtd(num(q))), unidade].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
   return `${nomeMaterial}: não é possível entregar ${qu(qtyDoItem)} — faltam ${qu(falta)} em lote que pode sair. O resto `
     + `${outra.lotes.length > 1 ? 'dos lotes' : 'do lote'} ${outra.lotes.join(', ')} está separado `
     + `${outra.reqs.length > 1 ? 'nas caixas de' : 'na caixa de'} ${outra.reqs.join(', ')} ou em prateleira bloqueada ou sem `
@@ -3954,8 +3954,8 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     const max = maxEntregar(item, disponivel, tetoDaLeitura(item, saldo)); // Etapa 95 (T0b, B477)
     if (!Q.cabe(qty, max)) { // Etapa 96: com folga (E1)
       const err = new Error(
-        `${item.material_nome}: não é possível entregar ${qty} ${item.unidade || ''}. `
-        + `Máximo: ${Q.qtd(max)} (pendente: ${Q.qtd(pendenteEntrega(item))}, disponível: ${Q.qtd(disponivel)})`
+        `${item.material_nome}: não é possível entregar ${numeroPtBr(qty)} ${item.unidade || ''}. `
+        + `Máximo: ${numeroPtBr(Q.qtd(max))} (pendente: ${numeroPtBr(Q.qtd(pendenteEntrega(item)))}, disponível: ${numeroPtBr(Q.qtd(disponivel))})`
         + sufixoDisponivelNegativo(item.material_nome, item.unidade, saldo) // Etapa 98 (T3): E190, ou ''
         + await sufixoInspecaoDaRecusa(db, item, saldo, disponivel, max) // Etapa 269 (B1639): a inspecao que limita, ou ''
       );
@@ -4020,8 +4020,8 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
 
     if (!Q.cabe(qtyEntregar, max)) { // Etapa 96: com folga (E1)
       const err = new Error(
-        `${item.material_nome}: não é possível entregar ${qtyEntregar} ${item.unidade || ''}. `
-        + `Máximo: ${Q.qtd(max)} (pendente: ${Q.qtd(pendenteEntrega(item))}, disponível: ${Q.qtd(disponivel)})`
+        `${item.material_nome}: não é possível entregar ${numeroPtBr(qtyEntregar)} ${item.unidade || ''}. `
+        + `Máximo: ${numeroPtBr(Q.qtd(max))} (pendente: ${numeroPtBr(Q.qtd(pendenteEntrega(item)))}, disponível: ${numeroPtBr(Q.qtd(disponivel))})`
         + sufixoDisponivelNegativo(item.material_nome, item.unidade, saldo) // Etapa 98 (T3): E190, ou ''
         + await sufixoInspecaoDaRecusa(db, item, saldo, disponivel, max) // Etapa 269 (B1639, Fase 2 achado 4): a leitura fresca tambem
       );
@@ -5280,6 +5280,7 @@ module.exports = {
   dividirPorLotes, // Etapa 197 (T0)
   lotesParaOAutomatico, // Etapa 217 (B1439): exportada para o teste da regua
   sufixoInspecaoNaEntrega, // Etapa 269 (B1639): exportada para o teste da frase
+  sufixoDisponivelNegativo, fraseEntregaGuardaDeOutra, // Etapa 301 (RN-301.01/.02): exportadas para o teste da virgula
   fraseLivreDoLote, guardadoNoLoteDeOutras, // Etapa 218 (B1444/B1451): a literal e o guardado no lote (teste e rota da janela)
   guardaQueConta, // Etapa 207 (B1396)
   guardaDosIrmaosNoPar, // Etapa 208 (B1407)

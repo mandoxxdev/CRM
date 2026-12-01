@@ -199,7 +199,7 @@ process.on('exit', (code) => {
     const antes = JSON.stringify([await item(I), await mat(m)]);
     const r = await entregar(R, I, 0.200001);
     assert.strictEqual(r.status, 400, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, `E96R-${seq}: não é possível entregar 0.200001 PC. Máximo: 0.2 (pendente: 0.2, disponível: 1)`);
+    assert.strictEqual(r.body.error, `E96R-${seq}: não é possível entregar 0,200001 PC. Máximo: 0,2 (pendente: 0,2, disponível: 1)`);
     assert.strictEqual(JSON.stringify([await item(I), await mat(m)]), antes);
   });
   await test('[96 RN-05] literal E1 com a caixa como diferenca: separado 0,3, entregue 0,1, entregar 0,3 -> "Maximo: 0.2 (pendente: 0.2, …)"', async () => {
@@ -209,7 +209,7 @@ process.on('exit', (code) => {
     ok(await entregar(R, I, 0.1));
     const r = await entregar(R, I, 0.3);
     assert.strictEqual(r.status, 400, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, `E96R-${seq}: não é possível entregar 0.3 PC. Máximo: 0.2 (pendente: 0.2, disponível: 0.2)`);
+    assert.strictEqual(r.body.error, `E96R-${seq}: não é possível entregar 0,3 PC. Máximo: 0,2 (pendente: 0,2, disponível: 0,2)`);
   });
 
   await test('[96 RN-02] comum com a caixa como diferenca: pede 0,3, separado 0,3, entregue 0,1, entregar 0,2 -> 200 ENTREGUE', async () => {

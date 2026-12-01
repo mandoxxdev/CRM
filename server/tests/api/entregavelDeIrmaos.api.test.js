@@ -106,7 +106,9 @@ process.on('exit', (code) => {
     return ids.map((id) => mp.get(id));
   };
   const daFila = async (R) => (await como('ALMOX').get(`${API}/fila-separacao`)).body.find((x) => Number(x.id) === Number(R));
-  const E1 = (nome, q, m, p, d) => `${nome}: não é possível entregar ${q} PC. Máximo: ${m} (pendente: ${p}, disponível: ${d})`;
+  // Etapa 301 (RN-301.01): a recusa da entrega com virgula — os numeros pelo pt-BR (local, independente do modulo).
+  const br = (n) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 6 });
+  const E1 = (nome, q, m, p, d) => `${nome}: não é possível entregar ${br(q)} PC. Máximo: ${br(m)} (pendente: ${br(p)}, disponível: ${br(d)})`;
 
   /** S2: sem reserva, 4 entram, separados 2 e 2, entregues 2 e 2; depois `livres` entram (segunda rodada dos dois). */
   const s2 = async (livres, sols = [4, 4]) => {
