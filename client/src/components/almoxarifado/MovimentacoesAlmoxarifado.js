@@ -871,7 +871,7 @@ const MovimentacoesAlmoxarifado = () => {
                         color: deltaColor,
                         fontSize: '0.9rem'
                       }}>
-                        {delta === 0 ? `${m.quantidade} ${m.unidade}` : `${delta > 0 ? '+' : '−'}${quantidadeDoMovimento(m).numero} ${m.unidade}`}
+                        {delta === 0 ? `${quantidadeDoMovimento(m).numero} ${m.unidade}` : `${delta > 0 ? '+' : '−'}${quantidadeDoMovimento(m).numero} ${m.unidade}`}
                       </span>
                       {/* Etapa 261 (RN-261.05; B1615): de quais prateleiras a Saída e o Ajuste tiraram as peças — o registro do
                           servidor (`prateleiras`); sem registro, nada, como antes. */}

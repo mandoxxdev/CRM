@@ -43,6 +43,7 @@ const ULTIMAS = [
   mov(7, { tipo: 'SAIDA', quantidade: 1.5, saldo_anterior: 3, saldo_posterior: 1.5, cancelado: 1 }),
   mov(8, { tipo: 'SUCATA', quantidade: 1, saldo_anterior: 2, saldo_posterior: 1 }),
   mov(9, { tipo: 'TIPO_NOVO_X', quantidade: 1, saldo_anterior: 2, saldo_posterior: 2 }),
+  mov(10, { tipo: 'AJUSTE', quantidade: 10, saldo_anterior: 10, saldo_posterior: 10 }), // Fase 5: o Ajuste para o mesmo total
 ];
 
 function mockarApi(ultimas = ULTIMAS) {
@@ -116,6 +117,7 @@ describe('Painel inicial — Últimas Movimentações: nomes, ESTORNADA e vírgu
     expect(qtd(6).textContent).toBe('+1.500 UN');
     expect(qtd(2).textContent).toBe('4 UN');
     expect(qtd(1).textContent).toBe('+5 UN');
+    expect(qtd(10).textContent).toBe('0 UN'); // Fase 5: o Ajuste que nao mudou o total (antes "10 UN", a gravada)
   });
 });
 

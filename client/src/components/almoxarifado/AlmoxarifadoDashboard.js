@@ -561,7 +561,7 @@ const AlmoxarifadoDashboard = () => {
                 // Etapa 296 (D (295) 2, RN-296.01/.02, B1700): o nome e a cor do tipo pela lista da tela Movimentacoes (antes: quatro nomes e o
                 // resto cru — TRANSFERENCIA, ESTORNO, RESERVA); a movimentacao estornada com o selo ESTORNADA e a linha esmaecida, como la.
                 <div key={m.id} className="almox-mov-item" style={{ opacity: m.cancelado ? 0.55 : 1 }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4, flexShrink: 0 }}>
                     <span className={`almox-badge almox-badge-${tipoDoMovimento(m.tipo).cls}`}>{tipoDoMovimento(m.tipo).label}</span>
                     {m.cancelado ? (
                       <span data-testid="painel-estornada" className="almox-badge almox-badge-cancelado">ESTORNADA</span>

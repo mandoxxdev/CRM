@@ -79,3 +79,35 @@ describe('Etapa 295 (RN-295.05): o número do Ajuste', () => {
     expect(s.textContent).toContain('−6');
   });
 });
+
+// Etapa 296 (Fase 5, B1700): o Ajuste para o mesmo total (ou a prateleira para o que já tinha) grava o total em `quantidade` com os saldos iguais —
+// as telas mostravam a gravada ("10 PC") num lançamento que não mexeu em nada. Agora "0"; a transferência (parada também) continua com a movida.
+describe('Etapa 296 (Fase 5): o Ajuste que não muda o total', () => {
+  const PARADOS = [
+    { id: 12, tipo: 'AJUSTE', quantidade: 10, saldo_anterior: 10, saldo_posterior: 10 },
+    { id: 11, tipo: 'TRANSFERENCIA', quantidade: 4, saldo_anterior: 10, saldo_posterior: 10 },
+  ].map((m) => ({ ...MOVS[0], ...m }));
+  beforeEach(() => {
+    api.get.mockImplementation((url) => {
+      if (url === '/almoxarifado/movimentacoes') return Promise.resolve({ data: PARADOS });
+      if (url === '/almoxarifado/materiais/5/extrato') {
+        return Promise.resolve({ data: { material: MATERIAL, saldos_localizacao: [], movimentacoes: PARADOS, reservas: [] } });
+      }
+      return Promise.resolve({ data: [] });
+    });
+  });
+
+  test('tela Movimentações: o Ajuste parado "0 PC"; a transferência "4 PC"', async () => {
+    await act(async () => { root.render(<MemoryRouter><MovimentacoesAlmoxarifado /></MemoryRouter>); });
+    const [aj, tr] = linhas('.almox-table tbody tr');
+    expect(aj.querySelectorAll('td')[3].textContent).toMatch(/^0 PC/);
+    expect(tr.querySelectorAll('td')[3].textContent).toMatch(/^4 PC/);
+  });
+
+  test('extrato do material: o Ajuste parado "0 PC"; a transferência "4 PC"', async () => {
+    await act(async () => { root.render(<ExtratoMaterialModal materialId={5} onClose={() => {}} />); });
+    const [aj, tr] = linhas('tbody tr').slice(-2);
+    expect(aj.querySelectorAll('td')[2].textContent).toMatch(/^0 PC/);
+    expect(tr.querySelectorAll('td')[2].textContent).toMatch(/^4 PC/);
+  });
+});

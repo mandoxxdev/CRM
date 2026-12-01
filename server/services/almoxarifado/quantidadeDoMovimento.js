@@ -9,7 +9,8 @@
  */
 function numeroDoMovimento(m) {
   const delta = Math.round(((Number(m.saldo_posterior) || 0) - (Number(m.saldo_anterior) || 0)) * 1e6) / 1e6;
-  if (delta === 0) return m.quantidade;
+  // Etapa 296 (Fase 5): o Ajuste que nao muda o total grava o total (ou a prateleira) — nao moveu nada: 0, nao a gravada
+  if (delta === 0) return (m.tipo === 'AJUSTE' || m.tipo === 'AJUSTE_INVENTARIO') ? 0 : m.quantidade;
   return Math.abs(delta);
 }
 

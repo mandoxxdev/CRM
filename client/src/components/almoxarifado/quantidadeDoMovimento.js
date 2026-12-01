@@ -11,7 +11,12 @@
  */
 export function quantidadeDoMovimento(m) {
   const delta = Math.round(((Number(m.saldo_posterior) || 0) - (Number(m.saldo_anterior) || 0)) * 1e6) / 1e6;
-  if (delta === 0) return { delta: 0, sinal: '', numero: m.quantidade, cor: 'var(--gmp-text-light)' };
+  // Etapa 296 (Fase 5, B1700): o Ajuste que nao muda o total grava o total (ou a prateleira) — nao moveu nada: 0, nao a gravada. Parado nos
+  // outros tipos (transferencia, bloqueio, reserva), a quantidade movida. A mesma conta no servidor (relatorio): server/services/almoxarifado/quantidadeDoMovimento.js.
+  if (delta === 0) {
+    const numero = (m.tipo === 'AJUSTE' || m.tipo === 'AJUSTE_INVENTARIO') ? 0 : m.quantidade;
+    return { delta: 0, sinal: '', numero, cor: 'var(--gmp-text-light)' };
+  }
   return {
     delta,
     sinal: delta > 0 ? '+' : '−',

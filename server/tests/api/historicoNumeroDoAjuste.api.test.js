@@ -106,6 +106,19 @@ function reguaDoCliente() {
     assert.strictEqual(h.get(t).quantidade, 2);
   });
 
+  await test('[RN-296.04, Fase 5] o Ajuste que nao muda o total sai com Quantidade 0 (antes, a gravada); a transferencia continua com a movida', async () => {
+    const m = await material();
+    await mov(m, 'ENTRADA', 10);
+    const parado = await mov(m, 'AJUSTE', 10);
+    const t = await mov(m, 'TRANSFERENCIA', 2, { localizacao_origem_id: A.id, localizacao_destino_id: B.id });
+    const g = await gravada(parado);
+    assert.strictEqual(Number(g.quantidade), 10, 'premissa: o Ajuste para o mesmo total grava 10');
+    assert.strictEqual(Number(g.saldo_anterior), Number(g.saldo_posterior), 'premissa: o total nao mudou');
+    const h = await historico(m);
+    assert.strictEqual(h.get(parado).quantidade, 0);
+    assert.strictEqual(h.get(t).quantidade, 2);
+  });
+
   await test('[RN-296.04] pelo servico (relatorioHistoricoMovimentacoes): o mesmo numero', async () => {
     const { m, aj1, s } = await montar();
     const linhas = await reportService.relatorioHistoricoMovimentacoes(db, { material_id: m });
@@ -159,11 +172,17 @@ function reguaDoCliente() {
       { quantidade: 2 },
       { quantidade: null, saldo_anterior: 4, saldo_posterior: 4 },
       { quantidade: '3', saldo_anterior: '8', saldo_posterior: '5' },
+      // Fase 5: o Ajuste que nao muda o total (para o mesmo total, ou a prateleira para o que ja tinha) — 0, nao a gravada
+      { tipo: 'AJUSTE', quantidade: 10, saldo_anterior: 10, saldo_posterior: 10 },
+      { tipo: 'AJUSTE_INVENTARIO', quantidade: 5, saldo_anterior: 15, saldo_posterior: 15 },
+      { tipo: 'TRANSFERENCIA', quantidade: 2, saldo_anterior: 3, saldo_posterior: 3 },
     ];
     for (const c of casos) {
       assert.strictEqual(numeroDoMovimento(c), doCliente(c).numero, `caso ${JSON.stringify(c)}`);
     }
     assert.strictEqual(numeroDoMovimento({ quantidade: 7, saldo_anterior: 10, saldo_posterior: 7 }), 3, 'a metade com valor');
+    assert.strictEqual(numeroDoMovimento({ tipo: 'AJUSTE', quantidade: 10, saldo_anterior: 10, saldo_posterior: 10 }), 0, 'o Ajuste parado: 0');
+    assert.strictEqual(numeroDoMovimento({ tipo: 'TRANSFERENCIA', quantidade: 2, saldo_anterior: 3, saldo_posterior: 3 }), 2, 'a transferencia: a movida');
   });
 
   await test('[RN-296.04 integracao] o mesmo Ajuste pelo relatorio e pelo GET /movimentacoes: o numero = |depois − antes| do livro', async () => {
