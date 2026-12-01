@@ -20,11 +20,18 @@ candidatas em `services/almoxarifado` e `routes/almoxarifado*`, classificadas a 
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | A virgula na separacao e na entrega por prateleira e por lote | 45min | Etapa 301 (0,6 h o pacote de dois itens) | 45min | Etapa 302, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa302-virgula-no-resto-das-mensagens.md` | horas.js, grupo "Etapa 302" | — | — | — |
-| 2 | A virgula nas demais recusas do estoque | 1h | idem; mais frases e mais testes | 1h | idem | idem | — | — | — |
-| 3 | A virgula nos avisos por e-mail | 45min | idem | 45min | idem | idem | — | — | — |
+| 1 | A virgula na separacao e na entrega por prateleira e por lote | 45min | Etapa 301 (0,6 h o pacote de dois itens) | 45min | Etapa 302, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa302-virgula-no-resto-das-mensagens.md` | horas.js, grupo "Etapa 302" | 0,7 h (pacote, rateado 3:4:3) | 15min | `858b12a0`, `4e065b3f` |
+| 2 | A virgula nas demais recusas do estoque | 1h | idem; mais frases e mais testes | 1h | idem | idem | (no pacote) | 15min | `858b12a0`, `88ad6783`, `4e065b3f` |
+| 3 | A virgula nos avisos por e-mail | 45min | idem | 45min | idem | idem | (no pacote) | 15min | `858b12a0`, `4e065b3f` |
 
 Minimo de 45min por item (pedido do pacote).
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 302=Etapa 302|resto das mensagens|virgula-no-resto"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,7 h pelo horas.js (grupo "Etapa 302", depois do commit de fechamento `4e065b3f`), rateada pela execucao estimada (3:4:3) e
+arredondada para cima: 15min por item, 45min no total. Estimado 2h30, realizado 45min: a funcao da virgula ja existia (Etapa 300) e a troca foi
+mecanica; o grosso do tempo foi rodar os 279 arquivos de teste e a suite, que o horas.js nao conta como sessao. A regua para "so texto, varias
+mensagens" esta alta: proxima vez, 45min o pacote. Conclusao para o WhatsApp: `conclusao_2026-12-01_virgula-no-resto-das-mensagens.txt`.
