@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-01):** **Etapa 285 fechada** (**a janela de entrega e o botão de um clique, com dois itens do mesmo
+> **Onde o desenvolvimento está (2026-12-01):** **Etapa 286 fechada** (**instrumentos de medição na inspeção — o instrumento perdido, avariado,
+> em manutenção ou bloqueado não mede mais, como o baixado; a tela mostra o motivo no seletor e avisa a restrição da manutenção** — item 13 do
+> andamento de 30/11; **B1146** respondida pelo caminho reversível (**B1676**); decisões **B1676** a **B1679**; limitação **D (286)**; verificação
+> **F (286)**; sem consulta antes do deploy). **Próxima:** o **C569** (fim do plano da 285, que a 286 não tocou).
+> Antes: **Etapa 285 fechada** (**a janela de entrega e o botão de um clique, com dois itens do mesmo
 > material e um lote só em prateleira bloqueada, vêm com o que sai junto — o número da Fila (4 e 0), não mais 4 e 1, que a entrega recusava sem
 > tirar nada** — estimativa própria de 01/12; **C566** resolvido; decisões **B1673** a **B1675**; avisos novos da revisão **C569** (a segunda rodada,
 > anterior) e **C570** (a origem em prateleira bloqueada, anterior); limitação **D (285)**; verificação **F (285)**; sem consulta antes do deploy).
@@ -4988,7 +4992,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -13107,6 +13111,8 @@ tela mostra o instrumento rotulado *"(baixada — não mede)"* e desabilitado. *
 medição. **Descartado:** recusar também esses quatro — muda uma regra de inspeção que existe desde a Etapa 27 sem que ninguém tenha pedido.
 **Pergunta:** vocês querem que instrumento *Avariado*, *Em manutenção*, *Bloqueado* ou *Perdido* também seja recusado na medição? (É uma
 linha no servidor e uma na tela.) **Reversível:** o commit da Fase 5 (ver o plano da 177).
+*(**Etapa 286, sem resposta até 01/12: seguido o caminho reversível** — os quatro status também deixam de medir (**B1676**); o emprestado
+continua medindo (**B1677**). Se a resposta for "não", é tirar o status da lista no servidor e na tela. `c4a3facd`, `3f259dae`.)*
 
 **B1150 (NOVA, da Etapa 176; decisão do agente) — a OS no recebimento é opcional.** A necessidade foi **deduzida** da resposta do cliente
 sobre industrialização (*"um estoque de materiais do cliente que ficam em nosso estoque"*); a pergunta **"o material do cliente já vem para
@@ -15970,6 +15976,28 @@ ele leva sozinho). **Reversível.** `41c2ed5e`.
 **B1675 (NOVA, da Etapa 285, com a revisão do plano; decisão do agente) — se a conta nova falhar, a requisição abre sem ela.** **Escolhido:** um erro
 na conta do número junto deixa a requisição abrir normalmente, sem o número (a janela faz a conta de antes), com o erro registrado no servidor.
 **Descartado:** a requisição inteira não abrir por causa de um número de pré-preenchimento. **Reversível.** `22b63d5b`.
+
+**B1676 (NOVA, da Etapa 286; decisão do agente; responde a B1146 pelo caminho reversível) — instrumento perdido, avariado, em manutenção ou
+bloqueado não mede na inspeção.** A **B1146** perguntava desde 22/10 se esses quatro status também deviam parar de medir; não houve resposta.
+**Escolhido:** recusar, como o baixado, com *"Ferramenta perdida não pode ser usada em medição (⟨nome⟩)"* (e *avariada*, *em manutenção*,
+*bloqueada*). Por quê: a medida fica gravada na inspeção como prova e não se desfaz depois; uma recusa se desfaz com uma linha. O inspetor não fica
+preso: troca o instrumento ou registra *"— sem instrumento —"* (o instrumento é opcional, **B61**). **Descartado:** (a) continuar medindo (o furo
+que a B1146 declarou); (b) só avisar (a medida com instrumento avariado ficaria gravada como prova). **Reversível:** tirar o status da lista no
+servidor e na tela. `c4a3facd`, `3f259dae`.
+
+**B1677 (NOVA, da Etapa 286; decisão do agente) — o instrumento emprestado mede.** O inspetor pode estar com o instrumento emprestado para ele; a
+inspeção não sabe com quem ele está. **Descartado:** recusar o emprestado (travaria o uso normal — o instrumento sai do armário por empréstimo).
+**Reversível.** `c4a3facd`.
+
+**B1678 (NOVA, da Etapa 286; decisão do agente) — a restrição da manutenção avisa, não recusa, na inspeção.** Como no **Emprestar** (Etapa 187):
+*"em uso com restrição"* é instrumento em condição de uso, e a restrição é texto livre (*"não usar acima de 100 mm"*) que só quem mede sabe se se
+aplica. **Escolhido:** o seletor mostra *"(uso com restrição)"* e, ao escolher, o aviso *"Este instrumento voltou da manutenção em uso com
+restrição: ⟨observações⟩. Confira antes de medir."*; o Salvar envia normalmente. **Descartado:** recusar a medida. **Reversível.** `3f259dae`.
+
+**B1679 (NOVA, da Etapa 286, com a revisão do plano; decisão do agente) — a recusa pelo instrumento atualiza a lista da janela.** Quando o Salvar é
+recusado porque o instrumento não mede (situação, calibração vencida, ou *"Ferramenta não encontrada"* — desativado com a janela aberta), a tela
+busca os instrumentos de novo e devolve para *"— sem instrumento —"* a linha cujo instrumento sumiu ou não mede mais; o valor digitado fica.
+**Descartado:** só o aviso (o instrumento continuaria oferecido sem motivo, e o Salvar seguinte tomaria a mesma recusa). **Reversível.** `3f259dae`.
 
 **B1667 (NOVA, da Etapa 282; decisão do agente) — salvar ou excluir o que não existe responde "não encontrado", também nas atividades e nas
 exclusões.** A pendência (**D (138)**) nomeava só o salvar do cliente e da oportunidade. Medido: o mesmo valia para **desativar** um cliente,
@@ -22480,6 +22508,12 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(286) Instrumentos de medição na inspeção, o que ficou de fora.** (1) A restrição mostrada é a da última manutenção concluída com condição,
+  qualquer que seja a situação de hoje — na baixa revertida, o aviso mostra o motivo da baixa como se fosse restrição (o mesmo herdado da
+  **D (187)** no selo da lista de Ferramentas). (2) A situação do instrumento é conferida antes de gravar e fora de trava: um instrumento dado como
+  avariado no mesmo instante em que a inspeção é salva ainda pode ter a medida gravada (a mesma janela que o baixado já tinha). (3) O instrumento
+  continua **opcional** na medida (**B61**): quem não quiser escolher, não escolhe. (4) A inspeção não registra que o aviso de restrição foi
+  mostrado. (5) As medidas antigas, gravadas com instrumento que hoje não mediria, não mudam.
 - **(285) A janela de entrega com o que sai junto, o que ficou de fora.** (1) A conta supõe que a peça separada de um endereço sai de lá; quando a
   janela abre o item em **"Qualquer endereço (automático)"** (o lote da separação não cobre, o endereço sumiu da lista, ou a quantidade passa da
   parte separada de lá), a saída automática é maior que a simulada e a entrega pode recusar antes de baixar — a Fila tem o mesmo limite (revisão
@@ -24303,6 +24337,11 @@ de verdade, em pasta vazia), a margem nas quatro portas (13 cenários) e o edito
 Etapa 139 no guia — numa proposta padrão, **Comercial → Propostas → Preview editável**, "+ cláusula" na CONSIDERAÇÃO FINAL, escrever,
 salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consideração final 5.26 na página de assinatura) e baixar o PDF
 (o mesmo); e "+ cláusula" deixada em branco + salvar (a consideração final continua 5.25).
+
+**(286) Nenhum clique foi dado.** A recusa foi provada pelo serviço e pela rota (os quatro status, o emprestado e o disponível medindo, a ordem
+  situação antes de calibração, o ato sem gravação parcial) e a tela pelo teste de tela (o motivo no seletor, o aviso da restrição, a lista
+  atualizada depois da recusa). Vale 5 minutos: o roteiro da Etapa 286 no guia (um paquímetro dado como avariado aparece *"(avariada — não
+  mede)"* no seletor da inspeção).
 
 **(285) Nenhum clique foi dado.** A requisição foi provada pela rota (o número junto, a igualdade com a Fila, quando ele não vem, a
   entrega do que ele pré-preenche e a falha da conta) e a janela pelo teste de tela (o preenchimento, o limite do campo, o botão de um clique).
@@ -47077,12 +47116,68 @@ sai — a recusa vem antes de qualquer baixa (**B1674**).
   (*"… a origem da separação (⟨prateleira⟩) não serve mais …"*) — anterior a esta etapa (**C570**).
 - Nenhum clique foi dado — **F (285)**.
 
+## Etapa 286 — Instrumentos de medição na inspeção: o instrumento fora de uso não mede (2026-12-01)
+
+Item 13 do andamento de 30/11 (*"Instrumentos de medição na inspeção"*, previsto em 2h a 3h, "o tamanho é conferido antes de começar"). Conferido:
+a inspeção dos materiais recebidos **já usava** os instrumentos do cadastro de ferramentas desde a Etapa 27 — o instrumento com calibração vencida
+não mede, e desde a 177 o baixado também não. Faltava a situação do instrumento: um paquímetro **perdido**, **avariado**, **em manutenção** ou
+**bloqueado**, com a calibração em dia, era aceito para registrar a medida, e a medida ficava gravada como prova (a pergunta **B1146**, sem resposta).
+Agora esses quatro também não medem, a tela diz por quê, e o instrumento que voltou da manutenção *em uso com restrição* mostra a restrição na hora
+de escolher. Estimativa própria de 01/12 (1h15, revista para baixo dos 2h a 3h da lista porque a ligação já existia). Decisões do agente:
+**B1676** a **B1679**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Instrumento **Perdido**, **Avariado**, **Em manutenção** ou **Bloqueado** com calibração em dia aparecia normal no seletor da inspeção e a medida era gravada com ele | Aparece desabilitado com o motivo — *"(perdida — não mede)"*, *"(avariada — não mede)"*, *"(em manutenção — não mede)"*, *"(bloqueada — não mede)"* — e o sistema recusa a medida |
+| Só o baixado era recusado | Os cinco recusados com a mesma frase: *"Ferramenta ⟨situação⟩ não pode ser usada em medição (⟨nome⟩)"* |
+| O instrumento que voltou da manutenção *em uso com restrição* aparecia sem aviso na inspeção (o aviso só existia no **Emprestar**) | Aparece *"(uso com restrição)"* no seletor e, ao escolher, o aviso com a restrição; a medida é gravada normalmente |
+| Recusado o Salvar por causa do instrumento, a lista continuava como estava e o instrumento seguia escolhido | A lista é atualizada (o instrumento aparece com o motivo) e a linha volta para *"— sem instrumento —"*; o valor digitado fica |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. Um material marcado **Material crítico** (ele entra retido para inspeção — *Exigir inspeção para materiais
+críticos no recebimento*, ligado de fábrica) com **Plano de inspeção** (uma
+característica, por exemplo *Diâmetro*, nominal 10, desvios −0,1 e +0,1). Em **Ferramentas**, cadastre *PAQ-286* (exige calibração) e registre uma
+calibração válida; cadastre *TRE-286* (sem calibração). Dê entrada do material por um recebimento aprovado (ele fica retido para inspeção).
+
+**1. Instrumento avariado não mede (RN-286.01, .06).** Em **Ferramentas**, registre uma **Ocorrência** do tipo avaria em *PAQ-286*. Em **Inspeções**,
+**Decidir** no item retido: no bloco **Medidas do plano**, o seletor mostra *"PAQ… (PAQ-286) (avariada — não mede)"*, desabilitado. O mesmo vale
+para a ocorrência de perda (*"(perdida — não mede)"*), **Bloquear** (*"(bloqueada — não mede)"*), **Iniciar manutenção** (*"(em manutenção — não mede)"*) e a
+baixa (*"(baixada — não mede)"*). Instrumento perdido **e** com calibração vencida mostra só *"(perdida — não mede)"*.
+
+**2. A recusa do sistema (RN-286.01, .04).** Com *PAQ-286* sem ocorrência (comece por ele disponível), abra a janela da inspeção e escolha-o; registre a avaria em outra aba e clique
+**Salvar**: *"Ferramenta avariada não pode ser usada em medição (⟨nome⟩)"*. Nada é gravado e o item continua retido. A lista da janela é
+atualizada: *PAQ-286* passa a *"(avariada — não mede)"* e a linha volta para *"— sem instrumento —"*, com o valor digitado no lugar (**B1679**).
+Escolha *TRE-286* (ou deixe sem instrumento) e **Salvar**: a inspeção é registrada.
+
+**3. Emprestado mede (RN-286.03).** Empreste *TRE-286* a alguém: na inspeção ele aparece normal e a medida é gravada com ele (**B1677**).
+
+**4. Em uso com restrição avisa (RN-286.07).** Devolva *TRE-286*, clique **Iniciar manutenção** e conclua com a condição *Em uso com restrição*, observação
+*"Não usar acima de 100 mm"*, destino *Volta ao uso*. Na inspeção, o seletor mostra *"(uso com restrição)"*; ao escolher, aparece *"Este instrumento
+voltou da manutenção em uso com restrição: Não usar acima de 100 mm. Confira antes de medir."* **Salvar** grava a medida normalmente (**B1678**).
+
+### O que esta etapa NÃO cobre
+
+- O instrumento continua opcional na medida (**B61**).
+- A restrição mostrada é a da última manutenção concluída com condição — na baixa revertida, aparece o motivo da baixa — **D (286)** 1.
+- A situação é conferida ao salvar, fora de trava: a avaria registrada no mesmo instante pode passar — **D (286)** 2.
+- As medidas já gravadas não mudam — **D (286)** 5.
+- Nenhum clique foi dado — **F (286)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 286 entregue (2026-12-01):** **instrumentos de medição na inspeção — o instrumento perdido, avariado, em manutenção ou bloqueado não
+  mede, e a restrição da manutenção aparece na hora de escolher** (item 13 do andamento de 30/11; a **B1146** respondida pelo caminho reversível).
+  Commits `c8f251cc` (estimativa), `c4a3facd` (a recusa no servidor e o teste), `3f259dae` (a tela, o plano e a revisão do plano), `11ee369a`
+  (a revisão final: quatro provas da tela que faltavam; nenhum defeito de comportamento) e o fechamento. **O que é seu:** as **B1676** a **B1679** (reversíveis; a **B1676** responde a pergunta da **B1146** — confirme); a limitação
+  **(286)** em D e a verificação **(286)** em F. Sem consulta antes do deploy. **Próxima:** o **C569** (fim do plano da 285).
 
 - **Etapa 285 entregue (2026-12-01):** **a janela de entrega com dois itens do mesmo material já vem com o que sai junto** (estimativa própria de
   01/12; **C566** resolvido). Commits `c9e4330b` (estimativa), `56625289` (o número junto na requisição e o teste), `41c2ed5e` (a janela e o botão de

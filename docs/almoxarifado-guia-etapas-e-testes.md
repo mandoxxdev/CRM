@@ -5,7 +5,7 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 285 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 286 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 30/11/2026: Etapa 281 (Compras) fechada** — na lista de cotações a lixeira só aparece na cotação que ainda não gerou
 > pedido, como o *Gerar pedido* (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 281; decisão B96 de lá).
@@ -15,7 +15,13 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o
 > próximo era o item 5 (saída com lote valida a prateleira do lote, C543) — **feito na Etapa 239**, abaixo.
 >
-> **O desenvolvimento parou aqui: Etapa 285 fechada — 2026-12-01.** **A janela de entrega com dois itens do mesmo material já vem com o
+> **O desenvolvimento parou aqui: Etapa 286 fechada — 2026-12-01.** **Instrumentos de medição na inspeção:** o instrumento perdido,
+> avariado, em manutenção ou bloqueado deixa de medir na inspeção dos materiais recebidos, como o baixado — o seletor mostra o motivo e o sistema
+> recusa a medida —, e o instrumento que voltou da manutenção *em uso com restrição* mostra a restrição na hora de escolher (item 13 do andamento
+> de 30/11; a pergunta **B1146** respondida pelo caminho reversível, **B1676**). **Sem consulta antes do deploy.** **Nenhum clique foi dado**
+> (roteiro na seção da 286). **Onde parou, exatamente:** a **286 está fechada**; a próxima é o **C569** (numa segunda rodada de entrega a janela
+> ainda pode vir com o que a entrega recusa), no fim do plano da 285 — repetido no plano da 286.
+> *Antes:* **Etapa 285 fechada — 2026-12-01.** **A janela de entrega com dois itens do mesmo material já vem com o
 > que sai junto:** num material com Controle por lote e um lote só em prateleira bloqueada, a janela de entrega da requisição e o botão de um
 > clique vêm com o número da Fila (4 e 0), não mais com o que cada item levaria sozinho (4 e 1, que a entrega recusava sem tirar nada) — C566;
 > estimativa própria de 01/12. **Sem consulta antes do deploy.** **Nenhum clique foi dado** (roteiro na seção da 285). **Onde parou,
@@ -7573,6 +7579,43 @@ calado).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor) provam,
 escrito para você conferir à mão — em especial o passo 1 pela conferência da nota não foi medido na tela.
+## Etapa 286 — Instrumentos de medição na inspeção: o instrumento fora de uso não mede (ENTREGUE — 2026-12-01)
+
+**Em uma frase:** na inspeção dos materiais recebidos, o instrumento **perdido**, **avariado**, **em manutenção** ou **bloqueado** deixa de
+poder registrar medida, como o baixado — o seletor mostra o motivo —, e o instrumento que voltou da manutenção *em uso com restrição* mostra a
+restrição quando é escolhido.
+
+| Antes | Agora |
+|---|---|
+| Paquímetro avariado (ou perdido, em manutenção, bloqueado) com calibração em dia aparecia normal no seletor da inspeção e a medida era gravada | Aparece *"(avariada — não mede)"* (ou *perdida*, *em manutenção*, *bloqueada*), desabilitado; o sistema recusa com *"Ferramenta avariada não pode ser usada em medição (⟨nome⟩)"* |
+| Instrumento *em uso com restrição* sem aviso na inspeção | *"(uso com restrição)"* no seletor e, ao escolher, *"Este instrumento voltou da manutenção em uso com restrição: ⟨observações⟩. Confira antes de medir."* — a medida é gravada normalmente |
+| Recusa pelo instrumento deixava a lista como estava | A lista é atualizada e a linha volta para *"— sem instrumento —"*; o valor digitado fica |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Entre como **administrador**. Um material marcado **Material crítico** com **Plano de inspeção** (uma característica, por exemplo
+   *Diâmetro*, nominal 10, desvios −0,1 e +0,1).
+2. **Ferramentas**: cadastre *PAQ-286* (exige calibração) e registre uma **Calibração** válida; cadastre *TRE-286* (sem calibração).
+3. Dê entrada do material por um recebimento aprovado (ele fica retido para inspeção).
+4. **Inspeções** → **Decidir** o item → bloco **Medidas do plano** → **Confira:** *PAQ-286* e *TRE-286* aparecem normais. Escolha *PAQ-286* e
+   digite 10.02. **Não salve ainda.**
+5. Em outra aba, **Ferramentas** → *PAQ-286* → **Ocorrência** do tipo avaria.
+6. Volte à inspeção e **Salvar** → **Confira:** *"Ferramenta avariada não pode ser usada em medição (⟨nome⟩)"*; a janela continua aberta, o
+   seletor mostra *PAQ-286* com *"(avariada — não mede)"* e a linha voltou para *"— sem instrumento —"*, com o 10.02 no lugar.
+7. Escolha *TRE-286* e **Salvar** → **Confira:** a inspeção é registrada.
+8. (Restrição) **Ferramentas** → *TRE-286* → **Iniciar manutenção** → **Concluir manutenção** com *Em uso com restrição*, *"Não usar acima de
+   100 mm"*, *Volta ao uso*. Dê entrada de outro recebimento do material e abra a inspeção → **Confira:** *TRE-286* aparece *"(uso com
+   restrição)"*; ao escolher, o aviso *"Este instrumento voltou da manutenção em uso com restrição: Não usar acima de 100 mm. Confira antes de
+   medir."*; **Salvar** registra.
+9. (Emprestado) **Emprestar** *TRE-286* e repita a inspeção → **Confira:** ele aparece e mede normalmente.
+
+**O que esta etapa NÃO cobre:** o instrumento continua opcional na medida; na baixa revertida, o aviso de restrição mostra o motivo da baixa
+(herdado do selo da lista de Ferramentas); a situação é conferida ao salvar, sem trava — a avaria registrada no mesmo instante pode passar; as
+medidas já gravadas não mudam — limitação **D (286)** do documento de novidades.
+
+*Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor, pela rota e pelo serviço, e tela)
+provam, escrito para você conferir à mão.
+
 ## Etapa 285 — A janela de entrega com dois itens do mesmo material já vem com o que sai junto (ENTREGUE — 2026-12-01)
 
 **Em uma frase:** num material com *Controle por lote* em que um lote só tem saldo em prateleira bloqueada, a janela de entrega da requisição e o

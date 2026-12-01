@@ -1,8 +1,15 @@
 # 16 — Ferramentas e Equipamentos de Medição
 
-> **Status: 🟡** — completa no que a 9b prometeu, mais a edição pela tela (175), o retorno da manutenção (177) e o **termo de
+> **Status: 🟢 desde a Etapa 286 (2026-12-01, `c4a3facd`, `3f259dae`)** — o último item, a integração com a inspeção, está pago: o instrumento
+> **perdido, avariado, em manutenção ou bloqueado** deixa de medir na inspeção, como o baixado (**B1676**, que responde a **B1146** pelo caminho
+> reversível — a empresa não respondeu; confirmar), e a inspeção avisa a restrição da manutenção (**B1678**). Ver a seção "Etapa 286", no fim.
+> **Correção (Etapa 286, medida):** a linha abaixo e o checklist diziam que a integração com a inspeção **faltava** e estava *"fora de escopo:
+> feature 09 não tem plano de inspeção com medidas ainda"* — **estava errado desde a Etapa 27**: o instrumento entra na medição desde lá
+> (`inspectionService.resolverMedidas`: inexistente 404, calibração vencida 400; a baixada desde a 177), como a spec 09 já registrava. O que
+> faltava de verdade era só a situação do instrumento (B1146) e o aviso da restrição (D (187)).
+> *(Antes: 🟡 — completa no que a 9b prometeu, mais a edição pela tela (175), o retorno da manutenção (177) e o **termo de
 > responsabilidade no empréstimo (180)**. **Falta para 🟢:** a integração com a inspeção (feature 09; **B1146** pergunta à empresa) — ver o
-> checklist. **Correção (2026-10-22, Etapa 181, medida):** esta linha dizia que faltava também *"o lembrete de devolução com canal (feature
+> checklist.)* **Correção (2026-10-22, Etapa 181, medida):** esta linha dizia que faltava também *"o lembrete de devolução com canal (feature
 > 20)"* — **estava errado desde a Etapa 12**: o job diário `notificationQueueService.varrerLembretesFerramenta` (e-mail pela fila, um por
 > empréstimo e dia) existe desde `837faec1` e a spec 20 já o marcava pago. Corrigido no checklist, dizendo. **Correção (2026-10-22, Etapa 180):** este arquivo tinha **dois status contraditórios** — o bloco
 > "Status" mais abaixo dizia **🟢** (escrito na 9b, 2026-08-22) enquanto as notas das Etapas 175 e 177 logo acima e o mapa
@@ -135,9 +142,11 @@ calibração com vencimento que impede o uso. (Lembrete automático de devoluç�
       /calibracoes/painel`) na tela; alerta formal (notificação) é feature 20, fora de escopo
       declarado (design D11).
 - [x] Impedir empréstimo/uso de equipamento com calibração vencida — `a3d37dd` (Task 2, RN-03)
-- [ ] Integração com inspeção: instrumento usado na medição referenciando equipamento calibrado
-      (feature 09) — **fora de escopo declarado** (design D11): feature 09 não tem plano de
-      inspeção com medidas ainda.
+- [x] Integração com inspeção: instrumento usado na medição referenciando equipamento calibrado
+      (feature 09) — **paga na Etapa 27** (`bae9350`, `964cf57`, spec 09), completada na **Etapa 286** (`c4a3facd`, `3f259dae`): a situação do
+      instrumento (perdido, avariado, em manutenção, bloqueado, baixado) recusa a medida e a restrição da manutenção avisa.
+      **Este item dizia "fora de escopo declarado (design D11): feature 09 não tem plano de inspeção com medidas ainda" — estava
+      certo em 2026-08-22 e errado desde a Etapa 27 (2026-08-29); ficou desmarcado até a 286.**
 
 ### Frontend
 - [x] Tela de ferramentas: cadastro, empréstimos ativos, histórico por colaborador — `96d0879`
@@ -182,7 +191,7 @@ numeradas" e tabela "Contratos de API").
 
 - ~~**Job de lembrete de devolução vencida** não está ligado a nenhum canal~~ — **estava errado desde a Etapa 12** (`837faec1`); ver o checklist.
 - **UI de edição de ferramenta** — ver checklist acima.
-- **Integração com inspeção** (instrumento calibrado referenciado na medição) — feature 09.
+- ~~**Integração com inspeção** (instrumento calibrado referenciado na medição) — feature 09~~ — **feita desde a Etapa 27**, completada na 286; ver o checklist.
 - **Motor de alertas formal** (notificação de vencimento) — feature 20.
 - **Requisição de ferramenta** pelo fluxo de requisições — feature 04.
 
@@ -365,3 +374,18 @@ Só o desenho do PDF — API, HMAC, o texto gravado e a tela do termo sem mudan�
   pelo `splitTextToSize`" achada na revisão e coberta (ele leva uma sequência longa de espaços para o começo da linha de baixo — medido).
 - **C447** resolvido. Fora: tabulação não é parada de coluna; recuo mais largo que a linha sai como linha em branco — **D (199)**.
   Novidades: seção "Etapa 199", **B1337**. O status da feature não muda.
+
+## Etapa 286 — instrumentos de medição na inspeção: a situação do instrumento e a restrição (2026-12-01)
+
+Item 13 do andamento de 30/11. Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa286-instrumentos-de-medicao-na-inspecao.md`.
+
+- [x] **RN-286.01/.02/.04/.05** — `STATUS_QUE_NAO_MEDE` (`toolStateMachine.js`: BAIXADA, PERDIDA, AVARIADA, EM_MANUTENCAO, BLOQUEADA → rótulo);
+  `resolverMedidas` recusa 400 *"Ferramenta ⟨rótulo⟩ não pode ser usada em medição (⟨nome⟩)"*, antes da calibração e antes do claim — `c4a3facd`.
+- [x] **RN-286.03** — DISPONIVEL e EMPRESTADA medem (**B1677**); status ausente/desconhecido mede — `c4a3facd`.
+- [x] **RN-286.06/.07/.08** — a tela de inspeção: motivo no seletor, *"(uso com restrição)"* e o aviso, recarga da lista na recusa pelo instrumento
+  (inclusive o 404) com a linha de volta a *"— sem instrumento —"* — `3f259dae`.
+- Testes: `medidasInspecao.api.test.js` ((10c) reescrito — afirmava o furo declarado "PERDIDA ainda mede" —, (10d) a (10g); 30 no arquivo),
+  `InspecoesAlmoxarifado.test.js` ((5b) reescrito, (5c) a (5g); 56 no arquivo — (5f)/(5g) da revisão adversarial, `11ee369a`). Controle positivo por sabotagem nos dois lados (dez na tela).
+- **Fora (D (286)):** a restrição mostrada na baixa revertida é o motivo da baixa (herdado da D (187)); a situação conferida fora de trava; o
+  instrumento continua opcional (B61); a inspeção não grava que avisou; medidas antigas não mudam. Novidades: seção "Etapa 286", **B1676** a
+  **B1679**, **D (286)**, **F (286)**. **O status vira 🟢.**

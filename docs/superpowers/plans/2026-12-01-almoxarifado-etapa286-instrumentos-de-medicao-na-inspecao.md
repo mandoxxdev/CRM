@@ -143,3 +143,26 @@ das medidas e na leitura do histórico).
 - Achados: Fase 2 — 5 reais, 0 ruído; Fase 5 — 1 real (4 lacunas de teste), 0 ruído.
 - Paralelismo: nenhum galho paralelo de fato (T2 rodou depois de T1, contra o contrato); sem retrabalho.
 - Defeito que escapou: preencher na etapa seguinte.
+
+## Próxima tarefa detalhada — C569 (do plano da 285, sem mudança)
+
+A 286 não tocou a entrega; a próxima continua a do fim de
+`docs/superpowers/plans/2026-12-01-almoxarifado-etapa285-entrega-dois-itens-mesmo-material.md` ("Próxima tarefa detalhada — C569: o número junto
+da janela pela própria prévia da entrega"): extrair da entrega (`requisitionService`, o que monta `origemPorItem`, `origemGuardada` e
+`parteQueFicaPorItem`) uma prévia pura de leitura que recebe as quantidades candidatas e devolve a recusa (ou null); no detalhe da requisição,
+partindo do `saldo_entregavel_na_ordem` de hoje, baixar do último item até a prévia passar. Contrato: o mesmo campo, aditivo. Atenção: a prévia
+roda hoje dentro das duas travas da entrega; no detalhe roda sem trava (só lê). **Já pronto, não reabrir:** o campo, a tela (o menor), o fallback
+sem o campo (B1675).
+
+**Pendências desta etapa que a empresa decide (não são tarefa até a resposta):** confirmar a **B1676** (se "não", tirar os quatro status de
+`STATUS_QUE_NAO_MEDE` em `toolStateMachine.js` e da cópia em `InspecoesAlmoxarifado.js`, e reescrever (10c)/(5b)); **D (286)** 1 (a restrição na
+baixa revertida) só se aparecer na operação — o conserto é o mesmo do selo da lista de Ferramentas (a baixa grava a condição e `restricaoVigente`
+para de ler a manutenção anterior à reversão).
+
+## Verificação (rodada depois de `11ee369a`, cada suíte sozinha)
+
+- `npm run test:api` (`NODE_OPTIONS=--max-old-space-size=4096`): **699/703 arquivos OK**; os 4 que falham são os aceitos, de outro desenvolvedor
+  (`listasNotificacoesPortao`, `propostaBilingueTemplate`, `propostaModeloPortao`, `propostaPdfExigeLogin`) — nenhum do almoxarifado.
+  `medidasInspecao.api.test.js` **30/30** dentro dela.
+- `npm run test:almoxarifado`: **44 passou, 0 falhou**. `test:validation` 4/0, `test:safealter` 3/0, `test:sqlite` 16/0.
+- Cliente: Jest **271/271 suítes, 3500/3500 testes** (`--maxWorkers=2`, sozinho); `CI=true npx react-scripts build`: *Compiled successfully*.
