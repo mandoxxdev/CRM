@@ -159,7 +159,8 @@ const RELATORIOS = {
     limite: 500,
     params: [
       { nome: 'material_id', rotulo: 'Material', tipo: 'number', obrigatorio: false },
-      { nome: 'tipo', rotulo: 'Tipo de movimento', tipo: 'text', obrigatorio: false },
+      // Etapa 297 (Fase 2, B1701): a coluna Tipo escreve o nome — o filtro aceita o nome ("Saída") ou o codigo (SAIDA): reportService
+      { nome: 'tipo', rotulo: 'Tipo de movimento (nome ou código)', tipo: 'text', obrigatorio: false },
       { nome: 'data_inicio', rotulo: 'Data início', tipo: 'date', obrigatorio: false },
       { nome: 'data_fim', rotulo: 'Data fim', tipo: 'date', obrigatorio: false },
       // Etapa 49 (RN-04/05): aditivos — nenhum filtro existente mudou.
@@ -175,7 +176,10 @@ const RELATORIOS = {
     colunas: [
       { chave: 'material_codigo', rotulo: 'Código' },
       { chave: 'material_nome', rotulo: 'Material' },
-      { chave: 'tipo', rotulo: 'Tipo' },
+      // Etapa 297 (D (296) 1, RN-297.02, B1701): o nome do tipo (montado em JS — reportService, a lista unica) e o codigo logo depois (o filtro
+      // "Tipo de movimento" e o "Grupo" pedem o codigo). Antes a coluna Tipo era o codigo.
+      { chave: 'tipo_nome', rotulo: 'Tipo' },
+      { chave: 'tipo', rotulo: 'Código do tipo' },
       { chave: 'quantidade', rotulo: 'Quantidade' },
       // Etapa 296 (RN-296.05, B1700): o saldo antes, para ler o sentido da Quantidade (que sai sem sinal, pela regua das telas).
       { chave: 'saldo_anterior', rotulo: 'Saldo antes' },

@@ -95,7 +95,7 @@ const NOVAS = ['saldo-por-lote', 'series-em-estoque', 'saldos-comprometidos'];
     assert.strictEqual(xls.status, 200);
     const wb = XLSX.read(xls.body, { type: 'buffer' });
     const linhas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
-    const iTipo = linhas[0].indexOf('Tipo');
+    const iTipo = linhas[0].indexOf('Código do tipo') // Etapa 297 (B1701): o codigo; a coluna Tipo e o nome;
     assert.deepStrictEqual(linhas.slice(1).map((l) => l[iTipo]).sort(), ['ENTRADA_COMPRA', 'ENTRADA_MANUAL']);
     assert.ok(linhas[0].includes('Usuário') && linhas[0].includes('Centro de custo'), JSON.stringify(linhas[0]));
   });

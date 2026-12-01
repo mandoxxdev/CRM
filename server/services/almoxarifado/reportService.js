@@ -12,6 +12,7 @@ const { residualSemLote } = require('./lotService');
 const { QTD_DO_ITEM_SQL } = require('./receiptNotificationService');
 const { anexarPrateleirasDaBaixa, textoSaiuDe } = require('./prateleirasDaBaixa'); // Etapa 294 (B1698)
 const { numeroDoMovimento } = require('./quantidadeDoMovimento'); // Etapa 296 (B1700): o numero da regua das telas
+const { nomeDoTipo, codigoDoTipo } = require('./tiposDeMovimento'); // Etapa 297 (B1701): o nome do tipo da lista unica do cliente (copia com paridade)
 const { loteImpedidoSql, predicadoLoteImpedidoSql, predicadoLoteVencidoSql } = require('./loteImpedido'); // Etapa 225 (B1488); 227
 const { situacaoDoLote } = require('./situacaoDoLote'); // Etapa 227 (B1499)
 
@@ -275,7 +276,8 @@ async function relatorioHistoricoMovimentacoes(db, filters = {}) {
   if (filters.material_id) { sql += ' AND m.material_id = ?'; params.push(filters.material_id); }
   // Etapa 160 (RN-160.04, C393): o tipo e um campo de texto livre na tela — aparado e em maiusculas (o livro grava SAIDA, ENTRADA...);
   // nao texto, vazio ou so espacos = sem filtro
-  const tipo = typeof filters.tipo === 'string' ? filters.tipo.trim().toUpperCase() : '';
+  // Etapa 297 (Fase 2, B1701): ou o NOME que a coluna Tipo escreve ("Saída", "Entrada por compra") — codigoDoTipo, a lista do servidor
+  const tipo = codigoDoTipo(filters.tipo);
   if (tipo) { sql += ' AND m.tipo = ?'; params.push(tipo); }
   if (filters.grupo) {
     const g = GRUPOS_MOVIMENTO[String(filters.grupo).toUpperCase()];
@@ -317,7 +319,11 @@ async function relatorioHistoricoMovimentacoes(db, filters = {}) {
   await anexarPrateleirasDaBaixa(db, linhas);
   // Etapa 296 (D (295) 1, RN-296.04, B1700): a coluna Quantidade pela regua das telas (Movimentacoes, extrato, painel) — o AJUSTE grava o NOVO
   // total; aqui sai quanto o estoque mudou (|depois − antes|; parado, a gravada), sem sinal (o sentido se le em Saldo antes e Saldo apos).
-  for (const l of linhas) { l.saiu_de = textoSaiuDe(l.prateleiras); delete l.prateleiras; l.quantidade = numeroDoMovimento(l); }
+  // Etapa 297 (D (296) 1, RN-297.02, B1701): a coluna Tipo com o nome (o painel e a tela Movimentacoes ja escreviam); o codigo continua em `tipo`
+  // (coluna "Código do tipo": o Grupo e a nota falam em codigo; o filtro Tipo de movimento aceita o nome ou o codigo).
+  for (const l of linhas) {
+    l.saiu_de = textoSaiuDe(l.prateleiras); delete l.prateleiras; l.quantidade = numeroDoMovimento(l); l.tipo_nome = nomeDoTipo(l.tipo);
+  }
   return linhas;
 }
 

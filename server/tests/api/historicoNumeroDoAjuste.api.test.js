@@ -152,11 +152,11 @@ function reguaDoCliente() {
     assert.ok(iAntes >= 0, `sem "Saldo antes": ${JSON.stringify(cab)}`);
     assert.strictEqual(iAntes, iQ + 1, JSON.stringify(cab));
     assert.strictEqual(iApos, iAntes + 1, JSON.stringify(cab));
-    const ajustes = tab.slice(1).filter((l) => l[cab.indexOf('Tipo')] === 'AJUSTE');
+    const ajustes = tab.slice(1).filter((l) => l[cab.indexOf('Código do tipo')] === 'AJUSTE');
     const de10para7 = ajustes.find((l) => l[iAntes] === 10 && l[iApos] === 7);
     assert.ok(de10para7, `premissa: o Ajuste 10 -> 7 na planilha: ${JSON.stringify(ajustes)}`);
     assert.strictEqual(de10para7[iQ], 3);
-    const saida = tab.slice(1).find((l) => l[cab.indexOf('Tipo')] === 'SAIDA');
+    const saida = tab.slice(1).find((l) => l[cab.indexOf('Código do tipo')] === 'SAIDA');
     assert.strictEqual(saida[iQ], 6, 'a metade positiva: a Saida com a quantidade dela');
   });
 

@@ -134,7 +134,7 @@ const API = '/api/almoxarifado';
     const iSaiu = cab.indexOf('Saiu de');
     assert.ok(iSaiu >= 0, `sem a coluna "Saiu de": ${JSON.stringify(cab)}`);
     assert.strictEqual(cab[iSaiu - 1], 'Saldo após', JSON.stringify(cab));
-    const iTipo = cab.indexOf('Tipo');
+    const iTipo = cab.indexOf('Código do tipo'); // Etapa 297 (B1701): o codigo; a coluna Tipo e o nome
     const linhaSaida = tab.slice(1).find((l) => l[iTipo] === 'SAIDA');
     assert.ok(linhaSaida, `premissa: a Saida na planilha (${s})`);
     assert.strictEqual(linhaSaida[iSaiu], 'A294 3 · B294 3');
