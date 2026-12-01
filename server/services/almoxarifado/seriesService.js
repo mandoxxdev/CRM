@@ -10,6 +10,7 @@ const { registrarAuditoria, registrarAuditoriaDoAto } = require('./audit');
 const trava = require('./travaPorMaterial');
 const diaLocal = require('../diaLocal');
 const { predicadoLoteImpedidoSql, predicadoLoteVencidoSql } = require('./loteImpedido'); // Etapa 232 (B1523)
+const { QTD_FOLGA: FOLGA } = require('./quantidade'); // Etapa 289: a folga do motor (`EPS`)
 
 // Etapa 61: BAIXADA = serie dada como ausente na regularizacao (nao presente; ver regularizarSeries).
 const STATUS_SERIE = ['EM_ESTOQUE', 'BLOQUEADA', 'ENTREGUE', 'SUCATEADA', 'ESTORNADA', 'BAIXADA'];
@@ -47,8 +48,19 @@ async function listarSeriesDoMaterial(db, materialId, { status } = {}) {
            -- da serie (stockService, lotePelasSeries: so usa o lote das series quando isto cobre a quantidade). A tela so diz "saem do
            -- lote L1" quando cobre. Sem lote (ou lote apagado): null.
            CASE WHEN lt.id IS NULL THEN NULL ELSE (SELECT COALESCE(SUM(es.quantidade), 0) FROM estoque_saldo_almoxarifado es
-             WHERE es.material_id = s.material_id AND es.lote_id = lt.id AND es.quantidade > 0) END AS lote_saldo_positivo
+             WHERE es.material_id = s.material_id AND es.lote_id = lt.id AND es.quantidade > 0) END AS lote_saldo_positivo,
+           -- Etapa 289 (C567, B1687; RN-289.07): o lote da serie so tem saldo em prateleira bloqueada — a regra do motor para a saida pelo
+           -- lote sem endereco (RN-239.01: nenhuma linha livre com saldo, a sem endereco conta como livre; alguma bloqueada com saldo), num
+           -- material sem saldo negativo. A janela de entrega apaga a serie (a porta a recusaria). Sem lote: 0.
+           CASE WHEN lt.id IS NULL OR COALESCE(mt.permite_saldo_negativo, 0) = 1
+               OR (SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global') = '1' THEN 0
+             WHEN EXISTS (SELECT 1 FROM estoque_saldo_almoxarifado es JOIN localizacoes_almoxarifado lb ON lb.id = es.localizacao_id
+               WHERE es.material_id = s.material_id AND es.lote_id = lt.id AND es.quantidade > ${FOLGA} AND COALESCE(lb.bloqueada, 0) = 1)
+               AND NOT EXISTS (SELECT 1 FROM estoque_saldo_almoxarifado es LEFT JOIN localizacoes_almoxarifado lv ON lv.id = es.localizacao_id
+               WHERE es.material_id = s.material_id AND es.lote_id = lt.id AND es.quantidade > ${FOLGA} AND COALESCE(lv.bloqueada, 0) = 0)
+             THEN 1 ELSE 0 END AS lote_so_em_prateleira_bloqueada
       FROM series_almoxarifado s
+      LEFT JOIN materiais_almoxarifado mt ON mt.id = s.material_id
       LEFT JOIN lotes_almoxarifado lt ON lt.id = s.lote_id
       LEFT JOIN localizacoes_almoxarifado loc ON loc.id = s.localizacao_id
      WHERE ${where.join(' AND ')}
@@ -57,6 +69,7 @@ async function listarSeriesDoMaterial(db, materialId, { status } = {}) {
     ...r,
     lote_esta_impedido: Number(r.lote_esta_impedido) === 1,
     lote_vencido_sem_liberacao: Number(r.lote_vencido_sem_liberacao) === 1,
+    lote_so_em_prateleira_bloqueada: Number(r.lote_so_em_prateleira_bloqueada) === 1, // Etapa 289 (B1687)
   }));
 }
 

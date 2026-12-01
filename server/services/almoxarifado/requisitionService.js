@@ -2627,6 +2627,75 @@ async function fatiasDoSoLote(db, materialId, loteId, quantidade, saiuDaOrigemPo
 }
 
 /**
+ * Etapa 289 (C567, B1686; RN-289.01..06) — a recusa que o motor daria ao SO LOTE (passada 1) cujo lote, na hora do pedaco, so tem saldo em
+ * prateleira bloqueada (`validarEnderecoDoLoteNaSaida`, RN-239.01: a primeira linha do lote com saldo > folga, as bloqueadas por ultimo; a
+ * linha sem endereco conta como livre), simulada ANTES de qualquer baixa. Na ordem do laco: as passadas 0 tiram do par exato (endereco + lote,
+ * origem estrita — o motor confere que a linha cobre e tira dela); cada so lote anterior tira das livres primeiro e depois das bloqueadas (o
+ * claim com `bloqueadasPorUltimo`; as fatias da 267 tiram so das livres e so quando cobrem — o mesmo total). O pedaco com serie tira igual: a
+ * entrega nao pede a saida pela prateleira da serie (`saidaPelaSerie` e so da avulsa v2), o motor faz o claim de sempre (Fase 2, achado 1: a 1a
+ * versao do plano dizia que o motor tirava pelas series; **estava errado**). Por linha (so as com saldo > folga; a negativa nao conta nem e
+ * tirada — Fase 2, achado 2). O pedaco por leitura nao entra (inalcancavel: a leitura sem endereco e recusada antes). O material que aceita
+ * saldo negativo (cadastro ou configuracao geral) fica de fora (o motor nao confere o endereco do lote). Devolve a frase do motor com o nome do
+ * material (`⟨material⟩: Localização ⟨X⟩ está bloqueada`, o codigo da primeira bloqueada na ordem do motor) ou null. So le; dentro das duas
+ * travas da entrega.
+ */
+async function soLoteAteABloqueada(db, planos, origemPorItem) {
+  const soLote = [];
+  for (const plano of planos) {
+    const og = origemPorItem.get(plano.item.id);
+    if (!og || og.origemId || !og.loteId || og.lido) continue;
+    for (const pd of plano.pedacos) {
+      if (pd.comOrigem && pd.passada === 1 && pd.quantidade > Q.QTD_FOLGA) soLote.push({ plano, pd, loteId: Number(og.loteId) });
+    }
+  }
+  if (!soLote.length) return null;
+  const linhasDe = new Map(); // `${material}|${lote}` -> linhas do lote (lidas uma vez), ou null (material fora)
+  const negativo = new Map();
+  const ler = async (item, loteId) => {
+    const mid = Number(item.material_id);
+    const k = `${mid}|${loteId}`;
+    if (linhasDe.has(k)) return linhasDe.get(k);
+    if (!negativo.has(mid)) negativo.set(mid, !!(await saldoDisponivelParaItem(db, item)).permite_negativo);
+    const linhas = negativo.get(mid) ? null : await dbAll(db, `SELECT s.id, s.localizacao_id, s.quantidade, lc.codigo,
+        COALESCE(lc.bloqueada, 0) AS bloqueada, m.localizacao_padrao_id AS padrao
+      FROM estoque_saldo_almoxarifado s JOIN materiais_almoxarifado m ON m.id = s.material_id
+      LEFT JOIN localizacoes_almoxarifado lc ON lc.id = s.localizacao_id
+      WHERE s.material_id = ? AND s.lote_id = ? AND s.quantidade > 0`, [mid, loteId]);
+    if (linhas) linhas.forEach((l) => { l.quantidade = Number(l.quantidade); l.bloqueada = Number(l.bloqueada) === 1; });
+    linhasDe.set(k, linhas);
+    return linhas;
+  };
+  for (const { plano, loteId } of soLote) await ler(plano.item, loteId); // eslint-disable-line no-await-in-loop
+  // as passadas 0 (par exato) — so nos lotes que um so lote cita
+  for (const plano of planos) {
+    const og = origemPorItem.get(plano.item.id);
+    if (!og || !og.origemId || !og.loteId || og.lido) continue;
+    const linhas = linhasDe.get(`${Number(plano.item.material_id)}|${Number(og.loteId)}`);
+    if (!linhas) continue;
+    const q = plano.pedacos.filter((pd) => pd.comOrigem && pd.passada === 0).reduce((s, pd) => s + pd.quantidade, 0);
+    const l = linhas.find((x) => Number(x.localizacao_id) === Number(og.origemId));
+    if (l) l.quantidade = Q.qtd(Math.max(0, l.quantidade - q));
+  }
+  const ordemDoMotor = (a, b) => (a.bloqueada - b.bloqueada)
+    || ((Number(b.localizacao_id) === Number(b.padrao)) - (Number(a.localizacao_id) === Number(a.padrao)))
+    || (b.quantidade - a.quantidade) || (a.id - b.id);
+  for (const { plano, pd, loteId } of soLote) {
+    const linhas = linhasDe.get(`${Number(plano.item.material_id)}|${loteId}`);
+    if (!linhas) continue;
+    const comSaldo = linhas.filter((x) => x.quantidade > Q.QTD_FOLGA).sort(ordemDoMotor);
+    if (comSaldo.length && comSaldo[0].bloqueada) return `${plano.item.material_nome}: Localização ${comSaldo[0].codigo} está bloqueada`;
+    let falta = pd.quantidade;
+    for (const x of comSaldo) { // ja na ordem do claim: livres primeiro, depois as bloqueadas
+      if (falta <= Q.QTD_FOLGA) break;
+      const t = Math.min(falta, x.quantidade);
+      x.quantidade = Q.qtd(x.quantidade - t);
+      falta = Q.qtd(falta - t);
+    }
+  }
+  return null;
+}
+
+/**
  * Etapa 207 (B1396-B1399, Fase 2 I3/M1) — as fatias por endereco da parte automatica SEM lote (material sem controle de lote, ou o resto
  * sem lote do que tem). A guarda sem lote (`lote_separacao_id IS NULL`) das caixas vivas do material — de TODAS as requisicoes (B1399) —
  * desconta por endereco das linhas sem lote com saldo; se o claim de hoje levaria guarda e o livre usavel cobre `quantidade`, devolve as
@@ -4236,6 +4305,13 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     const codigo = await r.codigoDe(chegou.lote_id);
     throw Object.assign(new Error(`${autos[chegou.indice].item.material_nome}: Localização ${codigo} está bloqueada`), { status: 400 });
   }
+  // Etapa 289 (C567, B1686; RN-289.01..06): o SO LOTE (passada 1: lote escolhido sem endereco, ou o lote das series no "Sai de" automatico)
+  // num lote que so tem saldo em prateleira bloqueada — conferido ANTES de qualquer baixa. O motor confere o endereco de onde o lote comeca a
+  // sair (RN-239.01) so na hora do pedaco, depois das passadas 0 baixadas (400 com estoque movido). A simulacao (`soLoteAteABloqueada`) segue a
+  // ordem do laco: as passadas 0 tiram do par exato, cada so lote tira das livres primeiro. Conservadora: o que ela nao sabe tirar fica no livre
+  // (nunca recusa a mais). Depois das conferencias da 278 e da 283 (as recusas antes da baixa de antes ficam com a mesma frase).
+  const recusaDoSoLote = await soLoteAteABloqueada(db, planos, origemPorItem);
+  if (recusaDoSoLote) throw Object.assign(new Error(recusaDoSoLote), { status: 400 });
   if (simular) return null; // Etapa 287 (B1680): a previa para aqui — todas as recusas da entrega ja rodaram, nenhuma baixa
 
   // Etapa 63 (Fase 5): o registro sai num finally — se um pedaco falhar depois de outro ja baixado, o livro mostra a saida e a troca nao
