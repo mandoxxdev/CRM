@@ -1,0 +1,13 @@
+*Planejamento — Almoxarifado: entrega com a localização padrão bloqueada*
+_01/12/2026_
+
+*1. Material que aceita saldo negativo: a entrega recusa antes de tirar qualquer peça*
+Num material com lote que aceita saldo negativo, com a localização padrão bloqueada, a entrega de um item que sai em parte de uma prateleira escolhida e em parte automaticamente era recusada só depois de a parte da prateleira já ter saído do estoque, deixando a entrega pela metade no histórico. A conferência feita antes da baixa passa a incluir esse caso: a recusa vem antes, com a mesma mensagem, e nada sai do estoque. O que a entrega já aceitava continua aceito.
+Tempo estimado: *1h*
+
+*2. Dois itens automáticos do mesmo material: a recusa vem antes da baixa*
+Com a localização padrão bloqueada, quando dois itens do mesmo material saem automaticamente na mesma entrega, só o primeiro era conferido antes; o segundo podia ser recusado depois de o primeiro já ter saído do estoque. A conferência passa a olhar todos os itens automáticos do material, na ordem em que saem. O que a entrega já aceitava continua aceito.
+Tempo estimado: *45min*
+
+*Total estimado: 1h45*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
