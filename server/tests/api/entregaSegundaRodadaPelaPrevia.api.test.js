@@ -284,6 +284,35 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     } finally { await bloquearLoc(B01, 0); }
   });
 
+  await test('[RN-287.11b] (Fase 5, achado 1) o item 1 separado de (A01, L1) e o L1 BLOQUEADO: a previa o confere no automatico — 2 e 1, nao 0 e 1', async () => {
+    const m = await material();
+    await entrar(m, A01.id, 2, 'L1'); await entrar(m, A01.id, 3, 'L2'); await entrar(m, B01.id, 2, 'L2');
+    const { R, ids } = await reqDireta([[m.id, 2], [m.id, 3]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 2, localizacao_origem_id: A01.id, lote_id: await loteId(m, 'L1') }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 3 }]);
+    await bloquearLoc(B01, 1);
+    await dbRun(db, "UPDATE lotes_almoxarifado SET status = 'BLOQUEADO' WHERE id = ?", [await loteId(m, 'L1')]);
+    try {
+      const campo = await naOrdem(R);
+      assert.deepStrictEqual(campo, [2, 1]);
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 2, origem_automatica: true }, { item_id: ids[1], quantidade_atendida: 1 }]));
+    } finally { await bloquearLoc(B01, 0); }
+  });
+
+  await test('[RN-287.01c] (Fase 5, achado 2) campo decimal: a busca anda nas casas do campo — 3 e 0,5, nao 0,499876', async () => {
+    const { m, R, ids } = await montarSegundaRodada({ maisL1: 0.5 });
+    await bloquearLoc(B01, 1);
+    try {
+      const campo = await naOrdem(R);
+      assert.deepStrictEqual(campo, [3, 0.5]);
+      const antes = await foto(R, m);
+      const r = await entregar(R, [{ item_id: ids[0], quantidade_atendida: 3 }, { item_id: ids[1], quantidade_atendida: 0.6 }]);
+      assert.strictEqual(r.status, 400, `0,6 recusado — ${JSON.stringify(r.body)}`);
+      assert.deepStrictEqual(await foto(R, m), antes, 'nada baixado');
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 3 }, { item_id: ids[1], quantidade_atendida: 0.5 }]));
+    } finally { await bloquearLoc(B01, 0); }
+  });
+
   await test('[RN-287.09] o campo so diminui: com B01 livre, nada muda (sem o campo); a primeira rodada sem bloqueada, sem o campo', async () => {
     const { R } = await montarSegundaRodada();
     assert.deepStrictEqual(await naOrdem(R), ['sem', 'sem']);

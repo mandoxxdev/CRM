@@ -2996,8 +2996,8 @@ async function previaDaEntrega(db, requisicaoId, itensAtendidos) {
 /**
  * Etapa 287 (C569, B1681; Fase 2, achados 1 e 2) — confere `saldo_entregavel_na_ordem` dos itens de UM material (na ordem do pedido) pela
  * previa da propria entrega. O um clique deles (cada item com o campo, sem origem) passa -> nada muda. Senao, NA ORDEM DO PEDIDO: comeca com
- * todos em 0; cada item, com os anteriores ja fixados e os de tras em 0, leva o campo se passar; senao o maior que passa (inteiro quando o campo
- * e inteiro; senao bisseccao a 6 casas, para baixo); 0 passa sempre (e o estado anterior, ja conferido). Todo numero gravado passou na previa
+ * todos em 0; cada item, com os anteriores ja fixados e os de tras em 0, leva o campo se passar; senao o maior que passa (busca
+ * binaria nas casas decimais do proprio campo, Fase 5); 0 passa sempre (e o estado anterior, ja conferido). Todo numero gravado passou na previa
  * com os anteriores; o campo so diminui. Item cuja origem da separacao a tela nao oferece no um clique (lote impedido, peca presa que nao a
  * deixa sair, prateleira bloqueada — a janela abre em "Escolha de onde sai" ou no automatico) entra na previa como a janela o manda no
  * automatico (`origem_automatica`). Teto de previas: `MAX_PREVIAS_NA_ORDEM` (estourou: os itens ainda nao conferidos ficam 0, com log).
@@ -3005,10 +3005,12 @@ async function previaDaEntrega(db, requisicaoId, itensAtendidos) {
  * materiais ja nao recebem o campo (Fase 2, achado 4).
  */
 const MAX_PREVIAS_NA_ORDEM = 40;
-function origemQueAJanelaNaoOferece(i) {
+function origemQueAJanelaNaoOferece(i, quantidade) {
   const caixa = Math.max(0, getSeparado(i) - getEntregue(i));
   if (!i.origem_separacao_id || !(Math.min(parteDaOrigem(i), caixa) > Q.QTD_FOLGA)) return false;
-  return i.origem_separacao_bloqueada === true || i.lote_separacao_esta_impedido === true || i.lote_separacao_nao_cobre === true;
+  if (i.origem_separacao_bloqueada === true || i.lote_separacao_esta_impedido === true) return true;
+  // Fase 5 (achado 3): a peca presa que nao deixa sair a parte — a mesma regua da tela (`naoCobreNaQuantidade`): so acima do que pode sair
+  return i.lote_separacao_nao_cobre === true && num(quantidade) > num(i.lote_separacao_pode_sair) + Q.QTD_FOLGA;
 }
 async function ajustarNaOrdemPelaPrevia(db, requisicaoId, doMat) {
   const itensM = doMat.filter((i) => i.saldo_entregavel_na_ordem !== undefined);
@@ -3017,7 +3019,7 @@ async function ajustarNaOrdemPelaPrevia(db, requisicaoId, doMat) {
   let previas = 0;
   const passa = async () => {
     const payload = itensM.filter((i) => q.get(i.id) > Q.QTD_FOLGA).map((i) => ({ item_id: Number(i.id), quantidade_atendida: q.get(i.id),
-      ...(origemQueAJanelaNaoOferece(i) ? { origem_automatica: true } : {}) }));
+      ...(origemQueAJanelaNaoOferece(i, q.get(i.id)) ? { origem_automatica: true } : {}) }));
     if (!payload.length) return true;
     previas++;
     return (await module.exports.previaDaEntrega(db, requisicaoId, payload)) === null;
@@ -3034,18 +3036,18 @@ async function ajustarNaOrdemPelaPrevia(db, requisicaoId, doMat) {
     q.set(it.id, original);
     // eslint-disable-next-line no-await-in-loop
     if (await passa()) continue;
-    // lo passa (0: o estado anterior), hi recusa (o campo)
-    let lo = 0; let hi = original;
-    const inteiro = Number.isInteger(original);
-    const passoMin = inteiro ? 1 : 1e-6;
-    for (let passo = 0; passo < 12 && hi - lo > passoMin + 1e-12 && previas < MAX_PREVIAS_NA_ORDEM; passo++) {
-      const meio = inteiro ? Math.floor((lo + hi) / 2) : Math.floor(((lo + hi) / 2) * 1e6) / 1e6;
-      if (meio <= lo || meio >= hi) break;
-      q.set(it.id, meio);
+    // lo passa (0: o estado anterior), hi recusa (o campo). Fase 5 (achado 2): a busca anda nas casas decimais do proprio campo (2,5 -> passos
+    // de 0,1), em inteiros dessa escala — antes 12 bisseccoes em 2,5 davam 0,499876 e deixavam 0,000124 pendente.
+    const casas = Math.min(6, (String(original).split('.')[1] || '').length);
+    const escala = 10 ** casas;
+    let lo = 0; let hi = Math.round(original * escala);
+    while (hi - lo > 1 && previas < MAX_PREVIAS_NA_ORDEM) {
+      const meio = Math.floor((lo + hi) / 2);
+      q.set(it.id, Q.qtd(meio / escala));
       // eslint-disable-next-line no-await-in-loop
       if (await passa()) lo = meio; else hi = meio;
     }
-    q.set(it.id, lo);
+    q.set(it.id, Q.qtd(lo / escala));
   }
   for (const i of itensM) i.saldo_entregavel_na_ordem = Q.qtd(q.get(i.id));
 }
