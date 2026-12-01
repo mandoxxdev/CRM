@@ -399,6 +399,10 @@ function planoDasLeituras(data, lidas, current) {
     const bruto = data[campo];
     const vazio = bruto == null || bruto === '';
     if (vazio) { set.push(`${campo}=${campo}`); continue; }
+    // Frota Etapa 12, Fase 5 (1): o nao mexido (igual ao LIDO) nao e gravado e nao passa pela regua — um km antigo negativo, com o
+    // motorista lancando no meio, dava 400 num campo que o gestor nem tocou (antes da regua: 200, RN-F11.02)
+    if (lidas && Object.prototype.hasOwnProperty.call(lidas, campo) && (typeof bruto === 'number' || typeof bruto === 'string')
+      && String(bruto).trim() !== '' && Number(bruto) === lidas[campo]) { set.push(`${campo}=${campo}`); continue; }
     // Frota Etapa 12 (RN-F12.02/03): torto -> 400 (antes NaN gravava NULL e apagava a leitura); igual ao gravado passa
     const enviado = kmDoPut(bruto, current?.[campo], campo === 'horimetro_atual' ? MSG_HORIMETRO_INVALIDO : MSG_KM_INVALIDO);
     if (lidas && Object.prototype.hasOwnProperty.call(lidas, campo)) {
@@ -716,7 +720,9 @@ const MSG_DATA_FINAL = 'Data final inválida. Use o formato AAAA-MM-DD.';
 /** RN-F12.05: '' ou ausente -> null; 'AAAA-MM-DD' (hora depois aceita) de um dia que existe -> 'AAAA-MM-DD'; o resto -> 400 `msg`. */
 function lerDiaDoPeriodo(v, msg) {
   if (v === undefined || v === null || v === '') return null;
-  const m = typeof v === 'string' ? /^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$/.exec(v.trim()) : null;
+  // Fase 5 (2): depois do dia, so uma hora de verdade (HH:MM[:SS[.fff]] e fuso opcional) — antes `[T ].*` aceitava "2026-11-01 lixo"
+  const m = typeof v === 'string'
+    ? /^(\d{4})-(\d{2})-(\d{2})(?:[T ]([01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/.exec(v.trim()) : null;
   if (!m) throw erro(400, msg);
   const [ano, mes, dia] = [Number(m[1]), Number(m[2]), Number(m[3])];
   const d = new Date(0);

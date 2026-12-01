@@ -111,4 +111,10 @@ test('RN-F12.10 abrir: o gravado com 8 digitos aparece formatado; o torto aparec
   await render('CEP 123');
   expect(inputCep().value).toBe('CEP 123');
   expect(avisoCep().textContent).toBe(AVISO);
+  // Fase 5 (5): 9 numeros gravados (a Frota tira da origem) tambem avisam
+  act(() => root.unmount());
+  root = createRoot(container);
+  await render('098441000');
+  expect(inputCep().value).toBe('098441000');
+  expect(avisoCep().textContent).toBe(AVISO);
 });

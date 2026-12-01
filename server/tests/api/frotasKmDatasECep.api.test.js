@@ -269,6 +269,42 @@ test('T6 (b) relatorio invertido 400; o mesmo periodo corrigido 200 com a linha'
   assert.strictEqual(r.body.find((x) => x.id === car.id).custo_manutencao, 300);
 });
 
+// ── Fase 5 (revisao adversarial) ─────────────────────────────────────────────
+
+test('Fase 5 (1) RN-F11.02 x RN-F12.03: km antigo negativo nao mexido + motorista lancou no meio -> 200, o do motorista fica', async () => {
+  const { ctx, gestor, car, veic } = await montar();
+  await dbRun(ctx.db, 'UPDATE frotas_veiculos SET km_atual = -5 WHERE id = ?', [car.id]);
+  await dbRun(ctx.db, 'UPDATE frotas_veiculos SET km_atual = 1200 WHERE id = ?', [car.id]); // o portal, com o cadastro aberto
+  const r = await gestor('put', `/api/frotas/veiculos/${car.id}`, { cor: 'azul', km_atual: -5, leituras_lidas: { km_atual: -5, horimetro_atual: 0 } });
+  assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+  assert.strictEqual((await veic()).km_atual, 1200);
+  // mexido para outro negativo continua recusado
+  recusa(await gestor('put', `/api/frotas/veiculos/${car.id}`, { km_atual: -6, leituras_lidas: { km_atual: -5 } }), KM, 'mexido torto');
+});
+
+test('Fase 5 (2) RN-F12.05: texto depois da data, ou hora impossivel -> 400; hora de verdade passa', async () => {
+  const { gestor } = await montar();
+  for (const url of ROTAS_PERIODO) {
+    for (const torta of ['2026-11-01x', '2026-11-01 lixo', '2026-11-01T99:99', '2026-11-01T10:60', '2026-11-01T']) {
+      recusa(await gestor('get', `${url}?data_inicio=${encodeURIComponent(torta)}`), INI, `${url} ${torta}`);
+    }
+    for (const boa of ['2026-11-01T10:00', '2026-11-01 23:59:59', '2026-11-01T10:00:00.000Z']) {
+      assert.strictEqual((await gestor('get', `${url}?data_inicio=${encodeURIComponent(boa)}`)).status, 200, `${url} ${boa}`);
+    }
+  }
+});
+
+test('Fase 5 (4b) RN-F12.03: km 0 digitado sobre gravado vazio grava 0 (nao vira nao informado)', async () => {
+  const { gestor, car } = await montar();
+  const ab = (await gestor('post', '/api/frotas/abastecimentos', { veiculo_id: car.id, litros: 10, data_abastecimento: '2026-11-01' })).body;
+  assert.strictEqual(ab.km_abastecimento, null);
+  const r = await gestor('put', `/api/frotas/abastecimentos/${ab.id}`, { km_abastecimento: 0 });
+  assert.strictEqual(r.body.km_abastecimento, 0);
+  const vg = (await gestor('post', '/api/frotas/viagens', { veiculo_id: car.id })).body;
+  const rv = await gestor('put', `/api/frotas/viagens/${vg.id}`, { km_saida: '0' });
+  assert.strictEqual(rv.body.km_saida, 0);
+});
+
 test('T6 (c) pelo servico: CEP torto fora da origem do portal tambem', async () => {
   const { ctx, gestor } = await montar();
   await gestor('post', '/api/frotas/motoristas', { nome: 'Ana', usuario_id: 2 });
