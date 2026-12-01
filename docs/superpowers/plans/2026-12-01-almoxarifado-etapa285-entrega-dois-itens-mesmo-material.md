@@ -47,7 +47,7 @@ Material com controle de lote, sem série, padrão *P-01*; *B-01* bloqueada. Mon
   Entregar o que o detalhe pré-preenche (item 1: 4; item 2 omitido) → **200**, livro `SAIDA L2 4`.
 - **RN-285.02** (o caso da RN-283.08) — L1 1 só em *B-01*; L2 1 em *A-01* e 2 em *B-01*; itens **1** e **2**: `saldo_entregavel_na_ordem`
   **1** e **0**; entregar 1 do item 1 → 200.
-- **RN-285.03** — Igualdade com a Fila **quando nada foi entregue ainda** *(Fase 2, achado 3: numa segunda rodada o entregável do detalhe passa da caixa e o da Fila não — o campo do item 1 sai maior e o do 2 menor; a porta aceita o do detalhe, nada é recusado)*: nos dois cenários acima, `saldo_entregavel_na_ordem` de cada item é **igual** ao `entregavel` da
+- **RN-285.03** — Igualdade com a Fila **quando nada foi entregue ainda** *(Fase 2, achado 3: numa segunda rodada o entregável do detalhe passa da caixa e o da Fila não — o campo do item 1 sai maior e o do 2 menor; a porta aceita o do detalhe, nada é recusado — **estava errado**: a Fase 5 reproduziu a recusa, C569)*: nos dois cenários acima, `saldo_entregavel_na_ordem` de cada item é **igual** ao `entregavel` da
   linha da Fila (`GET /api/almoxarifado/fila-separacao`).
 - **RN-285.04** — O campo **não vem** quando a regra não vale (a tela faz a conta de antes): (a) o cenário da RN-285.01 com *B-01* livre;
   (b) um item só (o S4 da 283, `[RN-283.02]`); (c) material sem controle de lote, dois itens; (d) um dos itens separado de duas prateleiras
@@ -77,12 +77,12 @@ Material com controle de lote, sem série, padrão *P-01*; *B-01* bloqueada. Mon
 
 ## Tasks (sort topológico)
 
-- [ ] **T1 (tronco, servidor)** — teste `server/tests/api/entregaNaOrdemDoDetalhe.api.test.js` (RN-285.01..04, .07), vermelho sobre HEAD;
+- [x] **T1 (tronco, servidor)** — `56625289` (5 vermelhos sobre HEAD; sabotagens no commit); — teste `server/tests/api/entregaNaOrdemDoDetalhe.api.test.js` (RN-285.01..04, .07), vermelho sobre HEAD;
   `anotarEntregavelNaOrdem` + o `Set` + a rota. Controle positivo por sabotagem (perl, âncora contada, md5).
-- [ ] **T2 (galho, tela, contra o contrato)** — `quantidadesIniciaisEntrega` com o campo; teste
+- [x] **T2 (galho, tela, contra o contrato)** — `41c2ed5e` (2 vermelhos sobre HEAD; RN-285.05b em `22b63d5b`); — `quantidadesIniciaisEntrega` com o campo; teste
   `client/src/components/almoxarifado/RequisicoesEntregaNaOrdem.test.js` (RN-285.05/06). Sabotagem.
-- [ ] **T3** — Fase 5 (revisor fresco, adversarial, sondas executadas).
-- [ ] **T4** — suítes sozinhas; fechamento (`fechar-etapa`, sem 7½ e 8); estimativa.
+- [x] **T3** — sem mudança de código (achados declarados, abaixo); Fase 5 (revisor fresco, adversarial, sondas executadas).
+- [x] **T4** — números na seção Verificação; suítes sozinhas; fechamento (`fechar-etapa`, sem 7½ e 8); estimativa.
 
 ## Fase 2 (revisor fresco, uma passada, leitura sobre HEAD; nenhuma sonda executada)
 
@@ -98,8 +98,67 @@ nenhuma regressão achada (o campo só diminui).
 3. **[baixa, absorvido — redação]** RN-285.03 e RN-285.07 afirmavam mais do que vale (acima).
 4. **[baixa, absorvido — RN-285.05b]** efeito visível sem regra: o item com 0 deixa de apagar o um clique pela origem impedida dele.
 
+## Fase 5 (revisor fresco, adversarial, sondas executadas e apagadas)
+
+Diferencial pela rota: 950 cenários aleatórios (cada um montado duas vezes da mesma semente; o pré-preenchimento antigo num, o novo — o menor
+entre a conta da tela, replicada, e o campo — no outro): antigo 790 aceitos / 52 recusados, novo 804 / 38; **nenhum caso em que o antigo passava e o
+novo é recusado, nenhum em que o novo é maior**; 14 passaram de recusados a aceitos. O JSON do detalhe sem o campo é idêntico ao de antes (5/5);
+30 itens de 3 materiais: 725 consultas contra 667 (+9%), ~180 ms contra ~160 ms.
+
+1. **[média, reproduzido, declarado — C569, D (285)]** segunda rodada: *L2* 3 em *A-01* e 2 em *B-01*, *L1* 1 em *A-01* e 2 em *B-01*; item 1 (4)
+   separado 2 de *A-01*/L2 e 1 já entregue; item 2 (3) no automático; *B-01* bloqueada → o campo é 3 e 2 (o mesmo pré-preenchimento de antes) e a
+   porta recusa (E2, "faltam 2"), nada sai; a Fila (1 e 2) passa. Causa: sozinho o item 1 não tem teto do lote (null), então `dividirTetoDoLote` não
+   conta o automático dele; e a simulação trata o lote que começa livre como saindo inteiro, enquanto `conferirAutomaticoPeloLote` não deixa sair
+   a parte bloqueada. **Não é regressão** (antes, igual). **Não corrigido aqui:** a correção é rodar a própria prévia da porta no detalhe (precisa
+   dos mapas de origem que a entrega monta) — a próxima tarefa. A nota da Fase 2 sobre a RN-285.03 ("nada é recusado") **estava errada**.
+2. **[baixa, reproduzido, anterior — C570]** origem da separação numa prateleira bloqueada depois: o pré-preenchimento inclui o item e a porta
+   recusa ("não serve mais"); o um clique não se apaga (a 231 olha só o lote).
+3. **[baixa, teste]** `preenchido()` do `[RN-285.07]` manda o campo sozinho, não o menor com a conta da tela — no T6 os dois coincidem (4 e 0); o
+   menor é provado no teste da tela. A RN-285.03 compara duas saídas da mesma função (prova a fiação, não a conta) — a conta é provada pela entrega
+   200 da .01/.02/.07.
+- Tentado e não quebrou: o campo ausente sem bloqueada, sem lote, com um item, com o item de duas prateleiras; outras requisições com partes do
+  mesmo lote (284); validades; a falha da conta (200 sem o campo).
+
+## Divergências do plano
+
+- A nota da Fase 2 sobre a segunda rodada **estava errada** (Fase 5, C569).
+- RN-285.08 e RN-285.05b nasceram na Fase 2; B1675 idem.
+- O caso (d) da RN-285.04 não chegava à exclusão do item de duas prateleiras na 1ª montagem (o item 2 sozinho entregava 0); corrigido antes do
+  commit, com a premissa no teste.
+
+## Retro (4 números)
+
+- Rodadas de correção até verde: 1 (Fase 2 — o 500 da conta; Fase 5 — só declarados).
+- Achados: Fase 2 — 4 (1 absorvido em código, 1 em prova, 1 de redação, 1 declarado); Fase 5 — 3 (1 reproduzido e declarado, 1 anterior, 1 de teste).
+  Nenhum ruído.
+- Paralelismo: tronco e galho no mesmo executor, em sequência (o galho só consome o campo); as revisões rodaram em paralelo com a execução e a
+  documentação.
+- Defeito que escapou: (preencher na etapa seguinte). Da 284: nenhum apontado.
+
+## Próxima tarefa detalhada — C569: o número junto da janela pela própria prévia da entrega
+
+- **O defeito:** numa segunda rodada (item que já entregou parte e pode passar da caixa), `saldo_entregavel_na_ordem` repete o pré-preenchimento de
+  antes e a porta recusa junto (E2) — a simulação da 283 trata o lote que começa em prateleira livre como saindo inteiro, e a conferência do
+  automático pelo lote (`conferirAutomaticoPeloLote`/`cabeDoAutomaticoPeloLote`) não deixa sair a parte bloqueada. Cenário reproduzido na Fase 5
+  acima.
+- **Caminho proposto:** extrair da entrega (`requisitionService`, ~3600–3660 e o que monta `origemPorItem`, `origemGuardada` e
+  `parteQueFicaPorItem`) uma prévia pura de leitura que recebe as quantidades candidatas e devolve a recusa (ou null); no detalhe, partindo do
+  menor de hoje, baixar do último item até a prévia passar. Contrato: o mesmo campo, aditivo; a Fila poderia usar a mesma prévia depois.
+- **Pontos de atenção:** a prévia hoje roda dentro das duas travas da entrega; no detalhe roda sem trava (só lê, como o resto do detalhe). Custo:
+  algumas leituras por tentativa — limitar as tentativas aos itens do material simulado.
+- **Já pronto, não reabrir:** o campo, a tela (o menor), o fallback sem o campo (B1675).
+- Candidatos depois: **C570** (o um clique apagado também pela prateleira da origem bloqueada), **C568**, **C567**.
+
 ## Pontos de atenção
 
 - Só lê, sem trava (o detalhe e a Fila leem sem trava, como antes). Nenhuma trava nova.
 - O campo é "na ordem do pedido": quem entrega só um item de trás pode levar mais (B1674).
 - O item com outras prateleiras ('2p') fica fora como na Fila (C568 continua).
+
+## Verificação (rodada depois de `22b63d5b`, cada suíte sozinha)
+
+- `npm run test:api` (`NODE_OPTIONS=--max-old-space-size=4096`): **699/703 arquivos OK**; os 4 que falham são os aceitos, de outro desenvolvedor
+  (`listasNotificacoesPortao`, `propostaBilingueTemplate`, `propostaModeloPortao`, `propostaPdfExigeLogin`) — nenhum do almoxarifado.
+  `entregaNaOrdemDoDetalhe.api.test.js` **6/6** dentro dela.
+- `npm run test:almoxarifado`: **44 passou, 0 falhou**. `test:validation` 4/0, `test:safealter` 3/0, `test:sqlite` 16/0.
+- Cliente: Jest **271/271 suítes, 3495/3495 testes** (`--maxWorkers=2`, sozinho); `CI=true npx react-scripts build`: *Compiled successfully*.

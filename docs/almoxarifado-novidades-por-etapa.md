@@ -11,7 +11,12 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-01):** **Etapa 284 fechada** (**a peça separada de outra prateleira fica guardada para a requisição:
+> **Onde o desenvolvimento está (2026-12-01):** **Etapa 285 fechada** (**a janela de entrega e o botão de um clique, com dois itens do mesmo
+> material e um lote só em prateleira bloqueada, vêm com o que sai junto — o número da Fila (4 e 0), não mais 4 e 1, que a entrega recusava sem
+> tirar nada** — estimativa própria de 01/12; **C566** resolvido; decisões **B1673** a **B1675**; avisos novos da revisão **C569** (a segunda rodada,
+> anterior) e **C570** (a origem em prateleira bloqueada, anterior); limitação **D (285)**; verificação **F (285)**; sem consulta antes do deploy).
+> **Próxima:** o **C569** (fim do plano da 285).
+> Antes: **Etapa 284 fechada** (**a peça separada de outra prateleira fica guardada para a requisição:
 > outra requisição não a separa nem a leva na entrega, e o "Sai de" mostra a sobra sem ela** — item 12 do andamento de 30/11; **D (270)** 1 e
 > **D (270)** 7 resolvidos; decisões **B1669** a **B1672**; aviso novo **C568** (anterior, da revisão do plano); limitação **D (284)**;
 > verificação **F (284)**; sem consulta antes do deploy). **Próxima:** o **C566** (fim do plano da 284, que repete o da 283).
@@ -4983,7 +4988,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -15948,6 +15953,24 @@ para as duas (nada baixa; a frase diz o que fazer). **Descartado:** simular o ca
 deixar sair pelo lote inteiro (como o material sem lote já faz, Etapa 207) — muda a regra da primeira prateleira também; etapa própria, se
 aparecer na operação. **Reversível.** `e080284e`, `b75021ac`.
 
+**B1673 (NOVA, da Etapa 285; decisão do agente) — a requisição manda, por item, o que sai junto, e a janela de entrega usa o menor.** O C566: a
+janela de entrega e o botão de um clique dividiam o que cada item levaria **sozinho** e, com um lote só em prateleira bloqueada, sugeriam 4 e 1
+onde a Fila mostrava 4 e 0 — a entrega recusava os dois juntos, sem baixar. **Escolhido:** a requisição passa a mandar, em cada item do material em
+que a conta da Fila vale, o número da Fila (a mesma conta, na ordem do pedido); a janela e o botão vêm com o menor entre a conta de sempre e esse
+número. Os números de cada item sozinho (o entregável que a requisição mostra) não mudam. **Descartado:** trocar o entregável de cada item pelo
+número junto (o item entregue sozinho mostraria menos do que sai — o mesmo descarte da **B1668**) e refazer a conta da Fila na tela (a conta da
+entrega duplicada no navegador). **Reversível** (sem o número novo, a janela faz a conta de antes). `56625289`, `41c2ed5e`.
+
+**B1674 (NOVA, da Etapa 285; decisão do agente) — o limite do campo da janela não muda.** O número junto vale **na ordem do pedido**: quem entrega
+só o segundo item pode levar mais (no caso da **B1668**, o segundo, sozinho, leva 2). **Escolhido:** a janela só **pré-preenche** com o número junto;
+o limite de cada campo continua o de antes. Digitar acima do que sai junto é recusado pela entrega antes de baixar, com a frase de sempre
+(*"⟨material⟩: Localização B-01 está bloqueada"*). **Descartado:** limitar o campo pelo número junto (impediria entregar só o segundo item com o que
+ele leva sozinho). **Reversível.** `41c2ed5e`.
+
+**B1675 (NOVA, da Etapa 285, com a revisão do plano; decisão do agente) — se a conta nova falhar, a requisição abre sem ela.** **Escolhido:** um erro
+na conta do número junto deixa a requisição abrir normalmente, sem o número (a janela faz a conta de antes), com o erro registrado no servidor.
+**Descartado:** a requisição inteira não abrir por causa de um número de pré-preenchimento. **Reversível.** `22b63d5b`.
+
 **B1667 (NOVA, da Etapa 282; decisão do agente) — salvar ou excluir o que não existe responde "não encontrado", também nas atividades e nas
 exclusões.** A pendência (**D (138)**) nomeava só o salvar do cliente e da oportunidade. Medido: o mesmo valia para **desativar** um cliente,
 **excluir** uma oportunidade e **salvar** ou **excluir** uma atividade — todas respondiam sucesso sem mexer em nada. **Escolhido:** as seis
@@ -21046,6 +21069,9 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
      A janela de **Entregar** da requisição soma os dois e sugere **4 e 1**; confirmar → *"⟨material⟩: Localização B-01 está bloqueada"* — **nada
      sai** (a recusa vem antes de baixar). **O que fazer:** entregar o que a Fila mostra (o primeiro item; o segundo fica para quando a prateleira
      for desbloqueada ou as peças transferidas). Consertar mexe na tela — é a próxima tarefa do plano da 283.
+     *(**Resolvido na Etapa 285** — `56625289`, `41c2ed5e` (**B1673**). Medido antes (sobre `ec93d661`, pela rota): a requisição mandava o
+     que cada item leva sozinho (4 e 3, com o limite do lote 5 em cada) e a janela somava — 4 e 1, como descrito. Agora a requisição manda também o
+     número da Fila (4 e 0) e a janela e o botão de um clique vêm com ele; o limite do campo continua o de antes (**B1674**).)*
 567. **NOVO (da revisão da Etapa 283; reproduzido; o comportamento é anterior) — "Sai de" escolhido só pelo lote, num lote que só tem saldo em
      prateleira bloqueada, entregue junto com outro item: a recusa vem depois de baixar o outro item.** Medido pela rota: *L2* 2 em *A-01*, *L1* 1
      só em *B-01* (bloqueada); requisição com 2 (separado de *A-01 — L2*) e 1; **Entregar** os dois com o segundo em *"Sai de: lote L1"* (sem
@@ -21060,6 +21086,20 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
      fica fora da conferência antes da baixa da Etapa 283 (declarado lá, **D (283)** 2). **O que fazer:** entregar escolhendo de onde sai, ou
      desbloquear a prateleira antes; se aconteceu, a saída de *A-01* está no histórico e vale. Consertar é levar o item de várias prateleiras para
      a conferência antes da baixa — etapa própria.
+569. **NOVO (da revisão final da Etapa 285; reproduzido; o comportamento é anterior) — segunda rodada de entrega com dois itens do mesmo material
+     e uma prateleira bloqueada: a janela de entrega pode vir com uma combinação que a entrega recusa.** Medido pela rota: *L2* com 3 em *A-01* e 2
+     em *B-01*, *L1* com 1 em *A-01* e 2 em *B-01*; o item 1 (4) separado 2 de *A-01 — L2* e com 1 já entregue (com *B-01* livre); o item 2 (3)
+     separado no automático; depois *B-01* bloqueada. A janela e o botão de um clique trazem **3 e 2**; confirmar → *"⟨material⟩: não é possível
+     entregar … — faltam 2 un em lote que pode sair. … prateleira bloqueada …"*, **nada sai**. A Fila mostra **1 e 2**, e entregar isso passa. Igual
+     antes e depois da Etapa 285 (o número novo da requisição não baixa esse caso: a conferência da entrega não deixa sair a parte bloqueada de um
+     lote que a conta da janela trata como saindo inteiro). **O que fazer:** entregar o que a Fila mostra. Consertar é calcular o número da janela
+     pela própria conferência da entrega — etapa própria.
+570. **NOVO (da revisão final da Etapa 285; reproduzido; o comportamento é anterior) — item separado de uma prateleira que depois foi bloqueada:
+     a janela e o botão de um clique o incluem, e a entrega recusa.** Um item separado de *B-01*; *B-01* bloqueada depois. A janela de entrega
+     traz o item com a quantidade dele e o botão **Confirmar Entrega e Baixar Estoque** fica aceso; confirmar → *"… a origem da separação (B-01)
+     não serve mais …"*, nada sai. O botão só se apaga quando o **lote** da separação não sai (a regra da janela para o lote), não quando a
+     **prateleira** foi bloqueada. **O que fazer:** **Entregar escolhendo de onde sai…** e escolher outro endereço, ou desbloquear a prateleira.
+     Consertar é apagar o botão também pela prateleira bloqueada — etapa própria, de tela.
 
 
 ### D. Limitações declaradas— são decisão, não esquecimento
@@ -22440,6 +22480,13 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(285) A janela de entrega com o que sai junto, o que ficou de fora.** (1) A conta supõe que a peça separada de um endereço sai de lá; quando a
+  janela abre o item em **"Qualquer endereço (automático)"** (o lote da separação não cobre, o endereço sumiu da lista, ou a quantidade passa da
+  parte separada de lá), a saída automática é maior que a simulada e a entrega pode recusar antes de baixar — a Fila tem o mesmo limite (revisão
+  do plano, lido no código). (2) O limite do campo continua o do item sozinho (**B1674**). (3) Numa segunda rodada de entrega o número da janela
+  pode diferir do da Fila (a Fila conta só a caixa) e **pode ser recusado** junto, antes de baixar — o **C569** (a revisão final mediu; a
+  revisão do plano tinha escrito que a entrega aceitava, e **estava errado**). (4) Item separado de várias prateleiras, item com série e
+  material que aceita saldo negativo: como antes (fora da conta da Fila também).
 - **(284) A outra prateleira guarda as peças, o que ficou de fora.** (1) Dentro da mesma requisição, na **entrega**, o **Sai de** escolhido à
   mão por um item não desconta a outra prateleira de outro item da mesma requisição (a conta dos irmãos na entrega lê só a primeira prateleira); a
   separação já desconta (**B1671**). (2) A saída por **número de série** — a avulsa e a parte automática da entrega de material com série — não lê
@@ -24256,6 +24303,10 @@ de verdade, em pasta vazia), a margem nas quatro portas (13 cenários) e o edito
 Etapa 139 no guia — numa proposta padrão, **Comercial → Propostas → Preview editável**, "+ cláusula" na CONSIDERAÇÃO FINAL, escrever,
 salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consideração final 5.26 na página de assinatura) e baixar o PDF
 (o mesmo); e "+ cláusula" deixada em branco + salvar (a consideração final continua 5.25).
+
+**(285) Nenhum clique foi dado.** A requisição foi provada pela rota (o número junto, a igualdade com a Fila, quando ele não vem, a
+  entrega do que ele pré-preenche e a falha da conta) e a janela pelo teste de tela (o preenchimento, o limite do campo, o botão de um clique).
+  Vale 5 minutos: o roteiro da Etapa 285 no guia (a janela abre com 4 e vazio, e confirmar entrega 4).
 
 **(284) Nenhum clique foi dado.** A separação, o **Sai de** e a entrega foram provados pela rota e pelo serviço (18 cenários: a recusa da
   separação e da entrega, a sobra do **Sai de**, o automático com e sem lote, a dica da Fila, o **Bloquear** do lote, a própria requisição e a
@@ -46980,12 +47031,64 @@ material com lote, o livre do lote não conta as peças guardadas nas outras pra
   lá sai no automático.
 - Nenhum clique foi dado — **F (284)**.
 
+## Etapa 285 — A janela de entrega com dois itens do mesmo material já vem com o que sai junto (2026-12-01)
+
+Estimativa própria de 01/12 (*"A janela de entrega já vem preenchida com o que sai junto"*, 1h15). Desde a Etapa 283, num material com
+**Controle por lote** em que um lote só tem saldo em prateleira bloqueada, a Fila de separação mostra o que dois itens do mesmo material levam
+**juntos** (o primeiro esvazia a parte livre de um lote e o segundo o encontraria só na bloqueada). A requisição, porém, continuava sugerindo na
+janela **Entregar escolhendo de onde sai…** e no botão **Confirmar Entrega e Baixar Estoque** o que cada item levaria **sozinho** — e a entrega
+dos dois juntos era recusada, sem tirar nada do estoque (o aviso **C566**). Agora a janela e o botão vêm com o número da Fila. Decisões do
+agente: **B1673** a **B1675**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| *L1* com 2 só em *B-01* (bloqueada), *L2* com 2 em *A-01* e 3 em *B-01*, 2 sem lote; itens de 4 e 3 separados no automático. A janela de entrega abre com **4** e **1** | Abre com **4** e vazio — o mesmo que a Fila mostra |
+| **Confirmar Entrega e Baixar Estoque** mandava 4 e 1 → *"⟨material⟩: Localização B-01 está bloqueada"*, nada saía | Entrega 4 do primeiro item (do *L2*); o segundo fica para quando a prateleira for desbloqueada ou as peças transferidas |
+| O segundo item, com a caixa separada de um lote impedido, apagava o botão de um clique com a frase *"… A entrega direta sairia de lá e seria recusada …"* | Com 0 a entregar junto, ele fica fora do botão: o botão entrega só o primeiro item (entrega parcial) |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. Um material com **Controle por lote**, endereço padrão *P-01*. Entradas: 2 do *L1* em *B-01*; 2 do *L2* em *A-01* e
+3 do *L2* em *B-01*; e 2 sem lote em *A-01* (saldo de antes de ligar o controle). Uma requisição aprovada com dois itens do material, 4 e 3,
+separados no automático (sem **Sai de**). Bloqueie *B-01* (**Localizações**).
+
+**1. A janela vem com o que sai junto (RN-285.01, .05).** Na requisição, **Entregar escolhendo de onde sai…** → o primeiro item vem com **4**, o
+segundo **vazio**. A Fila de separação mostra o mesmo (4 e 0). **Confirmar Entrega** → sai 4 do *L2*. O limite do campo do segundo item continua
+o do item sozinho (1, depois dos 4 do primeiro): digitar 1 e confirmar é recusado com *"⟨material⟩: Localização B-01 está bloqueada"*, e nada
+sai — a recusa vem antes de qualquer baixa (**B1674**).
+
+**2. O botão de um clique (RN-285.05).** No mesmo cenário, **Confirmar Entrega e Baixar Estoque** → entrega 4 do primeiro item e nada do segundo.
+
+**3. Sem prateleira bloqueada, como antes (RN-285.04).** Desbloqueie *B-01*: a janela volta à conta de sempre (cada item com o que sobra depois dos anteriores).
+
+**4. Um item só, material sem controle por lote, ou item separado de duas prateleiras: como antes (RN-285.04).**
+
+### O que esta etapa NÃO cobre
+
+- O limite digitável do campo continua o do item sozinho; o que passa do que sai junto é recusado pela entrega antes de baixar — **B1674**.
+- A conta supõe que a peça separada de um endereço sai de lá; quando a janela abre o item em **"Qualquer endereço (automático)"** (o lote da
+  separação não cobre, o endereço sumiu da lista, ou a quantidade passa da parte separada de lá), a saída automática é maior que a simulada e a
+  entrega pode recusar antes de baixar — a Fila tem o mesmo limite — **D (285)** 1.
+- Numa segunda rodada de entrega (o item já entregou parte e pode levar além do que está na caixa), a janela pode continuar vindo com uma
+  combinação que a entrega recusa, antes de baixar — como antes desta etapa (**C569**).
+- O item separado de uma prateleira que depois foi bloqueada continua entrando no preenchimento e no botão de um clique, e a entrega recusa
+  (*"… a origem da separação (⟨prateleira⟩) não serve mais …"*) — anterior a esta etapa (**C570**).
+- Nenhum clique foi dado — **F (285)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 285 entregue (2026-12-01):** **a janela de entrega com dois itens do mesmo material já vem com o que sai junto** (estimativa própria de
+  01/12; **C566** resolvido). Commits `c9e4330b` (estimativa), `56625289` (o número junto na requisição e o teste), `41c2ed5e` (a janela e o botão de
+  um clique), `22b63d5b` (a revisão do plano: a requisição abre sem o número se a conta falhar; o plano) e o fechamento. **O que é seu:** as
+  **B1673** a **B1675** (reversíveis); os avisos **C569** e **C570** (anteriores); a limitação **(285)** em D e a verificação **(285)** em F. Sem
+  consulta antes do deploy. **Próxima:** o **C569** (fim do plano da 285).
 
 - **Etapa 284 entregue (2026-12-01):** **a peça separada de outra prateleira fica guardada para a requisição** (item 12 do andamento de 30/11;
   **D (270)** 1 e **D (270)** 7 resolvidos). Commits `bbc0e705` (estimativa), `464b3612` (plano), `704b7749` (a guarda e o teste), `e080284e`

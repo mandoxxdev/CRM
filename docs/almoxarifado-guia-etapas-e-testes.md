@@ -5,7 +5,7 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 284 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 285 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 30/11/2026: Etapa 281 (Compras) fechada** — na lista de cotações a lixeira só aparece na cotação que ainda não gerou
 > pedido, como o *Gerar pedido* (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 281; decisão B96 de lá).
@@ -15,7 +15,13 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o
 > próximo era o item 5 (saída com lote valida a prateleira do lote, C543) — **feito na Etapa 239**, abaixo.
 >
-> **O desenvolvimento parou aqui: Etapa 284 fechada — 2026-12-01.** **A peça separada de outra prateleira fica guardada para a requisição:**
+> **O desenvolvimento parou aqui: Etapa 285 fechada — 2026-12-01.** **A janela de entrega com dois itens do mesmo material já vem com o
+> que sai junto:** num material com Controle por lote e um lote só em prateleira bloqueada, a janela de entrega da requisição e o botão de um
+> clique vêm com o número da Fila (4 e 0), não mais com o que cada item levaria sozinho (4 e 1, que a entrega recusava sem tirar nada) — C566;
+> estimativa própria de 01/12. **Sem consulta antes do deploy.** **Nenhum clique foi dado** (roteiro na seção da 285). **Onde parou,
+> exatamente:** a **285 está fechada**; a próxima é o **C569** (numa segunda rodada de
+> entrega a janela ainda pode vir com o que a entrega recusa), no fim do plano da 285.
+> *Antes:* **Etapa 284 fechada — 2026-12-01.** **A peça separada de outra prateleira fica guardada para a requisição:**
 > quando a separação pega parte das peças numa prateleira e o resto em outra, as da segunda também ficam guardadas — outra requisição não as
 > separa nem as leva na entrega, e o "Sai de" dela mostra a sobra sem elas (D (270) 1; item 12 do andamento de 30/11). **Sem consulta antes do
 > deploy.** **Nenhum clique foi dado** (roteiro na seção da 284). **Onde parou, exatamente:** a **284 está fechada**; a próxima é o **C566** (a
@@ -7567,6 +7573,39 @@ calado).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor) provam,
 escrito para você conferir à mão — em especial o passo 1 pela conferência da nota não foi medido na tela.
+## Etapa 285 — A janela de entrega com dois itens do mesmo material já vem com o que sai junto (ENTREGUE — 2026-12-01)
+
+**Em uma frase:** num material com *Controle por lote* em que um lote só tem saldo em prateleira bloqueada, a janela de entrega da requisição e o
+botão **Confirmar Entrega e Baixar Estoque** passam a vir com o que dois itens do mesmo material levam **juntos** — o mesmo número da Fila de
+separação — em vez do que cada um levaria sozinho, que a entrega recusava.
+
+| Antes | Agora |
+|---|---|
+| Itens de 4 e 3 do mesmo material, um lote só em prateleira bloqueada: a janela de entrega abria com **4** e **1** e confirmar dava *"⟨material⟩: Localização B-01 está bloqueada"* (nada saía) | Abre com **4** e vazio — o mesmo que a Fila mostra — e confirmar entrega 4 |
+| O botão de um clique mandava 4 e 1 e dava o mesmo erro | Entrega 4 do primeiro item |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Entre como **administrador**. Crie um material com *Controle por lote*.
+2. **Movimentações → Entrada**: 2 no lote *L1* em *B-01*; 2 no lote *L2* em *A-01*; 3 no lote *L2* em *B-01*.
+3. Uma requisição com **dois** itens do material, 4 e 3; aprove e separe os dois **sem** escolher prateleira. **Localizações**: bloqueie *B-01*.
+4. **Fila de separação** → **Confira:** os itens mostram **4** e **0** para entregar.
+5. Abra a requisição → **Entregar escolhendo de onde sai…** → **Confira:** o primeiro item vem com **4**, o segundo **vazio**.
+6. Digite 1 no segundo e **Confirmar Entrega** → **Confira:** *"⟨material⟩: Localização B-01 está bloqueada"*; nada saiu (o histórico do
+   material não mudou).
+7. Apague o 1 e **Confirmar Entrega** → **Confira:** passa; saem 4 do *L2*.
+8. (Botão de um clique) Repita os passos 1 a 3 com outro material e use **Confirmar Entrega e Baixar Estoque** → **Confira:** entrega 4 do
+   primeiro item e nada do segundo.
+
+**O que esta etapa NÃO cobre:** o limite do campo do segundo item continua o de antes (digitar acima do que sai junto é recusado ao confirmar,
+antes de qualquer baixa); quando a janela abre um item em "Qualquer endereço (automático)" por causa do lote da separação, a conta pode prometer
+mais do que a entrega aceita (a Fila tem o mesmo limite); numa segunda rodada de entrega (o item já entregou parte) a janela ainda pode vir com
+uma combinação que a entrega recusa, antes de baixar (**C569**); e o item separado de uma prateleira bloqueada depois continua no botão de um
+clique (**C570**) — limitação **D (285)** do documento de novidades.
+
+*Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor, pela rota, e tela) provam, escrito
+para você conferir à mão.
+
 ## Etapa 284 — A peça separada de outra prateleira fica guardada para a requisição (ENTREGUE — 2026-12-01)
 
 **Em uma frase:** quando a separação de um item pega parte das peças numa prateleira e o resto em outra, as peças da **segunda** prateleira
