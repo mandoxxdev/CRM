@@ -17,6 +17,7 @@ const [TIPO_NOTA_FISCAL, TIPO_PEDIDO_COMPRA] = TIPOS_RECEBIMENTO;
 const { registrarAuditoria, registrarAuditoriaDoAto } = require('./audit');
 // Etapa 96 (C176): a regra unica de quantidade (namespace — Fase 2, I3).
 const Q = require('./quantidade');
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 301 (RN-301.04..07, B1705): a virgula no texto das recusas
 const { condicaoDeBusca } = require('../buscaSemCaixa');
 // (Etapa 42, onda de correcao) O epsilon vem de `divergencia.js`, que existe desde a Etapa 10b como
 // dono unico de "isto e zero para efeito pratico" — reescrever o literal aqui seria a segunda
@@ -715,7 +716,7 @@ async function criarRecebimento(db, user, data) {
 const SUFIXO_AUTORIZACAO_EXCEDENTE = ' — a autorização de excedente é de Compras ou do Administrador';
 
 const mensagemExcedenteSemFlag = (recebida, esperada, referencia) => `Quantidade recebida `
-  + `(${recebida}) maior que a esperada (${esperada}) no item #${referencia}`
+  + `(${numeroPtBr(recebida)}) maior que a esperada (${numeroPtBr(esperada)}) no item #${referencia}`
   + SUFIXO_AUTORIZACAO_EXCEDENTE;
 
 /**
@@ -728,7 +729,7 @@ const mensagemExcedenteSemFlag = (recebida, esperada, referencia) => `Quantidade
  * a regua deixaria de poder afirmar texto literal.
  */
 const mensagemAcimaDoSaldoDoPedido = (recebida, saldo, codigo) => `Quantidade recebida `
-  + `(${recebida}) maior que o saldo do pedido (${saldo}) para o material ${codigo}`
+  + `(${numeroPtBr(recebida)}) maior que o saldo do pedido (${numeroPtBr(saldo)}) para o material ${codigo}`
   + SUFIXO_AUTORIZACAO_EXCEDENTE;
 
 /**
@@ -3215,6 +3216,7 @@ async function getRecebimento(db, id) {
 }
 
 module.exports = {
+  mensagemExcedenteSemFlag, mensagemAcimaDoSaldoDoPedido, // Etapa 301 (RN-301.07): exportadas para o teste da virgula
   STATUS,
   ETAPAS,
   criarRecebimento,

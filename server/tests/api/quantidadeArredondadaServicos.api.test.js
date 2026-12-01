@@ -257,7 +257,7 @@ process.on('exit', (code) => {
     const antes = await retrato(m);
     const r = await devolver(m, 0.3, saidaId);
     assert.strictEqual(r.status, 400, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, `Devolução acima do entregue: a saída ${saidaId} entregou 0.3, já foram devolvidos 0.1 e restam 0.2`);
+    assert.strictEqual(r.body.error, `Devolução acima do entregue: a saída ${saidaId} entregou 0,3, já foram devolvidos 0,1 e restam 0,2`);
     assert.strictEqual(await retrato(m), antes);
   });
   await test('[96 RN-03] devolucao de 0,200001 com 0,2 restante -> 400', async () => {
@@ -298,7 +298,7 @@ process.on('exit', (code) => {
         quantidade_recebida, quantidade_em_inspecao) VALUES (?, ?, 1, 1, ?)`, [rec, m, TORTO])).lastID;
     const r = await post(`${API}/recebimentos/itens/${it}/inspecionar`, { quantidade_aprovada: 0.1, quantidade_reprovada: 0.2 });
     assert.strictEqual(r.status, 400, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, 'Aprovado + reprovado (0.3) tem de fechar com o retido (1)');
+    assert.strictEqual(r.body.error, 'Aprovado + reprovado (0,3) tem de fechar com o retido (1)'); // Etapa 301: a virgula (RN-301.05)
   });
 
   terminou = true;

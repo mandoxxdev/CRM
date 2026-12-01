@@ -50,8 +50,10 @@ const ALMOXARIFE = { id: 65, nome: 'Almoxarife E36', role: 'usuario', perfil_alm
 const COMPRAS = { id: 66, nome: 'Compras E36', role: 'usuario', perfil_almoxarifado: 'COMPRAS' };
 const GESTOR = { id: 67, nome: 'Gestor E36', role: 'usuario', perfil_almoxarifado: 'GESTOR' };
 
-const semFlag = (recebida, esperada, itemId) => `Quantidade recebida (${recebida}) maior que a `
-  + `esperada (${esperada}) no item #${itemId} — a autorização de excedente é de Compras `
+// Etapa 301 (RN-301.07): os numeros com virgula e milhar (1.000); o id do item cru.
+const br = (n) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 6 });
+const semFlag = (recebida, esperada, itemId) => `Quantidade recebida (${br(recebida)}) maior que a `
+  + `esperada (${br(esperada)}) no item #${itemId} — a autorização de excedente é de Compras `
   + 'ou do Administrador';
 const semPermissao = (perfil) => 'Autorizar recebimento acima do pedido exige a permissão '
   + `"autorizar_excedente" (seu perfil: ${perfil}).`;

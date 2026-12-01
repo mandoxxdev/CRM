@@ -441,7 +441,7 @@ async function recusaDoSemLote(db, materialId, quantidade, loteId, porta) {
   if (!porLote || !porLote.lotes.length || !(Number(porLote.sem_lote) < Number(quantidade) - Q.QTD_FOLGA)) return null;
   const mat = await dbGet(db, 'SELECT unidade FROM materiais_almoxarifado WHERE id = ?', [materialId]);
   const un = (mat && mat.unidade) || '';
-  const lista = porLote.lotes.map((l) => `${l.codigo}: ${Q.qtd(l.quantidade)}`).join('; ');
+  const lista = porLote.lotes.map((l) => `${l.codigo}: ${numeroPtBr(Q.qtd(l.quantidade))}`).join('; ');
   let fim = porta === 'ASSINAR'
     ? 'Bloqueie de novo, sem lote, o que falta e assine outra vez, ou rejeite o sucateamento'
     : 'Bloqueie de novo, sem lote, o que falta e solicite outra vez, ou cancele a não conformidade';
@@ -450,12 +450,12 @@ async function recusaDoSemLote(db, materialId, quantidade, loteId, porta) {
       WHERE s.material_id = ? AND s.lote_id = l.id), 0) AS q FROM lotes_almoxarifado l WHERE l.id = ?`, [materialId, loteId]);
     // Fase 2 (achado 1): o lote ja nao tem a reprovacao (a entrada dele estornada depois da solicitacao) — bloquear de novo nao resolve.
     if (doLote && Number(doLote.q) < Number(quantidade) - Q.QTD_FOLGA) {
-      fim = `O lote ${doLote.codigo} tem só ${Q.qtd(Number(doLote.q))} ${un}, menos que a reprovação: `
+      fim = `O lote ${doLote.codigo} tem só ${numeroPtBr(Q.qtd(Number(doLote.q)))} ${un}, menos que a reprovação: `
         + (porta === 'ASSINAR' ? 'rejeite o sucateamento' : 'cancele a não conformidade');
     }
   }
-  return `Não é possível sucatear pela não conformidade: só ${Q.qtd(porLote.sem_lote)} ${un} do bloqueado está sem lote`
-    + ` e a reprovação tem ${Q.qtd(quantidade)} ${un} — parte dela pode já ter sido liberada pelo Desbloquear`
+  return `Não é possível sucatear pela não conformidade: só ${numeroPtBr(Q.qtd(porLote.sem_lote))} ${un} do bloqueado está sem lote`
+    + ` e a reprovação tem ${numeroPtBr(Q.qtd(quantidade))} ${un} — parte dela pode já ter sido liberada pelo Desbloquear`
     + ` (o resto do bloqueado está em lote: ${lista}). ${fim}`;
 }
 
@@ -969,6 +969,7 @@ async function listar(db, filters = {}) {
 }
 
 module.exports = {
+  recusaDoSemLote, // Etapa 301 (RN-301.04): exportada para o teste da virgula
   PERNAS, ACOES_APROVACAO,
   solicitar, aprovar, rejeitar, cancelar, registrarDestino, listar, obter,
   // Etapa 69

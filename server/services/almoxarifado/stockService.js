@@ -2174,10 +2174,10 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
         throw Object.assign(new Error(`Quantidade bloqueada insuficiente no lote ${loteResolvido.codigo}: `
           + `${numeroPtBr(Q.qtd(Number(noLote.n)))} ${material.unidade}`), { status: 400 });
       }
-      const lista = porLote.lotes.map((l) => `${l.codigo}: ${Q.qtd(l.quantidade)}`).join('; ');
+      const lista = porLote.lotes.map((l) => `${l.codigo}: ${numeroPtBr(Q.qtd(l.quantidade))}`).join('; ');
       // Etapa 249 (C501, RN-249.20): o `codigo` e os numeros vao junto para a liberacao pela nao conformidade trocar a frase (a decisao
       // da NC nao tem campo de lote; "Informe o lote" e a frase da tela de Inspecoes).
-      throw Object.assign(new Error(`Informe o lote: só ${Q.qtd(porLote.sem_lote)} ${material.unidade} bloqueado(s) sem lote`
+      throw Object.assign(new Error(`Informe o lote: só ${numeroPtBr(Q.qtd(porLote.sem_lote))} ${material.unidade} bloqueado(s) sem lote`
         + ` — o resto está em lote (${lista})`), { status: 400, codigo: 'SEM_LOTE_INSUFICIENTE', sem_lote: Q.qtd(porLote.sem_lote),
         lotes_texto: lista, unidade: material.unidade });
     }

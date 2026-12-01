@@ -30,6 +30,7 @@ const alertRegistry = require('./alertRegistry');
 const { avaliarMedida, paraNumeroFinito } = require('./toleranciaInspecao');
 // Etapa 96 (C176): a regra unica de quantidade (namespace — Fase 2, I3).
 const Q = require('./quantidade');
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 301 (RN-301.04..07, B1705): a virgula no texto das recusas
 const { calibracaoVigente } = require('./toolService');
 const { STATUS_QUE_NAO_MEDE } = require('./toolStateMachine');
 // Etapa 43 (T3, RN-07): a regua de "isto e divergencia de verdade" tem dono unico desde a Etapa
@@ -233,7 +234,7 @@ async function decidirInspecao(db, user, itemId, data = {}) {
   // valida com um erro que pareceria aleatorio.
   if (Math.abs((aprovada + reprovada) - retido) > 1e-6) {
     throw Object.assign(
-      new Error(`Aprovado + reprovado (${Q.qtd(aprovada + reprovada)}) tem de fechar com o retido (${retido})`),
+      new Error(`Aprovado + reprovado (${numeroPtBr(Q.qtd(aprovada + reprovada))}) tem de fechar com o retido (${numeroPtBr(retido)})`),
       { status: 400 });
   }
   if (data.encaminhamento && !ENCAMINHAMENTOS.includes(data.encaminhamento)) {

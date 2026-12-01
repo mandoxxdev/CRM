@@ -55,6 +55,7 @@ const { registrarAuditoria, registrarAuditoriaDoAto } = require('./audit');
 const trava = require('./travaPorMaterial');
 const bloqueioPorLote = require('./bloqueioPorLote'); // Etapa 274 (RN-274.06): o bloqueado sem lote na devolucao
 const Q = require('./quantidade');
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 301 (RN-301.04..07, B1705): a virgula no texto das recusas
 
 const NC_ORIGENS = ['RECEBIMENTO', 'INSPECAO'];
 const NC_REFERENCIA_TIPOS = ['RECEBIMENTO_ITEM', 'INSPECAO'];
@@ -1095,8 +1096,8 @@ async function executarLiberacao(db, user, nc, insp, previsto, justificativa, id
     // a frase da tela de Inspecoes ("Informe o lote…"), que aqui nao tem campo de lote: a NC diz o que houve e o que fazer. Mesmo 400,
     // depois do mesmo desfazer. Descartado (B): tratar como o pool drenado da RN-11 e gravar a decisao sem liberar (irreversivel).
     if (e && e.codigo === 'SEM_LOTE_INSUFICIENTE') {
-      throw Object.assign(new Error(`Não é possível liberar pela não conformidade: só ${e.sem_lote} ${e.unidade} do bloqueado está sem lote`
-        + ` e a reprovação tem ${previsto.quantidade} ${e.unidade} — parte dela pode já ter sido liberada pelo Desbloquear`
+      throw Object.assign(new Error(`Não é possível liberar pela não conformidade: só ${numeroPtBr(e.sem_lote)} ${e.unidade} do bloqueado está sem lote`
+        + ` e a reprovação tem ${numeroPtBr(previsto.quantidade)} ${e.unidade} — parte dela pode já ter sido liberada pelo Desbloquear`
         + ` (o resto do bloqueado está em lote: ${e.lotes_texto}). Bloqueie de novo, sem lote, o que falta e aceite outra vez,`
         + ' ou registre outra decisão'), { status: 400 });
     }
@@ -1688,18 +1689,18 @@ async function executarDevolucaoNaTrava(db, user, nc, insp, previsto, observacoe
       WHERE id = ? AND execucao_em IS NOT NULL`, [EXECUCAO_PENDENTE, id]);
     const mat = await dbGet(db, 'SELECT unidade FROM materiais_almoxarifado WHERE id = ?', [previsto.material_id]);
     const un = (mat && mat.unidade) || '';
-    const lista = porLote.lotes.map((l) => `${l.codigo}: ${Q.qtd(l.quantidade)}`).join('; ');
+    const lista = porLote.lotes.map((l) => `${l.codigo}: ${numeroPtBr(Q.qtd(l.quantidade))}`).join('; ');
     let fim = 'Bloqueie de novo, sem lote, o que falta e registre a execução outra vez, ou cancele a não conformidade';
     if (previsto.lote_id) {
       const doLote = await dbGet(db, `SELECT l.codigo, COALESCE((SELECT SUM(s.quantidade) FROM estoque_saldo_almoxarifado s
         WHERE s.material_id = ? AND s.lote_id = l.id), 0) AS q FROM lotes_almoxarifado l WHERE l.id = ?`, [previsto.material_id, previsto.lote_id]);
       // Fase 2 (achado 1): o lote ja nao tem a reprovacao (a entrada dele foi estornada) — bloquear de novo nao resolve; so cancelar.
       if (doLote && menosQue(doLote.q, previsto.quantidade)) {
-        fim = `O lote ${doLote.codigo} tem só ${Q.qtd(Number(doLote.q))} ${un}, menos que a reprovação: cancele a não conformidade`;
+        fim = `O lote ${doLote.codigo} tem só ${numeroPtBr(Q.qtd(Number(doLote.q)))} ${un}, menos que a reprovação: cancele a não conformidade`;
       }
     }
-    throw Object.assign(new Error(`Não é possível devolver pela não conformidade: só ${Q.qtd(porLote.sem_lote)} ${un} do bloqueado está sem lote`
-      + ` e a reprovação tem ${Q.qtd(previsto.quantidade)} ${un} — parte dela pode já ter sido liberada pelo Desbloquear`
+    throw Object.assign(new Error(`Não é possível devolver pela não conformidade: só ${numeroPtBr(Q.qtd(porLote.sem_lote))} ${un} do bloqueado está sem lote`
+      + ` e a reprovação tem ${numeroPtBr(Q.qtd(previsto.quantidade))} ${un} — parte dela pode já ter sido liberada pelo Desbloquear`
       + ` (o resto do bloqueado está em lote: ${lista}). ${fim}`), { status: 400 });
   }
 

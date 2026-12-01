@@ -5,6 +5,7 @@ const lotService = require('./lotService');
 const { registrarAuditoriaDoAto } = require('./audit');
 // Etapa 96 (C176): a regra unica de quantidade (namespace — Fase 2, I3).
 const Q = require('./quantidade');
+const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 301 (RN-301.04..07, B1705): a virgula no texto das recusas
 const diaLocal = require('../diaLocal');
 // Etapa 97 (Fase 5, item 2): as duas pernas da devolucao (QUARENTENA, SUCATA) sob uma trava do material.
 const trava = require('./travaPorMaterial');
@@ -92,14 +93,14 @@ async function validarSaidaOriginal(db, { movimentacaoSaidaId, materialId, quant
     // A mensagem DIZ o numero: sem ele o operador tem de adivinhar quanto ainda pode devolver. Sem volta por outra entrada,
     // a literal de sempre (nao muda); com ela, a frase diz quantas voltaram por fora, senao "devolvidos 0 e restam 0" nao fecha.
     const porFora = Number(voltaram || 0) > 0
-      ? `, ${voltaram} ${voltaram > 1 ? 'já voltaram' : 'já voltou'} ao estoque por uma entrada que não cita esta saída`
+      ? `, ${numeroPtBr(voltaram)} ${voltaram > 1 ? 'já voltaram' : 'já voltou'} ao estoque por uma entrada que não cita esta saída`
       : '';
     // Etapa 271 (RN-271.01, E1): o trecho so aparece quando a exclusao devolveu algo — sem ela a literal nao muda.
     const pelaExclusaoTexto = exclusao > Q.QTD_FOLGA
-      ? `, ${exclusao} ${exclusao > 1 ? 'já voltaram' : 'já voltou'} ao estoque pela exclusão interrompida da requisição`
+      ? `, ${numeroPtBr(exclusao)} ${exclusao > 1 ? 'já voltaram' : 'já voltou'} ao estoque pela exclusão interrompida da requisição`
       : '';
-    throw erro400(`Devolução acima do entregue: a saída ${movimentacaoSaidaId} entregou ${Q.qtd(saida.quantidade)}, `
-      + `já foram devolvidos ${Q.qtd(devolvida)}${porFora}${pelaExclusaoTexto} e restam ${restante}`);
+    throw erro400(`Devolução acima do entregue: a saída ${movimentacaoSaidaId} entregou ${numeroPtBr(Q.qtd(saida.quantidade))}, `
+      + `já foram devolvidos ${numeroPtBr(Q.qtd(devolvida))}${porFora}${pelaExclusaoTexto} e restam ${numeroPtBr(restante)}`);
   }
   return saida;
 }
