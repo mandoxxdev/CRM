@@ -117,6 +117,11 @@ const maxEntregaNaTela = (item, outrosMesmoMaterial = 0, outrosNoLote = 0) => {
   const proprioLote = proprioLoteEntrega(item);
   return Math.min(semLote, proprioLote + Math.max(0, teto - proprioLote - (Number(outrosNoLote) || 0)));
 };
+// Etapa 285 (C566, RN-285.05): com um lote do material só em prateleira bloqueada, o servidor manda o entregável de cada item na ordem do
+// pedido pela simulação da porta (`saldo_entregavel_na_ordem`, o número da Fila). A conta acima divide o teto do item SOZINHO e sugeria 4 e
+// 1, que a entrega recusava junto (a 2ª baixa encontra o lote drenado só na bloqueada). Sem o campo: sem limite (a conta de antes).
+const entregavelNaOrdem = (item) => (item.saldo_entregavel_na_ordem == null ? Infinity
+  : Math.max(0, Number(item.saldo_entregavel_na_ordem) || 0));
 // O pré-preenchimento: cada item, na ordem do pedido, com o que sobra do livre depois dos irmãos anteriores. Só os > 0.
 const quantidadesIniciaisEntrega = (itens) => {
   const jaContado = {};
@@ -125,7 +130,7 @@ const quantidadesIniciaisEntrega = (itens) => {
   (itens || []).forEach((item) => {
     const outros = jaContado[item.material_id] || 0;
     const outrosLote = jaNoLote[item.material_id] || 0;
-    const quantidade = Number(maxEntregaNaTela(item, outros, outrosLote).toFixed(6));
+    const quantidade = Number(Math.min(maxEntregaNaTela(item, outros, outrosLote), entregavelNaOrdem(item)).toFixed(6));
     jaContado[item.material_id] = outros + tiraDoLivreNaEntrega(item, quantidade);
     jaNoLote[item.material_id] = outrosLote + tiraDoLoteNaEntrega(item, quantidade);
     if (quantidade > 0) qtds[item.id] = quantidade;
