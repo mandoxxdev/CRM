@@ -42,7 +42,8 @@ Régua do Status do veículo: `COALESCE(NULLIF(TRIM(status), ''), 'ativo')` (a d
   Cenário: STA0001 ativo → manutenção em andamento → veículo `manutencao` → editar para Concluída → veículo `ativo`.
 - **RN-F14.02 Outra em andamento segura.** Duas em andamento no mesmo veículo: concluir uma não libera; concluir a segunda libera.
 - **RN-F14.03 O Status trocado à mão fica.** Se durante a manutenção o gestor trocou o Status (inativo, vendido ou já ativo), concluir
-  não mexe no veículo.
+  não mexe no veículo. *Fase 2 (3):* a exceção é o `manutencao` posto à mão — o comando não distingue o da mão do lançado pelo sistema, e
+  concluir a última em andamento o devolve a ativo (declarado em D).
 - **RN-F14.04 Entrar pelo editar.** Um `PUT` que passa a manutenção para `em_andamento` (de Planejada ou Concluída) põe o veículo em
   `manutencao`, como o criar.
 - **RN-F14.05 Só veículo ativo entra.** Criar ou editar para em andamento com veículo `inativo`/`vendido` (ou já `manutencao`) não muda o
@@ -59,33 +60,120 @@ Régua do Status do veículo: `COALESCE(NULLIF(TRIM(status), ''), 'ativo')` (a d
 - **RN-F14.10 Status na tela.** A lista de Manutenções ganha a coluna **Status** (Planejada, Em andamento, Concluída; valor fora da lista
   aparece como gravado); o select do formulário mostra os mesmos nomes (os valores gravados não mudam).
 - **RN-F14.11 Não é autorização.** As permissões não mudam: Consulta continua 403 no `PUT`/`DELETE`; o Motorista edita só as que lançou
-  (RN-F1.15) e, como já podia pôr o veículo em manutenção ao criar, pode liberar ao concluir a sua.
+  (RN-F1.15). *Fase 5 (1) — esta RN dizia "o motorista pode liberar ao concluir a sua"; **estava errada**:* com ela, o motorista desfazia
+  o `manutencao` posto à mão pelo gestor (criar em andamento + concluir) e saía pelo portal. **Só quem tem `gerenciar_veiculos`** (o
+  gestor, o mesmo que altera o cadastro do veículo) libera; o motorista conclui a dele, a manutenção grava, e o veículo fica (listas vazias).
+  Ele continua pondo em manutenção ao criar, como antes. O `DELETE` já exige `gerenciar_veiculos`.
+- **RN-F14.13 (Fase 5, 2) O formulário velho não reabre.** O `PUT` grava só se o status e o veículo da manutenção ainda são os lidos
+  (`WHERE id = ? AND status IS ? AND veiculo_id IS ?`); senão 409 `MANUTENCAO_MUDOU` *"O status desta manutenção mudou enquanto ela
+  estava aberta. Feche, abra de novo e confira."* (excluída no meio: 404 *"Manutenção não encontrada"*). Sem isso, o formulário aberto
+  antes (em andamento), gravado depois da conclusão, regravava em andamento com o veículo já liberado (3/10 na sonda).
 - **Integração (T3).** Pela rota: gestor lança em andamento → saída do portal 409 *"Veículo em manutenção. Fale com o gestor da
   frota."* → gestor conclui (PUT com o formulário inteiro, como a tela) → `veiculos_alterados` = ativo → a saída do portal passa (201).
   E o cadastro aberto (RN-F13.02): o gestor abriu o veículo com `manutencao`, a manutenção é concluída, ele salva só a cor → fica `ativo`.
 
+- **RN-F14.12 (Fase 2, 1) Diz por que não liberou.** Concluir ou excluir uma em andamento que **não** libera porque outra em andamento
+  do mesmo veículo segura → a resposta traz `veiculos_mantidos: [{ id, placa }]` e a tela avisa *"O veículo STA0001 continua em
+  manutenção: há outra manutenção em andamento dele."* (a coluna Status da lista mostra qual). Sem isso, uma em andamento esquecida
+  (o gestor liberou à mão antes desta etapa) prendia o veículo sem explicação.
+
 ## Contratos
 
-- `POST /api/frotas/manutencoes` → 201, a linha + `veiculos_alterados`.
+- Todas as respostas de sucesso levam `veiculos_alterados` e `veiculos_mantidos` (listas, vazias quando nada).
+- `POST /api/frotas/manutencoes` → 201, a linha + as duas listas. Erros inalterados: 400 *"Veículo e descrição são obrigatórios"*,
+  400 *"KM inválido"*. Sem transação: um 4xx sai antes de gravar a manutenção, então nunca mexe no veículo.
 - `PUT /api/frotas/manutencoes/:id` → 200, a linha + `veiculos_alterados`. Erros inalterados (404 *"Manutenção não encontrada"*, 403 do
-  escopo, 400 *"KM inválido"*).
+  escopo *"Você só pode alterar os seus próprios registros"*, 400 *"KM inválido"*).
 - `DELETE /api/frotas/manutencoes/:id` → 200 `{ success: true, veiculos_alterados }` (inexistente: `{ success: true, veiculos_alterados:
   [] }`, como hoje 200).
 - Mensagens da tela (literal): `O veículo ${placa} voltou para Ativo.` e `O veículo ${placa} entrou em manutenção.` (toast de
-  informação). Nomes do Status: `Planejada`, `Em andamento`, `Concluída`.
+  informação); `O veículo ${placa} continua em manutenção: há outra manutenção em andamento dele.` (aviso). Nomes do Status: `Planejada`, `Em andamento`, `Concluída`.
 
 ## Tasks
 
-- [ ] **T1 (tronco) — servidor**: helper `entrarEmManutencao(db, manutencaoId, veiculoId)` e `liberarDaManutencao(db, veiculoId)` com
+- [x] **T1 (tronco) — servidor** — `75fc4862`; Fase 5 `c36ea96c`.: helper `entrarEmManutencao(db, manutencaoId, veiculoId)` e `liberarDaManutencao(db, veiculoId)` com
   o `changes`; create/update/delete usam pelas transições (RN-F14.01..09). Teste `server/tests/api/frotasFimDaManutencao.api.test.js`.
-- [ ] **T2 (galho, contrato acima) — tela**: coluna Status, nomes no select, avisos de `veiculos_alterados` em salvar e excluir
+- [x] **T2 (galho, contrato acima) — tela** — `7f945514` (o 409 da RN-F14.13 sai pelo toast de erro genérico, sem código novo).: coluna Status, nomes no select, avisos de `veiculos_alterados` em salvar e excluir
   (`config.avisosDaResposta`). Teste `client/src/components/frotas/FrotasEtapa14.test.js`.
-- [ ] **T3 — integração** pela rota com o portal (no arquivo do servidor).
+- [x] **T3 — integração** pela rota com o portal (no arquivo do servidor) — `75fc4862`.
 - [ ] **T4 — Fase 5 + suítes + fechamento.**
 
 ## Fora desta etapa (declarar em D)
 
 - O status da manutenção continua texto livre no servidor (valor fora da lista conta como "não em andamento").
-- Duas edições da mesma manutenção com a janela aberta: a segunda regrava o status que leu (o formulário inteiro) — a perda de
-  atualização genérica da tela; a transição é calculada sobre o que a gravação encontrou.
+- Duas edições da mesma manutenção com a janela aberta: *dizia "a segunda regrava o status que leu… a transição é calculada sobre o
+  que a gravação encontrou" — **estava errado** (a transição usava a leitura de antes; Fase 5, 2).* Desde a RN-F14.13 a segunda recebe o
+  409 quando o status ou o veículo mudou; os outros campos seguem "o último grava".
 - O painel continua com o cache de 30 s.
+- (Fase 2, 3) O `manutencao` posto à mão some ao concluir a última em andamento (RN-F14.03).
+- (Fase 2, 5) O portal do motorista aberto antes da conclusão continua mostrando o veículo "(em manutenção — indisponível)" até voltar e
+  abrir de novo; o servidor já aceita a saída.
+- (Fase 2, 6) Reabrir (em andamento) uma manutenção com viagem em andamento põe o veículo em manutenção — como o criar já fazia; o retorno
+  não confere o Status.
+- (Fase 2, 2) `veiculo_id` em texto: a transição compara a linha **relida** do banco, onde a afinidade INTEGER já converteu `"5"` em 5 —
+  a sabotagem S5 (comparar sem `Number`) não derruba nada porque o defeito é inalcançável; o `Number` fica como proteção, declarado.
+
+## Fase 2 (revisor fresco, uma passada, por leitura — 2026-12-01)
+
+1. **Alto — uma em andamento esquecida prende o veículo sem explicação** (o gestor liberava à mão antes desta etapa, deixando a
+   manutenção em andamento). Tratado: RN-F14.12 (`veiculos_mantidos` + aviso), C31 e a consulta A9.
+2. **Médio — `veiculo_id` em texto contaria como troca.** O código já comparava com `Number`; teste acrescentado. A sabotagem S5 (tirar o
+   `Number`) **não derruba nada**: a transição compara a linha relida do banco (afinidade INTEGER) — defeito inalcançável, declarado.
+3. **Médio — RN-F14.03 × 05 no `manutencao` posto à mão.** RN corrigida (o comando não distingue), D20.
+4. **Baixo — contratos incompletos.** Mensagens de erro acrescentadas ao contrato.
+5. **Baixo — portal aberto antes da conclusão.** D22. 6. **Baixo — reabrir com viagem em andamento.** Declarado em "Fora".
+
+## Fase 5 (revisor fresco, adversarial, sondas executadas e apagadas — 2026-12-01)
+
+1. **Alto, reproduzido — o motorista desfazia o `manutencao` posto à mão pelo gestor** (criar em andamento → nada muda → concluir →
+   `ativo` → saída do portal 201). Corrigido em `c36ea96c`: só `gerenciar_veiculos` libera (RN-F14.11 reescrita; a versão anterior
+   estava errada). Sabotagem F1 (`podeLiberar = true`) derruba os dois cenários do motorista.
+2. **Médio, reproduzido (3/10) — corrida do formulário velho**: a conclusão libera e o formulário aberto antes regrava em andamento →
+   manutenção em andamento com veículo ativo. Corrigido em `c36ea96c`: `UPDATE` condicional ao status e ao veículo lidos → 409
+   `MANUTENCAO_MUDOU` (RN-F14.13), 404 se excluída. Provado com gancho entre a leitura e a gravação; sabotagem F2 (condição sempre
+   verdadeira) derruba só o cenário da corrida; F3 (tirar o 404) derruba o da exclusão.
+3. Não reproduzidos (6): duas conclusões/exclusões concorrentes de duas em andamento (sempre consistente); cadastro aberto (coberto pela
+   T3); `veiculo_id` em texto (inalcançável); status livre (D21); toasts da tela.
+
+## Divergências do plano
+
+- RN-F14.11 estava errada (Fase 5, 1) — reescrita, dito na própria RN.
+- A frase de "Fora" sobre a transição "calculada sobre o que a gravação encontrou" estava errada (Fase 5, 2) — corrigida, dito no lugar.
+- RN-F14.12 e RN-F14.13 nasceram nas revisões (Fase 2 e Fase 5).
+- A tela foi escrita antes do teste (não TDD estrito); o controle positivo (11 sabotagens, todas vermelhas) é a prova.
+- O primeiro script `perl` do servidor usou `s{}{}` com chaves no texto e aplicou 2 de 4 trocas; o arquivo não tinha outra edição
+  pendente e foi restaurado de `HEAD` antes de editar com o Edit.
+
+## Próxima tarefa detalhada
+
+O módulo continua **pronto para uso** (B72). Por ordem:
+
+1. **Antes de apresentar (sem código):** rodar a A9 em produção; clicar os roteiros das Etapas 11 a 14 do guia (`docs/frotas/README.md`)
+   num navegador com o servidor atual (conferir a hora de início do `npm run dev`).
+2. **Pequena, opcional (D21):** validar o status da manutenção no servidor (`agendada`, `em_andamento`, `concluida`; outro → 400
+   *"Status inválido"*), no `createManutencao` e no `updateManutencao` (`server/services/frotas/frotasService.js`), como a RN-F13.07 fez no
+   veículo — só o status que **seria gravado** (um antigo fora da lista continua editável sem trocar). Atenção: o `UPDATE` condicional da
+   RN-F14.13 compara o status lido; não mexer nele.
+3. **Pequena, opcional (D22):** o portal recarregar a lista de veículos ao abrir a Saída (`FrotasPortalMotorista.js`, o seletor que
+   mostra "(em manutenção — indisponível)").
+4. **Depende do André:** os 4 veículos; a seção 3 do formulário; o consumo da máquina (D12); a tela "Novo Checklist" (C5); a pergunta do
+   km menor nas telas do gestor (B36).
+
+## Verificação (rodada depois de `c36ea96c`, o último commit de código, cada suíte sozinha — 2026-12-01)
+
+- `npm run test:api` (com `NODE_OPTIONS=--max-old-space-size=4096`): **717/721 arquivos OK** — as 4 que falham são as aceitas, de outra
+  frente (`propostaBilingueTemplate`, `propostaPdfExigeLogin`, `listasNotificacoesPortao`, `propostaModeloPortao`; conferido no log que
+  são exatamente essas).
+- `test:almoxarifado` **44/44**; `test:validation` **4/4**; `test:safealter` **3/3**; `test:sqlite` **16/16**.
+- Tela: **287 suítes, 3626/3626**; `build` com `CI=true` **"Compiled successfully."**.
+- Etapa: servidor `frotasFimDaManutencao` **19/19** e os 33 arquivos de Frota do servidor com 0 falha; tela `FrotasEtapa14` **7/7** (as
+  24 suítes de Frota da tela verdes). Controle positivo: servidor 9 + 1 (S2 refeita) + 3 (Fase 5) sabotagens — todas vermelhas no cenário
+  que as nomeiam, menos a S5 (inalcançável, declarada); tela 11, todas vermelhas.
+
+## Retro (4 números)
+
+- Rodadas de correção até verde: 1 (a da Fase 5).
+- Achados: Fase 2 — 6 (1 alto tratado com RN nova, 1 já coberto, 4 declarados), 0 ruído; Fase 5 — 2 reais reproduzidos e corrigidos,
+  6 não reproduzidos.
+- Paralelismo: 0 galhos em paralelo (um executor; os dois revisores rodaram enquanto o executor escrevia testes/documentação).
+- Defeito que escapou: — (preencher na próxima). Da Etapa 13: nenhum conhecido.

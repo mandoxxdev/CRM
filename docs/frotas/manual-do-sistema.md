@@ -313,12 +313,12 @@ hora de salvar, um campo de cada vez:
   grava sem aviso.
 
 **O status ao salvar o cadastro** segue a mesma regra. Quem muda o status com a janela aberta é a manutenção: lançar uma manutenção
-**em andamento** põe o veículo em **manutencao** na hora.
+**em andamento** põe o veículo em **manutencao** na hora, e concluir a última o devolve a **ativo** (a regra completa está em
+**Manutenções**, na seção 3.4).
 
 - **Status que o gestor não mexeu**: não é gravado. Se uma manutenção em andamento foi lançada com a janela aberta, o veículo continua
   em **manutencao** depois de salvar a cor ou o setor.
-- **Status que o gestor mexeu**, e ninguém mudou desde que a janela abriu: grava o escolhido (é assim que o veículo volta a **ativo** no
-  fim da manutenção — concluir a manutenção não muda o status do veículo).
+- **Status que o gestor mexeu**, e ninguém mudou desde que a janela abriu: grava o escolhido.
 - **Status que o gestor mexeu, mas mudou** desde que a janela abriu: nada é gravado — nem os outros campos — e aparece *"O status deste
   veículo mudou para Manutenção enquanto o cadastro estava aberto. Confira e salve de novo."* (com o nome do status de agora: Ativo,
   Manutenção, Inativo ou Vendido). A janela fica aberta com o status escolhido; **Salvar** de novo grava. Se o km também mudou, aparece
@@ -374,12 +374,40 @@ está como **Consulta**, esses botões (e o de aprovar viagem) não aparecem: a 
 
 | Tela | O que guardar de importante |
 |---|---|
-| **Manutenções** | Preventiva/corretiva, oficina, custo, km, próxima revisão (km e data). Criada como **em andamento**, põe o veículo em manutenção (que bloqueia a saída no portal) |
+| **Manutenções** | Preventiva/corretiva, oficina, custo, km, próxima revisão (km e data), **Status** (**Planejada**, **Em andamento**, **Concluída** — a lista tem a coluna Status). O status da manutenção mexe no status do veículo (veja abaixo) |
 | **Abastecimentos** | Mostra os lançados pelo portal e pelo escritório, com **Km/L** (na máquina, o consumo em litros por hora, ex.: "5,00 L/h"; se a linha tem km e horímetro, os dois: "10,50 km/L · 5,00 L/h"). Editar litros ou valor refaz o preço por litro. Para máquina por horímetro, use **Horímetro no abastecimento (máquina)** e deixe o KM vazio: a coluna KM mostra as horas ("125 h") e a linha fica sem km/L. O escritório pode lançar km menor que o do veículo (lançamento atrasado) sem pergunta. A coluna **Fotos** fica para os abastecimentos antigos que tiveram foto; o portal não pede mais foto no abastecimento |
 | **Viagens** | Saída/retorno, km, origem, destino, finalidade, **condutor**, status. A origem não se digita: o formulário mostra a linha fixa **Saindo de: GMP — (endereço da GMP, de Configurações → Empresa)** e a viagem grava "GMP". Viagem antiga que saiu de outro lugar mostra **Origem gravada: (o texto)** e o mantém ao salvar. **Condutor (funcionário)** é quem dirigiu um carro liberado para funcionários — opcional aqui (o escritório lança atrasado); o portal exige. O **Destino** é escolhido da **lista de destinos ativos** (cada opção mostra "Nome — Cidade/UF"), com **+ Novo destino** ao lado — o mesmo cadastro do portal, com endereço (2.3); se o nome já existe: *"Esse destino já estava cadastrado — selecionamos ele."*. É opcional. Viagem antiga com destino digitado (de antes da lista) mostra *"Destino gravado: (o texto). Escolha da lista só se quiser trocar."* e a primeira opção vira **Manter o destino gravado**; viagem cujo destino foi desativado depois mostra o nome gravado com "(desativado)" e salva normalmente. Se o destino escolhido for desativado por outra pessoa com o formulário aberto, o Salvar responde *"Destino não encontrado"*, a lista se atualiza e a escolha é limpa. A viagem guarda o **nome do destino na hora** em que foi escolhido: renomear o destino depois não renomeia a viagem: ao editá-la, a tela avisa *"Esta viagem guarda o nome da época: (nome antigo). O destino hoje se chama (nome novo); salvar não muda o nome gravado."*. O destino e o condutor **não se apagam** pela tela: escolha ou digite outro. O botão **Aprovar** (✓) aparece só em viagem **solicitada**. Para máquina por horímetro: **Horímetro saída (máquina)** e **Horímetro retorno (máquina)**; a coluna KM rodado mostra as horas usadas ("6,5 h"). A busca acha por destino, finalidade, placa e condutor |
 | **Destinos** | Os lugares de entrega e retirada que o motorista escolhe na Saída e o gestor escolhe na Viagem: **Nome**, **Endereço** (o formulário tem CEP com busca, rua, número, complemento, bairro, cidade e estado — as regras estão em 2.3; a coluna mostra o endereço montado), **Cadastrado por** (quem criou — o motorista, pelo "+ Novo destino", ou o gestor aqui), **Status**. **Excluir** não apaga: **desativa** (some da lista do motorista; as viagens antigas guardam o nome). Para ver e reativar os desativados, **Mostrar: Todos** e Editar → Status **Ativo**. Destino cadastrado antes de existir o endereço completo abre com a nota *"Endereço antigo: (o texto)"* acima dos campos vazios: dá para reativar ou renomear sem preencher nada; preenchendo qualquer campo do endereço, vale a regra inteira (rua, número, bairro, cidade e estado). Num destino que já tem endereço completo, apagar o complemento ou o CEP tira essa parte; apagar um obrigatório é recusado. Dois destinos ativos não podem ter o mesmo nome (maiúsculas e minúsculas não contam; acento conta): *"Destino já cadastrado"*. Se um motorista cadastrar de novo o nome de um destino desativado, nasce outro ativo — ao reativar o antigo o sistema recusa; fique com um |
 | **Checklist Diário** | Lista todos os registros (Data, Placa, **Tipo**: Saída/Retorno/Inspeção, Motorista, **KM**, **Situação**, Observações, **Fotos**). O **Novo Checklist** daqui é o formulário simples de 7 itens sim/não (pneus, óleo, luzes, freios, extintor, documentos, limpeza), sem avarias. Não edita. Na linha com **PENDÊNCIA**, o gestor tem **Tratar pendência** (veja abaixo) |
 | **Multas**, **Documentos** | Só o gestor lança e altera |
+
+**A manutenção e o status do veículo.** O status do veículo acompanha as manutenções **em andamento**:
+
+- **Entra em manutenção** quando uma manutenção passa a **Em andamento** — ao ser criada assim ou ao ser editada para Em andamento
+  (de Planejada ou Concluída). Só um veículo **ativo** entra: um veículo **inativo** ou **vendido** continua como está.
+- **Volta a ativo** quando a manutenção deixa de estar Em andamento — editada para **Concluída** ou **Planejada**, ou **excluída** — e
+  não sobra **outra** manutenção Em andamento do mesmo veículo. Só volta o veículo que ainda está **manutencao**: se o gestor trocou o
+  status para inativo ou vendido durante a manutenção, ele fica. (Um veículo posto em **manutencao** à mão volta a ativo quando a última
+  manutenção Em andamento dele é concluída pelo gestor.)
+- **Trocar o veículo** de uma manutenção Em andamento: o veículo antigo segue a regra de voltar e o novo a de entrar.
+- **Editar sem mudar o Status da manutenção** (o custo, a descrição) não mexe no veículo — se o gestor já liberou o veículo à mão, ele
+  continua ativo.
+- **Só o Administrador de Frota libera.** O motorista que lançou uma manutenção pode concluí-la, mas o veículo continua em manutenção
+  (sem aviso) até o gestor concluir uma manutenção dele ou trocar o status no cadastro. Pôr em manutenção, o motorista põe.
+- **Duas pessoas com a mesma manutenção aberta:** se o status ou o veículo da manutenção mudou desde que a janela abriu, **Salvar** é
+  recusado com *"O status desta manutenção mudou enquanto ela estava aberta. Feche, abra de novo e confira."* e nada é gravado. Se a
+  manutenção foi excluída nesse meio: *"Manutenção não encontrada"*.
+
+Depois de **Salvar** ou **Excluir**, além de *"Registro atualizado"* / *"Registro criado"* / *"Registro excluído"*, aparece:
+
+| Situação | Aviso |
+|---|---|
+| O veículo voltou a ativo | *"O veículo (placa) voltou para Ativo."* |
+| O veículo entrou em manutenção | *"O veículo (placa) entrou em manutenção."* |
+| A manutenção saiu de Em andamento, mas outra Em andamento do mesmo veículo o segura | *"O veículo (placa) continua em manutenção: há outra manutenção em andamento dele."* — procure na coluna **Status** a outra **Em andamento** e conclua-a |
+
+Com o veículo de volta a ativo, o motorista já pode registrar a **Saída** no portal (se ele estava com a tela aberta, volte e abra de
+novo para o veículo aparecer disponível). O cartão **Em manutenção** do painel acompanha (o painel se atualiza em até 30 segundos).
 
 **Fotos nas listas.** Em **Checklist Diário** e **Abastecimentos**, a coluna **Fotos** mostra a **primeira** foto do lançamento em
 miniatura e, se houver mais, *"+1"* ou *"+2"* (link para a seguinte); sem foto, *"-"*. Clicar abre a foto em outra aba. Quem é

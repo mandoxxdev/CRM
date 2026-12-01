@@ -4,7 +4,9 @@
 > Para quem **usa** o sistema (sem número de etapa nem histórico), o documento é o
 > [`manual-do-sistema.md`](manual-do-sistema.md). Guia com roteiro de teste: [`README.md`](README.md).
 >
-> **Onde estamos:** **Etapa 13 (salvar o cadastro do veículo não volta mais o Status — C29) entregue** em 2026-12-01, na `main`
+> **Onde estamos:** **Etapa 14 (concluir a manutenção libera o veículo) entregue** em 2026-12-01, na `main` (`4ae311f8` estimativa,
+> `10ee838d` plano, `75fc4862` servidor, `7f945514` tela, `c36ea96c` Fase 5, mais o fechamento) — A9, B111–B114, C31, D20–D22, E35–E36.
+> Antes: **Etapa 13 (salvar o cadastro do veículo não volta mais o Status — C29) entregue** em 2026-12-01, na `main`
 > (`d2609b48` estimativa, `d4e545d5` plano, `f3f622ef` servidor, `4b28a337` tela, `e72122c3` Fase 5, mais o fechamento) — B109–B110,
 > E33–E34. Antes: **Etapa 12 (km, datas dos relatórios e CEP conferidos — E11, E15 e C28) entregue** em 2026-11-30, na `main`
 > (`25ca98f1` estimativa, `151446bf` plano, `34270890` servidor, `d91bd389` tela, `693d7289` Fase 5, mais o fechamento) — B105–B108, C30, E31–E32. Antes:
@@ -139,6 +141,20 @@ ORDER BY c.data_checklist;
 - **Algumas linhas:** depois do deploy, em **Frota → Checklist Diário**, trate cada uma (*"Conferido — já resolvido"*, por exemplo) ou
   deixe no painel até resolver. Não há tratamento em lote.
 
+**A9 — manutenções esquecidas "Em andamento" (Etapa 14).** Até aqui concluir não liberava o veículo, e o gestor podia ter liberado à mão
+deixando a manutenção em andamento. Depois do deploy, essa manutenção segura o veículo quando outra dele for concluída (C31).
+
+```sql
+SELECT m.id, m.data_manutencao, m.descricao, v.placa, v.status AS status_do_veiculo
+FROM frotas_manutencoes m JOIN frotas_veiculos v ON v.id = m.veiculo_id
+WHERE m.status = 'em_andamento' ORDER BY v.placa, m.data_manutencao;
+```
+
+- **Nenhuma linha (o esperado; o módulo não foi usado):** nada a fazer.
+- **Linhas com o veículo `ativo`:** a manutenção foi esquecida em andamento. Depois do deploy, em **Frota → Manutenções**, edite-a
+  para **Concluída** (o veículo continua ativo).
+- **Linhas com o veículo `manutencao`:** o carro está mesmo na oficina; concluir a manutenção o libera.
+
 ### B — decisões tomadas sem consulta (todas reversíveis). O André arbitra lendo aqui.
 
 | # | Etapa | Escolhido | Descartado | Por quê |
@@ -252,6 +268,10 @@ ORDER BY c.data_checklist;
 | B108 | F12 | **CEP da empresa sem 8 números sai da linha "Saindo de: GMP"**; em Configurações o campo aceita só números, formata e avisa *"CEP incompleto: digite os 8 números."* | (a) recusar o CEP incompleto ao gravar em Configurações; (b) mostrar como foi digitado (o de antes) | (a) a tela de Configurações salva a cada tecla: recusaria o CEP pela metade enquanto se digita; (b) "CEP 123" na origem é informação errada |
 | B109 | F13 | **C29: o Status que o gestor não mexeu não é gravado**; mexido sobre um Status que mudou com o cadastro aberto (manutenção em andamento lançada no meio) → aviso (409) com o Status de agora, nada gravado; salvar de novo grava o do gestor. O mesmo caminho do km (B102) | (a) gravar sempre o Status do formulário (o de antes); (b) recusar sempre que o Status mudou com a janela aberta | (a) é o C29: a manutenção lançada no meio sumia sem ninguém ver; (b) o gestor que só troca a cor não precisa de aviso. Reversível: só vale quando a tela manda o que leu (`leituras_lidas.status`) |
 | B110 | F13 | **Status fora da lista (ativo, manutencao, inativo, vendido) passa a ser recusado** com *"Status inválido"* ao gravar o veículo (cadastro novo e edição), só no Status que **seria gravado** | (a) aceitar qualquer texto (o de antes); (b) recusar também o Status antigo igual ao gravado | (a) o selo da lista e os filtros não conhecem outro texto; só chegava por chamada direta; (b) travaria a edição do resto de um veículo antigo. Reversível: uma função só |
+| B111 | F14 | **Concluir, voltar para Planejada ou excluir a última manutenção em andamento devolve o veículo a ativo** — só se ele ainda está **manutencao** (o Status trocado à mão para inativo/vendido fica). Era o caminho reversível escrito na Etapa 13 | (a) não mexer (o gestor troca à mão, como antes); (b) perguntar na tela "liberar o veículo?" | (a) é o furo: o motorista travado no portal sem ninguém ver; (b) o gestor que quer revisar antes troca o Status para manutencao à mão depois — e a pergunta a cada conclusão seria um clique a mais no caso comum. Reversível: são dois comandos no serviço |
+| B112 | F14 | **Só veículo ativo entra em manutenção** (ao criar ou editar para Em andamento); inativo e vendido ficam | manter o de antes (qualquer um virava manutencao) | com a B111, um vendido que recebesse manutenção voltaria a **ativo** ao concluir — reaparecendo no portal |
+| B114 | F14 | **Só o gestor (quem altera o cadastro do veículo) libera o veículo pela manutenção**; o motorista conclui a dele, mas o veículo fica em manutenção até o gestor concluir ou liberar (achado da Fase 5) | o motorista liberar a que lançou | ele desfazia o "manutencao" posto à mão pelo gestor (criar em andamento + concluir) e saía pelo portal. Ele continua pondo em manutenção, como antes |
+| B113 | F14 | **Só a transição mexe no veículo**: editar uma manutenção sem mudar o Status dela (o custo) não o põe nem tira da manutenção | recalcular o Status do veículo a cada gravação | recalcular re-prenderia o veículo que o gestor liberou à mão com a manutenção ainda em andamento |
 | B44 | F3 (fechamento) | **Próxima etapa = relatórios fechados**: multas no período (A7), a máquina no relatório (horímetro e consumo em litros por hora) e a aba de multas na planilha | foto da avaria/cupom; seção 3 do formulário | deixa a feature 10 (Relatórios) 🟢 sem infraestrutura nova; foto exige anexo (guardar arquivo, tamanho, quem vê), que é etapa própria; a seção 3 depende da folha inteira |
 
 ### C — furos conhecidos em operação
@@ -339,6 +359,11 @@ ORDER BY c.data_checklist;
   Configurações → Empresa aceita só números, formata (00000-000) e avisa *"CEP incompleto: digite os 8 números."* (B108). *Dizia:* o CEP
   da empresa em Configurações aparece como foi digitado se não tiver 8 números ("CEP 123" sai assim na linha da origem). Com 8 números,
   sai com traço.
+- **C31 — uma manutenção esquecida "Em andamento" segura o veículo** (Etapa 14). Antes desta etapa, concluir não liberava, e o gestor
+  liberava o veículo à mão — deixando a manutenção **Em andamento**. Uma manutenção nova desse veículo, quando concluída, não o libera
+  (a esquecida ainda está em andamento) e aparece *"O veículo (placa) continua em manutenção: há outra manutenção em andamento dele."*.
+  Para arrumar: na lista de **Manutenções**, a coluna **Status** mostra a esquecida; edite para **Concluída**. A consulta A9 acha as
+  esquecidas antes do deploy.
 - **C30 — o CEP da empresa gravado torto antes da Etapa 12 continua assim no pedido de compra** (o Compras monta o endereço da empresa
   com o CEP como está). A Frota já não mostra; Configurações mostra o aviso. Para arrumar: em **Configurações → Empresa**, apague o CEP e
   digite os 8 números.
@@ -351,6 +376,13 @@ ORDER BY c.data_checklist;
 ### D — limitações declaradas (cortes de escopo)
 
 - **D19 — destino sem mapa, distância ou rota** (Etapa 9): o endereço é texto estruturado; a planilha continua com o **nome** do destino,
+- **D20 — o "manutencao" posto à mão sai ao concluir** (Etapa 14): o sistema não distingue o Status que o gestor pôs à mão do que a
+  manutenção pôs; o gestor concluir a última em andamento do veículo o devolve a ativo (o motorista não libera — B114). Quem quer o carro parado depois da oficina troca o Status
+  de novo.
+- **D21 — o status da manutenção é texto livre fora da tela**: a tela oferece Planejada, Em andamento e Concluída; uma chamada direta
+  com outro valor grava, e ele conta como "não em andamento".
+- **D22 — o portal não se atualiza sozinho**: o motorista com a Saída aberta antes da conclusão vê o carro indisponível até voltar e
+  abrir de novo. E o painel tem o atraso de até 30 segundos de sempre.
   sem o endereço; a origem não é cadastro de endereço (vem de Configurações → Empresa).
 
 - **D1 — sem foto (resolvido na Etapa 5).** *Dizia: "sem foto nem anexo. Nem da avaria, nem do cupom do abastecimento"* — o portal tem
@@ -479,6 +511,15 @@ ORDER BY c.data_checklist;
 - **E33 — o roteiro da Etapa 13 (guia, "Roteiro de teste manual (Etapa 13…)") não foi clicado num navegador.** O servidor foi provado
   pela rota (o motorista lança a manutenção → o gestor salva a cor → muda o Status → aviso → salva de novo) e pelo serviço (gancho no
   meio da gravação); a tela pelos testes automáticos, que simulam o servidor.
+- **E35 — o roteiro da Etapa 14 (guia, "Roteiro de teste manual (Etapa 14…)") não foi clicado num navegador.** O servidor foi provado
+  pela rota (gestor lança → portal recusa a saída → gestor conclui → a saída passa; o motorista não libera; formulário velho → 409) e com
+  gancho entre a leitura e a gravação; a tela pelos testes automáticos, que simulam o servidor.
+- **E36 — verificação final da Etapa 14, rodada em 2026-12-01 depois de `c36ea96c`, cada suíte sozinha:** `npm run test:api` **717/721
+  arquivos OK** — as 4 que falham são as aceitas, de outra frente (`propostaBilingueTemplate`, `propostaPdfExigeLogin`,
+  `listasNotificacoesPortao`, `propostaModeloPortao`); `test:almoxarifado` **44/44**, `test:validation` **4/4**, `test:safealter` **3/3**,
+  `test:sqlite` **16/16**; tela **287 suítes, 3626/3626**; `build` com `CI=true` **"Compiled successfully."**. Etapa: servidor
+  `frotasFimDaManutencao` **19/19**; tela `FrotasEtapa14` **7/7**. Controle positivo: servidor 13 sabotagens (12 vermelhas; 1
+  inalcançável, declarada), tela 11, todas vermelhas.
 - **E34 — verificação final da Etapa 13, rodada em 2026-12-01 depois de `e72122c3`, cada suíte sozinha:** `npm run test:api` **697/701
   arquivos OK** — as 4 que falham são as aceitas, de outra frente (`propostaBilingueTemplate`, `propostaPdfExigeLogin`,
   `listasNotificacoesPortao`, `propostaModeloPortao`); tela **270 suítes, 3490/3490**; `build` com `CI=true` **"Compiled successfully."**.
@@ -1384,8 +1425,67 @@ Status.
 
 ### O que esta etapa não cobre
 
-- **Concluir a manutenção não devolve o veículo a ativo** — o gestor troca o Status à mão (como antes).
+- **Concluir a manutenção não devolve o veículo a ativo** — o gestor troca o Status à mão (como antes). *(Resolvido na Etapa 14, abaixo.)*
 - O Status dos outros cadastros (motorista, documento, multa) continua como antes: ninguém os muda com a janela aberta.
+
+## Etapa 14 — Concluir a manutenção libera o veículo (2026-12-01)
+
+Lançar uma manutenção **em andamento** põe o veículo em manutenção — e o portal não deixa o motorista sair com ele. Mas concluir essa
+manutenção (ou excluí-la) **não liberava** o veículo: ele ficava "em manutenção" até alguém lembrar de trocar o Status no cadastro, e
+enquanto isso o motorista recebia *"Veículo em manutenção. Fale com o gestor da frota."* e o painel contava um carro parado a mais. Agora
+o veículo sai da manutenção sozinho quando a última manutenção em andamento dele termina, e a tela diz o que aconteceu com o veículo.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Concluir a manutenção em andamento deixava o veículo em **manutencao** (o motorista travado no portal) | O veículo volta a **ativo** — se não sobra outra manutenção em andamento dele |
+| Excluir a manutenção em andamento deixava o veículo em **manutencao** | Volta a **ativo** (mesma regra) |
+| Editar uma manutenção Planejada para **Em andamento** não mexia no veículo | Põe o veículo em manutenção, como ao criar |
+| Trocar o veículo de uma manutenção em andamento deixava o antigo preso e o novo livre | O antigo volta, o novo entra |
+| Lançar manutenção em andamento num veículo **vendido** ou **inativo** o punha em **manutencao** | O vendido e o inativo ficam como estão |
+| A lista de Manutenções não mostrava o Status; o formulário mostrava *agendada*, *em andamento*, *concluida* | Coluna **Status** e o formulário com **Planejada**, **Em andamento**, **Concluída** |
+| Salvar só dizia *"Registro atualizado"* | Mais o aviso do veículo: *"voltou para Ativo"*, *"entrou em manutenção"* ou *"continua em manutenção: há outra…"* |
+
+### As regras, com o cenário exato
+
+**Preparação.** Como administrador: o carro *STA0001* **ativo**, um segundo carro *STA0002*, e um motorista ligado a um usuário.
+
+**1. Concluir libera (RN-F14.01).** **Frota → Manutenções** → **Nova Manutenção**: *STA0001*, "Freio", **Status Em andamento** →
+**Salvar** → *"Registro criado"* e *"O veículo STA0001 entrou em manutenção."*. O motorista, no portal, abre **Saída**: o carro aparece
+*"(em manutenção — indisponível)"*. **Editar** a manutenção → **Concluída** → **Salvar** → *"Registro atualizado"* e *"O veículo STA0001
+voltou para Ativo."*. O motorista volta e abre a **Saída** de novo: o carro está disponível.
+
+**2. Outra em andamento segura (RN-F14.02 e 12).** Duas manutenções **Em andamento** para o *STA0001*. Concluir a primeira → *"O veículo
+STA0001 continua em manutenção: há outra manutenção em andamento dele."* (a coluna **Status** mostra qual). Concluir a segunda →
+*"voltou para Ativo"*.
+
+**3. Excluir libera (RN-F14.06).** Uma manutenção **Em andamento** → lixeira → confirmar → *"Registro excluído"* e *"O veículo STA0001
+voltou para Ativo."*. Excluir uma **Planejada** não mexe no veículo.
+
+**4. Trocar o veículo (RN-F14.07).** Uma **Em andamento** do *STA0001* → **Editar** → veículo *STA0002* → **Salvar** → *"O veículo
+STA0001 voltou para Ativo."* e *"O veículo STA0002 entrou em manutenção."*.
+
+**5. Só ativo entra; o Status trocado à mão fica (RN-F14.03 e 05).** Ponha o *STA0002* (sem manutenção em andamento) como **vendido**
+em **Veículos**; lance uma **Em andamento** para ele → só *"Registro criado"*; o carro continua **vendido**, e concluir não o reativa.
+Com o *STA0001* em manutenção, troque o Status dele para **inativo** em **Veículos**; concluir a manutenção → continua **inativo**.
+
+**6. Editar sem mudar o Status não mexe (RN-F14.08).** Com uma **Em andamento** e o carro liberado à mão (**ativo** em **Veículos**),
+corrija só o **Custo** da manutenção → *"Registro atualizado"*, sem aviso; o carro continua **ativo**.
+
+**7. Só o gestor libera (RN-F14.11).** Como o motorista (usuário sem perfil de gestor), lance pela tela de **Manutenções** uma
+**Em andamento** e conclua-a: a manutenção fica **Concluída**, mas o carro continua **manutencao** (sem aviso) — quem libera é o gestor,
+concluindo ou trocando o Status no cadastro.
+
+**8. Formulário aberto antes (RN-F14.13).** Duas janelas do gestor com a mesma manutenção **Em andamento** aberta para edição. Na
+janela 1, **Concluída** → **Salvar** (*"voltou para Ativo"*). Na janela 2, mude só o **Custo** → **Salvar** → *"O status desta manutenção
+mudou enquanto ela estava aberta. Feche, abra de novo e confira."*; nada gravado (a manutenção continua Concluída e o carro ativo).
+
+### O que esta etapa não cobre
+
+- Um veículo posto em **manutencao** à mão volta a ativo quando o gestor conclui a última manutenção em andamento dele (D20).
+- O status da manutenção continua aceitando texto fora da lista por chamada direta (D21).
+- O portal aberto antes da conclusão continua mostrando o carro indisponível até o motorista voltar e abrir de novo (D22).
 
 ## Onde estamos e o que vem a seguir
 
@@ -1409,6 +1509,7 @@ Status.
   Etapa 12 (2026-11-30) — o km das telas do escritório recusa texto (E11), os relatórios recusam período invertido ou torto (E15), o CEP
   da empresa é conferido (C28).
   Etapa 13 (2026-12-01) — salvar o cadastro do veículo não volta mais o Status (C29).
+  Etapa 14 (2026-12-01) — concluir ou excluir a manutenção em andamento libera o veículo; coluna Status nas Manutenções.
 - **O módulo está pronto para uso** (B72). O ciclo do motorista está fechado: registrar → foto → alerta → tratar → ele vê. Não há etapa
   grande nova planejada.
 - **Depende do André:** as placas, modelos e km dos 4 veículos da planilha (V01, V02, V03, C01) para o cadastro inicial; a folha inteira

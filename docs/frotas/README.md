@@ -1,6 +1,9 @@
 # Módulo Frota — guia do que existe hoje
 
-> **Onde paramos:** **Etapa 13 — salvar o cadastro do veículo não volta mais o Status — entregue em 2026-12-01** (`f3f622ef`, `4b28a337`):
+> **Onde paramos:** **Etapa 14 — concluir a manutenção libera o veículo — entregue em 2026-12-01** (`75fc4862`, `7f945514`, `c36ea96c`): concluir,
+> voltar para Planejada ou excluir a última manutenção em andamento devolve o veículo a **ativo** (o motorista volta a poder sair com ele);
+> só veículo ativo entra em manutenção; a lista de Manutenções tem a coluna **Status** e a tela avisa o que aconteceu com o veículo.
+> Roteiro: "Roteiro de teste manual (Etapa 14…)". Antes: **Etapa 13 — salvar o cadastro do veículo não volta mais o Status — entregue em 2026-12-01** (`f3f622ef`, `4b28a337`):
 > o Status que o gestor não mexeu não é gravado (a manutenção em andamento lançada com a janela aberta fica); mexido sobre um Status que
 > mudou, aviso com o Status de agora; Status fora da lista → *"Status inválido"*. Antes: **Etapa 12 — km, datas dos relatórios e CEP conferidos — entregue em 2026-11-30** (`34270890`, `d91bd389`, `693d7289`): o km das
 > telas do escritório recusa texto e negativo (*"KM inválido"*); **Relatórios** avisa e não carrega quando a data inicial está depois da
@@ -492,9 +495,36 @@ Preparação: como administrador, um carro com **Status ativo**. Duas janelas (o
    janela continua com **inativo** e nada foi gravado (na janela 2, a lista segue **manutencao**).
 6. Na mesma janela, **Salvar** de novo → grava **inativo** (o gestor conferiu).
 
-**Não cobre:** concluir a manutenção não devolve o veículo a **ativo** (o gestor troca à mão).
+**Não cobre:** *(dizia "concluir a manutenção não devolve o veículo a ativo" — resolvido na Etapa 14, abaixo.)*
 
-## O que as Etapas 1 a 13 **não** cobrem
+## Roteiro de teste manual (Etapa 14: concluir a manutenção libera o veículo)
+
+Preparação: como administrador, o carro *STA0001* com **Status ativo**, um motorista ligado a um usuário (para o passo 3) e um segundo
+carro *STA0002*.
+
+1. **Frota → Manutenções** → **Nova Manutenção**: *STA0001*, descrição "Freio", **Status Em andamento** (o select mostra **Planejada**,
+   **Em andamento**, **Concluída**) → **Salvar** → *"Registro criado"* e *"O veículo STA0001 entrou em manutenção."*. A lista mostra a
+   coluna **Status** com **Em andamento**; em **Veículos**, o carro está **manutencao**.
+2. No celular (ou outra janela), como o motorista: **Saída** com o *STA0001* → o carro aparece *"(em manutenção — indisponível)"*.
+3. De volta ao escritório: **Editar** a manutenção → **Status Concluída** → **Salvar** → *"Registro atualizado"* e *"O veículo STA0001
+   voltou para Ativo."*. Em **Veículos**, o carro está **ativo**. O motorista volta e abre a **Saída** de novo: o carro está disponível.
+4. Duas em andamento: lance duas manutenções **Em andamento** para o *STA0001*. Conclua a primeira → *"O veículo STA0001 continua em
+   manutenção: há outra manutenção em andamento dele."*; conclua a segunda → *"voltou para Ativo"*.
+5. Excluir: lance uma **Em andamento** e **exclua** (lixeira) → *"Registro excluído"* e *"O veículo STA0001 voltou para Ativo."*.
+6. Trocar o veículo: lance uma **Em andamento** para o *STA0001*, **Editar** e troque o veículo para *STA0002* → os dois avisos (o
+   *STA0001* voltou para Ativo; o *STA0002* entrou em manutenção).
+7. Veículo vendido: em **Veículos**, ponha o *STA0002* (ativo de novo, sem manutenção em andamento) como **vendido**; lance uma manutenção
+   **Em andamento** para ele → só *"Registro criado"*, sem aviso; o carro continua **vendido**.
+
+8. Só o gestor libera: como o motorista, em **Manutenções**, lance uma **Em andamento** e conclua → a manutenção fica Concluída, o carro
+   continua **manutencao**.
+9. Duas janelas do gestor com a mesma manutenção **Em andamento** aberta: conclua na 1; na 2 mude só o **Custo** → **Salvar** → *"O
+   status desta manutenção mudou enquanto ela estava aberta. Feche, abra de novo e confira."*.
+
+**Não cobre:** o portal aberto antes da conclusão continua mostrando o carro indisponível até o motorista voltar e abrir de novo; um
+carro posto em **manutencao** à mão volta a ativo quando a última manutenção em andamento dele é concluída.
+
+## O que as Etapas 1 a 14 **não** cobrem
 
 - Saber **quem** mudou um perfil (não há trilha); lembrar o Consulta de quem foi administrador **pelo cadastro de usuário** e deixou de
   ser; o menu de quem **deixa** de ser administrador muda ao abrir o **Painel** (ou no Atualizar dele); nas outras telas, só ao recarregar. *(Dizia: "Dar Administrador de Frota pela tela de
