@@ -26,8 +26,20 @@ const TRANSICOES = {
   [STATUS.BAIXADA]: [STATUS.DISPONIVEL], // Etapa 177 (B1142): reverter a baixa, com justificativa
 };
 
+// Etapa 286 (B1676, responde a B1146): status em que o instrumento NAO mede na inspecao, com o rotulo da recusa
+// ("Ferramenta <rotulo> nao pode ser usada em medicao (<nome>)"). DISPONIVEL e EMPRESTADA medem (B1677). Lista dos que NAO
+// medem (e nao dos que medem) para casar com a tela, que recebe fixture sem status. A tela tem a sua copia
+// (InspecoesAlmoxarifado.js, STATUS_QUE_NAO_MEDE) — mudar aqui e la juntos.
+const STATUS_QUE_NAO_MEDE = {
+  [STATUS.BAIXADA]: 'baixada',
+  [STATUS.PERDIDA]: 'perdida',
+  [STATUS.AVARIADA]: 'avariada',
+  [STATUS.EM_MANUTENCAO]: 'em manutenção',
+  [STATUS.BLOQUEADA]: 'bloqueada',
+};
+
 function podeTransicionar(de, para) {
   return (TRANSICOES[de] || []).includes(para);
 }
 
-module.exports = { STATUS, TRANSICOES, podeTransicionar };
+module.exports = { STATUS, TRANSICOES, STATUS_QUE_NAO_MEDE, podeTransicionar };

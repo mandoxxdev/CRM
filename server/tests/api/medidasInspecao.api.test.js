@@ -335,18 +335,99 @@ async function recusa(fn) {
     assert.strictEqual((await inspecoesDoItem(db, itemId)).length, 0, 'nao pode ter gravado inspecao');
   });
 
-  await test('(10c) B1146 os outros status NAO mudaram nesta etapa: instrumento PERDIDA com calibracao vigente ainda mede', async () => {
+  // ─── Etapa 286 (B1676, resposta a B1146): perdido, avariado, em manutencao e bloqueado tambem nao medem ──────
+  // (10c) dizia "PERDIDA com calibracao vigente ainda mede" — era o furo DECLARADO da 177 (B1146), nao uma regra. Desde a 286 recusa.
+
+  const ROTULOS_286 = { PERDIDA: 'perdida', AVARIADA: 'avariada', EM_MANUTENCAO: 'em manutenção', BLOQUEADA: 'bloqueada' };
+  for (const [status, rotulo] of Object.entries(ROTULOS_286)) {
+    await test(`(10c) [RN-286.01] instrumento ${status} (com calibracao vigente) recusa com 400 literal, antes do claim, sem gravar nada`, async () => {
+      const { mat, itemId, qtd } = await itemRetido(db, 10);
+      const plano = await novoPlano(db, mat, { caracteristica: `Diametro ferr ${status}` });
+      const ferr = await novaFerramenta(db, { exige_calibracao: 1, nome: `Paquimetro ${rotulo}` });
+      await calibrar(db, ferr, true);
+      await dbRun(db, 'UPDATE ferramentas_almoxarifado SET status = ? WHERE id = ?', [status, ferr]);
+      const nome = (await dbGet(db, 'SELECT nome FROM ferramentas_almoxarifado WHERE id = ?', [ferr])).nome;
+
+      const e = await recusa(() => inspectionService.decidirInspecao(db, ADMIN, itemId, {
+        quantidade_aprovada: qtd, quantidade_reprovada: 0,
+        medidas: [{ plano_id: plano, valor_medido: 10, ferramenta_id: ferr }],
+      }));
+      assert.strictEqual(e.status, 400, `esperava 400, veio ${e.status}: ${e.message}`);
+      assert.strictEqual(e.message, `Ferramenta ${rotulo} não pode ser usada em medição (${nome})`);
+      assert.strictEqual((await item(db, itemId)).quantidade_em_inspecao, qtd, 'a recusa saiu depois de o saldo se mover');
+      assert.strictEqual((await inspecoesDoItem(db, itemId)).length, 0, 'nao pode ter gravado inspecao');
+    });
+  }
+
+  await test('(10d) [RN-286.01 rota] instrumento AVARIADA recusa pela rota HTTP com a literal no corpo; o item segue retido', async () => {
     const { mat, itemId, qtd } = await itemRetido(db, 10);
-    const plano = await novoPlano(db, mat, { caracteristica: 'Diametro ferr perdida' });
-    const ferr = await novaFerramenta(db, { exige_calibracao: 1, nome: 'Paquimetro perdido' });
-    await calibrar(db, ferr, true);
+    const plano = await novoPlano(db, mat, { caracteristica: 'Diametro avariada rota' });
+    const ferr = await novaFerramenta(db, { exige_calibracao: 0, nome: 'Trena avariada' });
+    await dbRun(db, "UPDATE ferramentas_almoxarifado SET status = 'AVARIADA' WHERE id = ?", [ferr]);
+    const nome = (await dbGet(db, 'SELECT nome FROM ferramentas_almoxarifado WHERE id = ?', [ferr])).nome;
+
+    const resp = await request(app)
+      .post(`/api/almoxarifado/recebimentos/itens/${itemId}/inspecionar`)
+      .send({ quantidade_aprovada: qtd, quantidade_reprovada: 0, medidas: [{ plano_id: plano, valor_medido: 10, ferramenta_id: ferr }] });
+    assert.strictEqual(resp.status, 400, `esperava 400, veio ${resp.status}: ${JSON.stringify(resp.body)}`);
+    assert.strictEqual(resp.body.error, `Ferramenta avariada não pode ser usada em medição (${nome})`);
+    assert.strictEqual((await item(db, itemId)).quantidade_em_inspecao, qtd);
+    assert.strictEqual((await inspecoesDoItem(db, itemId)).length, 0);
+  });
+
+  await test('(10e) [RN-286.03] instrumento EMPRESTADA e DISPONIVEL medem (com calibracao vigente); a medida grava o instrumento', async () => {
+    for (const status of ['EMPRESTADA', 'DISPONIVEL']) {
+      const { mat, itemId, qtd } = await itemRetido(db, 10);
+      const plano = await novoPlano(db, mat, { caracteristica: `Diametro ferr ${status}` });
+      const ferr = await novaFerramenta(db, { exige_calibracao: 1, nome: `Paquimetro ${status}` });
+      await calibrar(db, ferr, true);
+      await dbRun(db, 'UPDATE ferramentas_almoxarifado SET status = ? WHERE id = ?', [status, ferr]);
+      await inspectionService.decidirInspecao(db, ADMIN, itemId, {
+        quantidade_aprovada: qtd, quantidade_reprovada: 0,
+        medidas: [{ plano_id: plano, valor_medido: 10, ferramenta_id: ferr }],
+      });
+      const [insp] = await inspecoesDoItem(db, itemId);
+      assert.ok(insp, `${status}: a inspecao tinha de ser gravada`);
+      assert.strictEqual((await medidasDaInspecao(db, insp.id))[0].ferramenta_id, ferr, `${status}: a medida nao gravou o instrumento`);
+    }
+  });
+
+  await test('(10f) [RN-286.04] instrumento PERDIDA e VENCIDO recebe a frase da situacao, nao a da calibracao', async () => {
+    const { mat, itemId, qtd } = await itemRetido(db, 10);
+    const plano = await novoPlano(db, mat, { caracteristica: 'Diametro perdida vencida' });
+    const ferr = await novaFerramenta(db, { exige_calibracao: 1, nome: 'Micrometro perdido' });
+    await calibrar(db, ferr, false);
     await dbRun(db, "UPDATE ferramentas_almoxarifado SET status = 'PERDIDA' WHERE id = ?", [ferr]);
-    await inspectionService.decidirInspecao(db, ADMIN, itemId, {
+    const nome = (await dbGet(db, 'SELECT nome FROM ferramentas_almoxarifado WHERE id = ?', [ferr])).nome;
+    const e = await recusa(() => inspectionService.decidirInspecao(db, ADMIN, itemId, {
       quantidade_aprovada: qtd, quantidade_reprovada: 0,
       medidas: [{ plano_id: plano, valor_medido: 10, ferramenta_id: ferr }],
-    });
-    const [insp] = await inspecoesDoItem(db, itemId);
-    assert.strictEqual((await medidasDaInspecao(db, insp.id))[0].ferramenta_id, ferr);
+    }));
+    assert.strictEqual(e.message, `Ferramenta perdida não pode ser usada em medição (${nome})`);
+  });
+
+  await test('(10g) [RN-286.05] o ato nao e parcial: tres medidas, a segunda com instrumento EM_MANUTENCAO -> 400, zero medida, zero inspecao', async () => {
+    const { mat, itemId, qtd } = await itemRetido(db, 10);
+    const p1 = await novoPlano(db, mat, { caracteristica: 'Parcial 1' });
+    const p2 = await novoPlano(db, mat, { caracteristica: 'Parcial 2' });
+    const p3 = await novoPlano(db, mat, { caracteristica: 'Parcial 3' });
+    const boa = await novaFerramenta(db, { exige_calibracao: 0, nome: 'Regua boa' });
+    const ruim = await novaFerramenta(db, { exige_calibracao: 0, nome: 'Regua em manutencao' });
+    await dbRun(db, "UPDATE ferramentas_almoxarifado SET status = 'EM_MANUTENCAO' WHERE id = ?", [ruim]);
+    const antes = (await todasAsMedidas(db)).length;
+    const e = await recusa(() => inspectionService.decidirInspecao(db, ADMIN, itemId, {
+      quantidade_aprovada: qtd, quantidade_reprovada: 0,
+      medidas: [
+        { plano_id: p1, valor_medido: 10, ferramenta_id: boa },
+        { plano_id: p2, valor_medido: 10, ferramenta_id: ruim },
+        { plano_id: p3, valor_medido: 10, ferramenta_id: boa },
+      ],
+    }));
+    assert.strictEqual(e.status, 400);
+    assert.ok(/^Ferramenta em manutenção não pode ser usada em medição \(/.test(e.message), e.message);
+    assert.strictEqual((await todasAsMedidas(db)).length, antes, 'gravou medida de um ato recusado');
+    assert.strictEqual((await inspecoesDoItem(db, itemId)).length, 0);
+    assert.strictEqual((await item(db, itemId)).quantidade_em_inspecao, qtd);
   });
 
   // ─── RN-05: o plano e congelado no ato ────────────────────────────────────────────────────

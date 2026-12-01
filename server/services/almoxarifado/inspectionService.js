@@ -31,6 +31,7 @@ const { avaliarMedida, paraNumeroFinito } = require('./toleranciaInspecao');
 // Etapa 96 (C176): a regra unica de quantidade (namespace — Fase 2, I3).
 const Q = require('./quantidade');
 const { calibracaoVigente } = require('./toolService');
+const { STATUS_QUE_NAO_MEDE } = require('./toolStateMachine');
 // Etapa 43 (T3, RN-07): a regua de "isto e divergencia de verdade" tem dono unico desde a Etapa
 // 10b. `EPSILON_DIVERGENCIA` para a derivacao em JS e `divergenciaRealSql` para a mesma derivacao
 // dentro do SQL da fila — um `!= 0` aqui documentaria como divergente quem contou CERTO (7e-16 de
@@ -117,10 +118,13 @@ async function resolverMedidas(db, materialId, medidas) {
         throw Object.assign(new Error('Ferramenta não encontrada'), { status: 404 });
       }
       // Etapa 177 Fase 5 (B1146): instrumento BAIXADO (inservivel, descartado) nao mede — nem com calibracao vigente.
-      // So BAIXADA: PERDIDA/AVARIADA/EM_MANUTENCAO/BLOQUEADA medem como antes (regra existente, nao pedida).
-      if (ferramenta.status === 'BAIXADA') {
+      // Etapa 286 (B1676, RN-286.01): PERDIDA, AVARIADA, EM_MANUTENCAO e BLOQUEADA tambem nao — a medida fica congelada como
+      // prova (RN-05), e uma medida com instrumento avariado nao se desfaz. A situacao vem ANTES da calibracao (RN-286.04).
+      const rotuloQueNaoMede = Object.prototype.hasOwnProperty.call(STATUS_QUE_NAO_MEDE, ferramenta.status)
+        ? STATUS_QUE_NAO_MEDE[ferramenta.status] : null;
+      if (rotuloQueNaoMede) {
         throw Object.assign(
-          new Error(`Ferramenta baixada não pode ser usada em medição (${ferramenta.nome})`),
+          new Error(`Ferramenta ${rotuloQueNaoMede} não pode ser usada em medição (${ferramenta.nome})`),
           { status: 400 });
       }
       // RN-04: instrumento vencido NAO MEDE. Mensagem literal do vizinho (toolService.js:70),
