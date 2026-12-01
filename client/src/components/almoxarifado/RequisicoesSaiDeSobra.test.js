@@ -238,11 +238,11 @@ describe('Etapa 201 (Fase 2): a separação desconta o que esta requisição já
     ]);
   });
 
-  test('[RN-201.06 Fase 5] um fio de outras (0,000001) não pula: "sobra 4.999999 de 6; 0.000001 para outras, 1 desta"', async () => {
+  test('[RN-201.06 Fase 5] um fio de outras (0,000001) não pula: "sobra 4,999999 de 6; 0,000001 para outras, 1 desta" (virgula desde a Etapa 299)', async () => {
     saldos = SALDOS.map((s) => (s.localizacao_id === 2 ? { ...s, separado_outras: 0.000001, sobra: 5.999999 } : s));
     await renderizar();
     await clicar('Ajustar Separação');
-    expect(textos(selectSeparacao())[2]).toBe('XB-01 — lote L1 (sobra 4.999999 de 6; 0.000001 para outras, 1 desta)');
+    expect(textos(selectSeparacao())[2]).toBe('XB-01 — lote L1 (sobra 4,999999 de 6; 0,000001 para outras, 1 desta)');
   });
 
   test('[RN-201.08] a planejada que a sobra não cobre (1 contra 4) abre em automático', async () => {

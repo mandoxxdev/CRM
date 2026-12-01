@@ -265,11 +265,11 @@ describe('Etapa 98 — Devolver à prateleira (o modal)', () => {
   });
 
   // Fase 5 (revisor 2): 0,7 − 0,4 em ponto flutuante é 0,29999999999999993 — a caixa arredonda (caixaDoItem).
-  test('[98 F5] fração: separado 0,7 e entregue 0,4 -> "Na caixa: 0.3 PC", padrão 0.3, máx. 0.3', async () => {
+  test('[98 F5] fração: separado 0,7 e entregue 0,4 -> "Na caixa: 0,3 PC" (virgula desde a Etapa 299), padrão 0.3, máx. 0.3', async () => {
     requisicao = montar({}, [{ quantidade_separada: 0.7, quantidade_entregue: 0.4, quantidade_atendida: 0.4 }]);
     await renderizar();
     await abrirModal();
-    expect(modal().textContent).toContain('Na caixa: 0.3 PC');
+    expect(modal().textContent).toContain('Na caixa: 0,3 PC'); // Etapa 299 (RN-299.01): o texto com virgula; o campo segue "0.3"
     expect(inputQtd().value).toBe('0.3');
     expect(inputQtd().getAttribute('max')).toBe('0.3');
     digitar(campoMotivo(), 'sobra');

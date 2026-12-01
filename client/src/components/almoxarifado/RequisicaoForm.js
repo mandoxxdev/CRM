@@ -9,6 +9,7 @@ import { useRequisicoesMaterialContext } from './RequisicoesMaterialContext';
 import { TIPO_REQUISICAO_LABELS, MSG_OS_OBRIGATORIA } from './requisicaoLabels';
 import { FiPlus, FiTrash2, FiArrowLeft, FiSend, FiSearch, FiPackage, FiAlertTriangle, FiSave } from 'react-icons/fi';
 import { DisponibilidadeBadge } from '../../utils/disponibilidadeEstoque';
+import { numeroPtBr } from './quantidadeDoMovimento';
 import './Almoxarifado.css';
 
 // Etapa 260 (RN-260.05): o rótulo de um projeto da lista — nome, cliente (a lista do almoxarifado traz) e "(inativo)"; o escolhido que
@@ -553,7 +554,7 @@ const RequisicaoForm = () => {
                             <div style={{ fontSize: '0.75rem', color: 'var(--gmp-text-light)', display: 'flex', alignItems: 'center', gap: 8 }}>
                               {m.codigo}
                               {warehouseMode ? (
-                                <span>· Saldo: {m.quantidade_atual} {m.unidade}</span>
+                                <span>· Saldo: {numeroPtBr(m.quantidade_atual)} {m.unidade}</span>
                               ) : (
                                 <DisponibilidadeBadge disponibilidade={m.disponibilidade} />
                               )}
@@ -608,7 +609,7 @@ const RequisicaoForm = () => {
                           {item.material_codigo}
                           {warehouseMode ? (
                             <span style={{ color: item.saldo_atual < item.quantidade ? 'var(--gmp-warning)' : 'inherit' }}>
-                              · Saldo: {item.saldo_atual} {item.unidade}
+                              · Saldo: {numeroPtBr(item.saldo_atual)} {item.unidade}
                               {item.saldo_atual < item.quantidade && ' ⚠ Insuficiente'}
                             </span>
                           ) : (

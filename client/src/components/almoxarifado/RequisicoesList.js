@@ -29,6 +29,7 @@ import { formatarInstanteDoBanco } from './instanteDoBanco';
 // Etapa 189: a frase do alerta de retenção da 188 e a quantidade, as mesmas da fila (B1268: utils/coletaTexto.js, sem importar a tela).
 import { textoAlertaPegarEm, fmtQtd, FRASE_SALDO_INDICADO_A_OUTRAS } from '../../utils/coletaTexto';
 import { situacaoDoLote } from '../../utils/situacaoDoLote';
+import { numeroPtBr } from './quantidadeDoMovimento';
 import './Almoxarifado.css';
 
 const STATUS_INFO = {
@@ -193,9 +194,9 @@ const sufixoDoLote = (s) => {
   if (livre === null) return '';
   const bloq = numeroDoServidor(s.lote_bloqueado) ?? 0;
   const insp = numeroDoServidor(s.lote_inspecao) ?? 0;
-  const partes = [bloq > 1e-9 ? `${r6(bloq)} ${umaPeca(bloq) ? 'bloqueada' : 'bloqueadas'}` : null,
-    insp > 1e-9 ? `${r6(insp)} em inspeção` : null].filter(Boolean);
-  return ` — do lote ${umaPeca(livre) ? 'pode' : 'podem'} sair ${r6(livre)}${partes.length ? ` (${partes.join(', ')})` : ''}`;
+  const partes = [bloq > 1e-9 ? `${numeroPtBr(bloq)} ${umaPeca(bloq) ? 'bloqueada' : 'bloqueadas'}` : null,
+    insp > 1e-9 ? `${numeroPtBr(insp)} em inspeção` : null].filter(Boolean);
+  return ` — do lote ${umaPeca(livre) ? 'pode' : 'podem'} sair ${numeroPtBr(livre)}${partes.length ? ` (${partes.join(', ')})` : ''}`;
 };
 // Etapa 226 (B1492): a linha de lote impedido (bloqueado, reprovado ou vencido — `lote_esta_impedido === true`, da 224) diz a situação com
 // as palavras do extrato, no lugar do sufixo da 218 (de um lote impedido nada sai: "podem sair 3" seria falso). Sem o campo: como antes.
@@ -212,8 +213,8 @@ const fraseLotePresoNoAutomatico = (rows) => {
     vistos.add(String(s.lote_id));
     const bloq = numeroDoServidor(s.lote_bloqueado) ?? 0;
     const insp = numeroDoServidor(s.lote_inspecao) ?? 0;
-    const presas = [bloq > 1e-9 ? `${r6(bloq)} ${umaPeca(bloq) ? 'bloqueada' : 'bloqueadas'}` : null,
-      insp > 1e-9 ? `${r6(insp)} em inspeção` : null].filter(Boolean);
+    const presas = [bloq > 1e-9 ? `${numeroPtBr(bloq)} ${umaPeca(bloq) ? 'bloqueada' : 'bloqueadas'}` : null,
+      insp > 1e-9 ? `${numeroPtBr(insp)} em inspeção` : null].filter(Boolean);
     if (presas.length) partes.push(`lote ${s.lote} — ${presas.join(', ')}`);
   }
   return partes.length ? `Peças presas que a entrega automática não leva: ${partes.join('; ')}.` : null;
@@ -224,10 +225,10 @@ const rotuloOrigem = (s, propriaNoPar = 0) => {
   const propria = Number(propriaNoPar) || 0;
   const temOutras = outras > 1e-9;
   const temPropria = propria > 1e-9;
-  if (!temOutras && !temPropria) return `${base} (${s.quantidade})${sufixoDaOpcao(s)}`;
+  if (!temOutras && !temPropria) return `${base} (${numeroPtBr(s.quantidade)})${sufixoDaOpcao(s)}`;
   const sobra = Math.max(0, sobraDaOpcao(s) - propria);
-  const partes = [temOutras ? `${r6(outras)} para outras` : null, temPropria ? `${r6(propria)} desta` : null].filter(Boolean);
-  return `${base} (sobra ${r6(sobra)} de ${s.quantidade}; ${partes.join(', ')})${sufixoDaOpcao(s)}`;
+  const partes = [temOutras ? `${numeroPtBr(outras)} para outras` : null, temPropria ? `${numeroPtBr(propria)} desta` : null].filter(Boolean);
+  return `${base} (sobra ${numeroPtBr(sobra)} de ${numeroPtBr(s.quantidade)}; ${partes.join(', ')})${sufixoDaOpcao(s)}`;
 };
 // Etapa 226 (B1495): a frase sob o "Sai de" quando a opção escolhida está impedida (null fora disso).
 const fraseOpcaoImpedida = (rows, valor) => {
@@ -319,8 +320,8 @@ const fraseEntregaDiretaNaoCobre = (i) => {
   const parte = pendentePlanejado(i);
   const pode = Math.max(0, Number(i.lote_separacao_pode_sair) || 0);
   const un = i.unidade ? ` ${i.unidade}` : '';
-  const separadas = Math.abs(parte - 1) < 1e-9 ? `da 1${un} separada dele` : `das ${r6(parte)}${un} separadas dele`;
-  const sai = pode <= 1e-9 ? 'nenhuma pode sair' : `só ${r6(pode)} ${Math.abs(pode - 1) < 1e-9 ? 'pode' : 'podem'} sair`;
+  const separadas = Math.abs(parte - 1) < 1e-9 ? `da 1${un} separada dele` : `das ${numeroPtBr(parte)}${un} separadas dele`;
+  const sai = pode <= 1e-9 ? 'nenhuma pode sair' : `só ${numeroPtBr(pode)} ${Math.abs(pode - 1) < 1e-9 ? 'pode' : 'podem'} sair`;
   return `${i.material_nome}: separado de ${i.origem_separacao_codigo} — lote ${i.lote_separacao_codigo}: ${separadas}, ${sai} (peça presa no `
     + 'lote). A entrega direta sairia de lá e seria recusada — use "Entregar escolhendo de onde sai…".';
 };
@@ -2161,7 +2162,7 @@ const RequisicoesList = () => {
                         {item.material_nome}
                       </div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--gmp-text-light)' }}>
-                        {item.material_codigo} · Saldo: {item.saldo_atual} {item.unidade}
+                        {item.material_codigo} · Saldo: {numeroPtBr(item.saldo_atual)} {item.unidade}
                         {item.localizacao && (
                           <span> · 📍 {prefixarAlmoxarifado(item.localizacao, item.almoxarifado_codigo)}</span>
                         )}
@@ -2176,8 +2177,8 @@ const RequisicoesList = () => {
                     </div>
                     <div style={{ textAlign: 'right', minWidth: 130 }}>
                       <div style={{ fontSize: '0.72rem', color: 'var(--gmp-text-light)', lineHeight: 1.5 }}>
-                        <div>Solicitado: <strong>{item.quantidade_solicitada}</strong></div>
-                        <div>Separado: <strong>{getSeparado(item)}</strong></div>
+                        <div>Solicitado: <strong>{numeroPtBr(item.quantidade_solicitada)}</strong></div>
+                        <div>Separado: <strong>{numeroPtBr(getSeparado(item))}</strong></div>
                         {/* Etapa 59 (RN-05): de onde foi separado — só enquanto há separado a entregar. */}
                         {/* Etapa 270 (RN-270.04): com outras prateleiras, todas numa linha só ("separado de A-01 (3 UN) · B-02 (2 UN)"). */}
                         {textoSeparadoDe(item) && getSeparado(item) > getEntregue(item) && (
@@ -2193,9 +2194,9 @@ const RequisicoesList = () => {
                               : ''}
                           </div>
                         )}
-                        <div>Entregue: <strong style={{ color: getEntregue(item) > 0 ? 'var(--gmp-success)' : 'inherit' }}>{getEntregue(item)}</strong></div>
+                        <div>Entregue: <strong style={{ color: getEntregue(item) > 0 ? 'var(--gmp-success)' : 'inherit' }}>{numeroPtBr(getEntregue(item))}</strong></div>
                         {getPendente(item) > 0 && (
-                          <div style={{ color: 'var(--gmp-warning)' }}>Pendente: <strong>{getPendente(item)}</strong></div>
+                          <div style={{ color: 'var(--gmp-warning)' }}>Pendente: <strong>{numeroPtBr(getPendente(item))}</strong></div>
                         )}
                       </div>
                       {getPendente(item) > 0 && Number(item.saldo_atual) < getPendente(item) && maxQtdEntrega(item) > 0 && (
@@ -2262,7 +2263,7 @@ const RequisicoesList = () => {
                             return (
                               <div key={`${s.id}-${e.item_id}`} data-testid={`divergencia-${s.id}-${e.item_id}`}
                                 style={{ marginLeft: 20, marginTop: 4, fontSize: '0.78rem', color: 'var(--gmp-warning)' }}>
-                                {`${nome}: separou ${e.quantidade} de ${e.maximo}${motivo ? ` — ${motivo}` : ' — sem motivo informado'}`}
+                                {`${nome}: separou ${numeroPtBr(e.quantidade)} de ${numeroPtBr(e.maximo)}${motivo ? ` — ${motivo}` : ' — sem motivo informado'}`}
                               </div>
                             );
                           })}
@@ -2301,10 +2302,10 @@ const RequisicoesList = () => {
                         if (s.saiu_codigo) destino = `de ${s.saiu_codigo}${s.saiu_lote ? ` — lote ${s.saiu_lote}` : ''}`;
                         else if (s.saiu_lote) destino = `do lote ${s.saiu_lote}`;
                         else if (Number(s.automatica) === 1) destino = 'sem origem (automática)';
-                        texto = `${s.material_codigo}: ${s.quantidade} já separados de ${s.planejada_codigo}${s.planejada_lote ? ` — lote ${s.planejada_lote}` : ''}`
+                        texto = `${s.material_codigo}: ${numeroPtBr(s.quantidade)} já separados de ${s.planejada_codigo}${s.planejada_lote ? ` — lote ${s.planejada_lote}` : ''}`
                           + ` · nova separação ${destino} — a origem anterior deixou de valer${motivo ? ` · ${motivo}` : ''}`;
                       } else {
-                        texto = `${s.material_codigo}: ${s.quantidade} — separado de ${s.planejada_codigo}${s.planejada_lote ? ` — lote ${s.planejada_lote}` : ''}`
+                        texto = `${s.material_codigo}: ${numeroPtBr(s.quantidade)} — separado de ${s.planejada_codigo}${s.planejada_lote ? ` — lote ${s.planejada_lote}` : ''}`
                           + ` · saiu de ${s.saiu_codigo || 'automático'}${s.saiu_lote ? ` — lote ${s.saiu_lote}` : ''}`
                           // Etapa 252 (RN-252.03, C495): o automático que saiu todo de uma prateleira traz o endereço — diz qual, e que foi
                           // pelo automático (sem endereço, "saiu de automático", como antes).
@@ -2339,7 +2340,7 @@ const RequisicoesList = () => {
                         <div key={d.id} data-testid={`devolucao-caixa-${d.id}`} style={{ padding: '6px 0', borderBottom: '1px solid var(--gmp-border)', fontSize: '0.82rem' }}>
                           <div>
                             <strong>{d.material_codigo}</strong>{itemDet?.material_nome ? ` ${itemDet.material_nome}` : ''}
-                            {`: ${d.quantidade}${unidade ? ` ${unidade}` : ''} devolvido${Number(d.quantidade) === 1 ? '' : 's'} à prateleira`}
+                            {`: ${numeroPtBr(d.quantidade)}${unidade ? ` ${unidade}` : ''} devolvido${Number(d.quantidade) === 1 ? '' : 's'} à prateleira`}
                             {motivo ? ` — ${motivo}` : ''}
                           </div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--gmp-text-light)' }}>
@@ -2460,7 +2461,7 @@ const RequisicoesList = () => {
                         <>
                           Chegou material para esta requisição — já dá para separar. O material ainda não está reservado para ela.
                           {' '}Dá para separar agora: {chegou.map(({ item, quantidade }) =>
-                            `${quantidade} ${item.unidade || item.material_unidade || ''} de ${item.material_nome}`.replace(/\s+/g, ' ')).join('; ')}.
+                            `${numeroPtBr(quantidade)} ${item.unidade || item.material_unidade || ''} de ${item.material_nome}`.replace(/\s+/g, ' ')).join('; ')}.
                           {' '}O saldo é compartilhado: enquanto não for separado, outra requisição pode separá-lo antes.
                         </>
                       )}
@@ -2594,13 +2595,13 @@ const RequisicoesList = () => {
                     <div style={{ marginTop: 20 }}>
                       <div className="almox-hint-banner" style={{ marginBottom: 12, fontSize: '0.8rem', borderColor: 'var(--gmp-warning)' }}>
                         {podeEntregar
-                          ? `Atendimento parcial — ${pendentes} unidade${pendentes !== 1 ? 's' : ''} pendente${pendentes !== 1 ? 's' : ''} pronta${pendentes !== 1 ? 's' : ''} para entrega.`
+                          ? `Atendimento parcial — ${numeroPtBr(pendentes)} unidade${pendentes !== 1 ? 's' : ''} pendente${pendentes !== 1 ? 's' : ''} pronta${pendentes !== 1 ? 's' : ''} para entrega.`
                           : 'Atendimento parcial — itens pendentes aguardam reposição de estoque.'}
                       </div>
                       {podeEntregar ? (
                         <button className="btn-almox-primary" style={{ width: '100%', justifyContent: 'center' }}
                           onClick={handleCompletarEntrega} disabled={saving}>
-                          <FiTruck size={14} /> Completar Entrega ({pendentes} pendente{pendentes !== 1 ? 's' : ''})
+                          <FiTruck size={14} /> Completar Entrega ({numeroPtBr(pendentes)} pendente{pendentes !== 1 ? 's' : ''})
                         </button>
                       ) : (
                         <div style={{ fontSize: '0.8rem', color: 'var(--gmp-text-light)', textAlign: 'center', padding: '8px 0' }}>
@@ -2812,7 +2813,7 @@ const RequisicoesList = () => {
               </div>
               <div className="almox-modal-body">
                 <p style={{ fontSize: '0.875rem', marginBottom: 12 }}>
-                  Na caixa: <strong>{`${caixa} ${unidade}`.trim()}</strong>
+                  Na caixa: <strong>{`${numeroPtBr(caixa)} ${unidade}`.trim()}</strong>
                 </p>
                 <div className="almox-field">
                   <label className="almox-label" htmlFor="devolver-quantidade">Quantidade</label>
@@ -2919,11 +2920,11 @@ const RequisicoesList = () => {
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>{item.material_nome}</div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--gmp-text-light)' }}>
-                      Solicitado: {item.quantidade_solicitada} · Já separado: {getSeparado(item)} · Saldo: {item.saldo_atual}
+                      Solicitado: {numeroPtBr(item.quantidade_solicitada)} · Já separado: {numeroPtBr(getSeparado(item))} · Saldo: {numeroPtBr(item.saldo_atual)}
                       {/* Etapa 205 (Fase 2 I4): o saldo que a separação não conta (lote bloqueado, reprovado ou vencido) */}
                       {/* Etapa 205 (Fase 5 P4): com a unidade, e — quando o campo passa de saldo − impedido (RN-205.07: a reserva
                           feita antes do bloqueio) — dizendo por quê; sem isso "Saldo: 10 · …: 10" e o campo com 6 induzia 10 − 10 = 0. */}
-                      {Number(item.lote_impedido) > 0 && ` · Em lote bloqueado/reprovado/vencido: ${item.lote_impedido}${(item.unidade || item.material_unidade) ? ` ${item.unidade || item.material_unidade}` : ''}${saldoSeparavel(item) > Number(item.saldo_atual) - Number(item.lote_impedido) + 1e-9 ? '; a reserva desta requisição continua valendo' : ''}`}
+                      {Number(item.lote_impedido) > 0 && ` · Em lote bloqueado/reprovado/vencido: ${numeroPtBr(item.lote_impedido)}${(item.unidade || item.material_unidade) ? ` ${item.unidade || item.material_unidade}` : ''}${saldoSeparavel(item) > Number(item.saldo_atual) - Number(item.lote_impedido) + 1e-9 ? '; a reserva desta requisição continua valendo' : ''}`}
                     </div>
                     {/* Etapa 59 (RN-05): de onde o separador tirou — opcional. Com origem escolhida, a
                         entrega sem escolha sai dela (a origem planejada). */}
@@ -3084,7 +3085,7 @@ const RequisicoesList = () => {
                   <div style={{ flex: 1 }}>
                     <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>{item.material_nome}</div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--gmp-text-light)' }}>
-                      Solicitado: {item.quantidade_solicitada} · Separado: {getSeparado(item)} · Entregue: {getEntregue(item)} · Pendente: {getPendente(item)} · Saldo: {item.saldo_atual}
+                      Solicitado: {numeroPtBr(item.quantidade_solicitada)} · Separado: {numeroPtBr(getSeparado(item))} · Entregue: {numeroPtBr(getEntregue(item))} · Pendente: {numeroPtBr(getPendente(item))} · Saldo: {numeroPtBr(item.saldo_atual)}
                     </div>
                     {saldoInsuficienteTotal && (
                       <div style={{ fontSize: '0.7rem', color: 'var(--gmp-warning)', marginTop: 4 }}>
@@ -3093,7 +3094,7 @@ const RequisicoesList = () => {
                     )}
                     {qtdEntregar > 0 && (
                       <div style={{ fontSize: '0.75rem', color: 'var(--gmp-success)', marginTop: 4, fontWeight: 600 }}>
-                        Será entregue: {qtdEntregar} {item.unidade} | Permanecerá pendente: {permanecePendente} {item.unidade}
+                        Será entregue: {numeroPtBr(qtdEntregar)} {item.unidade} | Permanecerá pendente: {numeroPtBr(permanecePendente)} {item.unidade}
                       </div>
                     )}
                     {/* Etapa 58 (RN-05): de onde o item sai — opcional. Com origem escolhida a saída é
