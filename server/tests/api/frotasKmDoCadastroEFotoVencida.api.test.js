@@ -129,7 +129,7 @@ test('RN-F11.04 mexido sobre numero que mudou -> 409 literal com leituras_atuais
   const r = await gestor('put', `/api/frotas/veiculos/${car.id}`, corpo(lido, { km_atual: 1900, cor: 'azul' }));
   assert.strictEqual(r.status, 409, JSON.stringify(r.body));
   assert.deepStrictEqual(r.body, {
-    error: MSG_KM('2.500'), code: 'LEITURA_MUDOU', leituras_atuais: { km_atual: 2500, horimetro_atual: 0 },
+    error: MSG_KM('2.500'), code: 'LEITURA_MUDOU', leituras_atuais: { km_atual: 2500, horimetro_atual: 0, status: 'ativo' }, // Frota Etapa 13 (RN-F13.04): + status
   });
   const v = await veic(car.id);
   assert.strictEqual(v.km_atual, 2500);
@@ -150,7 +150,7 @@ test('RN-F11.04 horimetro: mensagem em horas com virgula; os dois mudados -> a d
   const r2 = await gestor('put', `/api/frotas/veiculos/${maq.id}`, corpo(lido, { horimetro_atual: 125, km_atual: 10 }));
   assert.strictEqual(r2.status, 409);
   assert.strictEqual(r2.body.error, MSG_KM('50'));
-  assert.deepStrictEqual(r2.body.leituras_atuais, { km_atual: 50, horimetro_atual: 1234.5 });
+  assert.deepStrictEqual(r2.body.leituras_atuais, { km_atual: 50, horimetro_atual: 1234.5, status: 'ativo' }); // Frota Etapa 13: + status
 });
 
 test('RN-F11.04 depois do 409, salvar de novo com o lido novo (leituras_atuais) grava o numero do gestor', async () => {

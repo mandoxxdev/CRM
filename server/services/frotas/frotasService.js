@@ -338,7 +338,7 @@ async function createVeiculo(db, userOrData, maybeData) {
      cor, chassi, renavam, observacoes, uso_funcionarios)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [
     placa, data.modelo || null, data.marca || null, data.ano || null,
-    data.tipo_id || null, data.tipo_texto || null, data.status || 'ativo',
+    data.tipo_id || null, data.tipo_texto || null, lerStatusDoVeiculo(data.status) ?? 'ativo', // Frota Etapa 13 (RN-F13.07)
     lerKmDoGestor(data.km_atual) ?? 0, lerKmDoGestor(data.horimetro_atual, MSG_HORIMETRO_INVALIDO) ?? 0, data.tipo_medicao || 'km', // Frota Etapa 12 (RN-F12.02): km e horimetro tortos -> 400
     data.combustivel || 'diesel', data.consumo_medio_esperado != null ? Number(data.consumo_medio_esperado) : null,
     data.setor_responsavel || null, data.centro_custo || null, data.motorista_id || null,
@@ -377,15 +377,75 @@ function lerLeiturasLidas(bruto) {
   for (const { campo } of LEITURAS_DO_CADASTRO) {
     if (Object.prototype.hasOwnProperty.call(bruto, campo)) lidas[campo] = numeroDaLeituraLida(bruto[campo]);
   }
+  // Frota Etapa 13 (RN-F13.01): o Status lido e texto; null/'' = ativo (a regua do COALESCE(status, 'ativo') do portal)
+  if (Object.prototype.hasOwnProperty.call(bruto, 'status')) {
+    const s = bruto.status;
+    if (s != null && typeof s !== 'string') throw erro(400, MSG_LEITURAS_LIDAS);
+    lidas.status = (s == null ? '' : s.trim()) || 'ativo';
+  }
   return lidas;
 }
 
 const leituraGravada = (row, campo) => Number(row?.[campo] ?? 0) || 0;
 
+// ── Frota Etapa 13 (C29): o Status do cadastro pelo mesmo caminho do km (RN-F13.01..08) ────────────────────────────────────────
+// Antes o PUT gravava `data.status ?? current.status`: a manutencao em andamento lancada com o cadastro aberto (status 'manutencao')
+// voltava a 'ativo' quando o gestor salvava so a cor. O Status e texto: comparacao aparada, NULL/'' gravado = 'ativo'.
+const MSG_STATUS_INVALIDO = 'Status inválido';
+const NOME_DO_STATUS = { ativo: 'Ativo', manutencao: 'Manutenção', inativo: 'Inativo', vendido: 'Vendido' }; // os do filtro da lista
+const SQL_STATUS_GRAVADO = "COALESCE(NULLIF(status, ''), 'ativo')";
+const statusGravado = (row) => (row?.status == null || row.status === '' ? 'ativo' : String(row.status));
+
+/** RN-F13.07: vazio -> null (quem chama decide); texto da lista (aparado) -> ele; o resto -> 400 'Status inválido'. */
+function lerStatusDoVeiculo(v) {
+  if (v === undefined || v === null || v === '') return null;
+  const s = typeof v === 'string' ? v.trim() : null;
+  if (!s || !require('./schema').STATUS_VEICULO.includes(s)) throw erro(400, MSG_STATUS_INVALIDO);
+  return s;
+}
+
+/**
+ * O Status de um PUT: { set, params, where, whereParams, conferir } como `planoDasLeituras`. Vazio ou igual ao lido -> a coluna fica
+ * (RN-F13.02); igual ao gravado passa sem a regua (RN-F13.07: um Status antigo nao trava o resto); com lido, o mexido vai condicional
+ * (RN-F13.03..06); sem lido, o de hoje (RN-F13.08).
+ */
+function planoDoStatus(data, lidas, current) {
+  const manter = { set: ['status=status'], params: [], where: [], whereParams: [], conferir: [] };
+  const bruto = data.status;
+  if (bruto === undefined || bruto === null || bruto === '') return manter;
+  const temLido = !!lidas && Object.prototype.hasOwnProperty.call(lidas, 'status');
+  const texto = typeof bruto === 'string' ? bruto.trim() : null;
+  if (temLido && texto === lidas.status) return manter;
+  const gravado = statusGravado(current);
+  const enviado = texto === gravado ? gravado : lerStatusDoVeiculo(bruto);
+  if (!temLido) return enviado === gravado ? manter : { ...manter, set: ['status=?'], params: [enviado] };
+  return {
+    set: ['status=?'], params: [enviado],
+    where: [`${SQL_STATUS_GRAVADO} IN (?, ?)`], whereParams: [lidas.status, enviado],
+    conferir: [{ campo: 'status', lido: lidas.status, enviado }],
+  };
+}
+
+const valorGravado = (row, campo) => (campo === 'status' ? statusGravado(row) : leituraGravada(row, campo));
+
+// A ordem da mensagem quando mais de um campo esta em conflito: km, horimetro, Status (um toast so)
+const MENSAGENS_DA_LEITURA = [
+  ...LEITURAS_DO_CADASTRO.map((l) => ({ campo: l.campo, msg: (row) => l.msg(formatoBR.format(leituraGravada(row, l.campo))) })),
+  {
+    campo: 'status',
+    msg: (row) => `O status deste veículo mudou para ${NOME_DO_STATUS[statusGravado(row)] || statusGravado(row)} enquanto o cadastro estava aberto. Confira e salve de novo.`,
+  },
+];
+
 function erroLeituraMudou(row, campos) {
-  const primeiro = LEITURAS_DO_CADASTRO.find((l) => campos.includes(l.campo));
-  return Object.assign(erro(409, primeiro.msg(formatoBR.format(leituraGravada(row, primeiro.campo))), 'LEITURA_MUDOU'), {
-    extra: { leituras_atuais: { km_atual: leituraGravada(row, 'km_atual'), horimetro_atual: leituraGravada(row, 'horimetro_atual') } },
+  const primeiro = MENSAGENS_DA_LEITURA.find((l) => campos.includes(l.campo));
+  return Object.assign(erro(409, primeiro.msg(row), 'LEITURA_MUDOU'), {
+    extra: {
+      leituras_atuais: {
+        km_atual: leituraGravada(row, 'km_atual'), horimetro_atual: leituraGravada(row, 'horimetro_atual'),
+        status: statusGravado(row), // Frota Etapa 13 (RN-F13.04)
+      },
+    },
   });
 }
 
@@ -418,7 +478,7 @@ function planoDasLeituras(data, lidas, current) {
 }
 
 const camposEmConflito = (row, conferir) => conferir
-  .filter(({ campo, lido, enviado }) => { const g = leituraGravada(row, campo); return g !== lido && g !== enviado; })
+  .filter(({ campo, lido, enviado }) => { const g = valorGravado(row, campo); return g !== lido && g !== enviado; })
   .map(({ campo }) => campo);
 
 async function updateVeiculo(db, id, data) {
@@ -440,17 +500,20 @@ async function updateVeiculo(db, id, data) {
   }
   // Frota Etapa 11 (C15): km e horimetro pela regra das leituras lidas (RN-F11.01..06)
   const leituras = planoDasLeituras(data, lidas, current);
+  // Frota Etapa 13 (C29): o Status pela mesma regra (RN-F13.02..08), depois do 400 do km
+  const st = planoDoStatus(data, lidas, current);
+  leituras.where.push(...st.where); leituras.whereParams.push(...st.whereParams); leituras.conferir.push(...st.conferir);
   const conflito = camposEmConflito(current, leituras.conferir);
   if (conflito.length) throw erroLeituraMudou(current, conflito); // RN-F11.04
   if (_ganchos.antesDoUpdateVeiculo) await _ganchos.antesDoUpdateVeiculo();
   const r = await dbRun(db, `UPDATE frotas_veiculos SET
-    placa=?, modelo=?, marca=?, ano=?, tipo_id=?, tipo_texto=?, status=?, ${leituras.set.join(', ')},
+    placa=?, modelo=?, marca=?, ano=?, tipo_id=?, tipo_texto=?, ${st.set.join(', ')}, ${leituras.set.join(', ')},
     tipo_medicao=?, combustivel=?, consumo_medio_esperado=?, setor_responsavel=?, centro_custo=?,
     motorista_id=?, cor=?, chassi=?, renavam=?, observacoes=?, uso_funcionarios=?,
     updated_at=CURRENT_TIMESTAMP WHERE id=?${leituras.where.map((w) => ` AND ${w}`).join('')}`, [
     placa, data.modelo ?? current.modelo, data.marca ?? current.marca, data.ano ?? current.ano,
     data.tipo_id ?? current.tipo_id, data.tipo_texto ?? current.tipo_texto,
-    data.status ?? current.status, ...leituras.params,
+    ...st.params, ...leituras.params,
     data.tipo_medicao ?? current.tipo_medicao ?? 'km',
     data.combustivel ?? current.combustivel,
     data.consumo_medio_esperado != null ? Number(data.consumo_medio_esperado) : current.consumo_medio_esperado,
