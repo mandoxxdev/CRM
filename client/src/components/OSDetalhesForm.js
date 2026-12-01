@@ -23,6 +23,10 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
   // O state desabilita o botao; o ref barra o 2o clique que chega antes do re-render.
   const [abrindoPdf, setAbrindoPdf] = useState(false);
   const abrindoPdfRef = useRef(false);
+  // Etapa 290 (C563, B1690): de onde vieram os itens — 'os' (os_itens: as especificacoes se gravam no item) ou 'proposta' (so leitura)
+  const [origemItens, setOrigemItens] = useState(null);
+  // Fase 2 I2: duplo clique no SALVAR mandava dois PUT com a mesma base e o segundo tomava 409 'outra pessoa'
+  const salvandoRef = useRef(false);
 
   useEffect(() => {
     if (os) {
@@ -64,13 +68,17 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
               descricao: item.descricao || item.produto_nome,
               quantidade: item.quantidade || 1,
               unidade: item.unidade || 'un',
-              especificacoes_tecnicas_salvas: especsFromObservacoes // Guardar para usar depois
+              especificacoes_tecnicas_salvas: especsFromObservacoes, // Guardar para usar depois
+              // Etapa 290 (RN-290.05): o texto que a tela carregou — a base que o salvar manda para o servidor conferir
+              _observacoes_base: item.observacoes === undefined ? null : item.observacoes
             };
           });
         }
       } catch (error) {
         console.log('Itens da OS não encontrados, tentando buscar da proposta...');
       }
+
+      setOrigemItens(itensParaProcessar.length > 0 ? 'os' : null);
 
       // Se não encontrou itens da OS, buscar da proposta
       if (itensParaProcessar.length === 0 && os.proposta_id) {
@@ -81,6 +89,7 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
           
           if (propostaData.itens && propostaData.itens.length > 0) {
             itensParaProcessar = propostaData.itens;
+            setOrigemItens('proposta');
           }
         } catch (error) {
           console.error('Erro ao buscar proposta:', error);
@@ -151,11 +160,15 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
                   ...item,
                   produto_nome: item.descricao || item.produto_nome || 'Produto sem nome',
                   descricao: item.descricao || item.produto_nome || 'Sem descrição',
-                  especificacoes_tecnicas: item.descritivo_tecnico ? 
-                    (typeof item.descritivo_tecnico === 'string' ? 
-                      (item.descritivo_tecnico.startsWith('{') ? JSON.parse(item.descritivo_tecnico) : { descricao: item.descritivo_tecnico }) 
-                      : item.descritivo_tecnico) 
-                    : {}
+                  // Etapa 290 (RN-290.07): produto nao achado — as gravadas no item continuam valendo (antes sumiam ao reabrir)
+                  especificacoes_tecnicas: {
+                    ...(item.descritivo_tecnico ?
+                      (typeof item.descritivo_tecnico === 'string' ?
+                        (item.descritivo_tecnico.startsWith('{') ? JSON.parse(item.descritivo_tecnico) : { descricao: item.descritivo_tecnico })
+                        : item.descritivo_tecnico)
+                      : {}),
+                    ...(item.especificacoes_tecnicas_salvas || {})
+                  }
                 };
               }
             } else {
@@ -175,7 +188,7 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
                 ...item,
                 produto_nome: item.descricao || item.produto_nome || 'Produto sem nome',
                 descricao: item.descricao || item.produto_nome || 'Sem descrição',
-                especificacoes_tecnicas: especs
+                especificacoes_tecnicas: { ...especs, ...(item.especificacoes_tecnicas_salvas || {}) }
               };
             }
           })
@@ -206,18 +219,38 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
       novosItens[itemIndex].especificacoes_tecnicas = {};
     }
     novosItens[itemIndex].especificacoes_tecnicas[campo] = valor;
+    novosItens[itemIndex]._editado = true;
     setItensComEspecificacoes(novosItens);
   };
 
+  // Etapa 290 (C563, RN-290.08..10): antes so mostrava o sucesso, sem chamar o servidor. Grava cada item editado (o conjunto inteiro
+  // que a tela mostra, B1689), um por vez; para no primeiro recusado (os seguintes continuam editados para o proximo salvar).
   const handleSalvar = async () => {
+    if (origemItens !== 'os' || salvandoRef.current) return;
+    const indices = itensComEspecificacoes.map((it, i) => (it._editado ? i : -1)).filter((i) => i >= 0);
+    if (indices.length === 0) {
+      toast.info('Nenhuma alteração para salvar.');
+      return;
+    }
+    salvandoRef.current = true;
     setLoading(true);
+    let atuais = itensComEspecificacoes;
     try {
-      // Aqui você pode salvar as alterações nas especificações se necessário
+      for (const i of indices) {
+        const item = atuais[i];
+        const resp = await api.put(`/operacional/ordens-servico/${os.id}/itens/${item.id}/especificacoes`, {
+          especificacoes_tecnicas: item.especificacoes_tecnicas || {},
+          observacoes_lidas: item._observacoes_base === undefined ? null : item._observacoes_base,
+        });
+        atuais = atuais.map((it, k) => (k === i ? { ...it, _editado: false, _observacoes_base: resp.data.observacoes } : it));
+        setItensComEspecificacoes(atuais);
+      }
       toast.success('Alterações salvas com sucesso');
     } catch (error) {
       console.error('Erro ao salvar:', error);
-      toast.error('Erro ao salvar alterações');
+      toast.error(error.response?.data?.error || 'Erro ao salvar alterações');
     } finally {
+      salvandoRef.current = false;
       setLoading(false);
     }
   };
@@ -373,7 +406,9 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
               <tr key={campo.key}>
                 <td className="spec-label">{campo.label}</td>
                 <td className="spec-value">
-                  {itemEditandoIndex === itemIndex && editandoItem === campo.key ? (
+                  {origemItens !== 'os' ? (
+                    <span className="spec-value-leitura">{String(campo.valor)}</span>
+                  ) : itemEditandoIndex === itemIndex && editandoItem === campo.key ? (
                     <input
                       type="text"
                       value={campo.valor}
@@ -575,6 +610,11 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
           {itensComEspecificacoes.length > 0 && (
             <div className="preview-os-itens">
               <h3>Itens para Fabricação</h3>
+              {origemItens === 'proposta' && (
+                <p className="os-detalhes-aviso-leitura">
+                  Os itens desta OS vêm da proposta: as especificações são só para consulta.
+                </p>
+              )}
               <div className="itens-list-planilha">
                 {itensComEspecificacoes.map((item, index) => {
                   const nomeItem = item.produto_nome || item.descricao || (typeof item.descritivo_tecnico === 'string' && !item.descritivo_tecnico.startsWith('{') ? item.descritivo_tecnico : '') || 'Item sem descrição';
@@ -658,9 +698,11 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
           >
             <FiDownload /> {loading ? 'Gerando...' : os.pdf_url ? 'REGENERAR PDF' : 'GERAR PDF'}
           </button>
-          <button className="btn-primary" onClick={handleSalvar} disabled={loading}>
-            <FiSave /> {loading ? 'Salvando...' : 'SALVAR ALTERAÇÕES'}
-          </button>
+          {origemItens === 'os' && (
+            <button className="btn-primary" onClick={handleSalvar} disabled={loading}>
+              <FiSave /> {loading ? 'Salvando...' : 'SALVAR ALTERAÇÕES'}
+            </button>
+          )}
         </div>
       </div>
     </div>

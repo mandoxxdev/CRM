@@ -130,3 +130,13 @@
     gap: 12px;
   }
 }
+
+/* Etapa 290 (B1690): itens vindos so da proposta — as especificacoes so para consulta */
+.os-detalhes-aviso-leitura {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-left: 4px solid #e67e22;
+  background: #fff7ed;
+  color: #7c2d12;
+  font-size: 14px;
+}
