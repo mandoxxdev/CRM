@@ -16,9 +16,16 @@ Medido antes (Fase 0, leitura do codigo sobre `e2cde317`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Instrumento perdido, avariado, em manutencao ou bloqueado nao mede na inspecao; a restricao aparece ao escolher | 1h15 | fatia do almoxarifado (tela ou regra, com teste e documentacao) ~45 min a 1h; esta tem regra + tela + correcao de spec | 1h15 | Etapa 286, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa286-instrumentos-de-medicao-na-inspecao.md` | — | — | — | — |
+| 1 | Instrumento perdido, avariado, em manutencao ou bloqueado nao mede na inspecao; a restricao aparece ao escolher | 1h15 | fatia do almoxarifado (tela ou regra, com teste e documentacao) ~45 min a 1h; esta tem regra + tela + correcao de spec | 1h15 | Etapa 286, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa286-instrumentos-de-medicao-na-inspecao.md` | horas.js, grupo "Instrumentos na inspecao" | 0,7 h | 45 min | `c8f251cc`, `c4a3facd`, `3f259dae`, `11ee369a`, `9034b803` |
 
 Reestimado para baixo em relacao a lista de 30/11 (2h a 3h): a medicao mostrou que a ligacao ja existe; o `.txt` diz isso em linguagem de usuario.
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-01 --grupos "Instrumentos na inspecao=Etapa 286|instrumento|instrumentos-de-medicao"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,7 h pelo horas.js (`--desde 2026-12-01 --ate 2026-12-01 --grupos "Instrumentos na inspecao=Etapa 286|instrumentos de medicao|instrumentos-de-medicao"`,
+depois do commit de fechamento `9034b803`) -> 45 min (arredondado para cima). Estimado 1h15, realizado 45 min: abaixo da estimativa, dentro da regua
+de fatia do almoxarifado (45 min a 1h) — a regra era uma lista no servidor e uma na tela; as duas revisoes e as suites (~1h, sozinhas) nao entram
+no horas.js. A lista de 30/11 previa 2h a 3h para este item. Conclusao para o WhatsApp: `conclusao_2026-12-01_instrumentos-de-medicao-na-inspecao.txt`.
