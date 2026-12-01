@@ -48,7 +48,14 @@ export function montarComparacao(cotacoes, hojeISO) {
         linha.celulas[c.id] = { preco, quantidade: Number(it.quantidade) || 0, unidade: it.unidade || '', linhas: 1, menor: false };
       } else {
         atual.linhas += 1;
-        atual.quantidade += Number(it.quantidade) || 0;
+        // Fase 5 (3): o mesmo material em unidades diferentes DENTRO da cotacao (10 UN e 1 CX) nao se soma: a celula
+        // fica com as unidades juntas, sem quantidade, e a linha perde o destaque como nas unidades diferentes entre colunas.
+        if (unidadeNormalizada(it.unidade) !== unidadeNormalizada(atual.unidade) && !atual.unidadeMista) {
+          atual.unidadeMista = true;
+          atual.unidade = `${atual.unidade} / ${it.unidade || ''}`;
+          atual.quantidade = null;
+        }
+        if (!atual.unidadeMista) atual.quantidade += Number(it.quantidade) || 0;
         if (preco !== null && (atual.preco === null || preco < atual.preco)) atual.preco = preco;
       }
     }
@@ -61,7 +68,7 @@ export function montarComparacao(cotacoes, hojeISO) {
     // Fase 2 (6): as unidades so se comparam entre as celulas com preco (as que disputam o destaque).
     const comPreco = presentes.filter((x) => x.preco !== null);
     const unidades = new Set(comPreco.map((x) => unidadeNormalizada(x.unidade)));
-    const unidadesDiferentes = unidades.size > 1;
+    const unidadesDiferentes = unidades.size > 1 || comPreco.some((x) => x.unidadeMista);
     if (!unidadesDiferentes && comPreco.length >= 2) {
       const menor = Math.min(...comPreco.map((x) => emEscala(x.preco)));
       for (const x of comPreco) x.menor = emEscala(x.preco) === menor;

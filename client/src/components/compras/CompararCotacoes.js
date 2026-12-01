@@ -43,6 +43,8 @@ const hojeLocalISO = () => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 };
 const moeda = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+// Fase 5 (4): o preco unitario aceita 4 casas; com 2, R$ 1,004 e R$ 1,001 apareciam iguais e so um levava o destaque.
+const precoUnitario = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 4 });
 const quantidade = (q) => Number(q || 0).toLocaleString('pt-BR', { maximumFractionDigits: 3 });
 const dataBR = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
@@ -127,9 +129,9 @@ const CompararCotacoes = () => {
                   return (
                     <td key={c.id} data-testid={testId}
                       style={cel.menor ? { backgroundColor: '#28a74520', fontWeight: 'bold' } : undefined}>
-                      <div>{cel.preco === null ? LITERAL_SEM_PRECO : moeda(cel.preco)}</div>
+                      <div>{cel.preco === null ? LITERAL_SEM_PRECO : precoUnitario(cel.preco)}</div>
                       <div style={{ fontWeight: 'normal', fontSize: 12 }}>
-                        {quantidade(cel.quantidade)} {cel.unidade}
+                        {cel.quantidade === null ? cel.unidade : `${quantidade(cel.quantidade)} ${cel.unidade}`}
                         {cel.linhas > 1 && ` (${cel.linhas} linhas)`}
                       </div>
                       {cel.menor && (

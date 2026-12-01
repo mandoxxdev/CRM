@@ -125,6 +125,23 @@ describe('Etapa 304 — montarComparacao', () => {
     expect(celula(r, 50, 1).menor).toBe(true);
   });
 
+  test('(304p13) Fase 5 (3) o mesmo material em duas unidades DENTRO da cotacao: nao soma, sem destaque na linha', () => {
+    const r = montarComparacao([
+      cot(1, { itens: [item(50, 5, { quantidade: 10, unidade: 'UN' }), item(50, 100, { quantidade: 1, unidade: 'CX' })] }),
+      cot(2, { itens: [item(50, 6, { quantidade: 10, unidade: 'UN' })] }),
+    ], HOJE);
+    expect(celula(r, 50, 1)).toMatchObject({ quantidade: null, unidade: 'UN / CX', linhas: 2, menor: false });
+    expect(r.linhas[0].unidadesDiferentes).toBe(true);
+    expect(celula(r, 50, 2).menor).toBe(false);
+    // as duas cotacoes mistas do mesmo jeito ("UN / CX" nas duas): a marca igual nao pode liberar o destaque
+    const r2 = montarComparacao([
+      cot(1, { itens: [item(50, 5, { unidade: 'UN' }), item(50, 100, { unidade: 'CX' })] }),
+      cot(2, { itens: [item(50, 6, { unidade: 'UN' }), item(50, 90, { unidade: 'CX' })] }),
+    ], HOJE);
+    expect(r2.linhas[0].unidadesDiferentes).toBe(true);
+    expect([celula(r2, 50, 1).menor, celula(r2, 50, 2).menor]).toEqual([false, false]);
+  });
+
   test('(304p8) RN-304.03/06 colunas: vencida pela data local, sem itens, itens cotados', () => {
     const r = montarComparacao([
       cot(1, { validade: '2026-11-30', itens: [item(50, 1)] }),

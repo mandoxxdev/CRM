@@ -817,33 +817,68 @@ describe('Etapa 304 — comparar cotacoes na aba', () => {
     expect(caixa(7806).disabled).toBe(false);
   }, 20000);
 
-  test('(304c) Fase 2 (8) marcar, filtrar e desfiltrar: a selecao e podada pela lista que voltou, nunca passa de 6', async () => {
-    const todas = varias(7);
-    cotacoesDoBanco = todas;
-    api.get.mockImplementation((url, cfg) => {
-      if (url === '/compras/cotacoes') {
-        const st = cfg && cfg.params && cfg.params.status;
-        return Promise.resolve({ data: st ? todas.filter((c) => c.status === st) : todas });
-      }
-      if (url === '/compras/fornecedores' || url === '/compras/pedidos') return Promise.resolve({ data: [] });
-      return Promise.reject(new Error(`URL inesperada no teste: ${url}`));
-    });
+
+  // Fase 5 (1/2): a Fase 2 (8) mandava PODAR a selecao pela lista que voltou; a busca e no servidor, e a poda desmarcava as outras
+  // ao buscar a proxima. Agora a selecao sobrevive a busca e ao filtro, e o teto de 6 vale sobre todas as marcadas.
+  const listaDoServidor = (todas) => (url, cfg) => {
+    if (url === '/compras/cotacoes') {
+      const st = cfg && cfg.params && cfg.params.status;
+      const busca = (cfg && cfg.params && cfg.params.search) || '';
+      return Promise.resolve({ data: todas.filter((c) => (!st || c.status === st) && (!busca || c.numero.includes(busca))) });
+    }
+    if (url === '/compras/fornecedores' || url === '/compras/pedidos') return Promise.resolve({ data: [] });
+    return Promise.reject(new Error(`URL inesperada no teste: ${url}`));
+  };
+  async function buscar(valor) {
+    const input = container.querySelector('input[placeholder="Buscar..."]');
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    await act(async () => { setter.call(input, valor); input.dispatchEvent(new Event('input', { bubbles: true })); });
+    await esperarEfeitos();
+  }
+
+  test('(304c) Fase 5 (1) marcar duas, buscar a terceira, marcar e limpar a busca: as tres continuam marcadas', async () => {
+    api.get.mockImplementation(listaDoServidor(varias(7)));
+    await renderizarEm('/compras/cotacoes');
+    await marcar(7800);
+    await marcar(7801);
+    await buscar('COT-783');
+    expect(caixa(7800)).toBeNull(); // a busca escondeu as marcadas
+    expect(botao().textContent).toBe('Comparar cotações (2)');
+    await marcar(7803);
+    await buscar('');
+    expect(botao().textContent).toBe('Comparar cotações (3)');
+    expect([7800, 7801, 7803].map((id) => caixa(id).checked)).toEqual([true, true, true]);
+  }, 20000);
+
+  test('(304c2) Fase 5 (1) o teto de 6 conta as marcadas escondidas pelo filtro', async () => {
+    api.get.mockImplementation(listaDoServidor(varias(7)));
     await renderizarEm('/compras/cotacoes');
     for (let i = 0; i < 6; i += 1) await marcar(7800 + i);
     const select = container.querySelector('[data-testid="filtro-status"]');
     const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
-    await act(async () => { setter.call(select, 'aprovado'); select.dispatchEvent(new Event('change', { bubbles: true })); });
+    await act(async () => { setter.call(select, 'em_analise'); select.dispatchEvent(new Event('change', { bubbles: true })); });
     await esperarEfeitos();
-    expect(botao().textContent).toBe('Comparar cotações (2)');
-    await act(async () => { setter.call(select, ''); select.dispatchEvent(new Event('change', { bubbles: true })); });
-    await esperarEfeitos();
-    // podada: so as duas aprovadas continuam marcadas; a 7806 pode ser marcada
-    expect(botao().textContent).toBe('Comparar cotações (2)');
-    expect(caixa(7802).checked).toBe(false);
-    expect(caixa(7806).disabled).toBe(false);
+    expect(botao().textContent).toBe('Comparar cotações (6)');
+    expect(caixa(7806).disabled).toBe(true);
+    expect(caixa(7800)).toBeNull();
   }, 20000);
 
-  test('(304d) RN-304.01/02 integracao: clicar navega na ordem da lista e a comparacao real le as duas cotacoes', async () => {
+  test('(304c3) Fase 5 excluir uma cotacao marcada tira ela da selecao', async () => {
+    const todas = varias(3);
+    api.get.mockImplementation(listaDoServidor(todas));
+    api.delete.mockImplementation(() => { todas.splice(0, 1); return Promise.resolve({ data: {} }); });
+    const confirmar = jest.spyOn(window, 'confirm').mockReturnValue(true);
+    await renderizarEm('/compras/cotacoes');
+    await marcar(7800);
+    await marcar(7801);
+    await clicar(container.querySelector('[data-testid="excluir-cotacao-7800"]'));
+    await esperarEfeitos();
+    expect(api.delete).toHaveBeenCalledWith('/compras/cotacoes/7800');
+    expect(botao().textContent).toBe('Comparar cotações (1)');
+    confirmar.mockRestore();
+  }, 20000);
+
+  test('(304d) RN-304.01/02 integracao: clicar navega na ordem da marcacao e a comparacao real le as duas cotacoes', async () => {
     cotacoesDoBanco = COTACOES_E41;
     const detalhe = {
       770: { ...COTACOES_E41[0], itens: [{ id: 1, material_id: 912, codigo: 'ALM-0912', descricao: 'Chapa', unidade: 'KG', quantidade: 2, valor_unitario: 10 }] },
@@ -862,7 +897,7 @@ describe('Etapa 304 — comparar cotacoes na aba', () => {
     await esperarEfeitos();
     expect(container.querySelector('[data-testid="comparar-cotacoes"]')).not.toBeNull();
     expect([...container.querySelectorAll('thead th')].map((th) => th.getAttribute('data-testid')))
-      .toEqual([null, 'coluna-770', 'coluna-772']); // ordem da LISTA, nao a do clique
+      .toEqual([null, 'coluna-772', 'coluna-770']); // Fase 5: ordem da MARCACAO (a lista pode ter escondido uma)
     expect(container.querySelector('[data-testid="menor-preco-912-772"]').textContent).toBe('menor preço');
     expect(container.querySelector('[data-testid="btn-comparar-cotacoes"]')).toBeNull();
   }, 10000);

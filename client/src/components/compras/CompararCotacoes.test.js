@@ -28,7 +28,8 @@ jest.mock('../../routes/lazyModules', () => {
   const reais = {
     Compras: require('../Compras').default,
     CompararCotacoes: require('./CompararCotacoes').default,
-    Layout: () => ReactMock.createElement(Outlet),
+    // Fase 5 (5): o Layout guarda o navigate para o (304t10) trocar de comparacao SEM remontar a tela.
+    Layout: () => { global.__navegar304 = require('react-router-dom').useNavigate(); return ReactMock.createElement(Outlet); },
   };
   const vazios = {};
   return new Proxy({}, {
@@ -99,6 +100,7 @@ async function renderizarEm(rota) {
 }
 const texto = (el = container) => el.textContent.replace(/ /g, ' ');
 const porTestId = (id) => container.querySelector(`[data-testid="${id}"]`);
+const navegar = (rota) => global.__navegar304(rota);
 const urlsLidas = () => api.get.mock.calls.map((c) => c[0]);
 
 describe('Etapa 304 — Comparar cotações', () => {
@@ -185,6 +187,33 @@ describe('Etapa 304 — Comparar cotações', () => {
     await renderizarEm('/compras/cotacoes/comparar?ids=3041,9999');
     expect(porTestId('comparar-erro').textContent).toBe(LITERAL_FALHA);
     expect(porTestId('tabela-comparacao')).toBeNull();
+  });
+
+  test('(304t9) Fase 5 (4) preco com 4 casas aparece com as 4: R$ 1,004 e R$ 1,001 se distinguem', async () => {
+    COTACOES[3045] = { ...COTACOES[3041], id: 3045, numero: 'COT-3045', itens: [item(6, 30404, 1.004)] };
+    COTACOES[3046] = { ...COTACOES[3041], id: 3046, numero: 'COT-3046', itens: [item(7, 30404, 1.001)] };
+    await renderizarEm('/compras/cotacoes/comparar?ids=3045,3046');
+    expect(texto(porTestId('celula-30404-3045'))).toContain('R$ 1,004');
+    expect(texto(porTestId('celula-30404-3046'))).toContain('R$ 1,001');
+    expect(porTestId('menor-preco-30404-3046')).not.toBeNull();
+  });
+
+  test('(304t10) Fase 5 (5) trocar de comparacao na mesma tela: a resposta atrasada da anterior nao sobrescreve a nova', async () => {
+    const pendentes = {};
+    api.get.mockImplementation((url) => {
+      const id = /^\/compras\/cotacoes\/(\d+)$/.exec(url)[1];
+      return new Promise((resolve) => { pendentes[id] = () => resolve({ data: COTACOES[id] }); });
+    });
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,3043');
+    await act(async () => { navegar('/compras/cotacoes/comparar?ids=3044,3042'); });
+    await esperarEfeitos();
+    // a nova chega primeiro; a antiga (3041) chega depois
+    await act(async () => { pendentes['3044'](); pendentes['3042'](); });
+    await esperarEfeitos();
+    await act(async () => { pendentes['3041'](); pendentes['3043'](); });
+    await esperarEfeitos();
+    const ths = [...container.querySelectorAll('thead th')].map((th) => th.getAttribute('data-testid'));
+    expect(ths).toEqual([null, 'coluna-3044', 'coluna-3042']);
   });
 
   test('(304t8) Fase 2 (1) idsDaBusca: vazio ignorado, repetido sai, qualquer pedaco invalido zera a lista', () => {

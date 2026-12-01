@@ -67,17 +67,13 @@ const Compras = () => {
   // re-render e o closure do estado ainda le `null`, so o ref ve o primeiro.
   const [gerandoId, setGerandoId] = useState(null);
   const gerandoRef = useRef(null);
-  // Etapa 304 (RN-304.01): ids das cotacoes marcadas para comparar. Fase 2 (8): depois de cada carga da lista a selecao e
-  // PODADA para os ids presentes — sem isso, marcar 6, filtrar, marcar mais e desfiltrar levava 10 ids para a comparacao.
+  // Etapa 304 (RN-304.01): ids das cotacoes marcadas para comparar, NA ORDEM EM QUE FORAM MARCADAS (a das colunas).
+  // Fase 5 (1/2): a selecao NAO e podada pela lista que volta do servidor — a busca e no servidor, e podar fazia "buscar a
+  // proxima cotacao para acrescentar" desmarcar as outras (e uma resposta fora de ordem zerava tudo). Ela sobrevive a busca
+  // e ao filtro; o teto de 6 vale sobre todas as marcadas (visiveis ou nao); sai so quem e desmarcado ou excluido.
+  // (A Fase 2 (8) mandava podar; a poda era o defeito — revisto na Fase 5.)
   const [marcadas, setMarcadas] = useState([]);
-  useEffect(() => {
-    setMarcadas((antes) => {
-      const podadas = antes.filter((id) => cotacoes.some((c) => c.id === id));
-      return podadas.length === antes.length ? antes : podadas;
-    });
-  }, [cotacoes]);
-  // Na ordem da lista (a das colunas da comparacao).
-  const selecionadas = cotacoes.filter((c) => marcadas.includes(c.id)).map((c) => c.id);
+  const selecionadas = marcadas;
   const alternarMarcada = (id) => setMarcadas((antes) => (antes.includes(id) ? antes.filter((x) => x !== id) : [...antes, id]));
   // Etapa 78 (RN-78.06): id do pedido cujo "Documento (PDF)" esta em voo — trava o botao da linha
   // enquanto o Chromium do servidor gera o arquivo (um segundo clique abriria outra aba no
@@ -203,6 +199,8 @@ const Compras = () => {
       try {
         await api.delete(`/compras/${tipo}/${id}`);
         toast.success('Item excluído com sucesso');
+        // Etapa 304 (Fase 5): a cotacao excluida sai da selecao de comparar (a comparacao daria 404).
+        if (tipo === 'cotacoes') setMarcadas((antes) => antes.filter((x) => x !== id));
         loadData();
       } catch (error) {
         // Etapa 38, Task 5: a literal passa a ser a DO SERVIDOR.
