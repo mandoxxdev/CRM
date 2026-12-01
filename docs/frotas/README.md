@@ -1,6 +1,8 @@
 # Módulo Frota — guia do que existe hoje
 
-> **Onde paramos:** **Etapa 12 — km, datas dos relatórios e CEP conferidos — entregue em 2026-11-30** (`34270890`, `d91bd389`, `693d7289`): o km das
+> **Onde paramos:** **Etapa 13 — salvar o cadastro do veículo não volta mais o Status — entregue em 2026-12-01** (`f3f622ef`, `4b28a337`):
+> o Status que o gestor não mexeu não é gravado (a manutenção em andamento lançada com a janela aberta fica); mexido sobre um Status que
+> mudou, aviso com o Status de agora; Status fora da lista → *"Status inválido"*. Antes: **Etapa 12 — km, datas dos relatórios e CEP conferidos — entregue em 2026-11-30** (`34270890`, `d91bd389`, `693d7289`): o km das
 > telas do escritório recusa texto e negativo (*"KM inválido"*); **Relatórios** avisa e não carrega quando a data inicial está depois da
 > final (e **Exportar planilha** não baixa); o **CEP** de **Configurações → Empresa** aceita só números, formata e avisa quando incompleto, e
 > o CEP incompleto não aparece na origem das viagens. Antes: **Etapa 11 — o km do cadastro não volta e a foto de tela aberta há muito tempo abre — entregue em 2026-11-30**
@@ -454,7 +456,7 @@ da Ana (ou o celular dela).
 8. Na mesma lista velha, remova a foto pela janela **Remover foto** de outra aba/janela e clique na miniatura na primeira → *"Foto não
    encontrada"* e a aba nova fecha.
 
-**Não cobre:** o **Status** do cadastro ainda volta ao do formulário (C29); Ctrl+clique e "abrir em nova aba" usam o endereço da lista.
+**Não cobre:** Ctrl+clique e "abrir em nova aba" usam o endereço da lista.
 
 ## Roteiro de teste manual (Etapa 12: km, datas dos relatórios e CEP)
 
@@ -476,7 +478,23 @@ Preparação: como administrador, um carro qualquer e, em **Frota → Relatório
 
 **Não cobre:** o pedido de compra ainda usa um CEP torto gravado antes (C30); km com vírgula não é convertido (B106).
 
-## O que as Etapas 1 a 12 **não** cobrem
+## Roteiro de teste manual (Etapa 13: o Status do cadastro)
+
+Preparação: como administrador, um carro com **Status ativo**. Duas janelas (ou abas) do gestor.
+
+1. Janela 1: **Frota → Veículos** → **Editar** o carro (Status **ativo**). Deixe aberta.
+2. Janela 2: **Frota → Manutenções** → **Nova Manutenção**, o carro, uma descrição, **Status em andamento** → **Salvar**. Em **Veículos**
+   (janela 2) o carro aparece **manutencao**.
+3. Janela 1: troque só a **Cor** → **Salvar** → *"Registro atualizado"*; a lista mostra **manutencao** (antes voltava a ativo).
+4. Janela 1: **Editar** de novo; escolha **ativo** → **Salvar** → grava sem aviso (fim da manutenção).
+5. Janela 1: **Editar** (ativo) e deixe aberta. Janela 2: outra manutenção **em andamento** para o carro. Janela 1: escolha **inativo**
+   → **Salvar** → aviso *"O status deste veículo mudou para Manutenção enquanto o cadastro estava aberto. Confira e salve de novo."*; a
+   janela continua com **inativo** e nada foi gravado (na janela 2, a lista segue **manutencao**).
+6. Na mesma janela, **Salvar** de novo → grava **inativo** (o gestor conferiu).
+
+**Não cobre:** concluir a manutenção não devolve o veículo a **ativo** (o gestor troca à mão).
+
+## O que as Etapas 1 a 13 **não** cobrem
 
 - Saber **quem** mudou um perfil (não há trilha); lembrar o Consulta de quem foi administrador **pelo cadastro de usuário** e deixou de
   ser; o menu de quem **deixa** de ser administrador muda ao abrir o **Painel** (ou no Atualizar dele); nas outras telas, só ao recarregar. *(Dizia: "Dar Administrador de Frota pela tela de

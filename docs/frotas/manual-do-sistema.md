@@ -312,6 +312,21 @@ hora de salvar, um campo de cada vez:
   mexeu passa a mostrar o número de agora. **Salvar** de novo grava o número digitado. Se o gestor digitou exatamente o número de agora,
   grava sem aviso.
 
+**O status ao salvar o cadastro** segue a mesma regra. Quem muda o status com a janela aberta é a manutenção: lançar uma manutenção
+**em andamento** põe o veículo em **manutencao** na hora.
+
+- **Status que o gestor não mexeu**: não é gravado. Se uma manutenção em andamento foi lançada com a janela aberta, o veículo continua
+  em **manutencao** depois de salvar a cor ou o setor.
+- **Status que o gestor mexeu**, e ninguém mudou desde que a janela abriu: grava o escolhido (é assim que o veículo volta a **ativo** no
+  fim da manutenção — concluir a manutenção não muda o status do veículo).
+- **Status que o gestor mexeu, mas mudou** desde que a janela abriu: nada é gravado — nem os outros campos — e aparece *"O status deste
+  veículo mudou para Manutenção enquanto o cadastro estava aberto. Confira e salve de novo."* (com o nome do status de agora: Ativo,
+  Manutenção, Inativo ou Vendido). A janela fica aberta com o status escolhido; **Salvar** de novo grava. Se o km também mudou, aparece
+  primeiro o aviso do km. Escolher exatamente o status de agora grava sem aviso.
+
+O status só aceita **ativo**, **manutencao**, **inativo** e **vendido**; outro texto (só possível fora da tela) é recusado com *"Status
+inválido"*. Um veículo cadastrado antes com outro status continua editável enquanto o status não for trocado.
+
 ### 3.2 Cadastrar o motorista e ligar ao login
 
 **Frota → Motoristas → Novo Motorista** (ou editar um): nome (obrigatório), CPF, CNH (número, categoria, validade), telefone, e-mail,
@@ -421,6 +436,7 @@ Regras das viagens (valem também para o gestor):
 | KM retorno menor que KM saída | *"KM do retorno (…) menor que o KM da saída (…). Confira o hodômetro."* |
 | Horímetro retorno menor que horímetro saída | *"Horímetro do retorno (… h) menor que o da saída (… h). Confira o painel."* |
 | KM que não é número (com vírgula, letras) ou negativo, em qualquer tela do escritório: **KM Atual** (Veículos), **KM no abastecimento**, **KM saída**, **KM retorno**, **KM rodado**, o **KM** do checklist, **KM na manutenção** e **Próxima revisão (KM)** | *"KM inválido"* (nada é gravado). Ponto decimal vale (*130.5*); um número gravado antes desta regra e que volta igual no formulário passa |
+| Status do veículo fora de ativo, manutencao, inativo e vendido (só fora da tela; a tela oferece os quatro) | *"Status inválido"* (nada é gravado). Um status antigo que volta igual no formulário passa |
 | Horímetro que não é número (com vírgula, letras) ou negativo, em Viagens, Abastecimentos ou no cadastro do veículo | *"Horímetro inválido"* (nada é gravado) |
 | Litros vazio, zero, negativo ou que não é número, ao lançar ou corrigir um abastecimento | *"Informe os litros"* (nada é gravado; litros em branco no lançamento: *"Veículo, litros e data são obrigatórios"*) |
 | Status da multa diferente de pendente, pago ou contestado (só por chamada direta; a tela oferece só os três) | *"Status de pagamento inválido"* |

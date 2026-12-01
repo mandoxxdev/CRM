@@ -4,7 +4,9 @@
 > Para quem **usa** o sistema (sem número de etapa nem histórico), o documento é o
 > [`manual-do-sistema.md`](manual-do-sistema.md). Guia com roteiro de teste: [`README.md`](README.md).
 >
-> **Onde estamos:** **Etapa 12 (km, datas dos relatórios e CEP conferidos — E11, E15 e C28) entregue** em 2026-11-30, na `main`
+> **Onde estamos:** **Etapa 13 (salvar o cadastro do veículo não volta mais o Status — C29) entregue** em 2026-12-01, na `main`
+> (`d2609b48` estimativa, `d4e545d5` plano, `f3f622ef` servidor, `4b28a337` tela, `e72122c3` Fase 5, mais o fechamento) — B109–B110,
+> E33–E34. Antes: **Etapa 12 (km, datas dos relatórios e CEP conferidos — E11, E15 e C28) entregue** em 2026-11-30, na `main`
 > (`25ca98f1` estimativa, `151446bf` plano, `34270890` servidor, `d91bd389` tela, `693d7289` Fase 5, mais o fechamento) — B105–B108, C30, E31–E32. Antes:
 > **Etapa 11 (o km do cadastro do veículo não volta e a foto de tela aberta há muito tempo abre — C15 e C17) entregue**
 > em 2026-11-30, na `main` (`a0bb673c` estimativa, `933fce6d` plano, `020e199c` servidor, `51032062` tela, `6210ba7d` Fase 5, mais o
@@ -248,6 +250,8 @@ ORDER BY c.data_checklist;
 | B106 | F12 | **"130,5" (com vírgula) é recusado** com *"KM inválido"*, não lido como 130,5 | aceitar vírgula como decimal | é a régua do portal e do horímetro; "1.800,5" × "1,800.5" seria ambíguo; o formulário do gestor manda número. Reversível: uma função só |
 | B107 | F12 | **Relatórios e planilha recusam data torta e período invertido** (aviso com a mensagem; a tela nem pede) | ignorar a data torta e trazer tudo | o relatório sairia com o total de tudo e a linha "Período: …" diria outra coisa |
 | B108 | F12 | **CEP da empresa sem 8 números sai da linha "Saindo de: GMP"**; em Configurações o campo aceita só números, formata e avisa *"CEP incompleto: digite os 8 números."* | (a) recusar o CEP incompleto ao gravar em Configurações; (b) mostrar como foi digitado (o de antes) | (a) a tela de Configurações salva a cada tecla: recusaria o CEP pela metade enquanto se digita; (b) "CEP 123" na origem é informação errada |
+| B109 | F13 | **C29: o Status que o gestor não mexeu não é gravado**; mexido sobre um Status que mudou com o cadastro aberto (manutenção em andamento lançada no meio) → aviso (409) com o Status de agora, nada gravado; salvar de novo grava o do gestor. O mesmo caminho do km (B102) | (a) gravar sempre o Status do formulário (o de antes); (b) recusar sempre que o Status mudou com a janela aberta | (a) é o C29: a manutenção lançada no meio sumia sem ninguém ver; (b) o gestor que só troca a cor não precisa de aviso. Reversível: só vale quando a tela manda o que leu (`leituras_lidas.status`) |
+| B110 | F13 | **Status fora da lista (ativo, manutencao, inativo, vendido) passa a ser recusado** com *"Status inválido"* ao gravar o veículo (cadastro novo e edição), só no Status que **seria gravado** | (a) aceitar qualquer texto (o de antes); (b) recusar também o Status antigo igual ao gravado | (a) o selo da lista e os filtros não conhecem outro texto; só chegava por chamada direta; (b) travaria a edição do resto de um veículo antigo. Reversível: uma função só |
 | B44 | F3 (fechamento) | **Próxima etapa = relatórios fechados**: multas no período (A7), a máquina no relatório (horímetro e consumo em litros por hora) e a aba de multas na planilha | foto da avaria/cupom; seção 3 do formulário | deixa a feature 10 (Relatórios) 🟢 sem infraestrutura nova; foto exige anexo (guardar arquivo, tamanho, quem vê), que é etapa própria; a seção 3 depende da folha inteira |
 
 ### C — furos conhecidos em operação
@@ -338,10 +342,11 @@ ORDER BY c.data_checklist;
 - **C30 — o CEP da empresa gravado torto antes da Etapa 12 continua assim no pedido de compra** (o Compras monta o endereço da empresa
   com o CEP como está). A Frota já não mostra; Configurações mostra o aviso. Para arrumar: em **Configurações → Empresa**, apague o CEP e
   digite os 8 números.
-- **C29 — salvar o cadastro do veículo ainda regrava o Status do formulário** (achado da revisão da Etapa 11; já era assim antes). Uma
-  manutenção **em andamento** lançada com o cadastro aberto põe o veículo em **manutencao**; salvar o cadastro (só trocando a cor) o volta
-  a **ativo**. É o mesmo problema do C15, no Status. Até ser tratado: depois de salvar um cadastro, confira o Status se alguém lançou
-  manutenção no meio. Não foi mexido nesta etapa (o pedido era o km e o horímetro).
+- **C29 — RESOLVIDO na Etapa 13 (2026-12-01, `f3f622ef`, `4b28a337`).** Salvar o cadastro só grava o Status que o gestor **mexeu**; o
+  mexido sobre um Status que mudou com a janela aberta avisa *"O status deste veículo mudou para Manutenção enquanto o cadastro estava
+  aberto. Confira e salve de novo."* e não grava nada (B109). *Dizia:* salvar o cadastro do veículo ainda regrava o Status do formulário
+  (achado da revisão da Etapa 11; já era assim antes). Uma manutenção **em andamento** lançada com o cadastro aberto põe o veículo em
+  **manutencao**; salvar o cadastro (só trocando a cor) o volta a **ativo**.
 
 ### D — limitações declaradas (cortes de escopo)
 
@@ -471,6 +476,15 @@ ORDER BY c.data_checklist;
   provado pela rota e pelo serviço; as telas (Relatórios e Configurações) pelos testes automáticos, que simulam o servidor. O teclado
   numérico do campo CEP de Configurações não foi visto num celular.
 - **E32 — verificação final da Etapa 12, rodada em 2026-11-30/12-01, cada suíte sozinha:** `npm run test:api` **696/700 arquivos OK** (rodado sozinho, depois de `693d7289`) — as 4 que falham são as aceitas, de outra frente (`propostaBilingueTemplate`, `propostaPdfExigeLogin`, `listasNotificacoesPortao`, `propostaModeloPortao`); `test:almoxarifado` **44/44**, `test:validation` **4/4**, `test:safealter` **3/3**, `test:sqlite` **16/16** (rodados depois de `d91bd389`; a `693d7289` só mexe no Frota); tela **269 suítes, 3486/3486** (sozinha, depois de `693d7289`); `build` com `CI=true` **"Compiled successfully."**. Etapa: servidor `frotasKmDatasECep` **17/17**; os 30 arquivos de Frota do servidor saem com 0; tela `FrotasEtapa12` **3/3**, `Configuracoes.cep` **3/3**. Controle positivo: servidor 13 sabotagens, tela 8 — todas vermelhas no cenário que as nomeia.
+- **E33 — o roteiro da Etapa 13 (guia, "Roteiro de teste manual (Etapa 13…)") não foi clicado num navegador.** O servidor foi provado
+  pela rota (o motorista lança a manutenção → o gestor salva a cor → muda o Status → aviso → salva de novo) e pelo serviço (gancho no
+  meio da gravação); a tela pelos testes automáticos, que simulam o servidor.
+- **E34 — verificação final da Etapa 13, rodada em 2026-12-01 depois de `e72122c3`, cada suíte sozinha:** `npm run test:api` **697/701
+  arquivos OK** — as 4 que falham são as aceitas, de outra frente (`propostaBilingueTemplate`, `propostaPdfExigeLogin`,
+  `listasNotificacoesPortao`, `propostaModeloPortao`); tela **270 suítes, 3490/3490**; `build` com `CI=true` **"Compiled successfully."**.
+  `test:almoxarifado`, `test:validation`, `test:safealter` e `test:sqlite` **não foram rodados** (a etapa só mexe no Frota; os 32 arquivos
+  de Frota do servidor saem com 0). Etapa: servidor `frotasStatusDoCadastro` **20/20**; tela `FrotasEtapa13` **4/4**. Controle positivo:
+  servidor 12 + 4 (Fase 5) sabotagens, tela 5 — todas vermelhas no cenário que as nomeia.
 
 ---
 
@@ -1328,6 +1342,51 @@ incompleto gravado, o portal (**Saída**) e a **Nova Viagem** do escritório mos
 - Configurações continua salvando a cada tecla: um CEP incompleto **fica gravado** (com o aviso); quem o lê na Frota o deixa de fora.
 - O km com **vírgula** não é convertido (B106); a pergunta do km menor nas telas do escritório continua só no portal (B36).
 
+## Etapa 13 — Salvar o cadastro do veículo não volta mais o Status (2026-12-01)
+
+O furo que sobrou da Etapa 11 (C29). Com o cadastro de um veículo aberto no escritório, alguém lança uma manutenção **em andamento**
+para ele — o veículo passa para **manutencao** na hora. Quando o gestor salvava o cadastro (para trocar a cor, o setor), o Status voltava
+a **ativo**, e o veículo parado na oficina aparecia como disponível. Agora o Status segue a mesma regra do km: salvar só grava o Status
+que o gestor **mexeu**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Salvar o cadastro do veículo voltava o Status ao de quando a janela abriu (a manutenção lançada no meio sumia) | O Status que o gestor **não mexeu** não é gravado: o **manutencao** fica |
+| O gestor que mudava o Status enquanto alguém lançava uma manutenção gravava por cima sem saber | O sistema avisa o Status de agora e pede para conferir; salvar de novo grava o do gestor |
+| Qualquer texto no Status era aceito (só por chamada direta; a tela oferece os quatro) | Recusado com *"Status inválido"* |
+
+### As regras, com o cenário exato
+
+**Preparação.** Como administrador: o carro *STA0001* com **Status** ativo. Duas janelas do navegador (ou duas abas), ambas como gestor.
+
+**1. O Status da manutenção fica (RN-F13.02).** Janela 1: **Frota → Veículos** → **Editar** o *STA0001* (Status **ativo**) e **deixe
+aberta**. Janela 2: **Frota → Manutenções** → **Nova Manutenção**, veículo *STA0001*, uma descrição, **Status em andamento** → **Salvar** (a lista de
+Veículos passa a mostrar **manutencao**). Janela 1: troque só a **Cor** → **Salvar** → *"Registro atualizado"*; a lista mostra
+**manutencao**. (Antes voltava a **ativo**.)
+
+**2. O gestor mexeu e o Status mudou no meio (RN-F13.04).** Repita com o Status de volta em **ativo**: janela 1 abre a edição, janela 2
+lança a manutenção em andamento, janela 1 troca o **Status** para **inativo** → **Salvar** → aviso *"O status deste veículo mudou para
+Manutenção enquanto o cadastro estava aberto. Confira e salve de novo."*; a janela fica aberta com **inativo** escolhido e nada é gravado
+(nem a cor). Se o gestor confere e quer mesmo **inativo**, **Salvar** de novo grava. Se o km também mudou no meio, aparece o aviso do km
+(um de cada vez).
+
+**3. Fim da manutenção (RN-F13.03).** Com o veículo em **manutencao** (ninguém lançando nada), o gestor abre, escolhe **ativo** e salva
+→ grava sem aviso.
+
+**4. Escolher o mesmo que mudou passa (RN-F13.05).** Janela 1 abre (ativo), janela 2 lança a manutenção, janela 1 escolhe **manutencao**
+→ salva sem aviso.
+
+**5. Status fora da lista (RN-F13.07, chamada direta).** `PUT /api/frotas/veiculos/:id` ou `POST /api/frotas/veiculos` com
+`status: "parado"` → *"Status inválido"*, nada gravado. Um veículo antigo com um Status fora da lista continua editável sem trocar o
+Status.
+
+### O que esta etapa não cobre
+
+- **Concluir a manutenção não devolve o veículo a ativo** — o gestor troca o Status à mão (como antes).
+- O Status dos outros cadastros (motorista, documento, multa) continua como antes: ninguém os muda com a janela aberta.
+
 ## Onde estamos e o que vem a seguir
 
 - **Feito:** Etapa 1 — portal do motorista (vínculo usuário ↔ motorista, escopo do motorista, km/L pela ordem do km, uma viagem em
@@ -1349,11 +1408,12 @@ incompleto gravado, o portal (**Saída**) e a **Nova Viagem** do escritório mos
   a tela aberta há mais de 2 horas (C17).
   Etapa 12 (2026-11-30) — o km das telas do escritório recusa texto (E11), os relatórios recusam período invertido ou torto (E15), o CEP
   da empresa é conferido (C28).
+  Etapa 13 (2026-12-01) — salvar o cadastro do veículo não volta mais o Status (C29).
 - **O módulo está pronto para uso** (B72). O ciclo do motorista está fechado: registrar → foto → alerta → tratar → ele vê. Não há etapa
   grande nova planejada.
 - **Depende do André:** as placas, modelos e km dos 4 veículos da planilha (V01, V02, V03, C01) para o cadastro inicial; a folha inteira
   do formulário (seção 3); o consumo esperado da máquina em litros por hora, se quiser o alerta de consumo dela (D12).
-- **Backlog pequeno** (sem etapa própria): o Status do cadastro do veículo pelo mesmo caminho do km (C29); a pergunta do km menor nas telas do gestor (B36); a tela antiga "Novo Checklist" (C5 —
+- **Backlog pequeno** (sem etapa própria): a pergunta do km menor nas telas do gestor (B36); a tela antiga "Novo Checklist" (C5 —
   decisão do André). O D14 (remover foto pela lista) saiu daqui na Etapa 7. Detalhe no fim do plano
   [`2026-10-28-frotas-etapa7-remover-foto-pela-lista.md`](../superpowers/plans/2026-10-28-frotas-etapa7-remover-foto-pela-lista.md).
 - **Antes de apresentar:** percorrer os roteiros do guia clicando (E2, E4, E9, E14, E16, E20) e rodar as consultas A1–A8 em produção.

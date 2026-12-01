@@ -4,7 +4,7 @@
 > [`docs/frotas/novidades-por-etapa.md`](../../frotas/novidades-por-etapa.md); "próxima tarefa detalhada" 1 do plano da Etapa 12.
 > Estimativa: `docs/estimativas/2026-12/estimativa_2026-12-01_frota-status-do-cadastro.{txt,md}` (`d2609b48`, 45min).
 >
-> **Status:** em execução.
+> **Status:** **entregue** em 2026-12-01 (`d4e545d5` plano, `f3f622ef` servidor, `4b28a337` tela, `e72122c3` Fase 5, mais o fechamento).
 
 ## Fase 0 — medido (leitura do código, 2026-12-01)
 
@@ -76,9 +76,9 @@ Tela: `ENTITY_CONFIGS.veiculos.leiturasLidas: ['km_atual', 'horimetro_atual', 's
 
 | # | Task | Tipo | Estado |
 |---|---|---|---|
-| T1 | Servidor RN-F13.01–09 — `server/tests/api/frotasStatusDoCadastro.api.test.js`; ajusta as duas asserções de `leituras_atuais` de `frotasKmDoCadastroEFotoVencida` (contrato estendido) | tronco | — |
-| T2 | Tela RN-F13.10 — `client/src/components/frotas/FrotasEtapa13.test.js`; ajusta o `leituras_lidas` esperado de `FrotasEtapa11.test.js` | galho (contrato congelado) | — |
-| T3 | Integração (no arquivo do servidor): pela rota — gestor lê a lista, o **motorista** lança manutenção em andamento (`POST /manutencoes`), gestor salva a cor → 200 e `manutencao`; gestor muda o Status para `inativo` com o lido velho → 409 → salva de novo com `leituras_atuais` → 200 `inativo` | integração | — |
+| T1 | Servidor RN-F13.01–09 — `server/tests/api/frotasStatusDoCadastro.api.test.js`; ajusta as duas asserções de `leituras_atuais` de `frotasKmDoCadastroEFotoVencida` (contrato estendido) | tronco | feita, `f3f622ef` |
+| T2 | Tela RN-F13.10 — `client/src/components/frotas/FrotasEtapa13.test.js`; ajusta o `leituras_lidas` esperado de `FrotasEtapa11.test.js` | galho (contrato congelado) | feita, `4b28a337` |
+| T3 | Integração (no arquivo do servidor): pela rota — gestor lê a lista, o **motorista** lança manutenção em andamento (`POST /manutencoes`), gestor salva a cor → 200 e `manutencao`; gestor muda o Status para `inativo` com o lido velho → 409 → salva de novo com `leituras_atuais` → 200 `inativo` | integração | feita, `f3f622ef` (no arquivo do servidor) |
 
 Executor: um só (fatia pequena).
 
@@ -112,3 +112,54 @@ Executor: um só (fatia pequena).
 
 Fechar a manutenção não devolve o veículo a `ativo` (o gestor muda à mão — o de hoje); o Status do motorista e dos outros cadastros (não
 há quem os mude no meio).
+
+## Execução — divergências do plano
+
+- **Contrato estendido, testes antigos ajustados:** dois asserts da Etapa 11 no servidor (`leituras_atuais` exato) e três na tela
+  (`leituras_lidas` exato) passaram a esperar o `status` — previsto no plano (T1/T2).
+- **TDD da tela:** o teste da tela foi escrito logo depois do código; o controle positivo (5 sabotagens, todas vermelhas) é a prova.
+- **Status gravado `''`:** o plano dizia `COALESCE(status, 'ativo')`; o código usa `COALESCE(NULLIF(TRIM(status), ''), 'ativo')` (o
+  `''` e, depois da Fase 5, os espaços também contam como ativo).
+
+## Fase 5 (revisão adversarial, um revisor fresco, 2026-12-01)
+
+Três lentes (RN até o último gesto, regressões dos consumidores, força dos testes). Nada Crítico nem Importante; regressões: nenhuma
+(`createVeiculo`/`updateVeiculo` só pela rota de veículos; `LEITURA_MUDOU` só pela `FrotasEntityPage`; `leiturasDeTexto` só em Veículos).
+Achados menores, todos reproduzidos pelo revisor e corrigidos em `e72122c3` com teste vermelho antes:
+
+1. **Menor** — corrida (gancho) com km **e** Status mexidos e só o Status mudando no meio: o 409 juntava todos os campos conferidos e
+   mostrava a mensagem do **km** com o número lido (que não mudou); o gestor não via a manutenção e a segunda gravação punha o Status
+   dele por cima. **Feito:** a mensagem do campo que mudou; só sem nenhum, a do primeiro conferido.
+2. **Menor** — Status gravado só com espaços (o servidor aceitava texto livre): salvar a cor sem mexer → 400 `Status inválido`.
+   **Feito:** só espaços = vazio.
+3. **Menor** — Status gravado com espaços nas pontas: o lido era aparado e o gravado não → o 409 se repetia a cada tentativa (e a
+   mensagem saía com o texto cru). **Feito:** o gravado é aparado no JS e no `WHERE` (`TRIM`).
+4. **Registrado, não mexido:** a tela compara o Status aparado; nada na aplicação manda Status com espaços, então tirar o `trim` da tela
+   não derruba teste nenhum (lacuna declarada, sem efeito).
+
+## Fechamento
+
+- **Verificação final** (2026-12-01, depois de `e72122c3`, cada suíte sozinha): `npm run test:api` **697/701 arquivos OK** — as 4 que
+  falham são as aceitas, de outra frente (`propostaBilingueTemplate`, `propostaPdfExigeLogin`, `listasNotificacoesPortao`,
+  `propostaModeloPortao`; conferido no log que são exatamente essas); tela **270 suítes, 3490/3490**; `build` com `CI=true` **"Compiled
+  successfully."**. `test:almoxarifado`/`validation`/`safealter`/`sqlite` **não rodados** (só o Frota mudou). Etapa: servidor
+  `frotasStatusDoCadastro` **20/20**, os 32 arquivos de Frota do servidor com 0; tela `FrotasEtapa13` **4/4**. Controle positivo:
+  servidor 12 + 4 (Fase 5) sabotagens, tela 5 — todas vermelhas no cenário que as nomeia.
+- **Retro (4 números):** rodadas de correção até verde: 1 (Fase 5); achados: Fase 2 (própria) 1 tratado (troca do Status não mexido no
+  409 do km — RN-F13.10), Fase 5 — 3 reais menores + 1 lacuna de teste declarada, 0 ruído; paralelismo: 0 galhos em paralelo (um
+  executor), 1 revisor; defeito que escapou: — (preencher na próxima). Da Etapa 12: nenhum conhecido.
+
+### Próxima tarefa detalhada
+
+O módulo continua **pronto para uso** (B72) e o backlog pequeno do Frota que não depende do André ficou vazio com o C29. Por ordem:
+
+1. **Antes de apresentar (sem código):** clicar os roteiros das Etapas 11, 12 e 13 do guia (`docs/frotas/README.md`, E29, E31, E33) num
+   navegador com o servidor atual (conferir a hora de início do `npm run dev` — o nodemon já ficou dias sem recarregar).
+2. **Pequena, se o André quiser (B109 deixou de fora):** concluir a manutenção devolver o veículo a `ativo`. Onde: `updateManutencao`
+   (`server/services/frotas/frotasService.js`) — hoje grava o status da manutenção e não toca no veículo; `createManutencao` só põe em
+   `manutencao`. **Atenção:** só devolver se o veículo ainda está `manutencao` **e** não há outra manutenção `em_andamento` do mesmo
+   veículo (`UPDATE … WHERE status = 'manutencao' AND NOT EXISTS (…)`, no mesmo comando); o cadastro aberto nesse meio já está coberto
+   pela RN-F13.02/04 (o Status não mexido fica; o mexido recebe o 409). É decisão de negócio (o gestor pode querer revisar antes de
+   liberar) — registrar na letra B e seguir o caminho reversível.
+3. **Depende do André:** os 4 veículos; a seção 3 do formulário; o consumo da máquina (D12); a tela "Novo Checklist" (C5); a pergunta do
+   km menor nas telas do gestor (B36).

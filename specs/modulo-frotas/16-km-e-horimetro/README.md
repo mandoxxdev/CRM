@@ -1,7 +1,8 @@
 # 16 — km e horímetro confiáveis no portal (A8, A10)
 
 > **Status:** 🟢 **entregue na Etapa 3** (2026-10-23); **Etapa 12** (2026-11-30, `34270890`, `693d7289`): o km das telas do gestor recusa
-> texto e negativo (E11). A Etapa 3 está na `main`, commits `64d85bf2` (plano) a `a7427207` (Fase 5) — ver a lista
+> texto e negativo (E11); **Etapa 13** (2026-12-01, `f3f622ef`, `4b28a337`, `e72122c3`): salvar o cadastro não volta mais o Status
+> (C29). A Etapa 3 está na `main`, commits `64d85bf2` (plano) a `a7427207` (Fase 5) — ver a lista
 > abaixo. Fecha os achados **A8** (km menor que o atual passava calado) e **A10** (máquina por horímetro gravava as horas no km) do
 > [mapa](../README.md), e de carona o **E5** (`role` "Admin" maiúsculo).
 >
@@ -64,6 +65,31 @@ Plano: [`docs/superpowers/plans/2026-11-30-frotas-etapa11-km-do-cadastro-e-foto-
 
 O mapa e a apresentação diziam (C15) que salvar o cadastro regravava o km do formulário; **deixou de ser verdade** na Etapa 11. Fica de
 fora: o **Status** do cadastro tem o mesmo problema (C29, achado da Fase 5 — já era assim; não mexido porque o pedido era km/horímetro).
+**Feito na Etapa 13** (abaixo).
+
+## Etapa 13 — salvar o cadastro não volta o Status (C29) — checklist
+
+Plano: [`docs/superpowers/plans/2026-12-01-frotas-etapa13-status-do-cadastro.md`](../../../docs/superpowers/plans/2026-12-01-frotas-etapa13-status-do-cadastro.md)
+· apresentação: Etapa 13, B109–B110, C29 em [`novidades-por-etapa.md`](../../../docs/frotas/novidades-por-etapa.md).
+
+| RN | Regra | Estado | Commit |
+|---|---|---|---|
+| RN-F13.01 | `leituras_lidas.status`: texto aparado = o lido; `null`/`''` = ativo; outro tipo → 400 `Leituras lidas inválidas` | [x] | `f3f622ef` |
+| RN-F13.02 | Status não mexido (vazio, só espaços, ou igual ao lido) não é gravado — a manutenção em andamento lançada no meio fica | [x] | `f3f622ef`, `e72122c3` |
+| RN-F13.03 | Mexido sobre o mesmo Status grava (fim da manutenção) | [x] | `f3f622ef` |
+| RN-F13.04 | Mexido sobre Status que mudou → 409 `LEITURA_MUDOU` *"O status deste veículo mudou para Manutenção enquanto o cadastro estava aberto. Confira e salve de novo."*; `leituras_atuais.status`; ordem km → horímetro → Status | [x] | `f3f622ef` |
+| RN-F13.05 | Mexido igual ao gravado → 200 | [x] | `f3f622ef` |
+| RN-F13.06 | A conferência vai no `UPDATE` (`COALESCE(NULLIF(TRIM(status), ''), 'ativo') IN (lido, enviado)`); manutenção no meio (gancho) → 409 com a mensagem do campo que mudou | [x] | `f3f622ef`, `e72122c3` |
+| RN-F13.07 | Status a gravar fora da lista → 400 `Status inválido` (PUT e POST); igual ao gravado (aparado) passa | [x] | `f3f622ef`, `e72122c3` |
+| RN-F13.08 | Sem `leituras_lidas.status`, o de antes | [x] | `f3f622ef` |
+| RN-F13.09 | Não é autorização: Consulta e Motorista 403 | [x] | `f3f622ef` |
+| RN-F13.10 | Tela: o `PUT` de Veículos leva o Status lido; no 409 o não mexido mostra o de agora, o mexido fica; comparação de texto (`leiturasDeTexto`) | [x] | `4b28a337` |
+| Integração | Motorista lança a manutenção pela rota → gestor salva a cor (200, manutencao) → muda o Status → 409 → de novo → 200 | [x] | `f3f622ef` |
+| Controle positivo | Servidor 12 + 4 (Fase 5) sabotagens, tela 5 — cada uma derrubou o cenário que a nomeia | [x] | — |
+
+O contrato do 409 `LEITURA_MUDOU` da Etapa 11 **cresceu**: `leituras_atuais` passou a trazer `status` (os dois testes da Etapa 11 que
+conferiam o objeto exato foram ajustados em `f3f622ef` e `4b28a337`). Fica de fora: concluir a manutenção não devolve o veículo a
+**ativo** (o gestor troca à mão — o de antes).
 
 ## Spec que estava errada
 
