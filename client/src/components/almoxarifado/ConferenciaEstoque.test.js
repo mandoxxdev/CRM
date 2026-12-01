@@ -666,7 +666,7 @@ describe('ConferenciaEstoque — RN-06: visão Acuracidade', () => {
     const impactoFormatado = Number(120).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     expect(texto()).toContain('CONF-0010');
     expect(texto()).toContain('CONF-0011');
-    expect(texto()).toContain('92.31%');
+    expect(texto()).toContain('92,31%'); // Etapa 299 (RN-299.05): virgula, duas casas
 
     // POR CELULA, nao por textContent do container (achado da revisao: transpor as colunas
     // acuracidade/impacto deixava 19/19 verde — o gestor leria R$ 120 como acuracidade).
@@ -679,7 +679,7 @@ describe('ConferenciaEstoque — RN-06: visão Acuracidade', () => {
     expect(tds10[4].textContent.trim()).toBe('9');
     expect(tds10[5].textContent.trim()).toBe('1');
     expect(tds10[6].textContent.trim()).toBe('2');
-    expect(tds10[7].textContent.trim()).toBe('98.50%');
+    expect(tds10[7].textContent.trim()).toBe('98,50%');
     expect(tds10[8].textContent.trim()).toBe(impactoFormatado);
 
     const linhaSemMetrica = linhaMaterial('CONF-0011');
@@ -688,7 +688,7 @@ describe('ConferenciaEstoque — RN-06: visão Acuracidade', () => {
     expect(tds11[3].textContent.trim()).toBe('0 / 0');
     expect(tds11[7].textContent.trim()).toBe('—');
     expect(tds11[8].textContent.trim()).toBe('—');
-    expect(linhaSemMetrica.textContent).not.toMatch(/NaN|0\.00%/);
+    expect(linhaSemMetrica.textContent).not.toMatch(/NaN|0[.,]00%/); // Etapa 299: o 0,00% tambem (senao passaria sem provar)
   });
 });
 
@@ -860,5 +860,28 @@ describe('ConferenciaEstoque — RN-01: o filtro de categoria vem do catálogo',
     expect(api.post).toHaveBeenCalledWith('/almoxarifado/conferencias', expect.objectContaining({
       categoria: 'Chapas',
     }));
+  });
+});
+
+// Etapa 299 (RN-299.05, B1703): a fração com vírgula na conferência — a quantidade do sistema e a divergência (duas casas, como antes).
+describe('ConferenciaEstoque — Etapa 299: a vírgula', () => {
+  test('[RN-299.05] sistema "2,5 UN" e divergência "-0,50" / "+1,25"; o campo da contagem segue com ponto', async () => {
+    api.get.mockImplementation((url) => {
+      if (url === '/almoxarifado/conferencias') return Promise.resolve({ data: CONFERENCIAS });
+      if (url === '/almoxarifado/conferencias/1') {
+        return Promise.resolve({ data: { ...CONFERENCIA_ABERTA_NORMAL, itens: [{ ...CONFERENCIA_ABERTA_NORMAL.itens[0], quantidade_sistema: 2.5 }] } });
+      }
+      return Promise.resolve({ data: [] });
+    });
+    await renderizar();
+    await clicar(botao('Abrir'));
+    const linha = linhaMaterial('MAT-1');
+    expect(linha.textContent).toContain('2,5 UN');
+    const campo = linha.querySelector('input.almox-count-input');
+    preencher(campo, '2');
+    expect(campo.value).toBe('2');
+    expect(linha.querySelector('.almox-count-divergencia').textContent).toBe('-0,50');
+    preencher(campo, '3.75');
+    expect(linha.querySelector('.almox-count-divergencia').textContent).toBe('+1,25');
   });
 });

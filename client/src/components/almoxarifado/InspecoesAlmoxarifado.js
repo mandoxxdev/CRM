@@ -9,6 +9,7 @@ import { formatarFaixa } from './faixaTolerancia';
 import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
 import { lerInstanteDoBanco } from '../../utils/dataLocal';
+import { numeroPtBr } from './quantidadeDoMovimento';
 import './Almoxarifado.css';
 
 /**
@@ -305,7 +306,7 @@ const InspecoesAlmoxarifado = () => {
     // Mesmo epsilon do servidor (inspectionService.js): quantidade é REAL, e igualdade estrita
     // travaria aprovação parcial válida de material fracionado com um erro de ponto flutuante.
     if (Math.abs((aprovada + reprovada) - retido) > 1e-6) {
-      toast.error(`Aprovado + reprovado (${aprovada + reprovada}) precisa fechar com o retido (${retido})`);
+      toast.error(`Aprovado + reprovado (${numeroPtBr(aprovada + reprovada)}) precisa fechar com o retido (${numeroPtBr(retido)})`);
       return;
     }
     if (reprovada > 0 && !decisaoForm.observacoes.trim()) {
@@ -515,7 +516,7 @@ const InspecoesAlmoxarifado = () => {
                       <div style={{ fontSize: '0.75rem', color: 'var(--gmp-text-light)' }}>{p.material_codigo}</div>
                     </td>
                     <td style={{ whiteSpace: 'nowrap', fontWeight: 700 }}>
-                      {p.quantidade_retida} {p.material_unidade}
+                      {numeroPtBr(p.quantidade_retida)} {p.material_unidade}
                     </td>
                     <td>
                       <div>{p.recebimento_numero || `#${p.recebimento_id}`}</div>
@@ -555,7 +556,7 @@ const InspecoesAlmoxarifado = () => {
             <div className="almox-modal-body">
               <p style={{ marginTop: 0 }}>
                 <strong>{decisaoTarget.material_nome}</strong> ({decisaoTarget.material_codigo}) — retido{' '}
-                <strong>{decisaoTarget.quantidade_retida} {decisaoTarget.material_unidade}</strong>
+                <strong>{numeroPtBr(decisaoTarget.quantidade_retida)} {decisaoTarget.material_unidade}</strong>
                 <br />
                 <span style={{ fontSize: '0.82rem', color: 'var(--gmp-text-light)' }}>
                   Recebimento {decisaoTarget.recebimento_numero || `#${decisaoTarget.recebimento_id}`}
@@ -564,7 +565,7 @@ const InspecoesAlmoxarifado = () => {
                       inspetor VER o fato que liga a caixa de divergência de quantidade. A tela
                       não as compara — a régua é do servidor. */}
                   {decisaoTarget.quantidade_esperada != null && decisaoTarget.quantidade_recebida != null && (
-                    <> · esperada {decisaoTarget.quantidade_esperada} · recebida {decisaoTarget.quantidade_recebida}</>
+                    <> · esperada {numeroPtBr(decisaoTarget.quantidade_esperada)} · recebida {numeroPtBr(decisaoTarget.quantidade_recebida)}</>
                   )}
                 </span>
               </p>
@@ -724,9 +725,9 @@ const InspecoesAlmoxarifado = () => {
                     onChange={(e) => setAjusteForm((f) => ({ ...f, lote_id: e.target.value }))}>
                     <option value="">Selecione o lote</option>
                     {lotesBloqueados.map((l) => (
-                      <option key={l.lote_id} value={l.lote_id}>{`${l.codigo} — ${l.quantidade} bloqueado(s)`}</option>
+                      <option key={l.lote_id} value={l.lote_id}>{`${l.codigo} — ${numeroPtBr(l.quantidade)} bloqueado(s)`}</option>
                     ))}
-                    {semLoteBloqueado > 0 && <option value="SEM_LOTE">{`Sem lote — ${semLoteBloqueado}`}</option>}
+                    {semLoteBloqueado > 0 && <option value="SEM_LOTE">{`Sem lote — ${numeroPtBr(semLoteBloqueado)}`}</option>}
                   </select>
                 </div>
               )}

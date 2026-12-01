@@ -9,6 +9,7 @@ import { useAlmoxPermissoes } from '../../hooks/useAlmoxPermissoes';
 import { gerarRemessaPDF } from '../../utils/remessaPdf';
 import SeloProprietario, { nomeDoDono, DONO_SEM_NOME } from './SeloProprietario';
 import useBuscaFornecedores from './useBuscaFornecedores';
+import { numeroPtBr } from './quantidadeDoMovimento';
 import './Almoxarifado.css';
 
 /**
@@ -622,14 +623,14 @@ const RemessasTerceirosAlmoxarifado = () => {
                 return (
                   <tr key={i.id}>
                     <td>{i.material_codigo}</td><td>{i.material_nome}</td><td>{i.unidade}</td>
-                    <td>{i.quantidade}</td>
-                    <td data-col="retornado">{retornado}</td>
-                    <td data-col="transformado">{transformado > 0 ? transformado : '—'}</td>
+                    <td>{numeroPtBr(i.quantidade)}</td>
+                    <td data-col="retornado">{numeroPtBr(retornado)}</td>
+                    <td data-col="transformado">{transformado > 0 ? numeroPtBr(transformado) : '—'}</td>
                     <td data-col="baixado" title={baixado > 0 ? (rotuloBaixa || 'saldo baixado sem retorno') : undefined}>
-                      {baixado > 0 ? `${baixado}${rotuloBaixa ? ` (${rotuloBaixa})` : ''}` : '—'}
+                      {baixado > 0 ? `${numeroPtBr(baixado)}${rotuloBaixa ? ` (${rotuloBaixa})` : ''}` : '—'}
                     </td>
                     <td>
-                      <span className={`almox-badge almox-badge-${Number(i.pendente) > 0 ? 'baixo' : 'ok'}`}>{i.pendente}</span>
+                      <span className={`almox-badge almox-badge-${Number(i.pendente) > 0 ? 'baixo' : 'ok'}`}>{numeroPtBr(i.pendente)}</span>
                     </td>
                     <td>
                       {/* Etapa 34 — o clipe do ITEM: o certificado de galvanização e o laudo
@@ -658,7 +659,7 @@ const RemessasTerceirosAlmoxarifado = () => {
                   PECA/SOBRA e transformacao. Sem o rotulo a lista juntaria coisas diferentes com a
                   mesma cara — e e justamente `tipo_resultado` que carrega a distincao que
                   `quantidade_retornada` perdeu. */}
-              Retornos recebidos: {aberta.retornos.map((r) => `${r.material_codigo} ${r.quantidade}`
+              Retornos recebidos: {aberta.retornos.map((r) => `${r.material_codigo} ${numeroPtBr(r.quantidade)}`
                 + (r.tipo_resultado ? ` [${r.tipo_resultado === 'SOBRA' ? 'sobra' : 'peça'}${r.custo_unitario_aplicado ? `, R$ ${r.custo_unitario_aplicado}/un` : ''}]` : '')
                 + (r.nota_fiscal ? ` (${r.nota_fiscal})` : '')).join(' · ')}
             </p>
@@ -764,7 +765,7 @@ const RemessasTerceirosAlmoxarifado = () => {
                           <tr key={`${i.material_id}-${idx}`}>
                             <td>{i.codigo}</td>
                             <td>{i.nome}<SeloProprietario material={i} /></td>
-                            <td>{i.quantidade} {i.unidade}</td>
+                            <td>{numeroPtBr(i.quantidade)} {i.unidade}</td>
                             <td>{i.peso === null ? '—' : i.peso}</td>
                             <td>
                               <button type="button" className="btn-almox-secondary" title="Remover o item"
@@ -793,7 +794,7 @@ const RemessasTerceirosAlmoxarifado = () => {
                       onChange={(e) => setForm((f) => ({ ...f, item_remessa_id: e.target.value }))}>
                       <option value="">Selecionar item...</option>
                       {(aberta?.id === modal.remessa.id ? (aberta.itens || []) : []).map((i) => (
-                        <option key={i.id} value={i.id}>{i.material_codigo} — ainda no terceiro: {i.pendente}</option>
+                        <option key={i.id} value={i.id}>{i.material_codigo} — ainda no terceiro: {numeroPtBr(i.pendente)}</option>
                       ))}
                     </select>
                   </div>
@@ -825,7 +826,7 @@ const RemessasTerceirosAlmoxarifado = () => {
                       <option value="">Selecionar item...</option>
                       {(aberta?.id === modal.remessa.id ? (aberta.itens || []) : []).map((i) => (
                         <option key={i.id} value={i.id}>
-                          {i.material_codigo} — ainda no terceiro: {i.pendente} {i.unidade}
+                          {i.material_codigo} — ainda no terceiro: {numeroPtBr(i.pendente)} {i.unidade}
                         </option>
                       ))}
                     </select>
@@ -936,7 +937,7 @@ const RemessasTerceirosAlmoxarifado = () => {
                     <tbody>
                       {resultados.map((r, idx) => (
                         <tr key={`${r.material_id}-${idx}`}>
-                          <td>{r.codigo}</td><td>{r.nome}</td><td>{r.quantidade}</td><td>{r.unidade}</td>
+                          <td>{r.codigo}</td><td>{r.nome}</td><td>{numeroPtBr(r.quantidade)}</td><td>{r.unidade}</td>
                           <td>{r.tipo_resultado === 'SOBRA' ? 'Sobra (custo zero)' : 'Peça'}</td>
                           <td>
                             <button type="button" className="btn-almox-secondary" title="Remover o resultado"

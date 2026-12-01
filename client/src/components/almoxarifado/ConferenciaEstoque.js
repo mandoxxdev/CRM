@@ -6,6 +6,7 @@ import { SkeletonTable } from '../SkeletonLoader';
 import { prefixarAlmoxarifado } from '../../utils/localizacaoLabel';
 import { useAlmoxPermissoes } from '../../hooks/useAlmoxPermissoes';
 import { useCategoriasMaterial } from '../../hooks/useCategoriasMaterial';
+import { numeroPtBr, numeroPtBrFixo } from './quantidadeDoMovimento';
 import './Almoxarifado.css';
 
 // Etapa 26: a lista de categorias saiu daqui (era uma de três cópias hardcoded) e passou a vir
@@ -303,7 +304,7 @@ const ConferenciaEstoque = () => {
     }
   };
 
-  const formatAcuracidade = (v) => (v !== null && v !== undefined ? `${Number(v).toFixed(2)}%` : '—');
+  const formatAcuracidade = (v) => (v !== null && v !== undefined ? `${numeroPtBrFixo(v, 2)}%` : '—');
   const formatImpacto = (v) => (v !== null && v !== undefined ? formatMoeda(v) : '—');
 
   const divergenciaItem = (item) => {
@@ -434,7 +435,7 @@ const ConferenciaEstoque = () => {
                       <td style={{ fontSize: '0.8rem', color: 'var(--gmp-text-light)' }}>
                         {prefixarAlmoxarifado(item.localizacao, item.almoxarifado_codigo) || '—'}
                       </td>
-                      <td style={{ fontWeight: 600 }}>{temQtdSistema ? `${item.quantidade_sistema} ${item.unidade}` : '—'}</td>
+                      <td style={{ fontWeight: 600 }}>{temQtdSistema ? `${numeroPtBr(item.quantidade_sistema)} ${item.unidade}` : '—'}</td>
                       <td>
                         {confAberta.status === 'ABERTO' ? (
                           <input
@@ -452,13 +453,13 @@ const ConferenciaEstoque = () => {
                             placeholder="—"
                           />
                         ) : (
-                          <span>{item.quantidade_contada != null ? `${item.quantidade_contada} ${item.unidade}` : '—'}</span>
+                          <span>{item.quantidade_contada != null ? `${numeroPtBr(item.quantidade_contada)} ${item.unidade}` : '—'}</span>
                         )}
                       </td>
                       <td>
                         {diverg !== null ? (
                           <span className={`almox-count-divergencia ${diverg < 0 ? 'neg' : diverg > 0 ? 'pos' : 'zero'}`}>
-                            {diverg > 0 ? '+' : ''}{diverg.toFixed(2)}
+                            {diverg > 0 ? '+' : ''}{numeroPtBrFixo(diverg, 2)}
                           </span>
                         ) : <span style={{ color: 'var(--gmp-text-light)' }}>—</span>}
                       </td>

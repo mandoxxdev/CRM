@@ -20,6 +20,7 @@ import AnexosDocumento from './AnexosDocumento';
 import { useAlmoxPermissoes } from '../../hooks/useAlmoxPermissoes';
 import { montarEtiquetasDoRecebimento } from '../../utils/etiquetasPdf';
 import { quantidadeQueEntra } from '../../utils/quantidadeQueEntra';
+import { numeroPtBr } from './quantidadeDoMovimento';
 import { formatDateBR } from '../../utils/formatDate';
 import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
@@ -916,7 +917,7 @@ const RecebimentosAlmoxarifado = () => {
     const sentido = recebida > esperada ? 'a mais' : 'a menos';
     return (
       <div style={{ color: 'var(--gmp-error)', fontSize: '0.72rem', marginTop: 4 }}>
-        Divergência: {diff} {sentido} que o esperado ({esperada})
+        Divergência: {numeroPtBr(diff)} {sentido} que o esperado ({numeroPtBr(esperada)})
       </div>
     );
   };
@@ -961,7 +962,7 @@ const RecebimentosAlmoxarifado = () => {
     const diff = Number(bruto.toFixed(bruto < 0.005 ? 4 : 2));
     return (
       <div style={{ color: 'var(--gmp-error)', fontSize: '0.72rem', marginTop: 4 }}>
-        Acima do saldo: {diff} a mais que o saldo do pedido ({saldo})
+        Acima do saldo: {numeroPtBr(diff)} a mais que o saldo do pedido ({numeroPtBr(saldo)})
       </div>
     );
   };
@@ -1252,8 +1253,8 @@ const RecebimentosAlmoxarifado = () => {
                           `??` e não `||`: com `||`, uma recebida de `0` (nada chegou) exibia a
                           ESPERADA, escondendo exatamente o caso mais grave. */}
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontWeight: 700 }}>{item.quantidade_recebida ?? item.quantidade_esperada} {item.unidade}</div>
-                        <div style={{ color: 'var(--gmp-text-light)', fontSize: '0.7rem' }}>Esperada: {item.quantidade_esperada}</div>
+                        <div style={{ fontWeight: 700 }}>{numeroPtBr(item.quantidade_recebida ?? item.quantidade_esperada)} {item.unidade}</div>
+                        <div style={{ color: 'var(--gmp-text-light)', fontSize: '0.7rem' }}>Esperada: {numeroPtBr(item.quantidade_esperada)}</div>
                       </div>
                     </div>
                     {/* O campo de contagem só nos dois status em que o material está com o
@@ -1661,7 +1662,7 @@ const RecebimentosAlmoxarifado = () => {
                         <div style={{ flex: 1, fontSize: '0.85rem' }}>
                           <strong>{item.material_nome}</strong>
                           <div style={{ color: 'var(--gmp-text-light)', fontSize: '0.75rem' }}>
-                            {item.material_codigo} · Saldo pendente: {item.saldo_pendente}
+                            {item.material_codigo} · Saldo pendente: {numeroPtBr(item.saldo_pendente)}
                           </div>
                           {avisoAcimaDoSaldo(item)}
                         </div>
@@ -1852,7 +1853,7 @@ const RecebimentosAlmoxarifado = () => {
                               </div>
                             ))}
                           </td>
-                          <td>{quantidadeQueEntra(it)} {it.unidade || ''}</td>
+                          <td>{numeroPtBr(quantidadeQueEntra(it))} {it.unidade || ''}</td>
                           <td>
                             <select className="almox-select" aria-label={`Destino de ${it.material_codigo}`}
                               data-testid={`destino-item-${it.id}`} value={escolhido} disabled={saving}

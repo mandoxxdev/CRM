@@ -7,6 +7,7 @@ import { formatarFaixa } from './faixaTolerancia';
 import AnexosDocumento from './AnexosDocumento';
 import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
+import { numeroPtBr } from './quantidadeDoMovimento';
 import './Almoxarifado.css';
 
 /**
@@ -168,10 +169,10 @@ const HistoricoInspecoes = ({ materialFilter }) => {
                     </div>
                   </td>
                   <td style={{ whiteSpace: 'nowrap' }}>
-                    <span style={{ color: 'var(--gmp-success)', fontWeight: 700 }}>{h.quantidade_aprovada}</span>
+                    <span style={{ color: 'var(--gmp-success)', fontWeight: 700 }}>{numeroPtBr(h.quantidade_aprovada)}</span>
                     {' / '}
                     <span style={{ color: h.quantidade_reprovada > 0 ? 'var(--gmp-error)' : undefined, fontWeight: 700 }}>
-                      {h.quantidade_reprovada}
+                      {numeroPtBr(h.quantidade_reprovada)}
                     </span>
                     <span style={{ fontSize: '0.75rem', color: 'var(--gmp-text-light)' }}> {h.material_unidade}</span>
                   </td>

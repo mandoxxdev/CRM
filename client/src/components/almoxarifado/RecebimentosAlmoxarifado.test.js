@@ -1113,7 +1113,7 @@ test('(s) 400 de excedente, marcar a autorizacao e salvar de novo manda a flag c
  * lia "0 a mais" e não tinha o que corrigir.
  *
  * Régua: abaixo de meio centésimo, o aviso mostra até QUATRO casas. O formato é o número cru do
- * JS (ponto decimal), igual ao resto deste aviso — congelado aqui.
+ * JS, igual ao resto deste aviso — congelado aqui. Desde a Etapa 299 (RN-299.04) com virgula ("0,001"); a conta nao mudou.
  */
 test('(t) diferenca que arredonda para zero a duas casas aparece com 4 casas, nunca como "0"', async () => {
   await renderizar();
@@ -1122,7 +1122,7 @@ test('(t) diferenca que arredonda para zero a duas casas aparece com 4 casas, nu
   digitar(inputConferida(), '200.001');
   await esperarEfeitos();
 
-  expect(painel().textContent).toContain('Divergência: 0.001 a mais que o esperado (200)');
+  expect(painel().textContent).toContain('Divergência: 0,001 a mais que o esperado (200)');
   expect(painel().textContent).not.toContain('Divergência: 0 a mais');
   // Metade POSITIVA: a diferença NORMAL continua em duas casas, sem cauda binária — sem isto,
   // "sempre 4 casas" passaria este cenário e encheria o aviso de zeros.
@@ -1256,6 +1256,43 @@ test('(v) acima do saldo do material mostra o aviso e a caixa; bater com o saldo
   expect(payload.itens).toEqual([
     { material_id: 9, pedido_item_id: 9312, quantidade: 12, quantidade_recebida: 12 },
   ]);
+});
+
+/* ── Etapa 299 (RN-299.04, B1703): a fração com vírgula no Recebimento ───────────────────────────
+ * A conta dos avisos não muda (2 casas; 4 abaixo de meio centésimo); só a escrita: a diferença, a esperada e o saldo entre parênteses, a
+ * recebida e a "Esperada:" do painel, o "Saldo pendente:" do novo recebimento. O valor do campo continua com ponto (RN-299.08).
+ */
+test('[RN-299.04] o painel: recebida, "Esperada: 4,5" e "Divergência: 1,5 a menos que o esperado (4,5)"; o campo segue com ponto', async () => {
+  const original = api.get.getMockImplementation();
+  api.get.mockImplementation((url) => (url === '/almoxarifado/recebimentos/58'
+    ? Promise.resolve({ data: { ...DETALHES[58], itens: [{ ...DETALHES[58].itens[0], quantidade_esperada: 4.5, quantidade_recebida: 2.5 }] } })
+    : original(url)));
+  await renderizar();
+  await clicar(linhaDe('REC-2026-058'));
+  expect(painel().textContent).toContain('2,5 PC');
+  expect(painel().textContent).toContain('Esperada: 4,5');
+  digitar(inputConferida(), '3');
+  await esperarEfeitos();
+  expect(inputConferida().value).toBe('3');
+  expect(painel().textContent).toContain('Divergência: 1,5 a menos que o esperado (4,5)');
+  digitar(inputConferida(), '4.75');
+  await esperarEfeitos();
+  expect(inputConferida().value).toBe('4.75');
+  expect(painel().textContent).toContain('Divergência: 0,25 a mais que o esperado (4,5)');
+});
+
+test('[RN-299.04] o novo recebimento: "Saldo pendente: 2,5" e "Acima do saldo: 1,25 a mais que o saldo do pedido (2,5)"', async () => {
+  const original = api.get.getMockImplementation();
+  api.get.mockImplementation((url) => (url === '/almoxarifado/recebimentos-aux/pedidos-compra/312/itens'
+    ? Promise.resolve({ data: [{ ...ITENS_PEDIDO[312][0], quantidade: 2.5, saldo_pendente: 2.5, saldo_pendente_material: 2.5 }] })
+    : original(url)));
+  await renderizar();
+  await escolherPedido(312);
+  expect(modalNovo().textContent).toContain('Saldo pendente: 2,5');
+  digitar(inputQtdPedido(9312), '3.75');
+  await esperarEfeitos();
+  expect(inputQtdPedido(9312).value).toBe('3.75');
+  expect(modalNovo().textContent).toContain('Acima do saldo: 1,25 a mais que o saldo do pedido (2,5)');
 });
 
 /* ── (w) a recusa do SERVIDOR fica no DOM, e o pedido quitado avisa em vez de oferecer itens ───

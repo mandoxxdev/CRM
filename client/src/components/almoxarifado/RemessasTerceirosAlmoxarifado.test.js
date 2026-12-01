@@ -481,3 +481,35 @@ describe('RemessasTerceirosAlmoxarifado — anexos do item de remessa (Etapa 34)
     expect(chamadasDeAnexo()).toHaveLength(0);
   });
 });
+
+// Etapa 299 (RN-299.07, B1703): a fração com vírgula nas Remessas — a tabela do detalhe (Qtd, Retornado, Baixado, Pendente), os retornos
+// recebidos e a opção do item no Retorno. A conta do baixado (2,5 − 1,25) não muda; o valor dos campos segue com ponto.
+describe('RemessasTerceiros — Etapa 299: a vírgula', () => {
+  beforeEach(() => {
+    const fracao = {
+      ...DETALHE_1,
+      itens: [{ ...DETALHE_1.itens[0], quantidade: 3.75, quantidade_retornada: 2.5, pendente: 1.25 }],
+      retornos: [{ ...DETALHE_1.retornos[0], quantidade: 1.25 }],
+    };
+    const original = api.get.getMockImplementation();
+    api.get.mockImplementation((url) => (url.startsWith('/almoxarifado/remessas-terceiros/1') ? Promise.resolve({ data: fracao }) : original(url)));
+  });
+
+  test('[RN-299.07] o detalhe: Qtd "3,75", Retornado "1,25", Baixado "1,25", Pendente "1,25" e "Retornos recebidos: CHP-3MM 1,25"', async () => {
+    await renderizar();
+    await clicar(botao('Abrir', linhaDe('REM-1')));
+    const tr = linhasDetalhe().find((l) => l.textContent.includes('CHP-3MM'));
+    expect([...tr.querySelectorAll('td')][3].textContent).toBe('3,75');
+    expect(celula(tr, 'retornado').textContent).toBe('1,25');
+    expect(celula(tr, 'baixado').textContent.startsWith('1,25')).toBe(true);
+    expect(tr.querySelector('.almox-badge').textContent).toBe('1,25');
+    expect(texto()).toContain('Retornos recebidos: CHP-3MM 1,25');
+  });
+
+  test('[RN-299.07] o Retorno: a opção "CHP-3MM — ainda no terceiro: 1,25"', async () => {
+    await renderizar();
+    await clicar(botao('Retorno', linhaDe('REM-1')));
+    expect([...campo('Item retornado').options].map((o) => o.textContent.replace(/\s+/g, ' ').trim()))
+      .toContain('CHP-3MM — ainda no terceiro: 1,25');
+  });
+});

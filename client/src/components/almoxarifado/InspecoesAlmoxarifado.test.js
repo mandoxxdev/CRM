@@ -1248,3 +1248,62 @@ describe('InspecoesAlmoxarifado — divergência de quantidade somente leitura (
     expect(checkboxFlag('Certificado ausente').disabled).toBe(false);
   });
 });
+
+// Etapa 299 (RN-299.06, B1703): a fração com vírgula nas Inspeções — a retida na fila e no modal, esperada × recebida, a opção do lote
+// bloqueado e o "Sem lote", a recusa local do fechamento (a soma 0,1 + 0,2 sai "0,3") e o histórico. O valor dos campos segue com ponto.
+describe('InspecoesAlmoxarifado — Etapa 299: a vírgula', () => {
+  test('[RN-299.06] a fila "2,5 PC", o modal "retido 2,5 PC" e "esperada 4,5 · recebida 2,5"; a recusa "(0,3) … (2,5)"', async () => {
+    pendentesDoBanco = [{ ...PENDENTE, quantidade_retida: 2.5, quantidade_esperada: 4.5, quantidade_recebida: 2.5, divergencia_quantidade: 1 }];
+    await renderizar();
+    expect(linhas()[0].textContent).toContain('2,5 PC');
+    await abrirDecisao(0);
+    const m = container.querySelector('.almox-modal').textContent;
+    expect(m).toContain('retido 2,5 PC');
+    expect(m).toContain('esperada 4,5 · recebida 2,5');
+    preencher(campoPorLabel('Quantidade aprovada'), '0.1');
+    preencher(campoPorLabel('Quantidade reprovada'), '0.2');
+    preencher(campoPorLabel('Observações'), 'isola a regra de fechamento');
+    expect(campoPorLabel('Quantidade aprovada').value).toBe('0.1');
+    await clicarBotaoModal('Salvar');
+    expect(api.post).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith('Aprovado + reprovado (0,3) precisa fechar com o retido (2,5)');
+  });
+
+  test('[RN-299.06] o desbloqueio: "L1 — 2,5 bloqueado(s)" e "Sem lote — 0,5"', async () => {
+    api.get.mockImplementation((url) => {
+      if (url === '/almoxarifado/inspecoes/pendentes') return Promise.resolve({ data: pendentesDoBanco });
+      if (url === '/almoxarifado/estoque') {
+        return Promise.resolve({ data: [{ id: 10, codigo: 'MAT-1', nome: 'Chapa 3mm', unidade: 'PC', quantidade_bloqueada: 3, controle_lote: 1 }] });
+      }
+      if (url === '/almoxarifado/materiais/10/bloqueado-por-lote') {
+        return Promise.resolve({ data: { material_id: 10, total: 3, sem_lote: 0.5, lotes: [{ lote_id: 7, codigo: 'L1', quantidade: 2.5 }] } });
+      }
+      return Promise.resolve({ data: [] });
+    });
+    await renderizar();
+    await abrirAjuste('Desbloquear');
+    await act(async () => {
+      const el = campoPorLabel('Material');
+      Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(el, '10');
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect([...campoPorLabel('Lote').options].map((o) => o.textContent)).toEqual(['Selecione o lote', 'L1 — 2,5 bloqueado(s)', 'Sem lote — 0,5']);
+  });
+
+  test('[RN-299.06] o histórico: aprovada / reprovada "1,5 / 0,5"', async () => {
+    api.get.mockImplementation((url) => {
+      if (url === '/almoxarifado/inspecoes/pendentes') return Promise.resolve({ data: pendentesDoBanco });
+      if (url === '/almoxarifado/inspecoes/historico') {
+        return Promise.resolve({ data: [{ ...HISTORICO[0], quantidade_aprovada: 1.5, quantidade_reprovada: 0.5 }] });
+      }
+      return Promise.resolve({ data: [] });
+    });
+    await renderizar();
+    await act(async () => {
+      [...container.querySelectorAll('.almox-abas button')].find((b) => b.textContent.trim() === 'Histórico')
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(container.querySelector('[data-testid="historico-linha-7"]').textContent).toContain('1,5 / 0,5 PC');
+  });
+});
