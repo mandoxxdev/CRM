@@ -1,0 +1,13 @@
+*Planejamento — Almoxarifado: entrega pelo lote guardado só em prateleira bloqueada*
+_01/12/2026_
+
+*1. A entrega recusa antes de tirar qualquer peça do estoque*
+Na entrega de dois ou mais itens juntos, quando um deles sai por um lote escolhido (por exemplo, pelas séries marcadas) e esse lote só tem peças numa prateleira bloqueada, a entrega era recusada só depois de os outros itens já terem saído do estoque, deixando a entrega pela metade no histórico. A conferência feita antes da baixa passa a incluir esse caso: a recusa vem antes, com a mesma mensagem, e nada sai do estoque. O que a entrega já aceitava continua aceito.
+Tempo estimado: *1h30*
+
+*2. A janela de entrega avisa a série que não sai*
+Na escolha das séries da entrega, a série de um lote que só tem peças em prateleira bloqueada aparecia normal, e a entrega a recusava. Ela passa a vir apagada, com o motivo ao lado, como já acontece com a série de lote bloqueado.
+Tempo estimado: *45min*
+
+*Total estimado: 2h15*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
