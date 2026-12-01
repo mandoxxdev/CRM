@@ -305,6 +305,14 @@ const ExtratoMaterialModal = ({ materialId, onClose }) => {
                             </td>
                             <td style={{ fontWeight: 700, color: deltaColor }}>
                               {delta === 0 ? `${m.quantidade} ${material.unidade}` : `${delta > 0 ? '+' : '−'}${m.quantidade}`}
+                              {/* Etapa 294 (RN-294.02, B1698): de quais prateleiras a Saída e o Ajuste tiraram — o `prateleiras` do servidor e a
+                                  mesma frase da tela Movimentações; sem registro, nada. */}
+                              {Array.isArray(m.prateleiras) && m.prateleiras.length > 0 && (
+                                <div data-testid="extrato-prateleiras" style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--gmp-text-light)' }}>
+                                  {`Saiu de: ${m.prateleiras.map((p) => `${p.padrao ? 'posição padrão' : (p.codigo || 'sem endereço')} ${
+                                    Number(p.quantidade).toLocaleString('pt-BR', { maximumFractionDigits: 6 })}`).join(' · ')}`}
+                                </div>
+                              )}
                             </td>
                             <td style={{ fontWeight: 600 }}>{m.saldo_posterior}</td>
                             <td style={{ fontSize: '0.8rem' }}>
