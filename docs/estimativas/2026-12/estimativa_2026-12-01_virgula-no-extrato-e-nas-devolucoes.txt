@@ -1,0 +1,13 @@
+*Planejamento — Almoxarifado: a vírgula no resto do Extrato e os nomes na tela Devoluções*
+_01/12/2026_
+
+*1. A vírgula no Extrato do material e os nomes na tela Devoluções*
+No Extrato do material, os cartões do topo (Físico, Reservado, Bloqueado, Em inspeção, Disponível, Em lote impedido), o saldo por localização e as reservas ainda escrevem a fração com ponto ("2.5"). Na tela Devoluções, a lista das entregas para escolher mostra o tipo cru (SAIDA_PRODUCAO) e a quantidade com ponto. Tudo passa a usar a vírgula e os mesmos nomes do resto do sistema ("Saída para produção").
+Tempo estimado: *45min*
+
+*2. A vírgula nas outras telas do almoxarifado*
+Uma varredura nas demais telas do almoxarifado que ainda escrevem quantidade ou saldo com ponto (lista de materiais, reservas, lotes, sobras, painel inicial e a escolha de material nas movimentações), corrigindo as que são simples. O que ficar de fora fica anotado para a próxima vez. Os campos onde se digita a quantidade não mudam.
+Tempo estimado: *45min*
+
+*Total estimado: 1h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
