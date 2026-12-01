@@ -1,0 +1,9 @@
+*Planejamento — Almoxarifado: peça separada de outra prateleira fica guardada*
+_01/12/2026_
+
+*1. Peça separada de outra prateleira fica guardada*
+Quando a separação pega parte das peças de uma prateleira diferente da primeira, essas peças passam a ficar guardadas para aquela requisição: outra requisição não consegue mais separá-las nem levá-las na entrega, e o número "sobra" da janela de separação já desconta essas peças. Hoje só a primeira prateleira fica guardada, e a peça da outra prateleira podia ir para outra requisição, fazendo a entrega tirar de outro lugar.
+Tempo estimado: *2h30*
+
+*Total estimado: 2h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
