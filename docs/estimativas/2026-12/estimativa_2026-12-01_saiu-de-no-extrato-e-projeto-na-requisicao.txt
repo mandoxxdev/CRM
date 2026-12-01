@@ -1,0 +1,13 @@
+*Planejamento — Almoxarifado: de onde as peças saíram e o projeto da requisição*
+_01/12/2026_
+
+*1. O extrato do material e o relatório Histórico de movimentações dizem de onde as peças saíram*
+Hoje só a tela Movimentações mostra, embaixo da quantidade de uma Saída ou de um Ajuste, de quais prateleiras as peças saíram ("Saiu de: A-01 3 · B-02 1"). O extrato do material (aberto pelo nome do material) e o relatório Histórico de movimentações, na tela e na planilha, passam a mostrar a mesma informação. Quem confere o histórico de um material sabe de onde cada baixa tirou, sem trocar de tela.
+Tempo estimado: *1h*
+
+*2. O detalhe da requisição mostra o projeto*
+A requisição pode ser criada com um projeto (escolhido no formulário ou trazido pela OS), mas o detalhe da requisição não o mostra. O detalhe passa a ter o campo Projeto, ao lado da OS.
+Tempo estimado: *45min*
+
+*Total estimado: 1h45*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
