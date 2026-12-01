@@ -24,6 +24,7 @@ let passed = 0; let failed = 0;
 const testes = [];
 function test(name, fn) { testes.push([name, fn]); }
 
+const MSG_MUDOU = 'O status desta manutenção mudou enquanto ela estava aberta. Feche, abra de novo e confira.';
 const MSG_PORTAL_MANUTENCAO = 'Veículo em manutenção. Fale com o gestor da frota.';
 
 async function montar() {
@@ -215,14 +216,94 @@ test('RN-F14.11 Consulta continua 403 no PUT e no DELETE; nada muda', async () =
   assert.strictEqual((await gestor('get', '/api/frotas/manutencoes')).body[0].status, 'em_andamento');
 });
 
-test('RN-F14.11 o motorista conclui a manutencao que lancou e libera o veiculo', async () => {
-  const { ctx, status, lancar, editar } = await montar();
+test('RN-F14.11 (Fase 5, 1) o motorista conclui a que lancou, mas so o gestor libera o veiculo; o gestor conclui a do motorista e libera', async () => {
+  const { ctx, gestor, status, lancar, editar } = await montar();
   const ana = ctx.como(MOTORISTA);
   const m = await lancar({}, ana);
-  assert.strictEqual(await status(), 'manutencao');
+  assert.strictEqual(await status(), 'manutencao', 'o motorista continua pondo em manutencao (como antes)');
   const r = await editar(m, { status: 'concluida' }, ana);
   assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+  assert.strictEqual(r.body.status, 'concluida', 'a manutencao do motorista grava');
+  assert.strictEqual(await status(), 'manutencao', 'o veiculo fica: so o gestor libera');
+  assert.deepStrictEqual([r.body.veiculos_alterados, r.body.veiculos_mantidos], [[], []]);
+  // o gestor reabre e conclui: libera
+  const m2 = await lancar({ descricao: 'Pneu' }, ana);
+  const r2 = await editar(m2, { status: 'concluida' });
+  assert.strictEqual(r2.status, 200);
   assert.strictEqual(await status(), 'ativo');
+  const ok = await gestor('get', '/api/frotas/manutencoes');
+  assert.strictEqual(ok.status, 200);
+});
+
+test('RN-F14.11 (Fase 5, 1) o motorista nao desfaz o "manutencao" posto a mao pelo gestor (criar em andamento + concluir) e o portal continua recusando', async () => {
+  const { ctx, gestor, car, status, lancar, editar } = await montar();
+  assert.strictEqual((await gestor('post', '/api/frotas/motoristas', { nome: 'Ana Motorista', usuario_id: MOTORISTA.id })).status, 201);
+  const lido = (await gestor('get', '/api/frotas/veiculos')).body.find((x) => x.id === car.id);
+  const rv = await gestor('put', `/api/frotas/veiculos/${car.id}`, { ...lido, status: 'manutencao' });
+  assert.strictEqual(rv.status, 200, JSON.stringify(rv.body));
+  const ana = ctx.como(MOTORISTA);
+  const m = await lancar({}, ana);
+  await editar(m, { status: 'concluida' }, ana);
+  assert.strictEqual(await status(), 'manutencao');
+  const saida = await ana('post', '/api/frotas/portal/registros', {
+    tipo: 'saida', veiculo_id: car.id, km: 1000, data: '2026-12-01', horario: '07:15', nivel_combustivel: 'cheio',
+    itens: todosOk(), origem: 'GMP', destino: 'Cliente Z', finalidade: 'Entrega',
+  });
+  assert.strictEqual(saida.status, 409, JSON.stringify(saida.body));
+  assert.strictEqual(saida.body.error, MSG_PORTAL_MANUTENCAO);
+});
+
+test('RN-F14.13 (Fase 5, 2) o formulario velho gravado depois da conclusao: 409 literal, nada gravado; o veiculo e a manutencao batem', async () => {
+  const { ctx, car, status, lancar, editar } = await montar();
+  const m = await lancar();
+  // gancho: entre a leitura da manutencao e a gravacao, outra pessoa conclui (o status muda no banco e o veiculo e liberado)
+  const orig = ctx.db.get;
+  let disparou = false;
+  ctx.db.get = function (sql, params, cb) {
+    return orig.call(this, sql, params, (e, row) => {
+      if (!disparou && /SELECT \* FROM frotas_manutencoes WHERE id = \?/.test(sql)) {
+        disparou = true;
+        ctx.db.run("UPDATE frotas_manutencoes SET status = 'concluida' WHERE id = ?", [m.id], () => {
+          ctx.db.run("UPDATE frotas_veiculos SET status = 'ativo' WHERE id = ?", [car.id], () => cb(e, row));
+        });
+        return;
+      }
+      cb(e, row);
+    });
+  };
+  const r = await editar(m, { custo: 50 }); // o formulario aberto antes: status em andamento
+  ctx.db.get = orig;
+  assert.ok(disparou, 'controle: o gancho rodou');
+  assert.strictEqual(r.status, 409, JSON.stringify(r.body));
+  assert.deepStrictEqual(r.body, { error: MSG_MUDOU, code: 'MANUTENCAO_MUDOU' });
+  const gravada = await dbGet(ctx.db, 'SELECT status, custo FROM frotas_manutencoes WHERE id = ?', [m.id]);
+  assert.deepStrictEqual({ ...gravada }, { status: 'concluida', custo: 0 }, 'nada gravado: nao volta a em andamento');
+  assert.strictEqual(await status(), 'ativo');
+  // abrir de novo e salvar: grava
+  const r2 = await editar({ ...m, status: 'concluida' }, { custo: 50 });
+  assert.strictEqual(r2.status, 200, JSON.stringify(r2.body));
+});
+
+test('RN-F14.13 editar uma manutencao excluida no meio: 404 "Manutenção não encontrada"', async () => {
+  const { ctx, lancar, editar } = await montar();
+  const m = await lancar({ status: 'agendada' });
+  const orig = ctx.db.get;
+  let disparou = false;
+  ctx.db.get = function (sql, params, cb) {
+    return orig.call(this, sql, params, (e, row) => {
+      if (!disparou && /SELECT \* FROM frotas_manutencoes WHERE id = \?/.test(sql)) {
+        disparou = true;
+        ctx.db.run('DELETE FROM frotas_manutencoes WHERE id = ?', [m.id], () => cb(e, row));
+        return;
+      }
+      cb(e, row);
+    });
+  };
+  const r = await editar(m, { custo: 5 });
+  ctx.db.get = orig;
+  assert.ok(disparou);
+  assert.strictEqual(r.status, 404, JSON.stringify(r.body));
+  assert.strictEqual(r.body.error, 'Manutenção não encontrada');
 });
 
 const { ITENS_CHECKLIST } = require('../../services/frotas/schema');

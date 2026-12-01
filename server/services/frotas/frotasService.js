@@ -650,6 +650,7 @@ async function listManutencoes(db, { search, veiculo_id, tipo } = {}, user) {
 // Antes so o criar mexia no veiculo, e sem olhar o Status (um vendido virava 'manutencao'); concluir, voltar para Planejada, excluir ou
 // trocar o veiculo nao o liberavam — e o portal recusa a saida de veiculo em manutencao. Cada comando confere tudo no proprio UPDATE.
 const MANUTENCAO_EM_ANDAMENTO = 'em_andamento';
+const MSG_MANUTENCAO_MUDOU = 'O status desta manutenção mudou enquanto ela estava aberta. Feche, abra de novo e confira.'; // RN-F14.13
 
 /** RN-F14.04/05: so veiculo ativo (a regua da Etapa 13) entra, e so se ESTA manutencao ainda esta em andamento nele. */
 async function entrarEmManutencao(db, manutencaoId, veiculoId) {
@@ -730,11 +731,14 @@ async function updateManutencao(db, id, data, user) {
   // Frota Etapa 12 (RN-F12.02/03/04): torto -> 400; igual ao gravado passa; nao informado mantem (antes '' gravava 0)
   const kmManutencao = kmDoPut(data.km_manutencao, current.km_manutencao) ?? current.km_manutencao;
   const proximaRevisaoKm = kmDoPut(data.proxima_revisao_km, current.proxima_revisao_km) ?? current.proxima_revisao_km;
-  await dbRun(db, `UPDATE frotas_manutencoes SET
+  // Frota Etapa 14, Fase 5 (2): grava so se o status e o veiculo ainda sao os lidos — a transicao abaixo e calculada sobre eles. Sem
+  // isso, o formulario velho de outra pessoa (status em andamento) regravava em andamento DEPOIS da conclusao que liberou o veiculo:
+  // manutencao em andamento com o veiculo ativo (3/10 na sonda). O resto do formulario segue a regra de sempre (o ultimo grava).
+  const gravou = await dbRun(db, `UPDATE frotas_manutencoes SET
     veiculo_id=?, tipo=?, descricao=?, oficina=?, custo=?, pecas_descricao=?, km_manutencao=?,
     data_manutencao=?, proxima_revisao_km=?, proxima_revisao_data=?, status=?, observacoes=?,
     requisicao_almox_id=?
-    WHERE id=?`, [
+    WHERE id=? AND status IS ? AND veiculo_id IS ?`, [
     data.veiculo_id ?? current.veiculo_id, data.tipo ?? current.tipo, data.descricao ?? current.descricao,
     data.oficina ?? current.oficina, data.custo != null ? Number(data.custo) : current.custo,
     data.pecas_descricao ?? current.pecas_descricao,
@@ -743,15 +747,24 @@ async function updateManutencao(db, id, data, user) {
     proximaRevisaoKm,
     data.proxima_revisao_data ?? current.proxima_revisao_data, data.status ?? current.status,
     data.observacoes ?? current.observacoes,
-    data.requisicao_almox_id ?? current.requisicao_almox_id, id,
+    data.requisicao_almox_id ?? current.requisicao_almox_id, id, current.status, current.veiculo_id,
   ]);
+  if (gravou.changes === 0) {
+    const agora = await dbGet(db, 'SELECT id FROM frotas_manutencoes WHERE id = ?', [id]);
+    if (!agora) throw erro(404, 'Manutenção não encontrada');
+    throw erro(409, MSG_MANUTENCAO_MUDOU, 'MANUTENCAO_MUDOU'); // RN-F14.13
+  }
   // Frota Etapa 14 (RN-F14.01/04/07/08): so a transicao mexe no veiculo — do que estava gravado para o que foi gravado agora
   const row = await dbGet(db, 'SELECT * FROM frotas_manutencoes WHERE id = ?', [id]);
   const antes = { veiculoId: Number(current.veiculo_id), andamento: current.status === MANUTENCAO_EM_ANDAMENTO };
   const depois = { veiculoId: Number(row.veiculo_id), andamento: row.status === MANUTENCAO_EM_ANDAMENTO };
   const trocouDeVeiculo = antes.veiculoId !== depois.veiculoId;
   const mudancas = [];
-  if (antes.andamento && (!depois.andamento || trocouDeVeiculo)) mudancas.push(await liberarDaManutencao(db, antes.veiculoId));
+  // Fase 5 (1), RN-F14.11: so quem altera o cadastro do veiculo (gerenciar_veiculos, o gestor) libera — o motorista conclui a dele, mas
+  // o veiculo fica: senao ele desfazia o "manutencao" posto a mao pelo gestor (criar em andamento + concluir) e saia pelo portal
+  const { can } = require('./permissions');
+  const podeLiberar = can(user, 'gerenciar_veiculos');
+  if (podeLiberar && antes.andamento && (!depois.andamento || trocouDeVeiculo)) mudancas.push(await liberarDaManutencao(db, antes.veiculoId));
   if (depois.andamento && (!antes.andamento || trocouDeVeiculo)) mudancas.push(await entrarEmManutencao(db, row.id, depois.veiculoId));
   return { ...row, ...(await veiculosDaResposta(db, mudancas)) };
 }
