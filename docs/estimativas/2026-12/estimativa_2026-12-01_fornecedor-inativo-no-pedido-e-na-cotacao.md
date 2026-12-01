@@ -17,10 +17,17 @@ Medido antes (Fase 0, sobre `af41fac0`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | O pedido e a cotacao recusam fornecedor inativo (com importacao; antigo continua salvando) | 1h | Etapa 281 (0,2 h, tela so) + regra no servidor com dois testes que viram; "mudanca pequena com regra" | 1h | Etapa 303, `docs/superpowers/plans/2026-12-01-compras-etapa303-fornecedor-inativo-no-pedido-e-na-cotacao.md` | horas.js, grupo "Etapa 303" | — | — | — |
-| 2 | A lista de fornecedores do pedido e da cotacao so com ativos, o gravado marcado "(inativo)" | 45min | ajuste de tela em duas telas com teste | 45min | idem | idem | — | — | — |
+| 1 | O pedido e a cotacao recusam fornecedor inativo (com importacao; antigo continua salvando) | 1h | Etapa 281 (0,2 h, tela so) + regra no servidor com dois testes que viram; "mudanca pequena com regra" | 1h | Etapa 303, `docs/superpowers/plans/2026-12-01-compras-etapa303-fornecedor-inativo-no-pedido-e-na-cotacao.md` | horas.js, grupo "Etapa 303" | 0,7 h (pacote, rateado 4:3) | 30min | `7b6884a2`, `6c091805`, `36a94e17` |
+| 2 | A lista de fornecedores do pedido e da cotacao so com ativos, o gravado marcado "(inativo)" | 45min | ajuste de tela em duas telas com teste | 45min | idem | idem | (no pacote) | 30min | `aaae225b`, `6c091805`, `36a94e17` |
 
 Minimo de 45min por item (pedido do pacote).
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 303=Etapa 303|fornecedor inativo"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,7 h pelo horas.js (grupo "Etapa 303", depois do commit de fechamento `36a94e17`), rateada pela execucao estimada (4:3) e
+arredondada para cima: 30min por item, 1h no total. Estimado 1h45, realizado 1h: a regra ja existia no "Gerar pedido" e no vinculo
+fornecedor x material, e a mudanca foi uma guarda e um filtro; o grosso do tempo foi a suite inteira (que o horas.js nao conta como sessao).
+Conclusao para o WhatsApp: `conclusao_2026-12-01_fornecedor-inativo-no-pedido-e-na-cotacao.txt`.

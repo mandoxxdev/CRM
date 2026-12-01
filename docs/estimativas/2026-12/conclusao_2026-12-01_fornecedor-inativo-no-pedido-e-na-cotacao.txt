@@ -1,0 +1,7 @@
+*Concluído — Compras: fornecedor inativo fora do pedido e da cotação*
+_01/12/2026_
+
+1. O pedido de compra e a cotação recusam fornecedor inativo — estimado 1h · realizado 30min
+2. A lista de fornecedores do pedido e da cotação mostra só os ativos — estimado 45min · realizado 30min
+
+*Total: estimado 1h45 · realizado 1h*
