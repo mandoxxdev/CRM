@@ -4843,7 +4843,7 @@ descrito na seção 21c-bis.
 
 | Campo | O que é |
 |---|---|
-| **Fornecedor** | Obrigatório. Lista de razões sociais cadastradas; o padrão é *"Selecione o fornecedor"* |
+| **Fornecedor** | Obrigatório. Lista de razões sociais cadastradas; o padrão é *"Selecione o fornecedor"*. Só os fornecedores **ativos** são oferecidos; no pedido já gravado com um fornecedor que ficou inativo, ele aparece marcado *(inativo)* (14c.3) |
 | **Data do pedido** | Calendário, já preenchido com a data corrente |
 | **Previsão de entrega** | Calendário, opcional |
 | **Status** | *Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido, Cancelado* — o padrão é *Pendente* |
@@ -4937,6 +4937,7 @@ OS, e a importação por planilha (14b.6) não lê OS: para vincular, edite o pe
 | **Data do pedido** que não seja uma data | *"data do pedido inválida (use AAAA-MM-DD)"* |
 | **Previsão de entrega** que não seja uma data | *"previsão de entrega inválida (use AAAA-MM-DD)"* |
 | Fornecedor que **não existe** | *"Fornecedor não encontrado"* — e **nada** é gravado |
+| Fornecedor **inativo**, num pedido novo ou trocando o fornecedor de um pedido (pela tela só acontece com a lista aberta antes de ele ser inativado) | *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo no pedido"* — e **nada** é gravado. Salvar o pedido que **já era** dele continua valendo (14c.3) |
 | Material que **não existe** | *"Material não encontrado"* — e **nada** é gravado |
 | **OS** que **não existe** (pela integração) | *"OS #⟨número interno⟩ não encontrada"* — e **nada** é gravado |
 | **OS** cancelada, concluída ou encerrada (pela integração; a tela não as oferece) | *"A OS ⟨número⟩ está ⟨status⟩ — não aceita compra nova"*, com o status como está gravado na OS (ex.: *"A OS OS-171 está cancelado — não aceita compra nova"*) — e **nada** é gravado |
@@ -5088,11 +5089,15 @@ reconhecido pelo **CNPJ** (ignorando ponto, barra, traço e espaço), pela **raz
 (ignorando maiúsculas) ou pelo **nome fantasia** exato. **Preencha a coluna de fornecedor em todas
 as linhas:** a planilha que traz o CNPJ só na primeira linha da ordem tem as demais recusadas.
 
+**Fornecedor inativo não recebe pedido pela planilha.** Se o CNPJ ou o nome baterem com mais de um cadastro, o sistema usa o **ativo**; se
+só baterem com um fornecedor inativo, as linhas dele vão para *Linhas ignoradas* com *"Fornecedor inativo — reative-o em Compras →
+Fornecedores antes de usá-lo no pedido"*, e as das outras ordens entram normalmente.
+
 **O resultado vem em duas listas, e a diferença entre elas é o que importa:**
 
 | Lista | O que significa | Mensagens |
 |---|---|---|
-| **Linhas ignoradas** | A linha **não entrou** em nenhum pedido | *"linha sem código de material"* · *"quantidade inválida"* · *"material não encontrado pelo código ⟨código⟩"* · *"fornecedor não encontrado"* |
+| **Linhas ignoradas** | A linha **não entrou** em nenhum pedido | *"linha sem código de material"* · *"quantidade inválida"* · *"material não encontrado pelo código ⟨código⟩"* · *"fornecedor não encontrado"* · *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo no pedido"* |
 | **Linhas importadas com aviso** | A linha **entrou**, e só um campo ficou em branco | *"previsão de entrega não reconhecida (use AAAA-MM-DD ou DD/MM/AAAA)"* · *"data do pedido não reconhecida (use AAAA-MM-DD ou DD/MM/AAAA)"* |
 
 Cada recusa aparece como **"Linha ⟨n⟩: ⟨motivo⟩"** e cada aviso como
@@ -5268,14 +5273,19 @@ Inativar um fornecedor **não o apaga** e **não bloqueia tudo**. O efeito é es
 | **Recebimento** (seção 14), seletor de fornecedor | **Não aparece.** O seletor lista só fornecedores ativos |
 | **Fornecedores homologados → grupo** (14c.5) | **Aparece** no grupo em que estava, depois dos ativos, com o selo **"Inativo"** |
 | **Fornecedores homologados → grupo → Vincular fornecedor** | **Não é oferecido** |
-| **Pedido de compra** (14b.2), seletor de fornecedor | **Aparece**, e o pedido para ele é **aceito** |
-| **Cotação** (14c.6), seletor de fornecedor | **Aparece**, e a cotação para ele é **aceita** |
+| **Pedido de compra** (14b.2), seletor de fornecedor | **Não aparece** num pedido novo. No pedido já gravado com ele, aparece como *"⟨razão social⟩ (inativo)"*, com aviso, e o pedido continua podendo ser salvo com ele. Pedido novo, ou trocado para ele, é **recusado**: *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo no pedido"* |
+| **Cotação** (14c.6), seletor de fornecedor | O mesmo do pedido: **não aparece** numa cotação nova; na já gravada aparece marcado *(inativo)*, com aviso, e continua podendo ser salva. Cotação nova, ou trocada para ele, é **recusada**: *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo na cotação"* |
+| **Importar planilha de pedidos** (14b.6) | A linha dele vai para *Ignorados* com a mesma frase do pedido; as outras entram |
 | **Cotação → Gerar pedido** (14c.9) | **Recusado**: *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de gerar o pedido"* |
 
-Ou seja: inativar impede que material **sem pedido** entre em nome dele, impede que ele seja
-**vinculado** a um grupo novo e impede que uma **cotação dele vire pedido** — e nada mais. Pedido
-feito à mão e cotação continuam possíveis; a relação comercial não é cancelada pelo sistema. Para
-voltar, basta editar e escolher *Ativo*.
+Ou seja: inativar impede **compra nova** com ele — pedido, cotação, importação de planilha, gerar pedido da cotação —, impede que
+material **sem pedido** entre em nome dele e impede que ele seja **vinculado** a um grupo novo. O que já existe continua: o pedido e a
+cotação já gravados com ele abrem, são salvos (desde que continuem com **ele mesmo** — trocar para outro inativo é recusado), são impressos
+e o pedido continua sendo recebido no almoxarifado. Para voltar, basta editar e escolher *Ativo*.
+
+O aviso que aparece embaixo do fornecedor, no pedido gravado com fornecedor inativo:
+*"Fornecedor inativo — o pedido pode ser salvo com ele, mas ele não pode ser escolhido em pedidos novos. Para voltar a usá-lo, reative-o em
+Compras → Fornecedores."* Na cotação, o mesmo com *"a cotação pode ser salva com ele"* e *"cotações novas"*.
 
 Um fornecedor cadastrado sem status (o campo em branco) é mostrado como ativo na lista e na edição,
 mas **não** aparece no seletor do Recebimento até ser salvo uma vez pelo lápis — o que grava *Ativo*.
@@ -5359,7 +5369,7 @@ cotação"**.
 | Campo | O que é |
 |---|---|
 | **Número** | **Obrigatório e digitado** — é o número do documento que o fornecedor mandou. O sistema não gera número de cotação. Tem de ser **único**; espaços nas pontas não contam |
-| **Fornecedor** | **Obrigatório.** Lista de razões sociais; o padrão é *"Selecione o fornecedor"*. Fornecedores inativos aparecem e são aceitos na cotação — mas não na hora de gerar o pedido (14c.9) |
+| **Fornecedor** | **Obrigatório.** Lista de razões sociais; o padrão é *"Selecione o fornecedor"*. Só os **ativos** são oferecidos; na cotação já gravada com um fornecedor que ficou inativo, ele aparece marcado *(inativo)* (14c.3) |
 | **Data** | Calendário, já preenchido com o dia corrente de quem está usando |
 | **Validade** | Calendário, opcional |
 | **Valor total** | Tem **duas regras**, descritas abaixo: **somado** quando há linhas, **digitado** quando não há |
@@ -5425,6 +5435,7 @@ linha.
 | **Validade** que não seja uma data | *"Dados inválidos — validade: validade da cotação inválida (use AAAA-MM-DD)"* |
 | **Status** fora dos quatro valores | *"Dados inválidos — status: status da cotação inválido (use em_analise, aprovado, rejeitado ou cancelado)"* |
 | Fornecedor que **não existe** | *"Fornecedor não encontrado"* — e **nada** é gravado |
+| Fornecedor **inativo**, numa cotação nova ou trocando o fornecedor de uma cotação (pela tela só acontece com a lista aberta antes de ele ser inativado) | *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo na cotação"* — e **nada** é gravado. Salvar a cotação que **já era** dele continua valendo (14c.3) |
 | Cotação que **não existe** (abrir ou editar) | *"Cotação não encontrada"* |
 | Editar uma cotação que **já gerou pedido** | A tela abre travada (14c.9); por outro caminho, *"Cotação ⟨número⟩ já gerou o pedido ⟨PC-…⟩ — não pode mais ser editada"* |
 
@@ -5492,8 +5503,7 @@ nada é gravado):
 | Cotação que **não existe** | *"Cotação não encontrada"* |
 | Sem resposta do servidor (rede) | *"Não foi possível gerar o pedido"* |
 
-É a única porta do módulo Compras que recusa fornecedor inativo: a cotação em si e o pedido feito à
-mão continuam aceitando (14c.3).
+A cotação de um fornecedor que ficou inativo continua podendo ser aberta e salva, mas não vira pedido enquanto ele estiver inativo (14c.3).
 
 **Excluir o pedido gerado libera a cotação.** A lixeira do pedido (14b.4 — só enquanto nenhum
 recebimento o tocou) apaga o pedido e **solta o vínculo**: na aba Cotações a coluna *Pedido* volta a

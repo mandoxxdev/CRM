@@ -70,6 +70,7 @@ Compras ganhar spec própria, a fatia migra para cá e este arquivo vira o índi
 | 13 | Foto do fornecedor no cadastro e na edição de fornecedor (a mesma do grupo homologado) | `estimativa_2026-11-25_foto-fornecedor-e-campos-do-material`, 1 | 1h | **feito — Etapa 263** (`9bf903a8`, 25/11/2026): seção Foto na ficha (página e F2), trocar e tirar; mesmas rotas do grupo; tirar pelo PUT com `foto: null` (B94) |
 | 14 | A lixeira some da cotação que já virou pedido (pendência declarada desde a Etapa 41, abaixo) | `estimativa_2026-11-30_lixeira-da-cotacao-com-pedido`, 1 | 45 min | **feito — Etapa 281** (`1344dfa2`, `3618a5fc`, 30/11/2026): a lixeira da aba Cotações só na cotação sem pedido; rejeitada/cancelada sem pedido continua excluível (B96) |
 | 12 | Busca e lista de materiais com os fornecedores cadastrados | `estimativa_2026-11-23_almoxarifado-semana`, 1 | 1h15 | **feito — Etapa 260** (`14af4e46`, 23/11/2026): a busca acha pelo nome, código e descrição comercial do fornecedor; a lista mostra os fornecedores (B93) |
+| 15 | Pedido e cotação recusam fornecedor inativo; a lista do pedido e da cotação só com ativos (o gravado marcado "(inativo)") — escolhido na Fase 0 da lista "O que ainda NÃO existe depois da 41" | `estimativa_2026-12-01_fornecedor-inativo-no-pedido-e-na-cotacao`, 1 e 2 | 1h45 | **feito — Etapa 303** (`7b6884a2`, `aaae225b`, Fase 5 `6c091805`, 01/12/2026): criar ou trocar para inativo → 400 com a literal; manter o gravado passa; importação herda e prefere o cadastro ativo (B97, B98) |
 
 **Almoxarifado:** a Etapa 209 (o bloqueio sabe o lote) **foi concluída em 13/11/2026** (`e10f8c04`, Fase 5 `fa50fae9`) — esta linha dizia
 "em pausa, parada na T6" e **estava errada** desde então (corrigida em 18/11/2026). A fila do almoxarifado está na estimativa de 18/11 acima.
@@ -239,7 +240,8 @@ almoxarifado, item *"Cotação com itens e conversão em pedido de compra"*, e n
   grava `pedido_id` + `status = 'aprovado'` (gerar **é** aprovar, D7) e responde 201 com o pedido
   relido. Guardas nesta ordem: 409 já gerou → 400 `rejeitado`/`cancelado` → 400 sem itens → 400
   fornecedor apagado → 400 **fornecedor inativo** (a **primeira** porta do Compras a olhar
-  `fornecedores.status`; `assertFornecedor` segue sem olhar, D8). O `data_pedido` entrou na Fase 2
+  `fornecedores.status`; `assertFornecedor` segue sem olhar, D8 — **deixou de valer na Etapa 303**: pedido e cotação passam por
+  `assertFornecedorAtivo`, `7b6884a2`). O `data_pedido` entrou na Fase 2
   (I4): `criarPedido` não põe default e o pedido nascia com data NULL.
 - **Excluir o pedido gerado LIBERA a cotação** (`excluirPedido`, `cotacoes_liberadas` na resposta):
   o design original dizia que `pedido_id` ficava como rastro — a Fase 2 (I2) traçou o beco (nem
@@ -278,8 +280,9 @@ almoxarifado, item *"Cotação com itens e conversão em pedido de compra"*, e n
 de fornecedores diferentes para o mesmo material (exige "processo de cotação" com N fornecedores —
 entidade nova); preço puxado de `itens_fornecedor` (texto livre, sem `material_id`); status
 `convertida` (o vínculo é `pedido_id`); pré-carga do pedido por `?cotacao=`; item de cotação sem
-material do catálogo; recebimento olhando a cotação; `TabelaItens` compartilhada; `assertFornecedor`
-olhando status nas portas de pedido; `window.confirm` no "Gerar pedido" (reversível — excluir o
+material do catálogo; recebimento olhando a cotação; `TabelaItens` compartilhada; ~~`assertFornecedor`
+olhando status nas portas de pedido~~ — **era verdade até a Etapa 303; desde ela** (`7b6884a2`, `aaae225b`, 01/12/2026) pedido e cotação
+recusam fornecedor inativo novo, manter o gravado passa, e a lista da tela mostra só os ativos (B97, B98); `window.confirm` no "Gerar pedido" (reversível — excluir o
 pedido libera); ~~a lixeira da aba continua visível para a convertida (409 no toast)~~ — **era verdade
 até a Etapa 281; desde ela** (`1344dfa2`, `3618a5fc`, 30/11/2026) a lixeira só aparece na cotação sem pedido (o
 critério de `pedido_id` do "Gerar pedido", sem o de status), e o 409 do servidor fica para lista desatualizada; ~~o `ALTER …
@@ -340,8 +343,8 @@ e cotações"*.
 **O que ainda NÃO existia em Compras depois da 40** (todos por decisão, declarados): ~~itens de cotação
 e "converter cotação em pedido" (o próximo alcançável — ver o plano da 40, "Próxima tarefa
 detalhada")~~ — **entregues na Etapa 41** (`7d9e7d7..ffba9b9`, seção acima); foto do fornecedor na tela nova (segue no modal do grupo); `cidade`/`estado`/`cep` na
-tela; validação de formato de CNPJ/e-mail e `UNIQUE` de CNPJ; `assertFornecedor` checando `status`
-(pedido e cotação aceitam fornecedor inativo); perfis no core (G30); paginação da lista de
+tela; validação de formato de CNPJ/e-mail e `UNIQUE` de CNPJ; ~~`assertFornecedor` checando `status`
+(pedido e cotação aceitam fornecedor inativo)~~ — feito na Etapa 303 (`7b6884a2`, `aaae225b`); perfis no core (G30); paginação da lista de
 fornecedores; suíte para `FornecedoresDoGrupo.js` (o arquivo não tem teste — o F3-cliente foi
 verificado só por build e suíte inteira).
 

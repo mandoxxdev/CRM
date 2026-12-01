@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-11-30 — Etapa 281 entregue:** na lista de cotações a **lixeira** só aparece na cotação que ainda não
+> **Onde o desenvolvimento está:** **2026-12-01 — Etapa 303 entregue:** o **pedido de compra**, a **cotação** e a **importação de planilha**
+> recusam fornecedor **inativo** novo; a lista do pedido e da cotação mostra só os ativos, e o gravado que ficou inativo aparece marcado
+> *(inativo)*, com aviso, e continua salvando (B97, B98). Antes: **2026-11-30 — Etapa 281 entregue:** na lista de cotações a **lixeira** só aparece na cotação que ainda não
 > gerou pedido, como o **Gerar pedido** (B96). Antes: **2026-11-25 — Etapa 263 entregue:** a ficha do fornecedor (Novo, Editar e a janela do F2) mostra,
 > troca e tira a **foto** — a mesma do grupo homologado (B94) —, e o cadastro de material perde **Aplicação**, **Especificações Técnicas** e
 > **Descrição**, com o texto antigo só para leitura (B95). Antes: **2026-11-23 — Etapa 260 entregue:** a busca de **Compras → Materiais** (e de Almoxarifado →
@@ -653,6 +655,19 @@
   (o "Gerar pedido" some nelas por outra regra: não geram pedido). O 409 do servidor fica, para lista desatualizada. **Descartado:**
   lixeira desabilitada com dica (botão que não faz nada; a coluna **Pedido** já diz por quê) e um atalho "excluir o pedido" na linha da
   cotação (ação nova e destrutiva, sem pedido de ninguém). **Reversível** (uma condição na tela). `1344dfa2`, `3618a5fc`.
+- **B97 — 01/12/2026 (Etapa 303): o pedido e a cotação recusam fornecedor inativo novo; o que já está gravado continua.** Criar um pedido
+  ou cotação para fornecedor inativo, ou trocar para ele, é recusado (*"Fornecedor inativo — reative-o em Compras → Fornecedores antes de
+  usá-lo no pedido"* / *"… na cotação"*); salvar o pedido ou a cotação que **já era** dele passa, e a tela o mostra marcado *(inativo)* com
+  aviso. Era declarado desde a Etapa 40 (D5) como "pedido pode citar fornecedor inativo"; o **Gerar pedido** (Etapa 41) e o vínculo
+  fornecedor × material (Etapa 212) já recusavam — a regra só foi estendida. **Descartado:** recusar também o mesmo fornecedor (travaria a
+  correção de um pedido antigo; reativar o fornecedor só para isso seria pior); só avisar na tela sem recusar no servidor (a importação de
+  planilha passaria calada). **Reversível** (uma guarda no servidor e o filtro da lista). `7b6884a2`, `aaae225b`, `6c091805`.
+- **B98 — 01/12/2026 (Etapa 303): na importação de planilha, o fornecedor inativo vai para *Linhas ignoradas* e, com cadastro duplicado,
+  o ativo é o escolhido.** A ordem do fornecedor inativo sai em *Linhas ignoradas* com a frase do pedido; as outras entram. Achado da revisão
+  do plano: quando o CNPJ ou o nome batem com dois cadastros (o antigo inativado e um novo ativo), o sistema escolhia o **mais antigo** — com
+  a recusa nova, a linha iria para *Ignorados* mandando reativar o cadastro errado. Agora o ativo vem primeiro; sem duplicata nada muda. A
+  coluna *Fornecedor_id*, quando vem, continua valendo como está escrita. **Descartado:** manter o mais antigo (o caso que muda é justamente
+  o que passaria a falhar sempre). **Reversível** (a ordem de uma consulta). `7b6884a2`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -832,6 +847,75 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+## Etapa 303 — Fornecedor inativo fora do pedido e da cotação (2026-12-01)
+
+**Em uma frase.** Inativar um fornecedor em **Compras → Fornecedores** tirava ele do recebimento do almoxarifado e do **Gerar pedido** da
+cotação, mas o **pedido de compra** e a **cotação** continuavam oferecendo e aceitando o inativo — o pedido saía para quem a empresa deixou
+de usar. Agora o pedido, a cotação e a importação de planilha recusam fornecedor inativo novo, e a lista de escolha mostra só os ativos; o
+pedido e a cotação antigos de um fornecedor que ficou inativo depois continuam abrindo e salvando (B97, B98).
+
+### O que há de novo (visível para o usuário)
+
+- **Novo pedido** e **Nova cotação:** a lista *Fornecedor* mostra só os fornecedores ativos (o cadastro antigo sem status conta como ativo).
+- **Editar** um pedido ou cotação de fornecedor que ficou inativo: ele continua escolhido, aparece na lista como *"⟨razão social⟩
+  (inativo)"* e, embaixo, o aviso *"Fornecedor inativo — o pedido pode ser salvo com ele, mas ele não pode ser escolhido em pedidos novos.
+  Para voltar a usá-lo, reative-o em Compras → Fornecedores."* (na cotação: *"a cotação pode ser salva com ele"* e *"cotações novas"*).
+  Salvar com ele continua valendo.
+- **Importar planilha de pedidos:** a ordem de um fornecedor inativo vai para *Linhas ignoradas* com a frase do pedido; as outras entram.
+  Se o CNPJ (ou o nome) bater com dois cadastros — o antigo inativo e um novo ativo —, o pedido vai para o **ativo**.
+
+### Por baixo do capô
+
+- Quem decide é o servidor: criar ou trocar para fornecedor inativo dá recusa mesmo vindo de uma tela aberta antes da inativação ou de
+  outro caminho. Manter o **mesmo** fornecedor gravado passa (o molde do grupo homologado).
+- O **Gerar pedido** da cotação continua com a frase dele (*"…antes de gerar o pedido"*) e passou a reconhecer o status escrito com outra
+  caixa ou espaço sobrando, como as portas novas.
+- Até aqui isso estava declarado desde a Etapa 40 (D5: "um pedido pode citar fornecedor inativo"); três testes antigos que congelavam o
+  "inativo aceito" mudaram de lado.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Pedido e cotação novos ofereciam o fornecedor inativo, sem marca | Só os ativos na lista |
+| Pedido/cotação para fornecedor inativo gravava | Recusado, com a frase que diz como reativar |
+| Pedido antigo de fornecedor que ficou inativo: nada indicava | Aparece *"(inativo)"* com aviso, e continua salvando |
+| Importação gravava pedido para fornecedor inativo | A ordem dele vai para *Linhas ignoradas*; com cadastro duplicado, vai para o ativo |
+| Gerar pedido de cotação de inativo: recusado | Igual |
+
+### As regras, com o cenário exato
+
+- **RN-303.01** — Inative o fornecedor *X* (Compras → Fornecedores → lápis → Status *Inativo* → Salvar). Com uma tela de **Novo pedido**
+  aberta **antes** disso, escolha *X*, inclua um item e salve → *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo
+  no pedido"*, e nada é gravado. Abrindo **Novo pedido** de novo, *X* não está mais na lista.
+- **RN-303.02** — Abra (lápis) um pedido antigo de *X* → *"⟨X⟩ (inativo)"* escolhido e o aviso embaixo → mude a observação → **Salvar** →
+  salva. Troque para um fornecedor ativo e volte para *X*: a opção continua lá. Outro fornecedor inativo nunca aparece.
+- **RN-303.03** — O mesmo na cotação, com *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo na cotação"*.
+- **RN-303.04** — Cotação de *X* → **Gerar pedido** → *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de gerar o pedido"*
+  (como antes).
+- **RN-303.05** — Importe uma planilha com uma ordem de *X* e outra de um fornecedor ativo → um pedido entra; as linhas de *X* aparecem em
+  *Linhas ignoradas* com a frase do pedido.
+- **RN-303.06** — A lista *Fornecedor* do pedido e da cotação: só ativos; o gravado inativo marcado *(inativo)*, com o aviso.
+
+### Roteiro de teste manual (clicável)
+
+1. **Compras → Pedidos de Compra → Novo Pedido**, escolha um fornecedor *X*, inclua um item, salve. Anote o número.
+2. **Compras → Fornecedores** → lápis em *X* → Status *Inativo* → Salvar.
+3. **Compras → Pedidos de Compra → Novo Pedido** → abra a lista *Fornecedor* → **Confira** que *X* não aparece.
+4. Volte à lista de pedidos → lápis no pedido do passo 1 → **Confira** *"X (inativo)"* escolhido e o aviso amarelo embaixo → mude a
+   observação → **Salvar pedido** → salva.
+5. **Compras → Cotações → Nova Cotação** → **Confira** que *X* não aparece na lista.
+6. **Compras → Fornecedores** → reative *X* → **Novo Pedido** → *X* volta à lista.
+
+### O que a etapa NÃO cobre
+
+- A lista de fornecedores (**Compras → Fornecedores**) continua mostrando os inativos, com o selo e o filtro — é onde se reativa.
+- O fornecedor inativado enquanto um pedido está aberto na tela continua na lista daquela tela até recarregar; salvar leva a recusa do
+  servidor (com a frase), sem gravar.
+- O recebimento contra o pedido de um fornecedor que ficou inativo continua normal (o que foi pedido chega).
+- A coluna *Fornecedor_id* da planilha, se vier, continua valendo como está escrita: se apontar para o cadastro inativo, a ordem vai para
+  *Linhas ignoradas* mesmo havendo outro ativo com o mesmo CNPJ.
 
 ## Etapa 281 — A lixeira some da cotação que já virou pedido (2026-11-30)
 

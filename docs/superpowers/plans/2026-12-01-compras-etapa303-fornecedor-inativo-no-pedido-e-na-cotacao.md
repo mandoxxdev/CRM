@@ -31,7 +31,8 @@ está escolhida em duas portas vizinhas; esta etapa a estende às outras.
 - `cotacaoService.js:115` (`criarCotacao`) e `:137` (`atualizarCotacao`) usam o mesmo `assertFornecedor`. `gerarPedidoDaCotacao`
   (:193-195) já recusa: *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de gerar o pedido"* (`FORNECEDOR_INATIVO_CONVERSAO`).
 - `fornecedores.status`: `'ativo' | 'inativo'` pelo `PUT` (Zod), `NULL` no legado — e `NULL` conta como ativo em todo lugar
-  (`FornecedoresDoGrupo`, `FornecedoresDoMaterial.js:46`, aux do recebimento).
+  (`FornecedoresDoGrupo`, `FornecedoresDoMaterial.js:46`, aux do recebimento). **Corrigido pela Fase 2: o aux do recebimento NÃO conta
+  `NULL` como ativo** (`receiptService.js:3182`, `WHERE status = 'ativo'` — o manual 14c.3 já dizia isso); a frase acima estava errada nele.
 - Tela: `PedidoCompraForm.js:477` e `CotacaoForm.js:90` carregam `GET /compras/fornecedores` (traz `status`) e listam todos
   (`:961`, `:255`). O F2 (`FornecedorModal`) cria sempre ativo.
 - Testes que congelam "inativo aceito" e mudam de lado: `comprasCotacaoRotas.api.test.js` (3) e
@@ -46,8 +47,10 @@ está escolhida em duas portas vizinhas; esta etapa a estende às outras.
   (Etapa 103: "o mesmo valor passa"). **Descartado:** recusar também o mesmo (travaria pedido antigo); só avisar sem recusar (o servidor
   seria a única porta que deixa, e a importação de planilha passaria calada).
 - **B98 — a importação de planilha segue a mesma regra**: o grupo cujo fornecedor está inativo vai para *Ignorados* com a mensagem do
-  pedido (pela defesa que já existe em volta de `criarPedido`); os outros grupos entram. **Descartado:** procurar um fornecedor ativo de
-  mesmo nome antes do inativo (mudaria qual fornecedor a planilha escolhe — sem pedido de ninguém).
+  pedido (pela defesa que já existe em volta de `criarPedido`); os outros grupos entram. **Revisto na Fase 2:** este parágrafo descartava
+  "procurar um fornecedor ativo de mesmo nome antes do inativo"; o revisor mostrou que o único caso em que a escolha muda (dois cadastros
+  do mesmo CNPJ/nome, o antigo inativo) é exatamente o que passaria a falhar sempre. **Escolhido:** o ativo vem primeiro
+  (`ORDER BY` inativo por último, depois `id`); a coluna `Fornecedor_id`, se vier, continua valendo como escrita.
 
 ## Regras de negócio
 
@@ -68,9 +71,11 @@ está escolhida em duas portas vizinhas; esta etapa a estende às outras.
 - **RN-303.06** — Tela do pedido e da cotação: o seletor *Fornecedor* lista só os ativos (`status` `NULL` conta como ativo). Se o
   documento aberto para edição já tem um fornecedor inativo, ele aparece na lista como `<razão social> (inativo)` e, com ele
   selecionado, aparece abaixo o aviso (`data-testid="aviso-fornecedor-inativo"`):
-  - pedido: *"Fornecedor inativo — o pedido pode ser salvo com ele, mas não pode ser trocado para outro inativo. Para usá-lo em pedidos
-    novos, reative-o em Compras → Fornecedores."*
-  - cotação: o mesmo com "a cotação" / "cotações novas".
+  - pedido: *"Fornecedor inativo — o pedido pode ser salvo com ele, mas ele não pode ser escolhido em pedidos novos. Para voltar a
+    usá-lo, reative-o em Compras → Fornecedores."*
+  - cotação: *"Fornecedor inativo — a cotação pode ser salva com ele, mas ele não pode ser escolhido em cotações novas. Para voltar a
+    usá-lo, reative-o em Compras → Fornecedores."*
+  (Literal revista na T2: a do rascunho, "não pode ser trocado para outro inativo", era confusa.)
   Trocar para um ativo tira o fornecedor inativo da escolha? **Não**: a opção do gravado continua na lista (dá para voltar a ele).
   Fornecedor inativo que **não** é o gravado nunca aparece.
 
@@ -92,9 +97,60 @@ Contratos: nenhuma rota nova; dois 400 novos com as literais acima. `GET /api/co
 
 | # | Task | Tipo | Estado |
 |---|---|---|---|
-| T1 | Servidor: `assertFornecedorAtivo(db, id, mensagem, idGravado)` em `pedidoCompraService` (criar/atualizar pedido) e `cotacaoService` (criar/atualizar cotação); teste novo `server/tests/api/comprasFornecedorInativo.api.test.js` (RN-303.01 a 05, incluindo a integração importação + gerar pedido); os dois testes antigos mudam de lado | tronco | — |
-| T2 | Tela: filtro e marca "(inativo)" + aviso em `PedidoCompraForm.js` e `CotacaoForm.js`; testes `(303a)`… nos dois `.test.js` | galho (contra o contrato acima) | — |
-| T3 | Fechamento (novidades de compras, spec/mapa, manual, plano, estimado × realizado) | — | — |
+| T1 | Servidor: `assertFornecedorAtivo(db, id, mensagem, idGravado)` em `pedidoCompraService` (criar/atualizar pedido) e `cotacaoService` (criar/atualizar cotação); teste novo `server/tests/api/comprasFornecedorInativo.api.test.js` (RN-303.01 a 05, incluindo a integração importação + gerar pedido); os dois testes antigos mudam de lado | tronco | feita `7b6884a2` |
+| T2 | Tela: filtro e marca "(inativo)" + aviso em `PedidoCompraForm.js` e `CotacaoForm.js`; testes `(303a)`… nos dois `.test.js` | galho (contra o contrato acima) | feita `aaae225b` |
+| T3 | Fechamento (novidades de compras, spec/mapa, manual, plano, estimado × realizado) | — | feita (commit de fechamento) |
 
-Integração entre galhos: o cenário (6) de T1 entra pela rota de importação e pelo "Gerar pedido" (as duas portas que chamam
+Integração entre galhos: o cenário (5) de T1 entra pela rota de importação e pelo "Gerar pedido" (as duas portas que chamam
 `criarPedido` por dentro) e pela rota direta — a regra mora no serviço, então a prova é que as três portas a herdam.
+
+## Execução (2026-12-01)
+
+- **Fase 2** (um revisor fresco, as quatro perguntas). Achados, todos incorporados:
+  1. **Bloqueante — teste que quebraria e não estava listado:** `comprasCotacaoGerarPedido.api.test.js` (5) cotava com o fornecedor já
+     inativo; passa a cotar ativo e inativar depois (o caso real). Também `comprasCotacaoRotas.api.test.js` (7) trocava para o inativo:
+     passa a trocar para um terceiro, ativo.
+  2. **Importante — importação com cadastro duplicado:** com `ORDER BY id` o mais antigo (inativo) era escolhido e a linha iria para
+     *Ignorados* mandando reativar o cadastro errado. B98 revista: o ativo vem primeiro (cenário (6)).
+  3. **Importante — onde mora o filtro da tela:** filtrar o estado sumiria com o fornecedor do pedido recebido (endereço, documento).
+     O filtro é só na montagem das opções (`fornecedoresParaEscolha.js`); `status` ausente (o F2 devolve sem) conta como ativo.
+  4. **Menor — fato errado no "Medido antes":** o aux do recebimento não conta `NULL` como ativo (corrigido acima, dizendo que estava errado).
+  5. **Menor — o "Gerar pedido" comparava `=== 'inativo'` estrito:** normalizado como a guarda nova (cenário (7)).
+- **T1 (`7b6884a2`)** — RED medido antes (4 de 5 vermelhos; o (4) já passava: a regra do "Gerar pedido" é anterior). Controle positivo,
+  8 sabotagens por `perl` com âncora contada (1) e `md5sum` antes/depois/restaurado: sem recusa; ignora o gravado; gravado sempre passa;
+  sem normalizar; `ORDER BY id`; "Gerar pedido" estrito; criar sem guarda; PUT da cotação sem guarda — todas vermelhas no cenário certo.
+- **T2 (`aaae225b`)** — testes (303a)/(303b) nos dois formulários; 8 sabotagens (sem filtro, ignora gravado, sem marca, `NULL` como
+  inativo, sem aviso no pedido/na cotação, sem guardar o gravado no pedido/na cotação), todas vermelhas no cenário certo. Divergência:
+  a literal do aviso foi reescrita (a do rascunho era confusa) — RN-303.06 acima já traz a final.
+- **Fase 5 (`6c091805`)** — um revisor adversarial com sondas executadas: nenhum defeito no código; dois furos de teste reproduzidos e
+  fechados (o legado `'Inativo '` no duplicado da importação e na lista da tela — `ORDER BY status` cru e `=== 'inativo'` estrito
+  passavam verde; agora vermelhos). Um achado baixo **não corrigido, declarado** (B98 e "não cobre" das novidades): a coluna
+  `Fornecedor_id` da planilha apontando para o cadastro inativo vale como escrita, mesmo com outro ativo de mesmo CNPJ. Duas suspeitas não
+  reproduzidas: a corrida entre ler o status e gravar (janela de milissegundos, sem transação — como o resto do Compras) e nome com
+  dígitos casando CPF/CNPJ de outro (comportamento anterior).
+
+- **Verificação final** (depois do último conserto, `6c091805`, cada suíte sozinha): `NODE_OPTIONS=--max-old-space-size=4096 npm run test:api`
+  **718/722 arquivos** — as 4 que falham são as aceitas, de outro desenvolvedor (`listasNotificacoesPortao`, `propostaBilingueTemplate`,
+  `propostaModeloPortao`, `propostaPdfExigeLogin`), nenhuma de Compras; `test:almoxarifado` 44/44; `test:validation` 4/4, `test:safealter`
+  3/3, `test:sqlite` 16/16; client `CI=true npx react-scripts test --watchAll=false --maxWorkers=2` **287/287 suítes, 3630/3630 testes**;
+  build `Compiled successfully`.
+
+## Próxima tarefa detalhada
+
+A fila do Compras (`specs/modulo-compras/README.md`, tabela) continua sem item executável: o **9** espera a compradora. Da lista "O que
+ainda NÃO existe em Compras depois da 41", medir antes de prometer (Fase 0):
+- **`cidade`/`estado`/`cep` na tela** está provavelmente **desatualizado**: `client/src/components/compras/FornecedorFicha.js` tem 21
+  ocorrências de `cidade|cep` (medido em 01/12/2026, não aberto). Confirmar e riscar o item dizendo que estava desatualizado.
+- **Comparar cotações** continua a candidata de valor (1ª parte: as cotações de um material lado a lado, só leitura) — mas o histórico de
+  preços do material (Etapa 214, `HistoricoDePrecos.js`) já mostra cotações e pedidos por fornecedor: medir o que falta antes de estimar.
+- Ponto de atenção herdado desta etapa: `assertFornecedorAtivo(db, id, mensagem, idGravado)` (`pedidoCompraService.js`) é a guarda para
+  qualquer porta nova que grave fornecedor em documento de compra — passe o fornecedor gravado como `idGravado` na edição. Na tela, use
+  `fornecedoresParaEscolha(lista, idGravado)` + `rotuloDoFornecedor` (`client/src/components/compras/fornecedoresParaEscolha.js`).
+
+### Retro
+
+- Rodadas de correção até verde: 1 (Fase 5, só testes).
+- Achados da revisão: Fase 2, 5 reais (1 bloqueante de teste), 0 ruído; Fase 5, 2 reais (furos de teste) + 1 baixo declarado, 0 ruído.
+- Paralelismo: nenhum galho em paralelo de fato (T2 depois de T1, mesma árvore); os revisores rodaram enquanto o executor escrevia testes
+  e documentos.
+- Defeito que escapou: — (preencher na próxima etapa).
