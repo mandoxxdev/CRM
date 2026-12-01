@@ -63,6 +63,9 @@
 - **RN-291.10 (as teclas da rajada)** — Fora de campo, a partir do momento em que a rajada já começa por `http`, cada tecla de caractere dela é
   segurada também (`preventDefault` + `stopPropagation`): no Firefox a `/` fora de campo abre a busca rápida da página e roubaria o resto do
   link; e o `/` do AltGr chega com Ctrl e abriria a Ajuda.
+- **RN-291.11 (o soluço do leitor; Fase 5)** — Depois que a rajada já começou por `http`, uma tecla (ou o Enter) que chega com até **500 ms** de
+  pausa ainda continua a leitura, no máximo **3** vezes por leitura; mais que isso, ou pausa maior, recomeça. Antes do `http` não há tolerância
+  (a régua de 80 ms decide o começo). Sem isto, o leitor com atraso no Enter tinha o link segurado e perdido, e o Enter ia para o botão.
 
 ## Textos literais (congelados)
 
@@ -78,7 +81,7 @@
   'MAIUSCULAS' | null`. O Scanner passa a usá-la (uma regra só para câmera, campo e ouvinte global).
 
 `client/src/utils/leitorQrGlobal.js` (puro, sem React):
-- `LIMITE_ENTRE_TECLAS_MS = 80`, `MINIMO_DE_CARACTERES = 12`.
+- `LIMITE_ENTRE_TECLAS_MS = 80`, `MINIMO_DE_CARACTERES = 12`, `PAUSA_TOLERADA_MS = 500`, `MAXIMO_DE_PAUSAS = 3` (RN-291.11, Fase 5).
 - `ehCampoDeDigitacao(el) → boolean` — `INPUT` de tipo que aceita texto (tudo menos `button`, `submit`, `reset`, `checkbox`, `radio`, `file`,
   `image`, `range`, `color`, `hidden`), `TEXTAREA`, `SELECT`, conteúdo editável.
 - `haFormularioOuJanela(alvo, doc = document) → boolean` (RN-291.08).
@@ -111,8 +114,11 @@ dentro do `<Router>` e do `AuthProvider`.
   "integração que cruza galhos": ouvinte real + `corrigirCaixaDoLink` + `parseQrDestino` + o roteador, sem mock entre eles. **12 cenários.** Controle positivo: 7 sabotagens (sem segurar, sem a guarda da
   sessão, saída sem `true`, sem a guarda do formulário, sem o aviso de caixa, sem o aviso de não etiqueta, ouvinte na bolha), todas vermelhas.
   Divergência: o botão recebe as três primeiras teclas (`h`, `t`, `t` — antes de saber que é link); o teste afirma exatamente isso.
-- [ ] **T4** — verificação: Jest do client inteiro e `CI=true` build. Servidor intocado → sem `test:api`.
-- [ ] **T5** — fechamento (`fechar-etapa`).
+- [x] **T3b (Fase 5)** `d0137a64` — RN-291.11 (o Enter atrasado e a pausa no meio), a janela escondida por CSS não conta, cenários do limite de
+  4096 teclas e do `input image`. Controle positivo: 7 sabotagens, 6 vermelhas; a guarda do atributo `hidden` não caiu (o `display:none` que o
+  navegador e o jsdom dão a ele já é pego pelo laço) — **removida por redundante**.
+- [x] **T4** — verificação: Jest do client inteiro e `CI=true` build (números na seção Verificação). Servidor intocado → sem `test:api`.
+- [x] **T5** — fechamento (`fechar-etapa`).
 
 ## Fase 2 (revisor fresco, 01/12) — 10 achados
 
@@ -137,3 +143,64 @@ dentro do `<Router>` e do `AuthProvider`.
 - Não usar `e.timeStamp` (o jsdom não o liga aos fake timers): o relógio é `Date.now`, injetável.
 - Janela "sempre montada e só escondida" com `modal-overlay` bloquearia o ouvinte na tela inteira — as janelas do sistema são desenhadas só
   quando abertas (`{aberto && …}`); conferir na Fase 5.
+
+## Fase 5 (revisor fresco, adversarial, 01/12; cenários executados em Jest com o ouvinte real) — `d0137a64`
+
+1. **Importante, corrigido** — leitor com o Enter 100 ms depois da última tecla e o foco num botão: 69 de 72 teclas seguradas, nada abria,
+   nenhum aviso, e o Enter chegava ao `onKeyDown` do botão (no navegador, aperta). **RN-291.11.**
+2. **Importante, corrigido** — uma pausa de 90 ms no meio do link recomeçava a rajada: as 51 teclas seguintes passavam sem ser seguradas e o
+   `identificarAtalho` devolvia `ajuda` (a barra do AltGr). **RN-291.11.**
+3. **Menor, corrigido** — o limite de 4096 teclas e o `input image` sem cenário (sabotagem passava verde). Cenários novos.
+4. **Menor, corrigido** — janela montada e escondida por CSS (`display:none`) bloquearia a leitura na tela inteira. Nenhuma das de hoje é assim
+   (todas só desenhadas abertas — o revisor conferiu), mas era armadilha: só a janela visível conta agora.
+5. **Não reproduzidos (registrados):** Firefox com "procurar ao digitar" ligado (a primeira tecla `h`, ainda não segurada, abriria a busca —
+   precisa de navegador); leitor que termina com CR+LF como Ctrl+J; aspas como tecla morta no ABNT2 (os links não têm aspas).
+   `busca-global-overlay` (a Busca do Ctrl+K) não casa com o seletor de janela: só importa se o foco sair do campo dela.
+
+Não quebrou (tentado pelo revisor): as réguas no limite (80/81 ms, 11/12 caracteres, a pausa no meio, o Enter a 80 ms), Shift+Enter e Enter do
+teclado numérico (abrem), Ctrl+Enter (zera e passa — leitor não manda), a leitura dentro do "Confirmar endereço lido" numa janela (0 teclas
+seguradas, o campo recebe o texto inteiro), digitação rápida de gente fora de campo (só segura a partir do `p`, sem efeito fora de campo), os
+atalhos do `Layout` (bolha do `window`, bloqueados nas teclas seguradas), o editor da proposta (iframe, o ouvinte não vê), o ouvinte das
+maiúsculas (não escuta `keydown`), os outros ouvintes de `keydown` (F2, setas).
+
+## Divergências do plano
+
+- Régua de 50 ms → 80 ms antes do código (Fase 2, B1695); o detector ganhou o retorno `{ segurar }` e a função `haFormularioOuJanela`, que o
+  primeiro contrato não tinha (Fase 2, achados 1 e 2).
+- A RN-291.01 dizia "no máximo 80 ms ... e entre a última e o Enter" para a rajada inteira; a Fase 5 mostrou que o leitor com soluço perdia o link
+  e soltava o Enter no botão. **RN-291.11** acrescentada depois do código (`d0137a64`); o cenário "Enter a 81 ms não fecha" virou "Enter a 501 ms
+  não fecha".
+- As três primeiras teclas (`h`, `t`, `t`) chegam ao elemento com foco — antes de saber que é link não há o que segurar. Num botão não fazem
+  nada; os testes afirmam exatamente isso.
+- A guarda do atributo `hidden` (Fase 5) foi tirada por redundante: o controle positivo não caiu porque o `display:none` do navegador já a cobre.
+
+## Próxima tarefa detalhada
+
+**Voltar à fila do almoxarifado: D (289) 1** — a parte **automática** de um item com série (o que passa do que foi separado de uma prateleira)
+sai pelo lote das séries sem prateleira e pode ser recusada depois de baixar a parte separada (~1h, motor). A descrição completa está na "Próxima
+tarefa detalhada" do plano da 290 (que a apontou e não a tocou) e no item (289) 1 da letra D de `docs/almoxarifado-novidades-por-etapa.md`.
+Esta etapa não tocou em entrega nem em servidor.
+
+- **Leitor USB, item 3 (a busca entende o link):** dispensável desde esta etapa; só se o uso com o leitor real mostrar leituras com o cursor na
+  busca. Contrato pronto: `destinoDoTextoLido(texto) → { destino, forma } | null` (`client/src/utils/scannerDestino.js`).
+- **F (279) e F (291):** o teste com o leitor de verdade — os roteiros das duas etapas no guia, quando o aparelho chegar. Se o leitor tiver
+  soluço maior que 500 ms ou mais de 3 pausas, as réguas são as constantes de `client/src/utils/leitorQrGlobal.js`.
+- **O que já está pronto e não reabre:** o campo do Scanner (279) e o ouvinte de qualquer tela (291): a rajada, os campos, o formulário/janela, a
+  sessão, o Caps Lock, o Enter e as teclas seguradas.
+
+## Verificação (medida sobre o último conserto, `d0137a64`; o fechamento só mexe em documentos)
+
+- Jest do client inteiro (`CI=true npx react-scripts test --watchAll=false --maxWorkers=2`): **277/277 suítes, 3561/3561 testes**.
+  `leitorQrGlobal.test.js` 23/0 e `LeitorQrGlobal.test.js` 13/0 (36 nos dois), `scannerDestino.test.js` 18/0, `ScannerAlmoxarifado.test.js` 18/0.
+- `CI=true npx react-scripts build`: **Compiled successfully**.
+- Servidor: `git diff --stat 8808f07a HEAD -- server/` vazio — **não mudou**; `test:api` e as outras suítes do servidor **não rodadas** (nada a
+  provar ali).
+- Nenhum clique no navegador; leitor USB real não testado (F (291)).
+
+## Retro (4 números)
+
+- Rodadas de correção até verde: 2 (a execução do plano revisto; a Fase 5 — o Enter atrasado e a pausa no meio).
+- Achados: Fase 2 — 10 (4 importantes, 6 menores; 8 aceitos, 2 só registrados), ruído 0; Fase 5 — 4 reproduzidos (2 importantes corrigidos, 2
+  menores corrigidos) + 3 não reproduzidos registrados, ruído 0.
+- Paralelismo: a Fase 2 rodou enquanto a T1 era escrita; a Fase 5 enquanto a documentação era escrita; um tronco só.
+- Defeito que escapou: (preencher na etapa seguinte). Da 290: nenhum novo.

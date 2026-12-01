@@ -5,7 +5,7 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 290 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 291 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 30/11/2026: Etapa 281 (Compras) fechada** — na lista de cotações a lixeira só aparece na cotação que ainda não gerou
 > pedido, como o *Gerar pedido* (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 281; decisão B96 de lá).
@@ -15,7 +15,12 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o
 > próximo era o item 5 (saída com lote valida a prateleira do lote, C543) — **feito na Etapa 239**, abaixo.
 >
-> **O desenvolvimento parou aqui: Etapa 290 fechada — 2026-12-01** (Comercial e Fábrica). **O Salvar dos detalhes da OS grava, e o lembrete
+> **O desenvolvimento parou aqui: Etapa 291 fechada — 2026-12-01.** **O leitor de QR por USB abre a etiqueta em qualquer tela:** com o
+> cursor fora dos campos, ler a etiqueta abre o material, lote, série, localização ou retalho, sem abrir o Scanner; com o cursor num campo, a
+> leitura continua indo para o campo; num formulário em uso ou com uma janela aberta, não troca de tela e avisa. **Sem consulta antes do deploy.**
+> **Nenhum clique foi dado e o leitor de verdade não foi testado** (roteiro na seção da 291). **Onde parou, exatamente:** a **291 está fechada**;
+> a próxima está no fim do plano da 291.
+> *Antes:* **Etapa 290 fechada — 2026-12-01** (Comercial e Fábrica). **O Salvar dos detalhes da OS grava, e o lembrete
 > de proposta no calendário abre só o lembrete:** na tela de detalhes da Ordem de Serviço, o **SALVAR ALTERAÇÕES** grava as especificações
 > técnicas alteradas dos itens — aparecem ao reabrir e no PDF gerado depois (**C563**); no calendário de **Atividades**, o clique no lembrete de
 > uma proposta abre só a janela do lembrete (**C564**). **Sem consulta antes do deploy.** **Nenhum clique foi dado** (roteiro na seção da 290).
@@ -7596,6 +7601,47 @@ calado).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor) provam,
 escrito para você conferir à mão — em especial o passo 1 pela conferência da nota não foi medido na tela.
+## Etapa 291 — O leitor de QR por USB abre a etiqueta em qualquer tela (ENTREGUE — 2026-12-01)
+
+**Em uma frase:** o leitor de QR de mesa ou pistola passa a funcionar sem abrir o Scanner — com o cursor fora dos campos, ler a etiqueta em
+qualquer tela abre o material, lote, série, localização ou retalho; com o cursor num campo, a leitura continua indo para o campo, como antes.
+
+| Antes | Agora |
+|---|---|
+| Fora do Scanner, o leitor "digitava" no vazio e nada abria | Com o cursor fora dos campos, a etiqueta abre de qualquer tela |
+| O Enter do leitor apertava o botão que estivesse selecionado (ex.: o **Salvar** recém-clicado) | O Enter da leitura é segurado: não aperta botão nenhum |
+| Leitor com Caps Lock fora do Scanner: nada | Abre corrigido, com o mesmo aviso do Scanner |
+| — | QR de fora do almoxarifado lido numa tela qualquer: *"O leitor leu um QR que não é etiqueta do almoxarifado (ou o leitor está com o teclado configurado errado) — por segurança, nada foi aberto."* |
+| — | Leitura com um formulário em uso ou uma janela aberta: não troca de tela e avisa |
+| Cursor num campo (busca, **Confirmar endereço lido**, o campo do Scanner): o link ia para o campo | Igual — de propósito |
+| — | Leitor sem fio ou com atraso no Enter: até três pausas de até meio segundo depois do `http` não interrompem a leitura |
+
+**Roteiro de teste manual (≈5 min, num computador; sem o leitor, "digitar como o leitor" não dá — uma pessoa não digita a 80 ms por tecla.
+Para simular sem o aparelho, use um programa de texto automático, ex.: o recurso de "digitar texto" de um teclado virtual, ou espere o leitor):**
+
+1. Entre como **administrador** e monte o link de uma etiqueta de material: `http://localhost:3000/almoxarifado/materiais?material_id=<id>`
+   (ou gere a etiqueta em **Materiais** e leia o QR com o celular só para copiar o link).
+2. **Com o leitor USB (não executado — o aparelho ainda não foi comprado):** abra **Almoxarifado → Dashboard**, clique num espaço vazio da página
+   e leia a etiqueta. **Confira:** abre a lista de Materiais só com aquele material, sem passar pelo Scanner.
+3. Abra **Movimentações → Nova** (ou a janela de entrega) e clique no campo **Confirmar endereço lido**; leia a etiqueta de uma localização.
+   **Confira:** o endereço entra no campo, como antes, e a tela **não** troca.
+4. No mesmo formulário, marque uma caixa (ou clique num botão do formulário, sem sair dele) e leia a etiqueta. **Confira:** a tela não troca e
+   aparece *"Leitura do QR não aberta: há um formulário ou uma janela aberta nesta tela. Se a leitura era para um campo, clique nele e leia de
+   novo."*; nenhum botão foi apertado.
+5. Numa tela de lista, clique no botão **Atualizar** (ou outro botão fora de formulário) e leia uma etiqueta. **Confira:** a etiqueta abre e o botão
+   não foi apertado de novo.
+6. Ligue o Caps Lock, clique num espaço vazio e leia a etiqueta de um lote. **Confira:** abre o lote e aparece *"O leitor mandou o link com as
+   letras invertidas (Caps Lock ligado?) e ele foi corrigido. Desligue o Caps Lock."*
+7. Leia um QR qualquer de fora (um site). **Confira:** nada abre e aparece *"O leitor leu um QR que não é etiqueta do almoxarifado (ou o leitor
+   está com o teclado configurado errado) — por segurança, nada foi aberto."*
+8. **Sem o leitor:** digite à mão, num espaço vazio da página, `http://localhost:3000/almoxarifado/mapa` e Enter. **Confira:** nada acontece
+   (digitação de gente não é leitura). No Firefox, repita o passo 2 — a barra de busca rápida da página **não** deve abrir.
+
+**O que esta etapa NÃO cobre:** ler **dentro** de um campo de busca e abrir o item (item 3 do planejamento, ficou dispensável — clique fora do
+campo e leia); leitor que termina com Tab em vez de Enter; a tela de login; leitor em teclado que não seja ABNT2 (limitação **D (291)** do
+documento de novidades). *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos provam (o ouvinte de
+verdade, a correção do Caps Lock, a regra de só abrir o Almoxarifado e o roteador), escrito para você conferir com o aparelho — **F (291)**.
+
 ## Etapa 290 — O Salvar dos detalhes da OS grava, e o lembrete de proposta no calendário abre só o lembrete (ENTREGUE — 2026-12-01)
 
 **Em uma frase:** na tela de detalhes da Ordem de Serviço, o **SALVAR ALTERAÇÕES** dizia que tinha salvo as especificações técnicas dos itens sem

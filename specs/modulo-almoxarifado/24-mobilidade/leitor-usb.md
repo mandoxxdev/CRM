@@ -1,7 +1,10 @@
-# Leitor de QR por USB (leitor que "digita") — item 1 entregue (Etapa 279)
+# Leitor de QR por USB (leitor que "digita") — itens 1 e 2 entregues (Etapas 279 e 291)
 
-> **Status: 🟡 item 1 ENTREGUE (Etapa 279, 30/11/2026, `13c8534b..`) — a tela Scanner aceita o leitor USB; os itens 2 e 3
-> (opcionais) não foram feitos.** Esta linha dizia "🔴 PLANEJADO, nada feito". Pedido do André antes de comprar a impressora de
+> **Status: 🟡 itens 1 e 2 ENTREGUES — o item 1 na Etapa 279 (30/11/2026, `13c8534b..`: a tela Scanner aceita o leitor USB) e o
+> item 2 na Etapa 291 (01/12/2026, `e3cd5d21..`: o leitor abre a etiqueta em qualquer tela, com o foco fora dos campos); o item 3 (opcional)
+> ficou dispensável e não foi feito. Falta o teste com um leitor de verdade (F (279), F (291)) para virar 🟢.** Esta linha dizia, antes da 279,
+> "🔴 PLANEJADO, nada feito", e, até a 291, "os itens 2 e 3 (opcionais) não foram feitos". Plano da 291:
+> `docs/superpowers/plans/2026-12-01-almoxarifado-etapa291-leitor-de-qr-em-qualquer-tela.md`. Pedido do André antes de comprar a impressora de
 > etiquetas e o leitor. Plano: `docs/superpowers/plans/2026-11-30-almoxarifado-etapa279-leitor-de-qr-usb.md`. Estimativa: `docs/estimativas/2026-11/estimativa_2026-11-30_leitor-de-qr-usb.txt`.
 > Feature-mãe: [README da 24](README.md) (o scanner pela câmera, Etapa 15).
 
@@ -54,7 +57,12 @@ etiqueta navega; texto de fora do almoxarifado é só mostrado; o campo existe c
 
 ### 2. (Opcional, depois da 1) Ler o QR em qualquer tela
 
-> **Não feito (opcional).** Fora da Etapa 279 por decisão da estimativa: o item 1 já destrava a compra.
+> **✅ Entregue na Etapa 291** — `1095e1f8` (uma regra só para quem lê QR: `destinoDoTextoLido`), `f0093080` (o detector da rajada),
+> `3893bdee` (o ouvinte `LeitorQrGlobal`, montado no `App.js`), `d0137a64` (Fase 5: o Enter atrasado e o soluço no meio da leitura). RN-291.01 a RN-291.11 no plano. Decidido (reversível): **com o foco num campo
+> nada muda** — a leitura fica no campo, como antes (**B1693**: o "Confirmar endereço lido" da movimentação e da entrega e o campo do Scanner
+> esperam o link ali dentro); com o foco **num formulário** (checkbox, botão dele) **ou uma janela aberta**, não abre, segura o Enter e avisa
+> (**B1694**: abrir perderia o que está sendo preenchido); rajada = 12 teclas ou mais a no máximo **80 ms** uma da outra (**B1695**); depois do `http`, até 3 pausas de até 500 ms, inclusive antes do Enter (RN-291.11).
+> O Enter da leitura e as teclas dela a partir do `http` são segurados (não apertam o botão com o foco nem abrem a busca rápida do Firefox).
 
 Ouvir o teclado na página inteira: uma rajada de teclas muito rápida (leitor) terminando em Enter e começando por
 `http` vira navegação, sem precisar abrir o Scanner. Cuidados: não disparar quando a pessoa digita num campo de formulário
@@ -63,6 +71,10 @@ Ouvir o teclado na página inteira: uma rajada de teclas muito rápida (leitor) 
 ### 3. (Opcional) Busca de Materiais/Lotes entende o link da etiqueta
 
 Colar ou ler o link no campo de busca abre o item (extrai `material_id`/`lote`/`serie`). Só se a 2 não for feita.
+
+> **Dispensável desde a Etapa 291 (não feito, continua opcional).** Com o item 2, ler a etiqueta com o cursor fora dos campos já abre o item
+> em qualquer tela. O que o item 3 ainda daria: ler **dentro** do campo de busca e abrir o item — hoje o link cai como texto na busca (B1693 deixa
+> os campos em paz de propósito). Só vale fazer se, no uso com o leitor de verdade, o pessoal ler com o cursor na busca.
 
 ## Requisitos do aparelho (para a compra)
 

@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-01):** **Etapa 290 fechada** (**o SALVAR ALTERAÇÕES dos detalhes da OS grava as especificações dos
+> **Onde o desenvolvimento está (2026-12-01):** **Etapa 291 fechada** (**o leitor de QR por USB abre a etiqueta em qualquer tela, com o cursor
+> fora dos campos — com o cursor num campo a leitura fica no campo, e com um formulário em uso ou uma janela aberta não troca de tela e avisa** —
+> item 2 da estimativa do leitor USB de 30/11, estimativa própria de 01/12; decisões **B1693** a **B1695**; limitação **D (291)**; verificação
+> **F (291)**, com o teste no leitor de verdade não executado; sem consulta antes do deploy). **Próxima:** fim do plano da 291 (a **D (289)** 1).
+> Antes: **Etapa 290 fechada** (**o SALVAR ALTERAÇÕES dos detalhes da OS grava as especificações dos
 > itens — aparecem ao reabrir e no PDF gerado depois —, e o lembrete de proposta no calendário de Atividades abre só a janela do lembrete** —
 > Comercial e Fábrica, estimativa própria de 01/12; **C563** e **C564** resolvidos; decisões **B1688** a **B1692**; limitação **D (290)**; verificação
 > **F (290)**; sem consulta antes do deploy). **Próxima:** fim do plano da 290 (a parte automática do item com série, **D (289)** 1, que a 290 não tocou).
@@ -5008,7 +5012,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16015,6 +16019,28 @@ recusado porque o instrumento não mede (situação, calibração vencida, ou *"
 busca os instrumentos de novo e devolve para *"— sem instrumento —"* a linha cujo instrumento sumiu ou não mede mais; o valor digitado fica.
 **Descartado:** só o aviso (o instrumento continuaria oferecido sem motivo, e o Salvar seguinte tomaria a mesma recusa). **Reversível.** `3f259dae`.
 
+**B1693 (NOVA, da Etapa 291; decisão do agente) — com o cursor num campo, o leitor de QR continua digitando no campo.** O item 2 do leitor USB
+(ler em qualquer tela) pedia para decidir o que fazer quando o foco está num campo de formulário. **Medido:** o leitor já é **esperado** dentro de
+campos — o **Confirmar endereço lido** da movimentação e da entrega recebe o link e tira o código dele, e o campo **Leitor de QR** do Scanner também.
+**Escolhido:** com o cursor num campo de digitação (texto, número, data, lista, busca, conteúdo editável), o ouvinte não faz nada — nem abre, nem
+segura o Enter. **Descartado:** (a) tirar o texto do campo e abrir a etiqueta (mexeria no formulário em preenchimento e quebraria a confirmação do
+endereço); (b) só avisar "a leitura caiu num campo" (o aviso apareceria justamente onde ler no campo é o gesto certo); (c) segurar o Enter do campo
+(o Enter é do formulário). Para abrir a etiqueta, clica-se num espaço vazio e lê-se de novo. **Reversível.** `f0093080`, `3893bdee`.
+
+**B1694 (NOVA, da Etapa 291, com a revisão do plano; decisão do agente) — com um formulário em uso ou uma janela aberta, a leitura não troca de
+tela.** Fora de campo mas com o foco numa caixa de marcar ou num botão de um formulário (ex.: marcou o item e leu a etiqueta pensando no
+**Confirmar endereço lido**), ou com uma janela aberta, abrir a etiqueta trocaria de tela e o que estava sendo preenchido se perderia.
+**Escolhido:** não abre, segura o Enter do leitor (não aperta o botão) e avisa *"Leitura do QR não aberta: há um formulário ou uma janela aberta
+nesta tela. Se a leitura era para um campo, clique nele e leia de novo."* Só conta janela visível. **Descartado:** abrir assim mesmo (perde o
+formulário); deixar o Enter passar (apertaria "Adicionar"/"Salvar" com a leitura de um QR). **Reversível.** `f0093080`, `3893bdee`, `d0137a64`.
+
+**B1695 (NOVA, da Etapa 291, com as duas revisões; decisão do agente) — o que conta como leitura: 12 teclas ou mais a no máximo 80 ms, e o
+soluço do leitor tolerado.** **Escolhido:** pelo menos 12 caracteres, no máximo 80 milésimos entre um e outro, começando por `http` e terminando em
+Enter; depois do `http`, até 3 pausas de até 500 ms (inclusive antes do Enter). **Descartado:** 50 ms (a primeira versão do plano — leitor sem fio
+ou com atraso no Enter passaria disso; o aparelho nem foi comprado) e 500 ms para a rajada inteira (a digitação de gente contaria desde a primeira
+tecla). Gente não digita 12 teclas a menos de 80 ms; e quem digitasse um link do almoxarifado fora de campo e desse Enter iria para ele de qualquer
+jeito. As réguas são constantes num lugar só, para ajustar com o leitor de verdade. **Reversível.** `f0093080`, `d0137a64`.
+
 **B1688 (NOVA, da Etapa 290; decisão do agente) — o SALVAR ALTERAÇÕES dos detalhes da OS grava, em vez de a edição sair da tela.** O C563: o botão
 só mostrava *"Alterações salvas com sucesso"*, sem chamar o servidor. O plano da 280 sugeria, como caminho reversível, tirar a edição. Medido: o
 lugar de gravar já existia — as observações do item da OS guardam as especificações (a criação da OS pelo Comercial grava ali), a tela as lê com
@@ -22638,6 +22664,11 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(291) O leitor de QR em qualquer tela, o que ficou de fora.** (1) Com o cursor num campo, a leitura vai para o campo (**B1693**) — inclusive na
+  busca de Materiais/Lotes, que não entende o link (item 3 do planejamento, dispensável desde esta etapa: clique fora do campo e leia). (2) As três
+  primeiras teclas da leitura (`htt`) chegam ao elemento com foco antes de se saber que é um link (num botão, não fazem nada); no Firefox com a
+  opção "procurar ao digitar" ligada (desligada de fábrica), o `h` abriria a busca da página — não medido. (3) Leitor que termina com Tab, a tela de
+  login, leitor em teclado que não seja ABNT2. (4) A Busca do Ctrl+K aberta não conta como janela: só importa se o cursor sair do campo dela.
 - **(290) Os detalhes da OS e o lembrete no calendário, o que ficou de fora.** (1) Na tabela de especificações dos detalhes da OS, um valor apagado
   (deixado em branco) some da tabela na hora; salvo assim, ele vale sobre o do produto — ao reabrir e no PDF a linha não aparece — e não há como
   trazê-lo de volta pela tela (para trocar um valor, selecione o texto e digite por cima). (2) OS sem itens próprios (os itens vêm só da proposta):
@@ -22712,7 +22743,9 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   digitado à mão (ex.: *01/05/0202*), que aparece como aviso vermelho e não salva — o resto só uma integração alcança.
 - **(279) O leitor de QR por USB, o que ficou de fora.** (1) O leitor só funciona com a tela **Scanner** aberta e o cursor no campo **Leitor de
   QR**: lido em outra tela, o endereço cai como texto no campo que estiver selecionado (ler em qualquer tela é o item 2 do planejamento,
-  opcional, não feito). (2) Duas etiquetas lidas em sequência rápida: a primeira abre a tela do item e a segunda cai nessa tela — uma leitura por
+  opcional, não feito). *(**O item 1 foi resolvido na Etapa 291** (B1693 a B1695): com o cursor fora dos campos, a leitura abre a etiqueta em
+  qualquer tela; com o cursor num campo, continua indo para o campo — a **(291)**. O item 2 também: a segunda leitura, na tela que a primeira
+  abriu, abre a dela se o cursor não estiver num campo.)* (2) Duas etiquetas lidas em sequência rápida: a primeira abre a tela do item e a segunda cai nessa tela — uma leitura por
   vez, voltando ao Scanner. (3) A busca de Materiais/Lotes não entende o endereço da etiqueta (item 3, opcional). (4) Leitor configurado em
   teclado que não seja ABNT2 troca `/ : ? & =` e nada abre — está nos requisitos de compra, não há o que corrigir no texto. (5) No "tudo
   maiúsculo", o código com letra minúscula no cadastro não volta (**B1661**) — e isso vale também para o **Caps Lock** numa etiqueta cujo
@@ -24498,6 +24531,11 @@ de verdade, em pasta vazia), a margem nas quatro portas (13 cenários) e o edito
 Etapa 139 no guia — numa proposta padrão, **Comercial → Propostas → Preview editável**, "+ cláusula" na CONSIDERAÇÃO FINAL, escrever,
 salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consideração final 5.26 na página de assinatura) e baixar o PDF
 (o mesmo); e "+ cláusula" deixada em branco + salvar (a consideração final continua 5.25).
+
+**(291) Nenhum clique foi dado, e o leitor USB de verdade não foi testado (o aparelho não foi comprado).** O ouvinte foi provado pelos testes
+  automáticos com as peças reais juntas (o ouvinte, a correção do Caps Lock, a regra de só abrir o Almoxarifado e o roteador; 36 cenários nos dois
+  arquivos), simulando o leitor tecla a tecla com o relógio controlado. Uma pessoa não digita no ritmo do leitor: o roteiro da Etapa 291 no guia
+  precisa do aparelho (ou de um programa que digite texto) — é o único que prova o ritmo real, o Enter e o teclado ABNT2.
 
 **(290) Nenhum clique foi dado.** A gravação foi provada pela rota (o servidor de verdade: grava, relê pelo que a tela lê, recusa o item de outra
   OS, o corpo inválido, as observações fora do formato, as duas telas abertas e quem não tem Comercial nem Fábrica) e a tela e o calendário pelos
@@ -47565,12 +47603,66 @@ de verdade — também numa criada com o tipo *Lembrete* — : abre a janela **E
 - O PDF já guardado só muda ao gerar de novo (como na Etapa 280).
 - Nenhum clique foi dado — **F (290)**.
 
+## Etapa 291 — O leitor de QR por USB abre a etiqueta em qualquer tela (2026-12-01)
+
+O leitor de QR de mesa ou pistola, que o almoxarifado vai comprar, funciona como um teclado: lê a etiqueta, "digita" o endereço dela e aperta
+Enter. Desde a Etapa 279 ele funcionava na tela **Scanner**, no campo **Leitor de QR**. Fora dela, a leitura se perdia — e o Enter do leitor
+apertava o botão que estivesse selecionado (depois de um **Salvar**, o foco fica no botão). Agora, com o cursor fora dos campos, ler a etiqueta
+em **qualquer tela** abre o item, sem passar pelo Scanner. Com o cursor num campo, a leitura continua indo para o campo: é ali que o **Confirmar
+endereço lido** da movimentação e da entrega espera a etiqueta. Item 2 da estimativa do leitor USB (30/11), estimativa própria de 01/12.
+Decisões do agente: **B1693** a **B1695**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Fora do Scanner, a leitura não abria nada | Com o cursor fora dos campos, abre a etiqueta de qualquer tela |
+| O Enter do leitor apertava o botão selecionado | O Enter da leitura é segurado |
+| Caps Lock fora do Scanner: nada | Abre corrigido, com o aviso do Scanner |
+| — | QR de fora do almoxarifado: aviso, nada abre |
+| — | Formulário em uso ou janela aberta: não troca de tela, avisa |
+| Cursor num campo: a leitura ia para o campo | Igual (**B1693**) |
+
+### As regras, com o cenário exato
+
+**1. A leitura (RN-291.01/.02/.11).** O sistema reconhece a leitura pelo ritmo: pelo menos 12 caracteres, no máximo 80 milésimos de segundo
+entre um e outro, começando por `http`; depois do `http`, até três pausas de até meio segundo, inclusive antes do Enter (**B1695**). Digitar à mão `http://localhost:3000/almoxarifado/mapa` e Enter num espaço vazio da
+página não faz nada — gente não digita assim. Com o leitor, num espaço vazio da página, a etiqueta de material abre a lista de Materiais só com
+aquele material.
+
+**2. O campo (RN-291.03, B1693).** Clique no **Confirmar endereço lido** de uma movimentação e leia a etiqueta da localização: o endereço entra
+no campo e a tela não troca, como antes.
+
+**3. O botão e o Firefox (RN-291.04/.10).** Clique em **Atualizar** numa lista e leia: a etiqueta abre e o botão não é apertado de novo. No
+Firefox, a barra de busca rápida da página não abre no meio da leitura.
+
+**4. Formulário ou janela (RN-291.08, B1694).** Com uma caixa de marcar de um formulário selecionada, ou uma janela aberta, a leitura não troca
+de tela: *"Leitura do QR não aberta: há um formulário ou uma janela aberta nesta tela. Se a leitura era para um campo, clique nele e leia de
+novo."*
+
+**5. Fora do almoxarifado (RN-291.05).** QR de um site qualquer: *"O leitor leu um QR que não é etiqueta do almoxarifado (ou o leitor está com o
+teclado configurado errado) — por segurança, nada foi aberto."*
+
+**6. Caps Lock (RN-291.04).** Com o Caps Lock ligado, a etiqueta de um lote abre corrigida, com *"O leitor mandou o link com as letras
+invertidas (Caps Lock ligado?) e ele foi corrigido. Desligue o Caps Lock."*
+
+### O que esta etapa NÃO cobre
+
+- Ler dentro do campo de busca e abrir o item (item 3, dispensável), o Tab no fim, a tela de login — **D (291)**.
+- O teste com o leitor de verdade — **F (291)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 291 entregue (2026-12-01):** **o leitor de QR por USB abre a etiqueta em qualquer tela, com o cursor fora dos campos** (item 2 do
+  leitor USB; estimativa própria de 01/12). Commits `e3cd5d21` (estimativa), `1095e1f8` (uma regra só para quem lê QR), `f0093080` (o detector da
+  rajada), `3893bdee` (o ouvinte em todas as telas), `821a7628` (o plano com a revisão do plano), `d0137a64` (a revisão final: o Enter atrasado e
+  a pausa no meio da leitura) e o fechamento. **O que é seu:** as **B1693** a **B1695** (reversíveis); a limitação **(291)** em D e a verificação
+  **(291)** em F (com o leitor). Sem consulta antes do deploy. **Próxima:** fim do plano da 291.
 
 - **Etapa 290 entregue (2026-12-01):** **o SALVAR ALTERAÇÕES dos detalhes da OS grava as especificações, e o lembrete de proposta no calendário
   abre só o lembrete** (Comercial e Fábrica; estimativa própria de 01/12; **C563** e **C564** resolvidos). Commits `dadf4a2d` (estimativa),
