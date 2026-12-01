@@ -1,0 +1,6 @@
+*Concluído — Compras: último preço comprado no pedido e na cotação*
+_01/12/2026_
+
+1. Último preço comprado ao lado do valor, com aviso de preço fora do comum — estimado 1h30 · realizado 45min
+
+*Total: estimado 1h30 · realizado 45min*

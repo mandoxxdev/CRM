@@ -17,9 +17,15 @@ Medido antes (Fase 0, sobre `978d8103`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Ultimo preco comprado abaixo do valor unitario no pedido e na cotacao, botao para usar, aviso de preco fora do comum (mais que o dobro / menos que a metade, mesma unidade) | 1h30 | Etapa 214 historico de precos 1,8 h (rota nova + tela); Etapa 304 0,7 h (so tela) | 1h30 | Etapa 308, `docs/superpowers/plans/2026-12-01-compras-etapa308-ultimo-preco-no-pedido-e-na-cotacao.md` | — | — | — | — |
+| 1 | Ultimo preco comprado abaixo do valor unitario no pedido e na cotacao, botao para usar, aviso de preco fora do comum (mais que o dobro / menos que a metade, mesma unidade) | 1h30 | Etapa 214 historico de precos 1,8 h (rota nova + tela); Etapa 304 0,7 h (so tela) | 1h30 | Etapa 308, `docs/superpowers/plans/2026-12-01-compras-etapa308-ultimo-preco-no-pedido-e-na-cotacao.md` | horas.js, grupo "Etapa 308" | 0,7 h | 45min | `29fa9ae7`, `d5d58267`, `3d6ac9d0`, `71be2347`, `74535f6c`, `40169450`, `21df8032` |
 
 Minimo de 45min por item (pedido do pacote).
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 308=Etapa 308|ultimo preco"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,7 h pelo horas.js (grupo "Etapa 308", depois do commit de fechamento `21df8032`), arredondada para cima: 45min.
+Estimado 1h30, realizado 45min: rota de leitura pequena e o molde do codigo do fornecedor para a tela; o grosso do tempo foi a suite inteira
+(que o horas.js nao conta como sessao). Conclusao para o WhatsApp: `conclusao_2026-12-01_ultimo-preco-no-pedido-e-na-cotacao.txt`.
