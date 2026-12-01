@@ -2639,13 +2639,24 @@ async function fatiasDoSoLote(db, materialId, loteId, quantidade, saiuDaOrigemPo
  * material (`⟨material⟩: Localização ⟨X⟩ está bloqueada`, o codigo da primeira bloqueada na ordem do motor) ou null. So le; dentro das duas
  * travas da entrega.
  */
-async function soLoteAteABloqueada(db, planos, origemPorItem) {
+async function soLoteAteABloqueada(db, planos, origemPorItem, seriesPorItem = new Map()) {
   const soLote = [];
   for (const plano of planos) {
     const og = origemPorItem.get(plano.item.id);
     if (!og || og.origemId || !og.loteId || og.lido) continue;
     for (const pd of plano.pedacos) {
       if (pd.comOrigem && pd.passada === 1 && pd.quantidade > Q.QTD_FOLGA) soLote.push({ plano, pd, loteId: Number(og.loteId) });
+    }
+  }
+  // Etapa 292 (D (289) 1, B1696; RN-292.01..07): o pedaco AUTOMATICO (passada 2) de item com serie e lote vai ao motor com o lote das series e
+  // sem endereco (`baixar`) — o claim de sempre no lote, a mesma conferencia do endereco (e, no material que aceita saldo negativo, a da padrao).
+  // Entra DEPOIS de todos os da passada 1, na ordem do laco (`planos` x `pedacos`). A '2p' (so de item sem serie) e o automatico sem serie de
+  // outros itens tiram do lote antes dele e NAO entram: so tiram, entao sem eles o livre simulado fica maior ou igual ao real (nunca recusa a mais).
+  for (const plano of planos) {
+    const loteSeries = seriesPorItem.get(plano.item.id)?.loteSeries;
+    if (!loteSeries) continue;
+    for (const pd of plano.pedacos) {
+      if (!pd.comOrigem && pd.passada === 2 && pd.quantidade > Q.QTD_FOLGA) soLote.push({ plano, pd, loteId: Number(loteSeries) });
     }
   }
   if (!soLote.length) return null;
@@ -4323,7 +4334,8 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
   // sair (RN-239.01) so na hora do pedaco, depois das passadas 0 baixadas (400 com estoque movido). A simulacao (`soLoteAteABloqueada`) segue a
   // ordem do laco: as passadas 0 tiram do par exato, cada so lote tira das livres primeiro. Conservadora: o que ela nao sabe tirar fica no livre
   // (nunca recusa a mais). Depois das conferencias da 278 e da 283 (as recusas antes da baixa de antes ficam com a mesma frase).
-  const recusaDoSoLote = await soLoteAteABloqueada(db, planos, origemPorItem);
+  // Etapa 292 (D (289) 1, B1696): e o pedaco automatico de item com serie e lote, depois dos da passada 1 (`seriesPorItem`).
+  const recusaDoSoLote = await soLoteAteABloqueada(db, planos, origemPorItem, seriesPorItem);
   if (recusaDoSoLote) throw Object.assign(new Error(recusaDoSoLote), { status: 400 });
   if (simular) return null; // Etapa 287 (B1680): a previa para aqui — todas as recusas da entrega ja rodaram, nenhuma baixa
 
