@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-01):** **Etapa 291 fechada** (**o leitor de QR por USB abre a etiqueta em qualquer tela, com o cursor
+> **Onde o desenvolvimento está (2026-12-01):** **Etapa 292 fechada** (**a entrega de item com série que passa do separado — a parte
+> separada sai da prateleira da separação e o resto pelo lote das séries — recusa antes de tirar qualquer peça quando esse lote só teria peças em
+> prateleira bloqueada** — estimativa própria de 01/12; **D (289)** 1 resolvida; decisão **B1696**; limitação **D (292)**; verificação **F (292)**;
+> sem consulta antes do deploy). **Próxima:** fim do plano da 292 (a **D (289)** 3).
+> Antes: **Etapa 291 fechada** (**o leitor de QR por USB abre a etiqueta em qualquer tela, com o cursor
 > fora dos campos — com o cursor num campo a leitura fica no campo, e com um formulário em uso ou uma janela aberta não troca de tela e avisa** —
 > item 2 da estimativa do leitor USB de 30/11, estimativa própria de 01/12; decisões **B1693** a **B1695**; limitação **D (291)**; verificação
 > **F (291)**, com o teste no leitor de verdade não executado; sem consulta antes do deploy). **Próxima:** fim do plano da 291 (a **D (289)** 1).
@@ -5012,7 +5016,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16019,6 +16023,18 @@ recusado porque o instrumento não mede (situação, calibração vencida, ou *"
 busca os instrumentos de novo e devolve para *"— sem instrumento —"* a linha cujo instrumento sumiu ou não mede mais; o valor digitado fica.
 **Descartado:** só o aviso (o instrumento continuaria oferecido sem motivo, e o Salvar seguinte tomaria a mesma recusa). **Reversível.** `3f259dae`.
 
+**B1696 (NOVA, da Etapa 292, com a revisão do plano; decisão do agente) — a parte automática do item com série entra na conferência antes da
+baixa, sem mudar o que a entrega aceita.** A **D (289)** 1: o item com série separado em parte numa prateleira (a caixa maior que a parte, ou a
+segunda rodada acima do separado) sai em dois pedaços — a parte, da prateleira da separação, e o resto pelo lote das séries, sem prateleira. O
+estoque só conferia a prateleira de onde o lote sairia no segundo pedaço, depois de baixar o primeiro. **Escolhido:** a mesma conferência da Etapa
+289 (que simula, antes de qualquer baixa, o que cada saída tira do lote) passa a seguir também esse segundo pedaço, depois dos itens que saem só pelo
+lote, e recusa com a mesma frase; a saída da prateleira confirmada pela etiqueta lida também conta (antes ficava de fora). A revisão do plano mediu
+que, no material com série, todo item manda as séries — não há outra saída do mesmo material que a conferência não saiba seguir —, então ela é
+exata nas prateleiras do lote. **Descartado:** (a) recusar sempre que a série marcada está numa prateleira bloqueada (com o lote também numa
+prateleira livre a entrega passa hoje — seria recusa nova); (b) baixar e desfazer (sem transação; desfazer subtraindo pede a trava inteira); (c)
+um aviso novo na janela (ela lê as prateleiras ao abrir; o lote esvaziado pela própria parte separada é o caso da **D (289)** 2). Nada muda na tela:
+a recusa tem a mesma frase; o que muda é que nada sai. **Reversível.** `7aa25917`, `ad6d9c91`.
+
 **B1693 (NOVA, da Etapa 291; decisão do agente) — com o cursor num campo, o leitor de QR continua digitando no campo.** O item 2 do leitor USB
 (ler em qualquer tela) pedia para decidir o que fazer quando o foco está num campo de formulário. **Medido:** o leitor já é **esperado** dentro de
 campos — o **Confirmar endereço lido** da movimentação e da entrega recebe o link e tira o código dele, e o campo **Leitor de QR** do Scanner também.
@@ -22664,6 +22680,12 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(292) A parte automática do item com série conferida antes de baixar, o que ficou de fora.** (1) A mesma entrega dita **toda** automática —
+  sem aplicar a prateleira da separação (na janela, trocar o **Sai de** e voltar a *"Qualquer endereço (automático)"*; pela integração,
+  `origem_automatica`) — passa, e a saída pelo lote tira a segunda peça da prateleira bloqueada (o lote começa numa livre e sai inteiro: o aviso
+  **C571**, anterior). A recusa desta etapa e o 200 do automático são o mesmo lote por dois caminhos; igualar pede decidir o C571 (muda o que a
+  entrega aceita). (2) A janela de entrega não apaga a série nesse caso: ela lê as prateleiras ao abrir, e o lote ainda tem a peça da prateleira da
+  separação (o mesmo da **D (289)** 2). (3) Material com lote que aceita saldo negativo, com a localização padrão bloqueada: quando um item sem série sai pela parte automática antes do item com série, a recusa agora vem antes de baixar, mas nomeia o item com série (a conferência não alcança o item sem série — a **D (289)** 3, que continua como estava); antes nomeava o item sem série, depois de baixar a parte do outro (medido pela revisão final).
 - **(291) O leitor de QR em qualquer tela, o que ficou de fora.** (1) Com o cursor num campo, a leitura vai para o campo (**B1693**) — inclusive na
   busca de Materiais/Lotes, que não entende o link (item 3 do planejamento, dispensável desde esta etapa: clique fora do campo e leia). (2) As três
   primeiras teclas da leitura (`htt`) chegam ao elemento com foco antes de se saber que é um link (num botão, não fazem nada); no Firefox com a
@@ -22677,7 +22699,10 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
 - **(289) O lote escolhido sem prateleira conferido antes de baixar, o que ficou de fora.** (1) A parte **automática** de um item com série (o que
   passa do que foi separado de uma prateleira) também sai pelo lote das séries, sem prateleira, e pode ser recusada depois de baixar a parte
   separada (item separado de *A-01*/*L1* 1, entregue 2 com S1 de *A-01* e S2 do *L1* em *B-01* bloqueada) — achado da revisão do plano, não medido
-  pela rota; a conferência da Etapa 283 deixa o material com série de fora. (2) A janela de entrega lê as séries ao abrir: um lote esvaziado por
+  pela rota; a conferência da Etapa 283 deixa o material com série de fora. *(**Resolvido na Etapa 292** — `7aa25917`, `ad6d9c91` (**B1696**):
+  medido pela rota, 400 com a parte separada já baixada; agora recusa antes, com a mesma frase. A frase da próxima tarefa da 289 de que era preciso
+  "simular a '2p' de material com série" **estava errada**: no material com série não há '2p' nem saída automática sem série — todo item manda as
+  séries.)* (2) A janela de entrega lê as séries ao abrir: um lote esvaziado por
   **outro item da mesma entrega** não apaga a série (a entrega recusa antes de baixar). (3) A revisão final (3000 situações montadas ao acaso,
   antes e depois) achou uma recusa que ainda vem depois de baixar, igual antes e depois, sem item pelo lote: material que aceita saldo negativo com a
   localização padrão bloqueada, um item com prateleira escolhida seguido da parte automática — a conferência antes da baixa da padrão (Etapas
@@ -24531,6 +24556,11 @@ de verdade, em pasta vazia), a margem nas quatro portas (13 cenários) e o edito
 Etapa 139 no guia — numa proposta padrão, **Comercial → Propostas → Preview editável**, "+ cláusula" na CONSIDERAÇÃO FINAL, escrever,
 salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consideração final 5.26 na página de assinatura) e baixar o PDF
 (o mesmo); e "+ cláusula" deixada em branco + salvar (a consideração final continua 5.25).
+
+**(292) Nenhum clique foi dado.** A conferência foi provada pela rota (a parte automática que só acha o lote em prateleira bloqueada; o lote
+  esvaziado por outro item pelo lote, por outro automático com série e pela prateleira confirmada pela etiqueta; a segunda rodada; o saldo negativo
+  com a padrão bloqueada; o que já passava continua passando) e por 1800 situações montadas ao acaso, antes e depois. Vale 5 minutos: o roteiro da
+  Etapa 292 no guia (a segunda separação sem escolher de onde sai é a parte que não foi conferida na tela).
 
 **(291) Nenhum clique foi dado, e o leitor USB de verdade não foi testado (o aparelho não foi comprado).** O ouvinte foi provado pelos testes
   automáticos com as peças reais juntas (o ouvinte, a correção do Caps Lock, a regra de só abrir o Almoxarifado e o roteador; 36 cenários nos dois
@@ -47651,12 +47681,67 @@ invertidas (Caps Lock ligado?) e ele foi corrigido. Desligue o Caps Lock."*
 - Ler dentro do campo de busca e abrir o item (item 3, dispensável), o Tab no fim, a tela de login — **D (291)**.
 - O teste com o leitor de verdade — **F (291)**.
 
+## Etapa 292 — A entrega de item com série que passa do separado: a recusa vem antes de tirar qualquer peça (2026-12-01)
+
+Estimativa própria de 01/12 (*"A entrega de item com série recusa antes de tirar qualquer peça do estoque"*, 1h15). A limitação **D (289)** 1:
+quando um item com série é entregue com mais do que foi separado na prateleira da separação (a caixa tem mais do que a parte separada ali, ou é a
+segunda rodada acima do separado), a parte separada sai da prateleira dela e o resto sai pelo lote das séries, sem prateleira. Se, depois de tirar
+a parte separada, o lote só tinha peças numa prateleira bloqueada, a entrega era recusada só **depois** de a parte separada já ter saído do
+estoque — a saída ficava no histórico, a série passava a *Entregue* e a requisição ficava entregue pela metade. Agora a conferência feita antes da
+baixa segue também esse resto: a recusa vem antes, com a mesma frase, e nada sai. Nada muda na tela além disso. Decisão do agente: **B1696**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| *L1*: S1 em *A-01*, S2 em *B-01* (bloqueada); item de 2 separado 1 de *A-01 — L1* e 1 numa rodada automática; **Confirmar Entrega** com S1 e S2 → *"⟨material⟩: Localização B-01 está bloqueada"* **com S1 já baixada** (saída de *A-01*, item entregue 1) | A mesma frase, **e nada sai** |
+| O mesmo num material que aceita saldo negativo, com o endereço padrão *P-01* bloqueado → *"… Localização P-01 está bloqueada"* depois de baixar S1 | A recusa vem antes, nada sai |
+| Outro item da mesma entrega (pelo lote das séries, por outra parte automática com série, ou pela prateleira confirmada pela etiqueta lida) esvaziando antes a prateleira livre do lote → a mesma recusa depois de baixar | A recusa vem antes, nada sai |
+| — | O que a entrega aceitava continua aceito: com o *L1* também numa prateleira livre, a parte que passa sai dela |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. Um material com **Controle por lote** e **Controle de série**, endereço padrão *P-01* (livre). Entradas: 1 do *L1* em
+*A-01* (série S1) e 1 do *L1* em *B-01* (série S2). Uma requisição aprovada com um item de 2. **Iniciar Separação** com 1 e **Sai de** *A-01 — lote
+L1*; depois separe mais 1 sem escolher de onde sai. Bloqueie *B-01* (**Configurações → Localizações**).
+
+**1. A recusa vem antes (RN-292.01).** Abra a janela **Entregar escolhendo de onde sai…**, deixe o **Sai de** como vem (*"Qualquer endereço
+(automático)"*), marque S1 e S2 → **Confirmar Entrega** → *"⟨material⟩: Localização B-01 está bloqueada"* — e nada sai: o histórico do material
+não ganha saída, S1 e S2 continuam em estoque e o item continua com 0 entregue.
+
+**2. O que tira antes também conta (RN-292.02, .03, .09).** Com mais 1 do *L1* em *X-09* (série S3) e um segundo item de 1 entregue com S3 na
+mesma entrega, a recusa é a mesma, antes de baixar (S3 leva a peça livre de *X-09*). O mesmo quando dois itens com série saem do mesmo lote pela
+parte automática, e quando um item sai da prateleira do lote confirmada pela **etiqueta lida**.
+
+**3. A segunda rodada (RN-292.07).** Item de 3 com 1 já entregue: separado de novo 1 de *A-01 — L1* (série S5) e entregue 2 com S5 e S2 → a
+mesma recusa, antes de baixar.
+
+**4. Saldo negativo (RN-292.05).** Num material que aceita saldo negativo, quem é conferida é a localização padrão: com *P-01* bloqueada (e *B-01*
+livre) → *"⟨material⟩: Localização P-01 está bloqueada"*, antes de baixar.
+
+**5. O que passava continua passando (RN-292.04).** Com *B-01* livre, sai tudo. Com mais 1 do *L1* em *X-09* livre, a parte que passa sai de *X-09*
+(mesmo com S2 guardada em *B-01*). Um lote que começa numa prateleira livre sai inteiro (primeiro a livre, depois a bloqueada — como antes, aviso
+**C571**). Material que aceita saldo negativo, com *P-01* livre: sai.
+
+### O que esta etapa NÃO cobre
+
+- A mesma entrega dita **toda** automática (sem aplicar a prateleira da separação) passa, tirando a segunda peça de *B-01* bloqueada — o aviso
+  **C571**, anterior — **D (292)** 1.
+- A janela de entrega não apaga a série nesse caso (lê as prateleiras ao abrir) — **D (292)** 2.
+- A revisão final comparou 1800 situações montadas ao acaso, antes e depois: nenhuma entrega aceita antes passou a ser recusada, nenhuma frase de recusa que já vinha antes de baixar mudou, e das 24 recusas que tiravam peças do estoque 22 passaram a recusar sem tirar nada (as 2 que sobram são iguais antes e depois e não são deste caso). Numa delas, de material com saldo negativo e o endereço padrão bloqueado, a recusa agora nomeia outro item da mesma entrega — **D (292)** 3.
+- Nenhum clique foi dado — **F (292)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 292 entregue (2026-12-01):** **a entrega de item com série que passa do separado recusa antes de tirar qualquer peça quando o lote só
+  tem peças em prateleira bloqueada** (estimativa própria de 01/12; **D (289)** 1 resolvida). Commits `4047e594` (estimativa), `f53b0815` (o plano),
+  `7aa25917` (a conferência), `ad6d9c91` (a revisão do plano: a etiqueta lida) e o fechamento. **O que é seu:** a **B1696** (reversível); a
+  limitação **(292)** em D e a verificação **(292)** em F. Sem consulta antes do deploy. **Próxima:** fim do plano da 292.
 
 - **Etapa 291 entregue (2026-12-01):** **o leitor de QR por USB abre a etiqueta em qualquer tela, com o cursor fora dos campos** (item 2 do
   leitor USB; estimativa própria de 01/12). Commits `e3cd5d21` (estimativa), `1095e1f8` (uma regra só para quem lê QR), `f0093080` (o detector da

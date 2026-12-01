@@ -5,7 +5,7 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 291 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 292 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 30/11/2026: Etapa 281 (Compras) fechada** — na lista de cotações a lixeira só aparece na cotação que ainda não gerou
 > pedido, como o *Gerar pedido* (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 281; decisão B96 de lá).
@@ -15,7 +15,12 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o
 > próximo era o item 5 (saída com lote valida a prateleira do lote, C543) — **feito na Etapa 239**, abaixo.
 >
-> **O desenvolvimento parou aqui: Etapa 291 fechada — 2026-12-01.** **O leitor de QR por USB abre a etiqueta em qualquer tela:** com o
+> **O desenvolvimento parou aqui: Etapa 292 fechada — 2026-12-01.** **A entrega de item com série que passa do separado:** quando o item com
+> série é entregue com mais do que foi separado na prateleira da separação e o resto, pelo lote das séries, só acharia peças em prateleira
+> bloqueada, a entrega é recusada **antes** de tirar qualquer peça (antes tirava a parte separada e só depois recusava). Nada muda na tela além
+> disso. **Sem consulta antes do deploy.** **Nenhum clique foi dado** (roteiro na seção da 292). **Onde parou, exatamente:** a **292 está
+> fechada**; a próxima está no fim do plano da 292.
+> *Antes:* **Etapa 291 fechada — 2026-12-01.** **O leitor de QR por USB abre a etiqueta em qualquer tela:** com o
 > cursor fora dos campos, ler a etiqueta abre o material, lote, série, localização ou retalho, sem abrir o Scanner; com o cursor num campo, a
 > leitura continua indo para o campo; num formulário em uso ou com uma janela aberta, não troca de tela e avisa. **Sem consulta antes do deploy.**
 > **Nenhum clique foi dado e o leitor de verdade não foi testado** (roteiro na seção da 291). **Onde parou, exatamente:** a **291 está fechada**;
@@ -7601,6 +7606,35 @@ calado).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor) provam,
 escrito para você conferir à mão — em especial o passo 1 pela conferência da nota não foi medido na tela.
+## Etapa 292 — A entrega de item com série que passa do separado: a recusa vem antes de tirar qualquer peça (ENTREGUE — 2026-12-01)
+
+**Em uma frase:** quando um item com série é entregue com mais do que foi separado na prateleira da separação, o resto sai pelo lote das séries;
+se, depois de tirar a parte separada, esse lote só tiver peças em prateleira bloqueada, a entrega é recusada **antes** de tirar qualquer peça
+(antes tirava a parte separada e só depois recusava). Nada muda na tela: a frase da recusa é a mesma; o que muda é que nada sai.
+
+| Antes | Agora |
+|---|---|
+| Item de 2 separado 1 de *A-01 — L1* (S1) e 1 numa rodada automática; S2 do *L1* em *B-01* bloqueada; **Confirmar Entrega** com S1 e S2 → *"⟨material⟩: Localização B-01 está bloqueada"* com S1 já baixada e o item entregue 1 | A mesma frase, e nada sai: S1 e S2 em estoque, item entregue 0 |
+| Material que aceita saldo negativo, endereço padrão bloqueado: a mesma recusa (nomeando o padrão) depois de baixar S1 | A recusa vem antes, nada sai |
+| Com o *L1* também numa prateleira livre: sai | Igual — sai pela prateleira livre |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Entre como **administrador**. Um material com **Controle por lote** e **Controle de série**, endereço padrão *P-01* (livre). Entradas: 1 do *L1*
+   em *A-01* (série S1) e 1 do *L1* em *B-01* (série S2).
+2. Requisição com um item de 2 desse material, aprovada. **Iniciar Separação** com 1 e **Sai de** *A-01 — lote L1*; depois separe mais 1 sem
+   escolher de onde sai (a caixa fica com 2, e só 1 da prateleira da separação).
+3. **Configurações → Localizações** → bloqueie *B-01*.
+4. Abra a requisição → **Entregar escolhendo de onde sai…**, deixe o **Sai de** no automático, marque S1 e S2 → **Confirmar Entrega** →
+   *"⟨material⟩: Localização B-01 está bloqueada"*. **Confira** no **Histórico** do material que **nenhuma saída** foi gravada, que S1 e S2 continuam
+   em estoque e que o item continua com 0 entregue.
+5. (Controle) Desbloqueie *B-01* e entregue de novo com S1 e S2 → sai tudo (1 de *A-01*, 1 pelo lote).
+
+**O que a etapa não cobre:** a janela de entrega não apaga a série nesse caso (ela lê as prateleiras ao abrir, e o lote ainda tem a peça de
+*A-01*); e a mesma entrega dita **toda** automática (sem aplicar a prateleira da separação — trocando o **Sai de** para outra opção e voltando a
+*"Qualquer endereço (automático)"*) passa, tirando a segunda peça de *B-01* bloqueada (o lote começa numa prateleira livre e sai inteiro —
+comportamento anterior, aviso **C571**) — limitação **D (292)** do documento de novidades.
+
 ## Etapa 291 — O leitor de QR por USB abre a etiqueta em qualquer tela (ENTREGUE — 2026-12-01)
 
 **Em uma frase:** o leitor de QR de mesa ou pistola passa a funcionar sem abrir o Scanner — com o cursor fora dos campos, ler a etiqueta em
