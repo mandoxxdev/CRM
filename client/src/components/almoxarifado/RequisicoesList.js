@@ -554,6 +554,14 @@ const serieImpedida = (s) => situacaoDoLote(s) !== null;
 const rotuloSerieImpedida = (s) => ` · lote ${s.lote_codigo} — ${situacaoDoLote(s)}: não sai`;
 const FRASE_SERIES_IMPEDIDAS = 'Séries de lote bloqueado, reprovado ou vencido vêm apagadas: só saem depois que o lote for liberado na tela '
   + 'Lotes e Séries.';
+// Etapa 289 (C567, B1687; RN-289.08): a série de um lote que só tem peças em prateleira bloqueada (`lote_so_em_prateleira_bloqueada === true` na
+// listagem de séries — a regra do motor para a saída pelo lote sem endereço) vem apagada: a porta a recusaria. Só `=== true` conta; o lote
+// impedido diz a situação dele (a regra da 232 vem primeiro). Sem o campo (resposta antiga): como antes.
+const serieSoNaBloqueada = (s) => !!s && s.lote_so_em_prateleira_bloqueada === true && !serieImpedida(s);
+const serieNaoSai = (s) => serieImpedida(s) || serieSoNaBloqueada(s);
+const rotuloSerieSoNaBloqueada = (s) => ` · lote ${s.lote_codigo} — só em prateleira bloqueada: não sai`;
+const FRASE_SERIES_SO_NA_BLOQUEADA = 'Séries de lote guardado só em prateleira bloqueada vêm apagadas: só saem depois que a prateleira for '
+  + 'desbloqueada na tela Localizações.';
 
 // Etapa 60 (RN-01/04): o máximo separável que a tela conhece, na mesma régua do servidor:
 // base = min(pendente de separação, saldo − o que OUTROS itens do mesmo material separam nesta
@@ -1620,7 +1628,7 @@ const RequisicoesList = () => {
       if (seriesEntregaSeqRef.current !== seq) return;
       // Etapa 232 (B1525, Fase 2): a marcada que ficou num lote impedido sai do estado — não só da conta. Senão, liberado o lote e relidas
       // as séries de novo, ela voltava marcada ao lado da que o almoxarife marcou no lugar dela (contador "4 de 3").
-      const ids = new Set(novo.series.filter((s) => !serieImpedida(s)).map((s) => Number(s.id)));
+      const ids = new Set(novo.series.filter((s) => !serieNaoSai(s)).map((s) => Number(s.id)));
       const itensDoMaterial = new Set((detalhe?.itens || [])
         .filter((i) => String(i.material_id) === String(materialId)).map((i) => String(i.id)));
       setSeriesEntrega((prev) => ({ ...prev, [materialId]: novo }));
@@ -3247,7 +3255,7 @@ const RequisicoesList = () => {
                               {s.visiveis.map((serie) => {
                                 const id = Number(serie.id);
                                 const marcada = s.escolhidas.includes(id);
-                                const impedida = serieImpedida(serie); // Etapa 232 (B1524)
+                                const impedida = serieNaoSai(serie); // Etapa 232 (B1524); Etapa 289 (B1687): ou o lote só em prateleira bloqueada
                                 const bloqueada = impedida || (!marcada && (escolhidasOutros.has(id) || s.escolhidas.length >= qtdEntregar));
                                 return (
                                   <label key={serie.id} style={{ fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: 4,
@@ -3261,7 +3269,7 @@ const RequisicoesList = () => {
                                     )}
                                     {impedida && (
                                       <span data-serie-situacao={id} style={{ color: 'var(--gmp-error)', fontSize: '0.7rem' }}>
-                                        {rotuloSerieImpedida(serie)}
+                                        {serieImpedida(serie) ? rotuloSerieImpedida(serie) : rotuloSerieSoNaBloqueada(serie)}
                                       </span>
                                     )}
                                   </label>
@@ -3272,6 +3280,11 @@ const RequisicoesList = () => {
                           {s.visiveis.some(serieImpedida) && (
                             <div id={`entrega-series-impedidas-${item.id}`} style={{ fontSize: '0.7rem', color: 'var(--gmp-text-light)', marginTop: 4 }}>
                               {FRASE_SERIES_IMPEDIDAS}
+                            </div>
+                          )}
+                          {s.visiveis.some(serieSoNaBloqueada) && (
+                            <div id={`entrega-series-prateleira-bloqueada-${item.id}`} style={{ fontSize: '0.7rem', color: 'var(--gmp-text-light)', marginTop: 4 }}>
+                              {FRASE_SERIES_SO_NA_BLOQUEADA}
                             </div>
                           )}
                           {s.lotesMisturados && (
