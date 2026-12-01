@@ -1,6 +1,7 @@
 /**
  * Etapa 40, Task 6 — o fluxo inteiro cruzando fornecedor (T2) e cotacao (T3), pela rota e pelo
- * servico, incluindo o que RN-E05 DECLARA (pedido aceita fornecedor inativo) e a precedencia do 409.
+ * servico, incluindo a precedencia do 409. Dizia "o que RN-E05 DECLARA (pedido aceita fornecedor inativo)": deixou de
+ * valer na Etapa 303 (RN-303.01, pedido novo de inativo e recusado).
  * Executar: cd server && node tests/api/comprasFornecedorCotacaoIntegracao.api.test.js
  */
 const assert = require('assert');
@@ -21,7 +22,7 @@ const ADMIN = { id: 99, nome: 'Admin E40 T6', role: 'admin', is_superadmin: 1, e
   const material = (await dbRun(db, `INSERT INTO materiais_almoxarifado (codigo, nome, unidade, quantidade_atual, ativo)
     VALUES ('MAT-E40-T6', 'Chapa E40', 'PC', 0, 1)`)).lastID;
 
-  await test('(A) o fluxo pela ROTA: cria -> cota -> 409 por cotacao -> inativa -> aux esconde, pedido aceita -> apaga cotacao -> 409 por pedido -> apaga pedido -> 200', async () => {
+  await test('(A) o fluxo pela ROTA: cria -> cota -> 409 por cotacao -> pedido -> inativa -> aux esconde, pedido novo recusado -> apaga cotacao -> 409 por pedido -> apaga pedido -> 200', async () => {
     // (1) o payload EXATO da tela nova (T4), grupo vazio
     const f = await request(app).post('/api/compras/fornecedores').send({
       razao_social: 'Integração E40', nome_fantasia: '', cnpj: '55666777000188', contato: '', email: '', telefone: '', endereco: 'Rua I', grupo_id: '',
@@ -42,7 +43,11 @@ const ADMIN = { id: 99, nome: 'Admin E40 T6', role: 'admin', is_superadmin: 1, e
     const d1 = await request(app).delete(`/api/compras/fornecedores/${fid}`);
     assert.strictEqual(d1.status, 409);
     assert.strictEqual(d1.body.error, cotacaoService.FORNECEDOR_COM_COTACOES, 'a rota usa a CONSTANTE do servico (Fase 2, M3): identidade, nao igualdade');
-    // (4) RN-E04 + RN-E05: inativa pelo PUT da tela (todos os campos), aux esconde, pedido aceita
+    // Etapa 303: o pedido nasce ANTES de inativar. Esta linha dizia "pedido aceita" (RN-E05/D5 da 40, declarado); desde a
+    // 303 o pedido NOVO de fornecedor inativo e recusado (RN-303.01) — o (5) continua precisando de um pedido para a precedencia.
+    const ped = await request(app).post('/api/compras/pedidos').send({ fornecedor_id: fid, itens: [{ material_id: material, quantidade: 1 }] });
+    assert.strictEqual(ped.status, 201, JSON.stringify(ped.body));
+    // (4) RN-E04 + RN-303.01: inativa pelo PUT da tela (todos os campos), aux esconde, pedido NOVO recusado
     // CONTROLE POSITIVO PRIMEIRO (Fase 2, I2): o ATIVO tem de aparecer no aux, senao a negativa
     // abaixo passaria com o aux devolvendo [] por qualquer motivo (tableExists, LIMIT 50, regressao).
     const aux0 = await request(app).get('/api/almoxarifado/recebimentos-aux/fornecedores');
@@ -55,8 +60,9 @@ const ADMIN = { id: 99, nome: 'Admin E40 T6', role: 'admin', is_superadmin: 1, e
     const aux = await request(app).get('/api/almoxarifado/recebimentos-aux/fornecedores');
     assert.strictEqual(aux.status, 200, JSON.stringify(aux.body));
     assert.ok(!(aux.body || []).some((x) => x.id === fid), 'fornecedor inativo NAO pode aparecer no seletor do recebimento (a negativa so vale por causa do aux0 acima)');
-    const ped = await request(app).post('/api/compras/pedidos').send({ fornecedor_id: fid, itens: [{ material_id: material, quantidade: 1 }] });
-    assert.strictEqual(ped.status, 201, 'RN-E05: o pedido continua aceitando fornecedor inativo (declarado, D5)');
+    const ped2 = await request(app).post('/api/compras/pedidos').send({ fornecedor_id: fid, itens: [{ material_id: material, quantidade: 1 }] });
+    assert.strictEqual(ped2.status, 400, 'RN-303.01: pedido novo de fornecedor inativo e recusado (era aceito ate a 303, D5 da 40)');
+    assert.deepStrictEqual(ped2.body, { error: 'Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo no pedido' });
     // (5) precedencia e liberacao
     const d2 = await request(app).delete(`/api/compras/fornecedores/${fid}`);
     assert.strictEqual(d2.body.error, 'Fornecedor possui pedidos de compra — não pode ser excluído', 'com pedido E cotacao, vale a de pedido');

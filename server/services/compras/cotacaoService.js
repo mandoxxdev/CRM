@@ -29,7 +29,7 @@
  */
 const { dbRun, dbGet, dbAll } = require('../almoxarifado/db');
 const pedidoCompraService = require('./pedidoCompraService');
-const { erro, assertFornecedor, resolverItens } = pedidoCompraService;
+const { erro, assertFornecedor, assertFornecedorAtivo, resolverItens } = pedidoCompraService;
 // Etapa 39 (RN-39.02): a cotacao soma pela MESMA calculadora do pedido — ver `somaItens`.
 const { calcularTotaisPedido } = require('./pedidoTotais');
 
@@ -38,6 +38,8 @@ const FORNECEDOR_COM_COTACOES = 'Fornecedor possui cotações — não pode ser 
 const COTACAO_EXCLUIDA = 'Cotação excluída com sucesso';
 const COTACAO_SEM_ITENS = 'cotação sem itens não pode gerar pedido';
 const FORNECEDOR_INATIVO_CONVERSAO = 'Fornecedor inativo — reative-o em Compras → Fornecedores antes de gerar o pedido';
+// Etapa 303 (RN-303.03): criar a cotacao, ou troca-la, para fornecedor inativo. Manter o mesmo passa (B97).
+const FORNECEDOR_INATIVO_COTACAO = 'Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo na cotação';
 const STATUS_QUE_NAO_GERA = ['rejeitado', 'cancelado'];
 const numeroDuplicado = (numero) => `Já existe uma cotação com o número ${numero}`;
 const cotacaoStatusNaoGera = (status) => `cotação ${status} não pode gerar pedido`;
@@ -112,7 +114,7 @@ async function gravarItens(db, cotacaoId, resolvidos) {
 async function criarCotacao(db, dados) {
   const c = colunas(dados);
   const itens = Array.isArray(dados.itens) ? dados.itens : [];
-  await assertFornecedor(db, c.fornecedor_id);
+  await assertFornecedorAtivo(db, c.fornecedor_id, FORNECEDOR_INATIVO_COTACAO);
   // RN-F01: TODOS os materiais antes de qualquer escrita — sem transacao, descobrir na segunda
   // linha que o material nao existe deixaria o cabecalho gravado; o cenario (4) conta `cotacoes`.
   const resolvidos = await resolverItens(db, itens, c.fornecedor_id);
@@ -134,7 +136,7 @@ async function atualizarCotacao(db, id, dados) {
   if (atual.pedido_id != null) throw erro(cotacaoJaGerouPedidoEdicao(atual.numero, rotuloPedido(atual)), 409);
   const c = colunas(dados);
   const itens = Array.isArray(dados.itens) ? dados.itens : [];   // RN-F05: sem itens = apaga as linhas
-  await assertFornecedor(db, c.fornecedor_id);
+  await assertFornecedorAtivo(db, c.fornecedor_id, FORNECEDOR_INATIVO_COTACAO, atual.fornecedor_id);
   const resolvidos = await resolverItens(db, itens, c.fornecedor_id);
   await assertNumeroLivre(db, c.numero, id);
   if (resolvidos.length) c.valor_total = somaItens(resolvidos);
@@ -182,8 +184,10 @@ async function excluirCotacao(db, id) {
  * `assertFornecedor` tem de vir ANTES do `SELECT status`: com o fornecedor apagado (alcancavel so no
  * harness, FK desligada) `f` seria `undefined` e o 400 sairia com a frase errada.
  *
- * RN-F11/D8: e a PRIMEIRA porta do Compras a olhar `status` do fornecedor. `assertFornecedor` continua
- * sem olhar (o `POST /pedidos` direto segue aceitando inativo — D5 da 40).
+ * RN-F11/D8: foi a PRIMEIRA porta do Compras a olhar `status` do fornecedor. O resto desta frase dizia "`assertFornecedor`
+ * continua sem olhar (o `POST /pedidos` direto segue aceitando inativo — D5 da 40)"; deixou de valer na Etapa 303: pedido e
+ * cotacao passam por `assertFornecedorAtivo`. Esta guarda continua aqui, antes do `criarPedido`, para a literal sair a DELA
+ * (RN-303.04).
  */
 async function gerarPedidoDaCotacao(db, id, user) {
   const c = await obterCotacao(db, id);
@@ -192,7 +196,9 @@ async function gerarPedidoDaCotacao(db, id, user) {
   if (!c.itens.length) throw erro(COTACAO_SEM_ITENS);
   await assertFornecedor(db, c.fornecedor_id);
   const f = await dbGet(db, 'SELECT status FROM fornecedores WHERE id = ?', [c.fornecedor_id]);
-  if (f && f.status === 'inativo') throw erro(FORNECEDOR_INATIVO_CONVERSAO);
+  // Etapa 303 (Fase 2): a mesma normalizacao de `assertFornecedorAtivo` — com `=== 'inativo'` estrito, um legado 'Inativo ' passava
+  // daqui e caia no `criarPedido` com a literal do PEDIDO, nao a do "Gerar pedido" (RN-303.04).
+  if (f && String(f.status || '').trim().toLowerCase() === 'inativo') throw erro(FORNECEDOR_INATIVO_CONVERSAO);
   const pedido = await pedidoCompraService.criarPedido(db, {
     fornecedor_id: c.fornecedor_id,
     // Fase 2 (I4): `criarPedido` NAO poe default em data_pedido (`camposDoCabecalho` pula undefined,
@@ -235,6 +241,6 @@ async function gerarPedidoDaCotacao(db, id, user) {
 
 module.exports = {
   criarCotacao, obterCotacao, atualizarCotacao, excluirCotacao, gerarPedidoDaCotacao,
-  COTACAO_NAO_ENCONTRADA, FORNECEDOR_COM_COTACOES, COTACAO_EXCLUIDA, COTACAO_SEM_ITENS, FORNECEDOR_INATIVO_CONVERSAO,
+  COTACAO_NAO_ENCONTRADA, FORNECEDOR_COM_COTACOES, COTACAO_EXCLUIDA, COTACAO_SEM_ITENS, FORNECEDOR_INATIVO_CONVERSAO, FORNECEDOR_INATIVO_COTACAO,
   numeroDuplicado, cotacaoStatusNaoGera, cotacaoJaGerouPedido, cotacaoJaGerouPedidoExclusao, cotacaoJaGerouPedidoEdicao, rotuloPedido,
 };

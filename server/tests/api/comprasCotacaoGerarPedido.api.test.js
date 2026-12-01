@@ -101,7 +101,11 @@ const ADMIN = { id: 101, nome: 'Admin E41 T2 Gerar', role: 'admin', is_superadmi
     assert.strictEqual((await gerar(ok.id)).status, 201);
   });
   await test('(5) RN-F11 fornecedor inativo -> 400 literal; reativado -> 201; fornecedor APAGADO -> 400 "Fornecedor não encontrado"', async () => {
+    // Etapa 303 (RN-303.03): a cotacao NOVA de fornecedor inativo passou a ser recusada — o cenario cota com o fB ativo e o
+    // inativa depois (o caso real: o fornecedor ficou inativo com a cotacao aberta). Antes cotava com o fB ja inativo.
+    await dbRun(db, "UPDATE fornecedores SET status = 'ativo' WHERE id = ?", [fB]);
     const c = await cotar([{ material_id: mA, quantidade: 1 }], { fornecedor_id: fB });
+    await dbRun(db, "UPDATE fornecedores SET status = 'inativo' WHERE id = ?", [fB]);
     const r = await gerar(c.id);
     assert.strictEqual(r.status, 400, JSON.stringify(r.body));
     assert.strictEqual(r.body.error, 'Fornecedor inativo — reative-o em Compras → Fornecedores antes de gerar o pedido');

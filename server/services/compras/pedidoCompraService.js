@@ -441,6 +441,23 @@ async function assertFornecedor(db, fornecedorId) {
   if (!fornecedor) throw erro(FORNECEDOR_NAO_ENCONTRADO);
 }
 
+// Etapa 303 (RN-303.01/02/05): a literal do pedido. A da cotacao mora em `cotacaoService` (RN-303.03).
+const FORNECEDOR_INATIVO_PEDIDO = 'Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo no pedido';
+/**
+ * Etapa 303 — o fornecedor tem de existir (`assertFornecedor`, a mesma literal e a mesma precedencia de antes) e, se
+ * for NOVO no documento, estar ativo. `idGravado` e o fornecedor que o pedido/cotacao ja tem: manter o MESMO passa
+ * mesmo inativo (B97 — o pedido antigo de quem ficou inativo depois continua salvando; molde do grupo, Etapa 103).
+ * `status` NULL (legado anterior a coluna) conta como ativo, como em todo o resto do Compras. Comparacao por
+ * `Number`: o schema manda numero, o banco devolve inteiro, e quem chama por dentro (importacao) tambem manda numero.
+ * Ate a Etapa 303 o pedido e a cotacao aceitavam inativo (D5 da Etapa 40, declarado); so o "Gerar pedido" recusava.
+ */
+async function assertFornecedorAtivo(db, fornecedorId, mensagem, idGravado = null) {
+  await assertFornecedor(db, fornecedorId);
+  if (idGravado != null && Number(idGravado) === Number(fornecedorId)) return;
+  const f = await dbGet(db, 'SELECT status FROM fornecedores WHERE id = ?', [fornecedorId]);
+  if (f && String(f.status || '').trim().toLowerCase() === 'inativo') throw erro(mensagem);
+}
+
 /**
  * O `SELECT` do cabecalho com o cadastro VIVO do fornecedor em aliases `forn_*` (Etapa 39).
  * Prefixo de proposito: `f.razao_social AS fornecedor_nome` continua (contrato afirmado em
@@ -692,7 +709,7 @@ async function criarPedido(db, dados, user) {
   const querVincular = dados.solicitacao_id !== undefined && dados.solicitacao_id !== null;
   if (querVincular && !can(user, 'gerenciar_reposicao')) throw erroPermissao(user, 'gerenciar_reposicao');
 
-  await assertFornecedor(db, dados.fornecedor_id);
+  await assertFornecedorAtivo(db, dados.fornecedor_id, FORNECEDOR_INATIVO_PEDIDO);
   // Etapa 171 (RN-171.02/03): a OS conferida ANTES de qualquer escrita, como o fornecedor.
   const osId = normalizarOsId(dados.os_id);
   // Etapa 192 (RN-192.07): a OS digitada, exclusiva com a da lista — conferida antes da consulta da OS.
@@ -905,7 +922,7 @@ async function atualizarPedido(db, pedidoId, dados) {
   const documentoVinculado = await recebimentoVinculadoAoPedido(db, pedido.id);
   if (linhaRecebida || documentoVinculado) throw erro(jaTeveRecebimentoEdicao(pedido.numero));
 
-  await assertFornecedor(db, dados.fornecedor_id);
+  await assertFornecedorAtivo(db, dados.fornecedor_id, FORNECEDOR_INATIVO_PEDIDO, pedido.fornecedor_id);
   // Etapa 171 (RN-171.04): colocar, trocar ou tirar a OS e por aqui, DEPOIS da guarda de recebimento acima (a OS nao
   // ganha excecao). Manter a mesma OS passa mesmo fechada (RN-171.03).
   const osId = normalizarOsId(dados.os_id);
@@ -1393,6 +1410,9 @@ async function resolverFornecedorDaLinha(db, row) {
   // SQLite so sobe ASCII ("aços" -> "AçOS" nao bate com "AÇOS"): a planilha tambem e comparada ja subida pelo
   // JS. E o fornecedor pessoa fisica (RN-192.01) e achado pelo CPF na mesma coluna do documento.
   const textoMaiusculo = texto.toLocaleUpperCase('pt-BR');
+  // Etapa 303 (B98, achado da Fase 2): com dois cadastros do mesmo CNPJ/nome — o antigo inativado e o novo ativo —, o ATIVO vem
+  // primeiro. Era `ORDER BY id` (o mais antigo): depois da RN-303.05 a linha iria para Ignorados mandando reativar o cadastro
+  // errado. Sem duplicata nada muda; o inativo sozinho continua achado (e recusado com a literal do pedido).
   return dbGet(db, `SELECT id FROM fornecedores
     WHERE (? <> '' AND REPLACE(REPLACE(REPLACE(REPLACE(COALESCE(cnpj, ''), '.', ''), '/', ''), '-', ''), ' ', '') = ?)
        OR (? <> '' AND REPLACE(REPLACE(COALESCE(cpf, ''), '.', ''), '-', '') = ?)
@@ -1400,7 +1420,7 @@ async function resolverFornecedorDaLinha(db, row) {
        OR UPPER(COALESCE(nome_fantasia, '')) = UPPER(?)
        OR razao_social = ?
        OR COALESCE(nome_fantasia, '') = ?
-    ORDER BY id LIMIT 1`, [digitos, digitos, digitos, digitos, texto, texto, textoMaiusculo, textoMaiusculo]);
+    ORDER BY CASE WHEN LOWER(TRIM(COALESCE(status, ''))) = 'inativo' THEN 1 ELSE 0 END, id LIMIT 1`, [digitos, digitos, digitos, digitos, texto, texto, textoMaiusculo, textoMaiusculo]);
 }
 
 async function importarPedidos(db, corpo, user) {
@@ -1618,6 +1638,8 @@ module.exports = {
   // edicao, e a literal do 400 tem de ser UMA para pedido e cotacao.
   erro,
   assertFornecedor,
+  assertFornecedorAtivo,
+  FORNECEDOR_INATIVO_PEDIDO,
   FORNECEDOR_NAO_ENCONTRADO,
   // Etapa 41: reusada por `cotacaoService` — a frase 'Material não encontrado' tem um dono, e as
   // linhas da cotacao ganham `codigo`/`descricao`/`unidade` copiados do material pela MESMA regra

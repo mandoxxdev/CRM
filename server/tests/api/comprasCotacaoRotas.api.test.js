@@ -27,6 +27,9 @@ const ADMIN = { id: 98, nome: 'Admin E40 T3', role: 'admin', is_superadmin: 1, e
   const { app, db, close } = await createTestApp({ user: ADMIN });
   const fA = (await dbRun(db, "INSERT INTO fornecedores (razao_social, status) VALUES ('Forn A E40', 'ativo')")).lastID;
   const fB = (await dbRun(db, "INSERT INTO fornecedores (razao_social, status) VALUES ('Forn B E40', 'inativo')")).lastID;
+  // Etapa 303: o (7) trocava a cotacao para o fB, que e INATIVO — desde a 303 trocar para inativo e 400 (RN-303.03). A troca
+  // que o (7) mede vai para um terceiro, ativo.
+  const fC = (await dbRun(db, "INSERT INTO fornecedores (razao_social, status) VALUES ('Forn C E40', 'ativo')")).lastID;
   const post = (c) => request(app).post('/api/compras/cotacoes').send(c);
   const put = (id, c) => request(app).put(`/api/compras/cotacoes/${id}`).send(c);
   const get = (id) => request(app).get(`/api/compras/cotacoes/${id}`);
@@ -65,7 +68,7 @@ const ADMIN = { id: 98, nome: 'Admin E40 T3', role: 'admin', is_superadmin: 1, e
     assert.strictEqual(r4.status, 409);
   });
 
-  await test('(3) RN-E08 fornecedor_id ausente/"3"/0 -> 400 literal do schema; inexistente -> 400 Fornecedor não encontrado; INATIVO e aceito', async () => {
+  await test('(3) RN-E08 fornecedor_id ausente/"3"/0 -> 400 literal do schema; inexistente -> 400 Fornecedor não encontrado; INATIVO -> 400 (Etapa 303)', async () => {
     for (const v of [undefined, '3', 0]) {
       const r = await post({ numero: num(), fornecedor_id: v });
       assert.strictEqual(r.status, 400, JSON.stringify(v));
@@ -75,7 +78,9 @@ const ADMIN = { id: 98, nome: 'Admin E40 T3', role: 'admin', is_superadmin: 1, e
     assert.strictEqual(r.status, 400);
     assert.deepStrictEqual(r.body, { error: FORNECEDOR_NAO_ENCONTRADO });
     const r2 = await post({ numero: num(), fornecedor_id: fB });
-    assert.strictEqual(r2.status, 201, 'inativo aceito — RN-E05/D5, declarado');
+    // Etapa 303 (RN-303.03): era "inativo aceito — RN-E05/D5, declarado"; desde a 303 a cotacao nova recusa o inativo.
+    assert.strictEqual(r2.status, 400, JSON.stringify(r2.body));
+    assert.deepStrictEqual(r2.body, { error: cotacaoService.FORNECEDOR_INATIVO_COTACAO });
   });
 
   await test('(4) RN-E09 datas: "" -> NULL gravado; 31/12/2026 -> 400 por campo', async () => {
@@ -110,9 +115,9 @@ const ADMIN = { id: 98, nome: 'Admin E40 T3', role: 'admin', is_superadmin: 1, e
 
   await test('(7) RN-E13 PUT troca o fornecedor -> fornecedor_nome novo; PUT e GET de id inexistente -> 404', async () => {
     const a = await post({ numero: num(), fornecedor_id: fA, observacoes: 'antes' });
-    const r = await put(a.body.id, { numero: a.body.numero, fornecedor_id: fB, status: 'rejeitado', observacoes: 'depois' });
+    const r = await put(a.body.id, { numero: a.body.numero, fornecedor_id: fC, status: 'rejeitado', observacoes: 'depois' });
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
-    assert.strictEqual(r.body.fornecedor_nome, 'Forn B E40');
+    assert.strictEqual(r.body.fornecedor_nome, 'Forn C E40');
     assert.strictEqual(r.body.status, 'rejeitado');
     assert.strictEqual(r.body.observacoes, 'depois');
     const r404 = await put(999999, { numero: 'X', fornecedor_id: fA });
@@ -124,7 +129,7 @@ const ADMIN = { id: 98, nome: 'Admin E40 T3', role: 'admin', is_superadmin: 1, e
     // PUT de fornecedor inexistente -> 400, e a linha NAO muda
     const r400 = await put(a.body.id, { numero: a.body.numero, fornecedor_id: 999999 });
     assert.strictEqual(r400.status, 400);
-    assert.strictEqual((await get(a.body.id)).body.fornecedor_id, fB);
+    assert.strictEqual((await get(a.body.id)).body.fornecedor_id, fC);
   });
 
   await test('(8) DELETE continua 200 e a linha some (pelo generico ate a 40; pela rota propria desde a 41)', async () => {
