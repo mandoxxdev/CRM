@@ -7,7 +7,7 @@
  * lote comeca a sair (RN-239.01) so na hora do pedaco automatico — depois da passada 0 baixada (400 com estoque movido). Agora a simulacao da
  * 289 (`soLoteAteABloqueada`) percorre tambem esses pedacos, depois dos da passada 1, e recusa antes, com a mesma frase.
  *
- * Cobre: RN-292.01 a .07.
+ * Cobre: RN-292.01 a .07 e .09 (Fase 2).
  * Plano: docs/superpowers/plans/2026-12-01-almoxarifado-etapa292-parte-automatica-da-serie-na-prateleira-bloqueada.md
  * Executar: cd server && node tests/api/entregaSerieAutomaticaNaPrateleiraBloqueada.api.test.js
  */
@@ -238,6 +238,25 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     await entrar(m, A01.id, 1, 'L1', ['S5']);
     await separar(R, [{ item_id: ids[0], quantidade_separada: 1, localizacao_origem_id: A01.id, lote_id: l1 }]);
     const payload = async () => [{ item_id: ids[0], quantidade_atendida: 2, serie_ids: await sids(m, ['S5', 'S2']) }];
+    await bloquearLoc(B01, 1);
+    try {
+      await recusa(R, m, await payload(), BLOQ(m, B01));
+    } finally { await desbloquearTudo(); }
+    await ok(entregar(R, await payload())); // controle: B01 livre
+    assert.deepStrictEqual(await livro(R), [[A01.codigo, 'L1', 1], [A01.codigo, 'L1', 1], [null, 'L1', 1]]);
+  });
+
+  await test('[RN-292.09] (Fase 2) o "Sai de" confirmado pela etiqueta lida (passada 0 com leitura) tambem esvazia o lote antes do automatico: recusa antes', async () => {
+    const m = await material();
+    await entrar(m, A01.id, 2, 'L1', ['S1', 'S2']); await entrar(m, B01.id, 1, 'L1', ['S3']);
+    const { R, ids } = await reqDireta([[m.id, 1], [m.id, 2]]);
+    const l1 = await loteId(m, 'L1');
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1, localizacao_origem_id: A01.id, lote_id: l1 }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 1, localizacao_origem_id: A01.id, lote_id: l1 }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
+    const payload = async () => [{ item_id: ids[0], quantidade_atendida: 1, localizacao_origem_id: A01.id, lote_id: l1,
+      codigo_lido_origem: A01.codigo, serie_ids: await sids(m, ['S1']) },
+    { item_id: ids[1], quantidade_atendida: 2, serie_ids: await sids(m, ['S2', 'S3']) }];
     await bloquearLoc(B01, 1);
     try {
       await recusa(R, m, await payload(), BLOQ(m, B01));

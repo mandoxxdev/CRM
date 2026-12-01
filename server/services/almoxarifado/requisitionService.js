@@ -2680,7 +2680,10 @@ async function soLoteAteABloqueada(db, planos, origemPorItem, seriesPorItem = ne
   // as passadas 0 (par exato) — so nos lotes que um so lote cita
   for (const plano of planos) {
     const og = origemPorItem.get(plano.item.id);
-    if (!og || !og.origemId || !og.loteId || og.lido) continue;
+    // Etapa 292 (Fase 2, RN-292.09): a passada 0 confirmada pela etiqueta lida tambem tira do par exato (endereco informado + lote, origem
+    // estrita: o motor confere a leitura contra o endereco e tira dele). Antes ficava de fora (conservador) e o automatico com serie do mesmo
+    // lote, depois dela, recusava com a parte baixada.
+    if (!og || !og.origemId || !og.loteId) continue;
     const linhas = linhasDe.get(`${Number(plano.item.material_id)}|${Number(og.loteId)}`);
     if (!linhas) continue;
     const q = plano.pedacos.filter((pd) => pd.comOrigem && pd.passada === 0).reduce((s, pd) => s + pd.quantidade, 0);
