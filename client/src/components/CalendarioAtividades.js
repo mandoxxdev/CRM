@@ -201,8 +201,13 @@ const CalendarioAtividades = ({ atividades, onSelectEvent, view, onViewChange, d
           date={date}
           onNavigate={onNavigate}
           onSelectEvent={(event) => {
-            setEditingEvent(event);
-            setShowModal(true);
+            // Etapa 290 (C564, RN-290.12/13, B1691): o lembrete de proposta (origem 'lembrete', id lembrete_<n>) nao e atividade — salvar
+            // ou excluir pelo editor nao achava linha. Ele abre so a janela do lembrete (a tela, abaixo). Pela origem, nao pelo tipo: a
+            // atividade de verdade do tipo Lembrete continua abrindo o editor.
+            if (event.resource?.origem !== 'lembrete') {
+              setEditingEvent(event);
+              setShowModal(true);
+            }
             if (onSelectEvent) {
               onSelectEvent(event);
             }
