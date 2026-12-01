@@ -17,6 +17,7 @@ import { formatarInstanteDoBanco } from './instanteDoBanco';
 import { situacaoDoLote } from '../../utils/situacaoDoLote';
 import { fraseDoLoteDasSeries } from '../../utils/loteDasSeries';
 import { quantidadeDoMovimento } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05): o Ajuste diz o que tirou, nao o novo total
+import { TIPOS_DO_LIVRO, tipoDoMovimento } from './tiposDeMovimento'; // Etapa 296 (RN-296.01, B1700): a lista dos tipos, uma so com o painel
 import './Almoxarifado.css';
 
 // SUCATA e PERDA foram isentos da guarda de vencimento na Task 3 (Etapa 6) justamente para que
@@ -31,13 +32,7 @@ import './Almoxarifado.css';
 // formulário para sucatear sem passar pela rota de sucateamento (Task 6/7), que é onde a dupla
 // aprovação vai morar — a exigência ficaria decorativa antes mesmo de existir (server/services/
 // almoxarifado/schema.js, TIPOS_DEDICADOS). PERDA fica: não tem processo de aprovação na spec 15.
-const TIPOS_FORM = [
-  { value: 'ENTRADA', label: 'Entrada', cls: 'entrada' },
-  { value: 'SAIDA', label: 'Saída', cls: 'saida' },
-  { value: 'TRANSFERENCIA', label: 'Transferência', cls: 'transferencia' },
-  { value: 'AJUSTE', label: 'Ajuste', cls: 'ajuste' },
-  { value: 'PERDA', label: 'Perda', cls: 'saida' },
-];
+const TIPOS_FORM = ['ENTRADA', 'SAIDA', 'TRANSFERENCIA', 'AJUSTE', 'PERDA'].map((v) => TIPOS_DO_LIVRO.find((t) => t.value === v));
 
 // Lista completa para filtro e exibição no livro. Inclui ESTORNO (gerado pelo servidor ao
 // cancelar), DEVOLUCAO, que SAIU do formulário na Etapa 7 mas continua aqui: registrar
@@ -56,27 +51,22 @@ const TIPOS_FORM = [
 // qualquer tipo que COMEÇA com 'ENTRADA' de verde por prefixo (tipoBadgeCls), então usar a mesma
 // classe aqui mantém as duas telas consistentes. Uma classe nova e esquecida no CSS sairia sem cor
 // nenhuma sem teste nenhum pegar — lição do d117dc2 (TRANSFERENCIA sem `.almox-badge-transferencia`).
-const TIPOS = [
-  ...TIPOS_FORM,
-  { value: 'DEVOLUCAO', label: 'Devolução', cls: 'devolucao' },
-  { value: 'SUCATA', label: 'Sucata', cls: 'saida' },
-  { value: 'ENTRADA_RETALHO', label: 'Entrada (retalho)', cls: 'entrada' },
-  // Etapa 10 (achado da revisão final de branch): mesmo motivo de ENTRADA_RETALHO acima — nasce
-  // SÓ da conclusão de uma conferência de inventário (nunca deste formulário), mas precisa
-  // aparecer no livro com rótulo e opção de filtro, senão cai no fallback genérico (rótulo cru
-  // "AJUSTE_INVENTARIO", sem opção no dropdown de filtro).
-  { value: 'AJUSTE_INVENTARIO', label: 'Ajuste (inventário)', cls: 'ajuste' },
-  // Etapa 45 (achado da Fase 6, e o comentário de AJUSTE_INVENTARIO acima já avisava): o tipo
-  // nasce SÓ do registro da execução de uma não conformidade decidida `DEVOLVER` — nunca deste
-  // formulário, que é por isso que ele está em `TIPOS_DEDICADOS` no servidor. Mas o LIVRO precisa
-  // do rótulo e da opção de filtro, senão a coluna Tipo mostra `DEVOLUCAO_FORNECEDOR` cru e a
-  // devolução ao fornecedor fica não-localizável no filtro.
-  //
-  // `cls: 'saida'` e não `'devolucao'`: DEVOLUCAO é a devolução AO estoque (material volta);
-  // esta TIRA material do galpão. A cor precisa dizer isso.
-  { value: 'DEVOLUCAO_FORNECEDOR', label: 'Devolução ao fornecedor', cls: 'saida' },
-  { value: 'ESTORNO', label: 'Estorno', cls: 'estorno' },
-];
+// Etapa 296 (RN-296.01, B1700): a lista mora em tiposDeMovimento.js (`TIPOS_DO_LIVRO`, a mesma ordem e as mesmas classes), uma so com o
+// painel inicial. Os comentarios abaixo explicam por que cada tipo dedicado esta nela.
+//
+// Etapa 10 (achado da revisão final de branch): mesmo motivo de ENTRADA_RETALHO acima — nasce
+// SÓ da conclusão de uma conferência de inventário (nunca deste formulário), mas precisa
+// aparecer no livro com rótulo e opção de filtro, senão cai no fallback genérico (rótulo cru
+// "AJUSTE_INVENTARIO", sem opção no dropdown de filtro).
+// Etapa 45 (achado da Fase 6, e o comentário de AJUSTE_INVENTARIO acima já avisava): o tipo
+// nasce SÓ do registro da execução de uma não conformidade decidida `DEVOLVER` — nunca deste
+// formulário, que é por isso que ele está em `TIPOS_DEDICADOS` no servidor. Mas o LIVRO precisa
+// do rótulo e da opção de filtro, senão a coluna Tipo mostra `DEVOLUCAO_FORNECEDOR` cru e a
+// devolução ao fornecedor fica não-localizável no filtro.
+//
+// `cls: 'saida'` e não `'devolucao'`: DEVOLUCAO é a devolução AO estoque (material volta);
+// esta TIRA material do galpão. A cor precisa dizer isso.
+const TIPOS = TIPOS_DO_LIVRO;
 
 // SUCATA e PERDA são saídas para o motor (stockService.tiposSaida): baixam do disponível,
 // respeitam controle_lote e o guard de status do lote — mas ficam de fora da guarda de
@@ -763,7 +753,7 @@ const MovimentacoesAlmoxarifado = () => {
     }
   };
 
-  const tipoInfo = (tipo) => TIPOS.find(t => t.value === tipo) || { label: tipo, cls: 'ajuste' };
+  const tipoInfo = tipoDoMovimento; // Etapa 296 (RN-296.01): a lista do filtro + os nomes so de exibicao; desconhecido, como gravado
 
   // Vínculo estruturado da movimentação, na ordem OS > projeto > centro de custo
   // (mesma prioridade da regra de negócio em avaliarRegrasVinculo no servidor).

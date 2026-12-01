@@ -318,7 +318,9 @@ describe('Livro — a justificativa aparece quando difere do motivo (Etapa 66, R
   test('mostra a justificativa diferente do motivo', async () => {
     movimentosDoLivro = [linhaLivro({ motivo: 'Bloqueio', justificativa: 'lote com ferrugem' })];
     await renderizar();
-    expect(contar('Bloqueio')).toBe(1);
+    // Etapa 296 (RN-296.01, B1700): a coluna Tipo diz "Bloqueio" (antes "BLOQUEIO", cru) — uma vez no tipo e uma no motivo; o motivo
+    // repetido daria 3.
+    expect(contar('Bloqueio')).toBe(2);
     expect(contar('lote com ferrugem')).toBe(1);
   });
 

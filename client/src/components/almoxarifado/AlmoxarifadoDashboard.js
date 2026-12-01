@@ -6,7 +6,8 @@ import { getEffectiveUser } from '../../services/permissionsCache';
 import api from '../../services/api';
 import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
-import { quantidadeDoMovimento } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05)
+import { quantidadeDoMovimento, numeroPtBr } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05); Etapa 296 (RN-296.03): a virgula
+import { tipoDoMovimento } from './tiposDeMovimento'; // Etapa 296 (RN-296.01, B1700): os nomes da tela Movimentacoes
 import { hojeLocalISO } from '../../utils/dataLocal';
 import { FiPackage, FiAlertTriangle, FiDollarSign, FiActivity, FiArrowRight, FiRefreshCw, FiClock, FiAlertOctagon, FiFileText, FiCheckCircle, FiLayers, FiClipboard, FiMap, FiSettings, FiTruck, FiTrendingUp } from 'react-icons/fi';
 import './Almoxarifado.css';
@@ -154,11 +155,6 @@ const AlmoxarifadoDashboard = () => {
 
   const formatCurrency = (v) =>
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
-
-  const tipoLabel = (tipo) => {
-    const map = { ENTRADA: 'Entrada', SAIDA: 'Saída', AJUSTE: 'Ajuste', DEVOLUCAO: 'Devolução' };
-    return map[tipo] || tipo;
-  };
 
   const getStatusMaterial = (m) => {
     if (!m.quantidade_minima || m.quantidade_minima === 0) return null;
@@ -562,8 +558,15 @@ const AlmoxarifadoDashboard = () => {
               </div>
             ) : (
               stats.ultimasMovimentacoes.map(m => (
-                <div key={m.id} className="almox-mov-item">
-                  <span className={`almox-badge almox-badge-${String(m.tipo || 'ajuste').toLowerCase()}`}>{tipoLabel(m.tipo)}</span>
+                // Etapa 296 (D (295) 2, RN-296.01/.02, B1700): o nome e a cor do tipo pela lista da tela Movimentacoes (antes: quatro nomes e o
+                // resto cru — TRANSFERENCIA, ESTORNO, RESERVA); a movimentacao estornada com o selo ESTORNADA e a linha esmaecida, como la.
+                <div key={m.id} className="almox-mov-item" style={{ opacity: m.cancelado ? 0.55 : 1 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
+                    <span className={`almox-badge almox-badge-${tipoDoMovimento(m.tipo).cls}`}>{tipoDoMovimento(m.tipo).label}</span>
+                    {m.cancelado ? (
+                      <span data-testid="painel-estornada" className="almox-badge almox-badge-cancelado">ESTORNADA</span>
+                    ) : null}
+                  </div>
                   <div className="almox-mov-info">
                     <div className="almox-mov-nome">{m.material_nome}</div>
                     <div className="almox-mov-meta">
@@ -580,7 +583,7 @@ const AlmoxarifadoDashboard = () => {
                   </div>
                   {/* Etapa 295 (RN-295.05): o sinal pelo saldo e o número do que entrou ou saiu — antes "+" verde em tudo que não era Saída. */}
                   <div className="almox-mov-qtd" style={{ color: quantidadeDoMovimento(m).cor }}>
-                    {quantidadeDoMovimento(m).sinal}{quantidadeDoMovimento(m).numero} {m.unidade}
+                    {quantidadeDoMovimento(m).sinal}{numeroPtBr(quantidadeDoMovimento(m).numero)} {m.unidade}
                   </div>
                 </div>
               ))
