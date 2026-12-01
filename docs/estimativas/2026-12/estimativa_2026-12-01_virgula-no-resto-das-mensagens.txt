@@ -1,0 +1,17 @@
+*Planejamento — Almoxarifado: a vírgula no resto das mensagens*
+_01/12/2026_
+
+*1. A vírgula nas mensagens da separação e da entrega por prateleira e por lote*
+As recusas "em A-01 há 2.5 para esta entrega, mas…" e "no lote L1 há 4.5 UN, mas só 2.5 podem sair…", a do material crítico ("excede o separado ainda não entregue") e a da devolução à prateleira ainda escrevem a fração com ponto, enquanto a recusa de máximo, na mesma janela, já usa vírgula. Passam a usar a vírgula.
+Tempo estimado: *45min*
+
+*2. A vírgula nas demais recusas do estoque*
+As recusas que sobraram com ponto: ajuste que deixaria o disponível negativo, estorno de entrada, saída e bloqueio, lote que não pode sair, saldo da prateleira na saída, retorno e baixa de terceiros, reserva, não conformidade, inativação de material e transformação. Passam a usar a vírgula, como as telas.
+Tempo estimado: *1h*
+
+*3. A vírgula em avisos enviados por e-mail*
+Os avisos de estoque mínimo, de lote, de pedido parcial, de recebimento, de requisição nova e de lembrete escrevem a quantidade com ponto ("Saldo atual: 2.5"). Passam a usar a vírgula. No fim, fica registrado o que ainda tiver ponto e por quê.
+Tempo estimado: *45min*
+
+*Total estimado: 2h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
