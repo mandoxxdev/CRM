@@ -83,8 +83,8 @@
   .04 e .09 verdes de proposito: guardam regressao — o controle e a sabotagem); `simular` na porta, `previaDaEntrega`, o ajuste no detalhe, o campo
   `origem_separacao_bloqueada`. Sabotagens (perl, ancora contada, md5).
 - [x] **T2 (galho, tela)** — `b1847a6d` (4/4; 3 vermelhos sobre HEAD; 5 sabotagens; Requisicoes* 32/32, 472/472) — `client/src/components/almoxarifado/RequisicoesEntregaOrigemBloqueada.test.js` (RN-287.07/.08); sabotagens.
-- [ ] **T3** — Fase 5 (revisor fresco, sondas executadas, a diferencial RN-287.10).
-- [ ] **T4** — suites sozinhas; fechamento.
+- [x] **T3** — Fase 5 (revisor fresco, sondas executadas, a diferencial RN-287.10) — achados absorvidos em `1db7bc22` (abaixo).
+- [x] **T4** — suites sozinhas; fechamento (números na Verificação).
 
 ## Pontos de atencao
 
@@ -105,3 +105,57 @@
    feito assim no T2, com o rotulo proprio.
 6. **[baixa, absorvido]** a sonda da RN-287.05 so vale se a chamada interna for por `module.exports` (e e); o livro da RN-287.06 sai sem endereco
    (o automatico): o teste afirma `[SAIDA, null, null, 3]` e que nada saiu de A01.
+
+## Fase 5 (revisor fresco, adversarial, sondas executadas e mantidas no scratchpad, fora do repositório)
+
+**Diferencial (RN-287.10):** 1300 cenários aleatórios (3 sementes: 500/400/400), cada um montado duas vezes da mesma semente — o pré-preenchimento
+antigo (a conta da tela copiada de `RequisicoesList.js` e o campo da 285, com `previaDaEntrega` stubada para null) num, o novo no outro — e o um
+clique mandado pela rota. Antigo 913 aceitos / 241 recusados; novo 1001 / 120. **Nenhum aceito antes e recusado agora; nenhum valor novo maior.** Os
+120 recusados novos não têm o campo (item único, todo o estoque em prateleira bloqueada) e são recusados igual no antigo. Com o campo (~490 cenários):
+zero recusas — o achado 3 da Fase 2 (o menor da tela não conferido) **não se reproduziu**. Custo: num caso de 3 itens que ajusta, o detalhe de ~44 ms
+/ 139 consultas para ~120 ms / 407 (6 prévias de ~45 consultas); sem ajuste, uma prévia.
+
+1. **[média, reproduzido, absorvido — `1db7bc22`]** a cláusula do lote impedido em `origemQueAJanelaNaoOferece` sem prova (tirá-la: 0 e 1 em vez de
+   2 e 1, nada caía) → `[RN-287.11b]`; a sabotagem derruba.
+2. **[baixa, reproduzido, absorvido — `1db7bc22`]** decimal: 12 bissecções em 2,5 davam 0,499876 (sobrava 0,000124 pendente) → a busca anda em
+   inteiros na escala das casas do próprio campo: 3 e 0,5. `[RN-287.01c]`; a sabotagem (casas = 0) derruba.
+3. **[baixa, lido, absorvido — `1db7bc22`]** a peça presa (`lote_separacao_nao_cobre`): a tela só apaga o um clique acima do que pode sair; a prévia
+   agora usa a mesma régua. **Sem cenário montado: a sabotagem dessa régua não derruba teste** — declarado (D (287) 5).
+- Tentado e não quebrou: a prévia com a alçada ligada (limite 0,01): status, itens, livro, estoque e e-mails intocados; a bissecção inteira e o teto
+  de prévias; item de outro material com prateleira bloqueada na mesma requisição; status fora de entrega (o campo não é ajustado).
+
+## Divergências do plano
+
+- A prévia não é uma função extraída (o plano da 285 propunha): é a própria porta em modo `simular` (B1680).
+- O laço do último para o primeiro (1ª versão) foi trocado pela ordem do pedido antes do commit (Fase 2, achado 2).
+- A busca decimal mudou na Fase 5 (bissecção a 6 casas → casas do campo).
+- RN-287.01b, .01c, .11 e .11b nasceram nas revisões.
+
+## Retro (4 números)
+
+- Rodadas de correção até verde: 2 (Fase 2 — a ordem e o automático, antes do commit; Fase 5 — três achados).
+- Achados: Fase 2 — 6 (2 trava absorvidos, 1 medido na Fase 5 e não reproduzido, 3 de redação/prova); Fase 5 — 3 (2 reproduzidos, 1 lido). Ruído: 1
+  (o achado 3 da Fase 2, não reproduzido em ~490 cenários com o campo).
+- Paralelismo: tronco e galho no mesmo executor, em sequência; as duas revisões rodaram em paralelo com a execução e a documentação.
+- Defeito que escapou: (preencher na etapa seguinte). Da 286: nenhum apontado.
+
+## Próxima tarefa detalhada — C568: o item separado de várias prateleiras entra na conferência antes da baixa
+
+- **O defeito (plano da 284, "Anterior a esta etapa"):** o material com um item de outras prateleiras da caixa ('2p', Etapa 270) fica fora da simulação
+  do lote só em prateleira bloqueada que a entrega faz antes da primeira baixa (`foraDaPreviaDoLote` em `entregarSemTrava`, ~3970): com L1 com a
+  parte de R1 em *B* e uma prateleira bloqueada, a entrega de R1 respondeu 400 *"Localização X está bloqueada"* **depois** de baixar A/L0 3.
+- **Caminho provável:** a simulação (`lotesAteABloqueada`/`simularAteABloqueada`) passa a descontar, antes dos automáticos, o que a sub-passada '2p'
+  tira de cada prateleira (as `partesPreferidas` dos planos, limitadas ao que a linha tem livre — a mesma conta do laço '2p'); o material deixa de
+  ficar fora. Recusa nova só onde hoje a recusa vem depois de baixar (provar com a diferencial desta etapa, adaptada).
+- **Pontos de atenção:** a passada '2p' lê as linhas na hora (depois das passadas 0/1); a simulação tem de seguir a mesma ordem. A prévia do detalhe
+  (desta etapa) herda a correção sem mudança (ela é a porta).
+- **Já pronto, não reabrir:** a prévia no detalhe (B1680/B1681), o campo da prateleira (B1682).
+- Candidatos depois: **C567**, **D (287) 1** (a Fila pela mesma prévia — medir o custo antes: a Fila lista muitas requisições).
+
+## Verificação (rodada depois de `1db7bc22`, cada suíte sozinha)
+
+- `npm run test:api` (`NODE_OPTIONS=--max-old-space-size=4096`): **700/704 arquivos OK**; os 4 que falham são os aceitos, de outro desenvolvedor
+  (`listasNotificacoesPortao`, `propostaBilingueTemplate`, `propostaModeloPortao`, `propostaPdfExigeLogin`) — nenhum do almoxarifado.
+  `entregaSegundaRodadaPelaPrevia.api.test.js` **11/11** e `entregaNaOrdemDoDetalhe.api.test.js` **6/6** dentro dela.
+- `npm run test:almoxarifado`: **44 passou, 0 falhou**. `test:validation` 4/0, `test:safealter` 3/0, `test:sqlite` 16/0 (saída 0 nas três).
+- Cliente: Jest **272/272 suítes, 3504/3504 testes** (`--maxWorkers=2`, sozinho); `CI=true npx react-scripts build`: *Compiled successfully*.

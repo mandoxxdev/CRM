@@ -5,7 +5,7 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 286 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-01 (Etapa 287 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · 2º pacote da estimativa de 05/11 em andamento)
 >
 > **Depois disto, 30/11/2026: Etapa 281 (Compras) fechada** — na lista de cotações a lixeira só aparece na cotação que ainda não gerou
 > pedido, como o *Gerar pedido* (seção e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 281; decisão B96 de lá).
@@ -15,7 +15,12 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > fila da semana é a estimativa de 18/11 (`docs/estimativas/2026-11/estimativa_2026-11-18_cadastro-e-almoxarifado-semana.md`); o
 > próximo era o item 5 (saída com lote valida a prateleira do lote, C543) — **feito na Etapa 239**, abaixo.
 >
-> **O desenvolvimento parou aqui: Etapa 286 fechada — 2026-12-01.** **Instrumentos de medição na inspeção:** o instrumento perdido,
+> **O desenvolvimento parou aqui: Etapa 287 fechada — 2026-12-01.** **A entrega na segunda rodada e a prateleira da separação bloqueada:** a janela
+> de entrega e o botão **Confirmar Entrega e Baixar Estoque** só vêm com o que a entrega aceita — o número é conferido pela própria conferência da
+> entrega, também numa segunda rodada (**C569**) —, e a peça separada de uma prateleira que depois foi bloqueada apaga o botão de um clique com o
+> motivo e não é pré-escolhida na janela (**C570**). **Sem consulta antes do deploy.** **Nenhum clique foi dado** (roteiro na seção da 287).
+> **Onde parou, exatamente:** a **287 está fechada**; a próxima está no fim do plano da 287.
+> *Antes:* **Etapa 286 fechada — 2026-12-01.** **Instrumentos de medição na inspeção:** o instrumento perdido,
 > avariado, em manutenção ou bloqueado deixa de medir na inspeção dos materiais recebidos, como o baixado — o seletor mostra o motivo e o sistema
 > recusa a medida —, e o instrumento que voltou da manutenção *em uso com restrição* mostra a restrição na hora de escolher (item 13 do andamento
 > de 30/11; a pergunta **B1146** respondida pelo caminho reversível, **B1676**). **Sem consulta antes do deploy.** **Nenhum clique foi dado**
@@ -7579,6 +7584,35 @@ calado).
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (servidor) provam,
 escrito para você conferir à mão — em especial o passo 1 pela conferência da nota não foi medido na tela.
+## Etapa 287 — A entrega na segunda rodada e a prateleira da separação bloqueada: a tela só sugere o que a entrega aceita (ENTREGUE — 2026-12-01)
+
+**Em uma frase:** a janela de entrega e o botão de um clique deixam de vir com uma combinação que a entrega recusa numa segunda rodada (o número é
+conferido pela própria entrega), e a peça separada de uma prateleira bloqueada depois apaga o botão de um clique com o motivo.
+
+| Antes | Agora |
+|---|---|
+| Segunda rodada com prateleira bloqueada: a janela vinha com 3 e 2 e a entrega recusava (*"… faltam 2 un em lote que pode sair …"*), nada saía | Vem com 3 e vazio, e a entrega aceita |
+| Prateleira da separação bloqueada depois: botão de um clique ativo e recusa *"… a origem da separação (XA-01) não serve mais (Localização XA-01 está bloqueada) …"* | Botão apagado com *"⟨material⟩: separado de XA-01 — a prateleira está bloqueada. A entrega direta sairia de lá e seria recusada — use "Entregar escolhendo de onde sai…"."* |
+| Na janela, a prateleira bloqueada vinha escolhida no **Sai de** | *"Escolha de onde sai (a prateleira da separação está bloqueada)"*; a linha da prateleira vem apagada (*" — prateleira bloqueada"*) |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Entre como **administrador**. Um material com **Controle por lote**, endereço padrão *P-01*. Entradas: 3 do *L2* em *A-01*, 2 do *L2* em *B-01*,
+   1 do *L1* em *A-01*, 2 do *L1* em *B-01*.
+2. Requisição com dois itens do material, 4 e 3, aprovada. **Iniciar Separação**: item 1 com 2, **Sai de** *A-01 — lote L2*; item 2 com 3, automático.
+3. **Entregar escolhendo de onde sai…** → só o item 1 com **1** → **Confirmar Entrega**.
+4. **Configurações → Localizações** → bloqueie *B-01*.
+5. Abra a requisição → **Entregar escolhendo de onde sai…** → **Confira:** item 1 com **3**, item 2 vazio. Digite 1 no item 2 e confirme → recusado,
+   nada sai. Apague o 1 e confirme → entrega 3.
+6. (Prateleira da separação) Outro material, sem lote: 3 em *XA-01*, 5 em *P-01*. Requisição de 3, separada com **Sai de** *XA-01*. Bloqueie *XA-01*.
+   **Confira:** **Confirmar Entrega e Baixar Estoque** apagado, com a frase acima. **Entregar escolhendo de onde sai…** → o **Sai de** vem em
+   *"Escolha de onde sai (a prateleira da separação está bloqueada)"*, *XA-01* apagada, o **Confirmar Entrega** apagado até escolher. Escolha *P-01*
+   → **Confirmar Entrega** → sai de *P-01*.
+
+**O que a etapa não cobre:** a Fila de separação continua com a conta dela (numa segunda rodada pode diferir da janela); a conferência roda ao abrir a
+requisição — se o estoque mudar antes do clique, a entrega decide na hora; o título do **Confirmar Entrega** da janela continua falando do lote —
+limitação **D (287)** do documento de novidades.
+
 ## Etapa 286 — Instrumentos de medição na inspeção: o instrumento fora de uso não mede (ENTREGUE — 2026-12-01)
 
 **Em uma frase:** na inspeção dos materiais recebidos, o instrumento **perdido**, **avariado**, **em manutenção** ou **bloqueado** deixa de

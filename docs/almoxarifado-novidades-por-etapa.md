@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-01):** **Etapa 286 fechada** (**instrumentos de medição na inspeção — o instrumento perdido, avariado,
+> **Onde o desenvolvimento está (2026-12-01):** **Etapa 287 fechada** (**a entrega na segunda rodada e a prateleira da separação bloqueada — a
+> janela de entrega e o botão de um clique só vêm com o que a entrega aceita, conferido pela própria conferência da entrega; o botão de um clique
+> apaga com o motivo quando a prateleira da separação foi bloqueada depois** — estimativa própria de 01/12; **C569** e **C570** resolvidos; decisões
+> **B1680** a **B1682**; limitação **D (287)**; verificação **F (287)**; sem consulta antes do deploy). **Próxima:** fim do plano da 287.
+> Antes: **Etapa 286 fechada** (**instrumentos de medição na inspeção — o instrumento perdido, avariado,
 > em manutenção ou bloqueado não mede mais, como o baixado; a tela mostra o motivo no seletor e avisa a restrição da manutenção** — item 13 do
 > andamento de 30/11; **B1146** respondida pelo caminho reversível (**B1676**); decisões **B1676** a **B1679**; limitação **D (286)**; verificação
 > **F (286)**; sem consulta antes do deploy). **Próxima:** o **C569** (fim do plano da 285, que a 286 não tocou).
@@ -4992,7 +4996,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -15999,6 +16003,27 @@ recusado porque o instrumento não mede (situação, calibração vencida, ou *"
 busca os instrumentos de novo e devolve para *"— sem instrumento —"* a linha cujo instrumento sumiu ou não mede mais; o valor digitado fica.
 **Descartado:** só o aviso (o instrumento continuaria oferecido sem motivo, e o Salvar seguinte tomaria a mesma recusa). **Reversível.** `3f259dae`.
 
+**B1680 (NOVA, da Etapa 287; decisão do agente) — o número da janela de entrega é conferido pela própria entrega, sem gravar.** O C569: numa segunda
+rodada, o número "o que sai junto" da Etapa 285 (a conta da Fila) podia ser recusado pela entrega. **Escolhido:** a requisição roda a mesma
+conferência que a entrega faz antes de baixar — as mesmas recusas, na mesma ordem —, sem a segunda conferência de material crítico (não depende
+da quantidade; zerar o número por ela tiraria da tela a mensagem que ensina) e sem a liberação por valor (ela grava a situação e manda e-mail). Roda
+ao abrir a requisição, sem trava: quem entrega de verdade confere de novo. **Descartado:** copiar a conta da entrega numa função separada (duas
+cópias divergem — já aconteceu entre a tela e a Fila até a Etapa 251). **Reversível.** `3e3f6e14`.
+
+**B1681 (NOVA, da Etapa 287, com as revisões; decisão do agente) — o número é ajustado na ordem do pedido, e só diminui.** Só nos materiais em que
+o número da 285 já vem (lote com saldo em prateleira bloqueada, dois ou mais itens) e com a requisição em situação de entrega. Se a entrega aceita o
+número de todos, nada muda. Senão, cada item, na ordem do pedido, leva o número ou o maior que a entrega aceita com os anteriores (busca nas casas
+decimais do próprio número). O item cuja origem a tela não oferece no botão de um clique (prateleira bloqueada, lote impedido, peça presa) é
+conferido como a janela o manda, no automático. Até 40 conferências por material. **Descartado:** ir do último item para o primeiro (a revisão do
+plano mostrou que zerava itens que passariam); conferir todo material de toda requisição (custo em toda abertura; o C569 só existe aqui).
+**Reversível.** `3e3f6e14`, `1db7bc22`.
+
+**B1682 (NOVA, da Etapa 287; decisão do agente) — a prateleira da separação bloqueada depois apaga o botão de um clique.** O C570. **Escolhido:** a
+mesma regra do lote impedido (Etapa 231, **B1518**): o botão de um clique apaga com a frase da prateleira, a janela abre o item em *"Escolha de onde
+sai (a prateleira da separação está bloqueada)"* e o **Confirmar Entrega** espera a escolha; e qualquer prateleira bloqueada vem apagada no **Sai
+de** da entrega (a entrega a recusa). **Descartado:** tirar o item do botão e entregar os outros (a 231 apaga; o mesmo gesto). **Reversível.**
+`3e3f6e14`, `b1847a6d`.
+
 **B1667 (NOVA, da Etapa 282; decisão do agente) — salvar ou excluir o que não existe responde "não encontrado", também nas atividades e nas
 exclusões.** A pendência (**D (138)**) nomeava só o salvar do cliente e da oportunidade. Medido: o mesmo valia para **desativar** um cliente,
 **excluir** uma oportunidade e **salvar** ou **excluir** uma atividade — todas respondiam sucesso sem mexer em nada. **Escolhido:** as seis
@@ -22508,6 +22533,13 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(287) A janela de entrega conferida pela entrega, o que ficou de fora.** (1) A Fila de separação continua com a conta da Etapa 283: numa segunda
+  rodada pode mostrar um número diferente do da janela (a janela é a conferida). (2) A conferência roda ao abrir a requisição, sem trava: o estoque
+  pode mudar antes do clique, e a entrega decide na hora, como sempre. (3) O título do **Confirmar Entrega** da janela continua *"Escolha de onde sai
+  cada item com o lote da separação impedido"* também quando é a prateleira. (4) A conferência cobre as recusas da entrega antes da primeira baixa;
+  as que só o estoque faz no meio (série, outras prateleiras da caixa, saldo negativo) ficam fora — esses materiais já não recebem o número. (5) A
+  peça presa no lote da separação (a parte que não pode sair) é conferida pela mesma régua da tela, sem cenário montado (lida no código). (6) Abrir
+  a requisição custa mais quando a conferência precisa ajustar (no caso medido, de ~45 ms para ~120 ms).
 - **(286) Instrumentos de medição na inspeção, o que ficou de fora.** (1) A restrição mostrada é a da última manutenção concluída com condição,
   qualquer que seja a situação de hoje — na baixa revertida, o aviso mostra o motivo da baixa como se fosse restrição (o mesmo herdado da
   **D (187)** no selo da lista de Ferramentas). (2) A situação do instrumento é conferida antes de gravar e fora de trava: um instrumento dado como
@@ -22519,7 +22551,8 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   parte separada de lá), a saída automática é maior que a simulada e a entrega pode recusar antes de baixar — a Fila tem o mesmo limite (revisão
   do plano, lido no código). (2) O limite do campo continua o do item sozinho (**B1674**). (3) Numa segunda rodada de entrega o número da janela
   pode diferir do da Fila (a Fila conta só a caixa) e **pode ser recusado** junto, antes de baixar — o **C569** (a revisão final mediu; a
-  revisão do plano tinha escrito que a entrega aceitava, e **estava errado**). (4) Item separado de várias prateleiras, item com série e
+  revisão do plano tinha escrito que a entrega aceitava, e **estava errado**) — *resolvido na Etapa 287 (**B1680**/**B1681**): o número é
+  conferido pela própria entrega*. (4) Item separado de várias prateleiras, item com série e
   material que aceita saldo negativo: como antes (fora da conta da Fila também).
 - **(284) A outra prateleira guarda as peças, o que ficou de fora.** (1) Dentro da mesma requisição, na **entrega**, o **Sai de** escolhido à
   mão por um item não desconta a outra prateleira de outro item da mesma requisição (a conta dos irmãos na entrega lê só a primeira prateleira); a
@@ -24337,6 +24370,10 @@ de verdade, em pasta vazia), a margem nas quatro portas (13 cenários) e o edito
 Etapa 139 no guia — numa proposta padrão, **Comercial → Propostas → Preview editável**, "+ cláusula" na CONSIDERAÇÃO FINAL, escrever,
 salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consideração final 5.26 na página de assinatura) e baixar o PDF
 (o mesmo); e "+ cláusula" deixada em branco + salvar (a consideração final continua 5.25).
+
+**(287) Nenhum clique foi dado.** O número conferido foi provado pela rota (a segunda rodada, o maior que passa no meio, o decimal, o lote e a
+  prateleira da separação impedidos, nada gravado ao abrir) e por 1300 cenários aleatórios (nenhuma entrega aceita antes recusada agora); a tela
+  pelo teste de tela (o botão apagado, as frases, a opção apagada). Vale 5 minutos: o roteiro da Etapa 287 no guia.
 
 **(286) Nenhum clique foi dado.** A recusa foi provada pelo serviço e pela rota (os quatro status, o emprestado e o disponível medindo, a ordem
   situação antes de calibração, o ato sem gravação parcial) e a tela pelo teste de tela (o motivo no seletor, o aviso da restrição, a lista
@@ -47111,9 +47148,9 @@ sai — a recusa vem antes de qualquer baixa (**B1674**).
   separação não cobre, o endereço sumiu da lista, ou a quantidade passa da parte separada de lá), a saída automática é maior que a simulada e a
   entrega pode recusar antes de baixar — a Fila tem o mesmo limite — **D (285)** 1.
 - Numa segunda rodada de entrega (o item já entregou parte e pode levar além do que está na caixa), a janela pode continuar vindo com uma
-  combinação que a entrega recusa, antes de baixar — como antes desta etapa (**C569**).
+  combinação que a entrega recusa, antes de baixar — como antes desta etapa (**C569** — *resolvido na Etapa 287*).
 - O item separado de uma prateleira que depois foi bloqueada continua entrando no preenchimento e no botão de um clique, e a entrega recusa
-  (*"… a origem da separação (⟨prateleira⟩) não serve mais …"*) — anterior a esta etapa (**C570**).
+  (*"… a origem da separação (⟨prateleira⟩) não serve mais …"*) — anterior a esta etapa (**C570** — *resolvido na Etapa 287*).
 - Nenhum clique foi dado — **F (285)**.
 
 ## Etapa 286 — Instrumentos de medição na inspeção: o instrumento fora de uso não mede (2026-12-01)
@@ -47166,12 +47203,69 @@ voltou da manutenção em uso com restrição: Não usar acima de 100 mm. Confir
 - As medidas já gravadas não mudam — **D (286)** 5.
 - Nenhum clique foi dado — **F (286)**.
 
+## Etapa 287 — A entrega na segunda rodada e a prateleira da separação bloqueada: a tela só sugere o que a entrega aceita (2026-12-01)
+
+Estimativa própria de 01/12 (*"A janela de entrega só sugere o que a entrega aceita, também na segunda entrega"*, 1h30; *"Peça separada de
+prateleira que depois foi bloqueada: aviso no botão de entrega direta"*, 45min). Dois avisos que a Etapa 285 deixou registrados. (1) Numa
+**segunda rodada** de entrega — um item já entregou parte e pode levar além do que está na caixa —, com um lote do material numa prateleira
+bloqueada, a janela **Entregar escolhendo de onde sai…** e o botão **Confirmar Entrega e Baixar Estoque** ainda podiam vir com uma combinação que a
+entrega recusava, sem tirar nada do estoque (**C569**). (2) A peça separada de uma prateleira que **depois** foi bloqueada continuava no botão de um
+clique, e a entrega recusava (**C570**). Agora o número que a requisição sugere é conferido pela **mesma conferência que a entrega faz antes de
+baixar**, e a prateleira bloqueada da separação apaga o botão com o motivo. Decisões do agente: **B1680** a **B1682**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Segunda rodada: *L2* 3 em *A-01* e 2 em *B-01*, *L1* 1 em *A-01* e 2 em *B-01*; item 1 (4) separado 2 de *A-01*/*L2* e 1 já entregue; item 2 (3) no automático; *B-01* bloqueada. A janela vinha com **3** e **2** → *"⟨material⟩: não é possível entregar 2 un — faltam 2 un em lote que pode sair. …"*, nada saía | Vem com **3** e vazio — e a entrega aceita |
+| O número da janela, quando os itens do mesmo material dividem um lote com prateleira bloqueada, era a conta da Fila | É conferido pela própria entrega, na ordem do pedido: cada item leva o que a entrega aceita junto com os anteriores (o número só diminui) |
+| Peça separada de *XA-01*, depois *XA-01* bloqueada: o botão de um clique ativo → *"⟨material⟩: a origem da separação (XA-01) não serve mais (Localização XA-01 está bloqueada) — entregue escolhendo de onde sai"* | O botão vem apagado, com *"⟨material⟩: separado de XA-01 — a prateleira está bloqueada. A entrega direta sairia de lá e seria recusada — use "Entregar escolhendo de onde sai…"."* |
+| Na janela, o **Sai de** desse item vinha com a prateleira bloqueada escolhida | Vem em *"Escolha de onde sai (a prateleira da separação está bloqueada)"*, com o aviso da prateleira, e o **Confirmar Entrega** espera a escolha |
+| No **Sai de** da entrega, uma prateleira bloqueada podia ser escolhida (e a entrega recusava) | Vem apagada, com *" — prateleira bloqueada"* |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. Um material com **Controle por lote**, endereço padrão *P-01*. Entradas: 3 do *L2* em *A-01*, 2 do *L2* em *B-01*, 1 do
+*L1* em *A-01* e 2 do *L1* em *B-01*. Uma requisição aprovada com dois itens do material, 4 e 3. Separe o item 1 com 2 de *A-01*/*L2* (**Sai de**) e o
+item 2 com 3 no automático. Entregue 1 do item 1 (janela, só o item 1 com 1). Bloqueie *B-01* (**Configurações → Localizações**).
+
+**1. A janela vem com o que a entrega aceita (RN-287.01).** Abra a requisição: **Entregar escolhendo de onde sai…** → o item 1 vem com **3**, o
+item 2 vazio. **Confirmar Entrega** → sai. Digitar 1 no item 2 e confirmar é recusado antes de qualquer baixa (*"… faltam … em lote que pode sair
+…"*): com o 3 do primeiro, o segundo não leva nada.
+
+**2. O botão de um clique (RN-287.01).** No mesmo cenário, **Confirmar Entrega e Baixar Estoque** → entrega 3 do item 1.
+
+**3. A primeira rodada não muda (RN-287.02).** Sem entrega anterior, os números são os da Fila, como desde a Etapa 285.
+
+**4. Com o lote da separação bloqueado, o item não zera (RN-287.11, .11b).** Quando a peça de um item foi separada de uma prateleira ou de um lote que
+não sai, a conferência o confere como a janela o manda (no automático) — ele não vira 0 por causa da origem, e não zera os outros.
+
+**5. A prateleira da separação bloqueada depois (RN-287.06, .07, .08).** Outro material, sem lote: 3 em *XA-01*, 5 em *P-01*; requisição de 3,
+separada de *XA-01*. Bloqueie *XA-01*. O botão **Confirmar Entrega e Baixar Estoque** fica apagado, com a frase acima. **Entregar escolhendo de onde
+sai…** → o **Sai de** vem em *"Escolha de onde sai (a prateleira da separação está bloqueada)"*, com *"Já separado de XA-01: a prateleira está
+bloqueada. Essa parte não sai até a prateleira ser desbloqueada na tela Localizações — na entrega, escolha outro endereço."*; a linha *XA-01* vem
+apagada (*" — prateleira bloqueada"*); escolha *P-01* ou **Qualquer endereço (automático)** → **Confirmar Entrega** entrega.
+
+### O que esta etapa NÃO cobre
+
+- A Fila de separação continua com a conta dela (a da Etapa 283): numa segunda rodada pode mostrar um número diferente do da janela — **D (287)** 1.
+- A conferência roda quando a requisição é aberta, sem trava: se o estoque mudar antes do clique, a entrega decide na hora (como sempre) — **D (287)** 2.
+- O número é *na ordem do pedido*: quem entrega só um item de trás pode levar mais (como na **B1674**).
+- O título do **Confirmar Entrega** da janela continua dizendo *"… com o lote da separação impedido"* também quando é a prateleira — **D (287)** 3.
+- Nenhum clique foi dado — **F (287)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 287 entregue (2026-12-01):** **a janela de entrega e o botão de um clique só vêm com o que a entrega aceita (conferido pela própria
+  entrega), e a prateleira da separação bloqueada apaga o botão** (estimativa própria de 01/12; **C569** e **C570** resolvidos). Commits `a76a6d7d`
+  (estimativa), `3e3f6e14` (a conferência no detalhe e o campo da prateleira), `b1847a6d` (a tela), `96b72cc5` (o plano com a revisão do plano),
+  `1db7bc22` (a revisão final) e o fechamento. **O que é seu:** as **B1680** a **B1682** (reversíveis); a limitação **(287)** em D e a verificação
+  **(287)** em F. Sem consulta antes do deploy. **Próxima:** fim do plano da 287.
 
 - **Etapa 286 entregue (2026-12-01):** **instrumentos de medição na inspeção — o instrumento perdido, avariado, em manutenção ou bloqueado não
   mede, e a restrição da manutenção aparece na hora de escolher** (item 13 do andamento de 30/11; a **B1146** respondida pelo caminho reversível).
