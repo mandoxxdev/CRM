@@ -19,11 +19,18 @@ Medido antes (Fase 0, sonda com o harness `frotasTestApp`, 30/11):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | O km das telas do escritorio recusa texto que nao e numero (E11) | 45min | validacao no servidor, varias rotas | 45min | Etapa 12 Frota, `docs/superpowers/plans/2026-11-30-frotas-etapa12-km-datas-e-cep-conferidos.md` | — | — | — | — |
-| 2 | Relatorios recusam periodo invertido (E15) | 45min | validacao servidor + aviso na tela | 45min | idem | — | — | — | — |
-| 3 | CEP da empresa conferido (C28) | 30min | mascara na tela + linha da origem | 30min | idem | — | — | — | — |
+| 1 | O km das telas do escritorio recusa texto que nao e numero (E11) | 45min | validacao no servidor, varias rotas | 45min | Etapa 12 Frota, `docs/superpowers/plans/2026-11-30-frotas-etapa12-km-datas-e-cep-conferidos.md` | horas.js, grupo "Frota Etapa 12" (rateio 45:45:30) | 0,3 h | 30min | `25ca98f1`, `151446bf`, `34270890`, `693d7289`, `b03ac320` |
+| 2 | Relatorios recusam periodo invertido (E15) | 45min | validacao servidor + aviso na tela | 45min | idem | horas.js, grupo "Frota Etapa 12" (rateio 45:45:30) | 0,3 h | 30min | `34270890`, `d91bd389`, `693d7289`, `b03ac320` |
+| 3 | CEP da empresa conferido (C28) | 30min | mascara na tela + linha da origem | 30min | idem | idem | 0,2 h | 30min | `34270890`, `d91bd389`, `693d7289`, `b03ac320` |
 
 Pacote: os tres itens rodam na mesma etapa; no fechamento, rateio da execucao medida pela estimada (45 : 45 : 30).
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-11-30 --ate 2026-11-30 --grupos "Frota Etapa 12=Frota Etapa 12|km, datas e CEP|km-datas-e-cep"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,7 h pelo horas.js (`--desde 2026-11-30 --ate 2026-12-01 --grupos "Frota Etapa 12=..."`, depois do commit de
+fechamento `b03ac320`); rateio pela estimada (45:45:30) -> 0,27 h, 0,27 h e 0,18 h -> 30min cada (minimo 30 min). Total realizado 1h30
+contra 2h estimadas. A regua "media (campo + validacao + documento)" de 30-45 min por item superestimou de novo para validacoes sem
+tela nova num pacote (Etapa 11: 0,8 h para 2h30). Conclusao para o WhatsApp: `conclusao_2026-11-30_frota-km-datas-e-cep-conferidos.txt`.

@@ -1,0 +1,8 @@
+*Concluído — Frota: km, datas dos relatórios e CEP conferidos*
+_01/12/2026_
+
+1. O km das telas do escritório recusa texto que não é número — estimado 45min · realizado 30min
+2. Relatórios recusam período com a data de início depois da data de fim — estimado 45min · realizado 30min
+3. CEP da empresa conferido — estimado 30min · realizado 30min
+
+*Total: estimado 2h · realizado 1h30*
