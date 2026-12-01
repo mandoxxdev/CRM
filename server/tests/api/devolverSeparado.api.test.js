@@ -19,6 +19,8 @@
  * Executar: cd server && node tests/api/devolverSeparado.api.test.js
  */
 const assert = require('assert');
+// Etapa 300 (D (299) 3, B1704): as recusas de saldo escrevem o numero em pt-BR (virgula na fracao, ponto no milhar)
+const br = (n) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 6 });
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet, dbAll } = require('../../services/almoxarifado/db');
@@ -902,7 +904,7 @@ process.on('exit', (code) => {
   // lista sao os da 97.
   const S98_FIM = ' e só saem pela entrega (material perdido da caixa: devolva-o à prateleira na requisição e dê a baixa, '
     + 'ou peça ao administrador do almoxarifado para excluí-la)'; // Etapa 102 (B701): saiu "entregue o que existe e encerre a requisição, "
-  const S98 = (c, un, lista) => ` — ${c} ${un} estão separados para ${lista}${S98_FIM}`;
+  const S98 = (c, un, lista) => ` — ${br(c)} ${un} estão separados para ${lista}${S98_FIM}`;
   const M1 = (n) => `Saldo insuficiente. Disponível: ${n} PC`;
   const movAvulsa = (b) => como('ADMIN').post(`${API}/movimentacoes/v2`, { motivo: 'e98 T2', justificativa: 'teste da etapa 98 T2', ...b });
 

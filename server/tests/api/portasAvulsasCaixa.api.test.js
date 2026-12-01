@@ -20,6 +20,8 @@
  * Executar: cd server && node tests/api/portasAvulsasCaixa.api.test.js
  */
 const assert = require('assert');
+// Etapa 300 (D (299) 3, B1704): as recusas de saldo escrevem o numero em pt-BR (virgula na fracao, ponto no milhar)
+const br = (n) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 6 });
 const path = require('path');
 const { spawnSync } = require('child_process');
 const request = require('supertest');
@@ -64,7 +66,7 @@ const estado = async (p) => {
 // (literal S98 do plano da 98). Nenhuma outra assercao deste arquivo mudou.
 const S_FIM = ' e só saem pela entrega (material perdido da caixa: devolva-o à prateleira na requisição e dê a baixa, '
   + 'ou peça ao administrador do almoxarifado para excluí-la)'; // Etapa 102 (B701): saiu "entregue o que existe e encerre a requisição, "
-const S = (c, un, lista) => ` — ${c} ${un} estão separados para ${lista}${S_FIM}`;
+const S = (c, un, lista) => ` — ${br(c)} ${un} estão separados para ${lista}${S_FIM}`;
 
 (async () => {
   console.log('\n=== Etapa 97: as portas avulsas respeitam a caixa sem reserva ===\n');

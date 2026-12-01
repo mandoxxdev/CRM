@@ -22,6 +22,8 @@
  * Executar: cd server && node tests/api/separacaoTetoFisico.api.test.js
  */
 const assert = require('assert');
+// Etapa 300 (D (299) 3, B1704): as recusas de saldo escrevem o numero em pt-BR (virgula na fracao, ponto no milhar)
+const br = (n) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 6 });
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet, dbAll } = require('../../services/almoxarifado/db');
@@ -49,7 +51,7 @@ process.on('exit', (code) => {
 });
 
 // Literal S2 (plano, Contrato): forma inalterada; o `disponível` passa a ser o teto (B471).
-const S2 = (nome, q, max, pend, disp) => `${nome}: não é possível separar ${q} PC. Máximo: ${max} (pendente: ${pend}, disponível: ${disp})`;
+const S2 = (nome, q, max, pend, disp) => `${nome}: não é possível separar ${br(q)} PC. Máximo: ${br(max)} (pendente: ${br(pend)}, disponível: ${br(disp)})`;
 
 (async () => {
   console.log('\n=== Etapa 95: a separacao nao aceita mais do que existe na prateleira ===\n');

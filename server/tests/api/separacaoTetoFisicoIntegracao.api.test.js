@@ -32,6 +32,8 @@
  * Executar: cd server && node tests/api/separacaoTetoFisicoIntegracao.api.test.js
  */
 const assert = require('assert');
+// Etapa 300 (D (299) 3, B1704): as recusas de saldo escrevem o numero em pt-BR (virgula na fracao, ponto no milhar)
+const br = (n) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 6 });
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet, dbAll } = require('../../services/almoxarifado/db');
@@ -52,7 +54,7 @@ const USERS = {
 };
 const API = '/api/almoxarifado';
 // Literais congeladas (plano, Contrato): S2 (forma inalterada; o `disponivel` e o teto, B471) e a da entrega.
-const S2 = (nome, q, max, pend, disp) => `${nome}: não é possível separar ${q} PC. Máximo: ${max} (pendente: ${pend}, disponível: ${disp})`;
+const S2 = (nome, q, max, pend, disp) => `${nome}: não é possível separar ${br(q)} PC. Máximo: ${br(max)} (pendente: ${br(pend)}, disponível: ${br(disp)})`;
 const ENT = (nome, q, max, pend, disp) => `${nome}: não é possível entregar ${q} PC. Máximo: ${max} (pendente: ${pend}, disponível: ${disp})`;
 const RE_UPDATE_SEPARADO = /UPDATE itens_requisicao_almoxarifado SET quantidade_separada = \?/;
 // Mudado na Etapa 96: `+ 0` tira o -0 — o motor passou a gravar o fisico arredondado (0, nao -5,5e-17), e o esperado
