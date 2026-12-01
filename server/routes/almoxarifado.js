@@ -575,8 +575,16 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
                 db.all(`SELECT m.*, ma.nome as material_nome, ma.codigo as material_codigo, ma.unidade
                         FROM movimentacoes_almoxarifado m
                         JOIN materiais_almoxarifado ma ON m.material_id = ma.id
-                        ORDER BY m.created_at DESC LIMIT 10`, [], (err7, ultimas) => {
+                        ORDER BY m.created_at DESC LIMIT 10`, [], async (err7, ultimas) => {
                   if (err7) return res.status(500).json({ error: err7.message });
+                  // Etapa 295 (D (294) 1, RN-295.03/06, B1699): de quais prateleiras a Saida e o Ajuste tiraram — o mesmo helper da tela
+                  // Movimentacoes, do extrato e do relatorio. Falhando a leitura, o painel responde sem o "Saiu de" (nao cai inteiro por ele).
+                  try {
+                    await anexarPrateleirasDaBaixa(db, ultimas);
+                  } catch (e) {
+                    console.error('[almoxarifado] painel: prateleiras da baixa:', e.message);
+                    for (const u of ultimas) u.prateleiras = [];
+                  }
                   stats.ultimasMovimentacoes = mascararMovimentacoes(ultimas, req.user);
 
                   // Movimentações por dia (últimos 7 dias)
