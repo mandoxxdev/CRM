@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-01 — Etapa 305 entregue:** a tela **Comparar cotações** ganha o botão **Exportar Excel**
+> **Onde o desenvolvimento está:** **2026-12-01 — Etapa 306 entregue:** a tela **Comparar cotações** ganha o botão **Imprimir** (folha
+> limpa, A4 deitada, com a hora da impressão; *Salvar como PDF* pela janela do navegador), e a ficha do fornecedor **avisa** o e-mail fora do
+> formato — sem impedir o salvar (B105, B106). Antes: **2026-12-01 — Etapa 305 entregue:** a tela **Comparar cotações** ganha o botão **Exportar Excel**
 > (duas folhas, preços como números), e a ficha do fornecedor **avisa** o CNPJ com dígito errado e o CNPJ que já é de outro fornecedor —
 > sem impedir o salvar (B103, B104). Antes: **2026-12-01 — Etapa 304 entregue:** na aba **Cotações** dá para marcar de 2 a 6 cotações e
 > **compará-las lado a lado** — uma coluna por cotação, uma linha por material, o menor preço unitário destacado, *"não cotado"* e o total
@@ -704,6 +706,17 @@
   o filtro e a ordenação do Excel, que pedem uma linha de títulos só) e exportar a tabela da tela como está (o preço sairia como texto
   "R$ 1,50"). Sem cores na planilha: o destaque vira as colunas *Menor preço* e *Fornecedor do menor preço*. **Reversível.** `9c48dc53`,
   `979e3960`.
+- **B105 — 01/12/2026 (Etapa 306): a comparação é impressa pelo navegador, não por um PDF do sistema.** O botão **Imprimir** abre a janela
+  de impressão com a folha preparada (A4 deitada, só a tabela, a hora da impressão); quem quer PDF escolhe *Salvar como PDF* nela — o mesmo
+  caminho de **Frota → Relatórios**. **Descartado:** um PDF gerado no servidor, como o do pedido de compra — a conta da comparação (o
+  destaque, as unidades diferentes) mora na tela e teria de ser duplicada, com o risco de a folha e a tela discordarem. **Reversível:** o PDF
+  do servidor pode nascer depois, com a conta movida para um lugar comum às duas. `d946ced2`, `9bc078a3`.
+- **B106 — 01/12/2026 (Etapa 306): e-mail fora do formato só avisa; vários e-mails por `;` ou `,` são aceitos.** A ficha do fornecedor
+  (Novo, Editar e a janela do F2) mostra abaixo do campo *"E-mail fora do formato: ⟨endereços⟩. Confira antes de salvar."*, citando só os
+  que não conferem. **Descartado:** aceitar um endereço só (acusaria os cadastros com dois e-mails, que o documento do pedido imprime como
+  estão) e recusar no salvar (o mesmo motivo da B103: travaria cadastro antigo sem o Compras decidir). O formato é o comum (um `@`, sem
+  espaço, domínio com ponto): *"Fulano <fulano@x.com>"* é acusado — é só aviso. **Reversível:** virar recusa é trocar o aviso por erro no
+  salvar e pôr a conferência no servidor. `15be1446`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -886,6 +899,79 @@
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
 
+## Etapa 306 — Imprimir a comparação de cotações; aviso de e-mail fora do formato no fornecedor (2026-12-01)
+
+**Em uma frase.** A comparação de cotações saía em planilha, mas não em papel: quem leva a comparação para a aprovação da compra tinha de
+imprimir a tela inteira, com o menu e cortada na altura da janela. Agora o botão **Imprimir** da tela **Comparar cotações** abre a janela de
+impressão com uma folha limpa — deitada, só a tabela, com a hora da impressão — e nela dá para escolher *Salvar como PDF*. E a ficha do
+fornecedor, que salvava qualquer texto no e-mail sem dizer nada, passa a **avisar** o e-mail fora do formato logo abaixo do campo — sem
+impedir o salvar (B105, B106).
+
+### O que há de novo (visível para o usuário)
+
+- **Compras → Cotações → Comparar cotações:** o botão **Imprimir**, ao lado de *Exportar Excel*, quando a tabela está na tela.
+- **A folha impressa:** A4 deitada, sem o menu, sem os botões e sem a frase *"Só consulta…"*; a linha *"Impresso em DD/MM/AAAA às HH:MM"* no
+  alto; a tabela inteira (o cabeçalho das cotações repetido em cada folha, o rodapé com os totais uma vez, no fim), com o fundo verde do
+  menor preço.
+- **Ficha do fornecedor** (Novo, Editar e a janela do F2): abaixo do E-mail, em laranja, *"E-mail fora do formato: ⟨o que foi digitado⟩.
+  Confira antes de salvar."*.
+
+### Por baixo do capô
+
+- Nenhuma rota nova e nada mudou no servidor. A folha é a própria tela, preparada para o papel pelo navegador (o mesmo caminho de
+  **Frota → Relatórios**), e não um PDF gerado no servidor como o do pedido de compra — a conta da comparação mora na tela (B105).
+- As regras de impressão só valem enquanto a tela de comparação está aberta: imprimir outra tela depois não herda a folha deitada nem o
+  menu escondido.
+- A folha foi conferida no Chrome de verdade (60 materiais em 6 cotações → 3 folhas deitadas, tabela inteira); sem as regras novas, a
+  impressão saía com o menu e cortada na primeira folha.
+- O aviso de e-mail é só da tela; o servidor continua gravando o e-mail como chega.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Comparação de cotações: tela ou Excel | Também **Imprimir** (e *Salvar como PDF* na janela de impressão) |
+| Imprimir a tela: com menu, botões e cortada na altura da janela | Folha limpa, A4 deitada, tabela inteira, com a hora da impressão |
+| E-mail do fornecedor: qualquer texto salvava sem aviso | *"E-mail fora do formato: ⟨…⟩. Confira antes de salvar."* abaixo do campo (salva igual) |
+
+### As regras, com o cenário exato
+
+- **RN-306.01** — Abra uma comparação de duas cotações → o botão **Imprimir** aparece (ao lado de *Exportar Excel*). Endereço com uma
+  cotação só, ou com uma cotação excluída, ou ainda carregando → **sem** o botão. Clique → abre a janela de impressão do navegador.
+- **RN-306.02** — Na folha (visualização da impressão), a linha *"Impresso em 01/12/2026 às 14:05"* (a data e a hora do clique) aparece acima
+  da tabela; na tela ela não aparece. Imprimir pelo **Ctrl+P** também põe a hora.
+- **RN-306.03** — A folha sai **deitada**, sem o menu lateral, sem os botões *Imprimir*, *Exportar Excel* e *Voltar para Cotações*, sem a
+  frase *"Só consulta…"*; a tabela inteira, mesmo com muitos materiais (várias folhas, o cabeçalho das cotações repetido em cada uma), e o
+  menor preço com o fundo verde. Saia da comparação e imprima outra tela → ela imprime como antes.
+- **RN-306.04** — O que sai na folha é o que está na tela: os mesmos preços, *"não cotado"*, *"menor preço"*, *Itens cotados* e *Valor total*.
+- **RN-306.05** — E-mail no formato: um `@`, nada de espaço, o domínio com ponto (`compras@acme.com.br`, `Joao.Silva+pedidos@acme-ind.com`).
+  Vários e-mails separados por `;` ou `,` → cada um é conferido sozinho.
+- **RN-306.06** — Na ficha, digite `compras@acme` → nada enquanto digita; saia do campo → *"E-mail fora do formato: compras@acme. Confira
+  antes de salvar."*. Volte a digitar → some até sair de novo. Abra a edição de um fornecedor gravado com *"contato@x.com.br; vendas x"* → o
+  aviso já aparece, citando só *"vendas x"*. Consulta do CNPJ que traz um e-mail fora do formato → o aviso aparece sem passar pelo campo.
+- **RN-306.07** — Com o aviso, clique **Salvar** → salva normalmente (*"Fornecedor salvo"*), com o e-mail como foi digitado (B106).
+- **RN-306.08** — Os avisos de CNPJ e o de e-mail têm a mesma aparência (laranja, abaixo do campo).
+
+### Roteiro de teste manual (clicável)
+
+1. **Compras → Cotações**: marque duas cotações → **Comparar cotações (2)**.
+2. Clique **Imprimir** → na janela de impressão, **confira**: folha deitada, sem o menu nem os botões, *"Impresso em …"* com a hora de
+   agora, a tabela inteira com o fundo verde no menor preço. Escolha *Salvar como PDF* → o arquivo sai igual.
+3. Cancele, clique **Voltar para Cotações** e aperte **Ctrl+P** na lista → ela imprime como antes (com o menu; em pé).
+4. **Compras → Fornecedores → Novo Fornecedor**: no E-mail digite `compras@acme` e clique em outro campo → *"E-mail fora do formato:
+   compras@acme. Confira antes de salvar."*. Troque por `compras@acme.com.br` → o aviso some.
+5. Volte a `compras@acme`, preencha a razão social e **Salvar** → salva (o aviso não impede). Exclua o cadastro de teste se não for usá-lo.
+
+### O que a etapa NÃO cobre
+
+- Não há PDF gerado pelo sistema nem envio da comparação por e-mail: o PDF sai pela janela de impressão do navegador (B105).
+- No aplicativo instalado no celular a impressão depende do aparelho — pode não abrir nada; o botão é para o computador (o *Exportar Excel*
+  continua lá).
+- O e-mail fora do formato **não é recusado** — nem na tela nem no servidor (B106). Digitar e apertar **Enter** salva sem sair do campo: aí o
+  aviso não chega a aparecer antes do salvar (aparece ao reabrir a edição).
+- O formato aceito é o comum; um e-mail escrito como *"Fulano <fulano@x.com>"* ou separado por `/` é acusado (só aviso).
+- O aviso de e-mail é da ficha do fornecedor (página e F2); os modais antigos da tela do grupo homologado não o têm.
+
 ## Etapa 305 — A comparação de cotações no Excel; aviso de CNPJ com erro ou repetido no fornecedor (2026-12-01)
 
 **Em uma frase.** A comparação de cotações só existia na tela: para levá-la a uma planilha o comprador copiava à mão. Agora o botão
@@ -952,8 +1038,8 @@ fornecedor, que deixava salvar um CNPJ com dígito errado sem dizer nada e não 
 - O CNPJ repetido ou com dígito errado **não é recusado** — nem na tela nem no servidor (B103): o cadastro antigo tem CNPJ em texto livre e
   duplicatas, e o que fazer com elas é decisão do Compras.
 - O aviso não confere CNPJ com letra (texto livre antigo, como *"ISENTO"* ou documento estrangeiro).
-- A comparação continua sem impressão; a planilha não leva cores (o *menor preço* vem em colunas próprias).
-- E-mail continua sem conferência de formato.
+- A comparação continua sem impressão (**entregue na Etapa 306**, B105); a planilha não leva cores (o *menor preço* vem em colunas próprias).
+- E-mail continua sem conferência de formato (**aviso desde a Etapa 306**, B106).
 
 ## Etapa 304 — Comparar cotações lado a lado (2026-12-01)
 

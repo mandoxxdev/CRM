@@ -96,9 +96,9 @@ Os dois candidatos sem resposta de negócio que a "próxima tarefa detalhada" do
 
 | # | Task | Tipo | Estado |
 |---|---|---|---|
-| T1 | Botão Imprimir, linha "Impresso em", classe no `<html>`, `CompararCotacoes.css`; testes em `CompararCotacoes.test.js` (RN-306.01 a 04, pela URL, `window.print` espionado; CSS lido do arquivo) | tronco | feita (ver Execução) |
-| T2 | `utils/email.js` + aviso na `FornecedorFicha.js` + classe renomeada; testes em `email.test.js` e `FornecedorForm.test.js` (RN-306.05 a 08, pela página) | galho (arquivos e regra disjuntos de T1) | feita (ver Execução) |
-| T3 | Fechamento | — | — |
+| T1 | Botão Imprimir, linha "Impresso em", classe no `<html>`, `CompararCotacoes.css`; testes em `CompararCotacoes.test.js` (RN-306.01 a 04, pela URL, `window.print` espionado; CSS lido do arquivo) | tronco | feita `d946ced2` (Fase 5 `9bc078a3`) |
+| T2 | `utils/email.js` + aviso na `FornecedorFicha.js` + classe renomeada; testes em `email.test.js` e `FornecedorForm.test.js` (RN-306.05 a 08, pela página) | galho (arquivos e regra disjuntos de T1) — rodou em sequência, executor único | feita `15be1446` |
+| T3 | Fechamento (novidades de compras, mapa, manual, guia, plano, estimado × realizado) | — | feita (commit de fechamento) |
 
 Integração: T1 entra pela URL com `AppRoutes` (rota real → tela → botão → `window.print`); T2 pela página real `/compras/fornecedores/editar/:id`
 e `/novo` (aviso → POST/PUT inalterado). Os dois itens não se cruzam.
@@ -139,3 +139,50 @@ e `/novo` (aviso → POST/PUT inalterado). Os dois itens não se cruzam.
   que os testes não pegavam e entraram antes do commit: a entrada animada da tabela (opacidade 0,38 no meio da animação), o respiro de 40px
   da caixa de 1600px e o rodapé repetido no pé de cada folha. (A primeira medida da margem, 236px, era a `transition` de `margin-left` do
   `Layout.css` no meio — por isso `transition: none`.) Script fora do repositório, descrito aqui para ser refeito.
+
+- **Fase 5** — um revisor adversarial com sondas executadas (cópia do teste com a tela mutada; Chrome via Puppeteer com o CSS **do build**,
+  na ordem certa e invertida). Achados:
+  1. **Médio, reproduzido e corrigido — o teste da hora não provava o `flushSync`:** tirá-lo (no navegador a linha *"Impresso em"* some da
+     folha, porque o `print()` monta a folha antes de o React desenhar) passava, porque o `act` do teste aplica o estado antes das
+     asserções. Agora o mock do `print` (306t1) e um ouvinte do `beforeprint` registrado depois do da tela (306t3) conferem se a linha já está
+     no DOM **naquele momento**. Sabotagens: `flushSync` fora do clique, fora do `beforeprint`, `print()` antes da hora — as três vermelhas.
+  2. **Baixo, reproduzido e corrigido — o (306t5) lia só o primeiro `@media print`:** um segundo bloco sem a classe (esconderia o menu e
+     deitaria a folha em todas as telas) passava. Agora lê todos e recusa `page:` e `.sidebar` fora deles; a sabotagem (bloco extra) fica
+     vermelha.
+  3. **Baixo, reproduzido sob condição trocada e corrigido — esconder o menu dependia da ordem de carga:** `html.… .sidebar` e o
+     `html .layout .sidebar { display: flex !important }` do `apple-desktop.css` têm a mesma especificidade; só vencia porque o CSS da tela
+     carrega depois. Agora `html.… .layout .sidebar`; a sabotagem (voltar ao seletor curto) fica vermelha.
+  Conferido e certo pelo revisor: folha A4 deitada com o CSS do build (6 × 60 → 5 folhas, tabela na largura da folha, 10px); outras telas
+  imprimem como antes mesmo com os 104 pedaços de CSS carregados; a linha da hora escondida na tela; classe e ouvinte saem juntos (StrictMode
+  incluído); o e-mail bate com as RN palavra por palavra; nenhum `fornecedor-aviso-cnpj` sobrou.
+
+- **Verificação final** (depois do último conserto, `9bc078a3`, cada suíte sozinha): client `CI=true npx react-scripts test --watchAll=false
+  --maxWorkers=2` **290/290 suítes, 3697/3697 testes**; `CI=true npx react-scripts build` **Compiled successfully** (o pedaço de CSS da tela
+  leva `@page comparacao-cotacoes`, `page:`, o `:not(#…)` e as duas grafias de `print-color-adjust`). **Servidor não rodado:** esta etapa não
+  mexeu em nada de `server/` (`git diff 8f0f896a HEAD -- server` vazio), então `test:api`, `test:almoxarifado`, `test:validation`,
+  `test:safealter` e `test:sqlite` ficaram como na 304 (718/722 com as 4 aceitas de outro desenvolvedor; 44/44; 4/4; 3/3; 16/16).
+
+## Próxima tarefa detalhada
+
+A fila do Compras (`specs/modulo-compras/README.md`) segue sem item pedido executável: o **9** espera a compradora. Candidatos sem resposta de
+negócio, medir antes de prometer (Fase 0):
+- **Os avisos de CNPJ e de e-mail nos modais da tela do grupo homologado + a suíte que `FornecedoresDoGrupo.js` nunca teve.** Medido nesta
+  etapa: os modais *Editar fornecedor* (`FornecedoresDoGrupo.js:362`, `type="email"`, `editEmail`) gravam o e-mail e o CNPJ sem aviso nenhum —
+  os helpers já existem (`utils/email.js` `emailsForaDoFormato`/`avisoEmailForaDoFormato`; `utils/cnpj.js` `AVISO_CNPJ_INVALIDO`,
+  `fornecedoresComMesmoCnpj`) e a classe `.fornecedor-aviso-campo` mora em `FornecedorForm.css` (importar lá). Ponto de atenção: o arquivo não
+  tem teste (lista "O que ainda NÃO existia depois da 40"); o primeiro cenário tem de montar a tela pela rota real do grupo.
+- **Recusa de CNPJ ou de e-mail (B103/B106 virarem bloqueio)** **não** é executável sem o Compras dizer o que fazer com os cadastros antigos.
+- Pontos de atenção herdados: a folha impressa é a própria tela — mudança visual na tabela da comparação aparece no papel; regra nova de
+  impressão vai em `CompararCotacoes.css`, **sempre** com `html.imprimir-comparacao-cotacoes` na frente e `!important` (o (306t5) recusa sem a
+  classe). Para conferir a folha de verdade: página com o CSS real impressa pelo Puppeteer do servidor (`emulateMediaType('print')` +
+  `pdf({ preferCSSPageSize: true })`), como descrito acima — o jsdom não aplica `@media print`.
+
+### Retro
+
+- Rodadas de correção até verde: 1 (Fase 5).
+- Achados da revisão: Fase 2, 7 (2 importantes — a folha cortada pelo `index.css` e as regras `!important` de fora —, 4 menores, 1
+  informativo); Fase 5, 1 médio + 2 baixos, todos reais e reproduzidos, 0 ruído. A prova no Chrome pegou mais 3 que nenhum teste pegava
+  (animação de entrada, respiro de 40px, rodapé repetido).
+- Paralelismo: nenhum galho em paralelo (T2 independente, mas curto; um executor só). Os revisores rodaram enquanto o executor escrevia.
+- Sabotagens: 8 (T2) + 16 (T1) + 5 (Fase 5) — todas vermelhas no fim.
+- Defeito que escapou: — (preencher na próxima etapa). Da 305: nenhum conhecido.

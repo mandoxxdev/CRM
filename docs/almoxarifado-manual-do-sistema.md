@@ -5199,7 +5199,7 @@ os campos já na primeira tela, sem precisar salvar e voltar para completar; o l
 | | **CNPJ** | Opcional; ganha a máscara *00.000.000/0000-00* enquanto se digita. No cadastro **novo**, sair do campo com um CNPJ completo e válido consulta o CNPJ e **preenche** razão social, nome fantasia, endereço, cidade, estado, CEP, telefone e e-mail com o que a consulta trouxer. A **lupa** ao lado consulta a qualquer momento; na **edição** ela só preenche os campos que estão **vazios** — o que já foi digitado fica. CNPJ com dígito errado na lupa: *"CNPJ inválido. Verifique os dígitos."*; consulta que falha: *"Não foi possível consultar o CNPJ"*. Abaixo do campo aparecem dois **avisos** (em laranja, sem impedir o salvar — ver 14c.4). O servidor não confere o CNPJ, e dois fornecedores podem ter o mesmo |
 | | **Grupo homologado** | Opcional. *"Sem grupo"* ou um dos grupos ativos. Escolher *"Sem grupo"* na edição **tira** o fornecedor do grupo. Um fornecedor de grupo que foi desativado aparece como *"Grupo desativado (#⟨número⟩)"* e continua nele ao salvar |
 | | **Status** | **Só na edição.** *Ativo* ou *Inativo*. Todo fornecedor **nasce ativo** |
-| **Contato** | **Nome do vendedor**, **E-mail** | Texto livre, opcionais |
+| **Contato** | **Nome do vendedor**, **E-mail** | Texto livre, opcionais. O e-mail aceita vários endereços separados por `;` ou `,`; fora do formato, aparece um **aviso** abaixo do campo, sem impedir o salvar (ver abaixo) |
 | | **Telefone da empresa**, **Telefone do vendedor** | Opcionais; ganham máscara enquanto se digita |
 | **Endereço** | **CEP** | Opcional. Sair do campo com os 8 dígitos (ou a lupa) consulta o CEP e preenche **endereço**, **cidade** e **estado** — só os que estão vazios. *"CEP não encontrado"* quando o CEP não existe; *"Não foi possível consultar o CEP"* quando a consulta falha |
 | | **Endereço**, **Cidade** | Texto livre, opcionais |
@@ -5308,8 +5308,8 @@ mas **não** aparece no seletor do Recebimento até ser salvo uma vez pelo lápi
 Todas aparecem na faixa vermelha da ficha — na tela **"Novo fornecedor"**/**"Editar fornecedor"** ou dentro
 da janela do F2.
 
-**O que a ficha só avisa (e salva assim mesmo).** Dois avisos de CNPJ aparecem em laranja logo abaixo do campo, na tela e na janela do
-F2. Nenhum deles impede o **Salvar**, e o que é gravado é o que foi digitado:
+**O que a ficha só avisa (e salva assim mesmo).** Dois avisos de CNPJ e um de e-mail aparecem em laranja logo abaixo do campo, na tela e na
+janela do F2. Nenhum deles impede o **Salvar**, e o que é gravado é o que foi digitado:
 
 | Situação | Aviso |
 |---|---|
@@ -5319,6 +5319,15 @@ F2. Nenhum deles impede o **Salvar**, e o que é gravado é o que foi digitado:
 
 O fornecedor que está sendo editado nunca acusa a si mesmo. Campo vazio não avisa, e um CNPJ antigo gravado com **letras** (*"ISENTO"*, um
 documento estrangeiro) não é conferido. Se a lista de fornecedores não puder ser lida, o aviso de CNPJ repetido simplesmente não aparece.
+
+| Situação | Aviso |
+|---|---|
+| **E-mail** fora do formato — depois de sair do campo (voltar a digitar esconde o aviso até sair de novo), ao abrir a edição de um cadastro assim ou quando a consulta do CNPJ preenche o e-mail | *"E-mail fora do formato: ⟨endereços⟩. Confira antes de salvar."* — cita só os endereços que não conferem, como foram digitados, separados por vírgula |
+
+O formato conferido: um `@`, nenhum espaço, e depois do `@` um domínio com pelo menos um ponto, sem ponto no começo, no fim ou dois seguidos
+(*compras@acme.com.br*, *Joao.Silva+pedidos@acme-ind.com* passam; *compras@acme*, *compras arroba acme.com*, *a@acme..com* não). Vários
+endereços separados por `;` ou `,` são conferidos um a um; pedaço vazio entre separadores é ignorado. Campo vazio não avisa. Quem digita
+e aperta **Enter** salva sem sair do campo — nesse caso o aviso não chega a aparecer antes de salvar.
 
 **Os outros caminhos que também editam fornecedor** são os modais da tela do grupo homologado (14c.5).
 Todos gravam no mesmo cadastro; a diferença é que só a edição de **Compras → Fornecedores** tem o campo
@@ -5578,6 +5587,14 @@ falhar). O botão não aparece enquanto a tela carrega nem quando ela mostra uma
 
 Cotação sem número aparece nos títulos como *"#⟨id⟩"*; duas cotações com o mesmo número ganham *" (#⟨id⟩)"* na segunda, para uma coluna
 não apagar a outra. A planilha não leva cores.
+
+**Imprimir.** Com a tabela na tela, o botão **Imprimir** (ao lado de *Exportar Excel*) abre a janela de impressão do navegador — nela também
+dá para escolher *Salvar como PDF*. O botão não aparece enquanto a tela carrega nem quando ela mostra uma das mensagens acima. A folha sai
+em **A4 deitada**, sem o menu lateral, sem os botões e sem a frase *"Só consulta…"*; no alto, *"Impresso em DD/MM/AAAA às HH:MM"* (a hora
+do clique, ou do **Ctrl+P**); depois a mesma tabela da tela, inteira, em letra menor, com o cabeçalho das cotações repetido no alto de cada
+folha e o rodapé (*Itens cotados*, *Valor total*) uma vez, no fim. O menor preço sai com o fundo verde e o texto *"menor preço"* na célula,
+como na tela. Essa preparação da folha vale só enquanto a comparação está
+aberta: as outras telas imprimem como sempre.
 
 ---
 
