@@ -1,0 +1,9 @@
+*Planejamento — leitor de QR por USB em qualquer tela*
+_01/12/2026_
+
+*1. Ler o QR em qualquer tela*
+O leitor de QR de mesa ou pistola passa a funcionar sem abrir o Scanner: com o sistema aberto em qualquer tela, ler a etiqueta abre o material, lote, série, prateleira ou retalho. Quando o cursor está dentro de um campo de formulário, a leitura continua indo para o campo, como hoje, para não atrapalhar quem está preenchendo nem os campos que esperam a leitura da etiqueta.
+Tempo estimado: *1h30*
+
+*Total estimado: 1h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
