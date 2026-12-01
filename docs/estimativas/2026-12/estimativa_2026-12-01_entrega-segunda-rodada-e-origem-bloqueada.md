@@ -14,10 +14,18 @@ Medido antes (Fase 0, leitura do codigo sobre `feeaabd5`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | A janela de entrega so sugere o que a entrega aceita, tambem na segunda entrega | 1h30 | fatia no motor ~1h15 a 1h30; a 285 (mesma tela e campo) mediu 0,8 h; a 284 0,9 h | 1h30 | Etapa 287, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa287-entrega-segunda-rodada-e-origem-bloqueada.md` | horas.js, grupo "Segunda rodada" | — | — | — |
-| 2 | Peca separada de prateleira bloqueada depois: o botao de entrega direta apagado com o motivo | 45min | fatia de tela com campo ~45 min | 45min | idem | horas.js, grupo "Origem bloqueada" | — | — | — |
+| 1 | A janela de entrega so sugere o que a entrega aceita, tambem na segunda entrega | 1h30 | fatia no motor ~1h15 a 1h30; a 285 (mesma tela e campo) mediu 0,8 h; a 284 0,9 h | 1h30 | Etapa 287, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa287-entrega-segunda-rodada-e-origem-bloqueada.md` | horas.js, grupo "Etapa 287" | 0,67 h (rateio do pacote) | 45min | `a76a6d7d`, `3e3f6e14`, `96b72cc5`, `1db7bc22`, `df362c6f` |
+| 2 | Peca separada de prateleira bloqueada depois: o botao de entrega direta apagado com o motivo | 45min | fatia de tela com campo ~45 min | 45min | idem | horas.js, grupo "Etapa 287" | 0,33 h (rateio do pacote) | 30min | `3e3f6e14`, `b1847a6d`, `df362c6f` |
 
 As duas rodam no mesmo pacote (mesma tela, mesmo detalhe); no fechamento a execucao do pacote e rateada pela estimada.
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 287=Etapa 287|segunda rodada|origem bloqueada|entrega-segunda-rodada"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 1 h pelo horas.js (o pacote inteiro, grupo "Etapa 287", depois do commit de fechamento `df362c6f`), rateada pela estimada
+(1h30 : 45min) -> 0,67 h e 0,33 h -> 45min e 30min (arredondado para cima). Estimado 2h15, realizado 1h15: abaixo da regua, porque a previa
+foi a propria entrega em modo simular (sem extrair a conta, que o plano da 285 previa) e as revisoes rodaram em paralelo com a execucao e a
+documentacao; a espera das suites (~1h, sozinhas) nao entra no horas.js. Conclusao para o WhatsApp:
+`conclusao_2026-12-01_entrega-segunda-rodada-e-origem-bloqueada.txt`.

@@ -1,0 +1,7 @@
+*Concluído — Almoxarifado: entrega com prateleira bloqueada depois de entregar parte*
+_01/12/2026_
+
+1. A janela de entrega só sugere o que a entrega aceita, também na segunda entrega — estimado 1h30 · realizado 45min
+2. Peça separada de prateleira que depois foi bloqueada: aviso no botão de entrega direta — estimado 45min · realizado 30min
+
+*Total: estimado 2h15 · realizado 1h15*
