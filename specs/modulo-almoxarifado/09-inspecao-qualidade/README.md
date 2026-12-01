@@ -1,5 +1,7 @@
 # 09 — Inspeção e Qualidade
 
+> **+ Etapa 301 (2026-12-01, `9e3aa3f7`; B1705): *"Informe o lote: só 0,5 UN bloqueado(s) sem lote — o resto está em lote (L1: 1,5)"*, as frases da não conformidade que o repetem e *"Aprovado + reprovado (0,3) …"* com vírgula (D (300) 1)** — seção "Etapa 301" no fim. Continua 🟢.
+
 > **+ Etapa 299 (2026-12-01, `064a7977`): a fração com vírgula na fila, no modal de decisão, nos lotes bloqueados do desbloqueio, na recusa local do fechamento e no histórico (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
 
 > **Status:** 🟢 — **desde a Etapa 45 (2026-09-29)**, com os quatro itens de "O que falta para 🟢" pagos (1 e 2 nas Etapas 43/44, 3 na 32, 4 na 45). O verde vale para o CHECKLIST; duas pendências antigas e um furo novo de operação continuam nomeados abaixo e **não** entram na conta, como nunca entraram. Histórico: quarentena e decisão de inspeção reais desde a Etapa 5; **o perfil QUALIDADE
@@ -749,3 +751,14 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa299-virgula-nas-requ
 - [ ] A **faixa de tolerância** (*"[10.005 ; 10.021]"*) com vírgula — **fora, de propósito** (B1703 4): o valor medido é digitado com ponto decimal e a vírgula é recusada.
 
 Testes: três cenários `[RN-299.06]` no fim de `InspecoesAlmoxarifado.test.js`.
+
+## Etapa 301 — a vírgula no "Informe o lote", na não conformidade e na decisão (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa301-virgula-na-entrega-inspecao-devolucao-e-recebimento.md` (B1705). Só texto; o campo numérico do erro (`sem_lote`) continua número.
+
+- [x] **RN-301.03** — *"Informe o lote: só 0,5 UN bloqueado(s) sem lote — o resto está em lote (L1: 1,5)"* — `9e3aa3f7`.
+- [x] **RN-301.04** — as frases da liberação e da devolução pela não conformidade (*"… só 0,5 UN do bloqueado está sem lote e a reprovação tem 1,5 UN … (… em lote: L1: 1,5)"*, *"O lote L1 tem só 0,5 UN …"*) mudam junto com o *"Informe o lote"* — `9e3aa3f7`. Sem teste com fração (conferidas pela leitura; a do sucateamento, de mesma forma, tem — spec 15).
+- [x] **RN-301.05** — *"Aprovado + reprovado (0,3) tem de fechar com o retido (1)"* — `9e3aa3f7`.
+- [x] **RN-301.08** — *"Quantidade em inspeção insuficiente: 0,5"* (Etapa 300, sem teste próprio até aqui) — teste em `9e3aa3f7`.
+
+Testes: `virgulaNaEntregaEInspecao.api.test.js`, `quantidadeArredondadaServicos.api.test.js`.

@@ -11,7 +11,10 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-01):** **Etapa 300 fechada** (**o estorno de um Ajuste que não mudou o total mostra 0 no painel, na tela
+> **Onde o desenvolvimento está (2026-12-01):** **Etapa 301 fechada** (**a vírgula na recusa da entrega, no *"Informe o lote"* e nas frases da não conformidade, em *"Aprovado + reprovado"*, na
+> *"Devolução acima do entregue"* e no excedente do recebimento** — estimativa própria de 01/12; **D (300)** 1 resolvida em parte; decisão **B1705**;
+> limitação **D (301)**; verificação **F (301)**; sem consulta antes do deploy). **Próxima:** fim do plano da 301.
+> Antes: **Etapa 300 fechada** (**o estorno de um Ajuste que não mudou o total mostra 0 no painel, na tela
 > Movimentações, no Extrato e no relatório *Histórico de movimentações* (tela e planilha); as recusas de saldo, a recusa da recontagem, o aviso do
 > *Rendimento* e as *Regras de aprovação* escrevem a fração com vírgula** — estimativa própria de 01/12; **D (298)** 2 e **D (299)** 3 resolvidas;
 > decisão **B1704**; limitação **D (300)**; verificação **F (300)**; sem consulta antes do deploy). **Próxima:** fim do plano da 300.
@@ -16057,6 +16060,16 @@ recusado porque o instrumento não mede (situação, calibração vencida, ou *"
 busca os instrumentos de novo e devolve para *"— sem instrumento —"* a linha cujo instrumento sumiu ou não mede mais; o valor digitado fica.
 **Descartado:** só o aviso (o instrumento continuaria oferecido sem motivo, e o Salvar seguinte tomaria a mesma recusa). **Reversível.** `3f259dae`.
 
+**B1705 (NOVA, da Etapa 301, com as duas revisões; decisão do agente) — a vírgula na entrega, no "Informe o lote" e na não conformidade, na inspeção, na devolução e no recebimento.**
+**Escolhido:** a mesma função da Etapa 300 (vírgula na fração, ponto no milhar, até seis casas) **no texto** da recusa da entrega (as duas — a de antes
+de mexer em qualquer peça e a da releitura), dos finais dela (disponível negativo, inspeção), das duas frases do lote que não pode sair, do *"Informe
+o lote"* **e** das três frases da não conformidade que repetem a lista dele (liberar, devolver, sucatear — os dois lados juntos, para a frase da NC não
+misturar *"0.5"* com *"L1: 1,5"*), de *"Aprovado + reprovado"*, de *"Devolução acima do entregue"* e das duas do excedente do recebimento. O número
+guardado no erro do *"Informe o lote"* continua número; os números de documento (*"item #1234"*, *"a saída 1234"*) não passam pela função (não ganham
+ponto de milhar). O inteiro de mil para cima ganha o ponto (*"1.000"*), como na 300. **Descartado (por ora):** a frase *"em ⟨prateleira⟩ há ⟨x⟩ para
+esta entrega, mas … sobra ⟨y⟩"* (outra família, que aparece também na separação, com outros testes; a revisão do plano a achou) e as outras mensagens
+com número (**D (301)**). **Reversível** (só texto). `82107453`, `9e3aa3f7`.
+
 **B1704 (NOVA, da Etapa 300, com as duas revisões; decisão do agente) — o estorno do Ajuste parado por leitura, e a vírgula só no texto das recusas.**
 (1) **D (298) 2, o estorno do Ajuste que não mudou o total:** a linha *Estorno* guarda a quantidade do Ajuste estornado (o total, *10*) com o saldo
 parado, e as telas mostravam *10*. **Escolhido:** mostrar **0** lendo de que tipo era o movimento estornado (o vínculo que o estorno já grava) — no
@@ -22856,12 +22869,21 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(301) A vírgula na entrega e nas outras recusas, o que ficou de fora.** (1) A frase *"em ⟨prateleira⟩ há ⟨x⟩ para esta entrega, mas ⟨y⟩ já está
+  separado dali para outra requisição; sobra ⟨z⟩, que não cobre a quantidade (⟨q⟩)"* — na entrega e na separação por endereço — continua com ponto: na
+  mesma janela, a recusa de máximo sai com vírgula e esta com ponto. (2) As outras mensagens com número que vêm do sistema (conferência do recebimento,
+  remessa e retorno de terceiros além da recusa de saldo, devolução por série, avisos internos) continuam com ponto. Na mesma janela da
+  entrega, também a do material crítico (*"⟨q⟩ excede o separado ainda não entregue (⟨n⟩)"*) e a da devolução à prateleira (revisão final). (3) O
+  final da inspeção separa os lotes por vírgula e o número decimal também: *"(lotes L1 1,5, L2 0,5, sem lote 0,5)"* — legível pelo código do lote;
+  trocar o separador mudaria a frase inteira (revisão final). (4) Nenhum clique foi dado (**F (301)**).
 - **(300) O estorno do Ajuste parado e a vírgula nas mensagens, o que ficou de fora.** (1) As outras mensagens com número que vêm do sistema
   continuam com ponto: a entrega (*"não é possível entregar 0.5 PC. Máximo: …"*, e os finais da inspeção e do disponível negativo), o *"Informe o lote:
   só 0.5 PC bloqueado(s) sem lote"* e a frase da não conformidade que o usa, devolução, recebimento, inspeção, cadastro (~90). Numa mesma tela, a
   recusa da **separação** sai com vírgula e a da **entrega** com ponto. (2) Nada gravado mudou: a linha *Estorno* do Ajuste parado guarda o total
   copiado — quem ler o banco ou uma integração que leia a quantidade do livro vê *10*; as quatro telas e a planilha mostram *0*. (3) O estorno cujo
   movimento original não é achado (dado antigo sem o vínculo) continua com o número gravado. (4) Nenhum clique foi dado (**F (300)**).
+  *(**O item 1 foi resolvido na Etapa 301**, em parte — `82107453`, `9e3aa3f7` (**B1705**): a entrega, o *"Informe o lote"* e a NC, a inspeção, a
+  devolução e o recebimento com vírgula; o resto continua, como **(301)** 1 e 2.)*
 - **(299) A vírgula nas telas, o que ficou de fora.** (1) A **faixa de tolerância** das Inspeções continua com ponto, de propósito (**B1703** 4). (2) As
   frases da Fila e da entrega que já tinham vírgula seguem com até três casas, e as novas com até seis: um número com mais de três casas (raro)
   aparece arredondado numa frase e inteiro na outra. (3) As **mensagens que vêm do servidor** (recusas, *"10.00% (limite 2%)"* da conferência) e o aviso
@@ -24812,6 +24834,12 @@ salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consid
   **285 suítes / 3597 testes**, build sem aviso; o servidor não mudou (o teste que lê a régua da tela no servidor, 8/0). Vale 5 minutos: o roteiro
   da Etapa 298 no guia.
 
+**(301) Nenhum clique foi dado.** A vírgula foi provada por mensagem exata, com fração: a recusa da entrega pela rota e pela releitura do laço, os
+  finais do disponível negativo e da inspeção, as duas frases do lote que não pode sair, o *"Informe o lote"* pela rota (com o número do erro ainda
+  número), a frase do sucateamento pela não conformidade, *"Aprovado + reprovado"*, a devolução acima do entregue e o excedente (com *"1.000"*); e,
+  das que a Etapa 300 trocou sem teste próprio, o lote ao bloquear, a inspeção e o envio ao terceiro — sabotagem por local (20), cada uma derrubando a
+  sua. **Sem teste com fração**, trocadas pela mesma forma e conferidas pela leitura: as frases da liberação e da devolução pela não conformidade e os
+  trechos *"⟨n⟩ já voltaram ao estoque …"* da devolução. Suítes medidas: servidor **715/719 arquivos** (8874 ✓, 5 ✗ — as quatro falhas aceitas, de propostas e notificações, de outro desenvolvimento), almoxarifado 44/44, validation 4/4, safealter 3/3, sqlite 16/16; tela **286 suítes / 3619 testes** (a tela não mudou; build não rodado por isso). Vale 5 minutos: o roteiro da Etapa 301 no guia.
 **(300) Nenhum clique foi dado.** O 0 do estorno foi provado pela rota (tela Movimentações, Extrato, painel), pelo relatório e pela planilha, e
   pelos testes das três telas; a vírgula das recusas, por mensagem exata (Saída, milhar, bloquear, desbloquear, reserva, recontagem, o final da caixa,
   separação, envio de remessa, sucata, lote) — sabotagem por arquivo, cada uma derrubando a sua. **Sem teste próprio**, trocadas pela mesma função e
@@ -48440,6 +48468,59 @@ UN"*).
 - O número gravado na linha do estorno não muda (só o que as telas e a planilha mostram) — **D (300)** 2.
 - Nenhum clique foi dado — **F (300)**.
 
+## Etapa 301 — A vírgula na entrega, na inspeção, na devolução e no recebimento (2026-12-01)
+
+Estimativa própria de 01/12 (*"A vírgula na mensagem de entrega recusada"*, 1h; *"A vírgula nas mensagens da inspeção, da não conformidade, da
+devolução e do recebimento"*, 1h). Na mesma janela da requisição, quando a **separação** era recusada a mensagem já dizia *"0,3"*, e quando a
+**entrega** era recusada dizia *"0.3"*. O mesmo valia para a recusa do desbloqueio sem lote (*"Informe o lote"*), para as frases da não conformidade
+que a repetem, para a conta da decisão da inspeção, para a devolução acima do entregue e para o excedente do recebimento. Agora todas escrevem a fração
+com vírgula, como as telas. Nada do que o estoque grava muda. Decisão do agente: **B1705**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Entrega: *"⟨material⟩: não é possível entregar 0.3 PC. Máximo: 0.2 (pendente: 0.2, disponível: 0.2)"* | *"… entregar 0,3 PC. Máximo: 0,2 (pendente: 0,2, disponível: 0,2)"* |
+| Entrega com o disponível negativo: *"… está negativo (1.5 PC bloqueados)"*; com inspeção: *"— 0.5 un em inspeção (lote L1 0.3, sem lote 0.2)"* | *"(1,5 PC bloqueados)"*; *"— 0,5 un em inspeção (lote L1 0,3, sem lote 0,2)"* |
+| Entrega do lote que não pode sair: *"não é possível entregar 2.5 un — faltam 0.5 un … L2 (bloqueado, 0.5 un)"* | *"2,5 un — faltam 0,5 un … (bloqueado, 0,5 un)"* |
+| Desbloquear sem lote: *"Informe o lote: só 0.5 UN bloqueado(s) sem lote — o resto está em lote (L1: 1.5)"* | *"só 0,5 UN … (L1: 1,5)"*; o mesmo nas frases da não conformidade (liberar, devolver, sucatear) |
+| Inspeção: *"Aprovado + reprovado (0.3) tem de fechar com o retido (1)"* | *"(0,3)"* |
+| Devolução: *"Devolução acima do entregue: a saída 36 entregou 0.3, já foram devolvidos 0.1 e restam 0.2"* | *"entregou 0,3, já foram devolvidos 0,1 e restam 0,2"* |
+| Recebimento: *"Quantidade recebida (2.5) maior que a esperada (2) no item #58"*; *"(1000)"* | *"(2,5)"*; *"(1.000)"* — o número do item continua *#58* |
+
+### As regras, com o cenário exato
+
+Preparação: administrador, um material de unidade **PC** com saldo **1**.
+
+**1. A recusa da entrega (RN-301.01).** **Requisições → Nova**, o material com *0.2*; envie, aprove, separe *0.2* e conclua. **Completar Entrega**:
+a janela limita o campo ao máximo, então a recusa vem do sistema quando o saldo muda entre abrir a janela e confirmar (ou numa chamada direta com
+*0.3*) → *"⟨material⟩: não é possível entregar 0,3 PC. Máximo: 0,2 (pendente: 0,2, disponível: 1)"*. Metade positiva: a separação recusada, na mesma janela, já dizia *"não é possível separar 0,3 PC"*.
+
+**2. O "Informe o lote" (RN-301.03).** Um material **com controle de lote**, Entrada de *3* no lote **L1**. Na tela do material, **Bloquear** *1.5*
+indicando o lote L1 e **Bloquear** *0.5* sem lote. **Desbloquear** *1* sem lote → *"Informe o lote: só 0,5 UN bloqueado(s) sem lote — o resto está em
+lote (L1: 1,5)"*.
+
+**3. A inspeção (RN-301.05).** Um item retido de *1* na inspeção: aprovar *0.1* e reprovar *0.2* pelo sistema (a própria tela já confere antes e
+recusa com a sua frase) → *"Aprovado + reprovado (0,3) tem de fechar com o retido (1)"*.
+
+**4. A devolução (RN-301.06).** Uma saída de *0.3* do material; devolva *0.1* citando a saída; devolva *0.3* de novo → a tela recusa antes (*"Esta entrega ainda aceita 0,2 de
+devolução"*); a recusa do sistema, quando outra devolução da mesma saída é gravada no meio, diz *"Devolução acima do entregue: a saída ⟨n⟩ entregou
+0,3, já foram devolvidos 0,1 e restam 0,2"*.
+
+**5. O recebimento (RN-301.07).** Um recebimento com esperada *2*: confira com recebida *2.5* sem autorizar o excedente → *"Quantidade recebida (2,5)
+maior que a esperada (2) no item #⟨n⟩ — a autorização de excedente é de Compras ou do Administrador"*.
+
+**6. O que não muda (RN-301.09).** Os números que o sistema guarda e manda para a tela; os números de documento dentro das frases (*"item #1234"*,
+*"a saída 1234"*); o inteiro abaixo de mil (*"2"*). De mil para cima, o número ganha o ponto do milhar (*"1.000"*), como nas recusas de saldo.
+
+### O que esta etapa NÃO cobre
+
+- A frase *"em ⟨prateleira⟩ há ⟨x⟩ para esta entrega, mas … sobra ⟨y⟩, que não cobre a quantidade"* (entrega e separação por endereço) e as outras
+  mensagens com número (conferência do recebimento, remessa a terceiros além da recusa de saldo, devolução por série) continuam com ponto —
+  **D (301)** 1.
+- As frases da liberação e da devolução pela não conformidade e os trechos *"⟨n⟩ já voltaram ao estoque …"* da devolução não têm teste com fração
+  (mesma forma das que têm) — **F (301)**.
+- Nenhum clique foi dado — **F (301)**.
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -48447,6 +48528,10 @@ UN"*).
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 301 entregue (2026-12-01):** **a vírgula na recusa da entrega, no *"Informe o lote"* e nas frases da não conformidade, em *"Aprovado +
+  reprovado"*, na *"Devolução acima do entregue"* e no excedente do recebimento** (estimativa própria de 01/12; **D (300)** 1 resolvida em parte).
+  Commits `e03aa19f` (estimativa), `82107453`, `9e3aa3f7` e o fechamento. **O que é seu:** a **B1705** (reversível); a limitação **(301)** em D e a
+  verificação **(301)** em F. Sem consulta antes do deploy. **Próxima:** fim do plano da 301.
 - **Etapa 300 entregue (2026-12-01):** **o estorno de um Ajuste que não mudou o total mostra 0 (painel, tela Movimentações, Extrato, relatório e
   planilha); a vírgula nas recusas de saldo, na recontagem da conferência, no *Rendimento* e nas *Regras de aprovação*** (estimativa própria de 01/12;
   **D (298)** 2 e **D (299)** 3 resolvidas). Commits `8ea38d76` (estimativa), `58ae0492`, `d7231df7`, `bec9994f` e o fechamento. **O que é seu:** a **B1704** (reversível); a

@@ -1,5 +1,7 @@
 # 12 — Devoluções
 
+> **+ Etapa 301 (2026-12-01, `9e3aa3f7`; B1705): *"Devolução acima do entregue: a saída ⟨n⟩ entregou 0,3, já foram devolvidos 0,1 e restam 0,2"* (D (300) 1)** — seção "Etapa 301" no fim. Continua 🟢.
+
 > **✅ RESSALVA RESOLVIDA em 2026-09-29 (Etapa 45, `a425559..7f72e39`) — a devolução AO FORNECEDOR
 > existe.** Ela não é a "mesma devolução com outro destino", como esta spec sempre disse, e por isso
 > **não** mora na tela de Devoluções: ela é a **execução de uma decisão de não conformidade**. Quem
@@ -599,3 +601,11 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa298-virgula-no-extra
 - As comparações (`saldo_devolvivel > 0`, *voltou*/*voltaram*, o limite) continuam no número cru; a busca das entregas é do servidor e não lê o texto.
 
 Continua 🟢. Testes: `ExtratoEDevolucoesVirgula.test.js` (3 de Devoluções); `DevolucoesAlmoxarifado.test.js` sem mudança (inteiros).
+
+## Etapa 301 — a vírgula na devolução acima do entregue (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa301-virgula-na-entrega-inspecao-devolucao-e-recebimento.md` (B1705). Só texto; o número da saída não passa pela função.
+
+- [x] **RN-301.06** — *"Devolução acima do entregue: a saída ⟨n⟩ entregou 0,3, já foram devolvidos 0,1 e restam 0,2"*, com os trechos do que voltou por fora e pela exclusão — `9e3aa3f7`. Os trechos *"⟨n⟩ já voltaram …"* sem teste com fração (conferidos pela leitura).
+
+Testes: `quantidadeArredondadaServicos.api.test.js`.

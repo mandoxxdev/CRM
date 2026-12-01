@@ -1,5 +1,7 @@
 # 08 — Entrada e Recebimento de Materiais
 
+> **+ Etapa 301 (2026-12-01, `9e3aa3f7`; B1705): o excedente com vírgula — *"Quantidade recebida (2,5) maior que a esperada (2) no item #58"*, *"(1.000)"*; o número do item cru (D (300) 1)** — seção "Etapa 301" no fim. Continua 🟢.
+
 > **+ Etapa 299 (2026-12-01, `064a7977`): a fração com vírgula nos avisos *"Divergência"* e *"Acima do saldo"*, na recebida/esperada, no saldo pendente e na tabela de processar (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
 
 > **+ Etapa 176 (2026-10-22, `c1c04e1b`..`928f5bd6`): o recebimento informa a OS (opcional) — a NF de material de cliente sem pedido reserva para a OS escolhida; com pedido vale a OS viva do pedido; a guarda do dono recusa só sem pedido com a OS aberta (B1152/B1153)** — ver a seção "Etapa 176", no fim. O status não muda.
@@ -1216,3 +1218,12 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa299-virgula-nas-requ
 - [x] **RN-299.08** — o valor do campo da quantidade continua com ponto (*"4.75"*) — `064a7977`.
 
 Testes: dois cenários `[RN-299.04]` em `RecebimentosAlmoxarifado.test.js`; o cenário (t) passa a ler *"0,001"*. Sem teste próprio: a coluna de quantidade da tabela de processar.
+
+## Etapa 301 — a vírgula no excedente (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa301-virgula-na-entrega-inspecao-devolucao-e-recebimento.md` (B1705). Só texto.
+
+- [x] **RN-301.07** — *"Quantidade recebida (2,5) maior que a esperada (2) no item #⟨n⟩ — …"* e *"… maior que o saldo do pedido (0,5) para o material ⟨c⟩ — …"*; o milhar com ponto (*"1.000"*), o número do item sem — `9e3aa3f7`.
+- [ ] As outras mensagens do recebimento com número (conferência, séries) — **fora** (D (301) 2).
+
+Testes: `virgulaNaEntregaEInspecao.api.test.js` (as duas frases), `recebimentoExcedente.api.test.js` (pela rota, com 1000).

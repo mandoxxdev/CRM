@@ -8662,7 +8662,7 @@ Consequências:
 
 > *"Saldo insuficiente. Disponível: 0,2 PC"*
 
-e uma reserva de 0,200001, com *"Saldo disponível insuficiente: 0,2"*. As recusas de saldo mostram sempre o número arredondado a seis casas, com vírgula na fração e ponto no milhar (*"Disponível: 1.500,25 UN"*).
+e uma reserva de 0,200001, com *"Saldo disponível insuficiente: 0,2"*. As recusas de saldo mostram sempre o número arredondado a seis casas, com vírgula na fração e ponto no milhar (*"Disponível: 1.500,25 UN"*). O mesmo vale para a recusa da **entrega** (*"não é possível entregar 0,3 PC. Máximo: 0,2 (pendente: 0,2, disponível: 0,2)"*, e os finais do disponível negativo, da inspeção e do lote que não pode sair), para o *"Informe o lote: só 0,5 UN bloqueado(s) sem lote — o resto está em lote (L1: 1,5)"* e as frases da não conformidade que o repetem (liberar, devolver, sucatear), para *"Aprovado + reprovado (0,3) tem de fechar com o retido (1)"*, para *"Devolução acima do entregue: a saída ⟨n⟩ entregou 0,3, já foram devolvidos 0,1 e restam 0,2"* e para o excedente do recebimento (*"Quantidade recebida (2,5) maior que a esperada (2) no item #⟨n⟩ — …"*). Os números de documento dentro dessas frases (o item, a saída) não levam ponto de milhar. A frase *"em ⟨prateleira⟩ há ⟨x⟩ para esta entrega, mas … sobra ⟨y⟩, que não cobre a quantidade"* ainda escreve a fração com ponto.
 
 **Quantidade que arredonda a zero** (0,0000004, por exemplo) é tratada como zero, e cada porta dá a recusa de quantidade inválida que já dava:
 

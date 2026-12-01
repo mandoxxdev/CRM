@@ -1,5 +1,7 @@
 # 04 — Requisições de Materiais
 
+> **+ Etapa 301 (2026-12-01, `82107453`; B1705): a recusa da entrega com vírgula — *"não é possível entregar 0,3 PC. Máximo: 0,2 (…)"*, os finais do disponível negativo e da inspeção e as frases do lote que não pode sair (D (300) 1)** — seção "Etapa 301" no fim. Continua 🟢.
+
 > **+ Etapa 299 (2026-12-01, `cf0c6149`, Fase 5 `641323fb`): a fração com vírgula no detalhe, nas janelas de separação e de entrega, no *"Sai de"*, na devolução à prateleira, nas substituições, no aviso da *Parcialmente Atendida* e no formulário (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
 
 > **+ Etapa 295 (2026-12-01, `d02c1273`, Fase 5 `06daad97`): a Fila de separação diz o projeto da OS só quando é do mesmo cliente da OS (D (294) 2; B1699)** — seção
@@ -589,3 +591,13 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa299-virgula-nas-requ
 - [ ] Unificar as frases de três casas com as de seis — **fora** (D (299) 2): mudaria o arredondamento de dezenas de frases sem diferença visível.
 
 Testes: `RequisicoesVirgula.test.js` (Jest, 7); `RequisicoesDevolverPrateleira.test.js` e `RequisicoesSaiDeSobra.test.js` passam a ler a vírgula. Sem teste próprio (conferidos pela leitura): *"Dá para separar agora"*, a frase das peças presas no lote e a da entrega direta que não cobre.
+
+## Etapa 301 — a vírgula na recusa da entrega (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa301-virgula-na-entrega-inspecao-devolucao-e-recebimento.md` (B1705). Só texto; nenhum campo do JSON muda.
+
+- [x] **RN-301.01** — a recusa da entrega, antes de mexer em qualquer peça e na releitura do laço: *"⟨material⟩: não é possível entregar 0,3 PC. Máximo: 0,2 (pendente: 0,2, disponível: 0,2)"*; o final do disponível negativo (*"(1,5 PC bloqueados)"*) e o da inspeção (*"— 0,5 un em inspeção (lote L1 0,3, sem lote 0,2) …"*) — `82107453` (testes puros em `9e3aa3f7`).
+- [x] **RN-301.02** — as duas frases do lote que não pode sair (*"… entregar 2,5 un — faltam 0,5 un em lote que pode sair …"*) — `82107453`.
+- [ ] A frase *"em ⟨prateleira⟩ há ⟨x⟩ para esta entrega, mas … sobra ⟨y⟩"* (entrega e separação por endereço) — **fora** (D (301) 1): outra família, com outros testes; a revisão do plano a achou.
+
+Testes: `virgulaNaEntregaEInspecao.api.test.js` (as partes, puras), `quantidadeArredondadaRequisicao` (pela rota), `entregaDisponivelNegativo` (a releitura do laço, pelo gancho), `entregavelDeIrmaos` (o helper passa a vírgula).

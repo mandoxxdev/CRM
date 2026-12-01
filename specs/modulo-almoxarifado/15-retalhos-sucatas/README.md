@@ -1,5 +1,7 @@
 # 15 — Retalhos, Sobras e Sucatas
 
+> **+ Etapa 301 (2026-12-01, `9e3aa3f7`; B1705): a recusa do sucateamento pela não conformidade com vírgula — *"só 0,5 UN do bloqueado está sem lote e a reprovação tem 1,5 UN … (… em lote: L1: 1,5)"* (D (300) 1)** — seção "Etapa 301" no fim. Continua como estava.
+
 > **+ Etapa 244 (2026-11-18, `40c6e9f5`, `c73db29d`): o retalho de peça com número de série — medido que não há baixa (a recusa da Etapa 9); a janela avisa antes e desliga a baixa (B1553, B1554); Fase 5: a baixa confere a série sob a trava (`7bcb8f5c`)** — ver a seção "Etapa 244", no fim.
 
 > **+ Etapa 160 (2026-10-19, `eaf682e9`): a busca `q` da lista de retalhos acha a letra acentuada em qualquer caixa e aparada (C393, B1019)** — ver a seção "Etapa 160", no fim.
@@ -278,3 +280,11 @@ retalho sem baixa) já grava o lote das séries desde a Etapa 234. Não havia lo
 **Fica de fora (declarado — D (244) das novidades):** aceitar série no retalho (B1553); o lote de origem no modo sem baixa (a tela não o
 manda; a rota aceita um lote sem conferir se a peça saiu dele — só rastreio); aviso antecipado para o material **do retalho** com série; a
 corrida de ligar a série no meio da geração foi **resolvida** na Fase 5 (`7bcb8f5c`). Continua 🟢.
+
+## Etapa 301 — a vírgula no sucateamento pela não conformidade (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa301-virgula-na-entrega-inspecao-devolucao-e-recebimento.md` (B1705). Só texto.
+
+- [x] **RN-301.04** — *"Não é possível sucatear pela não conformidade: só 0,5 UN do bloqueado está sem lote e a reprovação tem 1,5 UN — … (o resto do bloqueado está em lote: L1: 1,5). …"* — `9e3aa3f7`.
+
+Testes: `virgulaNaEntregaEInspecao.api.test.js`.

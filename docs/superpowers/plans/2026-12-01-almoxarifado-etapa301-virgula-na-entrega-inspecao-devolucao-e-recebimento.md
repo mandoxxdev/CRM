@@ -62,12 +62,18 @@ junto com a frase da NC, devolucao, recebimento, inspecao. Descartadas por ora: 
 
 ## Tasks
 
-- [ ] **T1 (servidor)** — RN-301.01/.02: entrega. Teste novo `server/tests/api/virgulaNaEntregaEInspecao.api.test.js` + os dois literais de
-  `quantidadeArredondadaRequisicao`.
-- [ ] **T2 (servidor)** — RN-301.03..07: inspecao, NC, devolucao, recebimento; RN-301.08 no mesmo teste novo; `quantidadeArredondadaServicos` :260, :301.
-- [ ] **Integracao:** a recusa da entrega pela rota (previa e gravacao), o *"Informe o lote"* pela rota do desbloqueio e a frase da NC pela rota
-  da decisao, o mesmo material.
-- [ ] Rodar um por um os arquivos que citam as frases; Fase 5; suites; fechamento.
+- [x] **T1 (servidor)** — `82107453` — RN-301.01/.02: entrega. Os dois literais de `quantidadeArredondadaRequisicao`, o helper `E1` de
+  `entregavelDeIrmaos` (fracao interpolada) e um cenario novo em `entregaDisponivelNegativo` (a re-checagem do laco com fracao: so o gancho alcanca a
+  segunda recusa — a sabotagem dela passava verde sem ele). Os testes puros das partes ficaram no teste novo do T2.
+- [x] **T2 (servidor)** — `9e3aa3f7` — RN-301.03..08. Teste novo `virgulaNaEntregaEInspecao.api.test.js` (10); `quantidadeArredondadaServicos`
+  :260, :301 e o `semFlag` de `recebimentoExcedente` (1000 -> *"1.000"*) passam a virgula.
+- [x] **Integracao (parcial):** a recusa da entrega pela rota (previa) e pelo gancho (leitura fresca); o *"Informe o lote"* pela rota do desbloqueio
+  e pelo motor (o campo `sem_lote` numero, `lotes_texto` com virgula); a frase do sucateamento pela NC pelo servico sobre o mesmo bloqueado.
+  **Divergencia:** a frase da NC pela rota da decisao (liberar/devolver) nao foi montada — o cenario custa uma inspecao reprovada com lote e o
+  Desbloquear no meio; ficou conferida pela leitura (F (301)).
+- [x] Rodados um por um os 42 arquivos que citam as frases: 37 verdes, 5 vermelhos pelo texto esperado (os cinco acima), corrigidos e verdes.
+- [x] Controle positivo: 20 sabotagens por local (`perl` com ancora contada e md5), cada uma derruba a sua; S2 (a segunda recusa) so depois do
+  cenario novo.
 
 ## Contratos
 
@@ -85,3 +91,53 @@ junto com a frase da NC, devolucao, recebimento, inspecao. Descartadas por ora: 
 4. **[Baixo, absorvido]** `entregavelDeIrmaos.api.test.js:324` (`E1(c.nome, 1.01, …)`) monta a recusa com a fracao interpolada — passa a virgula.
 5. Sem achado: nenhum codigo le essas mensagens de volta; `lotes_texto` so e colado no texto da NC; a tela nao refaz essas frases (o aviso
    proprio das Inspecoes ja usa `numeroPtBr`).
+
+## Fase 5 (revisor fresco, adversarial, sondas executadas e apagadas)
+
+Rodou 81 arquivos um por um (os 69 que citam as frases e variantes, mais 12 achados por outras palavras): **508 cenarios, 0 falhas**. Conferiu os
+helpers que montam a frase por interpolacao contra os argumentos: nenhum recebe fracao nem numero de mil para cima.
+1. **[Baixo, reproduzido, registrado — D (301) 3]** O final da inspecao separa os lotes por `", "` sem unidade depois do numero: a virgula decimal
+   encosta no separador, *"(lotes L1 1,5, L2 0,5, sem lote 0,5)"* (`requisitionService.js:509`). Legivel pelo codigo do lote; trocar para `"; "`
+   mudaria a frase inteira (testes e manual de inteiros). **Descartado** agora.
+2. **[Baixo, registrado — entra na D (301) 1/2]** Outras frases com numero cru na mesma janela da entrega: a do material critico (*"⟨q⟩ excede o
+   separado ainda não entregue (⟨n⟩)"*, `requisitionService.js:3584`), a devolucao a prateleira (:5115) e o estorno do bloqueio sem lote
+   (`stockService.js:4544`).
+3. Sem achado: nenhum campo numerico mudou (`sem_lote` numero); ids crus; nada le essas frases de volta.
+
+## Divergencias do plano
+
+- A frase da NC pela rota da decisao (liberar/devolver) nao foi montada no teste (integracao parcial, acima); a do sucateamento, de mesma forma, foi.
+- A segunda recusa da entrega (releitura do laco) so tinha teste com inteiros: a sabotagem passava verde; ganhou o cenario com fracao pelo gancho.
+- Os testes puros das partes da entrega ficaram no teste novo do T2 (`9e3aa3f7`), nao no commit do T1.
+
+## Retro (4 numeros)
+
+- Rodadas de correcao ate verde: 1 (os cinco arquivos que esperavam o ponto, antes do commit).
+- Achados: Fase 2 — 5 (2 medios absorvidos, 1 medio registrado, 1 baixo absorvido, 1 sem achado). Fase 5 — 2 baixos registrados, 0 falhas. Ruido: 0.
+- Paralelismo: T1/T2 sequenciais; a Fase 2 rodou junto com o T1, a Fase 5 com os documentos e o Jest da tela.
+- Defeito que escapou: (preencher na etapa seguinte). Da 300: nenhum achado aqui.
+
+## Proxima tarefa detalhada — D (301) 1: a virgula nas frases "em A-01 ha X …" e "no lote L ha X …" (o `r6`)
+
+- **O que falta:** as frases da separacao/entrega por endereco e por lote que formatam com um `r6` local (`Math.round(x*1e6)/1e6`, ponto):
+  `mensagemSeparadoDeOutras` (`server/services/almoxarifado/requisitionService.js:383`, *"em A-01 há 4 para esta entrega, mas 2 já está separado dali
+  para outra requisição (R-1); sobra 2, que não cobre a quantidade (3)"* — chamada em :1861 e :3804), a da propria requisicao (:1845, *"… mas 1 sai
+  dali nesta entrega para outra peça desta requisição; sobra …"*), `fraseLivreDoLote` (~:1874, *"no lote L1 há 4 UN, mas só 2 podem sair nesta …"*,
+  com os cinco trechos `retido`/`inspecao`/`guardado`/`propria`/`jaPedido`) e a de ~:1898 (*"no lote L1 só 2 podem sair de prateleira livre …"*).
+  Na mesma janela, a recusa de maximo ja sai com virgula (300/301) e estas com ponto.
+- **Caminho:** trocar o `r6` local de cada uma por `numeroPtBr` (`quantidadeDoMovimento.js`, que ja arredonda a seis casas) e o `${qty}` cru tambem.
+  So texto. Medir ANTES, inclusive os helpers que interpolam: `grep -rlF "para esta entrega, mas"` da 5 arquivos, `"para esta separação, mas"` 4,
+  mais os de *"no lote"* / *"podem sair"*; `entregaSaiDeGuardaDoIrmao.api.test.js:190` usa 3.999999 (vai virar *"3,999999"*). Rodar um por um os que
+  citam as frases antes da suite.
+- **Pontos de atencao:** a tela pode repetir alguma dessas frases localmente (a 299 deixou as frases de tres casas, D (299) 2) — conferir a Fila e a
+  janela da separacao; os ids e numeros de requisicao (*"R-1"*) nao passam pela funcao.
+- **Ja pronto, nao reabrir:** as recusas de saldo do motor, separacao, remessa, sucata e recontagem (300); a recusa da entrega, o *"Informe o lote"* e a
+  NC, inspecao, devolucao e excedente (301).
+- Candidatos depois: **D (301)** 2 (conferencia do recebimento, remessa/retorno, devolucao por serie), **D (299) 2**, **D (293) 1**, **D (289) 2**.
+
+## Verificacao (rodada depois de `9e3aa3f7`, o ultimo commit de codigo, cada suite sozinha)
+
+- Servidor: `test:api` **715/719 arquivos** (8874 ✓, 5 ✗) — as 4 falhas aceitas, de outro desenvolvimento: `listasNotificacoesPortao` (1),
+  `propostaBilingueTemplate` (1), `propostaModeloPortao` (2), `propostaPdfExigeLogin` (1); nenhum ENOBUFS. `test:almoxarifado` **44/44**;
+  `test:validation` 4/4, `test:safealter` 3/3, `test:sqlite` 16/16.
+- Cliente: Jest **286/286 suites, 3619/3619 testes** (`--maxWorkers=2`). A tela nao mudou nesta etapa: build nao rodado.
