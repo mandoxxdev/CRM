@@ -1,0 +1,9 @@
+*Planejamento — Compras: comparar cotações lado a lado*
+_01/12/2026_
+
+*1. Comparar cotações de fornecedores diferentes lado a lado*
+Hoje, para saber qual fornecedor fez o melhor preço, o comprador abre uma cotação de cada vez e compara de cabeça. Na aba Cotações passa a dar para marcar duas ou mais cotações e abrir uma tela de comparação: cada material numa linha, cada cotação numa coluna (fornecedor, data e validade), o preço unitário de cada uma, o menor preço da linha destacado, o que um fornecedor não cotou indicado e o total de cada cotação no rodapé. É só consulta: nada é gravado e a escolha continua sendo do comprador.
+Tempo estimado: *1h30*
+
+*Total estimado: 1h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
