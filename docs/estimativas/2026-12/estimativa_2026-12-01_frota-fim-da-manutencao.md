@@ -20,9 +20,17 @@ Medido antes (Fase 0, leitura do codigo, 01/12, sobre `a253f850`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Concluir a manutencao devolve o veiculo para Ativo (quatro portas, so de/para ativo) | 1h15 | servidor com regra e corrida, molde da Etapa 13 | 1h15 | Etapa 14 Frota, `docs/superpowers/plans/2026-12-01-frotas-etapa14-fim-da-manutencao.md` | — | — | — | — |
-| 2 | Status na lista de Manutencoes e aviso do veiculo ao salvar | 45min | tela pequena | 45min | idem | — | — | — | — |
+| 1 | Concluir a manutencao devolve o veiculo para Ativo (quatro portas, so de/para ativo) | 1h15 | servidor com regra e corrida, molde da Etapa 13 | 1h15 | Etapa 14 Frota, `docs/superpowers/plans/2026-12-01-frotas-etapa14-fim-da-manutencao.md` | horas.js, grupo "Frota Etapa 14" (rateio 1h15:45) | 0,44 h | 30min | `4ae311f8`, `10ee838d`, `75fc4862`, `c36ea96c`, `7af29144` |
+| 2 | Status na lista de Manutencoes e aviso do veiculo ao salvar | 45min | tela pequena | 45min | idem | idem | 0,26 h | 30min | `7f945514`, `7af29144` |
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-01 --grupos "Frota Etapa 14=Frota Etapa 14|fim da manutencao|fim-da-manutencao"`
 (pacote: ratear pela execucao estimada, 1h15 : 45min)
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,7 h pelo horas.js (`--desde 2026-12-01 --ate 2026-12-01 --grupos "Frota Etapa 14=..."`, depois do commit de fechamento
+`7af29144`), rateada pela execucao estimada (1h15 : 45min) -> 0,44 h e 0,26 h -> 30min cada (multiplo de 15 para cima, minimo 30 min).
+Estimado 2h, realizado 1h. A regua "fatia do Frota pelo molde de uma etapa anterior" ficou alta de novo (Etapa 13: 45 min para 0,6 h;
+aqui 2 h para 0,7 h, com duas revisoes e uma rodada de correcao): para fatias do Frota sem motor, estimar o pacote em ~45 min a 1h.
+Conclusao para o WhatsApp: `conclusao_2026-12-01_frota-fim-da-manutencao.txt`.

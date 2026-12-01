@@ -1,0 +1,7 @@
+*Concluído — Frota: concluir a manutenção libera o veículo*
+_01/12/2026_
+
+1. Concluir a manutenção devolve o veículo para Ativo — estimado 1h15 · realizado 30min
+2. Status na lista de Manutenções e aviso do veículo ao salvar — estimado 45min · realizado 30min
+
+*Total: estimado 2h · realizado 1h*
