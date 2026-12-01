@@ -90,8 +90,8 @@ Cenário base (material com lote, padrão P-01 livre): L0 3 em A-01, L1 2 em B-0
   duas contas ficam pela fidelidade à '2p' real (o mesmo `min` de `livreDaParteNaEntrega`), e a diferencial da Fase 5 mede. S11 (o par exato
   sempre) também não derruba: nenhum cenário com só lote ou leitura junto de um item de duas prateleiras — a diferencial mede.
 - [x] **Fase 2** — abaixo.
-- [ ] **T2** — Fase 5 (revisor fresco, sondas executadas, a diferencial RN-288.10).
-- [ ] **T3** — suítes sozinhas; fechamento.
+- [x] **T2** — Fase 5 (revisor fresco, sondas executadas, a diferencial RN-288.10) — achado absorvido em `0472e1a2` (abaixo).
+- [x] **T3** — suítes sozinhas; fechamento (números na Verificação).
 
 ## Pontos de atenção
 
@@ -114,3 +114,61 @@ Cenário base (material com lote, padrão P-01 livre): L0 3 em A-01, L1 2 em B-0
 4. **[baixa, absorvido — redação]** o contrato passa a dizer as exclusões que ficam (série, saldo negativo, pedaço com origem que não é par
    exato) e que a frase nomeia o material do pedaço que chega à bloqueada. A 287 (`ajustarNaOrdemPelaPrevia`) não muda: só roda nos materiais que
    a Fila simula, e eles já excluem este.
+
+## Fase 5 (revisor fresco, adversarial, sondas executadas e mantidas no scratchpad, fora do repositório)
+
+**Diferencial (RN-288.10):** 1500 cenários aleatórios (sementes 1 a 3, 500 cada; 1262 com item de duas ou mais prateleiras), cada um montado em dois
+processos — o `requisitionService.js` de `8e2bc3b8` injetado no cache do `require` num, o novo no outro — e as entregas mandadas pela rota. Antigo
+877 aceitos / 620 recusados; novo 877 / 620. **Nenhum aceito antes e recusado agora**; nos aceitos pelos dois, as saídas são idênticas. 53 recusas
+antigas baixavam estoque; **39 agora recusam sem baixar**; as 14 que ainda baixam são idênticas às de antes (13 na exclusão declarada — origem sem
+lote em material com lote; 1 sem item de duas prateleiras). Nenhum teto novo maior que o de antes.
+
+1. **[média, reproduzido, absorvido — `0472e1a2`, `[RN-288.15]`]** o teto novo contava a parte da origem como saindo da origem também com a
+   prateleira dela bloqueada (a janela manda o item no automático, C570): 35 tetos recusados pelo um clique dos dois jeitos, e em 4 o número baixou
+   de um aceito (6, no automático) para um recusado (5). → com a origem bloqueada ou inativa, o teto do item de duas prateleiras é null (o de antes).
+   Rodada de novo: 0 por essa causa; sobram 2 de outra causa (a linha da origem reduzida depois da separação; um teto 4 onde passa 3 — o item comum
+   tem o mesmo excesso na conta da 283).
+2. **[baixa, declarado — D (288) 5]** em 4 cenários o número do detalhe ficou menor que o de antes; o de antes só passava no automático, com a saída
+   tirando a peça de uma prateleira bloqueada (o lote que começa numa livre sai inteiro numa saída — anterior); o número novo passa no um clique.
+3. **[média, anterior, não mexido]** a entrega não é monótona e o automático tira de prateleira bloqueada (1:118: automático 3 recusado, 4 aceito
+   tirando 2 de prateleira bloqueada) — o comportamento documentado da 283 ("o lote que começa numa prateleira livre sai inteiro"); mudar isso muda o
+   que "aceito antes" significa. Candidato a etapa própria (registrado como **C571**).
+- Lido e não quebrou: a trava (a simulação só lê, dentro da `entregarSemTrava`, sob as duas travas na entrega de verdade; nada novo grava); as partes
+  copiadas na simulação; o `tirado` clonado no teto; a prévia da 287 e o ajuste na ordem coerentes em todos os cenários.
+
+## Divergências do plano
+
+- RN-288.09 (o "só lote" fora) ficou sem teste próprio: provado pela diferencial (nenhuma mudança fora da exclusão).
+- RN-288.11 a .15 nasceram nas revisões e nos controles positivos; a RN-288.13/.14 mudaram de frase esperada (as conferências anteriores recusam antes).
+- `proprio` = só a origem (Fase 2), não origem + '2p' como o plano dizia.
+- A guarda da origem bloqueada no teto (Fase 5) não estava no plano.
+
+## Retro (4 números)
+
+- Rodadas de correção até verde: 2 (Fase 2 — o `proprio`, antes do commit; Fase 5 — a origem bloqueada no teto).
+- Achados: Fase 2 — 4 (1 absorvido, 1 medido na Fase 5 e não reproduzido, 2 de redação/D); Fase 5 — 3 (1 reproduzido e absorvido, 1 declarado, 1
+  anterior registrado). Ruído: 1 (o achado 2 da Fase 2 — a subtração do valor somado — não se reproduziu em 1500 cenários).
+- Paralelismo: tronco num executor; as duas revisões rodaram em paralelo com a documentação.
+- Defeito que escapou: (preencher na etapa seguinte). Da 287: nenhum apontado.
+
+## Próxima tarefa detalhada — C567: o "Sai de" escolhido só pelo lote, num lote só em prateleira bloqueada, entra na conferência antes da baixa
+
+- **O defeito (novidades, C567):** *L2* 2 em *A-01*, *L1* 1 só em *B-01* (bloqueada); requisição com 2 (separado de *A-01 — L2*) e 1; **Entregar** os
+  dois com o segundo em *"Sai de: lote L1"* (sem prateleira) → *"⟨material⟩: Localização B-01 está bloqueada"* **com as 2 do *L2* já baixadas**.
+- **Onde:** `entregarSemTrava` — o pedaço com origem da passada 1 (só lote) vai a `fatiasDoSoLote` (Etapa 267) ou ao motor sem endereço; o motor
+  confere o endereço do lote (`validarEnderecoDoLoteNaSaida`, RN-239.01). A conferência do lote só na bloqueada (283) olha só os automáticos.
+- **Caminho provável:** antes da primeira baixa, para cada pedaço da passada 1: `fatiasDoSoLote` (só lê) → se cobre, passa; senão, o lote sem
+  prateleira livre que cubra → a frase do motor com o código da prateleira bloqueada (a régua `codigoDe` da 283). Provar com a diferencial desta etapa
+  (adaptada: "Sai de" só lote nos cenários) que nada aceito antes passa a ser recusado.
+- **Pontos de atenção:** o só lote de material com o item de duas prateleiras na mesma entrega deixa o material fora da simulação da '2p' (D (288) 2)
+  — ao conferir o só lote, a '2p' depois dele pode ler outra coisa; mantenha a exclusão ou simule a ordem 0 → 1 → '2p' → 2.
+- **Já pronto, não reabrir:** a simulação da '2p' (B1683), o teto do item de duas prateleiras (B1684/RN-288.15), a prévia da 287.
+- Candidatos depois: **C571** (o automático que tira de prateleira bloqueada — a entrega não monótona), **D (287) 1** (a Fila pela mesma prévia).
+
+## Verificação (rodada depois de `0472e1a2`, cada suíte sozinha)
+
+- `npm run test:api` (`NODE_OPTIONS=--max-old-space-size=4096`): **701/705 arquivos OK**; os 4 que falham são os aceitos, de outro desenvolvedor
+  (`listasNotificacoesPortao`, `propostaBilingueTemplate`, `propostaModeloPortao`, `propostaPdfExigeLogin`) — nenhum do almoxarifado.
+  `entregaDeDuasPrateleirasConfere.api.test.js` **13/13** dentro dela.
+- `npm run test:almoxarifado`: **44 passou, 0 falhou**. `test:validation` 4/0, `test:safealter` 3/0, `test:sqlite` 16/0.
+- Cliente: **não rodado** — nenhum arquivo de `client/` mudou nesta etapa (a tela já usa `saldo_entregavel_lote`).
