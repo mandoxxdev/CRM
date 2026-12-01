@@ -6,7 +6,7 @@
  * automatico chegava ao lote so na bloqueada (ou a padrao bloqueada) e o motor recusava DEPOIS de baixar a primeira prateleira. Agora a
  * conferencia simula a '2p' e recusa antes; o teto do detalhe e da Fila sai da mesma simulacao.
  *
- * Cobre: RN-288.01 a .08 e .11 a .14 (.11 da revisao do plano; .12 a .14 dos controles positivos).
+ * Cobre: RN-288.01 a .08 e .11 a .15 (.11 da revisao do plano; .12 a .14 dos controles positivos; .15 da revisao final).
  * Plano: docs/superpowers/plans/2026-12-01-almoxarifado-etapa288-entrega-de-duas-prateleiras.md
  * Executar: cd server && node tests/api/entregaDeDuasPrateleirasConfere.api.test.js
  */
@@ -218,6 +218,7 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     try {
       const it = await itemDoDetalhe(R, ids[0]);
       assert.deepStrictEqual([it.saldo_entregavel_lote, it.saldo_entregavel_lote_proprio], [3, 3]);
+      assert.deepStrictEqual([Number(it.quantidade_entregavel), Number(it.saldo_entregavel)], [3, 3], 'o entregavel do detalhe (antes 5)');
       assert.strictEqual(await naFila(R, ids[0]), 3);
       await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 3 }]));
       assert.deepStrictEqual(await livro(R, m), [[A01.codigo, 'L0', 3]]);
@@ -321,6 +322,23 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     try {
       await recusa(R, m, [{ item_id: ids[0], quantidade_atendida: 5 }], `${m.nome}: não é possível entregar 5 un — faltam 2 un em lote que pode `
         + 'sair. Em lote impedido: L1 (bloqueado, 2 un). Libere o lote (mude o status ou libere o vencimento) ou entregue 2 un a menos.');
+    } finally { await desbloquearTudo(); }
+  });
+
+  await test('[RN-288.15] (Fase 5, achado 2) a origem (A01) bloqueada depois: o detalhe nao baixa o numero pela conta da 2p (6, o de antes) e o automatico de 6 passa', async () => {
+    const m = await material();
+    await entrar(m, A01.id, 3, 'L0'); await entrar(m, B02.id, 3, 'L0');
+    const { R, ids } = await reqDireta([[m.id, 6]]);
+    const l0 = await loteId(m, 'L0');
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 3, localizacao_origem_id: A01.id, lote_id: l0 }]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 2, localizacao_origem_id: B02.id, lote_id: l0 }]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1 }]);
+    await bloquearLoc(A01, 1);
+    try {
+      const it = await itemDoDetalhe(R, ids[0]);
+      assert.strictEqual(Number(it.quantidade_entregavel), 6, `entregavel ${it.quantidade_entregavel} teto ${it.saldo_entregavel_lote}`);
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 6, origem_automatica: true }]));
+      assert.strictEqual((await livro(R, m)).reduce((s, x) => s + x[2], 0), 6);
     } finally { await desbloquearTudo(); }
   });
 

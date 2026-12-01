@@ -2957,6 +2957,13 @@ async function tetoAteABloqueada(db, item) {
   let doisP = 0;
   if (partes.length) {
     if (parte > Q.QTD_FOLGA && !item.lote_separacao_id) return null;
+    // Fase 5 (achado 2, reproduzido): a origem numa prateleira bloqueada ou inativa — a janela manda o item no automatico (C570) e a conta
+    // "a parte sai da origem" nao vale: o teto baixava de 6 (aceito no automatico) para 5 (recusado). Sem a conta, o numero de antes (null).
+    if (parte > Q.QTD_FOLGA) {
+      const lo = await dbGet(db, 'SELECT COALESCE(bloqueada, 0) b, COALESCE(ativo, 1) a FROM localizacoes_almoxarifado WHERE id = ?',
+        [item.origem_separacao_id]);
+      if (!lo || Number(lo.b) || !Number(lo.a)) return null;
+    }
     const tiradoPar = new Map(); const tiradoLote = new Map(tirado);
     if (parte > Q.QTD_FOLGA) tiradoPar.set(`${Number(item.origem_separacao_id)}|${Number(item.lote_separacao_id)}`, parte);
     const restante = Q.qtd(partes.reduce((s, p) => s + p.quantidade, 0));
