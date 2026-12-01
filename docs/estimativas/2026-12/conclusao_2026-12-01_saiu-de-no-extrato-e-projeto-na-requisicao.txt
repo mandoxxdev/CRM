@@ -1,0 +1,7 @@
+*Concluído — Almoxarifado: de onde as peças saíram e o projeto da requisição*
+_01/12/2026_
+
+1. O extrato do material e o relatório Histórico de movimentações dizem de onde as peças saíram — estimado 1h · realizado 30min
+2. O detalhe da requisição mostra o projeto — estimado 45min · realizado 30min
+
+*Total: estimado 1h45 · realizado 1h*
