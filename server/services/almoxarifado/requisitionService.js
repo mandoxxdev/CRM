@@ -1405,7 +1405,12 @@ async function lerProjetosDaFila(db, reqs) {
   const semProjeto = reqs.filter((r) => !idDe(r.projeto_id) && idDe(r.os_id));
   const osIds = [...new Set(semProjeto.map((r) => idDe(r.os_id)))];
   if (osIds.length && await tabelaTemColunas(db, 'ordens_servico', ['id', 'projeto_id'])) {
-    const oss = await dbAll(db, `SELECT id, projeto_id FROM ordens_servico WHERE id IN (${osIds.map(() => '?').join(',')})`, osIds);
+    // Etapa 295 (D (294) 2, RN-295.01, B1699): o projeto da OS so quando e do MESMO cliente da OS (e existe) — a regua da 260
+    // (`projetosAux.projetoDaOsSql`), a do formulario, da criacao e do detalhe. Antes lia `os.projeto_id` cru: a OS do cliente A apontando um
+    // projeto de B punha a requisicao no projeto de B na Fila (texto e filtro) enquanto as outras telas diziam "sem projeto".
+    const { projetoDaOsSql } = require('./projetosAux');
+    const oss = await dbAll(db, `SELECT os.id, ${await projetoDaOsSql(db, 'os')} AS projeto_id FROM ordens_servico os
+      WHERE os.id IN (${osIds.map(() => '?').join(',')})`, osIds);
     const daOs = new Map(oss.map((o) => [Number(o.id), idDe(o.projeto_id)]));
     for (const r of semProjeto) projetoDe.set(r.id, daOs.get(idDe(r.os_id)) || null);
   }
