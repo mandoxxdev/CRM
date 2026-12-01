@@ -1938,3 +1938,53 @@ describe('Etapa 193 — OS por item', () => {
     expect(chamadasPost()[0][1].itens[0].os_texto).toBeNull();
   });
 });
+
+// ── Etapa 303 (RN-303.06) — o seletor de fornecedor so com os ativos; o gravado inativo marcado ──────────────────────────
+// Ids 376-379 fora do conjunto ocupado. 377 e 379 sao inativos (379 nunca pode aparecer); 378 e legado (status NULL = ativo).
+describe('Etapa 303 — fornecedor inativo no pedido', () => {
+  const FORN_303 = [
+    ...FORNECEDORES,
+    { id: 377, razao_social: 'Ferragens Antigas', status: 'inativo' },
+    { id: 378, razao_social: 'Legado Sem Status', status: null },
+    { id: 379, razao_social: 'Outro Inativo', status: 'inativo' },
+  ];
+  const AVISO = 'Fornecedor inativo — o pedido pode ser salvo com ele, mas ele não pode ser escolhido em pedidos novos. '
+    + 'Para voltar a usá-lo, reative-o em Compras → Fornecedores.';
+  const opcoes = () => [...porTestId('pedido-fornecedor').querySelectorAll('option')]
+    .map((o) => [o.value, o.textContent]);
+  const comFornecedores303 = () => {
+    const original = api.get.getMockImplementation();
+    api.get.mockImplementation((url) => (url === '/compras/fornecedores' ? Promise.resolve({ data: FORN_303 }) : original(url)));
+  };
+
+  test('(303a) pedido novo: a lista traz os ativos e o legado, nenhum inativo, e sem aviso', async () => {
+    comFornecedores303();
+    await renderizarEm('/compras/pedidos/novo');
+    expect(opcoes()).toEqual([
+      ['', 'Selecione o fornecedor'], ['355', 'Parafusos Sul'], ['312', 'Aços Vale Ltda'], ['378', 'Legado Sem Status'],
+    ]);
+    expect(porTestId('aviso-fornecedor-inativo')).toBeNull();
+  });
+
+  test('(303b) pedido gravado com fornecedor que ficou inativo: aparece "(inativo)", com o aviso; salva com ele; trocar tira o aviso e mantem a opcao', async () => {
+    comFornecedores303();
+    detalhe418 = { ...PEDIDO_418, fornecedor_id: 377, fornecedor_nome: 'Ferragens Antigas' };
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(porTestId('pedido-fornecedor').value).toBe('377');
+    expect(opcoes()).toEqual([
+      ['', 'Selecione o fornecedor'], ['355', 'Parafusos Sul'], ['312', 'Aços Vale Ltda'],
+      ['377', 'Ferragens Antigas (inativo)'], ['378', 'Legado Sem Status'],
+    ]);
+    expect(textoDe('aviso-fornecedor-inativo')).toBe(AVISO);
+    await selecionar(porTestId('pedido-fornecedor'), '355');
+    expect(porTestId('aviso-fornecedor-inativo')).toBeNull();
+    expect(opcoes().map(([v]) => v)).toContain('377');
+    expect(opcoes().map(([v]) => v)).not.toContain('379');
+    // e volta ao gravado: o aviso volta, e o salvar manda o 377 (manter o mesmo passa no servidor, B97)
+    await selecionar(porTestId('pedido-fornecedor'), '377');
+    expect(porTestId('aviso-fornecedor-inativo')).not.toBeNull();
+    await submeter();
+    expect(chamadasPut(418)).toHaveLength(1);
+    expect(chamadasPut(418)[0][1].fornecedor_id).toBe(377);
+  });
+});

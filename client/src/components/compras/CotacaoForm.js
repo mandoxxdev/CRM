@@ -21,6 +21,9 @@ import { formatarErroPermissao } from '../../utils/permissaoErro';
 import FornecedorModal, { colocarNoTopo, juntarListaCarregada } from './FornecedorModal';
 import useAtalhoF2 from './useAtalhoF2';
 import { useCodigosDoFornecedor, CelulaCodigo } from './codigosDoFornecedor';
+import {
+  fornecedorInativo, fornecedoresParaEscolha, rotuloDoFornecedor, AVISO_FORNECEDOR_INATIVO_COTACAO,
+} from './fornecedoresParaEscolha';
 import '../Compras.css';
 
 // O vocabulario de `STATUS_COTACAO` do servidor, na mesma ordem; rotulos iguais aos do filtro da aba.
@@ -62,6 +65,8 @@ const CotacaoForm = () => {
   const [fornecedores, setFornecedores] = useState([]);
   const [numero, setNumero] = useState('');
   const [fornecedorId, setFornecedorId] = useState('');
+  // Etapa 303 (RN-303.06): o fornecedor GRAVADO na cotacao aberta para edicao — o unico inativo que o seletor continua mostrando.
+  const [fornecedorGravadoId, setFornecedorGravadoId] = useState('');
   // Etapa 213 (RN-213.04): o codigo que o fornecedor escolhido usa para cada material (abaixo do codigo GMP).
   const codigosDoFornecedor = useCodigosDoFornecedor(fornecedorId);
   const [dataCotacao, setDataCotacao] = useState(hojeISO());
@@ -102,6 +107,7 @@ const CotacaoForm = () => {
         const c = res.data || {};
         setNumero(c.numero || '');
         setFornecedorId(c.fornecedor_id == null ? '' : String(c.fornecedor_id));
+        setFornecedorGravadoId(c.fornecedor_id == null ? '' : String(c.fornecedor_id));
         setDataCotacao((c.data_cotacao || '').slice(0, 10));
         setValidade((c.validade || '').slice(0, 10));
         // F6: cotacao gravada antes do arredondamento do servidor traz o ruido; sem isto, remover
@@ -252,9 +258,14 @@ const CotacaoForm = () => {
             <label style={coluna}>Fornecedor *
               <select data-testid="cotacao-fornecedor" value={fornecedorId} onChange={(ev) => setFornecedorId(ev.target.value)} disabled={convertida} className="filter-select">
                 <option value="">Selecione o fornecedor</option>
-                {fornecedores.map((f) => <option key={f.id} value={f.id}>{f.razao_social}</option>)}
+                {fornecedoresParaEscolha(fornecedores, fornecedorGravadoId).map((f) => <option key={f.id} value={f.id}>{rotuloDoFornecedor(f)}</option>)}
               </select>
             </label>
+            {fornecedorInativo(fornecedores.find((f) => String(f.id) === String(fornecedorId))) && (
+              <p data-testid="aviso-fornecedor-inativo" role="note" style={{ color: '#b9770e', flexBasis: '100%', margin: 0 }}>
+                {AVISO_FORNECEDOR_INATIVO_COTACAO}
+              </p>
+            )}
             {podeCadastrarFornecedor && (
               <button
                 type="button"

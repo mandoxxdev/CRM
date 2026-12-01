@@ -80,6 +80,9 @@ import './PedidoCompraForm.css';
 import FornecedorModal, { colocarNoTopo, juntarListaCarregada } from './FornecedorModal';
 import useAtalhoF2 from './useAtalhoF2';
 import { useCodigosDoFornecedor, CelulaCodigo } from './codigosDoFornecedor';
+import {
+  fornecedorInativo, fornecedoresParaEscolha, rotuloDoFornecedor, AVISO_FORNECEDOR_INATIVO_PEDIDO,
+} from './fornecedoresParaEscolha';
 
 // Os 7 status do contrato (`STATUS_PEDIDO_COMPRA` do servidor). A ordem é a do schema; os rótulos
 // são os mesmos do filtro de `Compras.js`, para a mesma coisa não ter dois nomes no módulo.
@@ -388,6 +391,8 @@ const PedidoCompraForm = () => {
 
   const [fornecedores, setFornecedores] = useState([]);
   const [fornecedorId, setFornecedorId] = useState('');
+  // Etapa 303 (RN-303.06): o fornecedor GRAVADO no pedido aberto para edicao — o unico inativo que o seletor continua mostrando.
+  const [fornecedorGravadoId, setFornecedorGravadoId] = useState('');
   // Etapa 213 (RN-213.04): o codigo que o fornecedor escolhido usa para cada material (abaixo do codigo GMP).
   const codigosDoFornecedor = useCodigosDoFornecedor(fornecedorId);
   // Etapa 173 (RN-173.01): a janela do F2 — cadastra o fornecedor sem sair do pedido.
@@ -531,6 +536,7 @@ const PedidoCompraForm = () => {
         const p = res.data || {};
         setNumero(p.numero || '');
         setFornecedorId(p.fornecedor_id == null ? '' : String(p.fornecedor_id));
+        setFornecedorGravadoId(p.fornecedor_id == null ? '' : String(p.fornecedor_id));
         // Etapa 171: a OS gravada, e a lista de OS com ela incluida (RN-171.06).
         // Etapa 192: pedido de OS digitada (sem `os_id`, com `os_texto`) abre na opção de digitar, com o texto gravado.
         const temOsTexto = p.os_id == null && p.os_texto != null && String(p.os_texto).trim() !== '';
@@ -958,11 +964,16 @@ const PedidoCompraForm = () => {
                   className="filter-select"
                 >
                   <option value="">Selecione o fornecedor</option>
-                  {fornecedores.map((f) => (
-                    <option key={f.id} value={f.id}>{f.razao_social}</option>
+                  {fornecedoresParaEscolha(fornecedores, fornecedorGravadoId).map((f) => (
+                    <option key={f.id} value={f.id}>{rotuloDoFornecedor(f)}</option>
                   ))}
                 </select>
               </label>
+              {fornecedorInativo(fornecedorSel) && (
+                <p data-testid="aviso-fornecedor-inativo" role="note" style={{ color: '#b9770e', flexBasis: '100%', margin: 0 }}>
+                  {AVISO_FORNECEDOR_INATIVO_PEDIDO}
+                </p>
+              )}
               {podeCadastrarFornecedor && (
                 <button
                   type="button"

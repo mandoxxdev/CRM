@@ -527,3 +527,58 @@ test('(p) F6 3 x 0.1 -> cotacao-valor "0.3" e Total R$ 0,30; remover volta ao di
   expect(porTestId('cotacao-valor').readOnly).toBe(false);
   expect(porTestId('cotacao-valor').value).toBe('0.3');
 });
+
+// ── Etapa 303 (RN-303.06) — o seletor de fornecedor so com os ativos; o gravado inativo marcado ──────────────────────────
+// Ids 376-379 fora do conjunto ocupado; a cotacao 780 e de um fornecedor que ficou inativo (377).
+describe('Etapa 303 — fornecedor inativo na cotacao', () => {
+  const FORN_303 = [
+    ...FORNECEDORES,
+    { id: 377, razao_social: 'Ferragens Antigas', status: 'inativo' },
+    { id: 378, razao_social: 'Legado Sem Status', status: null },
+    { id: 379, razao_social: 'Outro Inativo', status: 'inativo' },
+  ];
+  const COTACAO_780 = { ...COTACAO_760, id: 780, numero: 'COT-2026-780', fornecedor_id: 377, fornecedor_nome: 'Ferragens Antigas' };
+  const AVISO = 'Fornecedor inativo — a cotação pode ser salva com ele, mas ele não pode ser escolhido em cotações novas. '
+    + 'Para voltar a usá-lo, reative-o em Compras → Fornecedores.';
+  const opcoes = () => [...porTestId('cotacao-fornecedor').querySelectorAll('option')]
+    .map((o) => [o.value, o.textContent]);
+  const comFornecedores303 = () => {
+    const original = api.get.getMockImplementation();
+    api.get.mockImplementation((url) => {
+      if (url === '/compras/fornecedores') return Promise.resolve({ data: FORN_303 });
+      if (url === '/compras/cotacoes/780') return Promise.resolve({ data: COTACAO_780 });
+      return original(url);
+    });
+  };
+
+  test('(303a) cotacao nova: a lista traz os ativos e o legado, nenhum inativo, e sem aviso', async () => {
+    comFornecedores303();
+    await renderizarEm('/compras/cotacoes/nova');
+    expect(opcoes()).toEqual([
+      ['', 'Selecione o fornecedor'], ['355', 'Parafusos Sul'], ['312', 'Aços Vale Ltda'], ['378', 'Legado Sem Status'],
+    ]);
+    expect(porTestId('aviso-fornecedor-inativo')).toBeNull();
+  });
+
+  test('(303b) cotacao gravada com fornecedor que ficou inativo: "(inativo)" com o aviso; salva com ele; trocar tira o aviso e mantem a opcao', async () => {
+    comFornecedores303();
+    await renderizarEm('/compras/cotacoes/editar/780');
+    expect(porTestId('cotacao-fornecedor').value).toBe('377');
+    expect(opcoes()).toEqual([
+      ['', 'Selecione o fornecedor'], ['355', 'Parafusos Sul'], ['312', 'Aços Vale Ltda'],
+      ['377', 'Ferragens Antigas (inativo)'], ['378', 'Legado Sem Status'],
+    ]);
+    expect(porTestId('aviso-fornecedor-inativo').textContent).toBe(AVISO);
+    await selecionar(porTestId('cotacao-fornecedor'), '355');
+    expect(porTestId('aviso-fornecedor-inativo')).toBeNull();
+    expect(opcoes().map(([v]) => v)).toContain('377');
+    expect(opcoes().map(([v]) => v)).not.toContain('379');
+    // e volta ao gravado: o aviso volta, e o salvar manda o 377 (manter o mesmo passa no servidor, B97)
+    await selecionar(porTestId('cotacao-fornecedor'), '377');
+    expect(porTestId('aviso-fornecedor-inativo')).not.toBeNull();
+    await submeter();
+    expect(api.put.mock.calls).toHaveLength(1);
+    expect(api.put.mock.calls[0][0]).toBe('/compras/cotacoes/780');
+    expect(api.put.mock.calls[0][1].fornecedor_id).toBe(377);
+  });
+});
