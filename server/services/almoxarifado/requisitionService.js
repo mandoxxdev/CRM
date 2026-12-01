@@ -137,8 +137,20 @@ function semEscolhaNaEntrega(entrada) {
  * o retido). Endereco bloqueado ou inativo: 0 (o motor recusaria a origem estrita). So le; dentro das duas travas da entrega.
  */
 async function livreDaParteNaEntrega(db, materialId, locId, loteId, saiuDaOrigemPorItem, parteQueFicaPorItem, requisicaoId) {
+  const c = await livreDaParteComponentes(db, materialId, locId, loteId, saiuDaOrigemPorItem, parteQueFicaPorItem, requisicaoId);
+  if (c === null) return 0;
+  return Q.qtd(Math.max(0, c.lote === null ? c.linha : Math.min(c.linha, c.lote)));
+}
+
+/**
+ * Etapa 288 (C568, B1683) — as duas componentes de `livreDaParteNaEntrega`, sem o `min` (extraida sem mudar a conta): `linha` = o saldo do par
+ * (endereco + lote exatos) menos as guardas de outras caixas no par; `lote` = o livre do lote no automatico (`lotesParaOAutomatico`, todos), ou
+ * 0 se o lote nao esta la, ou null sem lote. null = endereco bloqueado, inativo ou inexistente (a parte nao sai). A simulacao da '2p'
+ * (`simularOutrasPrateleiras`) le uma vez e desconta de cada componente o que as baixas anteriores tiram. So le.
+ */
+async function livreDaParteComponentes(db, materialId, locId, loteId, saiuDaOrigemPorItem, parteQueFicaPorItem, requisicaoId) {
   const lc = await dbGet(db, 'SELECT COALESCE(bloqueada, 0) b, COALESCE(ativo, 1) a FROM localizacoes_almoxarifado WHERE id = ?', [locId]);
-  if (!lc || Number(lc.b) || !Number(lc.a)) return 0;
+  if (!lc || Number(lc.b) || !Number(lc.a)) return null;
   const linha = await dbGet(db, `SELECT COALESCE(SUM(quantidade), 0) q FROM estoque_saldo_almoxarifado
     WHERE material_id = ? AND localizacao_id = ? AND lote_id IS ?`, [materialId, locId, loteId]);
   const viva = caixaVivaSql('r');
@@ -148,13 +160,63 @@ async function livreDaParteNaEntrega(db, materialId, locId, loteId, saiuDaOrigem
   [materialId, locId, loteId, ...viva.params]);
   let livre = Number(linha.q) || 0;
   for (const g of guardas) livre -= guardaQueConta(g, saiuDaOrigemPorItem, parteQueFicaPorItem);
+  let doLote = null;
   if (loteId != null) {
     const l = (await lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQueFicaPorItem, { todos: true, requisicaoId }))
       .find((x) => Number(x.lote_id) === Number(loteId));
-    if (!l) return 0;
-    livre = Math.min(livre, Number(l.saldo) || 0);
+    doLote = l ? (Number(l.saldo) || 0) : 0;
   }
-  return Q.qtd(Math.max(0, livre));
+  return { linha: livre, lote: doLote };
+}
+
+/**
+ * Etapa 288 (C568, B1683) — a sub-passada '2p' da entrega SIMULADA, para as conferencias antes da primeira baixa (o lote so em prateleira
+ * bloqueada, Etapa 283; a padrao bloqueada, 277/278) e o teto do detalhe. `planosDoMat` na ordem do laco: `{ autos: [pedacos automaticos
+ * (quantidades)], partes: [{ localizacao_id, lote_id, restante }] }`. Cada pedaco tira de cada parte, na ordem, `min(pedaco, restante, livre)`,
+ * como o laco; o livre e o de `livreDaParteComponentes` lido UMA vez (com o `saiu`/`fica` da conferencia — as guardas nao mudam durante o
+ * laco: `fica` e fixo) menos o que as baixas anteriores tiram do par (`tiradoPar`, chave `loc|lote`) e do lote (`tiradoLote`). Os dois mapas
+ * entram com as passadas 0/1 e saem com a '2p' somada. -> { restos: [[o que sobra de cada pedaco]], doisPLote: Map(lote -> o que a '2p'
+ * tira), doisPLoc: Map(endereco -> o que a '2p' tira sem lote), total }. So le.
+ */
+async function simularOutrasPrateleiras(db, materialId, planosDoMat, { saiu, fica, requisicaoId, tiradoPar, tiradoLote }) {
+  const lidas = new Map();
+  const doisPLote = new Map();
+  const doisPLoc = new Map();
+  let total = 0;
+  const soma = (m, k, q) => m.set(k, Q.qtd((m.get(k) || 0) + q));
+  const restos = [];
+  for (const plano of planosDoMat) {
+    const r = [];
+    for (const auto of plano.autos) {
+      let resta = Q.qtd(auto);
+      for (const p of plano.partes) {
+        if (resta <= Q.QTD_FOLGA) break;
+        if (p.restante <= Q.QTD_FOLGA) continue;
+        const lote = p.lote_id != null ? Number(p.lote_id) : null;
+        const par = `${Number(p.localizacao_id)}|${lote}`;
+        if (!lidas.has(par)) {
+          // eslint-disable-next-line no-await-in-loop
+          lidas.set(par, await livreDaParteComponentes(db, materialId, Number(p.localizacao_id), lote, saiu, fica, requisicaoId));
+        }
+        const c = lidas.get(par);
+        let livre = 0;
+        if (c !== null) {
+          livre = c.linha - (tiradoPar.get(par) || 0);
+          if (c.lote !== null) livre = Math.min(livre, c.lote - (tiradoLote.get(lote) || 0));
+        }
+        const t = Q.qtd(Math.min(resta, p.restante, Math.max(0, livre)));
+        if (t <= Q.QTD_FOLGA) continue;
+        soma(tiradoPar, par, t);
+        if (lote !== null) { soma(tiradoLote, lote, t); soma(doisPLote, lote, t); } else soma(doisPLoc, Number(p.localizacao_id), t);
+        p.restante = Q.qtd(p.restante - t);
+        resta = Q.qtd(resta - t);
+        total = Q.qtd(total + t);
+      }
+      r.push(resta);
+    }
+    restos.push(r);
+  }
+  return { restos, doisPLote, doisPLoc, total };
 }
 
 /** Etapa 270: as linhas das outras partes dos itens, com os codigos -> Map(item_id -> linhas, na ordem do id). */
@@ -2884,14 +2946,30 @@ async function tetoAteABloqueada(db, item) {
     saiu.set(Number(item.id), parte);
     if (item.lote_separacao_id) tirado.set(Number(item.lote_separacao_id), parte);
   }
+  // Fase 5 (T1): o item separado de OUTRAS prateleiras da caixa ('2p', Etapa 270) entrega primeiro por endereco — sem isto o detalhe mostrava
+  // 2 (a parte de C01 sem lote ficava de fora) e a entrega aceitava 3. Ate a Etapa 288 o teto era null para ele (a porta nao conferia).
+  // Etapa 288 (C568, B1684; RN-288.06): a porta agora simula a '2p' antes de baixar, e o teto sai da mesma simulacao — o item sozinho, num
+  // clique: a parte da origem, o que a '2p' tira de cada outra prateleira, e o que UMA baixa alcanca depois, antes do lote so na bloqueada.
+  // `proprio` = so a origem (Fase 2, achado 1: a '2p' tira do lote que o teto do irmao conta como livre — contada como `proprio`, a divisao
+  // `dividirTetoDoLote` dava 5 e 2 e a porta recusava os dois juntos; contada como automatico, 5 e 0). Origem sem lote em material com lote:
+  // null (a porta deixa esse material de fora — o endereco sem lote tira de linhas que a simulacao nao sabe).
+  const partes = partesEfetivas(item, (await lerPartesDaSeparacao(db, [item.id])).get(Number(item.id)) || []);
+  let doisP = 0;
+  if (partes.length) {
+    if (parte > Q.QTD_FOLGA && !item.lote_separacao_id) return null;
+    const tiradoPar = new Map(); const tiradoLote = new Map(tirado);
+    if (parte > Q.QTD_FOLGA) tiradoPar.set(`${Number(item.origem_separacao_id)}|${Number(item.lote_separacao_id)}`, parte);
+    const restante = Q.qtd(partes.reduce((s, p) => s + p.quantidade, 0));
+    const sim = await simularOutrasPrateleiras(db, item.material_id, [{ autos: [restante], partes: partes.map((p) => ({
+      localizacao_id: Number(p.localizacao_id), lote_id: p.lote_id != null ? Number(p.lote_id) : null, restante: p.quantidade })) }],
+    { saiu, fica: new Map([[Number(item.id), 0]]), requisicaoId: item.requisicao_id, tiradoPar, tiradoLote });
+    doisP = sim.total;
+    for (const [l, q] of sim.doisPLote) tirado.set(l, Q.qtd((tirado.get(l) || 0) + q));
+  }
   const r = await lotesAteABloqueada(db, item.material_id, saiu, new Map([[Number(item.id), 0]]), tirado, item.requisicao_id);
   const cabe = r ? cabeNumaBaixaAteABloqueada(r.lotes) : null;
   if (cabe === null) return null;
-  // Fase 5 (T1): o item separado de OUTRAS prateleiras da caixa ('2p', Etapa 270) entrega primeiro por endereco — a porta nao faz esta
-  // previa para ele (Fase 2, achado 5), entao o teto tambem nao: sem isto o detalhe mostrava 2 (a parte de C01 sem lote ficava de fora) e a
-  // entrega aceitava 3.
-  if (partesEfetivas(item, (await lerPartesDaSeparacao(db, [item.id])).get(Number(item.id)) || []).length) return null;
-  return { teto: Q.qtd(parte + cabe), proprio: parte };
+  return { teto: Q.qtd(parte + doisP + cabe), proprio: parte };
 }
 
 /**
@@ -3996,26 +4074,82 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
   // confere que a linha (endereco, sem lote) cobre e o claim comeca por ela: tira exatamente aquilo.
   // Antes a recusa vinha depois do "Sai de" e do outro material baixados ([2, 2, 0]). O so lote (passada 1) e o endereco com lote continuam
   // fora (o so lote sai por fatias da 267, outra leitura). Descartado: recusar sempre com a padrao bloqueada (recusaria o RN-277.04c, 200).
+  // Etapa 288 (C568, B1683; RN-288.01..08): o material com um item de outras prateleiras da caixa ('2p') ficava fora das duas conferencias
+  // abaixo — a '2p' tira por endereco depois das passadas 0/1 e antes do automatico, e com a prateleira da parte bloqueada o automatico chegava
+  // ao lote so na bloqueada (ou a padrao bloqueada) DEPOIS de baixar a primeira prateleira (400 com estoque movido). Agora a '2p' e simulada
+  // (`simularOutrasPrateleiras`) e as duas conferencias recebem o que sobra de cada pedaco automatico e o que ela tira de cada lote/endereco.
+  // Fica de fora, como antes, o material com serie ou com um pedaco com origem que nao e par exato (o so lote, a leitura, o endereco sem
+  // lote em material com lote): ele tira de linhas que a simulacao nao sabe. Descartado: baixar e desfazer (sem transacao; desfazer subtraindo
+  // pede a trava inteira) e recusar sempre com a parte bloqueada (recusaria quando o lote tem outra prateleira livre — 200 hoje).
+  const saiuSimuladoDoLote = new Map(planos.filter((p) => origemGuardada.get(p.item.id)?.saiDaOrigem
+    && num(origemPorItem.get(p.item.id)?.qtdComOrigem) > Q.QTD_FOLGA)
+    .map((p) => [Number(p.item.id), num(origemPorItem.get(p.item.id).qtdComOrigem)]));
+  const doisP = new Map(); // material_id -> { restoDe: Map(pedaco -> o que a '2p' nao cobre), doisPLote, doisPLoc }
+  {
+    const porMat = new Map();
+    for (const plano of planos) {
+      const mid = Number(plano.item.material_id);
+      if (!porMat.has(mid)) porMat.set(mid, []);
+      porMat.get(mid).push(plano);
+    }
+    for (const [mid, ps] of porMat) {
+      if (!ps.some((p) => p.partesPreferidas.length) || ps.some((p) => seriesPorItem.has(p.item.id))) continue;
+      const comLote = ps[0].controleLote;
+      const tiradoPar = new Map(); const tiradoLote = new Map();
+      let exato = true;
+      for (const p of ps) {
+        const q = Q.qtd(p.pedacos.filter((pd) => pd.comOrigem && pd.quantidade > Q.QTD_FOLGA).reduce((s, pd) => s + pd.quantidade, 0));
+        if (q <= Q.QTD_FOLGA) continue;
+        const og = origemPorItem.get(p.item.id);
+        if (!og || !og.origemId || (comLote ? !og.loteId : !!og.loteId)) { exato = false; break; }
+        const l = og.loteId ? Number(og.loteId) : null;
+        const k = `${Number(og.origemId)}|${l}`;
+        tiradoPar.set(k, Q.qtd((tiradoPar.get(k) || 0) + q));
+        if (l !== null) tiradoLote.set(l, Q.qtd((tiradoLote.get(l) || 0) + q));
+      }
+      if (!exato) continue;
+      const autosDe = ps.map((p) => p.pedacos.filter((pd) => pd.passada === 2 && !pd.comOrigem));
+      // eslint-disable-next-line no-await-in-loop
+      const sim = await simularOutrasPrateleiras(db, mid, ps.map((p, i) => ({ autos: autosDe[i].map((pd) => pd.quantidade),
+        partes: p.partesPreferidas.map((x) => ({ ...x })) })),
+      { saiu: saiuSimuladoDoLote, fica: parteQueFicaPorItem(), requisicaoId, tiradoPar, tiradoLote });
+      const restoDe = new Map();
+      ps.forEach((p, i) => autosDe[i].forEach((pd, j) => restoDe.set(pd, sim.restos[i][j])));
+      doisP.set(mid, { restoDe, doisPLote: sim.doisPLote, doisPLoc: sim.doisPLoc });
+    }
+  }
+  const restoAutomatico = (mid, pd) => {
+    const d = doisP.get(mid);
+    return d && d.restoDe.has(pd) ? d.restoDe.get(pd) : pd.quantidade;
+  };
   const semPreviaDaPadrao = new Set();
   const tiradoPorMaterial = new Map(); // material_id -> Map(endereco -> o que os pedacos com origem tiram da linha sem lote)
   for (const plano of planos) {
     const mid = Number(plano.item.material_id);
     const comOrigem = plano.pedacos.filter((p) => p.comOrigem && p.quantidade > Q.QTD_FOLGA);
     const og = origemPorItem.get(plano.item.id);
-    if (plano.controleLote || seriesPorItem.has(plano.item.id) || plano.partesPreferidas.length
+    if (plano.controleLote || seriesPorItem.has(plano.item.id) || (plano.partesPreferidas.length && !doisP.has(mid))
       || (comOrigem.length && !(og && og.origemId && !og.loteId))) { semPreviaDaPadrao.add(mid); continue; }
     if (!comOrigem.length) continue;
     if (!tiradoPorMaterial.has(mid)) tiradoPorMaterial.set(mid, new Map());
     const t = tiradoPorMaterial.get(mid);
     t.set(Number(og.origemId), Q.qtd((t.get(Number(og.origemId)) || 0) + comOrigem.reduce((s, p) => s + p.quantidade, 0)));
   }
+  // Etapa 288 (B1683): o que a '2p' simulada tira de cada endereco sem lote soma ao `tirado` (a mesma conta das passadas 0 sem lote)
+  for (const [mid, d] of doisP) {
+    if (semPreviaDaPadrao.has(mid) || !d.doisPLoc.size) continue;
+    if (!tiradoPorMaterial.has(mid)) tiradoPorMaterial.set(mid, new Map());
+    const t = tiradoPorMaterial.get(mid);
+    for (const [loc, q] of d.doisPLoc) t.set(loc, Q.qtd((t.get(loc) || 0) + q));
+  }
   const padraoConferida = new Set();
   for (const plano of planos) {
     const { item } = plano;
     const mid = Number(item.material_id);
     if (semPreviaDaPadrao.has(mid) || padraoConferida.has(mid)) continue;
-    const primeiro = plano.pedacos.find((p) => !p.comOrigem && p.quantidade > Q.QTD_FOLGA);
-    if (!primeiro) continue;
+    const achado = plano.pedacos.find((p) => !p.comOrigem && restoAutomatico(mid, p) > Q.QTD_FOLGA);
+    if (!achado) continue;
+    const primeiro = { quantidade: restoAutomatico(mid, achado) }; // Etapa 288: o que a '2p' simulada nao cobre
     padraoConferida.add(mid);
     // eslint-disable-next-line no-await-in-loop
     const mat = await dbGet(db, `SELECT m.*, COALESCE(lc.bloqueada, 0) AS padrao_bloqueada FROM materiais_almoxarifado m
@@ -4048,13 +4182,15 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
   // porque uma baixa anterior drenou a prateleira livre dele — Fase 2, achado 1), o motor recusa — antes, no meio do laco, com os lotes
   // anteriores ja baixados (400 com estoque movido). A simulacao (`simularAteABloqueada`) segue a ordem das baixas automaticas, com o que os
   // pedacos com origem tiram de cada lote antes (passadas 0/1). A mesma frase do motor, com o nome do material. Fica de fora (como antes) o
-  // material com serie ou com as outras prateleiras da caixa ('2p', que tira antes por endereco — Fase 2, achado 5) e o que aceita saldo
+  // material com serie ou com as outras prateleiras da caixa ('2p' — Etapa 288: so quando a simulacao dela nao vale) e o que aceita saldo
   // negativo (o motor nao confere o endereco do lote — achado 2). Nao afrouxa: so antecipa o que o motor recusaria.
   const foraDaPreviaDoLote = new Set();
   const tiradoDoLote = new Map(); // material_id -> Map(lote_id -> o que os pedacos com origem tiram)
   for (const plano of planos) {
     const mid = Number(plano.item.material_id);
-    if (!plano.controleLote || seriesPorItem.has(plano.item.id) || plano.partesPreferidas.length) { foraDaPreviaDoLote.add(mid); continue; }
+    if (!plano.controleLote || seriesPorItem.has(plano.item.id) || (plano.partesPreferidas.length && !doisP.has(mid))) {
+      foraDaPreviaDoLote.add(mid); continue;
+    }
     const og = origemPorItem.get(plano.item.id);
     const comOrigem = plano.pedacos.filter((p) => p.comOrigem && p.quantidade > Q.QTD_FOLGA).reduce((s, p) => s + p.quantidade, 0);
     if (!og || !og.loteId || comOrigem <= Q.QTD_FOLGA) continue;
@@ -4062,9 +4198,14 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     const t = tiradoDoLote.get(mid);
     t.set(Number(og.loteId), Q.qtd((t.get(Number(og.loteId)) || 0) + comOrigem));
   }
-  const saiuSimuladoDoLote = new Map(planos.filter((p) => origemGuardada.get(p.item.id)?.saiDaOrigem
-    && num(origemPorItem.get(p.item.id)?.qtdComOrigem) > Q.QTD_FOLGA)
-    .map((p) => [Number(p.item.id), num(origemPorItem.get(p.item.id).qtdComOrigem)]));
+  // Etapa 288 (B1683): o que a '2p' simulada tira de cada lote soma ao `tiradoDoLote` (como os pedacos com origem; `saiuSimuladoDoLote`
+  // subiu para antes da 278, sem mudar a conta)
+  for (const [mid, d] of doisP) {
+    if (foraDaPreviaDoLote.has(mid) || !d.doisPLote.size) continue;
+    if (!tiradoDoLote.has(mid)) tiradoDoLote.set(mid, new Map());
+    const t = tiradoDoLote.get(mid);
+    for (const [l, q] of d.doisPLote) t.set(l, Q.qtd((t.get(l) || 0) + q));
+  }
   const loteConferido = new Set();
   for (const plano of planos) {
     const mid = Number(plano.item.material_id);
@@ -4073,7 +4214,10 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     const autos = [];
     for (const p of planos) {
       if (Number(p.item.material_id) !== mid) continue;
-      for (const pd of p.pedacos) if (!pd.comOrigem && pd.quantidade > Q.QTD_FOLGA) autos.push({ q: pd.quantidade, item: p.item });
+      for (const pd of p.pedacos) {
+        const q = pd.comOrigem ? 0 : restoAutomatico(mid, pd); // Etapa 288: o que a '2p' simulada nao cobre
+        if (q > Q.QTD_FOLGA) autos.push({ q, item: p.item });
+      }
     }
     if (!autos.length) continue;
     // eslint-disable-next-line no-await-in-loop
