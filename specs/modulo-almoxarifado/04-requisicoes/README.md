@@ -1,5 +1,8 @@
 # 04 — Requisições de Materiais
 
+> **+ Etapa 294 (2026-12-01, `aa92e277`, `00ecd1c7`, Fase 5 `835ca5b6`): o detalhe da requisição mostra o Projeto (o gravado, ou o da OS do mesmo
+> cliente com "(da OS)"; D (260) 2; B1698)** — seção "Etapa 294" no fim. O item C202 do checklist estava desmarcado e errado desde a Etapa 101 (dito ali). Continua 🟢.
+
 > **+ Etapa 271 (2026-11-27, `ae64f9a5`, `6c1c9021`): depois de uma exclusão interrompida, a Devolução conta o que a exclusão já devolveu
 > (C553 resolvido; B1646, B1647)** — a regra mora na spec 12 (seção "Etapa 271"). Continua 🟢.
 
@@ -90,7 +93,7 @@ Fluxo completo: rascunho → aprovação → disponibilidade → reserva → sep
 ### Validações e correções (fazer primeiro — bugs conhecidos)
 - [x] `POST /requisicoes-material` **não validava `quantidade > 0`** — corrigido (Etapa 3, Task 1): `RequisicaoSchema` (Zod) valida quantidade > 0 nas duas rotas via `requisitionCreateService`
 - [x] Validar material ativo e existente em cada item (Etapa 3, Task 1)
-- [ ] **Recusar fração de material com série na criação (C202, declarado em 2026-10-15, Etapa 99)** — hoje pedir 1,5 → 201; a separação só leva inteiro desde `7353265d`. Fica de fora da 99 por ser outra porta (contrato de criação); a saída operacional é **Encerrar** a *Parcialmente Atendida* sem zerar o modal — ver a seção "Etapa 99" no fim.
+- [x] **Recusar fração de material com série na criação (C202, declarado em 2026-10-15, Etapa 99)** — **feito na Etapa 101** (`38e04309`, B529): a criação, o rascunho, a cópia e o envio recusam. *Esta linha continuou desmarcada, dizendo "hoje pedir 1,5 → 201", até o fechamento da Etapa 294 — **estava errada desde a 101**; o texto de antes segue:* hoje pedir 1,5 → 201; a separação só leva inteiro desde `7353265d`. Fica de fora da 99 por ser outra porta (contrato de criação); a saída operacional é **Encerrar** a *Parcialmente Atendida* sem zerar o modal — ver a seção "Etapa 99" no fim.
 - [x] Unificar as duas rotas de criação num serviço único (Etapa 3, Task 1): `requisitionCreateService.createRequisicao(db, user, payload, { modulo })` consumido por `routes/almoxarifado.js` e `routes/requisicoesMaterial.js`
 
 ### Status faltantes (spec 5.4)
@@ -535,7 +538,24 @@ gravava** e o servidor o aceitava sem conferir nem se existia (medido na Fase 0 
 - [x] **RN-260.06** — a criação confere: inexistente, não é o da OS, ou de outro cliente que o da OS → 400; inativo passa; a cópia leva o
   projeto só se ainda passa — `5ca40351`, `682fb1ae`.
 - [ ] A cesta **Solicitação de material** com o projeto — **fora** (D (260): o pedido era o formulário).
-- [ ] O projeto no detalhe da requisição e a edição depois de criada — **fora** (D (260)).
+- [x] O projeto no detalhe da requisição — **feito na Etapa 294** (`aa92e277`, `00ecd1c7`; seção abaixo). A edição depois de criada continua **fora** (D (260)).
+
 
 Testes: `requisicaoProjeto.api.test.js` (19; 16 sabotagens), `RequisicaoFormProjeto.test.js` (7; 15 sabotagens). `recebimentoComOs [M1]` passou
 a semear por UPDATE a combinação que a rota agora recusa.
+
+## Etapa 294 — o projeto no detalhe da requisição (D (260) 2) (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa294-saiu-de-no-extrato-e-projeto-na-requisicao.md` (RN-294.05 a .07, B1698). Continua 🟢.
+
+- [x] **RN-294.05** — `GET /api/almoxarifado/requisicoes/:id` e `GET /api/requisicoes-material/:id` devolvem `projeto_nome` e `projeto_da_os`
+  (aditivos): o projeto gravado; sem ele, o da OS cadastrada **só do mesmo cliente** (`projetosAux.projetoDaOsSql`, a régua da 260 — Fase 2,
+  achado 1: a régua da Fila não confere o cliente); projeto que não existe mais → `null`; `projeto_id` continua o gravado; o helper
+  (`requisitionService.projetoDoDetalhe`) nunca derruba o detalhe — `aa92e277`; Fase 5: a rejeição do helper não pendura as rotas (viram "sem
+  projeto"), com teste de erro do banco e do helper rejeitando — `835ca5b6`.
+- [x] **RN-294.06** — o detalhe mostra **Projeto** (*"Ponte"*, *"Galpão (da OS)"*, *"—"*) ao lado de *OS / Referência* — `00ecd1c7`.
+- [x] **RN-294.07** — sem gate novo: o detalhe dos módulos continua só do dono ou do admin (403 a outro) — `aa92e277`.
+- [ ] A **Fila de separação** continua com a régua dela (projeto da OS sem conferir o cliente) — **fora** (D (294) 2).
+- [ ] A edição do projeto depois de criada e a cesta **Solicitação de material** — **fora** (D (260)).
+
+Testes: `projetoNoDetalheDaRequisicao.api.test.js` (7; 5 sabotagens + 2 da Fase 5), `RequisicoesDetalheProjeto.test.js` (Jest, 3; 2 sabotagens).

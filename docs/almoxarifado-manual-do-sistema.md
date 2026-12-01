@@ -2208,7 +2208,9 @@ Clicar no nome do material — no livro de Movimentações ou no ícone "Extrato
 - **Últimas 100 movimentações:** data, tipo, quantidade, saldo posterior, motivo e vínculo. Quando a **justificativa**
   é diferente do motivo, ela aparece abaixo dele — é ali que fica o porquê digitado num bloqueio, num desbloqueio, num
   inventário ou num estorno (o motivo dessas linhas é o texto fixo do processo), e o complemento de um motivo
-  cadastrado (*"⟨nome⟩ — ⟨complemento⟩"*). Justificativa igual ao motivo não se repete.
+  cadastrado (*"⟨nome⟩ — ⟨complemento⟩"*). Justificativa igual ao motivo não se repete. Embaixo da quantidade de uma saída ou de um ajuste
+  que tirou peças, a linha *"Saiu de: A-01 3 · B-02 3"* (as regras dela estão logo abaixo, no livro); uma saída estornada continua
+  dizendo de onde saiu.
 - **Reservas ativas:** quantidade, quanto já foi utilizado, saldo, destino (OS/projeto), solicitante e prazos.
 
 No **livro** (tela de Movimentações), a justificativa diferente do motivo aparece da mesma forma, abaixo do motivo.
@@ -2221,8 +2223,9 @@ de saldo total** que diminuiu tirando de outras prateleiras além da posição p
 posição padrão também cedeu, *"posição padrão ⟨quantidade⟩"* — sem o código, porque o sistema não guarda qual era a posição padrão naquela
 hora. Não aparece nada: nas entradas, transferências, estornos e demais movimentos que não tiram peças; no ajuste de saldo total que só
 mexeu na posição padrão; no ajuste em que a posição padrão subiu (ela estava negativa, num material que permite saldo negativo); e nas
-saídas e ajustes registrados antes de o sistema guardar de onde tirou. O *"Saiu de"* está só nesta tela — o Extrato, o painel e o
-relatório *Histórico de movimentações* não o mostram.
+saídas e ajustes registrados antes de o sistema guardar de onde tirou. A mesma linha aparece no **Extrato** do material, embaixo da
+quantidade de cada lançamento, e o relatório *Histórico de movimentações* tem a coluna **Saiu de** com o mesmo texto, sem o *"Saiu de:"*
+(*"A-01 3 · B-02 3"*), na tela e na planilha (21d). O painel inicial do almoxarifado não o mostra.
 
 ### 6.10 Estorno — o engano se desfaz, nunca se apaga
 
@@ -2419,7 +2422,9 @@ Os status e as passagens permitidas entre eles são fixos; qualquer tentativa fo
   tem projeto preenche o **Projeto** com o projeto dela e trava o campo (*"vem da OS escolhida"*); escolher uma OS sem projeto, ou *Digitar
   outro número*, destrava e limpa o projeto que tinha vindo da OS (o escolhido à mão fica). O projeto da OS que não está na lista aparece
   como *"Projeto #⟨número⟩"*. O resumo ao lado mostra o projeto. Se a lista não carregar, o campo diz *"Não foi possível carregar os
-  projetos."* e o envio segue sem projeto. O projeto aparece na **Fila de separação** (10.6) e, para **material de cliente**, é ele que a
+  projetos."* e o envio segue sem projeto. O projeto aparece no **detalhe da requisição** — o campo **Projeto**, ao lado de **OS / Referência**,
+  com o nome do projeto gravado; sem ele, o projeto da OS cadastrada, seguido de *" (da OS)"*, só quando o projeto é do mesmo cliente da OS (a
+  mesma conferência do formulário); sem nenhum, *"—"* —, na **Fila de separação** (10.6) e, para **material de cliente**, é ele que a
   entrega confere primeiro: o material do cliente só sai por um projeto desse cliente (16.4). Por isso o servidor confere, ao criar (também
   o rascunho e pela integração), antes de gravar qualquer coisa:
   - projeto que não existe: *"Projeto #⟨número⟩ não encontrado"*; valor que não é número inteiro positivo: *"Dados inválidos — projeto_id: …"*
@@ -8362,8 +8367,11 @@ Além de material, tipo (o código do tipo, sem diferença de maiúsculas nem de
   *"Não foi possível carregar as opções"* e o relatório roda sem esse filtro. Pela API, um identificador que não é
   número inteiro positivo é recusado com *"Parâmetro "motivo_id" deve ser um número inteiro positivo"*.
 
-As colunas **Motivo** e **Justificativa** (logo depois de **Saldo após**), **Usuário** e **Centro de custo** (código e
-nome) saem na tela e no Excel. O relatório
+As colunas **Motivo** e **Justificativa** (logo depois de **Saiu de**), **Usuário** e **Centro de custo** (código e
+nome) saem na tela e no Excel. A coluna **Saiu de** (entre **Saldo após** e **Motivo**) diz, numa saída ou num ajuste que tirou
+peças, de quais prateleiras elas saíram e quanto de cada uma — *"A-01 3 · B-02 3"*, *"B-02 1 · posição padrão 4"*, *"sem endereço 2"*, números com
+vírgula (*"A-01 1,5"*) —, a mesma conta da linha *"Saiu de"* da tela **Movimentações** e do **Extrato** (6.9); vazia (*"—"* na tela) quando o lançamento não tirou
+peças ou foi registrado antes de o sistema guardar de onde tirou. O relatório
 mostra as 500 movimentações mais recentes do filtro e não inclui as canceladas; o histórico completo
 de um material, sem teto e com as canceladas, é a tela **Movimentações** filtrada por ele. A justificativa de uma saída de entrega de EPI
 que traga o nome do colaborador aparece, para quem não tem a permissão **Entregar EPI**, como *"Entrega de EPI (dados do colaborador

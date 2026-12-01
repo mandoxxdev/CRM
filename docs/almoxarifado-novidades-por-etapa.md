@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-01):** **Etapa 293 fechada** (**com a localização padrão bloqueada, a entrega recusa antes de tirar
+> **Onde o desenvolvimento está (2026-12-01):** **Etapa 294 fechada** (**o *"Saiu de"* — de quais prateleiras uma Saída ou um Ajuste tirou as
+> peças — também no Extrato do material e no relatório *Histórico de movimentações* (tela e planilha), e o campo Projeto no detalhe da requisição** —
+> estimativa própria de 01/12; **D (261)** 4 e **D (260)** 2 resolvidas; decisão **B1698**; limitação **D (294)**; verificação **F (294)**; sem consulta
+> antes do deploy). **Próxima:** fim do plano da 294 (a **D (294)** 2).
+> Antes: **Etapa 293 fechada** (**com a localização padrão bloqueada, a entrega recusa antes de tirar
 > qualquer peça em mais dois casos — o material com lote que aceita saldo negativo, com parte da entrega saindo pela parte automática, e o segundo
 > item no automático do mesmo material** — estimativa própria de 01/12; **D (289)** 3, **D (278)** 2 e **D (292)** 3 resolvidas; decisão **B1697**;
 > limitação **D (293)**; verificação **F (293)**; sem consulta antes do deploy). **Próxima:** fim do plano da 293 (a **D (293)** 1).
@@ -5020,7 +5024,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16027,6 +16031,18 @@ recusado porque o instrumento não mede (situação, calibração vencida, ou *"
 busca os instrumentos de novo e devolve para *"— sem instrumento —"* a linha cujo instrumento sumiu ou não mede mais; o valor digitado fica.
 **Descartado:** só o aviso (o instrumento continuaria oferecido sem motivo, e o Salvar seguinte tomaria a mesma recusa). **Reversível.** `3f259dae`.
 
+**B1698 (NOVA, da Etapa 294, com a revisão do plano; decisão do agente) — o "Saiu de" sai da tela Movimentações para o extrato e o relatório,
+e o detalhe da requisição diz o projeto.** (1) **D (261) 4:** o registro de quais prateleiras a Saída e o Ajuste tiraram (desde as Etapas 256 e
+257) aparecia só na tela **Movimentações**. **Escolhido:** a mesma conta (uma só, para as três telas) no **Extrato** do material — a linha *"Saiu
+de: …"* embaixo da quantidade — e no relatório *Histórico de movimentações* como a coluna de texto **Saiu de** (*"A-01 3 · B-02 3"*), na tela e na
+planilha, entre *Saldo após* e *Motivo*; vazia sem registro. **Descartado:** uma coluna por prateleira (número de colunas variável) e a lista crua
+na planilha (ilegível). (2) **D (260) 2:** o detalhe da requisição não mostrava o projeto. **Escolhido:** o campo **Projeto**, ao lado de *OS /
+Referência*: o projeto gravado; sem ele, o da OS cadastrada com *" (da OS)"* — **só quando o projeto é do mesmo cliente da OS**, a régua do
+formulário e da conferência da criação (Etapa 260). A revisão do plano achou que a régua da **Fila de separação** (Etapa 255) não confere o
+cliente e diria, no detalhe, o projeto de outro cliente que a criação e a entrega ignoram. **Descartado:** a régua da Fila (o motivo acima);
+trocar o `projeto_id` devolvido pelo da OS (mudaria o que a entrega e a conversão da reserva leem). A Fila continua com a régua dela (**D (294)**
+2). **Reversível** (só leitura). `458262f2`, `aa92e277`, `04f0c2dc`, `00ecd1c7`; revisão final `835ca5b6` (o detalhe responde sem projeto se a leitura falhar).
+
 **B1697 (NOVA, da Etapa 293, com as duas revisões; decisão do agente) — com a localização padrão bloqueada, a conferência antes da baixa
 alcança o material com lote que aceita saldo negativo e o segundo item no automático, sem mudar o que a entrega aceita.** (1) **D (289)** 3: no
 material com lote que aceita saldo negativo (no cadastro ou para todos), a parte automática sai do lote sem prateleira e o estoque confere a
@@ -22700,6 +22716,12 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(294) O "Saiu de" no extrato e no relatório e o projeto no detalhe da requisição, o que ficou de fora.** (1) O painel inicial do almoxarifado
+  continua sem o *"Saiu de"*. (2) A **Fila de separação** (o texto *"Projeto: …"* e o filtro **Projeto**) continua com a régua dela, que não confere
+  o cliente: uma OS do cliente *A* cujo cadastro aponta um projeto do cliente *B* aparece na Fila com esse projeto, e no detalhe da requisição sem
+  projeto (**B1698**; a revisão do plano mediu). (3) As saídas e os ajustes registrados **antes de 20/11**, e os que não tiram peças, continuam sem
+  *"Saiu de"* nas três telas. (4) O projeto continua sem edição depois de criada a requisição e a cesta **Solicitação de material** continua sem o
+  campo (**D (260)** 1 e o resto do 2). (5) Nenhum clique foi dado (**F (294)**).
 - **(293) A padrão bloqueada no saldo negativo com lote e no segundo automático, o que ficou de fora.** (1) Material com lote que aceita saldo
   negativo **com peça separada para uma requisição em andamento** em algum lote do material: a parte automática pode sair pela prateleira separada
   (com essa prateleira conferida) ou sem prateleira (com a padrão conferida), conforme a ordem dos lotes; a conferência não segue essa fila e deixa o
@@ -22920,11 +22942,13 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   as linhas que o Ajuste com prateleira acerta). (2) Num material cujo total não batia com as prateleiras (dado antigo), a parte *"posição
   padrão"* do Ajuste do total inclui o que nunca teve endereço. (3) O Ajuste do total que só baixou a posição padrão (sem tirar de outra
   prateleira), as Saídas e Ajustes feitos **antes de 20/11** e as Entradas/Transferências ficam sem *"Saiu de"*. (4) O *"Saiu de"* está só na
-  tela **Movimentações** — não no extrato do material, no painel, no relatório *Histórico de movimentações* nem no Excel. (5) Os estornos de
+  tela **Movimentações** — não no extrato do material, no painel, no relatório *Histórico de movimentações* nem no Excel. *(**Resolvido na Etapa
+  294** — `458262f2`, `04f0c2dc` (**B1698**): o extrato e o relatório, na tela e na planilha; o painel continua sem, **D (294)** 1.)* (5) Os estornos de
   Ajuste de prateleira **já feitos** não mudam. (6) Nenhum clique foi dado (**F (261)**).
 - **(260) Fornecedores na busca, projeto na requisição e Fila agrupada, o que ficou de fora.** (1) A cesta **Solicitação de material**
   dos módulos não ganha o campo Projeto. (2) O detalhe da requisição não mostra o projeto, e ele não se edita depois de criada (não há
-  edição de rascunho). (3) Com só o número da OS digitado (sem OS cadastrada), o projeto de outro cliente num material de cliente é aceito
+  edição de rascunho). *(**O detalhe mostra o projeto desde a Etapa 294** — `aa92e277`, `00ecd1c7` (**B1698**): o gravado, ou o da OS do mesmo
+  cliente com *" (da OS)"*; a edição continua fora.)* (3) Com só o número da OS digitado (sem OS cadastrada), o projeto de outro cliente num material de cliente é aceito
   ao criar e recusado na entrega pela regra do dono (anterior para a OS digitada). (4) Na tela dos módulos a lista de projetos e a de OS
   não mostram o cliente: quem escolhe um projeto para uma OS sem projeto só sabe que é de outro cliente pela recusa ao enviar. (5) Não há
   agrupamento por localização (**B1612**). (6) A lista de materiais lê os fornecedores de todos os materiais a cada carga (+23 ms a 3 mil
@@ -24584,6 +24608,11 @@ de verdade, em pasta vazia), a margem nas quatro portas (13 cenários) e o edito
 Etapa 139 no guia — numa proposta padrão, **Comercial → Propostas → Preview editável**, "+ cláusula" na CONSIDERAÇÃO FINAL, escrever,
 salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consideração final 5.26 na página de assinatura) e baixar o PDF
 (o mesmo); e "+ cláusula" deixada em branco + salvar (a consideração final continua 5.25).
+
+**(294) Nenhum clique foi dado.** O *"Saiu de"* foi provado pela rota (o extrato e o relatório, inclusive a planilha baixada e lida, com a mesma
+  conta da tela Movimentações) e pelos testes da tela (o extrato e o detalhe da requisição, com o texto exato); o projeto do detalhe pelas duas rotas
+  (almoxarifado e módulos). Suítes medidas: `test:api` **704/711** (os 4 de outro desenvolvedor e 3 por falta de buffer da máquina, que passaram
+  sozinhos), `test:almoxarifado` **44/0**, tela **279 suítes / 3566 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 294 no guia.
 
 **(293) Nenhum clique foi dado.** A conferência foi provada pela rota (o material com lote que aceita saldo negativo, no cadastro e para todos,
   com um item e com dois; o segundo item no automático; a ordem do item nomeado; o que já passava continua passando) e por 1500 situações montadas ao
@@ -47821,12 +47850,65 @@ também sai por prateleira e a entrega passa (3 de *A-01*, 1 de *B-01*, 1 de *B-
 - A revisão final comparou 1500 situações montadas ao acaso, antes e depois: nenhuma entrega aceita antes passou a ser recusada, nenhuma frase de recusa mudou, as entregas aceitas saíram iguais, e das 32 recusas que tiravam peças do estoque 25 passaram a recusar sem tirar nada; das 7 que sobram, iguais antes e depois, 5 são do caso do primeiro item acima e 2 não são desta etapa.
 - Nenhum clique foi dado — **F (293)**.
 
+## Etapa 294 — O extrato e o Histórico de movimentações dizem de onde as peças saíram; o detalhe da requisição mostra o projeto (2026-12-01)
+
+Estimativa própria de 01/12 (*"O extrato do material e o relatório Histórico de movimentações dizem de onde as peças saíram"*, 1h; *"O detalhe da
+requisição mostra o projeto"*, 45min). Desde 20/11 o sistema guarda de quais prateleiras cada Saída e cada Ajuste tirou as peças, mas só a tela
+**Movimentações** mostrava (*"Saiu de: A-01 3 · B-01 3"*). Quem abre o **Extrato** de um material — o lugar onde se confere a história do item — ou
+manda a planilha do **Histórico de movimentações** para alguém não via de onde cada baixa saiu. Agora os dois mostram a mesma informação, pela
+mesma conta. E o detalhe da requisição, que não dizia o projeto gravado pelo formulário, ganha o campo **Projeto**. Só leitura: nenhuma regra de
+estoque muda. Decisão do agente: **B1698**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| **Extrato** do material: a Saída de 6 mostrava só *−6* | Embaixo do *−6*: *"Saiu de: A-01 3 · B-01 3"* — a mesma linha da tela Movimentações |
+| Relatório **Histórico de movimentações**, na tela e na planilha: sem dizer de onde saiu | Coluna **Saiu de**, entre *Saldo após* e *Motivo*: *"A-01 3 · B-01 3"*, *"B-01 1 · posição padrão 4"*; vazia nas entradas |
+| Detalhe da requisição: Solicitante, Tipo, Departamento, *OS / Referência*… e nenhum projeto | Campo **Projeto** ao lado da OS: *"Ponte"*; *"Galpão (da OS)"* quando veio da OS cadastrada; *"—"* sem projeto |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. Um material sem lote com endereço padrão *A-01*. **Movimentações → Nova**: Entrada de 3 sem endereço (vai para *A-01*),
+Entrada de 5 em *B-01*, e uma **Saída** de 6 sem escolher de onde sai.
+
+**1. O extrato (RN-294.01, .02).** Na tela **Movimentações**, a Saída diz *"Saiu de: A-01 3 · B-01 3"*. Clique no nome do material: o **Extrato**
+mostra, embaixo do *−6*, *"Saiu de: A-01 3 · B-01 3"*. As Entradas não têm a linha. No Ajuste do total que tirou de outra prateleira, a parte da
+posição padrão aparece como *"posição padrão 3"*; peça que saiu da conta sem endereço, *"sem endereço 2"*. Uma Saída estornada continua dizendo de
+onde saiu (com o selo **ESTORNADA**).
+
+**2. O relatório e a planilha (RN-294.03, .04).** **Relatórios → Histórico de movimentações**, filtrado pelo material: a coluna **Saiu de** traz
+*"A-01 3 · B-01 3"* na Saída e *"—"* nas Entradas. **Exportar**: a planilha tem a coluna *Saiu de* logo depois de *Saldo após*, com o mesmo texto
+(fração com vírgula: *"A-01 1,5"*). É a mesma conta da tela Movimentações e do Extrato.
+
+**3. O projeto no detalhe (RN-294.05, .06).** **Requisições → Nova**: escolha uma **OS cadastrada** que tem projeto (o campo **Projeto** vem
+preenchido) e envie. Abra a requisição: o detalhe mostra **Projeto** com o nome. Uma requisição sem projeto escolhido, de uma OS cadastrada cujo
+projeto é do mesmo cliente, mostra *"⟨projeto⟩ (da OS)"*; sem projeto nenhum (ou só a OS digitada), *"—"*. Se o cadastro da OS aponta um projeto de
+**outro cliente**, o detalhe mostra *"—"* — o mesmo que o formulário e a entrega consideram.
+
+**4. Sem permissão nova (RN-294.07).** Quem já abria o extrato, o relatório e o detalhe continua abrindo; na tela dos módulos, o detalhe continua só
+do solicitante (ou do administrador).
+
+### O que esta etapa NÃO cobre
+
+- O painel inicial do almoxarifado continua sem o *"Saiu de"* — **D (294)** 1.
+- A **Fila de separação** continua mostrando o projeto da OS mesmo quando é de outro cliente (o detalhe mostra *"—"*) — **D (294)** 2 (**B1698**).
+- Saídas e ajustes de antes de 20/11, e os lançamentos que não tiram peças, continuam sem *"Saiu de"* — **D (294)** 3.
+- O projeto não se edita depois de criada a requisição; a cesta **Solicitação de material** continua sem o campo — **D (294)** 4.
+- Nenhum clique foi dado — **F (294)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 294 entregue (2026-12-01):** **o *"Saiu de"* no Extrato do material e no relatório *Histórico de movimentações* (tela e planilha), e o
+  Projeto no detalhe da requisição** (estimativa própria de 01/12; **D (261)** 4 e **D (260)** 2 resolvidas). Commits `3a3f07a2` (estimativa),
+  `e8a1515a` (o plano), `458262f2` (o servidor do *"Saiu de"*), `aa92e277` (o servidor do projeto), `04f0c2dc` (o extrato), `00ecd1c7` (o detalhe),
+  `835ca5b6` (a revisão final) e o fechamento. **O que é seu:** a **B1698** (reversível); a limitação **(294)** em D e a verificação **(294)** em F.
+  Sem consulta antes do deploy. **Próxima:** fim do plano da 294.
 
 - **Etapa 292 entregue (2026-12-01):** **a entrega de item com série que passa do separado recusa antes de tirar qualquer peça quando o lote só
   tem peças em prateleira bloqueada** (estimativa própria de 01/12; **D (289)** 1 resolvida). Commits `4047e594` (estimativa), `f53b0815` (o plano),

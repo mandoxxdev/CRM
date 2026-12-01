@@ -1,5 +1,7 @@
 # 21 — Relatórios, Dashboards e Indicadores
 
+> **+ Etapa 294 (2026-12-01, `458262f2`, Fase 5 `835ca5b6`): o *Histórico de movimentações* ganha a coluna *Saiu de* (de quais prateleiras a Saída e o Ajuste tiraram), na tela e na planilha (D (261) 4; B1698)** — seção "Etapa 294", no fim; o status não muda (🟡: previsto × realizado).
+
 > **+ Etapa 227 (2026-11-13, `2460585f`): o *Saldo por lote* ganha a coluna *Situação* — as palavras do extrato (*Bloqueado*, *Reprovado*, *Vencido em dd/mm/aaaa*) pela régua da aprovação, na tela e na planilha (D (225); B1498–B1503; C533)** — ver a seção "Etapa 227", no fim; o status não muda (falta para 🟢 continua só previsto × realizado).
 
 > **+ Etapa 225 (2026-11-13, `18084c49`, Fase 5 `70941fd2`): *Estoque atual* e *Saldos comprometidos* com a coluna *Em lote impedido* (o número do extrato, `loteImpedidoSql`), logo depois do *Disponível*, na tela e na planilha; o comprometido lista o material só com lote impedido; notas novas (D (223); B1488–B1491; C531)** — ver a seção "Etapa 225", no fim; o status não muda (falta para 🟢 continua só previsto × realizado).
@@ -320,3 +322,13 @@ Fase 5). Fecha o **D (225)**. Só leitura: nenhuma rota, banco, trava ou perfil 
   vencimento liberado fica com a *Situação* vazia (**C533**); a situação é a da hora da consulta.
 - Testes: `relatorioSaldoPorLoteSituacao.api.test.js` (16, com os 3 cenários da Fase 5, `6caa31a5`). Novidades: seção "Etapa 227", **B1498** a **B1503**, **C533**, **D (227)**,
   **F (227)**.
+
+## Etapa 294 (2026-12-01) — o *Histórico de movimentações* diz de onde as peças saíram
+
+- Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa294-saiu-de-no-extrato-e-projeto-na-requisicao.md` (B1698; a regra do registro mora na
+  spec 03, seção "Etapa 294"). O status não muda (🟡: falta só previsto × realizado).
+- [x] **RN-294.03** — coluna `saiu_de` (rótulo *Saiu de*, entre *Saldo após* e *Motivo*): o texto da tela Movimentações sem o prefixo
+  (*"A-01 3 · posição padrão 2"*, *"sem endereço 2"*, fração em pt-BR), `null` sem registro; montada em JS depois do SELECT (lista
+  `COLUNAS_MONTADAS_EM_JS` da varredura do `relatoriosRegistro`); a planilha herda pelo registro — `458262f2`; a lista crua `prateleiras` não sai no JSON (asserção da Fase 5, `835ca5b6`).
+- [x] **RN-294.04** — o mesmo movimento pelas três portas (Movimentações, extrato, relatório) dá o mesmo texto — `458262f2`.
+- Testes: `saiuDeNoExtratoEHistorico.api.test.js` (a planilha baixada e lida), `relatoriosRegistro.api.test.js` (20).
