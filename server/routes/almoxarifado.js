@@ -4116,7 +4116,9 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
             return res.status(500).json({ error: e.message });
           }
           // Etapa 294 (RN-294.05, B1698): o projeto do detalhe (o gravado; sem ele, o da OS cadastrada) — aditivo, nunca derruba o detalhe
-          const projetoDetalhe = await requisitionService.projetoDoDetalhe(db, req_row);
+          // Fase 5 (achado 1): fora do try de cima — a rejeicao do helper penduraria o pedido; aqui vira "sem projeto".
+          const projetoDetalhe = await requisitionService.projetoDoDetalhe(db, req_row)
+            .catch(() => ({ projeto_nome: null, projeto_da_os: false }));
           const conferencia = req_row.conferido_por_id != null
             ? { usuario_id: req_row.conferido_por_id, usuario_nome: req_row.conferido_por_nome, em: req_row.conferido_em }
             : null;

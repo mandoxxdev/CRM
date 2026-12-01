@@ -351,7 +351,9 @@ module.exports = function registerRequisicoesMaterialRoutes(app, db, authenticat
 
             // Etapa 294 (RN-294.05, B1698): o projeto do detalhe (o gravado; sem ele, o da OS cadastrada do mesmo cliente) — aditivo; o
             // helper nunca rejeita (erro: sem projeto, no log).
+            // Fase 5 (achado 1): o .catch garante a resposta mesmo se o helper rejeitar (sem ele, o pedido ficava pendurado).
             requisitionService.projetoDoDetalhe(db, reqRow)
+              .catch(() => ({ projeto_nome: null, projeto_da_os: false }))
               .then((projetoDetalhe) => res.json({ ...reqRow, ...projetoDetalhe, itens: itensSanitizados }));
 
           }

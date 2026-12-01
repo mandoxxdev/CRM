@@ -109,6 +109,7 @@ const API = '/api/almoxarifado';
     assert.strictEqual(h.get(aj).saiu_de, 'B294 1 · posição padrão 4');
     assert.ok(Object.prototype.hasOwnProperty.call(h.get(e), 'saiu_de'), 'a Entrada nao tem a chave saiu_de');
     assert.strictEqual(h.get(e).saiu_de, null);
+    assert.ok(!('prateleiras' in h.get(s)), 'a lista crua `prateleiras` nao sai no relatorio (Fase 5, achado 2)');
   });
 
   await test('[RN-294.03] relatorio: fracao em pt-BR e linha sem endereco ("sem endereço")', async () => {

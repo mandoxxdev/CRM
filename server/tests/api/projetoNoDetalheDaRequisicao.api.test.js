@@ -93,6 +93,41 @@ const DONO = { id: 51, nome: 'Dono 294p', role: 'user', email: 'd294p@t.com', mo
     }
   });
 
+  await test('[RN-294.05, Fase 5 achado 1] erro do banco ao ler o projeto: o detalhe responde 200 sem projeto, nas duas rotas', async () => {
+    const id = await requisicao({ projetoId: PONTE });
+    const original = db.get;
+    db.get = function (sql, ...rest) {
+      if (/FROM projetos WHERE id/.test(sql)) {
+        const cb = rest[rest.length - 1];
+        return process.nextTick(() => cb(new Error('SQLITE_BUSY simulado')));
+      }
+      return original.call(this, sql, ...rest);
+    };
+    try {
+      for (const d of await detalhes(id)) {
+        assert.deepStrictEqual([d.projeto_nome, d.projeto_da_os, d.projeto_id], [null, false, PONTE], JSON.stringify(d));
+      }
+    } finally { db.get = original; }
+    const [a] = await detalhes(id);
+    assert.strictEqual(a.projeto_nome, 'Ponte', 'premissa: sem o erro, o nome');
+  });
+
+  await test('[RN-294.05, Fase 5 achado 1] o helper rejeitando: as duas rotas respondem 200 sem projeto (nao ficam penduradas)', async () => {
+    const requisitionService = require('../../services/almoxarifado/requisitionService');
+    const id = await requisicao({ projetoId: PONTE });
+    const original = requisitionService.projetoDoDetalhe;
+    requisitionService.projetoDoDetalhe = () => Promise.reject(new Error('rejeitado'));
+    try {
+      const comPrazo = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('PENDURADO (5 s)')), 5000))]);
+      const a = await comPrazo(request(app).get(`/api/almoxarifado/requisicoes/${id}`));
+      const m = await comPrazo(request(app).get(`/api/requisicoes-material/${id}`));
+      for (const r of [a, m]) {
+        assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+        assert.deepStrictEqual([r.body.projeto_nome, r.body.projeto_da_os, r.body.id], [null, false, id]);
+      }
+    } finally { requisitionService.projetoDoDetalhe = original; }
+  });
+
   await test('[RN-294.07] sem gate novo: o dono (sem perfil) le o detalhe dos modulos com o projeto; outro usuario continua 403', async () => {
     const id = await requisicao({ projetoId: PONTE, solicitante: DONO });
     setUser({ ...DONO });
