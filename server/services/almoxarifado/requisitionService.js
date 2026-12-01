@@ -2639,7 +2639,8 @@ async function fatiasDoSoLote(db, materialId, loteId, quantidade, saiuDaOrigemPo
  * material (`⟨material⟩: Localização ⟨X⟩ está bloqueada`, o codigo da primeira bloqueada na ordem do motor) ou null. So le; dentro das duas
  * travas da entrega.
  */
-async function soLoteAteABloqueada(db, planos, origemPorItem, seriesPorItem = new Map(), { autoPelaPadrao = new Set(), restoAutomatico } = {}) {
+async function soLoteAteABloqueada(db, planos, origemPorItem, seriesPorItem = new Map(),
+  { autoPelaPadrao = new Set(), restoAutomatico, recusasPendentes = new Map() } = {}) {
   const soLote = [];
   for (const plano of planos) {
     const og = origemPorItem.get(plano.item.id);
@@ -2655,13 +2656,14 @@ async function soLoteAteABloqueada(db, planos, origemPorItem, seriesPorItem = ne
   // Etapa 293 (D (289) 3, B1697; RN-293.01..05): e, intercalado na mesma ordem, o automatico SEM serie do material com lote que aceita saldo
   // negativo e certamente vai ao motor sem endereco (`autoPelaPadrao`, calculado em `entregarSemTrava`): so a conferencia da padrao (a do ramo
   // `!linhas` abaixo), o que sobra da '2p' simulada (`restoAutomatico`). Intercalado, a recusa nomeia o item que o motor alcanca primeiro
-  // (antes, D (292) 3, o item com serie depois dele).
+  // (antes, D (292) 3, o item com serie depois dele). E a recusa pendente do automatico que nao e o primeiro do material sem lote (a 278
+  // estendida, Fase 2 achado 1), na posicao do pedaco dela.
   for (const plano of planos) {
     const loteSeries = seriesPorItem.get(plano.item.id)?.loteSeries;
     const pelaPadrao = !loteSeries && !seriesPorItem.has(plano.item.id) && autoPelaPadrao.has(Number(plano.item.material_id));
-    if (!loteSeries && !pelaPadrao) continue;
     for (const pd of plano.pedacos) {
       if (pd.comOrigem || pd.passada !== 2) continue;
+      if (recusasPendentes.has(pd)) soLote.push({ plano, pd, loteId: null, pendente: recusasPendentes.get(pd) });
       if (loteSeries && pd.quantidade > Q.QTD_FOLGA) soLote.push({ plano, pd, loteId: Number(loteSeries) });
       if (pelaPadrao && (restoAutomatico ? restoAutomatico(plano, pd) : pd.quantidade) > Q.QTD_FOLGA) {
         soLote.push({ plano, pd, loteId: null, pelaPadrao: true });
@@ -2685,7 +2687,7 @@ async function soLoteAteABloqueada(db, planos, origemPorItem, seriesPorItem = ne
     linhasDe.set(k, linhas);
     return linhas;
   };
-  for (const { plano, loteId, pelaPadrao } of soLote) if (!pelaPadrao) await ler(plano.item, loteId); // eslint-disable-line no-await-in-loop
+  for (const { plano, loteId, pelaPadrao, pendente } of soLote) if (!pelaPadrao && !pendente) await ler(plano.item, loteId); // eslint-disable-line no-await-in-loop
   // as passadas 0 (par exato) — so nos lotes que um so lote cita
   for (const plano of planos) {
     const og = origemPorItem.get(plano.item.id);
@@ -2702,7 +2704,8 @@ async function soLoteAteABloqueada(db, planos, origemPorItem, seriesPorItem = ne
   const ordemDoMotor = (a, b) => (a.bloqueada - b.bloqueada)
     || ((Number(b.localizacao_id) === Number(b.padrao)) - (Number(a.localizacao_id) === Number(a.padrao)))
     || (b.quantidade - a.quantidade) || (a.id - b.id);
-  for (const { plano, pd, loteId } of soLote) {
+  for (const { plano, pd, loteId, pendente } of soLote) {
+    if (pendente) return pendente;
     const linhas = linhasDe.get(`${Number(plano.item.material_id)}|${loteId}`);
     if (!linhas) {
       // Fase 5 (achado 1, reproduzido): o material que aceita saldo negativo — o motor confere a PADRAO na saida pelo lote sem endereco
@@ -4264,6 +4267,10 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     for (const [loc, q] of d.doisPLoc) t.set(loc, Q.qtd((t.get(loc) || 0) + q));
   }
   const padraoConferida = new Set();
+  // Etapa 293 (Fase 2, achado 1): a recusa de um automatico que NAO e o primeiro do material fica pendente — vai para a lista da passada 2 de
+  // `soLoteAteABloqueada`, na posicao dele no laco. Lancada aqui, ela passava na frente de um pedaco anterior no laco que a 283/289/293 (ou o
+  // proprio motor, antes) recusa primeiro — a frase mudava numa recusa que ja vinha antes da baixa.
+  const recusasPendentes = new Map(); // pedaco -> frase
   for (const plano of planos) {
     const { item } = plano;
     const mid = Number(item.material_id);
@@ -4298,7 +4305,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
       if (Number(p.item.material_id) !== mid) continue;
       for (const pd of p.pedacos) {
         const q = pd.comOrigem ? 0 : restoAutomatico(mid, pd);
-        if (q > Q.QTD_FOLGA) autosDoMat.push({ plano: p, q });
+        if (q > Q.QTD_FOLGA) autosDoMat.push({ plano: p, pd, q });
       }
     }
     let tiradoAte = tirado;
@@ -4315,7 +4322,9 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
       // eslint-disable-next-line no-await-in-loop
       await stockService.validarLocalizacaoParaMovimento(db, mat.localizacao_padrao_id, mat, 'origem');
     } catch (e) {
-      throw Object.assign(new Error(`${semFatias.plano.item.material_nome}: ${e.message}`), { status: e.status || 400 });
+      const frase = `${semFatias.plano.item.material_nome}: ${e.message}`;
+      if (semFatias === autosDoMat[0]) throw Object.assign(new Error(frase), { status: e.status || 400 }); // o primeiro: como antes
+      recusasPendentes.set(semFatias.pd, frase);
     }
   }
   // Etapa 283 (C565, RN-283.02/.03/.06/.08): o lote so em prateleira bloqueada, conferido ANTES de qualquer baixa. A parte automatica de
@@ -4418,7 +4427,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     }
   }
   const recusaDoSoLote = await soLoteAteABloqueada(db, planos, origemPorItem, seriesPorItem,
-    { autoPelaPadrao, restoAutomatico: (plano, pd) => restoAutomatico(Number(plano.item.material_id), pd) });
+    { autoPelaPadrao, restoAutomatico: (plano, pd) => restoAutomatico(Number(plano.item.material_id), pd), recusasPendentes });
   if (recusaDoSoLote) throw Object.assign(new Error(recusaDoSoLote), { status: 400 });
   if (simular) return null; // Etapa 287 (B1680): a previa para aqui — todas as recusas da entrega ja rodaram, nenhuma baixa
 

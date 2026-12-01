@@ -8,7 +8,7 @@
  * (2) material sem lote: a conferencia da padrao da Etapa 278 olhava so o PRIMEIRO automatico do material; o segundo, sem fatias por prateleira
  *     (Etapa 207), ia ao motor sem endereco depois do primeiro baixado. Agora todos, na ordem do laco, com o que os anteriores tiram.
  *
- * Cobre: RN-293.01 a .08.
+ * Cobre: RN-293.01 a .08 e .10 (Fase 2).
  * Plano: docs/superpowers/plans/2026-12-01-almoxarifado-etapa293-saldo-negativo-e-segundo-automatico-na-padrao-bloqueada.md
  * Executar: cd server && node tests/api/entregaPadraoBloqueadaSaldoNegativoESegundoAutomatico.api.test.js
  */
@@ -246,6 +246,26 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     try {
       await ok(entregar(c.R, c.payload)); // (c) so o primeiro automatico, como antes
       assert.deepStrictEqual(await livro(c.R), [[A01.codigo, null, 3], [B01.codigo, null, 1]]);
+    } finally { await bloquear(0); }
+  });
+
+  await test('[RN-293.10] (Fase 2, achado 1) o 2o automatico do sem lote nao passa na frente de um item anterior no laco: nomeia o anterior', async () => {
+    // item 1: material O com lote e saldo negativo, todo automatico (o motor o alcanca primeiro); itens 2 e 3: o cenario do .06 no material S
+    const o = await material({ negativo: 1 });
+    await entrar(o, A01.id, 2, 'L1');
+    const s = await material({ lote: 0 });
+    await entrar(s, A01.id, 6); await entrar(s, B01.id, 5);
+    const r2 = await reqDireta([[s, 3]]);
+    await separar(r2.R, [{ item_id: r2.ids[0], quantidade_separada: 3, localizacao_origem_id: A01.id }]);
+    const { R, ids } = await reqDireta([[o, 1], [s, 4], [s, 1]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1 }, { item_id: ids[1], quantidade_separada: 4 },
+      { item_id: ids[2], quantidade_separada: 1 }]);
+    const payload = [{ item_id: ids[0], quantidade_atendida: 1 }, { item_id: ids[1], quantidade_atendida: 4 },
+      { item_id: ids[2], quantidade_atendida: 1 }];
+    await bloquear(1);
+    try {
+      await recusa(R, [o, s], payload, BLOQ(o));
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), BLOQ(o));
     } finally { await bloquear(0); }
   });
 

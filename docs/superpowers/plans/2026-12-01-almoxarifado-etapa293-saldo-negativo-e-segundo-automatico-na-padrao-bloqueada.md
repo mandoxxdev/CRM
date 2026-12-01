@@ -65,29 +65,62 @@ separado 1 de A-01 — L1 e 1 numa rodada automatica; P-01 bloqueada depois. Pay
   bloqueada"*, nada baixado. **Antes:** `SAIDA A-01 3` e `SAIDA B-01 1` gravadas.
 - **RN-293.07** (controles da 278) — (a) o .06 com P-01 livre → 200; (b) B-01 2 em vez de 5 (o 2o automatico tambem leva guarda e sai por
   prateleira) → 200 `[A-01 3, B-01 1, B-01 1]`; (c) so o item 1 → 200 (o primeiro automatico, como antes).
+- **RN-293.10** (Fase 2, achado 1) — o 2o automatico do sem lote nao passa na frente de um pedaco anterior no laco: item 1 do material O (lote,
+  saldo negativo, todo automatico), itens 2 e 3 o cenario do .06 no material S → 400 *"⟨O⟩: Localização P-01 está bloqueada"* (o que o motor
+  alcanca primeiro — antes desta etapa, recusa do motor sem nada baixado), nada baixado, a previa igual. A recusa do automatico que nao e o primeiro
+  do material fica **pendente** e entra na lista da passada 2 de `soLoteAteABloqueada` na posicao do pedaco.
 - **RN-293.08** (a previa herda) — `previaDaEntrega` no .01 e no .06 devolve a frase (antes: null); nos controles 200, null.
 - **RN-293.09** (sonda diferencial, Fase 5) — cenarios aleatorios (o gerador da 292 com saldo negativo e padrao bloqueada mais frequentes, e um
   gerador sem lote com guarda para a D (278) 2), montados duas vezes da mesma semente sobre `86f4ca34` e sobre a nova: (a) nenhum aceito antes e
-  recusado agora; (b) toda recusa nova deixa o estoque intocado; (c) as recusas que ja vinham antes da baixa tem a mesma frase.
+  recusado agora; (b) toda recusa nova deixa o estoque intocado; (c) as recusas que ja vinham antes da baixa **pelas conferencias** tem a mesma
+  frase. *(Fase 2, achado 2: a 1a versao dizia "as recusas que ja vinham antes da baixa" — **estava errado** para a recusa do proprio motor no
+  primeiro pedaco por outro motivo (a regra do dono, por exemplo): a conferencia antes da baixa passa na frente dela com a frase da padrao. O mesmo
+  ja acontecia com a 278 e a 289; registrado na B1697. O gerador poe um segundo material antes do primeiro.)*
 
 ## Contrato (congelado)
 
 - `PUT /api/almoxarifado/requisicoes/:id/entregar` — nenhuma frase nova; a recusa *"⟨material⟩: Localização ⟨padrão⟩ está bloqueada"* (a) da parte
   automatica de material com lote que aceita saldo negativo, sem guarda no material, e (b) do segundo (ou seguinte) automatico do material sem lote,
   passa a vir **antes** de qualquer baixa. Nada que passava passa a recusar.
-- `requisitionService.previaDaEntrega` — sem mudanca de contrato (herda).
+- `requisitionService.previaDaEntrega` — sem mudanca de contrato (herda): devolve a frase onde antes devolvia null (RN-293.08). A unica frase
+  possivel e a da prateleira bloqueada (`motivoRecusaEndereco` no papel origem nao tem outra).
 - `soLoteAteABloqueada(db, planos, origemPorItem, seriesPorItem, { autoPelaPadrao, restoAutomatico })` — interno; o quinto parametro e opcional.
 
 ## Tasks
 
-- [ ] **T1 (tronco, servidor)** — teste `server/tests/api/entregaPadraoBloqueadaSaldoNegativoESegundoAutomatico.api.test.js` (RN-293.01..08),
-  vermelho sobre HEAD; `soLoteAteABloqueada` com os automaticos pela padrao; o conjunto `autoPelaPadrao`; o laco da 278 para todos os automaticos.
-  Controle positivo por sabotagem (perl, ancora contada = 1, copia no scratchpad, md5 antes/depois/restaurado).
-- [ ] **Fase 2** — revisor fresco (uma passada).
+- [x] **T1 (tronco, servidor)** — `e9f56877` — teste `server/tests/api/entregaPadraoBloqueadaSaldoNegativoESegundoAutomatico.api.test.js` 8/8
+  (vermelhos sobre HEAD: .01 .02 .03 .05 .06 .08, todos pela foto ou pela frase; .04 e .07 verdes nos dois — sao os controles). **Sabotagens (perl,
+  ancora contada = 1, copia no scratchpad, md5 antes/depois/restaurado iguais):** S1 sem incluir o material → .01 .02 .03 .05 .08; S2 sem pular o
+  lote com guarda → .04 (c); S3 so o saldo negativo do cadastro → .03 .05; S4 sem acumular o que as fatias anteriores tiram → .07 (b); S5 so o
+  primeiro automatico → .06 .08; S6 os automaticos pela padrao no fim da lista → .05. **S7 (sem pular a guarda sem lote) nao derrubou nada —
+  inalcancavel pela rota, nao falta assercao:** num material com lote a separacao recusa a origem sem lote, entao nao ha guarda sem lote; mantida
+  como defesa (dado antigo).
+- [x] **Fase 2** — revisor fresco, sondas executadas (scratchpad `e293-f2/probe.js`, HEAD por gancho no `require`), rodando em paralelo com o T1.
+  Achados abaixo; o 1 virou a RN-293.10 (commit da Fase 2).
 - [ ] **T2** — Fase 5 (revisor fresco, sondas executadas, a diferencial RN-293.09).
 - [ ] **T3** — suites sozinhas; fechamento.
 
 Sem tela: um tronco so.
+
+## Fase 2 (revisor fresco, uma passada, com sondas)
+
+1. **[media, reproduzido, absorvido — `[RN-293.10]`]** a recusa do 2o automatico (a 278 estendida) roda antes das conferencias 283/289/293 e
+   passava na frente de um pedaco anterior no laco: item 1 do material O (lote, saldo negativo, todo automatico), itens 2 e 3 o .06 no S — HEAD
+   recusava nomeando O sem baixar (o motor no primeiro pedaco); a 1a versao nomeava S. Agora a recusa que nao e do primeiro automatico fica
+   pendente e entra na lista ordenada da passada 2 de `soLoteAteABloqueada`. Sabotagem (lancar sempre) → .10.
+2. **[media, reproduzido, aceito — B1697]** uma recusa do proprio motor no primeiro pedaco por outro motivo (material de cliente sem OS nem
+   projeto) vinha antes de qualquer baixa; com a conferencia nova, a frase da padrao vem antes. O padrao ja existia na 278 e na 289; a RN-293.09 (c)
+   foi estreitada dizendo que estava errada. **Descartado:** parar as conferencias no primeiro item que a regra do dono recusa (uma regra so, das
+   muitas do motor — nao fecha o caso geral).
+3. **[confirmado]** os "Antes" e os controles de todas as RN batem com HEAD (tabela do revisor: .01 com `SAIDA A01/L1 1`; .04a `[A01/L1 1, L1
+   sem endereco 1]`; .04c `[A01/L1 1, A01/L1 1]`; .06 com `A01 3` e `B01 1`; .07b `[A01 3, B01 1, B01 1]`).
+4. **[confirmado]** a regra (1) e conservadora: a guarda so diminui no laco (itens desta entrega pelo `parteQueFica` fixo; outras requisicoes nao
+   mudam; a lista de lotes elegiveis so encolhe); lote bloqueado sai das duas leituras; lote em inspecao com guarda ainda tem `linhas` (fica de
+   fora); `lotesParaOAutomatico` recebe `{ todos: true, requisicaoId }`.
+5. **[confirmado]** a simulacao da regra (2) e exata; com `cobre = false` o material inteiro fica de fora (ja era o `continue` antes do laco).
+6. **[confirmado]** depois da recusa o almoxarife entrega so a parte, ou escolhe outro "Sai de" (B-01 — L2 para as duas), ou entrega o item 1
+   sozinho — 200; o item 2 sozinho vira o primeiro automatico e a 278 ja o recusa antes, como hoje. Previa e entrega concordam.
+7. **[baixa, redacao]** o contrato da previa (absorvido acima).
 
 ## Pontos de atencao
 
