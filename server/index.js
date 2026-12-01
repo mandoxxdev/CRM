@@ -21819,6 +21819,21 @@ app.put('/api/operacional/os-itens/:id', authenticateToken, checkModulePermissio
     });
 });
 
+// Etapa 290 (C563, RN-290.01..06, B1688/B1689): o SALVAR ALTERACOES da tela de detalhes da OS (OSDetalhesForm) grava as especificacoes
+// tecnicas do item em os_itens.observacoes (o JSON que a tela e o PDF da OS ja leem). So essa chave; o resto do item nao muda. O portao e o
+// das rotas da OS que a tela le (Comercial ou Operacional) — o PUT /os-itens/:id troca o item inteiro e barra o Comercial, que abre a tela.
+app.put('/api/operacional/ordens-servico/:id/itens/:itemId/especificacoes', authenticateToken, exigirComercialOuOperacionalNaOS, async (req, res) => {
+  try {
+    const r = await require('./services/osEspecificacoesDoItem').gravarEspecificacoesDoItem({
+      db, osId: req.params.id, itemId: req.params.itemId, corpo: req.body,
+    });
+    res.status(r.status).json(r.body);
+  } catch (err) {
+    console.error('Erro ao salvar especificacoes do item da OS:', err);
+    res.status(500).json({ error: 'Erro ao salvar as especificações do item' });
+  }
+});
+
 app.delete('/api/operacional/os-itens/:id', authenticateToken, checkModulePermission('operacional'), (req, res) => {
   const { id } = req.params;
   db.run('DELETE FROM os_itens WHERE id = ?', [id], function(err) {
