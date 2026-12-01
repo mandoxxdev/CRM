@@ -40,7 +40,7 @@ const formatDateOnly = (d) => (d
 // Etapa 222 (RN-222.08, B1477): a frase sob os cartoes quando ha saldo em lote impedido. Sem dizer que o Disponivel o contem (Fase 2):
 // o impedido pode passar do disponivel (reserva da OS sobre o lote bloqueado, B1381; reserva de antes do bloqueio, B1471). "Fora o
 // Bloqueado": a regua ja tira a quantidade bloqueada (os dois cartoes nao se somam). "Para uso": o vencido ainda sai como sucata/perda.
-export const fraseLoteImpedidoExtrato = (n, unidade) => `${n}${unidade ? ` ${unidade}` : ''} em lote bloqueado, reprovado ou vencido, `
+export const fraseLoteImpedidoExtrato = (n, unidade) => `${numeroPtBr(n)}${unidade ? ` ${unidade}` : ''} em lote bloqueado, reprovado ou vencido, `
   + 'fora o que já aparece em Bloqueado: essas peças não saem para uso até o lote ser liberado na tela Lotes e Séries.';
 
 // Etapa 224 (C528; RN-224.08, B1486): QUAL lote esta impedido, na linha de saldo. O servidor decide (a regua da aprovacao, o "hoje" de
@@ -137,35 +137,35 @@ const ExtratoMaterialModal = ({ materialId, onClose }) => {
                 <div className="almox-kpi-card">
                   <div className="almox-kpi-icon primary"><FiPackage /></div>
                   <div className="almox-kpi-info">
-                    <div className="almox-kpi-value">{material.quantidade_atual}</div>
+                    <div className="almox-kpi-value">{numeroPtBr(material.quantidade_atual)}</div>
                     <div className="almox-kpi-label">Físico ({material.unidade})</div>
                   </div>
                 </div>
                 <div className="almox-kpi-card">
                   <div className="almox-kpi-icon warning"><FiLock /></div>
                   <div className="almox-kpi-info">
-                    <div className="almox-kpi-value">{material.quantidade_reservada || 0}</div>
+                    <div className="almox-kpi-value">{numeroPtBr(material.quantidade_reservada || 0)}</div>
                     <div className="almox-kpi-label">Reservado</div>
                   </div>
                 </div>
                 <div className="almox-kpi-card">
                   <div className="almox-kpi-icon danger"><FiLock /></div>
                   <div className="almox-kpi-info">
-                    <div className="almox-kpi-value">{material.quantidade_bloqueada || 0}</div>
+                    <div className="almox-kpi-value">{numeroPtBr(material.quantidade_bloqueada || 0)}</div>
                     <div className="almox-kpi-label">Bloqueado</div>
                   </div>
                 </div>
                 <div className="almox-kpi-card">
                   <div className="almox-kpi-icon purple"><FiEye /></div>
                   <div className="almox-kpi-info">
-                    <div className="almox-kpi-value">{material.quantidade_em_inspecao || 0}</div>
+                    <div className="almox-kpi-value">{numeroPtBr(material.quantidade_em_inspecao || 0)}</div>
                     <div className="almox-kpi-label">Em inspeção</div>
                   </div>
                 </div>
                 <div className="almox-kpi-card">
                   <div className="almox-kpi-icon success"><FiCheckCircle /></div>
                   <div className="almox-kpi-info">
-                    <div className="almox-kpi-value" style={{ color: 'var(--gmp-success)' }}>{material.quantidade_disponivel}</div>
+                    <div className="almox-kpi-value" style={{ color: 'var(--gmp-success)' }}>{numeroPtBr(material.quantidade_disponivel)}</div>
                     <div className="almox-kpi-label">Disponível</div>
                   </div>
                 </div>
@@ -180,7 +180,7 @@ const ExtratoMaterialModal = ({ materialId, onClose }) => {
                   <div className="almox-kpi-card almox-extrato-lote-impedido">
                     <div className="almox-kpi-icon warning"><FiAlertTriangle /></div>
                     <div className="almox-kpi-info">
-                      <div className="almox-kpi-value" style={{ color: 'var(--gmp-warning)' }}>{loteImpedido}</div>
+                      <div className="almox-kpi-value" style={{ color: 'var(--gmp-warning)' }}>{numeroPtBr(loteImpedido)}</div>
                       <div className="almox-kpi-label">Em lote impedido</div>
                     </div>
                   </div>
@@ -244,7 +244,7 @@ const ExtratoMaterialModal = ({ materialId, onClose }) => {
                               </span>
                             )}
                           </td>
-                          <td style={{ fontWeight: 600 }}>{s.quantidade} {material.unidade}</td>
+                          <td style={{ fontWeight: 600 }}>{numeroPtBr(s.quantidade)} {material.unidade}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -352,9 +352,9 @@ const ExtratoMaterialModal = ({ materialId, onClose }) => {
                         const daRequisicao = r.origem === 'REQUISICAO';
                         return (
                         <tr key={r.id}>
-                          <td style={{ fontWeight: 600 }}>{r.quantidade} {material.unidade}</td>
-                          <td>{utilizada} {material.unidade}</td>
-                          <td style={{ fontWeight: 700 }}>{saldo} {material.unidade}</td>
+                          <td style={{ fontWeight: 600 }}>{numeroPtBr(r.quantidade)} {material.unidade}</td>
+                          <td>{numeroPtBr(utilizada)} {material.unidade}</td>
+                          <td style={{ fontWeight: 700 }}>{numeroPtBr(saldo)} {material.unidade}</td>
                           <td style={{ fontSize: '0.8rem' }}>
                             <span className={`almox-badge almox-badge-${daRequisicao ? 'ajuste' : 'vazio'}`}>
                               {daRequisicao ? `REQ #${r.requisicao_id ?? '—'}` : 'MANUAL'}

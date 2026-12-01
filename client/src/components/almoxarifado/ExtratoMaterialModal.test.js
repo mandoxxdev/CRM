@@ -160,10 +160,10 @@ describe('[RN-222.08] ExtratoMaterialModal — o lote impedido', () => {
     expect(container.textContent).not.toContain('null em lote');
   });
 
-  test('[RN-222.08] fracionado: o número como o servidor mandou', async () => {
+  test('[RN-222.08] fracionado: o número com vírgula (Etapa 298, RN-298.01)', async () => {
     await renderizar({ ...MATERIAL_BASE, controle_lote: 1, unidade: 'KG', lote_impedido: 2.5 });
-    expect(valorDoCartao('Em lote impedido')).toBe('2.5');
-    expect(container.textContent).toContain('2.5 KG em lote bloqueado, reprovado ou vencido,');
+    expect(valorDoCartao('Em lote impedido')).toBe('2,5');
+    expect(container.textContent).toContain('2,5 KG em lote bloqueado, reprovado ou vencido,');
   });
 
   test('[RN-222.08] [controle positivo] lote_impedido 0 ou ausente: nem cartão nem frase', async () => {

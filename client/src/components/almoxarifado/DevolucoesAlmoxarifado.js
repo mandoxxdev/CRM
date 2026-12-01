@@ -6,6 +6,8 @@ import { SkeletonTable } from '../SkeletonLoader';
 import AnexosModal from './AnexosModal';
 import { useAlmoxPermissoes } from '../../hooks/useAlmoxPermissoes';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
+import { numeroPtBr } from './quantidadeDoMovimento'; // Etapa 298 (RN-298.03, B1702): a fracao com virgula
+import { tipoDoMovimento } from './tiposDeMovimento'; // Etapa 298 (RN-298.03): o nome do tipo, nao o codigo
 import './Almoxarifado.css';
 
 /**
@@ -263,7 +265,7 @@ const DevolucoesAlmoxarifado = () => {
   };
 
   const rotuloSaida = (s) => {
-    const partes = [formatData(s.created_at), s.tipo, `${s.quantidade} un`];
+    const partes = [formatData(s.created_at), tipoDoMovimento(s.tipo).label, `${numeroPtBr(s.quantidade)} un`];
     // Etapa 253 (Fase 2, achado 8): a OS aparece também quando há requisição — a busca "OS 12" acha as duas, e a linha tem de mostrar
     // por que casou.
     if (s.requisicao_numero) partes.push(s.requisicao_numero);
@@ -277,13 +279,13 @@ const DevolucoesAlmoxarifado = () => {
     // do servidor; sem a frase, a entrega zerada pela exclusão apareceria como "já devolvido por inteiro".
     const pelaExclusao = Number(s.quantidade_exclusao) || 0;
     const porFora = reentrada > 0 || pelaExclusao > 0;
-    if (s.saldo_devolvivel > 0) partes.push(`devolvível ${s.saldo_devolvivel}`);
+    if (s.saldo_devolvivel > 0) partes.push(`devolvível ${numeroPtBr(s.saldo_devolvivel)}`);
     else if (!porFora) partes.push('já devolvido por inteiro');
     // Fase 2 da 121 (I5): com devolução também, as duas partes — senão o "devolvido" some do rótulo e a conta não fecha.
-    if (porFora && Number(s.quantidade_devolvida) > 0) partes.push(`devolvido ${s.quantidade_devolvida}`);
-    if (reentrada > 0) partes.push(`${reentrada} já ${reentrada > 1 ? 'voltaram' : 'voltou'} ao estoque por outra entrada`);
+    if (porFora && Number(s.quantidade_devolvida) > 0) partes.push(`devolvido ${numeroPtBr(s.quantidade_devolvida)}`);
+    if (reentrada > 0) partes.push(`${numeroPtBr(reentrada)} já ${reentrada > 1 ? 'voltaram' : 'voltou'} ao estoque por outra entrada`);
     if (pelaExclusao > 0) {
-      partes.push(`${pelaExclusao} já ${pelaExclusao > 1 ? 'voltaram' : 'voltou'} ao estoque pela exclusão interrompida da requisição`);
+      partes.push(`${numeroPtBr(pelaExclusao)} já ${pelaExclusao > 1 ? 'voltaram' : 'voltou'} ao estoque pela exclusão interrompida da requisição`);
     }
     return partes.join(' · ');
   };
@@ -323,7 +325,7 @@ const DevolucoesAlmoxarifado = () => {
                   <tr key={d.id}>
                     <td>{formatData(d.created_at)}</td>
                     <td>{d.material_codigo} — {d.material_nome}</td>
-                    <td>{d.quantidade}</td>
+                    <td>{numeroPtBr(d.quantidade)}</td>
                     <td>{motivo ? motivo.label : d.motivo}</td>
                     <td>{d.condicao || '—'}</td>
                     <td><span className={`almox-badge almox-badge-${info.cls}`}>{info.label}</span></td>
