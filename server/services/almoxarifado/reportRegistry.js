@@ -152,7 +152,8 @@ const RELATORIOS = {
     nota: 'Mostra as 500 movimentações mais recentes do filtro. Os grupos se sobrepõem: AJUSTE_POSITIVO '
       + 'está em ENTRADA e em AJUSTE, e AJUSTE_NEGATIVO em SAIDA e em AJUSTE — não some grupos. A busca '
       + 'por usuário ignora maiúsculas e minúsculas, mas não o acento (um nome antigo com letras acentuadas maiúsculas e '
-      + 'minúsculas misturadas só é achado com a mesma grafia).',
+      + 'minúsculas misturadas só é achado com a mesma grafia). A Quantidade é quanto o estoque mudou, sem sinal: no Ajuste, a diferença '
+      + '(o novo total está em Saldo após); o sentido se lê em Saldo antes e Saldo após.',
     // Fase 2, I5: a query do proprio relatorio ja tem LIMIT 500 (reportService.js) — o export
     // herda esse teto, nunca refaz a query sem limite.
     limite: 500,
@@ -176,6 +177,8 @@ const RELATORIOS = {
       { chave: 'material_nome', rotulo: 'Material' },
       { chave: 'tipo', rotulo: 'Tipo' },
       { chave: 'quantidade', rotulo: 'Quantidade' },
+      // Etapa 296 (RN-296.05, B1700): o saldo antes, para ler o sentido da Quantidade (que sai sem sinal, pela regua das telas).
+      { chave: 'saldo_anterior', rotulo: 'Saldo antes' },
       { chave: 'saldo_posterior', rotulo: 'Saldo após' },
       // Etapa 294 (RN-294.03, B1698): de quais prateleiras a Saida e o Ajuste tiraram (texto montado em JS — reportService).
       { chave: 'saiu_de', rotulo: 'Saiu de' },

@@ -11,6 +11,7 @@ const { TIPOS_SAIDA, TIPOS_DEVOLUCAO } = require('./movementTypes');
 const { residualSemLote } = require('./lotService');
 const { QTD_DO_ITEM_SQL } = require('./receiptNotificationService');
 const { anexarPrateleirasDaBaixa, textoSaiuDe } = require('./prateleirasDaBaixa'); // Etapa 294 (B1698)
+const { numeroDoMovimento } = require('./quantidadeDoMovimento'); // Etapa 296 (B1700): o numero da regua das telas
 const { loteImpedidoSql, predicadoLoteImpedidoSql, predicadoLoteVencidoSql } = require('./loteImpedido'); // Etapa 225 (B1488); 227
 const { situacaoDoLote } = require('./situacaoDoLote'); // Etapa 227 (B1499)
 
@@ -314,7 +315,9 @@ async function relatorioHistoricoMovimentacoes(db, filters = {}) {
   // (um helper so: `prateleirasDaBaixa`). Montada em JS depois do SELECT (`COLUNAS_MONTADAS_EM_JS` da varredura do registro). Sem registro, null.
   const linhas = await dbAll(db, sql, params);
   await anexarPrateleirasDaBaixa(db, linhas);
-  for (const l of linhas) { l.saiu_de = textoSaiuDe(l.prateleiras); delete l.prateleiras; }
+  // Etapa 296 (D (295) 1, RN-296.04, B1700): a coluna Quantidade pela regua das telas (Movimentacoes, extrato, painel) — o AJUSTE grava o NOVO
+  // total; aqui sai quanto o estoque mudou (|depois − antes|; parado, a gravada), sem sinal (o sentido se le em Saldo antes e Saldo apos).
+  for (const l of linhas) { l.saiu_de = textoSaiuDe(l.prateleiras); delete l.prateleiras; l.quantidade = numeroDoMovimento(l); }
   return linhas;
 }
 
