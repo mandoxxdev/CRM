@@ -7,7 +7,7 @@
  * ofereciam o que a porta recusava (S1: 1; S3: 2) — e, com outro lote livre cobrindo so parte, a porta recusava DEPOIS de baixar o lote livre
  * (S4: 400 com 2 baixadas, entregue 2). Agora o teto e a conferencia usam a mesma conta ("cabe antes da bloqueada") e a recusa vem antes.
  *
- * Cobre: RN-283.01 a .07.
+ * Cobre: RN-283.01 a .15 (.12 a .15: Fase 5).
  * Plano: docs/superpowers/plans/2026-11-30-almoxarifado-etapa283-entrega-de-lote-so-em-prateleira-bloqueada.md
  * Executar: cd server && node tests/api/entregaLoteSoNaPrateleiraBloqueada.api.test.js
  */
@@ -73,7 +73,7 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
     assert.ok(r.status === 201 || r.status === 200, `localizacao ${codigo}: ${r.status} ${JSON.stringify(r.body)}`);
     return dbGet(db, 'SELECT id, codigo FROM localizacoes_almoxarifado WHERE codigo = ?', [codigo]);
   };
-  const A01 = await loc('Z274A-01'); const B01 = await loc('Z274B-01'); const P01 = await loc('Z274P-01');
+  const A01 = await loc('Z274A-01'); const B01 = await loc('Z274B-01'); const P01 = await loc('Z274P-01'); const C01 = await loc('Z274C-01');
 
   const material = async ({ lote = true, negativo = false } = {}) => {
     const c = `E274-${++seq}`;
@@ -343,6 +343,83 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
     } finally { await bloquearLoc(B01, 0); }
   });
 
+
+  // ---------------------------------------------------------------- Fase 5 (revisor fresco: T1, T6, T5)
+  const filaDe = async (R) => {
+    const r = await ok(como('ALMOX').get(`${API}/fila-separacao`));
+    const f = (Array.isArray(r.body) ? r.body : []).find((l) => Number(l.id) === Number(R));
+    assert.ok(f, `requisicao ${R} na Fila`);
+    return (f.itens || []).map((x) => Number(x.entregavel));
+  };
+  await test('[RN-283.12] (Fase 5, T1) separado de duas prateleiras — 2 do L2 em A01 e 1 SEM lote em C01 — com o L1 so em B01 bloqueada: mostra 3 e entrega 3 (a outra prateleira sai pelo endereco)', async () => {
+    const m = await material();
+    await entrar(m, A01.id, 2, 'L2'); await entrar(m, B01.id, 1, 'L1');
+    await dbRun(db, 'INSERT INTO estoque_saldo_almoxarifado (material_id, localizacao_id, lote_id, quantidade) VALUES (?,?,NULL,1)', [m.id, C01.id]);
+    await dbRun(db, 'UPDATE materiais_almoxarifado SET quantidade_atual = quantidade_atual + 1 WHERE id = ?', [m.id]);
+    const { R, ids } = await reqDireta([[m.id, 3]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 2, localizacao_origem_id: A01.id, lote_id: await loteId(m, 'L2') }]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1, localizacao_origem_id: C01.id }]);
+    const partes = await dbAll(db, 'SELECT localizacao_id, lote_id FROM partes_separacao_almoxarifado WHERE item_requisicao_id = ?', [ids[0]]);
+    assert.deepStrictEqual(partes.map((p) => [Number(p.localizacao_id), p.lote_id]), [[C01.id, null]], 'premissa: a outra prateleira da caixa');
+    await bloquearLoc(B01, 1);
+    try {
+      assert.deepStrictEqual(await mostra(R, ids[0]), [3, 3, 3]);
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 3 }]));
+      assert.deepStrictEqual((await livro(R, m)).map((x) => x.join('/')).sort(), ['SAIDA/Z274A-01/L2/2', 'SAIDA/Z274C-01//1'].sort());
+    } finally { await bloquearLoc(B01, 0); }
+  });
+  await test('[RN-283.13] (Fase 5, T6) dois itens (4 e 3): L1 2 so em B01, L2 2 em A01 e 3 em B01, 2 sem lote — a Fila mostra 4 e 0 (antes 4 e 1, e os dois juntos recusavam); o que ela mostra entrega', async () => {
+    const { m, R, ids } = await montarLotes({ l2: 2, l2b01: 3, semLote: 2, itens: [4, 3] });
+    await entrar(m, B01.id, 1, 'L1'); // o L1 fica com 2, so em B01
+    await bloquearLoc(B01, 1);
+    try {
+      assert.deepStrictEqual(await filaDe(R), [4, 0]);
+      assert.deepStrictEqual(await detalhe(R, ids[1]), [3, 3], 'o detalhe mostra o item sozinho');
+      await recusa(R, m, [{ item_id: ids[0], quantidade_atendida: 4 }, { item_id: ids[1], quantidade_atendida: 1 }], BLOQ(m));
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 4 }]));
+      assert.deepStrictEqual(await livro(R, m), [['SAIDA', null, 'L2', 4]]);
+      assert.strictEqual((await naFila(R, ids[1])).entregavel, 0);
+    } finally { await bloquearLoc(B01, 0); }
+  });
+  await test('[RN-283.13b] (Fase 5, T6) o caso da RN-283.08 (itens 1 e 2): a Fila mostra 1 e 0; so o segundo, sozinho, entrega 2', async () => {
+    const { m, R, ids } = await montarLotes({ l2: 1, l2b01: 2, itens: [1, 2] });
+    await bloquearLoc(B01, 1);
+    try {
+      assert.deepStrictEqual(await filaDe(R), [1, 0]);
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 1 }]));
+      assert.strictEqual((await naFila(R, ids[1])).entregavel, 0);
+    } finally { await bloquearLoc(B01, 0); }
+    const n = await montarLotes({ l2: 1, l2b01: 2, itens: [1, 2] });
+    await bloquearLoc(B01, 1);
+    try {
+      await ok(entregar(n.R, [{ item_id: n.ids[1], quantidade_atendida: 2 }]));
+      assert.deepStrictEqual(await livro(n.R, n.m), [['SAIDA', null, 'L2', 2]]);
+    } finally { await bloquearLoc(B01, 0); }
+  });
+  await test('[RN-283.14] (Fase 5, T5) o lote so na bloqueada em OUTRA prateleira (C01): L1 1 so em C01 (vence antes), L2 1 em A01 e 2 em B01, as duas bloqueadas; itens 1 e 2 juntos: a recusa nomeia C01 (a do motor), nada baixado', async () => {
+    const m = await material();
+    await entrar(m, C01.id, 1, 'L1'); await entrar(m, A01.id, 1, 'L2'); await entrar(m, B01.id, 2, 'L2');
+    await validade(m, 'L1', dia(30)); await validade(m, 'L2', dia(60));
+    const { R, ids } = await reqDireta([[m.id, 1], [m.id, 2]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1 }]); await separar(R, [{ item_id: ids[1], quantidade_separada: 2 }]);
+    await bloquearLoc(B01, 1); await bloquearLoc(C01, 1);
+    try {
+      assert.deepStrictEqual(await filaDe(R), [1, 0]);
+      await recusa(R, m, [{ item_id: ids[0], quantidade_atendida: 1 }, { item_id: ids[1], quantidade_atendida: 2 }],
+        `${m.nome}: Localização Z274C-01 está bloqueada`);
+    } finally { await bloquearLoc(B01, 0); await bloquearLoc(C01, 0); }
+  });
+  await test('[RN-283.15] (Fase 5) o S4 com a bloqueada em C01 (nao B01): mostra 2; entregar 3 recusa nomeando C01, nada baixado', async () => {
+    const m = await material();
+    await entrar(m, C01.id, 1, 'L1'); await entrar(m, A01.id, 2, 'L2');
+    const { R, ids } = await reqDireta([[m.id, 3]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 3 }]);
+    await bloquearLoc(C01, 1);
+    try {
+      assert.deepStrictEqual(await mostra(R, ids[0]), [2, 2, 2]);
+      await recusa(R, m, [{ item_id: ids[0], quantidade_atendida: 3 }], `${m.nome}: Localização Z274C-01 está bloqueada`);
+    } finally { await bloquearLoc(C01, 0); }
+  });
 
   terminou = true;
   console.log(`\n${passed} passou, ${failed} falhou\n`);

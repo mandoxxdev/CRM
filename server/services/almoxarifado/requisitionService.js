@@ -1462,6 +1462,9 @@ async function listarFilaSeparacao(db, user, opcoes = {}) {
     const divididoLote = dividirTetoDoLote(linhas.map((l) => ({ id: l.item_id, material_id: l.material_id, entregavel: l.entregavel,
       teto: tetosLote.has(l.item_id) ? tetosLote.get(l.item_id).teto : null,
       proprio: tetosLote.has(l.item_id) ? tetosLote.get(l.item_id).proprio : null })));
+    // Etapa 283 (Fase 5, T6): e as baixas automaticas em sequencia, como a porta as simula (o lote so na prateleira bloqueada).
+    // eslint-disable-next-line no-await-in-loop
+    await dividirAteABloqueadaNaFila(db, doReq, divididoLote);
     for (const l of linhas) l.entregavel = divididoLote.get(l.item_id);
 
     const etapas = [];
@@ -2759,10 +2762,14 @@ async function lotesAteABloqueada(db, materialId, saiuSimulado, parteQueFicaPorI
     LEFT JOIN localizacoes_almoxarifado lc ON lc.id = s.localizacao_id
     WHERE s.material_id = ? AND s.lote_id IS NOT NULL AND s.quantidade > ${Q.QTD_FOLGA} AND COALESCE(lc.bloqueada, 0) = 0
     GROUP BY s.lote_id`, [materialId])).map((r) => [Number(r.lote_id), num(r.q)]));
-  const lotes = fila.map((l) => {
+  // Fase 5 (T5): a ordem de VENCIMENTO de cada lote (a da fila antes de o lote so na bloqueada ir para o fim) — drenada a livre de um lote, a
+  // baixa seguinte refaz a fila e ele entra entre os so na bloqueada nessa ordem; manter a ordem da 1a fila nomeava a prateleira errada.
+  const fefo = new Map((await lotService.listarLotesDoMaterial(db, materialId, { apenasComSaldo: true })).map((l, i) => [Number(l.id), i]));
+  const lotes = fila.map((l, i) => {
     const t = tiradoPorLote.get(Number(l.lote_id)) || 0;
     const cap = Math.max(0, num(l.saldo) - t);
-    return { lote_id: Number(l.lote_id), cap, livre: Array.isArray(l.linhas) ? cap : Math.max(0, (fora.get(Number(l.lote_id)) || 0) - t) };
+    return { lote_id: Number(l.lote_id), cap, livre: Array.isArray(l.linhas) ? cap : Math.max(0, (fora.get(Number(l.lote_id)) || 0) - t),
+      fefo: fefo.has(Number(l.lote_id)) ? fefo.get(Number(l.lote_id)) : 1e9 + i };
   });
   const codigoDe = async (loteId) => {
     const linha = await dbGet(db, `SELECT lc.codigo FROM estoque_saldo_almoxarifado s
@@ -2783,17 +2790,29 @@ async function lotesAteABloqueada(db, materialId, saiuSimulado, parteQueFicaPorI
  */
 function simularAteABloqueada(lotes, pedacos) {
   for (let i = 0; i < pedacos.length; i++) {
-    let resta = Q.qtd(pedacos[i]);
-    const ordem = [...lotes.filter((l) => l.cap > Q.QTD_FOLGA && l.livre > Q.QTD_FOLGA),
-      ...lotes.filter((l) => l.cap > Q.QTD_FOLGA && l.livre <= Q.QTD_FOLGA)];
-    for (const l of ordem) {
-      if (resta <= Q.QTD_FOLGA) break;
-      if (l.livre <= Q.QTD_FOLGA) return { indice: i, lote_id: l.lote_id };
-      const t = Math.min(resta, l.cap);
-      l.livre = Math.max(0, l.livre - t);
-      l.cap = Math.max(0, l.cap - t);
-      resta = Q.qtd(resta - t);
-    }
+    const lote = baixarNaSimulacao(lotes, pedacos[i]);
+    if (lote !== null) return { indice: i, lote_id: lote };
+  }
+  return null;
+}
+
+/**
+ * Etapa 283 — UMA baixa automatica de `quantidade` sobre os lotes da simulacao: a fila refeita (os lotes com `livre` primeiro, os so na
+ * bloqueada por ultimo, cada grupo na ordem de vencimento — Fase 5, T5), cada lote cede ate o `cap` dele, a livre primeiro. -> o lote_id
+ * do lote so na bloqueada a que ela chega (o motor recusa), ou null. Muda `lotes`.
+ */
+function baixarNaSimulacao(lotes, quantidade) {
+  let resta = Q.qtd(quantidade);
+  const porVencimento = (a, b) => num(a.fefo) - num(b.fefo);
+  const ordem = [...lotes.filter((l) => l.cap > Q.QTD_FOLGA && l.livre > Q.QTD_FOLGA).sort(porVencimento),
+    ...lotes.filter((l) => l.cap > Q.QTD_FOLGA && l.livre <= Q.QTD_FOLGA).sort(porVencimento)];
+  for (const l of ordem) {
+    if (resta <= Q.QTD_FOLGA) break;
+    if (l.livre <= Q.QTD_FOLGA) return l.lote_id;
+    const t = Math.min(resta, l.cap);
+    l.livre = Math.max(0, l.livre - t);
+    l.cap = Math.max(0, l.cap - t);
+    resta = Q.qtd(resta - t);
   }
   return null;
 }
@@ -2824,7 +2843,60 @@ async function tetoAteABloqueada(db, item) {
   }
   const r = await lotesAteABloqueada(db, item.material_id, saiu, new Map([[Number(item.id), 0]]), tirado);
   const cabe = r ? cabeNumaBaixaAteABloqueada(r.lotes) : null;
-  return cabe === null ? null : { teto: Q.qtd(parte + cabe), proprio: parte };
+  if (cabe === null) return null;
+  // Fase 5 (T1): o item separado de OUTRAS prateleiras da caixa ('2p', Etapa 270) entrega primeiro por endereco — a porta nao faz esta
+  // previa para ele (Fase 2, achado 5), entao o teto tambem nao: sem isto o detalhe mostrava 2 (a parte de C01 sem lote ficava de fora) e a
+  // entrega aceitava 3.
+  if (partesEfetivas(item, (await lerPartesDaSeparacao(db, [item.id])).get(Number(item.id)) || []).length) return null;
+  return { teto: Q.qtd(parte + cabe), proprio: parte };
+}
+
+/**
+ * Etapa 283 (Fase 5, T6) — o entregavel da Fila entre os itens do MESMO material de uma requisicao, pela simulacao da porta
+ * (`simularAteABloqueada`): o um clique de cada item tira da guarda dele, e as partes automaticas sao baixas em sequencia, na ordem do
+ * pedido — a baixa de um item drena a prateleira livre de um lote e a do seguinte o encontra so na bloqueada. `dividirTetoDoLote` divide um
+ * teto somado (o do item sozinho) e a Fila mostrava 4 e 1 que, juntos, a porta recusava (a 2a baixa chegava ao lote so na bloqueada).
+ * Cada item leva ate o que UMA baixa alcanca depois das anteriores. Fora (como a porta): material sem controle de lote, com serie, ou com
+ * um item separado de outras prateleiras ('2p'). `itens` sao as linhas cruas da Fila desta requisicao; `entregavel` Map(id -> numero),
+ * que so diminui. So le.
+ */
+async function dividirAteABloqueadaNaFila(db, itens, entregavel) {
+  const porMaterial = new Map();
+  for (const i of itens || []) {
+    if (Number(i.controle_lote) !== 1 || Number(i.controle_serie) === 1) continue;
+    const k = Number(i.material_id);
+    if (!porMaterial.has(k)) porMaterial.set(k, []);
+    porMaterial.get(k).push(i);
+  }
+  for (const [mid, doMat] of porMaterial) {
+    if (doMat.filter((i) => num(entregavel.get(i.id)) > Q.QTD_FOLGA).length < 2) continue;
+    // eslint-disable-next-line no-await-in-loop
+    const partes = await lerPartesDaSeparacao(db, doMat.map((i) => i.id));
+    if (doMat.some((i) => partesEfetivas(i, partes.get(Number(i.id)) || []).length)) continue;
+    const saiu = new Map(); const fica = new Map(); const tirado = new Map(); const comOrigem = new Map();
+    for (const i of doMat) {
+      const parte = Q.qtd(Math.min(parteDaOrigem(i), Math.max(0, getSeparado(i) - getEntregue(i))));
+      const co = Q.qtd(Math.min(parte, Math.max(0, num(entregavel.get(i.id)))));
+      comOrigem.set(i.id, co);
+      fica.set(Number(i.id), Q.qtd(Math.max(0, parte - co)));
+      if (co > Q.QTD_FOLGA) {
+        saiu.set(Number(i.id), co);
+        if (i.lote_separacao_id) tirado.set(Number(i.lote_separacao_id), Q.qtd((tirado.get(Number(i.lote_separacao_id)) || 0) + co));
+      }
+    }
+    // eslint-disable-next-line no-await-in-loop
+    const r = await lotesAteABloqueada(db, mid, saiu, fica, tirado);
+    if (!r) continue;
+    for (const i of doMat) {
+      const co = comOrigem.get(i.id);
+      let auto = Q.qtd(Math.max(0, num(entregavel.get(i.id)) - co));
+      const cabe = cabeNumaBaixaAteABloqueada(r.lotes);
+      if (cabe !== null) auto = Q.qtd(Math.min(auto, cabe));
+      if (auto > Q.QTD_FOLGA) baixarNaSimulacao(r.lotes, auto);
+      entregavel.set(i.id, Q.qtd(co + auto));
+    }
+  }
+  return entregavel;
 }
 
 /**
