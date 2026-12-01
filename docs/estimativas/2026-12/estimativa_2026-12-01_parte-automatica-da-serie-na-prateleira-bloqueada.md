@@ -18,7 +18,14 @@ Medido antes (Fase 0, sobre `9c2670a8`, sonda pela rota no scratchpad `e292/repr
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | A entrega de item com serie recusa antes de tirar qualquer peca do estoque | 1h15 | fatia no motor ~1h15 a 1h30; a 289 (mesma familia, mesma funcao) 45min a parte do servidor | 1h15 | Etapa 292, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa292-parte-automatica-da-serie-na-prateleira-bloqueada.md` | — | — | — | — |
+| 1 | A entrega de item com serie recusa antes de tirar qualquer peca do estoque | 1h15 | fatia no motor ~1h15 a 1h30; a 289 (mesma familia, mesma funcao) 45min a parte do servidor | 1h15 | Etapa 292, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa292-parte-automatica-da-serie-na-prateleira-bloqueada.md` | horas.js, grupo "Etapa 292" | 0,6 h | 45min | `4047e594`, `f53b0815`, `7aa25917`, `ad6d9c91`, `4729f067` |
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 292=Etapa 292|parte automatica da serie|parte-automatica-da-serie"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,6 h pelo horas.js (grupo "Etapa 292", depois do commit de fechamento `4729f067`) -> 45min (arredondado para cima). Estimado
+1h15, realizado 45min: abaixo da regua, como a 289 (a simulacao da 289 so ganhou um laco; as revisoes rodaram em paralelo com o codigo e a
+documentacao); a espera da suite (~1h, sozinha) e a diferencial nao entram no horas.js. Conclusao para o WhatsApp:
+`conclusao_2026-12-01_parte-automatica-da-serie-na-prateleira-bloqueada.txt`.
