@@ -18,10 +18,17 @@ Medido antes (Fase 0, sobre `8e2bc3b8`, sondas pela rota no scratchpad):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | A entrega recusa antes de tirar qualquer peca do estoque | 1h30 | fatia no motor ~1h15 a 1h30; a 283 (mesma conferencia) e a 287 (1 h o pacote) | 1h30 | Etapa 288, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa288-entrega-de-duas-prateleiras.md` | — | — | — | — |
-| 2 | A janela de entrega sugere para essa peca so o que sai | 45min | fatia de tela/leitura ~45 min, mesma simulacao | 45min | idem | — | — | — | — |
+| 1 | A entrega recusa antes de tirar qualquer peca do estoque | 1h30 | fatia no motor ~1h15 a 1h30; a 283 (mesma conferencia) e a 287 (1 h o pacote) | 1h30 | Etapa 288, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa288-entrega-de-duas-prateleiras.md` | horas.js, grupo "Etapa 288" | 0,67 h (rateio do pacote) | 45min | `a295dd54`, `ea304a0e`, `44e7c754`, `0472e1a2`, `4e6d17e3` |
+| 2 | A janela de entrega sugere para essa peca so o que sai | 45min | fatia de tela/leitura ~45 min, mesma simulacao | 45min | idem | horas.js, grupo "Etapa 288" | 0,33 h (rateio do pacote) | 30min | `ea304a0e`, `0472e1a2`, `4e6d17e3` |
 
 As duas rodam no mesmo pacote (mesma simulacao); no fechamento a execucao do pacote e rateada pela estimada.
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 288=Etapa 288|duas prateleiras|entrega-de-duas-prateleiras"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 1 h pelo horas.js (o pacote inteiro, grupo "Etapa 288", depois do commit de fechamento `4e6d17e3`), rateada pela estimada
+(1h30 : 45min) -> 0,67 h e 0,33 h -> 45min e 30min (arredondado para cima). Estimado 2h15, realizado 1h15: abaixo da regua, como a 287 (mesmo
+pacote: a simulacao reusou a conta da entrega, e as revisoes rodaram em paralelo com a documentacao); a espera das suites (~1h, sozinhas) nao entra no
+horas.js. Conclusao para o WhatsApp: `conclusao_2026-12-01_entrega-de-duas-prateleiras.txt`.
