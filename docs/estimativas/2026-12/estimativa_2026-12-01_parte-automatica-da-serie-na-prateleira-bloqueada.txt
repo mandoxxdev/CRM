@@ -1,0 +1,9 @@
+*Planejamento — Almoxarifado: entrega de item com série que passa do que foi separado*
+_01/12/2026_
+
+*1. A entrega de item com série recusa antes de tirar qualquer peça do estoque*
+Quando um item com série é entregue em quantidade maior do que a separada numa prateleira, o que passa sai pelo lote das séries marcadas. Se, depois de tirar a parte separada, esse lote só tiver peças numa prateleira bloqueada, a entrega era recusada só depois de a parte separada já ter saído do estoque, deixando a entrega pela metade no histórico. A conferência feita antes da baixa passa a incluir esse caso: a recusa vem antes, com a mesma mensagem, e nada sai do estoque. O que a entrega já aceitava continua aceito.
+Tempo estimado: *1h15*
+
+*Total estimado: 1h15*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
