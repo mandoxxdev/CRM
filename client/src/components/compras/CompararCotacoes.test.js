@@ -293,3 +293,118 @@ describe('Etapa 305 — Exportar a comparação', () => {
     expect(folhas[0].data[0]['Fornecedor do menor preço']).toBe('Unidades diferentes — compare com cuidado');
   });
 });
+
+/**
+ * Etapa 306 (RN-306.01 a 04, B105) — imprimir a comparação pelo navegador. O `window.print` é espionado; a folha (o CSS de impressão)
+ * é conferida lendo `CompararCotacoes.css` — o jsdom não aplica `@media print`.
+ */
+describe('Etapa 306 — Imprimir a comparação', () => {
+  const CLASSE = 'imprimir-comparacao-cotacoes';
+  let print;
+  beforeEach(() => { print = jest.fn(); window.print = print; });
+  const hojeBR = () => {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+  };
+  const impressoEm = () => porTestId('comparar-impresso-em');
+
+  test('(306t1) RN-306.01/02/04 com a tabela: o botao chama window.print uma vez, com a hora da impressao; nada no servidor', async () => {
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,3042');
+    const botao = porTestId('btn-imprimir-comparacao');
+    expect(botao.textContent.trim()).toBe('Imprimir');
+    expect(botao.getAttribute('title')).toBe('Imprimir a comparação ou salvar em PDF');
+    expect(impressoEm()).toBeNull();
+    await act(async () => { botao.click(); });
+    expect(print).toHaveBeenCalledTimes(1);
+    expect(impressoEm().textContent).toMatch(new RegExp(`^Impresso em ${hojeBR()} às [0-9]{2}:[0-9]{2}$`));
+    expect(impressoEm().className).toBe('comparar-so-impressao');
+    // a mesma tabela da tela (RN-306.04): nada some nem e recalculado
+    expect(porTestId('tabela-comparacao')).not.toBeNull();
+    expect(porTestId('menor-preco-30401-3042')).not.toBeNull();
+    expect([api.post.mock.calls.length, toast.success.mock.calls.length, toast.error.mock.calls.length]).toEqual([0, 0, 0]);
+  });
+
+  test('(306t2) RN-306.01 sem tabela (quantidade invalida, falha, carregando) nao ha botao; com a tabela ha', async () => {
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041');
+    expect(porTestId('btn-imprimir-comparacao')).toBeNull();
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,9999');
+    expect([porTestId('comparar-erro').textContent, porTestId('btn-imprimir-comparacao')]).toEqual([LITERAL_FALHA, null]);
+    api.get.mockImplementation(() => new Promise(() => {}));
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,3042');
+    expect([container.textContent.includes('Carregando...'), porTestId('btn-imprimir-comparacao')]).toEqual([true, null]);
+  });
+
+  test('(306t3) RN-306.02 Ctrl+P (beforeprint) tambem poe a hora da impressao, sem passar pelo botao', async () => {
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,3042');
+    expect(impressoEm()).toBeNull();
+    act(() => { window.dispatchEvent(new Event('beforeprint')); });
+    expect(impressoEm().textContent).toMatch(new RegExp(`^Impresso em ${hojeBR()} às [0-9]{2}:[0-9]{2}$`));
+    expect(print).not.toHaveBeenCalled();
+  });
+
+  test('(306t4) RN-306.03 o html tem a classe da impressao so com a tela aberta; a barra e a frase "Só consulta" nao saem na folha', async () => {
+    const adicionar = jest.spyOn(window, 'addEventListener');
+    const remover = jest.spyOn(window, 'removeEventListener');
+    await renderizarEm('/compras/cotacoes/comparar?ids=3041,3042');
+    expect(document.documentElement.classList.contains(CLASSE)).toBe(true);
+    const semImpressao = [...container.querySelectorAll('.comparar-sem-impressao')];
+    expect(semImpressao.some((el) => el.contains(porTestId('btn-imprimir-comparacao')))).toBe(true);
+    expect(semImpressao.some((el) => el.contains(porTestId('btn-exportar-comparacao')))).toBe(true);
+    expect(semImpressao.some((el) => el.contains(porTestId('comparar-voltar')))).toBe(true);
+    expect(semImpressao.some((el) => /Só consulta/.test(el.textContent))).toBe(true);
+    expect(semImpressao.some((el) => el.contains(porTestId('tabela-comparacao')))).toBe(false);
+    await act(async () => { navegar('/compras/cotacoes'); });
+    await esperarEfeitos();
+    expect(porTestId('comparar-cotacoes')).toBeNull();
+    expect(document.documentElement.classList.contains(CLASSE)).toBe(false);
+    // e o ouvinte do Ctrl+P saiu junto: o mesmo que entrou
+    const entrou = adicionar.mock.calls.filter((c) => c[0] === 'beforeprint').map((c) => c[1]);
+    const saiu = remover.mock.calls.filter((c) => c[0] === 'beforeprint').map((c) => c[1]);
+    expect(entrou.length).toBeGreaterThan(0);
+    expect(entrou.every((fn) => saiu.includes(fn))).toBe(true);
+    adicionar.mockRestore(); remover.mockRestore();
+  });
+
+  test('(306t5) RN-306.03 o CSS de impressao: so com a classe no html, folha inteira (sem altura fixa nem rolagem), A4 deitada', () => {
+    const css = require('fs').readFileSync(require('path').join(__dirname, 'CompararCotacoes.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '');
+    const ini = css.indexOf('@media print');
+    expect(ini).toBeGreaterThanOrEqual(0);
+    let i = css.indexOf('{', ini) + 1; let nivel = 1; const comeco = i;
+    while (nivel > 0) { if (css[i] === '{') nivel += 1; if (css[i] === '}') nivel -= 1; i += 1; }
+    const print = css.slice(comeco, i - 1);
+    const regras = [...print.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), corpo: m[2] }));
+    expect(regras.length).toBeGreaterThan(3);
+    // toda regra de impressao vale so com a classe no html (o CSS fica na pagina depois que se sai da tela)
+    for (const r of regras) {
+      for (const s of r.sel.split(',')) expect([s.trim(), (s.trim() === `html.${CLASSE}` || s.trim().startsWith(`html.${CLASSE} `))]).toEqual([s.trim(), true]);
+    }
+    const corpoDe = (alvo) => regras.filter((r) => r.sel.split(',').some((s) => s.trim() === `html.${CLASSE}${alvo ? ` ${alvo}` : ''}`))
+      .map((r) => r.corpo).join(';');
+    for (const some of ['.sidebar', '.mobile-topbar', '.orion-version-badge', '.mobile-menu-toggle', '.sidebar-overlay', '.bim', '.Toastify',
+      '.comparar-sem-impressao']) {
+      expect([some, /display:\s*none\s*!important/.test(corpoDe(some))]).toEqual([some, true]);
+    }
+    for (const solto of ['', 'body', '#root', '.layout', '.layout .main-content']) {
+      const c = corpoDe(solto);
+      for (const dec of [/height:\s*auto/, /max-height:\s*none/, /overflow:\s*visible/, /margin:\s*0/, /max-width:\s*none/,
+        /[^-]width:\s*auto/, /padding:\s*0/, /!important/]) {
+        expect([solto, String(dec), dec.test(c)]).toEqual([solto, String(dec), true]);
+      }
+    }
+    expect(/overflow:\s*visible/.test(corpoDe('.comparar-cotacoes .table-container'))).toBe(true);
+    expect(/display:\s*block/.test(corpoDe('.comparar-so-impressao'))).toBe(true);
+    // fora da impressao a linha da hora fica escondida; a pagina deitada tem nome (nao deita a impressao de outras telas)
+    const foraDoPrint = css.slice(0, ini) + css.slice(i);
+    expect(/\.comparar-so-impressao\s*\{[^}]*display:\s*none/.test(foraDoPrint)).toBe(true);
+    expect(/@page\s+comparacao-cotacoes\s*\{[^}]*size:\s*A4 landscape/.test(css)).toBe(true);
+    expect(/@page\s*\{/.test(css)).toBe(false);
+    expect(/page:\s*comparacao-cotacoes/.test(corpoDe('body'))).toBe(true);
+    // a letra menor ganha do apple-desktop.css (`html .layout .data-table td { font-size: 13.5px !important }`)
+    expect(/font-size:\s*10px\s*!important/.test(corpoDe('.layout .comparar-cotacoes .data-table td'))).toBe(true);
+    // o fundo do menor preco: as duas grafias (o teste le o arquivo cru, sem o prefixo que o build poria)
+    const fundo = corpoDe('.layout .comparar-cotacoes .data-table td');
+    expect([/-webkit-print-color-adjust:\s*exact/.test(fundo), /[^-]print-color-adjust:\s*exact/.test(fundo)]).toEqual([true, true]);
+  });
+});

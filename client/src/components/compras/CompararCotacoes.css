@@ -1,0 +1,75 @@
+/*
+ * Etapa 306 (RN-306.02/03, B105) — a folha impressa da comparacao de cotacoes, pelo navegador (molde de Frota -> Relatorios).
+ * Toda regra de impressao vale so com a classe `imprimir-comparacao-cotacoes` no <html>, que a tela poe enquanto esta aberta: o CSS
+ * de um modulo carregado sob demanda continua na pagina depois que se sai da tela, e sem a classe ele mexeria na impressao das outras.
+ * Tudo com !important e seletor comprido: index.css, Layout.css e apple-desktop.css ja tem regras !important ou mais especificas.
+ */
+.comparar-so-impressao { display: none; }
+
+@page comparacao-cotacoes { size: A4 landscape; margin: 10mm; }
+
+@media print {
+  html.imprimir-comparacao-cotacoes .sidebar,
+  html.imprimir-comparacao-cotacoes .mobile-topbar,
+  html.imprimir-comparacao-cotacoes .orion-version-badge,
+  html.imprimir-comparacao-cotacoes .mobile-menu-toggle,
+  html.imprimir-comparacao-cotacoes .sidebar-overlay,
+  html.imprimir-comparacao-cotacoes .bim,
+  html.imprimir-comparacao-cotacoes .Toastify,
+  html.imprimir-comparacao-cotacoes .comparar-sem-impressao { display: none !important; }
+
+  /* index.css prende html, body e #root em 100vh com overflow hidden, e Layout.css prende .layout e .main-content na altura da
+     janela (e na margem do menu): sem isto a folha sai cortada na primeira pagina e com uma faixa em branco do lado. */
+  html.imprimir-comparacao-cotacoes,
+  html.imprimir-comparacao-cotacoes body,
+  html.imprimir-comparacao-cotacoes #root,
+  html.imprimir-comparacao-cotacoes .layout,
+  html.imprimir-comparacao-cotacoes .layout .main-content {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+    transition: none !important;
+  }
+  /* A caixa de 1600px com 40px de respiro que o apple-desktop.css da a filha de .main-content (seletor com nove :not, que so um
+     :not(#id) supera) tiraria 80px da folha deitada. */
+  html.imprimir-comparacao-cotacoes .layout .main-content > *:not(#comparar-cotacoes-nunca) {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  /* A4 deitada: pagina com nome, para nao deitar a impressao das outras telas */
+  html.imprimir-comparacao-cotacoes body { page: comparacao-cotacoes; }
+
+  html.imprimir-comparacao-cotacoes .comparar-cotacoes { padding: 0 !important; margin: 0 !important; }
+  /* a entrada animada da tabela (index.css, opacidade de 0 a 1) nao pode estar no meio quando a folha e montada */
+  html.imprimir-comparacao-cotacoes .comparar-cotacoes .table-container,
+  html.imprimir-comparacao-cotacoes .comparar-cotacoes .data-table { overflow: visible !important; animation: none !important; opacity: 1 !important; }
+  html.imprimir-comparacao-cotacoes .comparar-so-impressao { display: block !important; margin: 0 0 6px !important; font-size: 11px !important; }
+
+  html.imprimir-comparacao-cotacoes .layout .comparar-cotacoes .data-table { font-size: 10px !important; width: 100% !important; border-collapse: collapse !important; }
+  html.imprimir-comparacao-cotacoes .layout .comparar-cotacoes .data-table th,
+  html.imprimir-comparacao-cotacoes .layout .comparar-cotacoes .data-table td {
+    font-size: 10px !important;
+    padding: 3px 5px !important;
+    border: 1px solid #999 !important;
+    color: #000 !important;
+  }
+  html.imprimir-comparacao-cotacoes .layout .comparar-cotacoes .data-table tr,
+  html.imprimir-comparacao-cotacoes .layout .comparar-cotacoes .data-table td { break-inside: avoid; }
+  html.imprimir-comparacao-cotacoes .layout .comparar-cotacoes .data-table thead { display: table-header-group; }
+  /* o rodape (itens cotados, valor total) sai uma vez, no fim, e nao repetido no pe de cada folha */
+  html.imprimir-comparacao-cotacoes .layout .comparar-cotacoes .data-table tfoot { display: table-row-group; }
+  /* o fundo verde do menor preco sai na folha (o navegador tira fundos por padrao) */
+  html.imprimir-comparacao-cotacoes .layout .comparar-cotacoes .data-table td,
+  html.imprimir-comparacao-cotacoes .layout .comparar-cotacoes .status-badge {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  html.imprimir-comparacao-cotacoes .layout .comparar-cotacoes a { color: inherit !important; text-decoration: none !important; }
+}

@@ -4,15 +4,17 @@
  * nada é gravado (B99). A conta mora em `comparacaoDeCotacoes.js`.
  */
 import React, { useEffect, useMemo, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FiDownload } from 'react-icons/fi';
+import { FiDownload, FiPrinter } from 'react-icons/fi';
 import api from '../../services/api';
 import { exportMultipleSheets } from '../../utils/exportExcel';
 import {
   montarComparacao, planilhaDaComparacao, MIN_COMPARAR, MAX_COMPARAR,
   LITERAL_NAO_COTADO, LITERAL_SEM_PRECO, LITERAL_UNIDADES_DIFERENTES,
 } from './comparacaoDeCotacoes';
+import './CompararCotacoes.css';
 
 export const LITERAL_QUANTIDADE = 'Escolha de 2 a 6 cotações na aba Cotações para comparar.';
 export const LITERAL_FALHA = 'Não foi possível carregar as cotações para comparar.';
@@ -22,6 +24,12 @@ export const LITERAL_MENOR_PRECO = 'menor preço';
 export const LITERAL_VENCIDA = 'Vencida';
 export const LITERAL_SEM_ITENS = 'Cotação sem itens — só o valor total';
 export const LITERAL_VOLTAR = 'Voltar para Cotações';
+// Etapa 306 (RN-306.02/03): a hora da folha impressa e a classe que liga o CSS de impressão (no <html>, só com a tela aberta).
+export const LITERAL_IMPRESSO_EM = (d) => {
+  const p = (n) => String(n).padStart(2, '0');
+  return `Impresso em ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} às ${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+export const CLASSE_IMPRESSAO = 'imprimir-comparacao-cotacoes';
 
 const ROTULO_STATUS = { aprovado: 'Aprovado', rejeitado: 'Rejeitado', cancelado: 'Cancelado' };
 
@@ -95,6 +103,24 @@ const CompararCotacoes = () => {
     }
   };
   const mostraTabela = quantidadeValida && !falhou && Boolean(comparacao);
+
+  // Etapa 306 (RN-306.02/03, B105): imprimir pelo navegador. A hora entra na folha pelo clique e pelo `beforeprint` (Ctrl+P), de
+  // forma síncrona (`flushSync`) para estar no DOM quando o navegador monta a folha. A classe no <html> e o ouvinte saem juntos.
+  const [impressoEm, setImpressoEm] = useState(null);
+  useEffect(() => {
+    const raiz = document.documentElement;
+    raiz.classList.add(CLASSE_IMPRESSAO);
+    const antesDeImprimir = () => flushSync(() => setImpressoEm(new Date()));
+    window.addEventListener('beforeprint', antesDeImprimir);
+    return () => {
+      window.removeEventListener('beforeprint', antesDeImprimir);
+      raiz.classList.remove(CLASSE_IMPRESSAO);
+    };
+  }, []);
+  const imprimir = () => {
+    flushSync(() => setImpressoEm(new Date()));
+    window.print();
+  };
 
   let corpo;
   if (!quantidadeValida) {
@@ -187,10 +213,16 @@ const CompararCotacoes = () => {
   }
 
   return (
-    <div className="compras-container" data-testid="comparar-cotacoes">
+    <div className="compras-container comparar-cotacoes" data-testid="comparar-cotacoes">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
         <h2 style={{ margin: 0 }}>Comparar cotações</h2>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div className="comparar-sem-impressao" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          {mostraTabela && (
+            <button type="button" className="btn-secondary" data-testid="btn-imprimir-comparacao"
+              title="Imprimir a comparação ou salvar em PDF" onClick={imprimir}>
+              <FiPrinter /> Imprimir
+            </button>
+          )}
           {mostraTabela && (
             <button type="button" className="btn-secondary" data-testid="btn-exportar-comparacao"
               title="Exportar para Excel" onClick={exportar}>
@@ -200,7 +232,10 @@ const CompararCotacoes = () => {
           {voltar}
         </div>
       </div>
-      <p style={{ marginTop: 0 }}>Só consulta: nada é gravado. O menor preço unitário de cada material aparece destacado.</p>
+      <p className="comparar-sem-impressao" style={{ marginTop: 0 }}>Só consulta: nada é gravado. O menor preço unitário de cada material aparece destacado.</p>
+      {impressoEm && (
+        <p className="comparar-so-impressao" data-testid="comparar-impresso-em">{LITERAL_IMPRESSO_EM(impressoEm)}</p>
+      )}
       {corpo}
     </div>
   );
