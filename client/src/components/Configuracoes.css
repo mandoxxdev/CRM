@@ -144,6 +144,12 @@
   grid-column: 1 / -1;
 }
 
+/* Frota Etapa 12 (C28): aviso embaixo de um campo (CEP incompleto). Nao bloqueia o salvar. */
+.config-aviso-campo {
+  color: #b45309;
+  font-size: 0.8rem;
+}
+
 .config-item label {
   font-weight: 600;
   color: var(--gmp-text-light);

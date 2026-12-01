@@ -17,6 +17,13 @@ function textoDoPeriodo({ data_inicio: ini, data_fim: fim } = {}) {
   return 'Período: tudo';
 }
 
+// Frota Etapa 12 (E15, RN-F12.08): as duas datas e a inicial depois da final -> o aviso (o mesmo texto do servidor, RN-F12.06); senao ''.
+// Compara o texto AAAA-MM-DD do <input type="date"> (a ordem do texto e a do calendario).
+export function avisoDoPeriodoInvertido({ data_inicio: ini, data_fim: fim } = {}) {
+  if (!ini || !fim || ini <= fim) return '';
+  return `A data inicial (${dataBr(ini)}) é depois da data final (${dataBr(fim)}). Corrija o período.`;
+}
+
 // Frota Etapa 4 (RN-F4.04, achado 7): a maquina mostra o horimetro em horas, o carro o km; nulo, "-".
 function medicaoAtual(r) {
   if (r.tipo_medicao === 'horimetro') return r.horimetro_atual != null ? horas(r.horimetro_atual) : '-';
@@ -33,6 +40,8 @@ const FrotasRelatorios = () => {
 
   // Frota Etapa 1 (T7, RN-F1.18): a planilha no formato da que a empresa usa hoje, com o periodo desta tela.
   const exportar = async () => {
+    const invertido = avisoDoPeriodoInvertido(periodo); // RN-F12.08: nao baixa com o periodo invertido
+    if (invertido) { toast.error(invertido); return; }
     setExportando(true);
     try {
       await baixarPlanilhaFrota(periodo);
@@ -51,6 +60,7 @@ const FrotasRelatorios = () => {
   // `carga` descarta a resposta de uma carga velha (a carga roda a cada data digitada) — o periodo mostrado e o da ultima.
   const carga = useRef(0);
   const load = useCallback(async () => {
+    if (avisoDoPeriodoInvertido(periodo)) return; // RN-F12.08: nao pede; as tabelas ficam as do ultimo periodo aplicado
     const minha = ++carga.current;
     setLoading(true);
     const params = {};
@@ -118,6 +128,11 @@ const FrotasRelatorios = () => {
         />
         <button type="button" className="frotas-btn frotas-btn-primary frotas-btn-sm" onClick={load}>Filtrar período</button>
       </div>
+      {avisoDoPeriodoInvertido(periodo) && (
+        <p className="frotas-aviso-linha frotas-periodo-invertido" role="alert" data-testid="periodo-invertido">
+          {avisoDoPeriodoInvertido(periodo)}
+        </p>
+      )}
       {/* fora da barra: a barra some na impressao (Frotas.css @media print), e o relatorio impresso precisa dizer o periodo */}
       <p className="frotas-periodo-aplicado" data-testid="periodo-aplicado">{textoDoPeriodo(periodoAplicado)}</p>
 

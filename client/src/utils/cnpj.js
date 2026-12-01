@@ -39,6 +39,15 @@ export function formatarCNPJCompleto(valor) {
   return bruto;
 }
 
+/**
+ * Máscara de CEP a cada tecla (Frota Etapa 12, C28): só números, até 8, com o traço depois do 5º — "09844", "09844-1", "09844-100".
+ * Colar "CEP: 09844100" vira "09844-100". Diferente de `formatarCEP`, que deixa o que não tem 8 dígitos como veio.
+ */
+export function mascararCEPDigitando(valor) {
+  const d = somenteDigitos(String(valor ?? '')).slice(0, 8);
+  return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
+}
+
 /** 00000-000 quando há 8 dígitos; qualquer outra coisa volta como veio. */
 export function formatarCEP(valor) {
   const bruto = String(valor ?? '');

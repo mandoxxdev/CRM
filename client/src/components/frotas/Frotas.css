@@ -529,6 +529,7 @@
 @media print {
   .frotas-header-actions,
   .frotas-toolbar,
+  .frotas-periodo-invertido,
   .frotas-breadcrumb,
   .sidebar,
   .frotas-quick-links { display: none !important; }

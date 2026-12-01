@@ -13,6 +13,7 @@ import ConfigTemplateProposta from './ConfigTemplateProposta';
 import Tabs from './ui/Tabs';
 import ModuleLoading from './ModuleLoading';
 import { mascararTelefoneDigitando, mascararTelefoneCompleto } from '../utils/telefone';
+import { formatarCEP, mascararCEPDigitando, somenteDigitos } from '../utils/cnpj';
 import './Configuracoes.css';
 
 // Etapa 36 (RN-36.04/05): as telas de configuracao do almoxarifado e da producao sao
@@ -135,6 +136,10 @@ const Configuracoes = () => {
           ...dados.empresa,
           empresa_telefone: mascararTelefoneCompleto(dados.empresa.empresa_telefone),
         };
+      }
+      // Frota Etapa 12 (C28, RN-F12.10): o CEP gravado com 8 digitos abre formatado; outro valor, como esta (o aviso aparece)
+      if (dados?.empresa && typeof dados.empresa.empresa_cep === 'string') {
+        dados.empresa = { ...dados.empresa, empresa_cep: formatarCEP(dados.empresa.empresa_cep) };
       }
       // Etapa 21 (RN-07): o GET agora devolve '********' (ou '') para `email_smtp_pass`. O campo
       // NAO recebe esse valor — so o booleano que escolhe o placeholder. Testa por "nao vazio" e
@@ -370,8 +375,14 @@ const Configuracoes = () => {
                 <input
                   type="text"
                   value={configs.empresa?.empresa_cep || ''}
-                  onChange={(e) => handleChange('empresa', 'empresa_cep', e.target.value)}
+                  onChange={(e) => handleChange('empresa', 'empresa_cep', mascararCEPDigitando(e.target.value))}
+                  placeholder="00000-000"
+                  inputMode="numeric"
                 />
+                {/* Frota Etapa 12 (C28, RN-F12.10): o CEP incompleto sai da linha da origem da Frota; o aviso diz por que */}
+                {configs.empresa?.empresa_cep && somenteDigitos(configs.empresa.empresa_cep).length !== 8 && (
+                  <small className="config-aviso-campo" role="alert">CEP incompleto: digite os 8 números.</small>
+                )}
               </div>
               <div className="config-item">
                 <label>Telefone</label>
