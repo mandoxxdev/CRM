@@ -49,7 +49,16 @@ function mesclarNasObservacoes(observacoesAtual, especificacoes) {
   return { texto: JSON.stringify({ ...base, especificacoes_tecnicas: especificacoes }) };
 }
 
-const dbGet = (db, sql, p) => new Promise((res, rej) => db.get(sql, p, (e, r) => (e ? rej(e) : res(r))));
+function jaGravado(observacoesAtual, especificacoes) {
+  try {
+    const lido = JSON.parse(observacoesAtual);
+    return objetoSimples(lido) && JSON.stringify(lido.especificacoes_tecnicas) === JSON.stringify(especificacoes);
+  } catch (e) {
+    return false;
+  }
+}
+
+const dbGet =(db, sql, p) => new Promise((res, rej) => db.get(sql, p, (e, r) => (e ? rej(e) : res(r))));
 const dbRun = (db, sql, p) => new Promise((res, rej) => db.run(sql, p, function feito(e) { if (e) rej(e); else res(this); }));
 
 /**
@@ -63,6 +72,11 @@ async function gravarEspecificacoesDoItem({ db, osId, itemId, corpo, ganchoAposL
   // RN-290.05 (Fase 2 I1): a tela manda o texto de observacoes que ela carregou; se o item mudou desde entao (outra pessoa salvou), 409 —
   // sem isso a segunda gravacao, que leva o conjunto inteiro, apagaria em silencio a primeira.
   if (v.temLidas && (item.observacoes === undefined ? null : item.observacoes) !== v.lidas) {
+    // Fase 5 (achado 3): o mesmo pedido repetido (a camada de comunicacao da tela repete uma vez depois de erro de rede, e a 1a pode ter
+    // gravado) nao e "outra pessoa" — o gravado ja e o que foi mandado: 200 sem gravar de novo, com o texto atual como base.
+    if (jaGravado(item.observacoes, v.especificacoes)) {
+      return { status: 200, body: { message: MSG_OK, especificacoes_tecnicas: v.especificacoes, observacoes: item.observacoes } };
+    }
     return { status: 409, body: { error: MSG_CONCORRENTE } };
   }
   const m = mesclarNasObservacoes(item.observacoes, v.especificacoes);

@@ -37,6 +37,8 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
   const loadPropostaEItens = async () => {
     try {
       let itensParaProcessar = [];
+      // Fase 5 (achado 5): a falha ao ler os itens da OS nao e "os itens vem da proposta"
+      let falhouItensDaOs = false;
 
       // Primeiro tentar buscar itens da OS (os_itens)
       try {
@@ -76,6 +78,7 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
         }
       } catch (error) {
         console.log('Itens da OS não encontrados, tentando buscar da proposta...');
+        falhouItensDaOs = true;
       }
 
       setOrigemItens(itensParaProcessar.length > 0 ? 'os' : null);
@@ -89,7 +92,7 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
           
           if (propostaData.itens && propostaData.itens.length > 0) {
             itensParaProcessar = propostaData.itens;
-            setOrigemItens('proposta');
+            setOrigemItens(falhouItensDaOs ? 'erro' : 'proposta');
           }
         } catch (error) {
           console.error('Erro ao buscar proposta:', error);
@@ -214,6 +217,8 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
   };
 
   const handleEditarEspecificacao = (itemIndex, campo, valor) => {
+    // Fase 5 (achado 1): editar com o salvar em andamento perdia a edicao (o fim do salvar desmarcava o item)
+    if (salvandoRef.current) return;
     const novosItens = [...itensComEspecificacoes];
     if (!novosItens[itemIndex].especificacoes_tecnicas) {
       novosItens[itemIndex].especificacoes_tecnicas = {};
@@ -281,6 +286,11 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
   };
 
   const handleGerarPDF = async () => {
+    // Fase 5 (achado 2): o PDF sai do que esta gravado — com alteracao nao salva, ele sairia sem ela dizendo "gerado com sucesso"
+    if (itensComEspecificacoes.some((it) => it._editado)) {
+      toast.warning('Há alterações não salvas nas especificações: clique em SALVAR ALTERAÇÕES antes de gerar o PDF.');
+      return;
+    }
     if (!os || !os.id) {
       toast.error('OS não encontrada');
       return;
@@ -429,6 +439,7 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
                   ) : (
                     <span
                       onClick={() => {
+                        if (salvandoRef.current) return;
                         setEditandoItem(campo.key);
                         setItemEditandoIndex(itemIndex);
                       }}
@@ -610,6 +621,11 @@ const OSDetalhesForm = ({ os, onClose, isFromComercial = false }) => {
           {itensComEspecificacoes.length > 0 && (
             <div className="preview-os-itens">
               <h3>Itens para Fabricação</h3>
+              {origemItens === 'erro' && (
+                <p className="os-detalhes-aviso-leitura">
+                  Não foi possível carregar os itens desta OS: as especificações abaixo são as da proposta, só para consulta. Recarregue a tela para editar.
+                </p>
+              )}
               {origemItens === 'proposta' && (
                 <p className="os-detalhes-aviso-leitura">
                   Os itens desta OS vêm da proposta: as especificações são só para consulta.

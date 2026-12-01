@@ -44,14 +44,15 @@ function portaLivre() {
 const SEED = { email: 'e290osseed@t.com', senha: 'E290osseed!senha' };
 process.on('exit', () => { try { if (filho) filho.kill(); } catch (e) { /* ja saiu */ } });
 
-async function subir() {
+async function subir(extraEnv = {}) {
   logArq = path.join(pasta, 'index.log');
   porta = await portaLivre();
   if (porta === 5000) porta = await portaLivre();
   const env = { ...process.env };
   for (const k of ['NODE_ENV', 'NODE_OPTIONS', 'RUN_ALL_GUARDA_EXIT', 'PORT', 'CRM_DATA_DIR', 'JWT_SECRET', 'API_URL',
     'SEED_ADMIN_EMAIL', 'SEED_ADMIN_PASSWORD', 'FALHA_SQL_INJETADA', 'FALHA_SQL_MSG', 'FALHA_SQL_METODOS', 'FALHA_SQL_PULAR', 'FALHA_SQL_MSGS', 'PROPOSTAS_PORTAO_DE_MODULO', 'RATE_LIMIT_WINDOW_MS']) delete env[k];
-  Object.assign(env, { CRM_DATA_DIR: pasta, PORT: String(porta), SEED_ADMIN_EMAIL: SEED.email, SEED_ADMIN_PASSWORD: SEED.senha, RATE_LIMIT_MAX: '100000' });
+  Object.assign(env, { CRM_DATA_DIR: pasta, PORT: String(porta), SEED_ADMIN_EMAIL: SEED.email, SEED_ADMIN_PASSWORD: SEED.senha, RATE_LIMIT_MAX: '100000' }, extraEnv);
+  const marcas = fs.existsSync(logArq) ? (fs.readFileSync(logArq, 'utf8').match(/Banco de dados totalmente inicializado/g) || []).length : 0;
   const out = fs.openSync(logArq, 'a');
   saiu = null;
   filho = spawn(process.execPath, ['-r', path.join(__dirname, '..', 'helpers', 'morreComOPai.js'), 'index.js'], {
@@ -65,7 +66,7 @@ async function subir() {
       const [s, x] = await j('POST', '/auth/login', null, SEED);
       if (s === 200 && x && x.token) {
         const ate = Date.now() + 30000;
-        while (Date.now() < ate && !/Banco de dados totalmente inicializado/.test(fs.readFileSync(logArq, 'utf8'))) await pausa(200);
+        while (Date.now() < ate && (fs.readFileSync(logArq, 'utf8').match(/Banco de dados totalmente inicializado/g) || []).length <= marcas) await pausa(200);
         await pausa(1500);
         return x.token;
       }
@@ -105,6 +106,11 @@ const linha = (id) => get('SELECT * FROM os_itens WHERE id = ?', [id]);
 const rota = (osId, itemId) => `/operacional/ordens-servico/${osId}/itens/${itemId}/especificacoes`;
 const NOVAS = { material_contato: 'AISI 316L', motor_central_cv: '7,5', diametro: 1200, ccm_incluso: true, observacao: null };
 
+async function logarComo(nome) {
+  const [sl, l] = await j('POST', '/auth/login', null, { email: `${nome}@e290.t`, senha: 'Senha!290o' });
+  assert.strictEqual(sl, 200, `login ${nome}`);
+  return l.token;
+}
 async function usuario(nome, diretas) {
   const email = `${nome}@e290.t`;
   const [s] = await j('POST', '/usuarios', ctx.T, { nome, email, senha: 'Senha!290o', cargo: 'C', role: 'usuario', setor: '' });
@@ -230,6 +236,23 @@ test('[RN-290.01] especificacoes antigas gravadas como texto JSON dentro do JSON
   assert.deepStrictEqual(JSON.parse((await linha(itemId)).observacoes), { codigo_produto: 'MX-1', especificacoes_tecnicas: { funcao: 'NOVA' } });
 });
 
+test('[RN-290.05] Fase 5 (achado 3): o mesmo pedido repetido (a 1a gravou, a resposta se perdeu) -> 200 sem gravar de novo; conteudo diferente -> 409', async () => {
+  const osId = await novaOs();
+  const itemId = await novoItem(osId);
+  const carregado = (await linha(itemId)).observacoes;
+  const corpo = { especificacoes_tecnicas: { ...OBS_COMERCIAL.especificacoes_tecnicas, motor_central_cv: '10' }, observacoes_lidas: carregado };
+  assert.strictEqual((await j('PUT', rota(osId, itemId), ctx.T, corpo))[0], 200);
+  const gravado = await linha(itemId);
+  await run("UPDATE os_itens SET updated_at = '2020-01-01 00:00:00' WHERE id = ?", [itemId]);
+  const [s2, x2] = await j('PUT', rota(osId, itemId), ctx.T, corpo); // a repeticao, com a base de antes
+  assert.deepStrictEqual([s2, x2], [200, { message: 'Especificações salvas', especificacoes_tecnicas: corpo.especificacoes_tecnicas, observacoes: gravado.observacoes }]);
+  const depois = await linha(itemId);
+  assert.strictEqual(depois.observacoes, gravado.observacoes);
+  assert.strictEqual(depois.updated_at, '2020-01-01 00:00:00', 'nao gravou de novo');
+  const [s3] = await j('PUT', rota(osId, itemId), ctx.T, { ...corpo, especificacoes_tecnicas: { funcao: 'OUTRA' } });
+  assert.strictEqual(s3, 409, 'conteudo diferente com a base velha continua 409');
+});
+
 // ── O servico, por unidade: a gravacao concorrente (RN-290.05) ────────────────────────────────
 test('[RN-290.05] o item muda entre a leitura e a gravacao -> 409 e fica o que a outra gravacao deixou; sem mudanca no meio -> 200', async () => {
   const osId = await novaOs();
@@ -261,6 +284,29 @@ test('[RN-290.03] o servico: numero nao finito e recusado, numero, texto, sim/na
   assert.deepStrictEqual(servico.validarEspecificacoes({ especificacoes_tecnicas: NOVAS }).especificacoes, NOVAS);
 });
 
+// ── Por ultimo: o portao desligado (reinicia o index.js com PROPOSTAS_PORTAO_DE_MODULO=desligado)
+const testesDesligado = [];
+testesDesligado.push(['[RN-290.06] Fase 5 (achado 4): portao desligado — a escrita volta a regua antiga (Comercial ou Operacional), nao so o login', async () => {
+  const osId = await novaOs();
+  const itemId = await novoItem(osId);
+  const antes = await linha(itemId);
+  // a regua antiga da ao usuario SEM grupo o Comercial (MODULOS_LIBERADOS_SEM_GRUPO, B63): o barrado e quem tem grupo sem Comercial nem Operacional
+  await run("INSERT INTO grupos_permissoes (id, nome, ativo) VALUES (9290, 'G-almox-290', 1)");
+  await run("INSERT INTO permissoes (grupo_id, modulo, acao, permissao) VALUES (9290, 'almoxarifado', 'acesso', 1)");
+  const tG = await usuario('almoxg290', []);
+  const { id: idG } = await get('SELECT id FROM usuarios WHERE email = ?', ['almoxg290@e290.t']);
+  await run('INSERT INTO usuarios_grupos (usuario_id, grupo_id) VALUES (?, 9290)', [idG]);
+  const [s, x] = await j('PUT', rota(osId, itemId), tG, { especificacoes_tecnicas: NOVAS });
+  assert.deepStrictEqual([s, x], [403, { error: 'Acesso negado ao módulo', modulo: ['comercial', 'operacional'] }]);
+  assert.deepStrictEqual(await linha(itemId), antes);
+  // a metade positiva: a leitura da OS fica so com o login (o desligado das leituras), e Comercial / Operacional gravam
+  assert.strictEqual((await j('GET', `/operacional/ordens-servico/${osId}/itens`, await logarComo('almox290')))[0], 200);
+  for (const [nome, valor] of [['com290', 'C-DESL'], ['op290', 'O-DESL']]) {
+    const [sc, xc] = await j('PUT', rota(osId, itemId), await logarComo(nome), { especificacoes_tecnicas: { funcao: valor } });
+    assert.strictEqual(sc, 200, `${nome}: ${JSON.stringify(xc)}`);
+  }
+}]);
+
 (async () => {
   console.log('\n=== Etapa 290: o Salvar dos detalhes da OS grava as especificacoes do item (C563) ===\n');
   pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'e290-os-'));
@@ -269,6 +315,14 @@ test('[RN-290.03] o servico: numero nao finito e recusado, numero, texto, sim/na
     banco = new sqlite3.Database(path.join(pasta, 'database.sqlite'));
     banco.configure('busyTimeout', 15000);
     for (const [name, fn] of testes) {
+      try { await fn(); passed++; console.log(`  ✓ ${name}`); } catch (e) { failed++; console.error(`  ✗ ${name}: ${e.message}`); }
+    }
+    await new Promise((r) => banco.close(r)); banco = null;
+    await descer();
+    ctx.T = await subir({ PROPOSTAS_PORTAO_DE_MODULO: 'desligado' });
+    banco = new sqlite3.Database(path.join(pasta, 'database.sqlite'));
+    banco.configure('busyTimeout', 15000);
+    for (const [name, fn] of testesDesligado) {
       try { await fn(); passed++; console.log(`  ✓ ${name}`); } catch (e) { failed++; console.error(`  ✗ ${name}: ${e.message}`); }
     }
   } catch (e) {

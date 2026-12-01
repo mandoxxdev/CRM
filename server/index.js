@@ -21822,7 +21822,10 @@ app.put('/api/operacional/os-itens/:id', authenticateToken, checkModulePermissio
 // Etapa 290 (C563, RN-290.01..06, B1688/B1689): o SALVAR ALTERACOES da tela de detalhes da OS (OSDetalhesForm) grava as especificacoes
 // tecnicas do item em os_itens.observacoes (o JSON que a tela e o PDF da OS ja leem). So essa chave; o resto do item nao muda. O portao e o
 // das rotas da OS que a tela le (Comercial ou Operacional) — o PUT /os-itens/:id troca o item inteiro e barra o Comercial, que abre a tela.
-app.put('/api/operacional/ordens-servico/:id/itens/:itemId/especificacoes', authenticateToken, exigirComercialOuOperacionalNaOS, async (req, res) => {
+// Fase 5 (achado 4): com o portao desligado (PROPOSTAS_PORTAO_DE_MODULO=desligado) as leituras da OS ficam so com o login; esta ESCRITA
+// volta a regua antiga do modulo (Comercial ou Operacional) — desligar nao abre mais do que havia antes (o molde da lista de OS, Etapa 149).
+const exigirComercialOuOperacionalNaEscritaDaOS = PORTAO_DAS_PROPOSTAS_DESLIGADO ? checkAnyModulePermission(['comercial', 'operacional']) : exigirComercialOuOperacionalNaOS;
+app.put('/api/operacional/ordens-servico/:id/itens/:itemId/especificacoes', authenticateToken, exigirComercialOuOperacionalNaEscritaDaOS, async (req, res) => {
   try {
     const r = await require('./services/osEspecificacoesDoItem').gravarEspecificacoesDoItem({
       db, osId: req.params.id, itemId: req.params.itemId, corpo: req.body,

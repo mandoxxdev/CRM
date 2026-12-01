@@ -185,3 +185,60 @@ test('[RN-290.07] produto nao achado ao reabrir: as especificacoes gravadas no i
   expect(valor('AISI 304')).toBeTruthy();
   expect(valor('5')).toBeTruthy();
 });
+
+test('[RN-290.08] Fase 5 (achado 1): com o salvar em andamento o valor nao abre para edicao; depois de terminar, a edicao nova vai no salvar seguinte', async () => {
+  servidor();
+  let solta;
+  api.put.mockImplementation((url, corpo) => new Promise((r) => { solta = () => r({ data: { observacoes: `B-${corpo.especificacoes_tecnicas.motor_central_cv}` } }); }));
+  await montar();
+  await editar('5', '6');
+  await act(async () => { botao('SALVAR ALTERAÇÕES').click(); });
+  // durante o salvar: clicar num valor nao abre o campo (antes abria, e a edicao era desmarcada no fim do salvar)
+  await act(async () => { valor('ESCOVADO').click(); });
+  expect(container.querySelector('input.spec-input')).toBeNull();
+  await act(async () => { solta(); });
+  await esperar(() => toast.success.mock.calls.length > 0);
+  await editar('ESCOVADO', 'POLIDO');
+  await act(async () => { botao('SALVAR ALTERAÇÕES').click(); });
+  await esperar(() => api.put.mock.calls.length === 2);
+  expect(api.put.mock.calls[1][1]).toEqual({
+    especificacoes_tecnicas: { acabamento: 'POLIDO', motor_central_cv: '6' }, observacoes_lidas: 'B-6',
+  });
+});
+
+test('[RN-290.14] Fase 5 (achado 2): GERAR PDF com alteracao nao salva avisa e nao gera; salvo, gera', async () => {
+  servidor();
+  api.put.mockResolvedValue({ data: { observacoes: 'B' } });
+  api.post.mockResolvedValue({ data: {} });
+  const abrir = window.open;
+  window.open = jest.fn(() => null);
+  try {
+    await montar();
+    await editar('5', '8');
+    await act(async () => { botao('GERAR PDF').click(); });
+    expect(toast.warning).toHaveBeenCalledWith('Há alterações não salvas nas especificações: clique em SALVAR ALTERAÇÕES antes de gerar o PDF.');
+    expect(api.post).not.toHaveBeenCalled();
+    expect(window.open).not.toHaveBeenCalled();
+    await act(async () => { botao('SALVAR ALTERAÇÕES').click(); });
+    await esperar(() => toast.success.mock.calls.length > 0);
+    await act(async () => { botao('GERAR PDF').click(); });
+    await esperar(() => api.post.mock.calls.length > 0);
+    expect(api.post).toHaveBeenCalledWith('/operacional/ordens-servico/77/gerar-pdf');
+  } finally {
+    window.open = abrir;
+  }
+});
+
+test('[RN-290.11] Fase 5 (achado 5): a leitura dos itens da OS falha — so consulta, sem o SALVAR, com a frase da falha (nao "vem da proposta")', async () => {
+  api.get.mockImplementation((url) => {
+    if (url === '/operacional/ordens-servico/77/itens') return Promise.reject(Object.assign(new Error('500'), { response: { status: 500, data: {} } }));
+    if (url === '/propostas/5') return Promise.resolve({ data: { id: 5, itens: [{ id: 31, codigo_produto: 'MX-1', descricao: 'MISTURADOR', quantidade: 1 }] } });
+    if (PRODUTOS[url]) return Promise.resolve({ data: PRODUTOS[url] });
+    return Promise.reject(new Error(`GET ${url}`));
+  });
+  await montar();
+  expect(container.textContent).toContain('Não foi possível carregar os itens desta OS: as especificações abaixo são as da proposta, só para consulta. Recarregue a tela para editar.');
+  expect(container.textContent).not.toContain('Os itens desta OS vêm da proposta');
+  expect(valor('CARBONO')).toBeTruthy();
+  expect(botao('SALVAR ALTERAÇÕES')).toBeUndefined();
+});
