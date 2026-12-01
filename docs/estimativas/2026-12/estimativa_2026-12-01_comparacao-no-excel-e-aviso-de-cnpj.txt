@@ -1,0 +1,13 @@
+*Planejamento — Compras: comparação de cotações no Excel e aviso de CNPJ no fornecedor*
+_01/12/2026_
+
+*1. Levar a comparação de cotações para o Excel*
+Na tela de comparação de cotações passa a haver o botão para baixar a comparação em planilha: cada material numa linha, o preço unitário, a quantidade e a unidade de cada cotação em colunas, o menor preço da linha e o fornecedor que o fez, e uma segunda folha com o resumo de cada cotação (fornecedor, datas, situação e valor total). Os preços e as quantidades saem como números, prontos para somar e filtrar na planilha.
+Tempo estimado: *45min*
+
+*2. Aviso de CNPJ com erro ou já cadastrado no fornecedor*
+Na ficha do fornecedor, o CNPJ digitado com os dígitos que não conferem passa a mostrar um aviso logo abaixo do campo, e o CNPJ que já pertence a outro fornecedor cadastrado mostra qual é esse fornecedor. É só aviso: o cadastro continua sendo salvo, porque há cadastros antigos com CNPJ repetido e o que fazer com eles fica para o Compras decidir.
+Tempo estimado: *45min*
+
+*Total estimado: 1h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
