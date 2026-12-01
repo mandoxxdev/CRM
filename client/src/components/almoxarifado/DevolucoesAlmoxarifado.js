@@ -224,7 +224,7 @@ const DevolucoesAlmoxarifado = () => {
     // O servidor é a autoridade sobre o limite (validarSaidaOriginal). Esta checagem só evita a
     // ida a ele quando o resultado já é sabido.
     if (maxDevolvivel !== null && quantidade > maxDevolvivel) {
-      toast.error(`Esta entrega ainda aceita ${maxDevolvivel} de devolução`);
+      toast.error(`Esta entrega ainda aceita ${numeroPtBr(maxDevolvivel)} de devolução`);
       return;
     }
     if (precisaSeletorDeLote && !form.lote_id) {
@@ -446,7 +446,7 @@ const DevolucoesAlmoxarifado = () => {
                       onChange={(e) => setForm((f) => ({ ...f, quantidade: e.target.value }))} />
                     {maxDevolvivel !== null && (
                       <small style={{ color: 'var(--gmp-text-light)', fontSize: '0.75rem' }}>
-                        Devolvível nesta entrega: {maxDevolvivel} {materialSelecionado?.unidade || ''}
+                        Devolvível nesta entrega: {numeroPtBr(maxDevolvivel)} {materialSelecionado?.unidade || ''}
                       </small>
                     )}
                   </div>
@@ -495,7 +495,7 @@ const DevolucoesAlmoxarifado = () => {
                       <select id="dev-lote" className="almox-form-select" value={form.lote_id}
                         onChange={(e) => setForm((f) => ({ ...f, lote_id: e.target.value }))}>
                         <option value="">Selecionar lote...</option>
-                        {lotes.map((l) => <option key={l.id} value={l.id}>{l.codigo} — saldo {l.saldo}</option>)}
+                        {lotes.map((l) => <option key={l.id} value={l.id}>{l.codigo} — saldo {numeroPtBr(l.saldo)}</option>)}
                       </select>
                     </div>
                   )}

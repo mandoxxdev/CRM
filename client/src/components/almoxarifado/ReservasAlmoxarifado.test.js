@@ -732,7 +732,7 @@ describe('[RN-223.10] Nova Reserva: a lista de materiais diz quanto esta em lote
     expect(opcao(23).textContent).toBe('E-4 — Maior (Disponível: 0 un) · 6 em lote impedido');
   });
 
-  test('[RN-223.10 b] (Fase 5) fracionado e menor que 1: o número como veio, sem arredondar', async () => {
+  test('[RN-223.10 b] (Fase 5) fracionado e menor que 1: o número com vírgula (Etapa 298), sem arredondar a inteiro', async () => {
     await abrir();
     expect(opcao(25).textContent).toBe('E-6 — Kg (Disponível: 3 KG) · 2,5 em lote impedido'); // Etapa 298 (RN-298.04): a virgula
     expect(opcao(26).textContent).toBe('E-7 — Meio (Disponível: 3 KG) · 0,5 em lote impedido');

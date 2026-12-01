@@ -13,6 +13,7 @@ import { MemoryRouter } from 'react-router-dom';
 import ExtratoMaterialModal from './ExtratoMaterialModal';
 import DevolucoesAlmoxarifado from './DevolucoesAlmoxarifado';
 import api from '../../services/api';
+import { toast } from 'react-toastify';
 
 jest.mock('../../services/api', () => ({
   __esModule: true,
@@ -51,7 +52,11 @@ beforeEach(() => {
     if (url === '/almoxarifado/materiais/5/extrato') {
       return Promise.resolve({ data: { material, saldos_localizacao: SALDOS, movimentacoes: [], reservas: RESERVAS } });
     }
-    if (url === '/almoxarifado/materiais') return Promise.resolve({ data: [{ id: 10, codigo: 'MAT-1', nome: 'Chapa', unidade: 'PC', controle_lote: 0, controle_serie: 0 }] });
+    if (url === '/almoxarifado/materiais') {
+      return Promise.resolve({ data: [{ id: 10, codigo: 'MAT-1', nome: 'Chapa', unidade: 'PC', controle_lote: 0, controle_serie: 0 },
+        { id: 12, codigo: 'MAT-L', nome: 'Perfil', unidade: 'KG', controle_lote: 1, controle_serie: 0 }] });
+    }
+    if (url.startsWith('/almoxarifado/materiais/12/lotes')) return Promise.resolve({ data: [{ id: 90, codigo: 'L-1', status: 'ATIVO', saldo: 2.5, elegivel: true }] });
     if (url === '/almoxarifado/devolucoes') {
       return Promise.resolve({ data: [
         { id: 1, material_id: 10, material_codigo: 'MAT-1', material_nome: 'Chapa', quantidade: 1.5, motivo: 'SOBRA_PROJETO', condicao: 'BOA',
@@ -128,13 +133,13 @@ async function abrirDevolucoes() {
   await act(async () => { root.render(<MemoryRouter><DevolucoesAlmoxarifado /></MemoryRouter>); });
   await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 }
-async function abrirModalEMaterial() {
+async function abrirModalEMaterial(materialId = '10') {
   await abrirDevolucoes();
   const botao = [...container.querySelectorAll('.almox-header-actions button')].find((b) => b.textContent.includes('Nova Devolução'));
   await act(async () => { botao.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
   const sel = container.querySelector('#dev-material');
   const setValue = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
-  act(() => { setValue.call(sel, '10'); sel.dispatchEvent(new Event('change', { bubbles: true })); });
+  act(() => { setValue.call(sel, materialId); sel.dispatchEvent(new Event('change', { bubbles: true })); });
   await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
   return [...container.querySelectorAll('#dev-saida option')];
 }
@@ -172,5 +177,26 @@ describe('Etapa 298 (RN-298.03): a tela Devoluções com o nome do tipo e a vír
     // colunas: Data, Material, Qtd, ...
     expect(celulas(linhas[0])[2]).toBe('1,5');
     expect(celulas(linhas[1])[2]).toBe('3');
+  });
+  test('Fase 5: escolhida a entrega, "Devolvível nesta entrega: 1,5 KG" e o aviso "aceita 1,5"; o lote "L-1 — saldo 2,5"; o campo continua com o ponto', async () => {
+    saidasDoBanco = [{ ...SAIDA, id: 701, tipo: 'SAIDA_PRODUCAO', quantidade: 2.5, quantidade_devolvida: 1, saldo_devolvivel: 1.5 }];
+    await abrirModalEMaterial('12');
+    // avulsa, material com lote: o seletor de lote
+    expect([...container.querySelectorAll('#dev-lote option')].map((o) => o.textContent)).toContain('L-1 — saldo 2,5');
+    const setSel = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+    const saida = container.querySelector('#dev-saida');
+    act(() => { setSel.call(saida, '701'); saida.dispatchEvent(new Event('change', { bubbles: true })); });
+    await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    expect(container.querySelector('.almox-modal-body').textContent).toContain('Devolvível nesta entrega: 1,5 KG');
+    const qtd = container.querySelector('#dev-quantidade');
+    expect(qtd.getAttribute('max')).toBe('1.5');
+    const setIn = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    act(() => { setIn.call(qtd, '2'); qtd.dispatchEvent(new Event('input', { bubbles: true })); });
+    const motivo = container.querySelector('#dev-motivo');
+    act(() => { setSel.call(motivo, motivo.options[1].value); motivo.dispatchEvent(new Event('change', { bubbles: true })); });
+    const form = container.querySelector('.almox-modal form') || qtd.closest('form');
+    await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(toast.error).toHaveBeenCalledWith('Esta entrega ainda aceita 1,5 de devolução');
+    expect(api.post).not.toHaveBeenCalled();
   });
 });
