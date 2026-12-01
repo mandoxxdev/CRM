@@ -136,3 +136,9 @@ Integração: T1 entra pela URL com `AppRoutes` (rota real → tela → botão �
   (`grep -cF` = 1; as duas de duas linhas contadas por `perl`) e `md5sum` antes/depois/restaurado por cópia, **todas vermelhas** no cenário
   certo: preço como texto, rótulo repetido, destaque recalculado, unidades diferentes, chaves do não cotado, folha sem material, valor total,
   situação, vencida, "(2 linhas)", botão sempre, nome do arquivo, toast de sucesso antes de exportar.
+- **T2** — `utils/cnpj.js` (`AVISO_CNPJ_INVALIDO`, `avisoCnpjDuplicado`, `cnpjSoComDigitos`, `fornecedoresComMesmoCnpj`, `nomeNoAvisoCnpj`)
+  e os dois avisos na `FornecedorFicha.js` (página e F2), classe `.fornecedor-aviso-cnpj`. Testes (305c1)–(305c4) e (305f1)–(305f6), vermelhos
+  antes da implementação. **11 sabotagens**; 9 vermelhas de primeira, **2 pegaram furo de teste**, corrigido antes do commit: tirar o
+  "limpa na hora" não derrubava nada (o (305f5) ganhou a troca de CNPJ com o aviso na tela) e tirar a guarda de letra na ficha também não
+  (o "DE…" do (305f6) tinha dígitos que não conferem, então nem chegava a procurar — ganhou o "DE11222333000181", de um CNPJ válido e
+  cadastrado). Rodadas de novo, as duas vermelhas. Suítes de Compras da tela: 17/17, 293/293.

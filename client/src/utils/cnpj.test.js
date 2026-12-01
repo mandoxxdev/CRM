@@ -132,3 +132,42 @@ describe('formatarCNPJCompleto (carga da edicao — F1 da revisao da Etapa 34)',
     expect(formatarCNPJ('12345678901')).toBe('12.345.678/901');
   });
 });
+
+/** Etapa 305 (RN-305.07/08, B103) — o aviso de CNPJ da ficha do fornecedor: so aviso, nao bloqueia. */
+describe('Etapa 305 — aviso de CNPJ', () => {
+  // eslint-disable-next-line global-require
+  const { AVISO_CNPJ_INVALIDO, avisoCnpjDuplicado, cnpjSoComDigitos, fornecedoresComMesmoCnpj, nomeNoAvisoCnpj } = require('./cnpj');
+
+  test('(305c1) as literais', () => {
+    expect(AVISO_CNPJ_INVALIDO).toBe('CNPJ inválido. Verifique os dígitos.');
+    expect(avisoCnpjDuplicado('ACME LTDA, BETA (inativo)'))
+      .toBe('CNPJ já cadastrado em outro fornecedor: ACME LTDA, BETA (inativo). Confira antes de salvar.');
+  });
+
+  test('(305c2) Fase 2 (5) so se confere o que e digito e mascara; letra (cadastro antigo) fica de fora', () => {
+    expect(cnpjSoComDigitos('11.222.333/0001-81')).toBe(true);
+    expect(cnpjSoComDigitos(' 11 222 333 0001 81 ')).toBe(true);
+    expect(cnpjSoComDigitos('DE12345678901234')).toBe(false);
+    expect(cnpjSoComDigitos('ISENTO')).toBe(false);
+  });
+
+  test('(305c3) RN-305.08 mesmo CNPJ por digitos, qualquer mascara; o proprio fica de fora, id como texto', () => {
+    const lista = [
+      { id: 7, razao_social: 'TECNOPAR', cnpj: '11.222.333/0001-81', status: 'ativo' },
+      { id: 8, razao_social: 'LEGADO', cnpj: '11222333000181', status: 'inativo' },
+      { id: 9, razao_social: 'OUTRO', cnpj: '54.984.382/0001-64', status: 'ativo' },
+      { id: 10, razao_social: 'SEM CNPJ', cnpj: null, status: 'ativo' },
+    ];
+    expect(fornecedoresComMesmoCnpj(lista, '11222333000181', null).map((f) => f.id)).toEqual([7, 8]);
+    expect(fornecedoresComMesmoCnpj(lista, '11.222.333/0001-81', '7').map((f) => f.id)).toEqual([8]);
+    expect(fornecedoresComMesmoCnpj(lista, '11.222.333/0001-81', 8).map((f) => f.id)).toEqual([7]);
+    expect(fornecedoresComMesmoCnpj(lista, '1122233300018', null)).toEqual([]);
+    expect(fornecedoresComMesmoCnpj(null, '11222333000181', null)).toEqual([]);
+  });
+
+  test('(305c4) RN-305.08 o nome no aviso: razao, senao fantasia, senao "Fornecedor #id"; inativo marcado', () => {
+    expect(nomeNoAvisoCnpj({ id: 1, razao_social: 'ACME', nome_fantasia: 'A', status: 'ativo' })).toBe('ACME');
+    expect(nomeNoAvisoCnpj({ id: 2, razao_social: '  ', nome_fantasia: 'BETA', status: 'inativo' })).toBe('BETA (inativo)');
+    expect(nomeNoAvisoCnpj({ id: 3, razao_social: null, nome_fantasia: null })).toBe('Fornecedor #3');
+  });
+});

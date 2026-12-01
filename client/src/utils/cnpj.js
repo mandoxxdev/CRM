@@ -120,3 +120,31 @@ export function mesclarSoVazios(form, novos) {
   });
   return resultado;
 }
+
+/*
+ * Etapa 305 (RN-305.07/08, B103) — o aviso de CNPJ da ficha do fornecedor. Só avisa: o salvar não muda (o cadastro antigo tem
+ * CNPJ em texto livre e duplicatas, e o que fazer com elas é do Compras).
+ */
+/** A mesma frase do toast da lupa (Fase 2, 7). */
+export const AVISO_CNPJ_INVALIDO = 'CNPJ inválido. Verifique os dígitos.';
+export const avisoCnpjDuplicado = (nomes) => `CNPJ já cadastrado em outro fornecedor: ${nomes}. Confira antes de salvar.`;
+
+/** Fase 2 (5): só se confere o que é dígito e máscara (`.`, `/`, `-`, espaço); com letra é texto livre do cadastro antigo. */
+export function cnpjSoComDigitos(valor) {
+  return !/[^\d./\-\s]/.test(String(valor ?? ''));
+}
+
+/** Os OUTROS fornecedores da lista com os mesmos 14 dígitos (qualquer máscara). `idAtual` comparado como texto (Fase 2, 1). */
+export function fornecedoresComMesmoCnpj(lista, cnpj, idAtual) {
+  const d = somenteDigitos(cnpj);
+  if (d.length !== 14) return [];
+  const proprio = idAtual === null || idAtual === undefined || idAtual === '' ? null : String(idAtual);
+  return (Array.isArray(lista) ? lista : [])
+    .filter((f) => f && somenteDigitos(f.cnpj) === d && String(f.id) !== proprio);
+}
+
+/** O nome no aviso: razão social, senão nome fantasia, senão "Fornecedor #id"; " (inativo)" quando inativo. */
+export function nomeNoAvisoCnpj(f) {
+  const nome = texto(f?.razao_social) || texto(f?.nome_fantasia) || `Fornecedor #${f?.id}`;
+  return f?.status === 'inativo' ? `${nome} (inativo)` : nome;
+}

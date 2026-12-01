@@ -736,3 +736,128 @@ describe('FornecedorForm — (m2) Etapa 263, Fase 5: o POST sem id nao perde a f
     expect(toast.error).toHaveBeenCalledWith('Foto não pôde ser salva, mas o fornecedor foi salvo');
   });
 });
+
+/**
+ * Etapa 305 (RN-305.07 a 09, B103) — o aviso de CNPJ na ficha, pela pagina real. So aviso: o Salvar continua e o corpo e o mesmo.
+ * A lista `GET /compras/fornecedores` e servida aqui; nos cenarios antigos ela cai no `reject` do `respostaPadrao` (aviso calado).
+ */
+describe('FornecedorForm — Etapa 305: aviso de CNPJ', () => {
+  const LISTA = [
+    { id: 7, razao_social: 'TECNOPAR FIXADORES LTDA', nome_fantasia: 'TECNOPAR', cnpj: '54.984.382/0001-64', status: 'ativo' },
+    { id: 31, razao_social: 'ACME INDUSTRIA LTDA', nome_fantasia: 'ACME', cnpj: '11.222.333/0001-81', status: 'ativo' },
+    { id: 32, razao_social: '', nome_fantasia: 'ACME VELHA', cnpj: '11222333000181', status: 'inativo' },
+  ];
+  const comLista = (lista = LISTA) => api.get.mockImplementation((url) => (
+    url === '/compras/fornecedores' ? Promise.resolve({ data: lista }) : respostaPadrao(url)));
+  const aviso = (qual) => container.querySelector(`[data-testid="aviso-cnpj-${qual}"]`);
+  const listaLida = () => api.get.mock.calls.filter((c) => c[0] === '/compras/fornecedores').length;
+  const remontar = () => {
+    act(() => root.unmount());
+    root = createRoot(container);
+  };
+
+  test('(305f1) RN-305.07 14 digitos que nao conferem: o aviso na hora, role status (nao alert)', async () => {
+    comLista();
+    await renderEm('/compras/fornecedores/novo');
+    expect(aviso('invalido')).toBeNull();
+    await digitar('cnpj', '11.222.333/0001-82');
+    expect(aviso('invalido').textContent).toBe('CNPJ inválido. Verifique os dígitos.');
+    expect(aviso('invalido').getAttribute('role')).toBe('status');
+    expect(alerta()).toBeNull();
+    expect(listaLida()).toBe(0);
+    await digitar('cnpj', '11.222.333/0001-81');
+    expect(aviso('invalido')).toBeNull();
+  });
+
+  test('(305f2) RN-305.07 incompleto: so depois de sair do campo; voltar a digitar esconde', async () => {
+    comLista();
+    await renderEm('/compras/fornecedores/novo');
+    await digitar('cnpj', '11.222.333');
+    expect(aviso('invalido')).toBeNull();
+    await sairDoCampo('cnpj');
+    expect(aviso('invalido').textContent).toBe('CNPJ inválido. Verifique os dígitos.');
+    await digitar('cnpj', '11.222.333/0');
+    expect(aviso('invalido')).toBeNull();
+    await digitar('cnpj', '');
+    await sairDoCampo('cnpj');
+    expect(aviso('invalido')).toBeNull();
+  });
+
+  test('(305f3) RN-305.08/09 cadastro novo com CNPJ de outros dois: o aviso com os nomes, e o POST sai igual', async () => {
+    comLista();
+    await renderEm('/compras/fornecedores/novo');
+    await digitar('razao', 'Nova Acme');
+    await digitar('cnpj', '11222333000181');
+    expect(aviso('duplicado').textContent)
+      .toBe('CNPJ já cadastrado em outro fornecedor: ACME INDUSTRIA LTDA, ACME VELHA (inativo). Confira antes de salvar.');
+    expect(aviso('duplicado').getAttribute('role')).toBe('status');
+    expect(aviso('invalido')).toBeNull();
+    await submeter();
+    expect(api.post).toHaveBeenCalledTimes(1);
+    expect(api.post.mock.calls[0][1].cnpj).toBe('11.222.333/0001-81');
+    expect(alerta()).toBeNull();
+  });
+
+  test('(305f4) RN-305.08 edicao: o proprio fornecedor nao se acusa (id da rota e texto); outro com o mesmo CNPJ sim, ao abrir', async () => {
+    comLista();
+    await renderEm('/compras/fornecedores/editar/7');
+    expect(listaLida()).toBe(1);
+    expect(campo('cnpj').value).toBe('54.984.382/0001-64');
+    expect(aviso('duplicado')).toBeNull();
+    // um segundo cadastro com o mesmo CNPJ do 7: ao abrir a edicao do 7, ja acusa
+    comLista([...LISTA, { id: 40, razao_social: 'TECNOPAR DUPLICADA', cnpj: '54984382000164', status: 'ativo' }]);
+    remontar();
+    await renderEm('/compras/fornecedores/editar/7');
+    expect(aviso('duplicado').textContent)
+      .toBe('CNPJ já cadastrado em outro fornecedor: TECNOPAR DUPLICADA. Confira antes de salvar.');
+    await submeter();
+    expect(api.put).toHaveBeenCalledTimes(1);
+  });
+
+  test('(305f5) RN-305.08 trocar o CNPJ esconde o aviso na hora; resposta atrasada do CNPJ anterior e ignorada', async () => {
+    const pendentes = [];
+    api.get.mockImplementation((url) => {
+      if (url === '/compras/fornecedores') return new Promise((resolve) => { pendentes.push(() => resolve({ data: LISTA })); });
+      return respostaPadrao(url);
+    });
+    await renderEm('/compras/fornecedores/novo');
+    await digitar('cnpj', '11222333000181');
+    expect(pendentes.length).toBe(1);
+    await digitar('cnpj', '1122233300018');
+    await act(async () => { pendentes[0](); await flush(); });
+    expect(aviso('duplicado')).toBeNull();
+    // a metade positiva: com o CNPJ de volta, a nova leitura acusa
+    await digitar('cnpj', '11222333000181');
+    await act(async () => { pendentes[1](); await flush(); });
+    expect(aviso('duplicado')).not.toBeNull();
+    // e trocar o CNPJ com o aviso na tela o esconde NA HORA, sem esperar leitura nenhuma
+    await digitar('cnpj', '11.222.333/0001-8');
+    expect(aviso('duplicado')).toBeNull();
+  });
+
+  test('(305f6) RN-305.08 a lista falha: sem aviso, sem erro na tela; letra no CNPJ antigo: sem aviso nenhum', async () => {
+    await renderEm('/compras/fornecedores/novo');
+    await digitar('cnpj', '11222333000181');
+    expect(listaLida()).toBe(1);
+    expect([aviso('duplicado'), aviso('invalido'), alerta()]).toEqual([null, null, null]);
+    api.get.mockImplementation((url) => {
+      if (url === '/compras/fornecedores/7') return Promise.resolve({ data: { ...FORNECEDOR_7, cnpj: 'DE12345678901234' } });
+      return url === '/compras/fornecedores' ? Promise.resolve({ data: LISTA }) : respostaPadrao(url);
+    });
+    remontar();
+    await renderEm('/compras/fornecedores/editar/7');
+    expect(campo('cnpj').value).toBe('DE12345678901234');
+    await sairDoCampo('cnpj');
+    expect([aviso('duplicado'), aviso('invalido')]).toEqual([null, null]);
+    // letra com os 14 digitos de um CNPJ valido e cadastrado (o da ACME): tambem nao confere — texto livre do cadastro antigo
+    api.get.mockImplementation((url) => {
+      if (url === '/compras/fornecedores/7') return Promise.resolve({ data: { ...FORNECEDOR_7, cnpj: 'DE11222333000181' } });
+      return url === '/compras/fornecedores' ? Promise.resolve({ data: LISTA }) : respostaPadrao(url);
+    });
+    api.get.mockClear();
+    remontar();
+    await renderEm('/compras/fornecedores/editar/7');
+    expect(campo('cnpj').value).toBe('DE11222333000181');
+    expect([aviso('duplicado'), aviso('invalido'), listaLida()]).toEqual([null, null, 0]);
+  });
+});

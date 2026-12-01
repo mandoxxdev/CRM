@@ -294,3 +294,10 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
+
+/* Etapa 305 (RN-305.07/08): aviso de CNPJ abaixo do campo — laranja, nao vermelho: nao impede salvar (B103). */
+.fornecedor-aviso-cnpj {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #b26a00;
+}

@@ -5,6 +5,7 @@ import api from '../../services/api';
 import { mascararTelefoneDigitando, mascararTelefoneCompleto } from '../../utils/telefone';
 import {
   somenteDigitos, formatarCNPJ, formatarCNPJCompleto, formatarCEP, validarCNPJ, camposDaConsultaCNPJ, mesclarSoVazios,
+  AVISO_CNPJ_INVALIDO, avisoCnpjDuplicado, cnpjSoComDigitos, fornecedoresComMesmoCnpj, nomeNoAvisoCnpj,
 } from '../../utils/cnpj';
 import { formatarCPF, validarCPF, CPF_INVALIDO, CPF_E_CNPJ } from '../../utils/cpf';
 import { getFotoUrlFornecedor, uploadFotoFornecedor, recusaDaFotoFornecedor, TIPOS_FOTO_FORNECEDOR } from './fotoFornecedor';
@@ -162,6 +163,28 @@ const FornecedorFicha = ({
   }, [autoFocar, carregando]);
 
   const set = (campo, valor) => setForm((prev) => ({ ...prev, [campo]: valor }));
+
+  /* ── Etapa 305: aviso de CNPJ (RN-305.07/08, B103) — só aviso, o salvar não muda ── */
+  // RN-305.07: 14 dígitos que não conferem avisam na hora; incompleto só depois de sair do campo (digitar de novo esconde).
+  const [cnpjSaiu, setCnpjSaiu] = useState(false);
+  const [cnpjDuplicados, setCnpjDuplicados] = useState([]);
+  const digitosCnpj = somenteDigitos(form.cnpj);
+  const cnpjConferivel = digitosCnpj.length > 0 && cnpjSoComDigitos(form.cnpj);
+  const cnpjValido = digitosCnpj.length === 14 && validarCNPJ(digitosCnpj);
+  const avisoCnpjInvalido = cnpjConferivel && !cnpjValido && (digitosCnpj.length === 14 || cnpjSaiu);
+  // RN-305.08: com 14 dígitos válidos (digitados, colados, da consulta ou já gravados ao abrir a edição) procura OUTRO fornecedor
+  // com os mesmos dígitos. Falha da leitura = sem aviso; resposta de um CNPJ anterior é ignorada (`vivo`).
+  const cnpjParaConferir = cnpjConferivel && cnpjValido ? digitosCnpj : '';
+  useEffect(() => {
+    setCnpjDuplicados([]);
+    if (!cnpjParaConferir) return undefined;
+    let vivo = true;
+    Promise.resolve()
+      .then(() => api.get('/compras/fornecedores'))
+      .then((r) => { if (vivo) setCnpjDuplicados(fornecedoresComMesmoCnpj(r?.data, cnpjParaConferir, fornecedorId)); })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, [cnpjParaConferir, fornecedorId]);
 
   /* ── CNPJ ─────────────────────────────────────────────────────────── */
   const buscarCNPJ = useCallback(async (cnpjMascarado) => {
@@ -336,8 +359,8 @@ const FornecedorFicha = ({
               <Campo id="fornecedor-cnpj" label="CNPJ">
                 <div className="input-com-botao">
                   <input id="fornecedor-cnpj" data-testid="fornecedor-cnpj" type="text" inputMode="numeric"
-                    value={form.cnpj} onChange={(e) => set('cnpj', formatarCNPJ(e.target.value))}
-                    onBlur={onBlurCNPJ} placeholder="00.000.000/0000-00" maxLength={18}
+                    value={form.cnpj} onChange={(e) => { setCnpjSaiu(false); set('cnpj', formatarCNPJ(e.target.value)); }}
+                    onBlur={() => { setCnpjSaiu(true); onBlurCNPJ(); }} placeholder="00.000.000/0000-00" maxLength={18}
                     disabled={buscandoCnpj} />
                   <button type="button" className="btn-buscar-cnpj" title="Buscar dados do CNPJ"
                     aria-label="Buscar dados do CNPJ" onClick={() => buscarCNPJ(form.cnpj)}
@@ -345,6 +368,15 @@ const FornecedorFicha = ({
                     {buscandoCnpj ? <FiLoader className="girando" /> : <FiSearch />}
                   </button>
                 </div>
+                {/* Etapa 305: role="status", não "alert" — o alert é o erro do salvar, e isto não impede salvar (B103). */}
+                {avisoCnpjInvalido && (
+                  <div role="status" data-testid="aviso-cnpj-invalido" className="fornecedor-aviso-cnpj">{AVISO_CNPJ_INVALIDO}</div>
+                )}
+                {cnpjDuplicados.length > 0 && (
+                  <div role="status" data-testid="aviso-cnpj-duplicado" className="fornecedor-aviso-cnpj">
+                    {avisoCnpjDuplicado(cnpjDuplicados.map(nomeNoAvisoCnpj).join(', '))}
+                  </div>
+                )}
               </Campo>
               {/* Etapa 192 (RN-192.01): fornecedor pessoa física. CPF ou CNPJ, não os dois (RN-192.03). */}
               <Campo id="fornecedor-cpf" label="CPF">
