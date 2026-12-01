@@ -19,10 +19,17 @@ Medido antes (Fase 0, sobre `68801bd1`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | A virgula nas Requisicoes | 1h | Etapa 298 mediu 0,8 h para duas fatias de virgula; as Requisicoes tem dezenas de testes que leem o texto | 1h | Etapa 299, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa299-virgula-nas-requisicoes-e-recebimentos.md` | horas.js, grupo "Etapa 299" | — | — | — |
-| 2 | A virgula no Recebimento, na Conferencia, nas Inspecoes e nas Remessas | 45min | idem (fatia de tela) | 45min | idem | idem | — | — | — |
+| 1 | A virgula nas Requisicoes | 1h | Etapa 298 mediu 0,8 h para duas fatias de virgula; as Requisicoes tem dezenas de testes que leem o texto | 1h | Etapa 299, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa299-virgula-nas-requisicoes-e-recebimentos.md` | horas.js, grupo "Etapa 299" | 0,4 h (pacote, rateado 4:3) | 15min | `cf0c6149`, `641323fb`, `6d6b6487` |
+| 2 | A virgula no Recebimento, na Conferencia, nas Inspecoes e nas Remessas | 45min | idem (fatia de tela) | 45min | idem | idem | (no pacote) | 15min | `064a7977`, `641323fb`, `6d6b6487` |
 
 Minimo de 45min por item (pedido do pacote).
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 299=Etapa 299|virgula nas requisicoes|virgula-nas-requisicoes"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,4 h pelo horas.js (grupo "Etapa 299", depois do commit de fechamento `6d6b6487`), rateada 4:3 pela execucao estimada e
+arredondada para cima: 15min por item, 30min no total. Estimado 1h45 (o minimo de 45min por item pedido para o pacote, e 1h para as Requisicoes),
+realizado 30min: so tela, com as funcoes das etapas 296 a 298 prontas e o mesmo molde de teste. As revisoes acharam mais cinco pontos (Fase 2) e um
+plural (Fase 5), absorvidos dentro do tempo. Conclusao para o WhatsApp: `conclusao_2026-12-01_virgula-nas-requisicoes-e-recebimentos.txt`.
