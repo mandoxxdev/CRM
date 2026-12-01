@@ -175,11 +175,15 @@ process.on('exit', (code) => {
     assert.deepStrictEqual(await partes(id, ids[0]), [[B.codigo, null, 2]]);
   });
 
-  await test('[RN-270.05] outra requisicao separando de B ve o livre de B como hoje (a parte de B de R1 nao guarda); a parte de A guarda (controle)', async () => {
+  // Etapa 284 (D (270) 1, B1669): este teste dizia "a parte de B de R1 nao guarda" (R2 separava 3 de B sem recusa) — era o preco declarado
+  // da B1643. Desde a 284 a outra prateleira guarda contra outras requisicoes: R2 separa so o que sobra (1). Prova completa em
+  // outraPrateleiraGuarda.api.test.js.
+  await test('[RN-270.05] outra requisicao separando de B ve o livre de B sem as 2 de R1 (Etapa 284); a parte de A guarda (controle)', async () => {
     const { A, B, m } = await cenarioAB({ a: 4, b: 3 });
     const r2 = await req([[m.id, 3]]);
-    // B tem 3 no fisico; R1 separou 2 de la (sem guardar): R2 separa 3 de B sem recusa
-    await ok(separar(r2.id, [{ item_id: r2.ids[0], quantidade_separada: 3, localizacao_origem_id: B.id }]));
+    // B tem 3 no fisico; R1 separou 2 de la (guardadas desde a 284): R2 separar 3 de B e recusado; 1 cabe
+    assert.strictEqual((await separar(r2.id, [{ item_id: r2.ids[0], quantidade_separada: 3, localizacao_origem_id: B.id }])).status, 400);
+    await ok(separar(r2.id, [{ item_id: r2.ids[0], quantidade_separada: 1, localizacao_origem_id: B.id }]));
     // controle: A tem 4 e R1 guarda 3 -> R2 separar 2 de A e recusado
     const r3 = await req([[m.id, 2]]);
     const x = await separar(r3.id, [{ item_id: r3.ids[0], quantidade_separada: 2, localizacao_origem_id: A.id }]);
@@ -277,22 +281,25 @@ process.on('exit', (code) => {
     assert.ok(!s2.some((x) => x[1] === l2), JSON.stringify(s2));
   });
 
-  await test('[RN-270.12] B sem as pecas livres (R2 separou 3 de B com origem; B tem 3) -> 3 de A e 2 no automatico (do padrao P), 200', async () => {
+  // Etapa 284 (B1669): os dois testes abaixo montavam "B sem as pecas livres" com R2 separando de B DEPOIS de R1 — desde a 284 essa
+  // separacao e recusada (a parte de R1 guarda). O cenario agora vem de uma saida avulsa de B; o que se prova e o mesmo: a entrega tira de
+  // B o que ha e o resto no automatico, sem recusa nova.
+  const saidaAvulsa = async (m, de, q) => {
+    const r = await request(app).post('/api/almoxarifado/movimentacoes/v2').send({ material_id: m, tipo: 'SAIDA', quantidade: q, motivo: 'e270', justificativa: 'e270 saida avulsa',
+      localizacao_origem_id: de });
+    assert.strictEqual(r.status, 201, JSON.stringify(r.body));
+  };
+  await test('[RN-270.12] B sem as pecas livres (saida avulsa das 3 de B) -> 3 de A e 2 no automatico (do padrao P), 200', async () => {
     const { A, P, B, m, id, ids } = await cenarioAB({ b: 3 });
-    const r2 = await req([[m.id, 3]]);
-    await ok(separar(r2.id, [{ item_id: r2.ids[0], quantidade_separada: 3, localizacao_origem_id: B.id }]));
+    await saidaAvulsa(m.id, B.id, 3);
     await ok(entregar(id, [{ item_id: ids[0], quantidade_atendida: 5 }]));
     assert.deepStrictEqual(await saidas(id), [[A.id, null, 3], [null, null, 2]]);
-    assert.deepStrictEqual([await saldo(m.id, B.id), await saldo(m.id, P.id)], [3, 8]);
-    // R2 entrega o que separou de B
-    await ok(entregar(r2.id, [{ item_id: r2.ids[0], quantidade_atendida: 3 }]));
-    assert.deepStrictEqual(await saidas(r2.id), [[B.id, null, 3]]);
+    assert.deepStrictEqual([await saldo(m.id, B.id), await saldo(m.id, P.id)], [0, 8]);
   });
 
-  await test('[RN-270.12] B com so 1 livre (R2 guarda 2 de 3) -> 1 de B e 1 no automatico; B bloqueado -> tudo no automatico', async () => {
+  await test('[RN-270.12] B com so 1 (saida avulsa de 2 de 3) -> 1 de B e 1 no automatico; B bloqueado -> tudo no automatico', async () => {
     const { A, B, m, id, ids } = await cenarioAB({ b: 3 });
-    const r2 = await req([[m.id, 2]]);
-    await ok(separar(r2.id, [{ item_id: r2.ids[0], quantidade_separada: 2, localizacao_origem_id: B.id }]));
+    await saidaAvulsa(m.id, B.id, 2);
     await ok(entregar(id, [{ item_id: ids[0], quantidade_atendida: 5 }]));
     assert.deepStrictEqual(await saidas(id), [[A.id, null, 3], [B.id, null, 1], [null, null, 1]]);
     const x = await cenarioAB();

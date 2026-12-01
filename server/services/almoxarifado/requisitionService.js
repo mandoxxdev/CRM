@@ -77,6 +77,34 @@ function parteOrigemSql(a = 'ir') {
 const PARTE_ORIGEM_SQL = parteOrigemSql('ir');
 
 /**
+ * Etapa 284 (D (270) 1, B1669/B1670) — a tabela derivada que as guardas de "separado para outra requisicao" leem no lugar de
+ * `itens_requisicao_almoxarifado`: as linhas dos itens (a origem, como sempre) e, junto, uma linha por OUTRA prateleira EFETIVA da caixa
+ * (`partes_separacao_almoxarifado`, Etapa 270), com as colunas que `PARTE_ORIGEM_SQL` le — o endereco como origem, o lote como lote da
+ * origem e a quantidade efetiva como caixa e como parte. A efetiva e a regua de `partesEfetivas` (B1644): o que sobra da caixa depois da
+ * origem, na ordem do id (acumulado ate a linha, limitado, menos o acumulado ate a anterior). Id NEGATIVO: os mapas da entrega
+ * (`guardaQueConta`) sao por item e nunca casam com uma parte — a parte de outra requisicao conta inteira. `semPartesDe` (inteiro) tira as
+ * partes daquela requisicao (a propria nao se guarda contra si); `todas: false` = so os itens (como antes).
+ */
+function itensEPartesSql({ semPartesDe, todas = true } = {}) {
+  if (!todas) return 'itens_requisicao_almoxarifado';
+  const caixa = '(COALESCE(pi.quantidade_separada, 0) - COALESCE(pi.quantidade_entregue, pi.quantidade_atendida, 0))';
+  const lim = `MAX(0, ${caixa} - ${parteOrigemSql('pi')})`;
+  const cum = `(SELECT SUM(p2.quantidade) FROM partes_separacao_almoxarifado p2
+    WHERE p2.item_requisicao_id = pp.item_requisicao_id AND p2.id <= pp.id)`;
+  const sem = Number.isInteger(Number(semPartesDe)) && semPartesDe !== null && semPartesDe !== undefined
+    ? `AND pi.requisicao_id <> ${Number(semPartesDe)}` : '';
+  return `(SELECT id, requisicao_id, material_id, origem_separacao_id, lote_separacao_id, quantidade_separada, quantidade_entregue,
+      quantidade_atendida, quantidade_origem_separacao FROM itens_requisicao_almoxarifado
+    UNION ALL
+    SELECT -e.id, e.requisicao_id, e.material_id, e.localizacao_id, e.lote_id, e.q, 0, 0, e.q FROM (
+      SELECT pp.id, pi.requisicao_id, pi.material_id, pp.localizacao_id, pp.lote_id,
+        ROUND(MAX(0, MIN(${cum}, ${lim}) - MIN(${cum} - pp.quantidade, ${lim})), 6) AS q
+      FROM partes_separacao_almoxarifado pp JOIN itens_requisicao_almoxarifado pi ON pi.id = pp.item_requisicao_id
+      WHERE pp.quantidade > 0 ${sem}) e
+    WHERE e.q > ${Q.QTD_FOLGA})`;
+}
+
+/**
  * Etapa 270 (B1644, RN-270.03): as OUTRAS partes da caixa do item (a tabela `partes_separacao_almoxarifado`), limitadas ao que sobra da
  * caixa depois da parte da origem, na ordem em que foram separadas (a primeira primeiro). Quem tira da caixa sem dizer de onde tira primeiro
  * o que nao tem prateleira, depois as outras partes da ultima para a primeira, por ultimo a origem (a RN-196.08 estendida). Pura.
@@ -108,20 +136,20 @@ function semEscolhaNaEntrega(entrada) {
  * esta entrega ja tirou/deixa); com lote, tambem limitado ao livre do lote no automatico (`lotesParaOAutomatico`: elegivel, sem a inspecao e
  * o retido). Endereco bloqueado ou inativo: 0 (o motor recusaria a origem estrita). So le; dentro das duas travas da entrega.
  */
-async function livreDaParteNaEntrega(db, materialId, locId, loteId, saiuDaOrigemPorItem, parteQueFicaPorItem) {
+async function livreDaParteNaEntrega(db, materialId, locId, loteId, saiuDaOrigemPorItem, parteQueFicaPorItem, requisicaoId) {
   const lc = await dbGet(db, 'SELECT COALESCE(bloqueada, 0) b, COALESCE(ativo, 1) a FROM localizacoes_almoxarifado WHERE id = ?', [locId]);
   if (!lc || Number(lc.b) || !Number(lc.a)) return 0;
   const linha = await dbGet(db, `SELECT COALESCE(SUM(quantidade), 0) q FROM estoque_saldo_almoxarifado
     WHERE material_id = ? AND localizacao_id = ? AND lote_id IS ?`, [materialId, locId, loteId]);
   const viva = caixaVivaSql('r');
   const guardas = await dbAll(db, `SELECT ir.id, ${PARTE_ORIGEM_SQL} as q
-    FROM itens_requisicao_almoxarifado ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
+    FROM ${itensEPartesSql({ semPartesDe: requisicaoId, todas: requisicaoId != null })} ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
     WHERE ir.material_id = ? AND ir.origem_separacao_id = ? AND ir.lote_separacao_id IS ? AND ${viva.sql}`,
   [materialId, locId, loteId, ...viva.params]);
   let livre = Number(linha.q) || 0;
   for (const g of guardas) livre -= guardaQueConta(g, saiuDaOrigemPorItem, parteQueFicaPorItem);
   if (loteId != null) {
-    const l = (await lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQueFicaPorItem, { todos: true }))
+    const l = (await lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQueFicaPorItem, { todos: true, requisicaoId }))
       .find((x) => Number(x.lote_id) === Number(loteId));
     if (!l) return 0;
     livre = Math.min(livre, Number(l.saldo) || 0);
@@ -238,7 +266,7 @@ function caixaVivaSql(alias = 'r') {
 async function parteGuardadaDeOutras(db, materialId, origemId, loteId, requisicaoId) {
   const viva = caixaVivaSql('r');
   const rows = await dbAll(db, `SELECT r.id, r.numero, SUM(${PARTE_ORIGEM_SQL}) as q
-    FROM itens_requisicao_almoxarifado ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
+    FROM ${itensEPartesSql()} ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
     WHERE ir.material_id = ? AND ir.origem_separacao_id = ? AND ir.lote_separacao_id IS ?
       AND ir.requisicao_id <> ? AND ${viva.sql}
     GROUP BY r.id, r.numero HAVING SUM(${PARTE_ORIGEM_SQL}) > ?`,
@@ -259,7 +287,7 @@ async function parteGuardadaDeOutrasPorPar(db, materialId, requisicaoId = null) 
   const rid = requisicaoId === null || requisicaoId === undefined ? null : Number(requisicaoId);
   const rows = await dbAll(db, `SELECT origem_id, lote_id, SUM(q) as q FROM (
       SELECT ir.origem_separacao_id as origem_id, ir.lote_separacao_id as lote_id, r.id as rid, SUM(${PARTE_ORIGEM_SQL}) as q
-      FROM itens_requisicao_almoxarifado ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
+      FROM ${itensEPartesSql()} ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
       WHERE ir.material_id = ? AND ir.origem_separacao_id IS NOT NULL
         AND (? IS NULL OR ir.requisicao_id <> ?) AND ${viva.sql}
       GROUP BY ir.origem_separacao_id, ir.lote_separacao_id, r.id HAVING SUM(${PARTE_ORIGEM_SQL}) > ?
@@ -651,7 +679,7 @@ async function lerDadosDaColeta(db, itens) {
   // da caixa saiu do automatico ou de outro par. Sem isto a dica via o par com a caixa toda e mandava para outro endereco.
   const planejados = await dbAll(db, `SELECT ir.material_id, ir.origem_separacao_id, ir.lote_separacao_id,
       SUM(${PARTE_ORIGEM_SQL}) as q
-    FROM itens_requisicao_almoxarifado ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
+    FROM ${itensEPartesSql()} ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
     WHERE ir.material_id IN (${mm}) AND ir.origem_separacao_id IS NOT NULL
       AND ${viva.sql}
     GROUP BY ir.material_id, ir.origem_separacao_id, ir.lote_separacao_id`, [...mats, ...viva.params]);
@@ -1781,7 +1809,7 @@ async function guardadoNoLoteDeOutras(db, materialId, loteId, requisicaoId = nul
   const viva = caixaVivaSql('r');
   const rid = requisicaoId === null || requisicaoId === undefined ? null : Number(requisicaoId);
   const rows = await dbAll(db, `SELECT r.id, SUM(${PARTE_ORIGEM_SQL}) as q
-    FROM itens_requisicao_almoxarifado ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
+    FROM ${itensEPartesSql()} ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
     WHERE ir.material_id = ? AND ir.origem_separacao_id IS NOT NULL AND ir.lote_separacao_id = ?
       AND (? IS NULL OR ir.requisicao_id <> ?) AND ${viva.sql}
     GROUP BY r.id HAVING SUM(${PARTE_ORIGEM_SQL}) > ?`, [materialId, loteId, rid, rid, ...viva.params, Q.QTD_FOLGA]);
@@ -2425,7 +2453,7 @@ async function guardaDosIrmaosNoPar(db, requisicaoId, itemId, materialId, origem
  *    guardada (a padrao primeiro, depois a maior). Lote sem guarda: uma fatia pelo lote, como na T0.
  * Lido dentro da secao que a entrega segura (trava por requisicao e por material): nenhuma porta nova.
  */
-async function lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQueFicaPorItem, { todos = false } = {}) {
+async function lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQueFicaPorItem, { todos = false, requisicaoId } = {}) {
   const lotes = (await lotService.listarLotesDoMaterial(db, materialId, { apenasComSaldo: true }))
     .filter((l) => l.elegivel && Number(l.saldo) > Q.QTD_FOLGA);
   if (!lotes.length) return [];
@@ -2436,7 +2464,7 @@ async function lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQu
     GROUP BY lote_id`, ids);
   const viva = caixaVivaSql('r');
   const guardadas = await dbAll(db, `SELECT ir.id, ir.lote_separacao_id as lote_id, ir.origem_separacao_id as loc_id, ${PARTE_ORIGEM_SQL} as q
-    FROM itens_requisicao_almoxarifado ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
+    FROM ${itensEPartesSql({ semPartesDe: requisicaoId, todas: requisicaoId != null })} ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
     WHERE ir.material_id = ? AND ir.origem_separacao_id IS NOT NULL AND ir.lote_separacao_id IN (${marcas})
       AND ${viva.sql}`, [materialId, ...ids, ...viva.params]);
   const inspecao = new Map();
@@ -2511,10 +2539,10 @@ async function lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQu
  * usaveis nao cobrem (o livre na linha sem endereco ou em prateleira bloqueada — tudo ou como hoje, o molde da B1398). So le; dentro das
  * duas travas da entrega.
  */
-async function fatiasDoSoLote(db, materialId, loteId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem) {
+async function fatiasDoSoLote(db, materialId, loteId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem, requisicaoId) {
   // Fase 5 da 267: `todos` — a mesma lista da conferencia. Sem ele o lote com peca presa e a guarda que fica do proprio item saia do filtro
   // `saldo > folga` (min(livre do lote - presa, usavel) = 0), a funcao devolvia null e o "como hoje" levava a guarda de outra requisicao.
-  const l = (await lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQueFicaPorItem, { todos: true }))
+  const l = (await lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQueFicaPorItem, { todos: true, requisicaoId }))
     .find((x) => Number(x.lote_id) === Number(loteId));
   if (!l || !Array.isArray(l.linhas)) return null;
   const { fatias, resto } = dividirPorLotes([{ ...l, saldo: quantidade }], quantidade);
@@ -2538,8 +2566,8 @@ async function fatiasDoSoLote(db, materialId, loteId, quantidade, saiuDaOrigemPo
  *    folga; a linha sem endereco e a bloqueada ficam de fora (C492).
  * So le; dentro das duas travas da entrega (B1403).
  */
-async function fatiasSemLoteParaOAutomatico(db, materialId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem, tiradoPorLoc) {
-  const base = await claimSemLoteLevaGuarda(db, materialId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem, tiradoPorLoc);
+async function fatiasSemLoteParaOAutomatico(db, materialId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem, tiradoPorLoc, requisicaoId) {
+  const base = await claimSemLoteLevaGuarda(db, materialId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem, tiradoPorLoc, requisicaoId);
   if (!base) return null;
   const alvo = Q.qtd(quantidade);
   const usaveis = base.ordemDoClaim
@@ -2598,10 +2626,10 @@ async function fatiasDaSerieSemLote(db, materialId, serieIds, saiuDaOrigemPorIte
  * de sempre. null = sem guarda que conte, ou o claim de sempre nao a levaria (o chamador baixa como hoje); senao `{ ordemDoClaim }` (linhas
  * sem lote com saldo, na ordem do claim, cada uma com `livre` = quantidade − guarda que conta no endereco).
  */
-async function claimSemLoteLevaGuarda(db, materialId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem, tiradoPorLoc) {
+async function claimSemLoteLevaGuarda(db, materialId, quantidade, saiuDaOrigemPorItem, parteQueFicaPorItem, tiradoPorLoc, requisicaoId) {
   const viva = caixaVivaSql('r');
   const guardas = await dbAll(db, `SELECT ir.id, ir.origem_separacao_id as loc_id, ${PARTE_ORIGEM_SQL} as q
-    FROM itens_requisicao_almoxarifado ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
+    FROM ${itensEPartesSql({ semPartesDe: requisicaoId, todas: requisicaoId != null })} ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
     WHERE ir.material_id = ? AND ir.origem_separacao_id IS NOT NULL AND ir.lote_separacao_id IS NULL AND ${viva.sql}`,
   [materialId, ...viva.params]);
   const guardadoLoc = new Map();
@@ -2715,7 +2743,8 @@ async function cabeDoAutomaticoPeloLote(db, materialId, itensDaEntrega, origemPo
     if (o.loteId) pedidoLote.set(Number(o.loteId), (pedidoLote.get(Number(o.loteId)) || 0) + num(o.qtdComOrigem));
     else pedidoSemLote += num(o.qtdComOrigem);
   }
-  const lotes = await lotesParaOAutomatico(db, materialId, saiuSimulado, parteQueFicaPorItem);
+  const lotes = await lotesParaOAutomatico(db, materialId, saiuSimulado, parteQueFicaPorItem,
+    { requisicaoId: itensDaEntrega.length ? itensDaEntrega[0].item.requisicao_id : undefined });
   let cabe = 0;
   // Etapa 275 (RN-275.06, C560): o saldo do lote em prateleira BLOQUEADA nao cabe no automatico (o motor nao tira de la, RN-239.01) — sem
   // descontar, o lote cuja guarda propria sai inteira nesta entrega contava as pecas da prateleira bloqueada para o irmao, a conferencia
@@ -2749,7 +2778,7 @@ async function cabeDoAutomaticoPeloLote(db, materialId, itensDaEntrega, origemPo
  * `cap` (a fila ja so traz as prateleiras usaveis). null quando a regra nao vale: nenhuma linha de lote em prateleira bloqueada (o caso comum,
  * uma leitura so) ou material que aceita saldo negativo (o motor nao confere o endereco do lote — Fase 2, achado 2). So le.
  */
-async function lotesAteABloqueada(db, materialId, saiuSimulado, parteQueFicaPorItem, tiradoPorLote = new Map()) {
+async function lotesAteABloqueada(db, materialId, saiuSimulado, parteQueFicaPorItem, tiradoPorLote = new Map(), requisicaoId) {
   const algumaBloqueada = await dbGet(db, `SELECT 1 AS x FROM estoque_saldo_almoxarifado s JOIN localizacoes_almoxarifado lc ON lc.id = s.localizacao_id
     WHERE s.material_id = ? AND s.lote_id IS NOT NULL AND s.quantidade > ${Q.QTD_FOLGA} AND COALESCE(lc.bloqueada, 0) = 1 LIMIT 1`, [materialId]);
   if (!algumaBloqueada) return null;
@@ -2757,7 +2786,7 @@ async function lotesAteABloqueada(db, materialId, saiuSimulado, parteQueFicaPorI
   if (!mat || Number(mat.permite_saldo_negativo) === 1) return null;
   const glob = await dbGet(db, "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
   if (glob && glob.valor === '1') return null;
-  const fila = await lotesParaOAutomatico(db, materialId, saiuSimulado, parteQueFicaPorItem);
+  const fila = await lotesParaOAutomatico(db, materialId, saiuSimulado, parteQueFicaPorItem, { requisicaoId });
   const fora = new Map((await dbAll(db, `SELECT s.lote_id, SUM(s.quantidade) AS q FROM estoque_saldo_almoxarifado s
     LEFT JOIN localizacoes_almoxarifado lc ON lc.id = s.localizacao_id
     WHERE s.material_id = ? AND s.lote_id IS NOT NULL AND s.quantidade > ${Q.QTD_FOLGA} AND COALESCE(lc.bloqueada, 0) = 0
@@ -2841,7 +2870,7 @@ async function tetoAteABloqueada(db, item) {
     saiu.set(Number(item.id), parte);
     if (item.lote_separacao_id) tirado.set(Number(item.lote_separacao_id), parte);
   }
-  const r = await lotesAteABloqueada(db, item.material_id, saiu, new Map([[Number(item.id), 0]]), tirado);
+  const r = await lotesAteABloqueada(db, item.material_id, saiu, new Map([[Number(item.id), 0]]), tirado, item.requisicao_id);
   const cabe = r ? cabeNumaBaixaAteABloqueada(r.lotes) : null;
   if (cabe === null) return null;
   // Fase 5 (T1): o item separado de OUTRAS prateleiras da caixa ('2p', Etapa 270) entrega primeiro por endereco — a porta nao faz esta
@@ -2885,7 +2914,7 @@ async function dividirAteABloqueadaNaFila(db, itens, entregavel) {
       }
     }
     // eslint-disable-next-line no-await-in-loop
-    const r = await lotesAteABloqueada(db, mid, saiu, fica, tirado);
+    const r = await lotesAteABloqueada(db, mid, saiu, fica, tirado, doMat[0].requisicao_id);
     if (!r) continue;
     for (const i of doMat) {
       const co = comOrigem.get(i.id);
@@ -3515,7 +3544,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     for (const c of soLoteConf) {
       const mid = c.item.material_id;
       // eslint-disable-next-line no-await-in-loop
-      if (!lotesPorMaterial.has(mid)) lotesPorMaterial.set(mid, await lotesParaOAutomatico(db, mid, new Map(), fica, { todos: true }));
+      if (!lotesPorMaterial.has(mid)) lotesPorMaterial.set(mid, await lotesParaOAutomatico(db, mid, new Map(), fica, { todos: true, requisicaoId }));
       const l = lotesPorMaterial.get(mid).find((x) => Number(x.lote_id) === Number(c.loteId));
       if (!l || !Array.isArray(l.linhas)) continue;
       const livre = l.linhas.reduce((acc, ln) => acc
@@ -3812,7 +3841,8 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
   // Etapa 207 (B1396-B1398, B1402): a parte automatica SEM lote. Sem guarda sem lote que conte, ou o livre usavel nao cobre: uma baixa so,
   // sem endereco, como hoje (o motor escolhe a linha). Cobre: uma SAIDA por fatia, com o endereco (origem estrita) e o reserva_id do pedaco.
   const baixarSemLote = async (plano, baixa, q) => {
-    const fs = await fatiasSemLoteParaOAutomatico(db, plano.item.material_id, q, saiuDaOrigemPorItem(), parteQueFicaPorItem());
+    const fs = await fatiasSemLoteParaOAutomatico(db, plano.item.material_id, q, saiuDaOrigemPorItem(), parteQueFicaPorItem(), undefined,
+      requisicaoId);
     if (!fs) return baixar(plano, baixa, q, null);
     for (const f of fs) {
       // eslint-disable-next-line no-await-in-loop
@@ -3877,7 +3907,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     }
     // eslint-disable-next-line no-await-in-loop
     if (await fatiasSemLoteParaOAutomatico(db, mid, primeiro.quantidade, saiuDaOrigemPorItem(),
-      parteQueFicaPorItem(), tirado)) continue;
+      parteQueFicaPorItem(), tirado, requisicaoId)) continue;
     try {
       // eslint-disable-next-line no-await-in-loop
       await stockService.validarLocalizacaoParaMovimento(db, mat.localizacao_padrao_id, mat, 'origem');
@@ -3919,7 +3949,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     }
     if (!autos.length) continue;
     // eslint-disable-next-line no-await-in-loop
-    const r = await lotesAteABloqueada(db, mid, saiuSimuladoDoLote, parteQueFicaPorItem(), tiradoDoLote.get(mid));
+    const r = await lotesAteABloqueada(db, mid, saiuSimuladoDoLote, parteQueFicaPorItem(), tiradoDoLote.get(mid), requisicaoId);
     if (!r) continue;
     const chegou = simularAteABloqueada(r.lotes, autos.map((a) => a.q));
     if (!chegou) continue;
@@ -3948,7 +3978,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
               if (p.restante <= Q.QTD_FOLGA) continue;
               // eslint-disable-next-line no-await-in-loop
               const livre = await livreDaParteNaEntrega(db, item.material_id, p.localizacao_id, p.lote_id, saiuDaOrigemPorItem(),
-                parteQueFicaPorItem());
+                parteQueFicaPorItem(), requisicaoId);
               const t = Q.qtd(Math.min(pedaco.quantidade, p.restante, livre));
               if (t <= Q.QTD_FOLGA) continue;
               // eslint-disable-next-line no-await-in-loop
@@ -3968,7 +3998,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
           // lotes elegiveis nao cobrem sai sem lote, como antes (pode deixar a linha sem lote negativa — C464). Revoga a B204 so aqui.
           if (!baixa.comOrigem && plano.controleLote && !seriesPorItem.has(item.id)) {
             // eslint-disable-next-line no-await-in-loop
-            const { fatias, resto } = dividirPorLotes(await lotesParaOAutomatico(db, item.material_id, saiuDaOrigemPorItem(), parteQueFicaPorItem()),
+            const { fatias, resto } = dividirPorLotes(await lotesParaOAutomatico(db, item.material_id, saiuDaOrigemPorItem(), parteQueFicaPorItem(), { requisicaoId }),
               baixa.quantidade);
             for (const f of fatias) {
               // eslint-disable-next-line no-await-in-loop
@@ -4008,7 +4038,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
           if (baixa.comOrigem && baixa.passada === 1 && !seriesPorItem.has(item.id)) {
             // eslint-disable-next-line no-await-in-loop
             const fs = await fatiasDoSoLote(db, item.material_id, origemPorItem.get(item.id).loteId, baixa.quantidade,
-              saiuDaOrigemPorItem(), parteQueFicaPorItem());
+              saiuDaOrigemPorItem(), parteQueFicaPorItem(), requisicaoId);
             if (fs) {
               for (const f of fs) {
                 // eslint-disable-next-line no-await-in-loop
