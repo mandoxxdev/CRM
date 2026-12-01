@@ -103,3 +103,32 @@ as frases de tres casas), **D (293) 1** (motor).
 - `GET /api/almoxarifado/materiais/:id/extrato` -> `movimentacoes[i].tipo_original: string | null` (aditivo).
 - `GET /api/almoxarifado/relatorios/historico-movimentacoes` -> `quantidade` 0 no ESTORNO parado de Ajuste; **sem** `tipo_original`.
 - Recusas (400, `{ error }`): as mensagens literais da RN-300.05/.06; status e codigos inalterados.
+
+## Fase 2 (revisor fresco, uma passada, por leitura)
+
+1. **[Medio, absorvido]** O estorno do **AJUSTE_INVENTARIO** e sempre recusado (`stockService.js:4453-4460`): o caso da RN-300.01 so existe em dado legado
+   ou gravado direto. A regua cobre (paridade), o teste de rota nao tenta criar.
+2. **[Medio, absorvido]** `fraseLoteImpedido` e `sufixoCaixa` com virgula entram tambem na recusa da **separacao** (`requisitionService.js:2152`) e da
+   **remessa** (`thirdPartyService.js:250`), que estavam fora: a mensagem misturaria *"separar 0.5 … Não entram 0,3"*. As duas entraram (RN-300.05).
+   O *"Informe o lote: só X bloqueado(s) sem lote — o resto está em lote (L1: Y)"* (`stockService.js:2175-2180`) **fica** com ponto: a lista vira o
+   campo `lotes_texto`, que a nao conformidade (`nonConformityService.js:1098-1101`) junta com numeros dela, com ponto — trocar so um lado misturaria.
+3. **[Baixo, registrado]** Com `numeroPtBr`, o resto de conta (`0.30000000000000004`) das recusas que interpolavam `getSaldoDisponivel` cru sai
+   arredondado a seis casas (*"0,3"*). Efeito desejado.
+4. **[Baixo, registrado]** O helper tambem varre a tabela (`WHERE movimento_estorno_id IN (…)`, sem indice), uma vez por bloco de 500 estornos — so
+   as linhas ESTORNO entram, raras. Alternativa pela chave (`documento_vinculado = 'ESTORNO-<id>'`) descartada: texto, nao vinculo. Sem `LIMIT` e sem
+   filtrar `cancelado` no original (o original estornado e `cancelado = 1`) — conferido.
+5. **[Medio, absorvido]** T1 e T2 nao sao independentes (a paridade le o arquivo do cliente): foram juntos no mesmo commit.
+6. Sem achado: nenhum codigo le essas mensagens de volta; `mascararMovimentacoes` repassa o campo novo; a varredura `COLUNAS_MONTADAS_EM_JS` nao quebra
+   (o relatorio apaga o campo); o modal de estorno da tela usa a gravada, mas estorno de ESTORNO nao existe.
+
+## Tasks (estado)
+
+- [x] **T1 + T2 (tronco, servidor e tela)** — `58ae0492` — `anexarTipoDoOriginal`, a regua nas duas copias, as quatro portas; `numeroPtBr` e
+  `numeroPtBrFixo` no servidor. `estornoDoAjusteParado.api.test.js` (8 cenarios, rota e servico, planilha, paridade — os casos ficaram neste arquivo, nao
+  no `historicoNumeroDoAjuste`, como o plano dizia). Jest: `QuantidadeDoAjusteNasTelas.test.js` (2), `AlmoxarifadoDashboardEstornadaETipos.test.js` (1).
+  9 sabotagens no servidor e 2 no cliente, cada uma derruba a sua.
+- [x] **T3 + T4 (servidor e tela)** — a virgula nas recusas, na recontagem, no Rendimento e nas Regras. `virgulaNasRecusasDeSaldo.api.test.js` (8);
+  passam a virgula, deliberadamente: `quantidadeArredondada.api.test.js` :424, :431, :440, :527, :585, :588; `quantidadeArredondadaServicos.api.test.js`
+  :167, :184, :230; `loteImpedido.api.test.js:43`; `separavelDivididoIntegracao.api.test.js:106` (com `br()`); `ConferenciaEstoque.test.js:340`
+  (mensagem simulada). Jest novos: `TabRegrasAprovacao.test.js`, `RemessasTerceirosTransformacao.test.js`. Sabotagem por arquivo (o `numeroPtBr`
+  trocado por identidade em cada um dos seis servicos, e a recontagem): cada uma derruba a sua; 4 no cliente, cada uma derruba a sua.

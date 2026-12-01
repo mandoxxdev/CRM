@@ -20,6 +20,7 @@ import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { filterVisibleUsers } from '../../utils/systemPermissions';
 import TIPO_REQUISICAO_LABELS from './requisicaoLabels';
+import { numeroPtBr } from './quantidadeDoMovimento'; // Etapa 300 (D (299) 3, RN-300.07, B1704)
 
 // Etapa 48: os tres valores de TIPOS_URGENCIA (servidor), com os rotulos do formulario de requisicao.
 const URGENCIA_LABELS = { NORMAL: 'Normal', URGENTE: 'Urgente', CRITICO: 'Crítico' };
@@ -39,7 +40,7 @@ function resumoCriterios(regra, centrosPorId) {
   if (regra.material_critico) partes.push('Algum item é material crítico');
   if (regra.material_cliente) partes.push('Algum item é material de cliente');
   if (regra.valor_minimo != null) partes.push(`Valor ≥ ${formatMoeda(regra.valor_minimo)}`);
-  if (regra.quantidade_minima != null) partes.push(`Algum item com quantidade ≥ ${regra.quantidade_minima}`);
+  if (regra.quantidade_minima != null) partes.push(`Algum item com quantidade ≥ ${numeroPtBr(regra.quantidade_minima)}`); // Etapa 300 (RN-300.07, B1704): "2,5"
   if (regra.centro_custo_id != null) {
     const cc = centrosPorId.get(Number(regra.centro_custo_id));
     partes.push(`Centro de custo: ${cc ? `${cc.codigo} — ${cc.nome}` : `#${regra.centro_custo_id}`}`);

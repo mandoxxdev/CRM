@@ -15,6 +15,8 @@ const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbAll } = require('../../services/almoxarifado/db');
 const { PERFIS } = require('../../services/almoxarifado/permissions');
 const requisitionService = require('../../services/almoxarifado/requisitionService');
+// Etapa 300 (D (299) 3, B1704): a recusa da separacao escreve a fracao com virgula (os numeros daqui ficam abaixo de mil)
+const br = (n) => String(n).replace(".", ",");
 
 let passed = 0; let failed = 0;
 function test(name, fn) {
@@ -103,7 +105,7 @@ process.on('exit', (code) => {
       const r1 = await porta(R, ids.map((id, i) => [id, mais[i]]));
       assert.strictEqual(r1.status, 400, `um centesimo a mais: ${r1.status} ${JSON.stringify(r1.body)}`);
       const s = rota[rota.length - 1];
-      assert.strictEqual(r1.body.error, `${nomeDe[R]}: não é possível separar ${Math.round((s + 0.01) * 1e6) / 1e6} PC. Máximo: ${s} (pendente: 4, disponível: ${s})`);
+      assert.strictEqual(r1.body.error, `${nomeDe[R]}: não é possível separar ${br(Math.round((s + 0.01) * 1e6) / 1e6)} PC. Máximo: ${br(s)} (pendente: 4, disponível: ${br(s)})`);
       const r2 = await porta(R, ids.map((id, i) => [id, rota[i]]));
       assert.strictEqual(r2.status, 200, `o numero da fila: ${JSON.stringify(r2.body)}`);
       const gravado = (await dbAll(db, 'SELECT quantidade_separada q FROM itens_requisicao_almoxarifado WHERE requisicao_id=? ORDER BY id', [R]))

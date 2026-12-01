@@ -24,6 +24,8 @@ const sm = require('./thirdPartyStateMachine');
 const { inserirComNumeroUnico } = require('./numeroDoc');
 // Etapa 96 (C176): a regra unica de quantidade — namespace, porque este arquivo tem `const qtd` local (Fase 2, I3).
 const Q = require('./quantidade');
+// Etapa 300 (D (299) 3, B1704): a fracao com virgula no TEXTO da recusa da remessa (o sufixo da caixa ja sai com virgula).
+const { numeroPtBr } = require('./quantidadeDoMovimento');
 const diaLocal = require('../diaLocal');
 
 const DESTINOS_ENCERRAMENTO = ['PERDA_NO_TERCEIRO', 'CONSUMIDO_NO_PROCESSO'];
@@ -249,8 +251,8 @@ async function enviarRemessa(db, user, remessaId) {
       const cx = await caixaSql.lerCaixa(db, materialId);
       const sufixo = caixaSql.sufixoCaixa(cx, m.unidade);
       const n = sufixo ? Math.max(0, Number(m.disponivel)) : m.disponivel;
-      problemas.push(`${m.codigo}: disponivel ${Q.qtd(n)} ${m.unidade}, `
-        + `a remessa pede ${Q.qtd(m.pedido)}${m.linhas > 1 ? ` em ${m.linhas} linhas` : ''}${sufixo}`);
+      problemas.push(`${m.codigo}: disponivel ${numeroPtBr(Q.qtd(n))} ${m.unidade}, `
+        + `a remessa pede ${numeroPtBr(Q.qtd(m.pedido))}${m.linhas > 1 ? ` em ${m.linhas} linhas` : ''}${sufixo}`);
     }
   }
   if (problemas.length) {

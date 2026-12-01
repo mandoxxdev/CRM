@@ -15,6 +15,8 @@ const { disponivelSql, COLUNAS_RETENCAO } = require('./availabilitySql');
 const caixaSql = require('./caixaSql');
 // Etapa 96 (C176): a regra unica de quantidade — namespace de proposito (ha `const qtd` locais neste arquivo).
 const Q = require('./quantidade');
+// Etapa 300 (D (299) 3, B1704): a fracao com virgula no TEXTO das recusas de saldo (nunca em campo numerico); modulo sem require deste arquivo.
+const { numeroPtBr } = require('./quantidadeDoMovimento');
 // Etapa 209 (T3): o bloqueado por lote, derivado do livro — modulo sem `require` deste arquivo (sem ciclo).
 const bloqueioPorLote = require('./bloqueioPorLote');
 // Etapa 45 (fix-round): a regua de "isto e diferenca de verdade", dona unica desde a Etapa 10b.
@@ -2015,13 +2017,13 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
       if (temCaixa(regua)) {
         const livre = livreParaSaida(regua, permiteNegativo);
         if (!Q.cabe(quantidade, livre)) {
-          throw Object.assign(new Error(`Saldo insuficiente. Disponível: ${livreMostrado(livre)} ${material.unidade}`
+          throw Object.assign(new Error(`Saldo insuficiente. Disponível: ${numeroPtBr(livreMostrado(livre))} ${material.unidade}`
             + `${await sufixoDaCaixa(db, material_id, material.unidade)}`), { status: 400 });
         }
       } else {
         const disponivel = await getSaldoDisponivel(material, db);
         if (!Q.cabe(quantidade, disponivel) && !permiteNegativo) {
-          throw Object.assign(new Error(`Saldo insuficiente. Disponível: ${disponivel} ${material.unidade}`), { status: 400 });
+          throw Object.assign(new Error(`Saldo insuficiente. Disponível: ${numeroPtBr(disponivel)} ${material.unidade}`), { status: 400 });
         }
       }
     }
@@ -2112,7 +2114,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
       const bloqueavel = caixaSql.bloqueavelAvulsoSql(); // Etapa 249 (Fase 5): a mesma expressao do livre por lote da tela
       const recusaDoMaterial = async () => {
         const b = await dbGet(db, `SELECT ${bloqueavel} AS n FROM materiais_almoxarifado WHERE id = ?`, [material_id]);
-        return Object.assign(new Error(`Saldo disponível insuficiente para bloquear: ${livreMostrado(b && b.n)} ${material.unidade}`
+        return Object.assign(new Error(`Saldo disponível insuficiente para bloquear: ${numeroPtBr(livreMostrado(b && b.n))} ${material.unidade}`
           + `${await sufixoDaCaixa(db, material_id, material.unidade)}`), { status: 400 });
       };
       // Etapa 249 (C500, RN-249.02/.03/.11): o bloqueio avulso INDICANDO O LOTE. So material com controle de lote e sem serie (nos outros
@@ -2132,7 +2134,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
         const livreDoLote = doLote ? doLote.livre : 0;
         if (!Q.cabe(quantidade, livreDoLote)) {
           throw Object.assign(new Error(`Saldo livre do lote ${loteResolvido.codigo} insuficiente para bloquear: `
-            + `${Q.qtd(livreDoLote)} ${material.unidade}`), { status: 400 });
+            + `${numeroPtBr(Q.qtd(livreDoLote))} ${material.unidade}`), { status: 400 });
         }
       }
       const claimBloqueio = await dbGet(db, `UPDATE materiais_almoxarifado
@@ -2164,13 +2166,13 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
       const porLote = await bloqueioPorLote.bloqueadoPorLote(db, material_id);
       if (!porLote || !Q.cabe(quantidade, porLote.total)) {
         throw Object.assign(
-          new Error(`Quantidade bloqueada insuficiente: ${Q.qtd(porLote ? porLote.total : (material.quantidade_bloqueada || 0))}`),
+          new Error(`Quantidade bloqueada insuficiente: ${numeroPtBr(Q.qtd(porLote ? porLote.total : (material.quantidade_bloqueada || 0)))}`),
           { status: 400 });
       }
       if (loteIdFinal) {
         const noLote = await dbGet(db, `SELECT ${bloqueioPorLote.bloqueadoDoLoteSql('?', '?')} AS n`, [material_id, loteIdFinal]);
         throw Object.assign(new Error(`Quantidade bloqueada insuficiente no lote ${loteResolvido.codigo}: `
-          + `${Q.qtd(Number(noLote.n))} ${material.unidade}`), { status: 400 });
+          + `${numeroPtBr(Q.qtd(Number(noLote.n)))} ${material.unidade}`), { status: 400 });
       }
       const lista = porLote.lotes.map((l) => `${l.codigo}: ${Q.qtd(l.quantidade)}`).join('; ');
       // Etapa 249 (C501, RN-249.20): o `codigo` e os numeros vao junto para a liberacao pela nao conformidade trocar a frase (a decisao
@@ -2201,7 +2203,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
       RETURNING id`, [quantidade, bloqueiaTambem, material_id, quantidade]);
     if (!claim) {
       throw Object.assign(
-        new Error(`Quantidade em inspeção insuficiente: ${Q.qtd(material.quantidade_em_inspecao || 0)}`),
+        new Error(`Quantidade em inspeção insuficiente: ${numeroPtBr(Q.qtd(material.quantidade_em_inspecao || 0))}`),
         { status: 400 });
     }
     retencaoAplicada = { bloqueada: bloqueiaTambem, emInspecao: -quantidade };
@@ -2229,7 +2231,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
       RETURNING id`, [quantidade, reprovadaQtd, material_id, quantidade]);
     if (!claim) {
       throw Object.assign(
-        new Error(`Quantidade em inspeção insuficiente: ${Q.qtd(material.quantidade_em_inspecao || 0)}`),
+        new Error(`Quantidade em inspeção insuficiente: ${numeroPtBr(Q.qtd(material.quantidade_em_inspecao || 0))}`),
         { status: 400 });
     }
     retencaoAplicada = { bloqueada: reprovadaQtd, emInspecao: -quantidade };
@@ -2247,9 +2249,9 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
       const regua = await lerReguaDaCaixa(db, material_id);
       throw Object.assign(
         new Error(temCaixa(regua)
-          ? `Saldo disponível insuficiente para enviar ao terceiro: ${livreMostrado(regua.livre)} ${material.unidade}`
+          ? `Saldo disponível insuficiente para enviar ao terceiro: ${numeroPtBr(livreMostrado(regua.livre))} ${material.unidade}`
             + `${await sufixoDaCaixa(db, material_id, material.unidade)}`
-          : `Saldo disponível insuficiente para enviar ao terceiro: ${await getSaldoDisponivel(material, db)} ${material.unidade}`),
+          : `Saldo disponível insuficiente para enviar ao terceiro: ${numeroPtBr(await getSaldoDisponivel(material, db))} ${material.unidade}`),
         { status: 400 });
     }
     saldoPosterior = saldoAnterior; // o material continua sendo nosso: quantidade_atual nao muda
@@ -2426,7 +2428,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
           // Compensa a reivindicação acima à mão para não deixar a reserva consumida sem a
           // baixa correspondente de estoque.
           await dbRun(db, `UPDATE reservas_material_almoxarifado SET quantidade_utilizada = ${Q.qtdSql('MAX(0, quantidade_utilizada - ?)')} WHERE id = ?`, [quantidade, reserva_id]);
-          throw Object.assign(new Error(`Saldo físico insuficiente para consumir a reserva. Disponível: ${await getSaldoDisponivel(material, db)} ${material.unidade}`), { status: 400 });
+          throw Object.assign(new Error(`Saldo físico insuficiente para consumir a reserva. Disponível: ${numeroPtBr(await getSaldoDisponivel(material, db))} ${material.unidade}`), { status: 400 });
         }
         saldoPosterior = rowRes.quantidade_atual;
         saidaFisicoAplicado = true;
@@ -2518,10 +2520,10 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
       if (!row) {
         const regua = reguaDeHoje ? null : await lerReguaDaCaixa(db, material_id);
         if (temCaixa(regua)) {
-          throw Object.assign(new Error(`Saldo insuficiente. Disponível: ${livreMostrado(livreParaSaida(regua, permiteNegativo))} `
+          throw Object.assign(new Error(`Saldo insuficiente. Disponível: ${numeroPtBr(livreMostrado(livreParaSaida(regua, permiteNegativo)))} `
             + `${material.unidade}${await sufixoDaCaixa(db, material_id, material.unidade)}`), { status: 400 });
         }
-        throw Object.assign(new Error(`Saldo insuficiente. Disponível: ${await getSaldoDisponivel(material, db)} ${material.unidade}`), { status: 400 });
+        throw Object.assign(new Error(`Saldo insuficiente. Disponível: ${numeroPtBr(await getSaldoDisponivel(material, db))} ${material.unidade}`), { status: 400 });
       }
       saldoPosterior = row.quantidade_atual;
       saidaFisicoAplicado = true;
@@ -2744,7 +2746,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
           // debitado sem contrapartida (trocaria um bug pelo outro). Compensa antes de lançar.
           await reverterFisicoDaSaida();
           throw Object.assign(
-            new Error(`Saldo insuficiente no lote ${loteCodigoFinal}. Disponível: ${claim.disponivel} ${material.unidade}`),
+            new Error(`Saldo insuficiente no lote ${loteCodigoFinal}. Disponível: ${numeroPtBr(claim.disponivel)} ${material.unidade}`),
             { status: 400 });
         }
       } else if (!loteIdFinal) {
@@ -4559,7 +4561,7 @@ async function cancelarMovimentacao(db, user, movimentoId, motivo, opcoesEstorno
           if (!claimDesbloqueio) {
             const regua = await lerReguaDaCaixa(db, mov.material_id);
             throw Object.assign(new Error('Não é possível estornar o desbloqueio: saldo disponível insuficiente para bloquear de novo: '
-              + `${livreMostrado(regua.livre)} ${material.unidade}${await sufixoDaCaixa(db, mov.material_id, material.unidade)}`),
+              + `${numeroPtBr(livreMostrado(regua.livre))} ${material.unidade}${await sufixoDaCaixa(db, mov.material_id, material.unidade)}`),
             { status: 400 });
           }
           compensarBloqueada = -mov.quantidade; // Etapa 118 (C238, RN-02)
@@ -4842,10 +4844,10 @@ async function criarReservaSemTrava(db, user, data, opcoes = {}) {
     // quando cortou algo — sem lote impedido, ou com a base ja <= 0, a recusa de hoje byte a byte.
     const cortado = manual ? await impedidoCortado(db, material_id, Number(base), hoje) : 0;
     if (cortado > Q.QTD_FOLGA) {
-      throw Object.assign(new Error(`Saldo disponível insuficiente: ${Q.qtd(Number(base) - cortado)}${sufixo}. `
+      throw Object.assign(new Error(`Saldo disponível insuficiente: ${numeroPtBr(Q.qtd(Number(base) - cortado))}${sufixo}. `
         + `${loteImpedido.fraseLoteImpedido(cortado, atual && atual.unidade)}`), { status: 400 });
     }
-    throw Object.assign(new Error(`Saldo disponível insuficiente: ${base}${sufixo}`), { status: 400 });
+    throw Object.assign(new Error(`Saldo disponível insuficiente: ${numeroPtBr(base)}${sufixo}`), { status: 400 });
   }
 
   // Vencimento da reserva. `expira_em` explícito manda; senão, é calculado a partir da config

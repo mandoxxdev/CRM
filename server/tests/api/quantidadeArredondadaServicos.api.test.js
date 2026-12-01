@@ -164,7 +164,7 @@ process.on('exit', (code) => {
     const antes = await retrato(m);
     const e = await enviar(r.id);
     assert.strictEqual(e.status, 400, JSON.stringify(e.body));
-    assert.strictEqual(e.body.error, `Nao foi possivel enviar a remessa ${r.numero}: E96S-${seq}: disponivel 0.2 PC, a remessa pede 0.200001`);
+    assert.strictEqual(e.body.error, `Nao foi possivel enviar a remessa ${r.numero}: E96S-${seq}: disponivel 0,2 PC, a remessa pede 0,200001`);
     assert.strictEqual(await retrato(m), antes);
   });
   await test('[96 RN-03] retorno de 0,200001 com 0,2 no terceiro -> 400, nada gravado', async () => {
@@ -181,7 +181,7 @@ process.on('exit', (code) => {
     const r = await criarRemessa([{ material_id: m, quantidade: 0.1 }, { material_id: m, quantidade: 0.2 }]);
     const e = await enviar(r.id);
     assert.strictEqual(e.status, 400, JSON.stringify(e.body));
-    assert.strictEqual(e.body.error, `Nao foi possivel enviar a remessa ${r.numero}: E96S-${seq}: disponivel 0.2 PC, a remessa pede 0.3 em 2 linhas`);
+    assert.strictEqual(e.body.error, `Nao foi possivel enviar a remessa ${r.numero}: E96S-${seq}: disponivel 0,2 PC, a remessa pede 0,3 em 2 linhas`);
   });
   await test('[96 RN-05] literal T2: retorno acima do pendente com a coluna torta diz 0.3 e 0.2, nao 0.30000000000000004', async () => {
     const { rem, itemId } = await legadoRetornado(0.5);
@@ -227,7 +227,7 @@ process.on('exit', (code) => {
     const antes = await retrato(m);
     const r = await sucatear(m, 0.300001);
     assert.strictEqual(r.status, 400, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, `Saldo disponivel insuficiente para sucatear E96S-${seq}: disponivel 0.3 PC, solicitado 0.300001. `
+    assert.strictEqual(r.body.error, `Saldo disponivel insuficiente para sucatear E96S-${seq}: disponivel 0,3 PC, solicitado 0,300001. `
       + 'O disponivel ja desconta reservado, bloqueado, em inspecao e em poder de terceiros — sucatear alem dele apagaria '
       + 'material que esta comprometido com outra OS.');
     assert.strictEqual(await retrato(m), antes);

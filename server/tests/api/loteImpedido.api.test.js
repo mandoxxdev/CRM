@@ -40,7 +40,7 @@ process.on('exit', (code) => {
     assert.throws(() => mod.loteImpedidoSql('m', "2026-01-01' OR 1=1 --"), (e) => e.message === mod.MSG_HOJE_INVALIDO);
     assert.throws(() => mod.predicadoLoteImpedidoSql('l', '06/11/2026'), (e) => e.message === mod.MSG_HOJE_INVALIDO);
     assert.strictEqual(mod.fraseLoteImpedido(6, 'un'), 'Não entram 6 un em lote bloqueado, reprovado ou vencido.');
-    assert.strictEqual(mod.fraseLoteImpedido(0.30000000000000004, ''), 'Não entram 0.3 em lote bloqueado, reprovado ou vencido.');
+    assert.strictEqual(mod.fraseLoteImpedido(0.30000000000000004, ''), 'Não entram 0,3 em lote bloqueado, reprovado ou vencido.');
   });
   if (typeof mod.loteImpedidoSql !== 'function') {
     console.log(`\n${passed} passaram, ${failed} falharam\n`); terminou = true; process.exit(1);

@@ -321,6 +321,21 @@ test('[CONTROLE POSITIVO] mostra o rendimento quando ele E calculavel', async ()
   expect(toast.info).toHaveBeenCalledWith(expect.stringMatching(/91[.,]72/));
 });
 
+// Etapa 300 (D (299) 3, RN-300.07, B1704): o aviso do rendimento com virgula — o percentual e os pesos.
+test('RN-300.07: "Rendimento: 93,76% (saíram 12,5 kg, voltaram 11,72 kg)" (antes com ponto)', async () => {
+  api.post.mockResolvedValue({ data: { success: true, status: 'ENCERRADA', pendente_total: 0,
+    custo: [{ custo_unitario_peca: 25, valor_total: 1000, residuo: 0 }],
+    rendimento: [{ calculavel: true, peso_saida: 12.5, peso_retorno: 11.72, rendimento_percentual: 93.76 }] } });
+  await abrirTransformacao();
+  await digitar(campo('Item transformado'), '101');
+  await digitar(campo('Quantidade consumida'), '100');
+  await digitar(campo('Material do resultado'), '2');
+  await digitar(campo('Quantidade do resultado'), '40');
+  await clicar(porTexto('Adicionar resultado'));
+  await clicar(porTexto('Confirmar transformação'));
+  expect(toast.info).toHaveBeenCalledWith('Rendimento: 93,76% (saíram 12,5 kg, voltaram 11,72 kg)');
+});
+
 test('a tabela de itens separa Retornado de Transformado', async () => {
   // A coluna "Retornado" ja significava duas coisas (voltou / foi liquidado no encerramento). Com a
   // 8c vira TRES. A tela desdobra, porque quantidade_retornada sozinha nao distingue.

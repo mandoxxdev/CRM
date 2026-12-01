@@ -6,6 +6,8 @@ const { registrarAuditoria } = require('./audit');
 const { disponivelSql } = require('./availabilitySql');
 // Etapa 96 (C176, C178): a regra unica de quantidade (namespace — Fase 2, I3).
 const Q = require('./quantidade');
+// Etapa 300 (D (299) 3, B1704): a fracao com virgula no TEXTO da recusa (nunca em campo numerico).
+const { numeroPtBr } = require('./quantidadeDoMovimento');
 const { custoUnitarioSql } = require('./custoSql');
 const valueApprovalService = require('./requisitionValueApprovalService');
 const stockService = require('./stockService');
@@ -1849,8 +1851,8 @@ async function checarOrigemItem(db, item, { origemId, loteId, lidoNorm }, qty, p
   }
   if (saldo + 1e-9 < qty) {
     throw Object.assign(new Error(origemId
-      ? `O saldo em ${codigoOrigem} (${Math.round(saldo * 1e6) / 1e6}) não cobre a quantidade (${qty}) — a saída tiraria de outros endereços`
-      : `Saldo insuficiente no lote ${loteCodigo}. Disponível: ${Math.round(saldo * 1e6) / 1e6} ${item.unidade || ''}`.trim()),
+      ? `O saldo em ${codigoOrigem} (${numeroPtBr(saldo)}) não cobre a quantidade (${numeroPtBr(qty)}) — a saída tiraria de outros endereços`
+      : `Saldo insuficiente no lote ${loteCodigo}. Disponível: ${numeroPtBr(saldo)} ${item.unidade || ''}`.trim()),
     { status: 400 });
   }
   const outrasQ = outras && origemId ? (Number(outras.q) || 0) : 0;
@@ -2149,8 +2151,8 @@ async function separarSemTrava(db, requisicaoId, itensSeparados = [], user) {
       const sufixo = (cortadoPeloLote > 1e-9 && max < pendenteSeparacao(item) - 1e-9)
         ? `. ${fraseLoteImpedido(cortadoPeloLote, item.unidade)}` : '';
       const err = new Error(
-        `${item.material_nome}: não é possível separar ${qty} ${item.unidade || ''}. `
-        + `Máximo: ${max} (pendente: ${pendenteSeparacao(item)}, disponível: ${teto})${sufixo}`
+        `${item.material_nome}: não é possível separar ${numeroPtBr(qty)} ${item.unidade || ''}. `
+        + `Máximo: ${numeroPtBr(max)} (pendente: ${numeroPtBr(pendenteSeparacao(item))}, disponível: ${numeroPtBr(teto)})${sufixo}`
       );
       err.status = 400;
       throw err;

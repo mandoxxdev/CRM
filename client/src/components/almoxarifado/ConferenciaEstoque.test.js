@@ -334,10 +334,10 @@ describe('ConferenciaEstoque — concluir: justificativa do ajuste (RN-06b)', ()
 
 describe('ConferenciaEstoque — recusas do concluir: mensagens completas e caminhos distintos', () => {
   // RN-05: mensagem literal exata do design ("Contratos de API (congelados)") — cada item
-  // "<código> - <divergência 2 casas>% (limite <tolerância inteira>%)", junção "; ", sem a
+  // "<código> - <divergência 2 casas>% (limite <tolerância>%)" — com vírgula desde a Etapa 300 (RN-300.06), junção "; ", sem a
   // palavra "divergência" antes do número.
   test('400 de recontagem (RN-05) mostra a lista COMPLETA no toast, todos os itens', async () => {
-    const mensagem = 'Recontagem necessária antes de concluir: MAT-1 - 10.00% (limite 2%); MAT-2 - 15.50% (limite 2%)';
+    const mensagem = 'Recontagem necessária antes de concluir: MAT-1 - 10,00% (limite 2%); MAT-2 - 15,50% (limite 2%)';
     api.put.mockRejectedValueOnce({ response: { status: 400, data: { error: mensagem } } });
     await renderizar();
     await clicar(botao('Abrir'));

@@ -18,6 +18,8 @@
 const { dbAll, dbGet } = require('./db');
 const { disponivelSql } = require('./availabilitySql');
 const Q = require('./quantidade');
+// Etapa 300 (D (299) 3, B1704): a fracao com virgula no TEXTO da recusa (nunca em campo numerico).
+const { numeroPtBr } = require('./quantidadeDoMovimento');
 const { STATUS_COM_CAIXA } = require('./requisitionStateMachine');
 
 /**
@@ -103,7 +105,7 @@ function descreverRequisicoes(requisicoes) {
 function sufixoCaixa({ caixa, requisicoes } = {}, unidade) {
   if (!(Number(caixa) > Q.QTD_FOLGA)) return '';
   const lista = descreverRequisicoes(requisicoes);
-  const qtdUn = [Q.qtd(Number(caixa)), unidade].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
+  const qtdUn = [numeroPtBr(Q.qtd(Number(caixa))), unidade].filter((x) => x !== undefined && x !== null && x !== '').join(' ');
   return ` — ${qtdUn} estão separados para ${lista} e só saem pela entrega (material perdido da caixa: devolva-o à prateleira `
     + 'na requisição e dê a baixa, ou peça ao administrador do almoxarifado para excluí-la)';
 }

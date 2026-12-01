@@ -26,7 +26,7 @@ const alertRegistry = require('../services/almoxarifado/alertRegistry');
 const requisitionReminderService = require('../services/almoxarifado/requisitionReminderService');
 const requisitionService = require('../services/almoxarifado/requisitionService');
 const { anexarPrateleirasDaBaixa } = require('../services/almoxarifado/prateleirasDaBaixa'); // Etapa 294 (B1698)
-const { anexarTipoDoOriginal } = require('../services/almoxarifado/quantidadeDoMovimento'); // Etapa 300 (D (298) 2, B1704)
+const { anexarTipoDoOriginal, numeroPtBr, numeroPtBrFixo } = require('../services/almoxarifado/quantidadeDoMovimento'); // Etapa 300 (D (298) 2, D (299) 3, B1704)
 // Etapa 114 (C229): a requisicao com item de material inativo (envio do rascunho).
 const requisicaoMaterialInativo = require('../services/almoxarifado/requisicaoMaterialInativo');
 const { proximoCodigoLocalizacao } = require('../services/almoxarifado/localizacaoCodigo');
@@ -2011,7 +2011,8 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
           materialIds);
         const codigoPorId = new Map(materiaisPend.map((m) => [m.id, m.codigo]));
         const lista = pendentesRecontagem
-          .map((item) => `${codigoPorId.get(item.material_id)} - ${divergenciaPercentualDe(item).toFixed(2)}% (limite ${tolerancia}%)`)
+          // Etapa 300 (D (299) 3, RN-300.06, B1704): o percentual com duas casas e o limite com virgula ("10,00% (limite 2,5%)")
+          .map((item) => `${codigoPorId.get(item.material_id)} - ${numeroPtBrFixo(divergenciaPercentualDe(item), 2)}% (limite ${numeroPtBr(tolerancia)}%)`)
           .join('; ');
         return res.status(400).json({ error: `Recontagem necessária antes de concluir: ${lista}` });
       }

@@ -421,14 +421,14 @@ process.on('exit', (code) => {
     const m = await material(0); await entrar(m, 0.2);
     const antes = await retrato(m);
     const r = await mov(m, 'SAIDA', 0.200001);
-    assert.strictEqual(r.status, 400); assert.strictEqual(r.body.error, 'Saldo insuficiente. Disponível: 0.2 PC');
+    assert.strictEqual(r.status, 400); assert.strictEqual(r.body.error, 'Saldo insuficiente. Disponível: 0,2 PC');
     assert.strictEqual(await retrato(m), antes);
   });
   await test('[96 RN-03] reserva 0,200001 com 0,2 -> 400 "Saldo disponivel insuficiente: 0.2", nada gravado', async () => {
     const m = await material(0); await entrar(m, 0.2);
     const antes = await retrato(m);
     const r = await reservar(m, 0.200001);
-    assert.strictEqual(r.status, 400); assert.strictEqual(r.body.error, 'Saldo disponível insuficiente: 0.2');
+    assert.strictEqual(r.status, 400); assert.strictEqual(r.body.error, 'Saldo disponível insuficiente: 0,2');
     assert.strictEqual(await retrato(m), antes);
   });
   await test('[96 RN-03] desbloquear 0,200001 com bloqueado 0,2 -> 400, nada gravado', async () => {
@@ -437,7 +437,7 @@ process.on('exit', (code) => {
     const antes = await retrato(m);
     const r = await desbloquear(m, 0.200001);
     assert.strictEqual(r.status, 400, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, 'Quantidade bloqueada insuficiente: 0.2');
+    assert.strictEqual(r.body.error, 'Quantidade bloqueada insuficiente: 0,2');
     assert.strictEqual(await retrato(m), antes);
   });
   await test('[96 RN-03] transferencia 0,200001 de um endereco com 0,2 -> 400 "Saldo insuficiente na localizacao de origem", nada gravado', async () => {
@@ -524,7 +524,7 @@ process.on('exit', (code) => {
     await dbRun(db, 'UPDATE materiais_almoxarifado SET quantidade_atual = 5 WHERE id = ?', [m]); // o material cabe; o lote nao
     const lt = await dbGet(db, 'SELECT id FROM lotes_almoxarifado WHERE material_id = ?', [m]);
     const r = await mov(m, 'SAIDA', 2, { lote_id: lt.id });
-    assert.strictEqual(r.status, 400); assert.strictEqual(r.body.error, 'Saldo insuficiente no lote L96M. Disponível: 0.3 PC');
+    assert.strictEqual(r.status, 400); assert.strictEqual(r.body.error, 'Saldo insuficiente no lote L96M. Disponível: 0,3 PC');
   });
 
   // ─────────────────────────── Fase 5, R2 — o residuo da ultima reserva ───────────────────────────
@@ -582,10 +582,10 @@ process.on('exit', (code) => {
     const m = await legado(MEIO);
     const s = await mov(m, 'SAIDA', 0.002);
     assert.strictEqual(s.status, 400, JSON.stringify(s.body));
-    assert.strictEqual(s.body.error, 'Saldo insuficiente. Disponível: 0.0011 PC');
+    assert.strictEqual(s.body.error, 'Saldo insuficiente. Disponível: 0,0011 PC');
     const r = await reservar(m, 0.002);
     assert.strictEqual(r.status, 400, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, 'Saldo disponível insuficiente: 0.0011');
+    assert.strictEqual(r.body.error, 'Saldo disponível insuficiente: 0,0011');
   });
   await test('[96 RN-02] (Fase 5, R3) legado no meio exato: a SAIDA de 0,0011 concorda com a reserva de 0,0011 (as duas passam)', async () => {
     const m1 = await legado(MEIO);

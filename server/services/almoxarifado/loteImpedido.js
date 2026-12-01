@@ -30,6 +30,8 @@
  * `quantidade` e `diaLocal` (requisitionStateMachine o importa: sem ciclo).
  */
 const Q = require('./quantidade');
+// Etapa 300 (D (299) 3, B1704): a fracao com virgula no TEXTO da recusa (nunca em campo numerico).
+const { numeroPtBr } = require('./quantidadeDoMovimento');
 const diaLocal = require('../diaLocal');
 const { lotesComRetidoSql } = require('./retidoDoLote'); // Etapa 217 (B1438): sem ciclo
 
@@ -72,7 +74,7 @@ function loteImpedidoSql(m, hojeISO = diaLocal.hojeLocalISO()) {
 
 /** A 2a frase da recusa da separacao (RN-205.08 b; Fase 2 I3: `n` e o que o lote CORTOU do teto). */
 function fraseLoteImpedido(n, unidade) {
-  return `Não entram ${Q.qtd(Number(n))}${unidade ? ` ${unidade}` : ''} em lote bloqueado, reprovado ou vencido.`;
+  return `Não entram ${numeroPtBr(Q.qtd(Number(n)))}${unidade ? ` ${unidade}` : ''} em lote bloqueado, reprovado ou vencido.`;
 }
 
 module.exports = { predicadoLoteImpedidoSql, predicadoLoteVencidoSql, loteImpedidoSql, fraseLoteImpedido, MSG_HOJE_INVALIDO };

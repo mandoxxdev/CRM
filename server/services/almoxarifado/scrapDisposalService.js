@@ -51,6 +51,8 @@ const { can, getPerfilFromUser } = require('./permissions');
 const caixaSql = require('./caixaSql'); // Etapa 97 (T2, B491)
 // Etapa 96 (C176): a regra unica de quantidade (namespace — Fase 2, I3).
 const Q = require('./quantidade');
+// Etapa 300 (D (299) 3, B1704): a fracao com virgula no TEXTO da recusa (nunca em campo numerico).
+const { numeroPtBr } = require('./quantidadeDoMovimento');
 const stockService = require('./stockService');
 const { naTravaDoMaterial } = require('./travaPorMaterial'); // Etapa 218 (Fase 5, F2)
 const ownerRules = require('./ownerRules');
@@ -255,7 +257,7 @@ async function solicitar(db, user, payload = {}) {
   if (!Q.cabe(quantidade, disponivel)) { // Etapa 96: com folga
     const sufixo = caixaSql.sufixoCaixa(await caixaSql.lerCaixa(db, material.id), material.unidade);
     throw erro(`Saldo disponivel insuficiente para sucatear ${material.codigo}: disponivel `
-      + `${Q.qtd(sufixo ? Math.max(0, disponivel) : disponivel)} ${material.unidade || ''}, solicitado ${quantidade}. O disponivel ja desconta `
+      + `${numeroPtBr(Q.qtd(sufixo ? Math.max(0, disponivel) : disponivel))} ${material.unidade || ''}, solicitado ${numeroPtBr(quantidade)}. O disponivel ja desconta `
       + `reservado, bloqueado, em inspecao e em poder de terceiros${sufixo ? ' e o separado na caixa de requisições' : ''} — sucatear alem dele apagaria `
       + `material que esta comprometido com outra OS.${sufixo}`);
   }

@@ -417,8 +417,9 @@ const RemessasTerceirosAlmoxarifado = () => {
         // E ele NUNCA bloqueia: chega depois do sucesso, com a operacao ja gravada.
         const rend = resp.data?.rendimento?.[0];
         if (rend?.calculavel) {
-          toast.info(`Rendimento: ${rend.rendimento_percentual}% `
-            + `(saíram ${rend.peso_saida} kg, voltaram ${rend.peso_retorno} kg)`);
+          // Etapa 300 (D (299) 3, RN-300.07, B1704): a fracao com virgula ("93,75%", "12,5 kg")
+          toast.info(`Rendimento: ${numeroPtBr(rend.rendimento_percentual)}% `
+            + `(saíram ${numeroPtBr(rend.peso_saida)} kg, voltaram ${numeroPtBr(rend.peso_retorno)} kg)`);
         } else if (rend?.motivo) {
           toast.info(rend.motivo);
         }

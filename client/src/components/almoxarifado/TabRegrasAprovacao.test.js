@@ -229,3 +229,14 @@ test('Etapa 48 (Fase 5, E/F): desativar e editar PRESERVAM urgencia e material d
   expect(corpoEdicao.urgencia).toBe('URGENTE');
   expect(corpoEdicao.material_cliente).toBe(true);
 });
+
+// Etapa 300 (D (299) 3, RN-300.07, B1704): a quantidade da regra com virgula, como o resto do almoxarifado; o inteiro igual.
+test('RN-300.07: "Algum item com quantidade ≥ 2,5" (antes "2.5"); o inteiro "≥ 50"', async () => {
+  mockGets([
+    { ...REGRA_COM_PENDENCIA, id: 3, valor_minimo: null, quantidade_minima: 2.5 },
+    { ...REGRA_SEM_PENDENCIA, id: 4, material_critico: null, quantidade_minima: 50 },
+  ]);
+  await renderizar();
+  expect(container.querySelector('[data-testid="regra-3"]').textContent).toContain('Algum item com quantidade ≥ 2,5');
+  expect(container.querySelector('[data-testid="regra-4"]').textContent).toContain('Algum item com quantidade ≥ 50');
+});
