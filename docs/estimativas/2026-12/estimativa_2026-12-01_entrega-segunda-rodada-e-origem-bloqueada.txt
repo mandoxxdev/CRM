@@ -1,0 +1,13 @@
+*Planejamento — Almoxarifado: entrega com prateleira bloqueada depois de entregar parte*
+_01/12/2026_
+
+*1. A janela de entrega só sugere o que a entrega aceita, também na segunda entrega*
+Quando um item já entregou parte e outro item do mesmo material espera, com parte do lote numa prateleira bloqueada, a janela "Entregar" e o botão de entrega direta ainda podem vir preenchidos com uma combinação que a entrega recusa (nada sai do estoque, mas o almoxarife precisa refazer). O número sugerido passa a ser conferido pela mesma conferência que a entrega faz antes de baixar: a janela só vem preenchida com o que sai de verdade.
+Tempo estimado: *1h30*
+
+*2. Peça separada de prateleira que depois foi bloqueada: aviso no botão de entrega direta*
+Quando a peça foi separada de uma prateleira e essa prateleira é bloqueada depois, o botão de entrega direta continua ativo e a entrega é recusada. O botão passa a ficar apagado com o motivo (a prateleira da separação está bloqueada), e na janela de entrega o "Sai de" desse item não vem mais escolhido com a prateleira bloqueada: o almoxarife escolhe de onde sai.
+Tempo estimado: *45min*
+
+*Total estimado: 2h15*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
