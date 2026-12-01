@@ -5,6 +5,7 @@ import ProtectedModuleConfigRoute from './components/ProtectedModuleConfigRoute'
 import ProtectedAlmoxConfigRoute from './components/ProtectedAlmoxConfigRoute';
 import ErrorBoundary from './components/ErrorBoundary';
 import ModuleLoading from './components/ModuleLoading';
+import LeitorQrGlobal from './components/LeitorQrGlobal';
 import { RequisicoesMaterialProvider } from './components/almoxarifado/RequisicoesMaterialContext';
 import { MODULOS_REQUISICAO } from './config/requisicoesMaterialConfig';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -696,6 +697,8 @@ function App() {
     <Router>
       <AuthProvider>
         <ThemeProvider>
+          {/* Etapa 291: o leitor de QR por USB funciona em qualquer tela (precisa do roteador e da sessao) */}
+          <LeitorQrGlobal />
           {showIntro ? (
             <OrionIntro onComplete={handleIntroComplete} />
           ) : (
