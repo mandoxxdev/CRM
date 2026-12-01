@@ -16,10 +16,17 @@ Medido antes (Fase 0, leitura do codigo sobre `ec93d661`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | A janela de entrega com dois itens do mesmo material vem preenchida com o que sai junto | 1h15 | fatia do almoxarifado tela + regra ~45 min a 1h; esta le o motor (a simulacao da 283) e muda a tela; a 284 (motor) mediu 0,9 h | 1h15 | Etapa 285, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa285-entrega-dois-itens-mesmo-material.md` | — | — | — | — |
+| 1 | A janela de entrega com dois itens do mesmo material vem preenchida com o que sai junto | 1h15 | fatia do almoxarifado tela + regra ~45 min a 1h; esta le o motor (a simulacao da 283) e muda a tela; a 284 (motor) mediu 0,9 h | 1h15 | Etapa 285, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa285-entrega-dois-itens-mesmo-material.md` | horas.js, grupo "Entrega dois itens" | 0,8 h | 1h | `c9e4330b`, `56625289`, `41c2ed5e`, `22b63d5b`, `f97fa95a` |
 
 Caminho escolhido (reversivel, o contrato proposto no plano da 283): campo aditivo por item no detalhe com o numero da Fila; a tela
 pre-preenche o menor entre a conta dela e esse numero; o maximo digitavel nao muda.
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-01 --grupos "Entrega dois itens=Etapa 285|dois itens do mesmo material|entrega-dois-itens"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,8 h pelo horas.js (`--desde 2026-12-01 --ate 2026-12-01 --grupos "Entrega dois itens=..."`, depois do commit de fechamento
+`f97fa95a`) -> 1h (arredondado para cima). Estimado 1h15, realizado 1h: dentro da regua (fatia do almoxarifado que le o motor e muda a tela). As
+duas revisoes rodaram em paralelo com a execucao e a documentacao; a espera das suites (~1h, sozinhas) nao entra no horas.js. Conclusao para o
+WhatsApp: `conclusao_2026-12-01_entrega-dois-itens-mesmo-material.txt`.
