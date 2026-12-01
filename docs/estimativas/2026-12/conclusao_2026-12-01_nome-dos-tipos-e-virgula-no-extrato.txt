@@ -1,0 +1,7 @@
+*Concluído — Almoxarifado: o nome dos tipos e a vírgula no Extrato, na tela Movimentações e no relatório*
+_01/12/2026_
+
+1. O nome dos tipos no Extrato do material e no relatório Histórico de movimentações — estimado 45min · realizado 30min
+2. A fração com vírgula na tela Movimentações e no Extrato — estimado 45min · realizado 30min
+
+*Total: estimado 1h30 · realizado 1h*
