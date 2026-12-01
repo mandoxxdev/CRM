@@ -1,0 +1,7 @@
+*Concluído — Almoxarifado: entrega com a localização padrão bloqueada*
+_01/12/2026_
+
+1. Material que aceita saldo negativo: a entrega recusa antes de tirar qualquer peça — estimado 1h · realizado 45min
+2. Dois itens automáticos do mesmo material: a recusa vem antes da baixa — estimado 45min · realizado 30min
+
+*Total: estimado 1h45 · realizado 1h15*

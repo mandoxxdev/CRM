@@ -17,8 +17,15 @@ Medido antes (Fase 0, sobre `86f4ca34`, sonda pela rota no scratchpad `e293/repr
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Material que aceita saldo negativo: a entrega recusa antes de tirar qualquer peca | 1h | fatia no motor ~1h15 a 1h30; 289 e 292 (mesma familia) mediram 45min cada | 1h | Etapa 293, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa293-saldo-negativo-e-segundo-automatico-na-padrao-bloqueada.md` | horas.js, grupo "Etapa 293" | — | — | — |
-| 2 | Dois itens automaticos do mesmo material: a recusa vem antes da baixa | 45min | mesma conferencia, um laco a mais | 45min | idem | idem (rateado) | — | — | — |
+| 1 | Material que aceita saldo negativo: a entrega recusa antes de tirar qualquer peca | 1h | fatia no motor ~1h15 a 1h30; 289 e 292 (mesma familia) mediram 45min cada | 1h | Etapa 293, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa293-saldo-negativo-e-segundo-automatico-na-padrao-bloqueada.md` | horas.js, grupo "Etapa 293" | 0,9 h (pacote, rateado 4:3) | 45min | `bf5ae64e`, `bb0df276`, `e9f56877`, `b6a4aefb`, `3e18b3b4` |
+| 2 | Dois itens automaticos do mesmo material: a recusa vem antes da baixa | 45min | mesma conferencia, um laco a mais | 45min | idem | idem (rateado) | (no pacote) | 30min | `e9f56877`, `b6a4aefb`, `3e18b3b4` |
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 293=Etapa 293|saldo negativo e segundo automatico|saldo-negativo-e-segundo-automatico"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,9 h pelo horas.js (grupo "Etapa 293", depois do commit de fechamento `3e18b3b4`), rateada pela execucao estimada (1h : 45min) e
+arredondada para cima: 45min + 30min = 1h15. Estimado 1h45, realizado 1h15: abaixo da regua, como a 289 e a 292 (as revisoes rodaram em paralelo com o
+codigo e a documentacao; a espera da suite, ~1h sozinha, e a diferencial nao entram no horas.js). Conclusao para o WhatsApp:
+`conclusao_2026-12-01_saldo-negativo-e-segundo-automatico-na-padrao-bloqueada.txt`.
