@@ -149,7 +149,9 @@ const PREFIXOS_DO_TESTE = ['/api/familias', '/familias', '/api/operacional/orden
 // os confere) e o numero da proxima OS, a edicao e a exclusao da OS (a regua antiga do Operacional, B974/C332 — fora do escopo).
 const OUTRAS_DOS_PREFIXOS = ['get /api/operacional/ordens-servico/:id', 'get /api/operacional/ordens-servico/:id/itens', 'get /api/operacional/ordens-servico/:id/pdf',
   'post /api/operacional/ordens-servico/:id/gerar-pdf', 'put /api/familias/:id/clausulas-modelo',
-  'get /api/operacional/ordens-servico/proximo-numero', 'put /api/operacional/ordens-servico/:id', 'delete /api/operacional/ordens-servico/:id'];
+  'get /api/operacional/ordens-servico/proximo-numero', 'put /api/operacional/ordens-servico/:id', 'delete /api/operacional/ordens-servico/:id',
+  // Etapa 290 (C563): a gravacao das especificacoes do item, pela regua da tela da OS (o osEspecificacoesDoItem a confere)
+  'put /api/operacional/ordens-servico/:id/itens/:itemId/especificacoes'];
 const AMOSTRAS_DAS_CAMADAS = camadas.amostrasDasCamadas(ROTAS_DAS_CAMADAS, { neutro: NEUTRO });
 // medido: o POST do mesmo caminho da lista de OS e a criacao, com outra regua (C277; o cenario do fonte o prende) — authenticateToken e
 // um middleware anonimo; casa a amostra da lista em outro verbo, sem despacho (nenhuma amostra POST nele), entao a cadeia so documenta

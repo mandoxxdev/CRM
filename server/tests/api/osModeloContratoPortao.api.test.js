@@ -131,7 +131,9 @@ const NEUTRO = '/api/zz-neutro-148';
 const PREFIXOS_DO_TESTE = ['/api/clausulas-modelos', '/api/familias/:id/clausulas-modelo', '/api/operacional/ordens-servico', '/api/operacional/os-itens'];
 // Medidos (a enumeracao), de outras etapas nos caminhos da OS: a lista de OS da Fabrica (149, o familiasListaOsPortao a confere) e o numero
 // da proxima OS, a criacao e a gravacao dos itens (a regua antiga do Operacional, B974/C332 — fora do escopo).
-const OUTRAS_DA_OS = ['get /api/operacional/ordens-servico', 'get /api/operacional/ordens-servico/proximo-numero', 'post /api/operacional/ordens-servico', 'post /api/operacional/os-itens'];
+const OUTRAS_DA_OS = ['get /api/operacional/ordens-servico', 'get /api/operacional/ordens-servico/proximo-numero', 'post /api/operacional/ordens-servico', 'post /api/operacional/os-itens',
+  // Etapa 290 (C563): a gravacao das especificacoes do item, pela regua da tela da OS (o osEspecificacoesDoItem a confere)
+  'put /api/operacional/ordens-servico/:id/itens/:itemId/especificacoes'];
 const AMOSTRAS_DAS_CAMADAS = camadas.amostrasDasCamadas(ROTAS_DAS_CAMADAS, { neutro: NEUTRO });
 // Medidos, de OUTRA etapa no mesmo prefixo (Fase 2 I-1 — a forma objeto vale no despacho com a cadeia dela, sem amostra propria):
 // - o prefixo /api/familias e da Etapa 149: os caminhos extras dele (/api/familias/zz-exportar, /API/FAMILIAS, /API/FAMILIAS/9) caem
