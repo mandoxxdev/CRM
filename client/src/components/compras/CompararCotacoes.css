@@ -9,7 +9,7 @@
 @page comparacao-cotacoes { size: A4 landscape; margin: 10mm; }
 
 @media print {
-  html.imprimir-comparacao-cotacoes .sidebar,
+  html.imprimir-comparacao-cotacoes .layout .sidebar,
   html.imprimir-comparacao-cotacoes .mobile-topbar,
   html.imprimir-comparacao-cotacoes .orion-version-badge,
   html.imprimir-comparacao-cotacoes .mobile-menu-toggle,

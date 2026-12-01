@@ -301,7 +301,14 @@ describe('Etapa 305 — Exportar a comparação', () => {
 describe('Etapa 306 — Imprimir a comparação', () => {
   const CLASSE = 'imprimir-comparacao-cotacoes';
   let print;
-  beforeEach(() => { print = jest.fn(); window.print = print; });
+  // Fase 5 (1): o mock guarda se a linha da hora JA estava no DOM quando o navegador montaria a folha — dentro do act a atualizacao
+  // assincrona passaria igual, so o flushSync a poe antes do print().
+  let horaNoPrint;
+  beforeEach(() => {
+    horaNoPrint = [];
+    print = jest.fn(() => { horaNoPrint.push(Boolean(porTestId('comparar-impresso-em'))); });
+    window.print = print;
+  });
   const hojeBR = () => {
     const d = new Date();
     const p = (n) => String(n).padStart(2, '0');
@@ -317,6 +324,7 @@ describe('Etapa 306 — Imprimir a comparação', () => {
     expect(impressoEm()).toBeNull();
     await act(async () => { botao.click(); });
     expect(print).toHaveBeenCalledTimes(1);
+    expect(horaNoPrint).toEqual([true]);
     expect(impressoEm().textContent).toMatch(new RegExp(`^Impresso em ${hojeBR()} às [0-9]{2}:[0-9]{2}$`));
     expect(impressoEm().className).toBe('comparar-so-impressao');
     // a mesma tabela da tela (RN-306.04): nada some nem e recalculado
@@ -338,7 +346,13 @@ describe('Etapa 306 — Imprimir a comparação', () => {
   test('(306t3) RN-306.02 Ctrl+P (beforeprint) tambem poe a hora da impressao, sem passar pelo botao', async () => {
     await renderizarEm('/compras/cotacoes/comparar?ids=3041,3042');
     expect(impressoEm()).toBeNull();
+    // Fase 5 (1): um ouvinte registrado depois do da tela roda no mesmo despacho — o que ele ve e o que entra na folha
+    const vistoNoDespacho = [];
+    const depois = () => vistoNoDespacho.push(Boolean(porTestId('comparar-impresso-em')));
+    window.addEventListener('beforeprint', depois);
     act(() => { window.dispatchEvent(new Event('beforeprint')); });
+    window.removeEventListener('beforeprint', depois);
+    expect(vistoNoDespacho).toEqual([true]);
     expect(impressoEm().textContent).toMatch(new RegExp(`^Impresso em ${hojeBR()} às [0-9]{2}:[0-9]{2}$`));
     expect(print).not.toHaveBeenCalled();
   });
@@ -369,11 +383,17 @@ describe('Etapa 306 — Imprimir a comparação', () => {
   test('(306t5) RN-306.03 o CSS de impressao: so com a classe no html, folha inteira (sem altura fixa nem rolagem), A4 deitada', () => {
     const css = require('fs').readFileSync(require('path').join(__dirname, 'CompararCotacoes.css'), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '');
-    const ini = css.indexOf('@media print');
+    // Fase 5 (2): TODOS os blocos @media print, nao so o primeiro
+    const blocos = []; let foraDoPrint = ''; let resto = 0; let ini = css.indexOf('@media print');
     expect(ini).toBeGreaterThanOrEqual(0);
-    let i = css.indexOf('{', ini) + 1; let nivel = 1; const comeco = i;
-    while (nivel > 0) { if (css[i] === '{') nivel += 1; if (css[i] === '}') nivel -= 1; i += 1; }
-    const print = css.slice(comeco, i - 1);
+    while (ini >= 0) {
+      foraDoPrint += css.slice(resto, ini);
+      let i = css.indexOf('{', ini) + 1; let nivel = 1; const comeco = i;
+      while (nivel > 0) { if (css[i] === '{') nivel += 1; if (css[i] === '}') nivel -= 1; i += 1; }
+      blocos.push(css.slice(comeco, i - 1)); resto = i; ini = css.indexOf('@media print', i);
+    }
+    foraDoPrint += css.slice(resto);
+    const print = blocos.join(' ');
     const regras = [...print.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim(), corpo: m[2] }));
     expect(regras.length).toBeGreaterThan(3);
     // toda regra de impressao vale so com a classe no html (o CSS fica na pagina depois que se sai da tela)
@@ -382,7 +402,7 @@ describe('Etapa 306 — Imprimir a comparação', () => {
     }
     const corpoDe = (alvo) => regras.filter((r) => r.sel.split(',').some((s) => s.trim() === `html.${CLASSE}${alvo ? ` ${alvo}` : ''}`))
       .map((r) => r.corpo).join(';');
-    for (const some of ['.sidebar', '.mobile-topbar', '.orion-version-badge', '.mobile-menu-toggle', '.sidebar-overlay', '.bim', '.Toastify',
+    for (const some of ['.layout .sidebar', '.mobile-topbar', '.orion-version-badge', '.mobile-menu-toggle', '.sidebar-overlay', '.bim', '.Toastify',
       '.comparar-sem-impressao']) {
       expect([some, /display:\s*none\s*!important/.test(corpoDe(some))]).toEqual([some, true]);
     }
@@ -396,7 +416,8 @@ describe('Etapa 306 — Imprimir a comparação', () => {
     expect(/overflow:\s*visible/.test(corpoDe('.comparar-cotacoes .table-container'))).toBe(true);
     expect(/display:\s*block/.test(corpoDe('.comparar-so-impressao'))).toBe(true);
     // fora da impressao a linha da hora fica escondida; a pagina deitada tem nome (nao deita a impressao de outras telas)
-    const foraDoPrint = css.slice(0, ini) + css.slice(i);
+    // fora do print nada tem `page:` nem esconde o menu (valeria em todas as telas)
+    expect([/page:/.test(foraDoPrint), /\.sidebar/.test(foraDoPrint)]).toEqual([false, false]);
     expect(/\.comparar-so-impressao\s*\{[^}]*display:\s*none/.test(foraDoPrint)).toBe(true);
     expect(/@page\s+comparacao-cotacoes\s*\{[^}]*size:\s*A4 landscape/.test(css)).toBe(true);
     expect(/@page\s*\{/.test(css)).toBe(false);
