@@ -1,0 +1,17 @@
+*Planejamento — Frota: km, datas dos relatórios e CEP conferidos*
+_30/11/2026_
+
+*1. O km das telas do escritório recusa texto que não é número*
+Hoje um km digitado torto (como "130,5" com vírgula ou "abc") em lançamentos do escritório (veículo, abastecimento, viagem, manutenção e registro) é aceito e o km fica vazio, sem aviso. Passa a aparecer o aviso "KM inválido" e nada é gravado, como já acontece com o horímetro.
+Tempo estimado: *45min*
+
+*2. Relatórios recusam período com a data de início depois da data de fim*
+Hoje escolher a data de início depois da data de fim mostra as tabelas vazias, sem explicar o motivo. A tela de relatórios passa a avisar que a data de início está depois da data de fim e não troca as tabelas até o período ser corrigido; a planilha também não é gerada com o período invertido. Data em formato errado também é recusada.
+Tempo estimado: *45min*
+
+*3. CEP da empresa conferido*
+Hoje o CEP da empresa em Configurações aceita qualquer texto, e um CEP incompleto aparece assim na linha de origem das viagens da Frota. O campo passa a aceitar só números, já formatado (00000-000), e avisa quando está incompleto; na Frota, um CEP incompleto deixa de aparecer na linha de origem.
+Tempo estimado: *30min*
+
+*Total estimado: 2h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
