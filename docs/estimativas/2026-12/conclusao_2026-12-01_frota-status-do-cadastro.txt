@@ -1,0 +1,6 @@
+*Concluído — Frota: salvar o cadastro do veículo não volta mais o Status*
+_01/12/2026_
+
+1. Salvar o cadastro do veículo mantém o Status que mudou com o cadastro aberto — estimado 45min · realizado 45min
+
+*Total: estimado 45min · realizado 45min*

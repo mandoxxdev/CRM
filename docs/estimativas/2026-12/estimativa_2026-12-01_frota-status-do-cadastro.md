@@ -16,7 +16,13 @@ Medido antes (Fase 0, leitura do codigo, 01/12):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Salvar o cadastro do veiculo mantem o Status que mudou com o cadastro aberto (C29) | 45min | servidor + tela, molde da Etapa 11 | 45min | Etapa 13 Frota, `docs/superpowers/plans/2026-12-01-frotas-etapa13-status-do-cadastro.md` | — | — | — | — |
+| 1 | Salvar o cadastro do veiculo mantem o Status que mudou com o cadastro aberto (C29) | 45min | servidor + tela, molde da Etapa 11 | 45min | Etapa 13 Frota, `docs/superpowers/plans/2026-12-01-frotas-etapa13-status-do-cadastro.md` | horas.js, grupo "Frota Etapa 13" | 0,6 h | 45min | `d2609b48`, `d4e545d5`, `f3f622ef`, `4b28a337`, `e72122c3`, `52a5a58e` |
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-01 --grupos "Frota Etapa 13=Frota Etapa 13|status do cadastro|status-do-cadastro"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,6 h pelo horas.js (`--desde 2026-12-01 --ate 2026-12-01 --grupos "Frota Etapa 13=..."`, depois do commit de
+fechamento `52a5a58e`) -> 45min (arredondado para cima, minimo 45 min). Estimado 45min, realizado 45min: a regua "uma fatia pelo molde
+de uma etapa anterior" acertou. Conclusao para o WhatsApp: `conclusao_2026-12-01_frota-status-do-cadastro.txt`.
