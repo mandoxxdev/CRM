@@ -121,6 +121,26 @@ describe('Etapa 285: a entrega pré-preenche o que sai junto (C566)', () => {
     expect(inputs().map((i) => i.max)).toEqual(['4', '1']);
   });
 
+  // Fase 2 (achado 4): o item 2 com a caixa separada de um lote impedido — antes ele entrava no um clique com 1 e o botao se apagava com a frase;
+  // com 0 na ordem ele fica de fora, e o um clique entrega so o item 1 (entrega parcial, de proposito).
+  test('[RN-285.05b] o item 2 com 0 na ordem nao apaga o um clique pela origem impedida dele: entrega so o item 1', async () => {
+    const imp = { origem_separacao_id: 2, lote_separacao_id: 7, origem_separacao_codigo: 'XB-01', lote_separacao_codigo: 'L1',
+      quantidade_origem_separacao: 3, lote_separacao_esta_impedido: true, lote_separacao_vencido_sem_liberacao: false };
+    requisicao = { ...REQ_BASE, itens: [item(1, 4, { saldo_entregavel_na_ordem: 4 }), item(2, 3, { ...imp, saldo_entregavel_na_ordem: 0 })] };
+    await renderizar();
+    expect(fraseUmClique()).toBeNull();
+    expect(botaoPorTexto(UM_CLIQUE).disabled).toBe(false);
+    await clicar(UM_CLIQUE);
+    expect(payload()).toEqual([{ item_id: 1, quantidade_atendida: 4 }]);
+    // controle: sem o campo, o item 2 entra com 1 e o um clique se apaga com a frase (a regra da 231)
+    act(() => root.unmount());
+    root = createRoot(container);
+    requisicao = { ...REQ_BASE, itens: [item(1, 4), item(2, 3, imp)] };
+    await renderizar();
+    expect(botaoPorTexto(UM_CLIQUE).disabled).toBe(true);
+    expect(fraseUmClique().textContent).toContain('Chapa 3mm: separado de XB-01 — lote L1');
+  });
+
   test('[RN-285.06] sem o campo, a conta de antes: 4 e 1', async () => {
     requisicao = T6();
     await renderizar();

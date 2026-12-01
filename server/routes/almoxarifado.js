@@ -4137,7 +4137,13 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
             await requisitionService.anotarPartesDaSeparacao(db, itens);
             // Etapa 285 (C566, B1673): o entregavel na ordem do pedido (o numero da Fila) — a tela pre-preenche a entrega com ele (aditivo)
             normalizados = (itens || []).map(requisitionService.normalizarItem);
-            await requisitionService.anotarEntregavelNaOrdem(db, normalizados);
+            // Fase 2 (achado 1): falhou, o detalhe sai sem o campo (a tela faz a conta de antes) — nunca 500 por um numero de pre-preenchimento.
+            try {
+              await requisitionService.anotarEntregavelNaOrdem(db, normalizados);
+            } catch (eNaOrdem) {
+              console.error('[almoxarifado] entregavel na ordem do pedido:', eNaOrdem.message);
+              normalizados.forEach((i) => { delete i.saldo_entregavel_na_ordem; });
+            }
           } catch (e) {
             return res.status(500).json({ error: e.message });
           }

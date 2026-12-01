@@ -6,7 +6,7 @@
  * Antes: o detalhe so trazia o teto de cada item SOZINHO e a tela dividia pela soma (4 e 1 no T6 da 283); a porta recusava os dois juntos (a 2a
  * baixa encontra o lote drenado so na bloqueada) sem baixar nada. A Fila ja mostrava 4 e 0 (Etapa 283, Fase 5).
  *
- * Cobre: RN-285.01 a .04 e .07.
+ * Cobre: RN-285.01 a .04, .07 e .08 (Fase 2).
  * Plano: docs/superpowers/plans/2026-12-01-almoxarifado-etapa285-entrega-dois-itens-mesmo-material.md
  * Executar: cd server && node tests/api/entregaNaOrdemDoDetalhe.api.test.js
  */
@@ -315,6 +315,18 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
       assert.deepStrictEqual(await filaDe(R), [0], "a Fila so lista o item 2 (o 1 foi todo entregue)");
     } finally { await bloquearLoc(B01, 0); }
     assert.strictEqual(await negativas(m), 0);
+  });
+
+  await test('[RN-285.08] (Fase 2, achado 1) a conta falhou: o detalhe abre (200) sem o campo, com o entregavel do item sozinho', async () => {
+    const { R } = await montarT6();
+    const original = requisitionService.anotarEntregavelNaOrdem;
+    requisitionService.anotarEntregavelNaOrdem = async (db2, itens) => { itens.forEach((i) => { i.saldo_entregavel_na_ordem = 99; }); throw new Error('sonda 285'); };
+    const erro = console.error; console.error = () => {};
+    await bloquearLoc(B01, 1);
+    try {
+      const det = await doDetalhe(R);
+      assert.deepStrictEqual(det.map((x) => [x.entregavel, x.naOrdem]), [[4, 'sem'], [3, 'sem']]);
+    } finally { requisitionService.anotarEntregavelNaOrdem = original; console.error = erro; await bloquearLoc(B01, 0); }
   });
 
   terminou = true;
