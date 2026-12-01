@@ -102,3 +102,26 @@ dispara "Gerar pedido" (o comprador gera pela aba, como antes).
 | T3 | Fechamento (novidades de compras, spec/mapa, manual, guia, plano, estimado × realizado) | — | — |
 
 Integração: o cenário de T2 entra pela aba, marca, clica e confere a tela de comparação real montada pela rota (os dois lados juntos).
+
+## Fase 2 (revisor fresco, as quatro perguntas) — achados incorporados
+
+1. **Importante — `ids` da URL sem regra para o que não é número.** Fica: pedaços vazios (vírgula sobrando) são ignorados; **qualquer**
+   outro pedaço que não seja inteiro positivo (`abc`, `1.5`, `-3`, `0`) invalida a lista inteira → *"Escolha de 2 a 6 cotações…"*;
+   repetidos saem e a contagem é depois disso (`?ids=1,1,2` compara 1 e 2? **não** — dá 2 ids: 1 e 2, válido). Sem `ids` → a mensagem.
+2. **Importante — B101 e o preço zero.** O menor preço da cotação com o material repetido é o menor **entre os maiores que zero**; "sem preço"
+   só se todas as linhas forem sem preço (cenário (304p9)). A soma da quantidade ao lado do menor preço é declarada em B101 (é a quantidade
+   pedida na cotação; o preço é o melhor que ela trouxe para o material).
+3. **Menor — `codigo` vazio:** o rótulo cai para só a descrição (e para *"Material #id"* sem as duas).
+4. **Menor — falha:** `Promise.all`, qualquer falha (404, 401, rede) mostra a literal; resposta que chega depois de a URL mudar é ignorada
+   (`vivo`).
+5. **Menor — `material_id` pode ser `NULL` na DDL** (`schema.js:2188-2199`, sem `NOT NULL`); o "toda linha tem material" é garantido pelo
+   `CotacaoItemSchema`, não pela tabela — **esta frase do "Por que esta" estava imprecisa**. Linha sem material vira linha própria
+   (chave `item-<id do item>`), nunca se junta a outra.
+6. **Menor — "unidades diferentes" só entre as células com preço** (uma célula sem preço em outra unidade não apaga o destaque). A unidade
+   do item é copiada do material ao gravar, então o aviso é raro (o material mudou de unidade entre uma cotação e outra).
+7. **Importante — T2 não é galho:** compartilha os limites e o formato da URL. `MIN_COMPARAR`, `MAX_COMPARAR` e `urlDaComparacao(ids)`
+   saem de `comparacaoDeCotacoes.js` e a aba os importa. Ordem T1 → T2.
+8. **Importante — seleção × lista que recarrega:** depois de cada carga da lista, a seleção é **podada** para os ids presentes; o limite de
+   6 vale sobre a seleção podada (cenário: marcar, filtrar, desfiltrar, contar).
+9. **Rota ok** (estática ganha de `*` e de `editar/:id`; dentro de `ProtectedModuleRoute`). Acrescentado: na URL da comparação a tabela da
+   aba não aparece (prova de que a rota existe).
