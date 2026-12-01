@@ -122,7 +122,9 @@ export function planilhaDaComparacao(comparacao) {
   const rotulos = {};
   for (const c of colunas) {
     let r = c.numero ? String(c.numero) : `#${c.id}`;
-    if (usados.has(r)) r = `${r} (#${c.id})`;
+    // Fase 5 (1): o sufixo pode cair num rotulo que ja existe ("X (#3)" de verdade e o X de id 3): repete ate ficar livre.
+    const base = r;
+    for (let n = 1; usados.has(r); n += 1) r = n === 1 ? `${base} (#${c.id})` : `${base} (#${c.id}-${n})`;
     usados.add(r);
     rotulos[c.id] = r;
   }

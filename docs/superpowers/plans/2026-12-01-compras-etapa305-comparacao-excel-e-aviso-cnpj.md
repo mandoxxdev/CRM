@@ -142,3 +142,14 @@ Integração: T1 entra pela URL com `AppRoutes` (rota real → tela → botão �
   "limpa na hora" não derrubava nada (o (305f5) ganhou a troca de CNPJ com o aviso na tela) e tirar a guarda de letra na ficha também não
   (o "DE…" do (305f6) tinha dígitos que não conferem, então nem chegava a procurar — ganhou o "DE11222333000181", de um CNPJ válido e
   cadastrado). Rodadas de novo, as duas vermelhas. Suítes de Compras da tela: 17/17, 293/293.
+- **Fase 5** — um revisor adversarial com sondas executadas (workbook escrito e relido com `XLSX.write`/`XLSX.read`; cópia da tela com a
+  guarda tirada). Achados:
+  1. **Médio, reproduzido e corrigido — o sufixo ` (#id)` podia cair num rótulo que já existia** (cotação de número *"X (#3)"* e duas *"X"*,
+     a segunda de id 3): a folha perdia uma coluna de preço e a cotação 1 ficava com os preços da 3. Agora o sufixo se repete até ficar livre
+     (*"X (#3-2)"*). Cenário (305p8); a sabotagem (só uma tentativa) o derruba.
+  2. **Baixo, reproduzido — o (305t4) não prova a guarda da troca de URL** (passa sem ela). Já estava declarado na Fase 2 (4); o título do
+     cenário agora diz o que ele prova (depois de carregar, exporta a nova).
+  3. **Baixo — asserção vazia no (305t4)** (`LITERAL_SEM_PRECO` comparada consigo mesma): tirada.
+  Conferido e certo pelo revisor: números como tipo `n` mesmo com preço em texto vindo do servidor, nomes das folhas, ordem dos títulos,
+  largura de coluna com número, F2 sem `fornecedorId` (cadastro novo, todo igual conta), lista sem paginação e com inativos, leitura só ao
+  completar um CNPJ válido (não a cada tecla), `role="status"` sem colisão.

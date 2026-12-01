@@ -275,3 +275,17 @@ describe('Etapa 305 — planilhaDaComparacao, Fase 2', () => {
     expect(cotacoes.data.map((c) => c['Materiais na comparação'])).toEqual([0, 0]);
   });
 });
+
+describe('Etapa 305 — planilhaDaComparacao, Fase 5', () => {
+  test('(305p8) Fase 5 (1) o sufixo (#id) que cai num rotulo existente nao apaga coluna: tres cotacoes, tres colunas', () => {
+    const r = montarComparacao([
+      cot(1, { numero: 'X (#3)', itens: [item(50, 1)] }),
+      cot(2, { numero: 'X', itens: [item(50, 2)] }),
+      cot(3, { numero: 'X', itens: [item(50, 3)] }),
+    ], HOJE);
+    const [comparacao, cotacoes] = planilhaDaComparacao(r);
+    const precos = Object.entries(comparacao.data[0]).filter(([k]) => k.startsWith('Preço unit.'));
+    expect(precos).toEqual([['Preço unit. X (#3)', 1], ['Preço unit. X', 2], ['Preço unit. X (#3-2)', 3]]);
+    expect(new Set(cotacoes.data.map((c) => c['Cotação'])).size).toBe(3);
+  });
+});

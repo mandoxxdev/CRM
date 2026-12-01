@@ -13,7 +13,7 @@ import { AppRoutes } from '../../App';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
 import { exportMultipleSheets } from '../../utils/exportExcel';
-import { idsDaBusca, LITERAL_QUANTIDADE, LITERAL_FALHA, LITERAL_NAO_COTADO, LITERAL_SEM_PRECO } from './CompararCotacoes';
+import { idsDaBusca, LITERAL_QUANTIDADE, LITERAL_FALHA, LITERAL_NAO_COTADO } from './CompararCotacoes';
 
 jest.mock('../../services/api', () => ({
   __esModule: true,
@@ -281,7 +281,7 @@ describe('Etapa 305 — Exportar a comparação', () => {
     expect(toast.success).not.toHaveBeenCalled();
   });
 
-  test('(305t4) trocar de comparacao: o botao exporta a nova, nunca a anterior', async () => {
+  test('(305t4) trocar de comparacao: carregada a nova, o botao exporta a nova (o render da troca nao tem cenario — plano, Fase 2 (4))', async () => {
     await renderizarEm('/compras/cotacoes/comparar?ids=3041,3042');
     await act(async () => { navegar('/compras/cotacoes/comparar?ids=3044,3042'); });
     await esperarEfeitos();
@@ -291,6 +291,5 @@ describe('Etapa 305 — Exportar a comparação', () => {
     expect(folhas[1].data.map((c) => c['Cotação'])).toEqual(['COT-3044', 'COT-3042']);
     // 30401 em UN (3044) e KG (3042): o aviso no lugar do fornecedor, como na tela; e o preco sem destaque
     expect(folhas[0].data[0]['Fornecedor do menor preço']).toBe('Unidades diferentes — compare com cuidado');
-    expect(LITERAL_SEM_PRECO).toBe('sem preço');
   });
 });
