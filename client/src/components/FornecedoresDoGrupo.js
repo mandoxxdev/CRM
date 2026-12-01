@@ -11,6 +11,12 @@ import FornecedorModal from './compras/FornecedorModal';
 import useAtalhoF2 from './compras/useAtalhoF2';
 // Etapa 263 (RN-263.05): as funcoes da foto moram em compras/fotoFornecedor.js — a ficha do fornecedor usa as mesmas.
 import { getFotoUrlFornecedor, uploadFotoFornecedor } from './compras/fotoFornecedor';
+// Etapa 307 (RN-307.01 a 03): os avisos de CNPJ (305) e de e-mail (306) da ficha do fornecedor, com as mesmas funcoes e a mesma classe.
+import {
+  somenteDigitos, validarCNPJ, AVISO_CNPJ_INVALIDO, avisoCnpjDuplicado, cnpjSoComDigitos, fornecedoresComMesmoCnpj, nomeNoAvisoCnpj,
+} from '../utils/cnpj';
+import { emailsForaDoFormato, avisoEmailForaDoFormato } from '../utils/email';
+import './compras/FornecedorForm.css';
 
 // Etapa 192 (RN-192.05): o servidor grava razao, fantasia, contato e endereco em maiusculas; o modal de edicao
 // mostra assim enquanto digita (CSS, para o cursor nao pular para o fim a cada tecla).
@@ -41,6 +47,9 @@ const FornecedoresDoGrupo = () => {
   // a tela fica como antes e o servidor decide, RN-103.08).
   const [estadoGrupo, setEstadoGrupo] = useState('ativo');
   const [reativando, setReativando] = useState(false);
+  // Etapa 307 (RN-307.01/03): "saiu do campo CNPJ" e "digitando o e-mail" do modal Editar fornecedor; zerados a cada abertura (RN-307.05).
+  const [editCnpjSaiu, setEditCnpjSaiu] = useState(false);
+  const [editEmailDigitando, setEditEmailDigitando] = useState(false);
 
   const loadData = () => {
     if (!grupoId) return;
@@ -92,6 +101,8 @@ const FornecedoresDoGrupo = () => {
       setEditEndereco(editingFornecedor.endereco || '');
       setEditFotoFile(null);
       setEditPreviewUrl(editingFornecedor.foto ? getFotoUrlFornecedor(editingFornecedor.foto) : null);
+      setEditCnpjSaiu(false);
+      setEditEmailDigitando(false);
     }
   }, [editingFornecedor]);
 
@@ -218,6 +229,20 @@ const FornecedoresDoGrupo = () => {
     }
   };
 
+  /* ── Etapa 307: avisos do modal Editar fornecedor (RN-307.01 a 04, B107) — so aviso, o PUT nao muda ── */
+  // RN-307.01: 14 digitos que nao conferem avisam na hora; incompleto so depois de sair do campo (digitar de novo esconde).
+  const digitosEditCnpj = somenteDigitos(editCnpj);
+  const editCnpjConferivel = digitosEditCnpj.length > 0 && cnpjSoComDigitos(editCnpj);
+  const editCnpjValido = digitosEditCnpj.length === 14 && validarCNPJ(digitosEditCnpj);
+  const avisoEditCnpjInvalido = editCnpjConferivel && !editCnpjValido && (digitosEditCnpj.length === 14 || editCnpjSaiu);
+  // RN-307.02 (B107): os OUTROS fornecedores da lista que a tela ja carregou, com os mesmos digitos.
+  const editCnpjDuplicados = editingFornecedor && editCnpjConferivel && editCnpjValido
+    ? fornecedoresComMesmoCnpj(todosFornecedores, digitosEditCnpj, editingFornecedor.id)
+    : [];
+  // RN-307.03: digitando, nao avisa; ao sair do campo e ao abrir a edicao, sim.
+  const editEmailsRuins = emailsForaDoFormato(editEmail);
+  const avisoEditEmail = !editEmailDigitando && editEmailsRuins.length > 0;
+
   // Vincular e cadastrar no grupo so quando ele pode receber fornecedor (ou quando nao se sabe — erro
   // de rede: o servidor decide). Editar e "Remover do grupo" continuam nos dois casos.
   const podeVincular = estadoGrupo === 'ativo' || estadoGrupo === 'desconhecido';
@@ -340,7 +365,7 @@ const FornecedoresDoGrupo = () => {
               <h2>Editar fornecedor</h2>
               <button type="button" className="modal-grupo-close" onClick={() => { if (editFotoFile && editPreviewUrl) URL.revokeObjectURL(editPreviewUrl); setEditingFornecedor(null); }} aria-label="Fechar">×</button>
             </div>
-            <form onSubmit={handleSaveEdit} className="modal-grupo-form">
+            <form onSubmit={handleSaveEdit} className="modal-grupo-form" noValidate>
               <div className="modal-grupo-field">
                 <label>Razão social *</label>
                 <input type="text" value={editRazao} onChange={(e) => setEditRazao(e.target.value)} style={MAIUSCULAS} placeholder="Razão social" required />
@@ -351,7 +376,18 @@ const FornecedoresDoGrupo = () => {
               </div>
               <div className="modal-grupo-field">
                 <label>CNPJ</label>
-                <input type="text" value={editCnpj} onChange={(e) => setEditCnpj(e.target.value)} placeholder="CNPJ" />
+                <input type="text" data-testid="grupo-editar-cnpj" value={editCnpj}
+                  onChange={(e) => { setEditCnpjSaiu(false); setEditCnpj(e.target.value); }}
+                  onBlur={() => setEditCnpjSaiu(true)} placeholder="CNPJ" />
+                {/* Etapa 307: role="status" — nao impede salvar (B103). */}
+                {avisoEditCnpjInvalido && (
+                  <div role="status" data-testid="aviso-cnpj-invalido" className="fornecedor-aviso-campo">{AVISO_CNPJ_INVALIDO}</div>
+                )}
+                {editCnpjDuplicados.length > 0 && (
+                  <div role="status" data-testid="aviso-cnpj-duplicado" className="fornecedor-aviso-campo">
+                    {avisoCnpjDuplicado(editCnpjDuplicados.map(nomeNoAvisoCnpj).join(', '))}
+                  </div>
+                )}
               </div>
               <div className="modal-grupo-field">
                 <label>Contato</label>
@@ -359,7 +395,12 @@ const FornecedoresDoGrupo = () => {
               </div>
               <div className="modal-grupo-field">
                 <label>E-mail</label>
-                <input type="email" value={editEmail} onChange={(e) => setEditEmail(e.target.value)} placeholder="E-mail" />
+                <input type="email" data-testid="grupo-editar-email" value={editEmail}
+                  onChange={(e) => { setEditEmailDigitando(true); setEditEmail(e.target.value); }}
+                  onBlur={() => setEditEmailDigitando(false)} placeholder="E-mail" />
+                {avisoEditEmail && (
+                  <div role="status" data-testid="aviso-email-invalido" className="fornecedor-aviso-campo">{avisoEmailForaDoFormato(editEmailsRuins)}</div>
+                )}
               </div>
               <div className="modal-grupo-field">
                 <label>Telefone</label>
