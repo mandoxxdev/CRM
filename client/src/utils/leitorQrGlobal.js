@@ -13,6 +13,10 @@
 // 12 teclas seguidas a menos de 80 ms.
 export const LIMITE_ENTRE_TECLAS_MS = 80;
 export const MINIMO_DE_CARACTERES = 12;
+// RN-291.11 (Fase 5): depois que a rajada ja comecou por http, o leitor pode atrasar o Enter ou dar um soluco no meio (Bluetooth). Sem a
+// tolerancia, o Enter atrasado ia para o botao com o foco e o resto do link (com a "/" do Firefox e do AltGr) passava sem ser segurado.
+export const PAUSA_TOLERADA_MS = 500;
+export const MAXIMO_DE_PAUSAS = 3;
 const MAXIMO_DE_CARACTERES = 4096; // rajada sem fim (algo preso no teclado) nao cresce para sempre
 
 // teclas que o leitor manda junto (Shift para as maiusculas; AltGr para "/" e "?" em alguns leiautes) — nao contam
@@ -38,7 +42,19 @@ const SELETOR_JANELA = '[role="dialog"], [aria-modal="true"], [class*="modal-ove
 /** O foco esta dentro de um formulario, ou ha uma janela aberta na tela? (RN-291.08, B1694) */
 export function haFormularioOuJanela(alvo, doc = document) {
   if (alvo && alvo.nodeType === 1 && alvo.closest && alvo.closest("form")) return true;
-  return Boolean(doc && doc.querySelector && doc.querySelector(SELETOR_JANELA));
+  if (!doc || !doc.querySelectorAll) return false;
+  // so a janela VISIVEL conta: uma montada e escondida por CSS bloquearia a leitura na tela inteira (Fase 5, achado 4). O atributo
+  // hidden entra pelo display:none que o navegador (e o jsdom) da a ele
+  const vista = doc.defaultView;
+  return Array.from(doc.querySelectorAll(SELETOR_JANELA)).some((el) => {
+    if (!vista || !vista.getComputedStyle) return true;
+    for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+      const estilo = vista.getComputedStyle(n);
+      if (estilo.display === "none") return false;
+      if (n === el && estilo.visibility === "hidden") return false;
+    }
+    return true;
+  });
 }
 
 /**
@@ -52,10 +68,20 @@ const SEGURAR = Object.freeze({ segurar: true });
 export function criarDetectorDeRajada({ agora = Date.now } = {}) {
   let texto = '';
   let ultima = 0;
+  let pausas = 0;
 
   const zerar = () => {
     texto = '';
     ultima = 0;
+    pausas = 0;
+  };
+  const ehLink = () => /^http/i.test(texto);
+  // a tecla depois de `gap` ms continua a rajada? Rapida sempre; ja no link, ate PAUSA_TOLERADA_MS e no maximo MAXIMO_DE_PAUSAS vezes
+  const continua = (gap) => {
+    if (gap <= LIMITE_ENTRE_TECLAS_MS) return true;
+    if (!ehLink() || gap > PAUSA_TOLERADA_MS || pausas >= MAXIMO_DE_PAUSAS) return false;
+    pausas += 1;
+    return true;
   };
 
   const tecla = (e) => {
@@ -73,7 +99,7 @@ export function criarDetectorDeRajada({ agora = Date.now } = {}) {
     }
     if (e.key === 'Enter') {
       const lido = texto;
-      const valida = lido.length >= MINIMO_DE_CARACTERES && t - ultima <= LIMITE_ENTRE_TECLAS_MS && /^http/i.test(lido);
+      const valida = lido.length >= MINIMO_DE_CARACTERES && /^http/i.test(lido) && continua(t - ultima);
       zerar();
       return valida ? { texto: lido } : null;
     }
@@ -81,14 +107,14 @@ export function criarDetectorDeRajada({ agora = Date.now } = {}) {
       zerar(); // Tab, setas, Backspace, Esc, tecla morta de acento...
       return null;
     }
-    if (texto && t - ultima > LIMITE_ENTRE_TECLAS_MS) texto = ''; // pausa: recomeca pela tecla nova
+    if (texto && !continua(t - ultima)) zerar(); // pausa: recomeca pela tecla nova
     texto += e.key;
     ultima = t;
     if (texto.length > MAXIMO_DE_CARACTERES) {
       zerar();
       return null;
     }
-    return /^http/i.test(texto) ? SEGURAR : null;
+    return ehLink() ? SEGURAR : null;
   };
 
   return { tecla, zerar };

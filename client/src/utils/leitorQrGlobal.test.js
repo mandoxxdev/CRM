@@ -69,22 +69,68 @@ describe('criarDetectorDeRajada (RN-291.01 e RN-291.02)', () => {
     expect(comPausa(80)).toEqual({ texto: LINK });
   });
 
-  test('RN-291.01: o Enter que demora mais de 80 ms depois da ultima tecla nao fecha a rajada', () => {
+  test('RN-291.11: depois da rajada de link, o Enter atrasado ate 500 ms ainda fecha a leitura; 501 ms nao (Fase 5)', () => {
+    const comEnterA = (ms) => {
+      const { det, andar } = montar();
+      for (const c of LINK) {
+        det.tecla(ev(c));
+        andar(5);
+      }
+      andar(ms - 5);
+      return det.tecla(ev('Enter'));
+    };
+    expect(comEnterA(80)).toEqual({ texto: LINK });
+    expect(comEnterA(100)).toEqual({ texto: LINK }); // o leitor com atraso no Enter (a Fase 5 reproduziu: o Enter ia para o botao)
+    expect(comEnterA(500)).toEqual({ texto: LINK });
+    expect(comEnterA(501)).toBeNull();
+  });
+
+  test('RN-291.11: ate 3 pausas de ate 500 ms no meio de uma rajada de link nao a quebram, e as teclas continuam seguradas', () => {
+    const comPausas = (pausas, ms) => {
+      const { det, andar } = montar();
+      const segurou = [];
+      LINK.split("").forEach((c, i) => {
+        segurou.push(det.tecla(ev(c)));
+        andar(i >= 8 && i < 8 + pausas ? ms : 5); // pausas depois do "http://h"
+      });
+      return { r: det.tecla(ev('Enter')), seguradasDepois: segurou.slice(9).every((x) => x && x.segurar) };
+    };
+    expect(comPausas(1, 90)).toEqual({ r: { texto: LINK }, seguradasDepois: true }); // o cenario da Fase 5 (pausa de 90 ms)
+    expect(comPausas(3, 500)).toEqual({ r: { texto: LINK }, seguradasDepois: true });
+    expect(comPausas(1, 501).r).toBeNull(); // pausa longa: recomeca
+    expect(comPausas(4, 90).r).toBeNull(); // pausas demais: e gente
+  });
+
+  test('RN-291.11: antes do http nao ha tolerancia — a pausa de 81 ms recomeca', () => {
     const { det, andar } = montar();
-    for (const c of LINK) {
+    for (const c of 'htt') {
       det.tecla(ev(c));
       andar(5);
     }
-    andar(76); // 5 + 76 = 81 ms desde a ultima tecla
-    expect(det.tecla(ev('Enter'))).toBeNull();
-    // metade positiva: a mesma rajada, Enter a 80 ms
-    const b = montar();
-    for (const c of LINK) {
-      b.det.tecla(ev(c));
-      b.andar(5);
+    andar(76);
+    for (const c of 'p://h/almoxarifado') {
+      det.tecla(ev(c));
+      andar(5);
     }
-    b.andar(75);
-    expect(b.det.tecla(ev('Enter'))).toEqual({ texto: LINK });
+    expect(det.tecla(ev('Enter'))).toBeNull();
+  });
+
+  test('uma rajada sem fim (mais de 4096 teclas) e descartada', () => {
+    const { det, andar } = montar();
+    const longo = 'http://h/almoxarifado/' + 'a'.repeat(4100);
+    for (const c of longo) {
+      det.tecla(ev(c));
+      andar(1);
+    }
+    expect(det.tecla(ev('Enter'))).toBeNull();
+    // metade positiva: 4000 caracteres ainda e leitura
+    const b = montar();
+    const ok = 'http://h/almoxarifado/' + 'a'.repeat(4000);
+    for (const c of ok) {
+      b.det.tecla(ev(c));
+      b.andar(1);
+    }
+    expect(b.det.tecla(ev('Enter'))).toEqual({ texto: ok });
   });
 
   test('RN-291.01: 12 caracteres bastam; 11 nao', () => {
@@ -238,6 +284,8 @@ describe('ehCampoDeDigitacao (RN-291.03)', () => {
       '<input type="checkbox">',
       '<input type="radio">',
       '<input type="file">',
+      '<input type="image">',
+      '<input type="hidden">',
       '<input type="range">',
       '<input type="color">',
       '<a href="#">x</a>',
@@ -270,13 +318,13 @@ describe('criarDetectorDeRajada segura as teclas da rajada de link (RN-291.10)',
     for (const c of "7891234567890") expect(b.det.tecla(ev(c))).toBeNull();
   });
 
-  test('depois de uma pausa a rajada nova volta a nao segurar ate o http', () => {
+  test('depois de uma pausa longa (mais de 500 ms) a rajada nova volta a nao segurar ate o http', () => {
     const { det, andar } = montar();
     for (const c of "http:") {
       det.tecla(ev(c));
       andar(5);
     }
-    andar(200);
+    andar(501); // passou da pausa tolerada (RN-291.11)
     expect(det.tecla(ev("x"))).toBeNull();
   });
 
@@ -310,6 +358,11 @@ describe('haFormularioOuJanela (RN-291.08)', () => {
       document.body.innerHTML = '<button id="fora">x</button>' + janela;
       expect({ janela, r: haFormularioOuJanela(document.body) }).toEqual({ janela, r: true });
       expect({ janela, r: haFormularioOuJanela(document.getElementById("fora")) }).toEqual({ janela, r: true });
+    }
+    // janela montada mas escondida nao conta (Fase 5, achado 4)
+    for (const janela of ['<div class="almox-modal-overlay" style="display:none"></div>', '<div role="dialog" hidden></div>', '<div hidden><div aria-modal="true"></div></div>', '<div class="modal-overlay" style="visibility:hidden"></div>']) {
+      document.body.innerHTML = '<button id="fora">x</button>' + janela;
+      expect({ janela, r: haFormularioOuJanela(document.getElementById("fora")) }).toEqual({ janela, r: false });
     }
   });
 });

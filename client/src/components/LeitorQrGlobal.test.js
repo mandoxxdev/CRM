@@ -120,6 +120,24 @@ describe('LeitorQrGlobal — o leitor de QR por USB em qualquer tela', () => {
     expect(destino()).toBe('/inicio');
   });
 
+  test('RN-291.11: leitor com o Enter atrasado (100 ms) e foco num botao: abre, e o Enter nao chega ao botao (Fase 5)', () => {
+    montar();
+    const botao = host.querySelector('#salvar');
+    let enter;
+    act(() => {
+      for (const c of LINK) {
+        botao.dispatchEvent(new KeyboardEvent('keydown', { key: c, bubbles: true, cancelable: true }));
+        jest.advanceTimersByTime(5);
+      }
+      jest.advanceTimersByTime(95);
+      enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+      botao.dispatchEvent(enter);
+    });
+    expect(destino()).toBe(DESTINO);
+    expect(enter.defaultPrevented).toBe(true);
+    expect(aoTeclarBotao.mock.calls.map(([e]) => e.key)).toEqual(['h', 't', 't']);
+  });
+
   test('RN-291.10: as teclas da rajada a partir do http sao seguradas (a "/" do Firefox), as de antes nao', () => {
     montar();
     const { teclas } = ler(document.body, LINK);
