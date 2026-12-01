@@ -885,3 +885,23 @@ describe('ConferenciaEstoque — Etapa 299: a vírgula', () => {
     expect(linha.querySelector('.almox-count-divergencia').textContent).toBe('+1,25');
   });
 });
+
+describe('ConferenciaEstoque — Etapa 299 (Fase 5): a contada da conferência concluída', () => {
+  test('[RN-299.05 Fase 5] concluída: a contada "2,25 UN" e o sistema "2,5 UN"', async () => {
+    api.get.mockImplementation((url) => {
+      if (url === '/almoxarifado/conferencias') {
+        return Promise.resolve({ data: [{ id: 2, numero: 'CONF-0002', status: 'CONCLUIDO', responsavel_nome: 'Ana', data_inicio: '2026-08-19T10:00:00Z', data_fim: '2026-08-19T12:00:00Z' }] });
+      }
+      if (url === '/almoxarifado/conferencias/2') {
+        return Promise.resolve({ data: { ...CONFERENCIA_ABERTA_NORMAL, id: 2, numero: 'CONF-0002', status: 'CONCLUIDO',
+          itens: [{ ...CONFERENCIA_ABERTA_NORMAL.itens[0], quantidade_sistema: 2.5, quantidade_contada: 2.25, divergencia: -0.25 }] } });
+      }
+      return Promise.resolve({ data: [] });
+    });
+    await renderizar();
+    await clicar(botao('Abrir'));
+    const linha = linhaMaterial('MAT-1');
+    expect(linha.textContent).toContain('2,5 UN');
+    expect(linha.textContent).toContain('2,25 UN');
+  });
+});

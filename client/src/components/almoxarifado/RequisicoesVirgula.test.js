@@ -179,6 +179,19 @@ describe('Etapa 299 — a vírgula nas Requisições', () => {
   });
 });
 
+describe('Etapa 299 (Fase 5) — o pendente somado arredondado uma vez', () => {
+  test('[RN-299.02 Fase 5] 1,4 − 0,4 (0,9999999999999999) diz "1 unidade pendente pronta" e "(1 pendente)", não "1 unidades"', async () => {
+    requisicao = {
+      ...REQ, status: 'PARCIALMENTE_ATENDIDA',
+      itens: [{ ...ITEM, quantidade_solicitada: 1.4, quantidade_separada: 1.4, quantidade_entregue: 0.4, quantidade_atendida: 0.4,
+        quantidade_entregavel: 1, saldo_entregavel: 1, saldo_entregavel_proprio: 0 }],
+    };
+    await renderizar();
+    expect(so(container.textContent)).toContain('Atendimento parcial — 1 unidade pendente pronta para entrega.');
+    expect(botao('Completar Entrega').textContent.trim()).toBe('Completar Entrega (1 pendente)');
+  });
+});
+
 describe('Etapa 299 — a vírgula no formulário da requisição', () => {
   test('[RN-299.03] o item escolhido mostra "· Saldo: 2,5 KG"', async () => {
     await act(async () => {
@@ -193,5 +206,25 @@ describe('Etapa 299 — a vírgula no formulário da requisição', () => {
     const t = so(container.textContent);
     expect(t).toContain('Parafuso M8');
     expect(t).toContain('· Saldo: 2,5 KG');
+  });
+
+  test('[RN-299.03 Fase 5] a busca de material (modo almoxarife) mostra "· Saldo: 2,5 KG" na lista', async () => {
+    await act(async () => {
+      root.render(<MemoryRouter initialEntries={['/almoxarifado/requisicoes/nova']}><RequisicaoForm /></MemoryRouter>);
+    });
+    for (let i = 0; i < 3; i += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    }
+    await clicar('Adicionar Material');
+    digitar(container.querySelector('input.almox-search-input'), 'Paraf');
+    for (let i = 0; i < 3; i += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+    }
+    const t = so(container.textContent);
+    expect(t).toContain('Parafuso M8');
+    expect(t).toContain('· Saldo: 2,5 KG');
+    expect(t).not.toContain('2.5');
   });
 });

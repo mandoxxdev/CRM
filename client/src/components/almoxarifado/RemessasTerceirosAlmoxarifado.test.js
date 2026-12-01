@@ -513,3 +513,19 @@ describe('RemessasTerceiros — Etapa 299: a vírgula', () => {
       .toContain('CHP-3MM — ainda no terceiro: 1,25');
   });
 });
+
+describe('RemessasTerceiros — Etapa 299 (Fase 5): o Transformado', () => {
+  test('[RN-299.07 Fase 5] com transformação, o Transformado "2,5" (o que não voltou como retorno simples)', async () => {
+    const fracao = {
+      ...DETALHE_1,
+      itens: [{ ...DETALHE_1.itens[0], quantidade: 3.75, quantidade_retornada: 2.5, pendente: 1.25 }],
+      retornos: [{ ...DETALHE_1.retornos[0], quantidade: 1.25, tipo_resultado: 'PECA' }],
+    };
+    const original = api.get.getMockImplementation();
+    api.get.mockImplementation((url) => (url.startsWith('/almoxarifado/remessas-terceiros/1') ? Promise.resolve({ data: fracao }) : original(url)));
+    await renderizar();
+    await clicar(botao('Abrir', linhaDe('REM-1')));
+    const tr = linhasDetalhe().find((l) => l.textContent.includes('CHP-3MM'));
+    expect(celula(tr, 'transformado').textContent).toBe('2,5');
+  });
+});

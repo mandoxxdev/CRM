@@ -2589,7 +2589,9 @@ const RequisicoesList = () => {
                   </div>
                 )}
                 {warehouseMode && detalhe.status === 'PARCIALMENTE_ATENDIDA' && (() => {
-                  const pendentes = totalPendente(detalhe.itens);
+                  // Etapa 299 (Fase 5): arredondado uma vez (6 casas, como o numeroPtBr) — 1,4 − 0,4 dava 0,9999999999999999: o número
+                  // saía "1" e o plural, que comparava o cru, "1 unidades pendentes".
+                  const pendentes = Math.round(totalPendente(detalhe.itens) * 1e6) / 1e6;
                   const podeEntregar = temPendenteComEstoque(detalhe.itens);
                   return (
                     <div style={{ marginTop: 20 }}>
