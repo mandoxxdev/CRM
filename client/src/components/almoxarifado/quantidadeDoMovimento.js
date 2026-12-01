@@ -27,7 +27,8 @@ export function quantidadeDoMovimento(m) {
 
 /**
  * Etapa 296 (D (295) 2, RN-296.03, B1700) — o número em pt-BR: fração com vírgula, milhar com ponto ("1,5", "1.500"), o mesmo
- * `toLocaleString` do "Saiu de". Usado pelo cartão do painel inicial. Sem número (nulo, vazio, texto), devolve como veio.
+ * `toLocaleString` do "Saiu de". Usado pelo cartão do painel inicial e, desde a Etapa 297 (RN-297.04), pela quantidade e pelos saldos das
+ * linhas da tela Movimentações e do Extrato. Sem número (nulo, vazio, texto), devolve como veio.
  * (Só `export function` neste arquivo, sem import: o teste de paridade do servidor o avalia sem os `export`.)
  */
 export function numeroPtBr(n) {

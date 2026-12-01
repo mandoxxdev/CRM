@@ -10,28 +10,14 @@ import { justificativaDiferente } from '../../utils/justificativaMovimentacao';
 import SeloProprietario from './SeloProprietario';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
 import { situacaoDoLote, DICA_LOTE_IMPEDIDO } from '../../utils/situacaoDoLote';
-import { quantidadeDoMovimento } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05): o Ajuste diz o que tirou, nao o novo total
+import { quantidadeDoMovimento, numeroPtBr } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05): o Ajuste diz o que tirou, nao o novo total
+// Etapa 297 (D (296) 1, RN-297.01, B1701): o nome e a cor do tipo pela lista unica (a do painel e da tela Movimentacoes)
+import { tipoDoMovimento } from './tiposDeMovimento';
 import './Almoxarifado.css';
 
-// Tipos de movimento cobrem os 20 valores do motor v2 (ver stockService); mapeamos por
-// prefixo/exceção para reaproveitar as mesmas cores de badge do livro (entrada/saida/ajuste)
-// sem precisar listar cada valor específico (ex.: SAIDA_PRODUCAO, ENTRADA_DEVOLUCAO).
-const TIPO_BADGE_EXCECOES = {
-  ESTORNO: 'estorno',
-  AJUSTE: 'ajuste',
-  AJUSTE_POSITIVO: 'entrada',
-  AJUSTE_NEGATIVO: 'saida',
-  DEVOLUCAO: 'entrada',
-  SUCATA: 'saida',
-  PERDA: 'saida',
-};
-
-const tipoBadgeCls = (tipo) => {
-  if (TIPO_BADGE_EXCECOES[tipo]) return TIPO_BADGE_EXCECOES[tipo];
-  if (tipo?.startsWith('ENTRADA')) return 'entrada';
-  if (tipo?.startsWith('SAIDA')) return 'saida';
-  return 'ajuste';
-};
+// Etapa 297 (D (296) 1, RN-297.01, B1701): o nome e a cor do selo vem de `tipoDoMovimento` (tiposDeMovimento.js). Aqui morava uma segunda
+// lista de cores, por prefixo (TIPO_BADGE_EXCECOES + tipoBadgeCls): a transferencia saia na cor do ajuste, a devolucao na de entrada, e o
+// nome cru (SAIDA, ENTRADA_COMPRA).
 
 // O tipo por si só não diz se o saldo subiu ou desceu: TRANSFERENCIA, BLOQUEIO,
 // DESBLOQUEIO, RESERVA e LIBERACAO_RESERVA não alteram o físico (saldo_posterior ===
@@ -285,7 +271,7 @@ const ExtratoMaterialModal = ({ materialId, onClose }) => {
                     </thead>
                     <tbody>
                       {data.movimentacoes.map(m => {
-                        const cls = tipoBadgeCls(m.tipo);
+                        const tipoInfo = tipoDoMovimento(m.tipo);
                         const vinculo = vinculoLabel(m);
                         const delta = deltaSaldo(m);
                         const deltaColor = delta > 0 ? 'var(--gmp-success)' : delta < 0 ? 'var(--gmp-error)' : 'var(--gmp-text-light)';
@@ -296,16 +282,17 @@ const ExtratoMaterialModal = ({ materialId, onClose }) => {
                               {formatDate(m.created_at)}
                             </td>
                             <td>
-                              <span className={`almox-badge almox-badge-${cls}`}>
+                              <span className={`almox-badge almox-badge-${tipoInfo.cls}`}>
                                 {DeltaArrow ? <DeltaArrow size={10} /> : null}
-                                {m.tipo}
+                                {tipoInfo.label}
                               </span>
                               {m.cancelado ? (
                                 <span className="almox-badge almox-badge-cancelado" style={{ marginLeft: 6 }}>ESTORNADA</span>
                               ) : null}
                             </td>
                             <td style={{ fontWeight: 700, color: deltaColor }}>
-                              {delta === 0 ? `${quantidadeDoMovimento(m).numero} ${material.unidade}` : `${delta > 0 ? '+' : '−'}${quantidadeDoMovimento(m).numero}`}
+                              {/* Etapa 297 (D (296) 2, RN-297.04): a fracao com virgula, como o painel */}
+                              {delta === 0 ? `${numeroPtBr(quantidadeDoMovimento(m).numero)} ${material.unidade}` : `${delta > 0 ? '+' : '−'}${numeroPtBr(quantidadeDoMovimento(m).numero)}`}
                               {/* Etapa 294 (RN-294.02, B1698): de quais prateleiras a Saída e o Ajuste tiraram — o `prateleiras` do servidor e a
                                   mesma frase da tela Movimentações; sem registro, nada. */}
                               {Array.isArray(m.prateleiras) && m.prateleiras.length > 0 && (
@@ -315,7 +302,7 @@ const ExtratoMaterialModal = ({ materialId, onClose }) => {
                                 </div>
                               )}
                             </td>
-                            <td style={{ fontWeight: 600 }}>{m.saldo_posterior}</td>
+                            <td style={{ fontWeight: 600 }}>{numeroPtBr(m.saldo_posterior)}</td>
                             <td style={{ fontSize: '0.8rem' }}>
                               {m.motivo || '—'}
                               {/* Etapa 66 (RN-08): o porquê de bloqueio/inventário/estorno mora em

@@ -76,7 +76,7 @@ describe('Etapa 294 (RN-294.02): o "Saiu de" no extrato', () => {
     expect(saiuDe(s).textContent).toBe('Saiu de: A-01 3 · B-01 3');
     expect(saiuDe(aj).textContent).toBe('Saiu de: sem endereço 1,5 · posição padrão 5');
     expect(saiuDe(e)).toBeNull();
-    expect(e.textContent).toContain('ENTRADA');
+    expect(e.textContent).toContain('Entrada'); // Etapa 297 (RN-297.01): o nome da lista unica, nao o codigo
   });
 
   test('a Saída estornada continua dizendo de onde saiu, com o selo ESTORNADA; movimentação sem o campo (servidor antigo), nada', async () => {
@@ -91,6 +91,6 @@ describe('Etapa 294 (RN-294.02): o "Saiu de" no extrato', () => {
     expect(s.textContent).toContain('ESTORNADA');
     expect(saiuDe(s).textContent).toBe('Saiu de: A-01 2');
     expect(saiuDe(antiga)).toBeNull();
-    expect(antiga.textContent).toContain('SAIDA');
+    expect(antiga.textContent).toContain('Saída'); // Etapa 297 (RN-297.01): o nome da lista unica, nao o codigo
   });
 });

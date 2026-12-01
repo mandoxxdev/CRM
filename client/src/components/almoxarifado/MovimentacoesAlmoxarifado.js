@@ -16,7 +16,7 @@ import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
 import { situacaoDoLote } from '../../utils/situacaoDoLote';
 import { fraseDoLoteDasSeries } from '../../utils/loteDasSeries';
-import { quantidadeDoMovimento } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05): o Ajuste diz o que tirou, nao o novo total
+import { quantidadeDoMovimento, numeroPtBr } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05): o Ajuste diz o que tirou, nao o novo total
 import { TIPOS_DO_LIVRO, tipoDoMovimento } from './tiposDeMovimento'; // Etapa 296 (RN-296.01, B1700): a lista dos tipos, uma so com o painel
 import './Almoxarifado.css';
 
@@ -53,6 +53,7 @@ const TIPOS_FORM = ['ENTRADA', 'SAIDA', 'TRANSFERENCIA', 'AJUSTE', 'PERDA'].map(
 // nenhuma sem teste nenhum pegar — lição do d117dc2 (TRANSFERENCIA sem `.almox-badge-transferencia`).
 // Etapa 296 (RN-296.01, B1700): a lista mora em tiposDeMovimento.js (`TIPOS_DO_LIVRO`, a mesma ordem e as mesmas classes), uma so com o
 // painel inicial. Os comentarios abaixo explicam por que cada tipo dedicado esta nela.
+// Etapa 297 (RN-297.01, B1701): o Extrato tambem usa a lista (a cor por prefixo `tipoBadgeCls` citada acima foi apagada).
 //
 // Etapa 10 (achado da revisão final de branch): mesmo motivo de ENTRADA_RETALHO acima — nasce
 // SÓ da conclusão de uma conferência de inventário (nunca deste formulário), mas precisa
@@ -871,7 +872,7 @@ const MovimentacoesAlmoxarifado = () => {
                         color: deltaColor,
                         fontSize: '0.9rem'
                       }}>
-                        {delta === 0 ? `${quantidadeDoMovimento(m).numero} ${m.unidade}` : `${delta > 0 ? '+' : '−'}${quantidadeDoMovimento(m).numero} ${m.unidade}`}
+                        {delta === 0 ? `${numeroPtBr(quantidadeDoMovimento(m).numero)} ${m.unidade}` : `${delta > 0 ? '+' : '−'}${numeroPtBr(quantidadeDoMovimento(m).numero)} ${m.unidade}`}
                       </span>
                       {/* Etapa 261 (RN-261.05; B1615): de quais prateleiras a Saída e o Ajuste tiraram as peças — o registro do
                           servidor (`prateleiras`); sem registro, nada, como antes. */}
@@ -882,8 +883,9 @@ const MovimentacoesAlmoxarifado = () => {
                         </div>
                       )}
                     </td>
-                    <td style={{ color: 'var(--gmp-text-light)' }}>{m.saldo_anterior} {m.unidade}</td>
-                    <td style={{ fontWeight: 600 }}>{m.saldo_posterior} {m.unidade}</td>
+                    {/* Etapa 297 (D (296) 2, RN-297.04, B1701): quantidade e saldos com virgula na fracao, como o painel (numeroPtBr) */}
+                    <td style={{ color: 'var(--gmp-text-light)' }}>{numeroPtBr(m.saldo_anterior)} {m.unidade}</td>
+                    <td style={{ fontWeight: 600 }}>{numeroPtBr(m.saldo_posterior)} {m.unidade}</td>
                     <td>
                       {m.motivo && <div style={{ fontSize: '0.875rem' }}>{m.motivo}</div>}
                       {/* Etapa 66 (RN-08): bloqueio, inventário e estorno guardam o porquê em

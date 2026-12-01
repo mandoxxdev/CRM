@@ -104,7 +104,8 @@ describe('ExtratoMaterialModal — justificativa no histórico (Etapa 66, RN-08)
     id: 1, tipo: 'BLOQUEIO', quantidade: 3, saldo_anterior: 40, saldo_posterior: 40,
     created_at: '2026-10-01T10:00:00Z', cancelado: 0, ...over,
   });
-  const contar = (txt) => (container.querySelector('.almox-table').textContent.split(txt).length - 1);
+  // Etapa 297 (RN-297.01): conta na coluna Motivo — o selo do tipo agora escreve o nome ("Bloqueio"), nao o codigo, e contaria junto
+  const contar = (txt) => (container.querySelector('.almox-table tbody tr td:nth-child(5)').textContent.split(txt).length - 1);
 
   test('mostra a justificativa diferente do motivo', async () => {
     await renderizarCom([mov({ motivo: 'Bloqueio', justificativa: 'lote com ferrugem' })]);
