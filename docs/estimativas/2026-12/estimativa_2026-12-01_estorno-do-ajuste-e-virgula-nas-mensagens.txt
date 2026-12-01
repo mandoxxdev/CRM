@@ -1,0 +1,13 @@
+*Planejamento — Almoxarifado: o estorno do ajuste sem mudança e a vírgula nas mensagens que faltavam*
+_01/12/2026_
+
+*1. O estorno de um ajuste que não mudou o total passa a mostrar 0*
+Quando se estorna um ajuste que não alterou o total do material, a linha do estorno ainda mostra a quantidade copiada do ajuste (por exemplo "10"), como se dez peças tivessem voltado. Passa a mostrar 0 no painel inicial, na tela Movimentações, no Extrato do material e no relatório Histórico de movimentações, como o próprio ajuste já mostra. O estoque não muda.
+Tempo estimado: *1h*
+
+*2. A vírgula nas mensagens de saldo insuficiente, na recontagem, no rendimento e nas regras de aprovação*
+As recusas de saldo insuficiente ("Saldo insuficiente. Disponível: 0.2 PC"), o aviso de recontagem da Conferência de estoque ("10.00% (limite 2%)"), o aviso de rendimento da transformação nas Remessas e as Regras de aprovação ("quantidade ≥ 2.5") ainda escrevem a fração com ponto. Passam a usar a vírgula, como o resto do almoxarifado. As outras mensagens que ainda tiverem ponto ficam anotadas para a próxima vez.
+Tempo estimado: *1h*
+
+*Total estimado: 2h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
