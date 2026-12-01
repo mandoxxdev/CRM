@@ -646,6 +646,48 @@ async function listManutencoes(db, { search, veiculo_id, tipo } = {}, user) {
   return dbAll(db, sql, params);
 }
 
+// ── Frota Etapa 14: a manutencao em andamento poe o veiculo em manutencao e a ultima a sair o libera (RN-F14.01..09) ─────────
+// Antes so o criar mexia no veiculo, e sem olhar o Status (um vendido virava 'manutencao'); concluir, voltar para Planejada, excluir ou
+// trocar o veiculo nao o liberavam — e o portal recusa a saida de veiculo em manutencao. Cada comando confere tudo no proprio UPDATE.
+const MANUTENCAO_EM_ANDAMENTO = 'em_andamento';
+
+/** RN-F14.04/05: so veiculo ativo (a regua da Etapa 13) entra, e so se ESTA manutencao ainda esta em andamento nele. */
+async function entrarEmManutencao(db, manutencaoId, veiculoId) {
+  const r = await dbRun(db, `UPDATE frotas_veiculos SET status = 'manutencao', updated_at = CURRENT_TIMESTAMP
+    WHERE id = ? AND ${SQL_STATUS_GRAVADO} = 'ativo'
+      AND EXISTS (SELECT 1 FROM frotas_manutencoes WHERE id = ? AND veiculo_id = ? AND status = ?)`,
+  [veiculoId, manutencaoId, veiculoId, MANUTENCAO_EM_ANDAMENTO]);
+  return r.changes > 0 ? { veiculoId, status: 'manutencao' } : null;
+}
+
+/** RN-F14.01/02/03: volta a ativo so o veiculo que ainda esta em manutencao e sem outra manutencao em andamento. */
+async function liberarDaManutencao(db, veiculoId) {
+  const r = await dbRun(db, `UPDATE frotas_veiculos SET status = 'ativo', updated_at = CURRENT_TIMESTAMP
+    WHERE id = ? AND TRIM(status) = 'manutencao'
+      AND NOT EXISTS (SELECT 1 FROM frotas_manutencoes WHERE veiculo_id = ? AND status = ?)`,
+  [veiculoId, veiculoId, MANUTENCAO_EM_ANDAMENTO]);
+  if (r.changes > 0) return { veiculoId, status: 'ativo' };
+  // RN-F14.12 (Fase 2): nao liberou porque outra manutencao em andamento segura o veiculo -> a tela diz por que (lido depois do comando)
+  const segura = await dbGet(db, `SELECT 1 AS sim FROM frotas_veiculos v WHERE v.id = ? AND TRIM(v.status) = 'manutencao'
+    AND EXISTS (SELECT 1 FROM frotas_manutencoes WHERE veiculo_id = v.id AND status = ?)`, [veiculoId, MANUTENCAO_EM_ANDAMENTO]);
+  return segura ? { veiculoId, mantido: true } : null;
+}
+
+/**
+ * RN-F14.09/12: { veiculos_alterados: [{ id, placa, status }] dos veiculos que ESTE pedido mudou, veiculos_mantidos: [{ id, placa }] dos
+ * que ficaram em manutencao por outra em andamento }. Listas vazias quando nada aconteceu.
+ */
+async function veiculosDaResposta(db, mudancas) {
+  const out = { veiculos_alterados: [], veiculos_mantidos: [] };
+  for (const m of mudancas.filter(Boolean)) {
+    const v = await dbGet(db, 'SELECT placa FROM frotas_veiculos WHERE id = ?', [m.veiculoId]);
+    const placa = v ? v.placa : null;
+    if (m.mantido) out.veiculos_mantidos.push({ id: Number(m.veiculoId), placa });
+    else out.veiculos_alterados.push({ id: Number(m.veiculoId), placa, status: m.status });
+  }
+  return out;
+}
+
 async function createManutencao(db, user, data) {
   if (!data.veiculo_id || !data.descricao) {
     const err = new Error('Veículo e descrição são obrigatórios');
@@ -669,10 +711,11 @@ async function createManutencao(db, user, data) {
   if (kmManutencao != null) {
     await updateKmVeiculoSeMaior(db, data.veiculo_id, kmManutencao);
   }
-  if (data.status === 'em_andamento') {
-    await dbRun(db, "UPDATE frotas_veiculos SET status = 'manutencao', updated_at = CURRENT_TIMESTAMP WHERE id = ?", [data.veiculo_id]);
-  }
-  return dbGet(db, 'SELECT * FROM frotas_manutencoes WHERE id = ?', [r.lastID]);
+  const mudancas = [];
+  // Frota Etapa 14 (RN-F14.05): antes punha 'manutencao' em qualquer veiculo (vendido e inativo inclusive)
+  if (data.status === MANUTENCAO_EM_ANDAMENTO) mudancas.push(await entrarEmManutencao(db, r.lastID, data.veiculo_id));
+  const row = await dbGet(db, 'SELECT * FROM frotas_manutencoes WHERE id = ?', [r.lastID]);
+  return { ...row, ...(await veiculosDaResposta(db, mudancas)) };
 }
 
 async function updateManutencao(db, id, data, user) {
@@ -702,12 +745,24 @@ async function updateManutencao(db, id, data, user) {
     data.observacoes ?? current.observacoes,
     data.requisicao_almox_id ?? current.requisicao_almox_id, id,
   ]);
-  return dbGet(db, 'SELECT * FROM frotas_manutencoes WHERE id = ?', [id]);
+  // Frota Etapa 14 (RN-F14.01/04/07/08): so a transicao mexe no veiculo — do que estava gravado para o que foi gravado agora
+  const row = await dbGet(db, 'SELECT * FROM frotas_manutencoes WHERE id = ?', [id]);
+  const antes = { veiculoId: Number(current.veiculo_id), andamento: current.status === MANUTENCAO_EM_ANDAMENTO };
+  const depois = { veiculoId: Number(row.veiculo_id), andamento: row.status === MANUTENCAO_EM_ANDAMENTO };
+  const trocouDeVeiculo = antes.veiculoId !== depois.veiculoId;
+  const mudancas = [];
+  if (antes.andamento && (!depois.andamento || trocouDeVeiculo)) mudancas.push(await liberarDaManutencao(db, antes.veiculoId));
+  if (depois.andamento && (!antes.andamento || trocouDeVeiculo)) mudancas.push(await entrarEmManutencao(db, row.id, depois.veiculoId));
+  return { ...row, ...(await veiculosDaResposta(db, mudancas)) };
 }
 
 async function deleteManutencao(db, id) {
+  const current = await dbGet(db, 'SELECT veiculo_id, status FROM frotas_manutencoes WHERE id = ?', [id]);
   await dbRun(db, 'DELETE FROM frotas_manutencoes WHERE id = ?', [id]);
-  return { success: true };
+  const mudancas = [];
+  // Frota Etapa 14 (RN-F14.06): excluir a em andamento libera como concluir
+  if (current && current.status === MANUTENCAO_EM_ANDAMENTO) mudancas.push(await liberarDaManutencao(db, current.veiculo_id));
+  return { success: true, ...(await veiculosDaResposta(db, mudancas)) };
 }
 
 // ── Abastecimentos ───────────────────────────────────────────────────────────
