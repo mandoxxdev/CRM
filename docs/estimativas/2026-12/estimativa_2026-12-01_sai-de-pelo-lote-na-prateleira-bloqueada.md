@@ -19,10 +19,17 @@ Medido antes (Fase 0, sobre `584b1751`, sonda pela rota no scratchpad `e289/sond
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | A entrega recusa antes de tirar qualquer peca do estoque | 1h30 | fatia no motor ~1h15 a 1h30; a 288 (mesma familia) 1h15 o pacote | 1h30 | Etapa 289, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa289-sai-de-pelo-lote-na-prateleira-bloqueada.md` | — | — | — | — |
-| 2 | A janela de entrega avisa a serie que nao sai | 45min | fatia de tela ~45 min (campo aditivo + checkbox apagado, molde da 232) | 45min | idem | — | — | — | — |
+| 1 | A entrega recusa antes de tirar qualquer peca do estoque | 1h30 | fatia no motor ~1h15 a 1h30; a 288 (mesma familia) 1h15 o pacote | 1h30 | Etapa 289, `docs/superpowers/plans/2026-12-01-almoxarifado-etapa289-sai-de-pelo-lote-na-prateleira-bloqueada.md` | horas.js, grupo "Etapa 289" | 0,53 h (rateio do pacote) | 45min | `65940ab6`, `f786441b`, `0bcff529`, `444441f9`, `c4261255` |
+| 2 | A janela de entrega avisa a serie que nao sai | 45min | fatia de tela ~45 min (campo aditivo + checkbox apagado, molde da 232) | 45min | idem | horas.js, grupo "Etapa 289" | 0,27 h (rateio do pacote) | 30min | `33301bd6`, `c4261255` |
 
 As duas rodam no mesmo pacote; no fechamento a execucao do pacote e rateada pela estimada.
 
 Medir no fechamento:
 `node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-01 --ate 2026-12-02 --grupos "Etapa 289=Etapa 289|pelo lote|sai-de-pelo-lote"`
+
+## Fechamento (01/12/2026)
+
+Execucao medida 0,8 h pelo horas.js (o pacote inteiro, grupo "Etapa 289", depois do commit de fechamento `c4261255`), rateada pela estimada
+(1h30 : 45min) -> 0,53 h e 0,27 h -> 45min e 30min (arredondado para cima). Estimado 2h15, realizado 1h15: abaixo da regua, como a 287 e a 288 (a
+simulacao reusou a conta do motor; as revisoes rodaram em paralelo com a tela e a documentacao); a espera das suites (~1h, sozinhas) e a diferencial
+nao entram no horas.js. Conclusao para o WhatsApp: `conclusao_2026-12-01_sai-de-pelo-lote-na-prateleira-bloqueada.txt`.
