@@ -1,5 +1,7 @@
 # 01 — Cadastros de Materiais
 
+> **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): inativar com saldo (*"o saldo físico é 2,5 (bloqueado 0,5)"*) e ligar ou desligar o controle por lote e por série (*"há 0,3 sem lote atribuído"*, *"o físico é 0,4"*) com vírgula (D (301) 2).** Continua 🟡 pelo que já faltava.
+
 > **⚠️ Regra permanente (12/11/2026, pedido do setor de Compras): cadastro é do Compras; o Almoxarifado só movimenta.**
 > O Almoxarifado só consulta os pedidos de compra, registra a entrada (dando baixa no pedido), libera para retirada e registra a
 > saída. Material, família/subfamília, categoria, tipo de material, fornecedor e fornecedores do material são cadastrados **no
@@ -623,3 +625,11 @@ Plano: `docs/superpowers/plans/2026-11-20-almoxarifado-etapa254-ajuste-poupa-cai
   `9fa64070`, `76646464`.
 - [ ] **Tirar a criação de material da sobra e da remessa** — fora de propósito (B1593, B74 do Compras): espera a compradora.
 - [ ] **Marcar o material antigo** — fora (B1594): não há registro de quais vieram da sobra.
+
+## Etapa 302 — a vírgula nas recusas do cadastro (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa302-virgula-no-resto-das-mensagens.md` (B1706). Só texto; nenhum campo do JSON muda.
+
+- [x] **RN-302.02** — *"Não é possível inativar o material ⟨c⟩: o saldo físico é 2,5 (bloqueado 0,5)"*; *"há 0,3 sem lote atribuído"*; *"o físico é 0,4 e há 0 série(s) em estoque"*; *"… e o físico é 0,5"*; o cadastro de séries (*"passaria o fisico (2,5)"*) — `858b12a0`.
+
+Testes: `virgulaNoRestoDasMensagens.api.test.js`, `situacaoMaterial`, `controleComSaldo`, `controleSobATravaSabotagem` passam a ler a vírgula.

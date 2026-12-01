@@ -1,5 +1,7 @@
 # 19 — E-mails Automáticos e Fila de Notificações
 
+> **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): os e-mails escrevem a quantidade com vírgula — estoque mínimo (texto, HTML e WhatsApp), a movimentação, o lote, a entrada confirmada, a chegada para a requisição, a requisição nova, a solicitação de compra, o lembrete, a devolução (D (301) 2).** Continua 🟢.
+
 > **Status:** 🟢 — fila formal com retry/dedupe/histórico, gancho pós-commit por classes, painel com reenvio; cortes declarados (matriz por evento, templates, digest, PDF, grupos) · **Spec original:** seções 14 e 31
 > **Entregue na Etapa 12** (design `c1613c2`, execução `18a8d71..d7fee6c`) · **Última atualização:** 2026-10-02 (Etapa 75: o aviso a quem esperava também quando a inspeção ou a NC libera o material retido — `c8c089cb`, `655d75b8`, `18405a2e`) · Antes: 2026-10-01 (Etapa 70: o aviso da nota que entrou no estoque e o aviso a quem esperava o material — `faa8f65..eb6c614`)
 
@@ -76,3 +78,11 @@ E-mail imediato em TODA entrada e saída confirmada, com conteúdo mínimo da sp
 Plano: `docs/superpowers/plans/2026-10-19-almoxarifado-etapa161-respostas-velhas-e-o-dia-local.md`. Consertos técnicos, sem regra de acesso nova e sem mexer em saldo; o status da feature não muda.
 
 - [x] **RN-161.08 (C399, B1029)** — o seletor *Evento* soma aos 10 fixos as chaves do registro de alertas pela rota nova `GET /almoxarifado/notificacoes/eventos` (`[{ evento, rotulo }]`, portão `gerenciar_notificacoes` — o da lista); se a rota falhar, ficam os 10 (falha aberta) — `6885caf9`, `3acfec05`. O comentário da coluna `evento` em `schema.js` (8 eventos) continua desatualizado (não é contrato).
+
+## Etapa 302 — a vírgula nos e-mails (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa302-virgula-no-resto-das-mensagens.md` (B1706). Só texto; nenhum campo do JSON muda.
+
+- [x] **RN-302.03** — *"Saldo atual: 2,5 UN"*, *"Estoque mínimo: 1.000,5 UN"*; *"- M — M: 2,5 UN"*; *"entrou 2,5 UN (pendente na requisição: 0,5 UN; reservado …: 0,25 UN)"*; *"Qtd solicitada: 0,5 UN"*; *"• M — 0,5 UN"*; *"Saldo anterior/posterior"* da movimentação — `858b12a0`. As chaves de deduplicação continuam com o número cru.
+
+Testes: `virgulaNoRestoDasMensagens.api.test.js`; `recebimentoAvisoEntrada` passa a ler a vírgula.

@@ -1,5 +1,7 @@
 # 07 — Reservas de Estoque
 
+> **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): *"Quantidade acima do saldo da reserva: 1,5"* com vírgula (D (301) 2).** Continua 🟢.
+
 > **+ Etapa 248 (2026-11-18, `d7da2ad1`, Fase 5 `99a2fabf`): o estorno da nota sob a trava do material (C525 + C534, B1564–B1566)** — a conta que solta a reserva da nota e a recriação rodam dentro da seção do estorno; a liberação e o bloqueio do lote esperam o estorno inteiro; a resposta e o aviso da liberação do lote dizem o que continua reservado. Ver a seção "Etapa 248", no fim. Continua 🟢.
 
 > **+ Etapa 247 (2026-11-18, `7305080c`, tela `493cfeba`, Fase 5 `0e163246`): liberar o lote que veio de mais de uma nota reparte a reserva por nota (C524, B1561–B1563)** — cada parte com a marca da sua nota; o estorno de cada nota passa; a tela Reservas diz o recebimento. Ver a seção "Etapa 247", no fim. Continua 🟢.
@@ -882,3 +884,9 @@ enquanto este liberava") descrevia uma ordem que deixou de existir — reescrito
   (**B1566**); a reserva da OS solta antes de uma falha no meio da conta continua sem recriação (anterior) — **D (248)**.
 
 Testes: `estornoNotaSobTrava.api.test.js` (6 cenários, 4 com gancho de corrida disparado do contexto do teste). Continua 🟢.
+
+## Etapa 302 — a vírgula na reserva (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa302-virgula-no-resto-das-mensagens.md` (B1706). Só texto; nenhum campo do JSON muda.
+
+- [x] **RN-302.02** — *"Quantidade acima do saldo da reserva: 1,5"* (liberar) e *"… 1,5 UN"* (consumir) — `858b12a0`. Teste: `virgulaNoRestoDasMensagens.api.test.js` (pela rota do liberar).

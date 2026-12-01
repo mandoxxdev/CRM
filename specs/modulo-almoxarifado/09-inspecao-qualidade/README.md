@@ -1,5 +1,7 @@
 # 09 — Inspeção e Qualidade
 
+> **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): as recusas da não conformidade que sobravam (*"O lote L1 tem 0,5 UN em estoque, menos que o reprovado (1,5)"*, *"há 0,5 UN bloqueado(s), a reprovação foi de 1,5"*) e a mensagem do efeito (*"1,5 liberado(s) do bloqueio"*) com vírgula (D (301) 2).** Continua 🟢.
+
 > **+ Etapa 301 (2026-12-01, `9e3aa3f7`; B1705): *"Informe o lote: só 0,5 UN bloqueado(s) sem lote — o resto está em lote (L1: 1,5)"*, as frases da não conformidade que o repetem e *"Aprovado + reprovado (0,3) …"* com vírgula (D (300) 1)** — seção "Etapa 301" no fim. Continua 🟢.
 
 > **+ Etapa 299 (2026-12-01, `064a7977`): a fração com vírgula na fila, no modal de decisão, nos lotes bloqueados do desbloqueio, na recusa local do fechamento e no histórico (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
@@ -762,3 +764,12 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa301-virgula-na-entre
 - [x] **RN-301.08** — *"Quantidade em inspeção insuficiente: 0,5"* (Etapa 300, sem teste próprio até aqui) — teste em `9e3aa3f7`.
 
 Testes: `virgulaNaEntregaEInspecao.api.test.js`, `quantidadeArredondadaServicos.api.test.js`.
+
+## Etapa 302 — a vírgula no resto da não conformidade (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa302-virgula-no-resto-das-mensagens.md` (B1706). Só texto; nenhum campo do JSON muda.
+
+- [x] **RN-302.02** — o lote sem saldo, a recusa sem bloqueio e a sem físico, as mensagens do efeito (liberado, devolvido) e os dois estornos da entrada com inspeção (*"Esta entrada tem 0,5 UN em inspeção"*, *"… teve 0,5 UN reprovado(s)"*) — `858b12a0`.
+- [ ] O motivo e a descrição **gravados** da não conformidade de quantidade (*"Recebido 2.5 de 2 esperada"*) — **fora** (B1706 2), texto gravado.
+
+Sem teste com fração (conferidas pela leitura; os testes de inteiros continuam verdes).

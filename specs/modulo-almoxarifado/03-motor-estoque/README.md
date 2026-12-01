@@ -1,5 +1,7 @@
 # 03 — Motor de Estoque (saldos, movimentações, livro, saídas)
 
+> **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): as demais recusas do motor com vírgula — ajuste que deixaria o disponível negativo, lote no ajuste, saldo da prateleira na saída, livre do lote, baixa e retorno de terceiros, bloqueado, reserva, os estornos (saída devolvida, entrada de lote, inspeção, bloqueio, desbloqueio) e o aviso do ajuste abaixo da caixa (D (301) 2).** Continua 🟢.
+
 > **Status:** 🟢 — Etapa 1 entregue (2026-08-04): motor v2 com regra crítica/emergencial/centro de custo/custo médio, livro com filtros e extrato do item, estorno com motivo (backend + tela). A validação de vencido/lote reprovado que dependia da feature 10 foi entregue na Etapa 6, Task 3 (ver [10-lotes-series-etiquetas](../10-lotes-series-etiquetas/README.md)). · **Spec original:** seções 7 (fórmula de saldo), 13 (saídas), 30 (livro de movimentações)
 > **Última atualização:** 2026-12-01 (**Etapa 300** — o estorno de um Ajuste que não mudou o total mostra **0** na tela Movimentações e no Extrato
 > (D (298) 2), e as recusas de saldo do motor escrevem a fração com vírgula (D (299) 3); `58ae0492`, `d7231df7`; seção no fim.)
@@ -1157,3 +1159,12 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa300-estorno-do-ajust
 - [ ] As outras mensagens com número (entrega *"não é possível entregar"*, *"Informe o lote: só X bloqueado(s) sem lote"*, devolução, recebimento, inspeção…) — **fora** (D (300)): ~90 mensagens; o *"Informe o lote"* alimenta a frase da não conformidade, que tem números dela.
 
 Testes: `estornoDoAjusteParado.api.test.js` (8), `virgulaNasRecusasDeSaldo.api.test.js` (8); passam a vírgula: `quantidadeArredondada` (6), `quantidadeArredondadaServicos` (3), `loteImpedido` (1), `separavelDivididoIntegracao` (1). Jest: `QuantidadeDoAjusteNasTelas.test.js` (+2).
+
+## Etapa 302 — a vírgula nas demais recusas do motor (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa302-virgula-no-resto-das-mensagens.md` (B1706). Só texto; nenhum campo do JSON muda.
+
+- [x] **RN-302.02** — *"Ajuste para 0,5 UN deixaria o disponível negativo (reservada: 0,75, bloqueada: 0,25, separada na caixa de requisição: 0,5, mínimo aceitável: 1,5 UN)"*; *"Retorno acima do que está no terceiro: ainda há 2,5 UN lá fora"*; *"Não é possível estornar: 0,5 UN desta saída já voltou pela devolução — … dos 2 UN que faltam."*; *"O saldo em ⟨prateleira⟩ (1,5) não cobre a quantidade (2,5)"*; *"Ajuste deixaria o saldo do material negativo (-0,5)"*; *"(quantidade bloqueada: 0,2)"*; *"tem 0,3 PC nesta localização, menos que os 1 …"*; e as do lote e do desbloqueio na mesma forma — `858b12a0`.
+- [ ] O texto que o motor **grava** (justificativas automáticas) — **fora**, de propósito (B1706 2): é registro, e o histórico inteiro está com ponto.
+
+Testes: `virgulaNoRestoDasMensagens.api.test.js` (ajuste, terceiro, estorno da saída devolvida); `ajusteEnderecoCaixa`, `ajusteEnderecoRetencao`, `ajusteComLoteNaoNegativa`, `portasAvulsasCaixa`, `quantidadeArredondada` passam a ler a vírgula. Sem teste com fração (trocadas pela mesma forma, conferidas pela leitura): a saída da prateleira, o ajuste do saldo negativo, o livre do lote na saída, o estorno da entrada de lote, o da inspeção, o do desbloqueio.

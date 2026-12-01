@@ -1,5 +1,7 @@
 # 04 — Requisições de Materiais
 
+> **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): a vírgula nas frases da separação e da entrega por endereço e por lote (*"em A-01 há 4,5 para esta entrega, mas …; sobra 2, que não cobre a quantidade (2,25)"*), no material crítico e na devolução à prateleira (D (301) 1)** — seção "Etapa 302" no fim. Continua 🟢.
+
 > **+ Etapa 301 (2026-12-01, `82107453`; B1705): a recusa da entrega com vírgula — *"não é possível entregar 0,3 PC. Máximo: 0,2 (…)"*, os finais do disponível negativo e da inspeção e as frases do lote que não pode sair (D (300) 1)** — seção "Etapa 301" no fim. Continua 🟢.
 
 > **+ Etapa 299 (2026-12-01, `cf0c6149`, Fase 5 `641323fb`): a fração com vírgula no detalhe, nas janelas de separação e de entrega, no *"Sai de"*, na devolução à prateleira, nas substituições, no aviso da *Parcialmente Atendida* e no formulário (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
@@ -601,3 +603,12 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa301-virgula-na-entre
 - [ ] A frase *"em ⟨prateleira⟩ há ⟨x⟩ para esta entrega, mas … sobra ⟨y⟩"* (entrega e separação por endereço) — **fora** (D (301) 1): outra família, com outros testes; a revisão do plano a achou.
 
 Testes: `virgulaNaEntregaEInspecao.api.test.js` (as partes, puras), `quantidadeArredondadaRequisicao` (pela rota), `entregaDisponivelNegativo` (a releitura do laço, pelo gancho), `entregavelDeIrmaos` (o helper passa a vírgula).
+
+## Etapa 302 — a vírgula nas frases por endereço e por lote (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa302-virgula-no-resto-das-mensagens.md` (B1706). Só texto; nenhum campo do JSON muda.
+
+- [x] **RN-302.01** — *"em ⟨prateleira⟩ há 4,5 (já contando 0,5 desta entrega) para esta entrega, mas 2,5 já está separado dali para outra requisição (⟨n⟩); sobra 2, que não cobre a quantidade (2,25)"* (entrega e separação, com a guarda dos irmãos), a da própria requisição, *"no lote L1 há 4,5 UN, mas só 1,5 pode sair …"*, a do só lote sem prateleira livre, o material crítico (*"— 0,3 excede o separado ainda não entregue (0,2)"*), a devolução à prateleira (*"Na caixa: 0,25 (separado: 1,25, entregue: 1)"*) e o *"(informado: 1,5)"* da série na separação e na requisição — `858b12a0`.
+- O item da Etapa 301 que ficou de fora (a frase *"em ⟨prateleira⟩ há ⟨x⟩ …"*, D (301) 1) **foi resolvido aqui**.
+
+Testes: `virgulaNoRestoDasMensagens.api.test.js` (as frases, puras); `entregaSaiDeGuardaDoIrmao`, `entregaSaiDeRespeitaSeparado`, `separacaoSeparadoDeOutras`, `loteEscolhidoPecaPresa`, `quantidadeArredondadaRequisicao`, `requisicaoSerieInteira`, `separacaoFormaDaEntrada(Integracao)`, `separacaoVaziaSaidaIntegracao`, `requisicaoMaterialInativoFase5` passam a ler a vírgula.

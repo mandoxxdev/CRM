@@ -1,5 +1,7 @@
 # 12 — Devoluções
 
+> **+ Etapa 302 (2026-12-01, `858b12a0`, Fase 5 `88ad6783`; B1706): a devolução com série (*"informe 1,5 número(s) de série para 1,5 unidade(s) devolvida(s)"*) e o e-mail da devolução com vírgula (D (301) 2).** Continua 🟢.
+
 > **+ Etapa 301 (2026-12-01, `9e3aa3f7`; B1705): *"Devolução acima do entregue: a saída ⟨n⟩ entregou 0,3, já foram devolvidos 0,1 e restam 0,2"* (D (300) 1)** — seção "Etapa 301" no fim. Continua 🟢.
 
 > **✅ RESSALVA RESOLVIDA em 2026-09-29 (Etapa 45, `a425559..7f72e39`) — a devolução AO FORNECEDOR
@@ -609,3 +611,11 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa301-virgula-na-entre
 - [x] **RN-301.06** — *"Devolução acima do entregue: a saída ⟨n⟩ entregou 0,3, já foram devolvidos 0,1 e restam 0,2"*, com os trechos do que voltou por fora e pela exclusão — `9e3aa3f7`. Os trechos *"⟨n⟩ já voltaram …"* sem teste com fração (conferidos pela leitura).
 
 Testes: `quantidadeArredondadaServicos.api.test.js`.
+
+## Etapa 302 — a vírgula na devolução com série (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa302-virgula-no-resto-das-mensagens.md` (B1706). Só texto.
+
+- [x] **RN-302.02** — *"Material com controle de série: informe 1,5 número(s) de série para 1,5 unidade(s) devolvida(s) — recebidos 1"* — `88ad6783` (achado da revisão final: a varredura a tinha posto entre as contagens inteiras, **e estava errado** — a devolução não recusa a fração antes). O e-mail da devolução (*"Quantidade: 0,5"*) — `858b12a0`.
+
+Teste: `virgulaNoRestoDasMensagens.api.test.js` (pela rota). O e-mail sem teste com fração.

@@ -1,5 +1,7 @@
 # 20 — Alertas Operacionais
 
+> **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): o corpo dos alertas com vírgula — quantidades, divergência, saldo pendente e *"Valor parado: R$ 12,50"* (D (301) 2).** Continua 🟢.
+
 > **+ Etapa 182 (2026-10-22, `4ed84488`, `1e6677be`, `ee4aabcb`, `eb8b8f32`, Fase 5 `f43f8088`): o alerta `SEPARADO_AGUARDANDO_RETIRADA` — a 16ª entrada do registro, e o item "Material separado aguardando retirada há N dias" do checklist, que estava desmarcado, ENTREGUE** — ver a seção "Etapa 182", no fim. Contagem medida no fechamento (as linhas do checklist abaixo): **21 marcados, 1 desmarcado, 2 riscados** (saíram dizendo por quê). Resta **uma** lacuna — consumo acima do previsto, que depende do orçamento do projeto (feature 22). **A contagem do status logo abaixo ("20 de 21 … mais um que a spec não previa") e a do mapa ("19 de 21") não batiam entre si nem com o checklist; ficam como estavam, como histórico, e a de cima é a medida.**
 
 > **+ Etapa 163 (2026-10-20, `6502c690`, Fase 5 `407ddfcc`): o mês e a semana das chaves dos avisos no calendário de Brasília (C406, B1044)** — ver a seção "Etapa 163", no fim. O status não muda.
@@ -222,3 +224,11 @@ transição p/ PRONTA_PARA_RETIRADA"*) foi paga criando o dado; o cartão é a 1
 retirada" (spec 05); link do cartão; consumo acima do previsto (feature 22).
 
 Continua 🟢 — agora com **uma** lacuna no checklist (consumo acima do previsto), que depende da feature 22.
+
+## Etapa 302 — a vírgula no corpo dos alertas (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa302-virgula-no-resto-das-mensagens.md` (B1706). Só texto; nenhum campo do JSON muda.
+
+- [x] **RN-302.03** — estoque sem consumo e excessivo (*"Quantidade: 2,5 UN"*, *"Valor parado: R$ 12,50"*), quarentena, reserva parada, reprovado, divergência de recebimento (*"Quantidade recebida: 2,5"*, *"Divergência: 0,5"*), lote sem certificado, pedido parcial (*"Saldo pendente: 7,5"*) — `858b12a0`. A chave de deduplicação não muda. Coluna nula sai vazia (*"Quantidade máxima: "*), não *"null"*.
+
+Teste: `virgulaNoRestoDasMensagens.api.test.js`.
