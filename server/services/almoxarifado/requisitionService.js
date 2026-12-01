@@ -1982,6 +1982,16 @@ async function separarSemTrava(db, requisicaoId, itensSeparados = [], user) {
       pedidoSeparacao.set(k, (pedidoSeparacao.get(k) || 0) + parte);
     }
   }
+  // Etapa 284 (Fase 2, achado 2; B1671): as OUTRAS prateleiras efetivas dos itens desta requisicao tambem estao fisicamente la — semeadas
+  // como a origem. Sem isto o mesmo item (ou um irmao) separava de B outra vez as mesmas pecas (D (270) 7) e a parte inflada passava a
+  // guardar contra as outras requisicoes mais do que B tem. Nao toca a entrega (a '2p' le a propria parte pela conta dela, B1670).
+  const partesDaReq = await lerPartesDaSeparacao(db, itens.map((i) => i.id));
+  for (const it of itens) {
+    for (const p of partesEfetivas(it, partesDaReq.get(Number(it.id)) || [])) {
+      const k = `${it.material_id}|${Number(p.localizacao_id)}|${p.lote_id != null ? Number(p.lote_id) : null}`;
+      pedidoSeparacao.set(k, (pedidoSeparacao.get(k) || 0) + p.quantidade);
+    }
+  }
   // Etapa 95 (T0, B468): o separado de ANTES da rodada (retrato; o `planejadaAntes` da 65 saiu na 196) — a regua da 60 usa o
   // teto do inicio da rodada, porque ela ja subtrai o que os outros itens da rodada tiram do livre (`tiraDoLivre`, Etapa 127); com o teto em
   // memoria subtrairia duas vezes. E a caixa sem reserva de um item da propria requisicao, com um separado dado.
@@ -2702,7 +2712,7 @@ async function outrasCaixasNoMaterial(db, materialId, requisicaoId, saiuSimulado
       EXISTS (SELECT 1 FROM estoque_saldo_almoxarifado pbs JOIN localizacoes_almoxarifado pblc ON pblc.id = pbs.localizacao_id
         WHERE pbs.material_id = ir.material_id AND pbs.lote_id = ir.lote_separacao_id AND pbs.quantidade > ${Q.QTD_FOLGA}
           AND COALESCE(pblc.bloqueada, 0) = 1) AS tem_bloqueada
-    FROM itens_requisicao_almoxarifado ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
+    FROM ${itensEPartesSql({ semPartesDe: requisicaoId, todas: requisicaoId != null })} ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
     JOIN lotes_almoxarifado lt ON lt.id = ir.lote_separacao_id
     WHERE ir.material_id = ? AND ir.origem_separacao_id IS NOT NULL AND ${viva.sql}
       AND EXISTS (SELECT 1 FROM estoque_saldo_almoxarifado ocs LEFT JOIN localizacoes_almoxarifado oclc ON oclc.id = ocs.localizacao_id

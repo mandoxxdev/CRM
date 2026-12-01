@@ -229,6 +229,67 @@ process.on('exit', (code) => {
     await requisitionService.separarRequisicao(db, r2.id, [{ item_id: r2.ids[0], quantidade_separada: 1, localizacao_origem_id: B.id }], ADMIN);
   });
 
+  // ── Fase 2 (revisor fresco) ───────────────────────────────────────────────────────────────────────────────────────────────────
+  await test('[RN-284.11] parte de R1 num lote diferente da origem, o resto do lote sem endereco: a entrega de R2 e recusada pela E2, nada baixado', async () => {
+    // achado 1: a parte transforma L1 em lote com guarda e o automatico pula a linha sem endereco; sem a parte na E2 a falta ia sem lote
+    const A = await loc('EA'); const B = await loc('EB'); const m = await material({ lote: true }); const c0 = `L0-${seq}`; const c1 = `L1-${seq}`;
+    await entrar(m.id, A.id, 3, c0); await entrar(m.id, B.id, 2, c1);
+    const l0 = await loteId(m.id, c0); const l1 = await loteId(m.id, c1);
+    await dbRun(db, `INSERT INTO estoque_saldo_almoxarifado (material_id, localizacao_id, lote_id, quantidade) VALUES (?, NULL, ?, 3)`, [m.id, l1]);
+    await dbRun(db, 'UPDATE materiais_almoxarifado SET quantidade_atual = quantidade_atual + 3 WHERE id = ?', [m.id]);
+    await dbRun(db, 'UPDATE lotes_almoxarifado SET quantidade_atual = COALESCE(quantidade_atual, 0) + 3 WHERE id = ?', [l1]).catch(() => {});
+    const r1 = await req([[m.id, 5]]);
+    await ok(separar(r1.id, [{ item_id: r1.ids[0], quantidade_separada: 3, localizacao_origem_id: A.id, lote_id: l0 }]));
+    await ok(separar(r1.id, [{ item_id: r1.ids[0], quantidade_separada: 2, localizacao_origem_id: B.id, lote_id: l1 }]));
+    const r2 = await req([[m.id, 3]]);
+    await ok(separar(r2.id, [{ item_id: r2.ids[0], quantidade_separada: 3 }]));
+    const semLoteAntes = Number((await dbGet(db, 'SELECT COALESCE(SUM(quantidade), 0) q FROM estoque_saldo_almoxarifado WHERE material_id = ? AND lote_id IS NULL', [m.id])).q);
+    const x = await entregar(r2.id, [{ item_id: r2.ids[0], quantidade_atendida: 3 }]);
+    assert.strictEqual(x.status, 400, JSON.stringify(x.body));
+    assert.ok(x.body.error.includes(r1.numero) && x.body.error.includes(c1), x.body.error);
+    console.log(`      literal: ${x.body.error}`);
+    assert.strictEqual(await livroDe(r2.id), 0);
+    assert.strictEqual(Number((await dbGet(db, 'SELECT COALESCE(SUM(quantidade), 0) q FROM estoque_saldo_almoxarifado WHERE material_id = ? AND lote_id IS NULL', [m.id])).q), semLoteAntes);
+    // R1 entrega a caixa: 3 de (A, L0) e 2 de (B, L1)
+    await ok(entregar(r1.id, [{ item_id: r1.ids[0], quantidade_atendida: 5 }]));
+    assert.deepStrictEqual(await saidas(r1.id), [[A.id, l0, 3], [B.id, l1, 2]]);
+  });
+
+  await test('[RN-284.12] a propria requisicao nao separa de B mais do que B tem: parte 2 + irmao 1 em B (3) -> a 2a rodada de B do item 1 e recusada', async () => {
+    // achado 2 (D (270) 7): sem semear as outras prateleiras da propria requisicao, a parte ia a 3 e R1 guardava 4 em B com 3 fisicos
+    const A = await loc('IA'); const B = await loc('IB'); const P = await loc('IP'); const m = await material();
+    await dbRun(db, 'UPDATE materiais_almoxarifado SET localizacao_padrao_id = ? WHERE id = ?', [P.id, m.id]);
+    await entrar(m.id, A.id, 3); await entrar(m.id, B.id, 3); await entrar(m.id, P.id, 10);
+    const r1 = await req([[m.id, 8], [m.id, 1]]);
+    await ok(separar(r1.id, [{ item_id: r1.ids[0], quantidade_separada: 3, localizacao_origem_id: A.id }]));
+    await ok(separar(r1.id, [{ item_id: r1.ids[0], quantidade_separada: 2, localizacao_origem_id: B.id }]));
+    await ok(separar(r1.id, [{ item_id: r1.ids[1], quantidade_separada: 1, localizacao_origem_id: B.id }]));
+    const x = await separar(r1.id, [{ item_id: r1.ids[0], quantidade_separada: 1, localizacao_origem_id: B.id }]);
+    assert.strictEqual(x.status, 400, JSON.stringify(x.body));
+    console.log(`      literal: ${x.body.error}`);
+    // a guarda de R1 em B continua 3 (2 + 1): R2 nao separa nada de B
+    const r2 = await req([[m.id, 1]]);
+    assert.strictEqual((await separar(r2.id, [{ item_id: r2.ids[0], quantidade_separada: 1, localizacao_origem_id: B.id }])).status, 400);
+    const linhaB = (await saldosSaiDe(m.id, r2.id)).find((s) => Number(s.localizacao_id) === B.id);
+    assert.deepStrictEqual([linhaB.separado_outras, linhaB.sobra], [3, 0]);
+  });
+
+  await test('[RN-284.13] padrao bloqueada: a conferencia e a baixa sem lote leem a mesma guarda (fatias por endereco) -> 200, B 3 e C 1', async () => {
+    // achado 5: a previa da padrao bloqueada (277/278) e a baixa sem lote tem de mandar a mesma requisicao; divergindo, uma recusa ou a
+    // baixa vai ao motor sem endereco depois da previa passar
+    const A = await loc('PA'); const B = await loc('PB'); const C = await loc('PC'); const P = await loc('PP'); const m = await material();
+    await entrar(m.id, A.id, 3); await entrar(m.id, B.id, 5); await entrar(m.id, C.id, 3);
+    await dbRun(db, 'UPDATE materiais_almoxarifado SET localizacao_padrao_id = ? WHERE id = ?', [P.id, m.id]);
+    const r1 = await req([[m.id, 8]]);
+    await ok(separar(r1.id, [{ item_id: r1.ids[0], quantidade_separada: 3, localizacao_origem_id: A.id }]));
+    await ok(separar(r1.id, [{ item_id: r1.ids[0], quantidade_separada: 2, localizacao_origem_id: B.id }]));
+    const r2 = await req([[m.id, 4]]);
+    await ok(separar(r2.id, [{ item_id: r2.ids[0], quantidade_separada: 4 }]));
+    await dbRun(db, 'UPDATE localizacoes_almoxarifado SET bloqueada = 1 WHERE id = ?', [P.id]);
+    await ok(entregar(r2.id, [{ item_id: r2.ids[0], quantidade_atendida: 4 }]));
+    assert.deepStrictEqual(await saidas(r2.id), [[B.id, null, 3], [C.id, null, 1]]);
+  });
+
   terminou = true;
   await close();
   console.log(`\n${passed} passou, ${failed} falhou\n`);
