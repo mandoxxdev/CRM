@@ -187,8 +187,8 @@ async function registrarDevolucao(db, user, data) {
   // gravada sem movimentacao nenhuma continuaria contando no `saldo_devolvivel` da saida citada,
   // encolhendo para sempre o que ainda pode ser devolvido.
   if (destinoAceitaSerie && material.controle_serie && seriesInformadas.length !== Number(quantidade)) {
-    throw erro400(`Material com controle de série: informe ${quantidade} número(s) de série para `
-      + `${quantidade} unidade(s) devolvida(s) — recebidos ${seriesInformadas.length}`);
+    throw erro400(`Material com controle de série: informe ${numeroPtBr(quantidade)} número(s) de série para `
+      + `${numeroPtBr(quantidade)} unidade(s) devolvida(s) — recebidos ${seriesInformadas.length}`);
   }
   // Etapa 117 (Fase 5, revisor 1; B766): com a entrega citada, cada serie tem de ter saido NELA (Entregue com o vinculo a
   // ela, ou sem vinculo — legado anterior ao vinculo). Desde a 117 o estorno da entrada da devolucao devolve as series da

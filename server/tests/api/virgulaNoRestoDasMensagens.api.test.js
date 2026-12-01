@@ -133,6 +133,16 @@ const alerta = (chave) => ALERT_REGISTRY.find((a) => a.chave === chave);
       + 'de novo o que já voltou. Para desfazer o resto, registre a devolução dos 2 UN que faltam.');
   });
 
+  await test('[RN-302.02] (Fase 5, F1) devolucao com serie: "informe 1,5 número(s) de série para 1,5 unidade(s) devolvida(s) — recebidos 1"', async () => {
+    const m = await material();
+    await dbRun(db, 'UPDATE materiais_almoxarifado SET controle_serie = 1 WHERE id = ?', [m.id]);
+    const r = await post(`${API}/devolucoes`, { material_id: m.id, quantidade: 1.5, motivo: 'NAO_UTILIZADO', destino: 'ESTOQUE',
+      series: ['S302-1'] });
+    assert.strictEqual(r.status, 400, JSON.stringify(r.body));
+    assert.strictEqual(r.body.error, 'Material com controle de série: informe 1,5 número(s) de série para 1,5 unidade(s) devolvida(s) — '
+      + 'recebidos 1');
+  });
+
   // ── RN-302.03 — avisos por e-mail ──────────────────────────────────────────────────────────────────────────────────────────
   await test('[RN-302.03] estoque minimo: "Saldo atual: 2,5 UN" e "Estoque mínimo: 1.000,5 UN" (texto, HTML e WhatsApp)', async () => {
     const msg = alertService.buildMensagem({ nome: 'M302', codigo: 'M302', unidade: 'UN', quantidade_atual: 2.5, quantidade_minima: 1000.5 });
