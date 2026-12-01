@@ -127,8 +127,14 @@ As quantidades e os saldos aparecem com **vírgula na fração e ponto no milhar
 sobrando (*"2,5"*, não *"2,50"*); o número inteiro aparece sem casas (*"10"*), e um resto de conta menor que 0,000001 aparece como *"0"*, sem sinal.
 Valem assim: a tela **Movimentações** (as linhas, a escolha do material e do lote, a sugestão de destino, a janela do estorno), o **Extrato** do
 material inteiro (cartões, saldo por localização, movimentações e reservas), o **painel inicial**, **Reservas**, **Devoluções**, **Materiais** (também
-em **Compras → Materiais**), **Lotes e Séries**, **Sobras** e **Famílias**. Os indicadores do painel (*Giro de estoque*, *Tempo médio de
-atendimento*, *Tempo médio de recebimento* e a mediana) aparecem sempre com **duas casas** (*"0,50"*, *"7,25h"*).
+em **Compras → Materiais**), **Lotes e Séries**, **Sobras**, **Famílias**, as **Requisições** (o detalhe, as janelas de separação e de entrega, o
+*"Sai de"*, a devolução à prateleira, as substituições, o aviso da *Parcialmente Atendida*), a **Nova requisição**, o **Recebimento** (os avisos de
+divergência e de *"Acima do saldo"*, a esperada, o saldo pendente), as **Conferências de estoque**, as **Inspeções** e o histórico e as **Remessas a
+terceiros**. Os indicadores do painel (*Giro de estoque*, *Tempo médio de atendimento*, *Tempo médio de recebimento* e a mediana) e, nas
+Conferências, a **divergência** e a **acuracidade** aparecem sempre com **duas casas** (*"0,50"*, *"7,25h"*, *"-0,50"*, *"92,31%"*). As frases da
+Fila de separação e as dicas da entrega mostram até **três** casas. Ficam com **ponto**: os campos onde se digita a quantidade (o navegador decide),
+a **faixa de tolerância** e o valor medido das inspeções (digitado com ponto decimal), as mensagens de recusa escritas pelo servidor e o
+*"Rendimento"* da transformação nas Remessas.
 
 Os **campos onde se digita** a quantidade são campos numéricos do navegador: aceitam o que o navegador aceita (em geral o ponto, *2.5*), e o valor
 gravado é o número digitado. As telas **Requisições**, **Recebimentos**, **Conferência de estoque**, **Inspeções** e **Remessas a terceiros** ainda
@@ -4499,7 +4505,7 @@ O botão **Salvar Conferência**, no fim do painel, grava as contagens digitadas
 
 > *"Divergência: 13 a menos que o esperado (200)"*
 
-Ela mostra a diferença e a quantidade esperada entre parênteses, e diz *a menos* ou *a mais*. Diferença muito pequena também aparece com precisão — `200,001` contra `200` mostra *"Divergência: 0.001 a mais que o esperado (200)"* — porque o sistema compara os números crus, não o número arredondado que a tela mostraria.
+Ela mostra a diferença e a quantidade esperada entre parênteses, e diz *a menos* ou *a mais*. Diferença muito pequena também aparece com precisão — `200,001` contra `200` mostra *"Divergência: 0,001 a mais que o esperado (200)"* — porque o sistema compara os números crus, não o número arredondado que a tela mostraria.
 
 Registrar quantidade diferente da esperada também **dispara o aviso de divergência de recebimento** (21c) e **abre uma não conformidade** (15b), no mesmo instante — vale tanto ao salvar a conferência quanto ao salvar os dados fiscais. É um documento numerado por item divergente, e conferir o mesmo item de novo **atualiza** esse documento em vez de criar outro.
 
@@ -5529,7 +5535,7 @@ As outras três — **certificado ausente**, **dano físico** e **material incor
 marcação do inspetor, porque nada no sistema as calcula: é um papel que faltou no envelope, uma
 amassadura na chapa, uma peça trocada.
 
-**A regra central: aprovado + reprovado tem de fechar exatamente com o retido.** Não fechar deixaria uma sobra presa em quarentena para sempre, sem fila que a mostrasse. Se não fechar, o sistema recusa com *"Aprovado + reprovado (85) tem de fechar com o retido (100)"* — nomeando os dois números.
+**A regra central: aprovado + reprovado tem de fechar exatamente com o retido.** Não fechar deixaria uma sobra presa em quarentena para sempre, sem fila que a mostrasse. Se não fechar, o sistema recusa com *"Aprovado + reprovado (85) tem de fechar com o retido (100)"* — nomeando os dois números. A própria tela confere antes de enviar e recusa com *"Aprovado + reprovado (⟨soma⟩) precisa fechar com o retido (⟨retido⟩)"*, os números com vírgula (*"(0,3) … (2,5)"*).
 
 Outras recusas:
 
@@ -6835,7 +6841,7 @@ Clicar em "Enviar" duas vezes não retém em dobro: cada item só é enviado uma
 
 ### 17.5 Retorno parcial e o teto do que ainda pode voltar
 
-Botão **Retorno**. Você escolhe **o item que voltou** (o seletor mostra "ainda no terceiro: 60 KG" em cada opção), a **quantidade** e, opcionalmente, a **nota fiscal do retorno**.
+Botão **Retorno**. Você escolhe **o item que voltou** (o seletor mostra "ainda no terceiro: 60" em cada opção), a **quantidade** e, opcionalmente, a **nota fiscal do retorno**.
 
 **O teto é por item, não por material.** Se a remessa levou duas chapas do mesmo código em duas linhas, cada linha tem o seu pendente próprio, e uma não devolve o que a outra mandou.
 

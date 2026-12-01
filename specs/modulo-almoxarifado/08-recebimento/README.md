@@ -1,5 +1,7 @@
 # 08 — Entrada e Recebimento de Materiais
 
+> **+ Etapa 299 (2026-12-01, `064a7977`): a fração com vírgula nos avisos *"Divergência"* e *"Acima do saldo"*, na recebida/esperada, no saldo pendente e na tabela de processar (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
+
 > **+ Etapa 176 (2026-10-22, `c1c04e1b`..`928f5bd6`): o recebimento informa a OS (opcional) — a NF de material de cliente sem pedido reserva para a OS escolhida; com pedido vale a OS viva do pedido; a guarda do dono recusa só sem pedido com a OS aberta (B1152/B1153)** — ver a seção "Etapa 176", no fim. O status não muda.
 
 > **+ Etapa 171 (2026-10-22, `4dc8433d`, Fase 5 `f2f2b2ed`): a nota de pedido com OS grava a OS na entrada e reserva o que entrou para a OS (a requisição da OS primeiro) — nas três portas (nota, inspeção, não conformidade); o estorno solta a reserva da OS primeiro** — ver a seção "Etapa 171", no fim. O status não muda.
@@ -1205,3 +1207,12 @@ REAL"): `POST /recebimentos` aceita `os_id` (número, string de dígitos, `null`
 - [x] **RN-176.07** — tela: campo **OS (opcional)** (carregado ao abrir o modal), travado com a OS do pedido, payload sem `os_id` com pedido
   (B1156); coluna e detalhe — `0d227edb`; a troca de forma limpa a OS escolhida (teste em `928f5bd6`).
 - [x] **Primeiro boot** em pasta vazia: a coluna `os_id INTEGER` nasce (plano, T1).
+
+## Etapa 299 — a vírgula nas telas de trabalho (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa299-virgula-nas-requisicoes-e-recebimentos.md` (B1703). Só tela; o status não muda.
+
+- [x] **RN-299.04** — *"Divergência: 0,001 a mais que o esperado (200)"*, *"Divergência: 1,5 a menos que o esperado (4,5)"*, *"Acima do saldo: 1,25 a mais que o saldo do pedido (2,5)"*, *"Esperada: 4,5"*, *"Saldo pendente: 2,5"* — `064a7977`. A conta do aviso não muda (duas casas; quatro abaixo de meio centésimo).
+- [x] **RN-299.08** — o valor do campo da quantidade continua com ponto (*"4.75"*) — `064a7977`.
+
+Testes: dois cenários `[RN-299.04]` em `RecebimentosAlmoxarifado.test.js`; o cenário (t) passa a ler *"0,001"*. Sem teste próprio: a coluna de quantidade da tabela de processar.

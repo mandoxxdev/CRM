@@ -1,5 +1,7 @@
 # 09 — Inspeção e Qualidade
 
+> **+ Etapa 299 (2026-12-01, `064a7977`): a fração com vírgula na fila, no modal de decisão, nos lotes bloqueados do desbloqueio, na recusa local do fechamento e no histórico (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
+
 > **Status:** 🟢 — **desde a Etapa 45 (2026-09-29)**, com os quatro itens de "O que falta para 🟢" pagos (1 e 2 nas Etapas 43/44, 3 na 32, 4 na 45). O verde vale para o CHECKLIST; duas pendências antigas e um furo novo de operação continuam nomeados abaixo e **não** entram na conta, como nunca entraram. Histórico: quarentena e decisão de inspeção reais desde a Etapa 5; **o perfil QUALIDADE
 > existe desde a Etapa 24** (`a81e51a`) e alcança as quatro rotas de `inspecionar`, com a ressalva
 > de que bloqueio/desbloqueio **avulso** usa `ajustar_estoque` e ficou fora de propósito (**B56**);
@@ -738,3 +740,12 @@ Movimentações, a Qualidade cancela"* do manual tinha o mesmo furo — corrigid
 - [ ] **Aceitar série na execução** (escolher as séries na janela e baixar pelo lote delas) — **fora de propósito** (B1555): muda a decisão da
   Etapa 45 e mexe no motor; o caminho de três passos fecha.
 - [ ] **O sucateamento pela NC de material com série** — não medido (D (245) 2).
+
+## Etapa 299 — a vírgula nas telas de trabalho (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa299-virgula-nas-requisicoes-e-recebimentos.md` (B1703). Só tela; o status não muda.
+
+- [x] **RN-299.06** — a fila *"2,5 PC"*, *"retido 2,5 PC"*, *"esperada 4,5 · recebida 2,5"*, *"L1 — 2,5 bloqueado(s)"*, *"Sem lote — 0,5"*, *"Aprovado + reprovado (0,3) precisa fechar com o retido (2,5)"* e o histórico *"1,5 / 0,5 PC"* — `064a7977`.
+- [ ] A **faixa de tolerância** (*"[10.005 ; 10.021]"*) com vírgula — **fora, de propósito** (B1703 4): o valor medido é digitado com ponto decimal e a vírgula é recusada.
+
+Testes: três cenários `[RN-299.06]` no fim de `InspecoesAlmoxarifado.test.js`.

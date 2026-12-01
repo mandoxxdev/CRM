@@ -1,5 +1,7 @@
 # 04 — Requisições de Materiais
 
+> **+ Etapa 299 (2026-12-01, `cf0c6149`, Fase 5 `641323fb`): a fração com vírgula no detalhe, nas janelas de separação e de entrega, no *"Sai de"*, na devolução à prateleira, nas substituições, no aviso da *Parcialmente Atendida* e no formulário (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
+
 > **+ Etapa 295 (2026-12-01, `d02c1273`, Fase 5 `06daad97`): a Fila de separação diz o projeto da OS só quando é do mesmo cliente da OS (D (294) 2; B1699)** — seção
 > "Etapa 295" no fim. Continua 🟢.
 >
@@ -575,3 +577,15 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa295-projeto-da-fila-
 - [ ] A edição do projeto depois de criada e a cesta **Solicitação de material** — **fora** (D (260)).
 
 Testes: `filaProjetoMesmoCliente.api.test.js` (5; 4 vermelhos antes do conserto), `filaSeparacaoFiltros.api.test.js` (9, sem mudança).
+
+## Etapa 299 — a vírgula nas telas de trabalho (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa299-virgula-nas-requisicoes-e-recebimentos.md` (B1703). Só tela; o status não muda.
+
+- [x] **RN-299.01** — o detalhe: *"Saldo: 10,5 KG"*, Solicitado/Separado/Entregue/Pendente, *"separou 0,3 de 2,5"* (a soma de duas entradas), as substituições, o devolvido à prateleira e *"Na caixa: 0,3 PC"* — `cf0c6149`.
+- [x] **RN-299.02** — as janelas de separação e de entrega (a linha do item, *"Em lote bloqueado/reprovado/vencido: 1,5 KG"*, *"Será entregue / Permanecerá pendente"* com a conta 0,3 − 0,1 = *"0,2"*), as opções do *"Sai de"* (*"A-01 (2,5)"*, *"(sobra 5,999999 de 6; 0,000001 para outras) — do lote podem sair 2,5 (0,5 bloqueada)"*) e o aviso/botão da *Parcialmente Atendida* — `cf0c6149`; o pendente somado arredondado uma vez para o plural ler o mesmo número (*"1 unidade pendente"*, não *"1 unidades"*) — Fase 5 `641323fb`.
+- [x] **RN-299.03** — a **Nova requisição**: *"· Saldo: 2,5 KG"* no item e na busca — `cf0c6149` (o teste da busca em `641323fb`).
+- [x] **RN-299.08** — o valor e o máximo dos campos e o que vai ao servidor não mudam; as frases que já passavam pela função de três casas (Fila, dicas da entrega) ficam — `cf0c6149`.
+- [ ] Unificar as frases de três casas com as de seis — **fora** (D (299) 2): mudaria o arredondamento de dezenas de frases sem diferença visível.
+
+Testes: `RequisicoesVirgula.test.js` (Jest, 7); `RequisicoesDevolverPrateleira.test.js` e `RequisicoesSaiDeSobra.test.js` passam a ler a vírgula. Sem teste próprio (conferidos pela leitura): *"Dá para separar agora"*, a frase das peças presas no lote e a da entrega direta que não cobre.

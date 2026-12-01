@@ -1,5 +1,7 @@
 # 14 — Materiais Enviados a Terceiros
 
+> **+ Etapa 299 (2026-12-01, `064a7977`): a fração com vírgula no detalhe da remessa (Qtd, Retornado, Transformado, Baixado, Pendente), nos retornos recebidos e nas opções *"ainda no terceiro"* (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
+
 > **+ Etapa 186 (2026-10-22, T1 `225ee70b`, T2 `e0851eea`, T5 `9ea04c28`, Fase 5 `f541130a`): o PDF da remessa cabe na folha — cada célula quebra em linhas, nada é cortado; a assinatura cabe e nunca fica sozinha nem numa página sem identificação; quantidades em formato brasileiro (B1230, B1232–B1235, B1238; resolve a C445 e a B1220 da 185)** — ver a seção "Etapa 186", no fim. O status não muda.
 
 > **+ Etapa 170 (2026-10-20, `3fb6aa0e`): o *Gerado em* do documento de remessa no dia de quem gera, e a data dos anexos do item (B1081, B1082)** — ver a seção "Etapa 170", no fim. O status não muda.
@@ -570,3 +572,12 @@ Só desenho do PDF — nenhuma rota, consulta, valor gravado ou porta de saldo m
   linhas: zero texto além de 287, zero assinatura sem identificação.
 - Fora: célula mais alta que uma página (um nome de ~5 000 letras) ainda passa do rodapé — **D (186)**. Novidades: seção "Etapa 186",
   **B1230** a **B1238**, **C445** resolvido.
+
+## Etapa 299 — a vírgula nas telas de trabalho (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa299-virgula-nas-requisicoes-e-recebimentos.md` (B1703). Só tela; o status não muda.
+
+- [x] **RN-299.07** — Qtd *"3,75"*, Retornado, Baixado e Pendente *"1,25"*, Transformado *"2,5"*, *"Retornos recebidos: CHP-3MM 1,25"*, a opção do Retorno *"CHP-3MM — ainda no terceiro: 1,25"* e a do consumo — `064a7977` (o Transformado testado em `641323fb`).
+- [ ] O aviso *"Rendimento: 93.75% …"* da transformação — **fora** (D (299) 3).
+
+Testes: três cenários `[RN-299.07]` no fim de `RemessasTerceirosAlmoxarifado.test.js`. Sem teste próprio: a tabela dos itens a enviar, a dos resultados da transformação e a opção do consumo.

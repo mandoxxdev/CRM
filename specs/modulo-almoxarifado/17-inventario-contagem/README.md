@@ -1,5 +1,7 @@
 # 17 — Inventário e Contagem Cíclica
 
+> **+ Etapa 299 (2026-12-01, `064a7977`): a fração com vírgula na quantidade do sistema e na contada; a divergência e a acuracidade com duas casas e vírgula (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
+
 > **Status:** 🟢 no que as duas rodadas se propuseram — Etapa 10 (motor: `AJUSTE_INVENTARIO`
 > com guarda de retenção, contagem cega, tolerância+recontagem) + Etapa 10b (escopos de
 > contagem combináveis, dupla contagem por duas pessoas, autoria por item, relatório de
@@ -255,3 +257,12 @@ o ajuste PARA CIMA nao e recusado pela caixa (…)"*, *"[97 F5-1] legado (caixa 
 (sistema 0) conclui aplicando — um material do legado nao trava o inventario inteiro"*;
 `portasAvulsasCaixaIntegracao.api.test.js` — *"[97 T3 C1]"* (a conferência que conta 0 recusa e, depois da entrega,
 conclui). `test:api` 338/338 (4163 ✓). Continua 🟢.
+
+## Etapa 299 — a vírgula nas telas de trabalho (2026-12-01)
+
+Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa299-virgula-nas-requisicoes-e-recebimentos.md` (B1703). Só tela; o status não muda.
+
+- [x] **RN-299.05** — sistema *"2,5 UN"*, contada *"2,25 UN"*, divergência *"-0,50"* / *"+1,25"*, acuracidade *"92,31%"* e *"98,50%"* — `064a7977` (a contada da concluída testada em `641323fb`).
+- [ ] A mensagem do servidor *"10.00% (limite 2%)"* com vírgula — **fora** (D (299) 3): é texto do servidor.
+
+Testes: dois cenários `[RN-299.05]` em `ConferenciaEstoque.test.js`; a visão Acuracidade passa a ler *"92,31%"* e *"98,50%"*, e o `not.toMatch` cobre o *"0,00%"*.
