@@ -95,7 +95,7 @@ describe('RN-F11.09 o cadastro do veiculo manda o que leu', () => {
     expect(api.put).toHaveBeenCalledTimes(1);
     const [url, corpo] = api.put.mock.calls[0];
     expect(url).toBe('/frotas/veiculos/1');
-    expect(corpo.leituras_lidas).toEqual({ km_atual: 1800, horimetro_atual: 0 });
+    expect(corpo.leituras_lidas).toEqual({ km_atual: 1800, horimetro_atual: 0, status: 'ativo' });
     expect(corpo.cor).toBe('azul');
   });
 
@@ -129,7 +129,7 @@ describe('RN-F11.09 o cadastro do veiculo manda o que leu', () => {
     await salvar();
     expect(api.put).toHaveBeenCalledTimes(2);
     const corpo = api.put.mock.calls[1][1];
-    expect(corpo.leituras_lidas).toEqual({ km_atual: 2500, horimetro_atual: 7 });
+    expect(corpo.leituras_lidas).toEqual({ km_atual: 2500, horimetro_atual: 7, status: 'ativo' });
     expect(Number(corpo.km_atual)).toBe(1900);
     expect(Number(corpo.horimetro_atual)).toBe(7);
   });
@@ -139,7 +139,7 @@ describe('RN-F11.09 o cadastro do veiculo manda o que leu', () => {
     await abrirEdicao();
     await salvar();
     await salvar();
-    expect(api.put.mock.calls[1][1].leituras_lidas).toEqual({ km_atual: 1800, horimetro_atual: 0 });
+    expect(api.put.mock.calls[1][1].leituras_lidas).toEqual({ km_atual: 1800, horimetro_atual: 0, status: 'ativo' });
   });
 });
 

@@ -134,7 +134,10 @@ const FrotasEntityPage = ({ entityKey }) => {
     Object.keys(lidas).forEach((k) => {
       if (atuais[k] === undefined) return;
       const v = form[k];
-      const mexido = !(v == null || v === '') && Number(v) !== Number(lidas[k] ?? 0);
+      // Frota Etapa 13 (RN-F13.10): o Status (config.leiturasDeTexto) compara texto aparado; o km e o horimetro, numero
+      const deTexto = (config.leiturasDeTexto || []).includes(k);
+      const mexido = !(v == null || v === '')
+        && (deTexto ? String(v).trim() !== String(lidas[k] ?? '').trim() : Number(v) !== Number(lidas[k] ?? 0));
       if (!mexido) naoMexidos[k] = atuais[k];
       lidas[k] = atuais[k];
     });

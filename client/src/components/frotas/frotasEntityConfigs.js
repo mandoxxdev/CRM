@@ -62,7 +62,10 @@ export const ENTITY_CONFIGS = {
     searchPlaceholder: 'Buscar por placa, modelo, marca...',
     // Frota Etapa 11 (C15, RN-F11.09): o PUT leva o que o formulario leu destes campos; o servidor nao grava o que o gestor nao mexeu
     // (o km lancado pelo motorista com o cadastro aberto fica) e recusa o mexido sobre um numero que mudou (409 LEITURA_MUDOU).
-    leiturasLidas: ['km_atual', 'horimetro_atual'],
+    // Frota Etapa 13 (C29, RN-F13.10): o Status vai pelo mesmo caminho (a manutencao em andamento lancada no meio nao volta a ativo);
+    // e texto, entao o "mexido" compara texto (leiturasDeTexto) e nao numero.
+    leiturasLidas: ['km_atual', 'horimetro_atual', 'status'],
+    leiturasDeTexto: ['status'],
     columns: [
       { key: 'placa', label: 'Placa', bold: true },
       { key: 'marca', label: 'Marca' },
