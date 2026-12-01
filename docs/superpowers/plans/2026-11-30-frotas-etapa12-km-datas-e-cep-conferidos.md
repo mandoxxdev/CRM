@@ -5,7 +5,7 @@
 > [`docs/frotas/novidades-por-etapa.md`](../../frotas/novidades-por-etapa.md). Item 10 do andamento de 30/11. Estimativa:
 > `docs/estimativas/2026-11/estimativa_2026-11-30_frota-km-datas-e-cep-conferidos.{txt,md}` (`25ca98f1`, 2h).
 >
-> **Status:** em execução.
+> **Status:** **entregue** em 2026-11-30 (`151446bf` plano, `34270890` servidor, `d91bd389` tela, `693d7289` Fase 5, mais o fechamento).
 
 ## Fase 0 — medido (sonda com o harness `frotasTestApp`, 2026-11-30)
 
@@ -95,12 +95,12 @@ para `AAAA-MM-DD` ou `null`. Tela: `utils/cnpj.js` ganha `mascararCEPDigitando(v
 
 | # | Task | Tipo | Estado |
 |---|---|---|---|
-| T1 | Servidor E11 (RN-F12.01–04) — `server/tests/api/frotasKmDatasECep.api.test.js` | tronco | — |
-| T2 | Servidor E15 (RN-F12.05–07) — mesmo arquivo | galho (não toca a T1) | — |
-| T3 | Servidor C28 (RN-F12.09) — mesmo arquivo, com a tabela `configuracoes` criada no teste | galho | — |
-| T4 | Tela E15 (RN-F12.08) — `client/src/components/frotas/FrotasEtapa12.test.js` | galho (contrato congelado) | — |
-| T5 | Tela C28 (RN-F12.10) — `client/src/components/Configuracoes.cep.test.js` | galho | — |
-| T6 | Integração: (a) pela rota, o gestor abre a viagem gravada com km, troca só o destino e salva → 200 com o km intacto; manda `"130,5"` → 400 e o km do veículo não muda; (b) relatório invertido 400 e o mesmo período corrigido 200 com a linha; (c) CEP `123` gravado em `configuracoes` → `/meta` sem CEP, `09844100` → `CEP 09844-100` | integração | — |
+| T1 | Servidor E11 (RN-F12.01–04) — `server/tests/api/frotasKmDatasECep.api.test.js` | tronco | feita, `34270890` |
+| T2 | Servidor E15 (RN-F12.05–07) — mesmo arquivo | galho (não toca a T1) | feita, `34270890` |
+| T3 | Servidor C28 (RN-F12.09) — mesmo arquivo, com a tabela `configuracoes` criada no teste | galho | feita, `34270890` |
+| T4 | Tela E15 (RN-F12.08) — `client/src/components/frotas/FrotasEtapa12.test.js` | galho (contrato congelado) | feita, `d91bd389` |
+| T5 | Tela C28 (RN-F12.10) — `client/src/components/Configuracoes.cep.test.js` | galho | feita, `d91bd389` |
+| T6 | Integração: (a) pela rota, o gestor abre a viagem gravada com km, troca só o destino e salva → 200 com o km intacto; manda `"130,5"` → 400 e o km do veículo não muda; (b) relatório invertido 400 e o mesmo período corrigido 200 com a linha; (c) CEP `123` gravado em `configuracoes` → `/meta` sem CEP, `09844100` → `CEP 09844-100` | integração | feita, `34270890` (no arquivo do servidor) |
 
 Executor: um só (tasks pequenas, sequenciais na mesma árvore).
 
@@ -138,3 +138,50 @@ As quatro perguntas:
 ## Fora desta etapa
 
 C29 (o Status do cadastro); o CEP cru no pedido de compra (Compras); a pergunta do km menor nas telas do gestor (B36).
+
+## Execução — divergências do plano
+
+- **Bug meu, pego antes do commit:** a troca do `Number(data.km_atual) || 0` por `lerKmDoGestor` no `createVeiculo` pôs um comentário
+  de linha no meio do array de valores e **engoliu** o `data.tipo_medicao || 'km'` — as colunas deslocaram (o `tipo_medicao` saiu
+  `diesel`). Apareceu no corpo de uma resposta do próprio teste novo; o cenário RN-F12.04 passou a conferir `tipo_medicao` e
+  `combustivel` do veículo criado.
+- **TDD da tela:** os dois testes da tela foram escritos logo depois do código (não antes); o controle positivo (7 sabotagens, todas
+  vermelhas) é a prova.
+- **Configurações sem `maxLength`:** o plano não falava; colar *"CEP: 09844100"* seria cortado pelo navegador antes da máscara.
+
+## Fase 5 (revisão adversarial, um revisor fresco, 2026-11-30)
+
+Três lentes (regressões, RN até o último gesto, força dos testes). Nada Crítico. Achados, todos reproduzidos pelo revisor e corrigidos em
+`693d7289` com teste vermelho antes:
+
+1. **Menor** — veículo com km antigo negativo, gestor com o cadastro aberto (lido -5), motorista lança no meio (1200), gestor salva só a
+   cor → **400** *"KM inválido"* num campo não mexido (antes da régua, 200 pela RN-F11.02). O `kmDoPut` comparava só com o gravado.
+   **Feito:** o não mexido (igual ao lido) sai antes da régua.
+2. **Menor** — `2026-11-01 lixo` e `2026-11-01T99:99` passavam como data (`[T ].*`). **Feito:** depois do dia, só `HH:MM[:SS[.fff]]` e fuso.
+3. **Lacunas de teste** (sabotagens que passavam 14/14): tirar a âncora `$` da data; tirar o `gravado != null` do `kmDoPut` (km 0
+   sobre gravado vazio viraria "não informado"); trocar `!== 8` por `< 8` no aviso do CEP. **Feito:** um cenário para cada, cada
+   sabotagem confirmada vermelha.
+4. **Registrado, não mexido:** no PUT, texto que converte no número gravado (`'0x0'` com gravado 0) passa sem conferência — nada novo é
+   gravado; `' '` no PUT dá 400 em vez de "não informado".
+
+## Fechamento
+
+- **Verificação final:** `npm run test:api` **696/700 arquivos OK** (rodado sozinho, depois de `693d7289`) — as 4 que falham são as aceitas, de outra frente (`propostaBilingueTemplate`, `propostaPdfExigeLogin`, `listasNotificacoesPortao`, `propostaModeloPortao`); `test:almoxarifado` **44/44**, `test:validation` **4/4**, `test:safealter` **3/3**, `test:sqlite` **16/16** (rodados depois de `d91bd389`; a `693d7289` só mexe no Frota); tela **269 suítes, 3486/3486** (sozinha, depois de `693d7289`); `build` com `CI=true` **"Compiled successfully."**. Etapa: servidor `frotasKmDatasECep` **17/17**; os 30 arquivos de Frota do servidor saem com 0; tela `FrotasEtapa12` **3/3**, `Configuracoes.cep` **3/3**. Controle positivo: servidor 13 sabotagens, tela 8 — todas vermelhas no cenário que as nomeia.
+- **Retro (4 números):** rodadas de correção até verde: 1 (Fase 5); achados: Fase 2 (própria) 1 tratado (RN-F12.03), Fase 5 — 2 reais +
+  3 lacunas de teste, 0 ruído; paralelismo: 0 galhos em paralelo (um executor), 1 revisor; defeito que escapou: — (preencher na próxima).
+  Da Etapa 11: nenhum conhecido.
+
+### Próxima tarefa detalhada
+
+O módulo continua **pronto para uso** (B72). Por ordem:
+
+1. **C29 — o Status do cadastro pelo mesmo caminho do km** (pequena, ~45 min): acrescentar `status` às leituras do formulário
+   (`ENTITY_CONFIGS.veiculos.leiturasLidas` em `client/src/components/frotas/frotasEntityConfigs.js`; no servidor,
+   `LEITURAS_DO_CADASTRO`/`planoDasLeituras` em `server/services/frotas/frotasService.js`). **Atenção:** `planoDasLeituras` hoje é
+   numérico — o não mexido compara `Number(bruto) === lidas[campo]`, a régua é `kmDoPut`/`lerKmDoGestor` e o `WHERE` usa
+   `COALESCE(campo, 0) IN (?, ?)`; o Status é texto (`STATUS_VEICULO` do schema), então precisa de ramo próprio (comparação de texto,
+   `IS` no lugar do `COALESCE(…, 0)`, e status fora da lista → 400). Contrato: o mesmo 409 `LEITURA_MUDOU`, mensagem própria a congelar
+   (*"O status deste veículo mudou para … enquanto o cadastro estava aberto. Confira e salve de novo."*); `leituras_atuais` ganha `status`.
+   A manutenção **em andamento** é quem muda o Status no meio (`createManutencao`).
+2. **Depende do André:** os 4 veículos; a seção 3 do formulário; o consumo da máquina (D12); a tela "Novo Checklist" (C5).
+3. **Antes de apresentar:** os roteiros das Etapas 11 e 12 no guia (`docs/frotas/README.md`), clicados (E29, E31).

@@ -60,6 +60,10 @@ quando muda), B94 (endereço da GMP de Configurações), B95 (origem fixa só na
 
 Mapa, distância, rota; endereço na planilha; origem como cadastro de endereço.
 
+- **2026-11-30 (Etapa 12, C28, B108):** [x] o CEP da empresa sem 8 números **sai** da linha da origem (antes saía cru: "CEP 123") —
+  RN-F12.09, `34270890`; [x] o campo **CEP** de Configurações → Empresa aceita só números, formata e avisa *"CEP incompleto: digite os 8
+  números."* — RN-F12.10, `d91bd389`, `693d7289`. Fica de fora: o pedido de compra ainda usa o CEP torto gravado antes (C30). Plano `docs/superpowers/plans/2026-11-30-frotas-etapa12-km-datas-e-cep-conferidos.md`.
+
 ## Depois do fechamento
 
 - **2026-10-30 (`5f967566`, B100):** Enter no **CEP** busca também na tela **Destinos** (antes só no "+ Novo destino"; ali o Enter salvava

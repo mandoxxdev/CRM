@@ -4,7 +4,9 @@
 > Para quem **usa** o sistema (sem número de etapa nem histórico), o documento é o
 > [`manual-do-sistema.md`](manual-do-sistema.md). Guia com roteiro de teste: [`README.md`](README.md).
 >
-> **Onde estamos:** **Etapa 11 (o km do cadastro do veículo não volta e a foto de tela aberta há muito tempo abre — C15 e C17) entregue**
+> **Onde estamos:** **Etapa 12 (km, datas dos relatórios e CEP conferidos — E11, E15 e C28) entregue** em 2026-11-30, na `main`
+> (`25ca98f1` estimativa, `151446bf` plano, `34270890` servidor, `d91bd389` tela, `693d7289` Fase 5, mais o fechamento) — B105–B108, C30, E31–E32. Antes:
+> **Etapa 11 (o km do cadastro do veículo não volta e a foto de tela aberta há muito tempo abre — C15 e C17) entregue**
 > em 2026-11-30, na `main` (`a0bb673c` estimativa, `933fce6d` plano, `020e199c` servidor, `51032062` tela, `6210ba7d` Fase 5, mais o
 > fechamento) — B101–B104, C29. Antes: **Etapa 10 (Voltar no topo dos formulários do portal) entregue** em 2026-10-30, na `main` (`79aad18f`) — reclamação
 > do motorista de rolar até o fim para voltar. Antes: **Etapa 9 (endereço do destino com CEP ou à mão, destino da lista na Viagem do gestor, endereço da GMP na origem)
@@ -242,6 +244,10 @@ ORDER BY c.data_checklist;
 | B102 | F11 | **C15: o campo de km/horímetro que o gestor não mexeu não é gravado**; mexido sobre um número que mudou com o cadastro aberto → aviso (409) com o número de agora, nada gravado; salvar de novo grava o do gestor | (a) recusar sempre que o km mudou com o cadastro aberto (o molde do almoxarifado, Etapas 124-126); (b) o cadastro só subir o km (como o portal); (c) tirar o km do formulário | (a) o km muda o dia todo pelo portal: o gestor levaria aviso ao trocar a cor; (b) e (c) impediriam o gestor de corrigir o número errado para cima (C16). Reversível: só vale quando a tela manda o que leu (`leituras_lidas`); sem isso, o de antes |
 | B103 | F11 | **C17: o clique na miniatura sempre pede o endereço novo** (um pedido a mais por clique), sem olhar a validade do endereço da lista | pedir só quando o endereço da lista já venceu | o relógio do celular pode não bater com o do servidor; um pedido por clique não pesa no limite (C18) |
 | B104 | F11 | **Endereço de foto de outro motorista → "Foto não encontrada" (404)**, igual a foto que não existe | 403 *"Você só pode…"* (como no envio) | não confirmar que a foto existe; quem pede não a veria na lista |
+| B105 | F12 | **O km de todas as telas do gestor passa a ser conferido** (Veículos, Abastecimentos, Viagens, Checklist, Manutenções — km e próxima revisão), não só Abastecimentos e Viagens, que a E11 citava | conferir só as duas telas citadas | a medida achou pior no cadastro do veículo: texto torto **apagava** o km; na manutenção, a próxima revisão gravava negativo |
+| B106 | F12 | **"130,5" (com vírgula) é recusado** com *"KM inválido"*, não lido como 130,5 | aceitar vírgula como decimal | é a régua do portal e do horímetro; "1.800,5" × "1,800.5" seria ambíguo; o formulário do gestor manda número. Reversível: uma função só |
+| B107 | F12 | **Relatórios e planilha recusam data torta e período invertido** (aviso com a mensagem; a tela nem pede) | ignorar a data torta e trazer tudo | o relatório sairia com o total de tudo e a linha "Período: …" diria outra coisa |
+| B108 | F12 | **CEP da empresa sem 8 números sai da linha "Saindo de: GMP"**; em Configurações o campo aceita só números, formata e avisa *"CEP incompleto: digite os 8 números."* | (a) recusar o CEP incompleto ao gravar em Configurações; (b) mostrar como foi digitado (o de antes) | (a) a tela de Configurações salva a cada tecla: recusaria o CEP pela metade enquanto se digita; (b) "CEP 123" na origem é informação errada |
 | B44 | F3 (fechamento) | **Próxima etapa = relatórios fechados**: multas no período (A7), a máquina no relatório (horímetro e consumo em litros por hora) e a aba de multas na planilha | foto da avaria/cupom; seção 3 do formulário | deixa a feature 10 (Relatórios) 🟢 sem infraestrutura nova; foto exige anexo (guardar arquivo, tamanho, quem vê), que é etapa própria; a seção 3 depende da folha inteira |
 
 ### C — furos conhecidos em operação
@@ -325,8 +331,13 @@ ORDER BY c.data_checklist;
 
 - **C27 — destino desativado no mesmo instante em que uma viagem é salva com ele** pode ficar gravado na viagem (a fila serializa só as
   viagens, não o cadastro de destinos). O efeito é o mesmo de desativar um segundo depois: a viagem guarda o nome; nada se perde.
-- **C28 — o CEP da empresa em Configurações aparece como foi digitado** se não tiver 8 números ("CEP 123" sai assim na linha da origem).
-  Com 8 números, sai com traço.
+- **C28 — RESOLVIDO na Etapa 12 (2026-11-30, `34270890`, `d91bd389`).** O CEP sem 8 números sai da linha da origem, e o campo **CEP** de
+  Configurações → Empresa aceita só números, formata (00000-000) e avisa *"CEP incompleto: digite os 8 números."* (B108). *Dizia:* o CEP
+  da empresa em Configurações aparece como foi digitado se não tiver 8 números ("CEP 123" sai assim na linha da origem). Com 8 números,
+  sai com traço.
+- **C30 — o CEP da empresa gravado torto antes da Etapa 12 continua assim no pedido de compra** (o Compras monta o endereço da empresa
+  com o CEP como está). A Frota já não mostra; Configurações mostra o aviso. Para arrumar: em **Configurações → Empresa**, apague o CEP e
+  digite os 8 números.
 - **C29 — salvar o cadastro do veículo ainda regrava o Status do formulário** (achado da revisão da Etapa 11; já era assim antes). Uma
   manutenção **em andamento** lançada com o cadastro aberto põe o veículo em **manutencao**; salvar o cadastro (só trocando a cor) o volta
   a **ativo**. É o mesmo problema do C15, no Status. Até ser tratado: depois de salvar um cadastro, confira o Status se alguém lançou
@@ -394,7 +405,8 @@ ORDER BY c.data_checklist;
 - **E9 — o roteiro da Etapa 3 não foi percorrido clicando no navegador** por quem escreveu este fechamento. Foi escrito lendo o código e
   as mensagens; as telas foram exercitadas pelos testes automáticos e o servidor por um revisor com sondas. Faça o roteiro do guia
   (*"Roteiro de teste manual (km e horímetro)"*) antes de apresentar.
-- **E11 — o km das telas do gestor aceita texto torto desde a Etapa 1.** `"130,5"` ou `"abc"` em **KM** (abastecimento, viagem) viram
+- **E11 — RESOLVIDO na Etapa 12 (2026-11-30, `34270890`):** o km das telas do gestor recusa texto e negativo com *"KM inválido"*, nada
+  gravado (B105, B106). *Dizia:* **o km das telas do gestor aceita texto torto desde a Etapa 1.** `"130,5"` ou `"abc"` em **KM** (abastecimento, viagem) viram
   "não é número" e o km fica vazio, sem erro. O horímetro passou a recusar (*"Horímetro inválido"*, Fase 5 da Etapa 3); o km não foi
   mexido para não mudar o comportamento da Etapa 1 nesta etapa. O formulário manda número, então só chega por chamada direta à API.
 - **E12 — verificação final da Etapa 3, rodada em 2026-10-23 na ponta da etapa (depois de `a7427207`):** `npm run test:api` **551/551 arquivos OK**; `test:almoxarifado` **44/44**; `test:validation` **4/4**; `test:safealter` **3/3**; `test:sqlite` **16/16**; tela **196 suítes, 2637/2637 testes**; `build` com `CI=true` **"Compiled successfully."**. Frota no servidor: 13 arquivos, **136 passaram, 0 falharam**; Frota na tela: 10 arquivos, **96/96**. Numa rodada anterior
@@ -404,7 +416,8 @@ ORDER BY c.data_checklist;
 - **E14 — o roteiro da Etapa 4 não foi percorrido clicando no navegador** por quem escreveu este fechamento. Foi escrito lendo o código e
   os textos da tela; a tela foi exercitada pelos testes automáticos e o servidor por um revisor com sondas. Faça o roteiro do guia
   (*"Roteiro de teste manual (relatórios)"*) antes de apresentar.
-- **E15 — data do período fora do formato.** A tela manda só datas do calendário (`AAAA-MM-DD`). Uma data torta por chamada direta à
+- **E15 — RESOLVIDO na Etapa 12 (2026-11-30, `34270890`, `d91bd389`):** data torta e período invertido são recusados com mensagem
+  (B107). *Dizia:* **data do período fora do formato.** A tela manda só datas do calendário (`AAAA-MM-DD`). Uma data torta por chamada direta à
   API (`?data_inicio=outubro`) não é recusada: compara como texto e o resultado sai vazio ou inteiro. Datas invertidas (início depois
   do fim) dão tabelas vazias, e o texto do período mostra as duas como foram digitadas.
 - **E16 — o roteiro da Etapa 5 não foi percorrido clicando no navegador, nem num celular de verdade** por quem escreveu este
@@ -454,6 +467,10 @@ ORDER BY c.data_checklist;
   (as 4 que falham são de propostas e listas, de outra frente, e já falhavam antes desta etapa); `test:almoxarifado` **44/44**;
   `test:validation` **4/4**; `test:safealter` **3/3**; `test:sqlite` **16/16**; tela **267 suítes, 3480/3480**; `build` com `CI=true`
   **"Compiled successfully."**. Controle positivo: servidor 3 sabotagens, tela 5 — cada uma derrubou o cenário que a nomeia.
+- **E31 — o roteiro da Etapa 12 (guia, "Roteiro de teste manual (Etapa 12…)") não foi clicado num navegador.** O servidor foi
+  provado pela rota e pelo serviço; as telas (Relatórios e Configurações) pelos testes automáticos, que simulam o servidor. O teclado
+  numérico do campo CEP de Configurações não foi visto num celular.
+- **E32 — verificação final da Etapa 12, rodada em 2026-11-30/12-01, cada suíte sozinha:** `npm run test:api` **696/700 arquivos OK** (rodado sozinho, depois de `693d7289`) — as 4 que falham são as aceitas, de outra frente (`propostaBilingueTemplate`, `propostaPdfExigeLogin`, `listasNotificacoesPortao`, `propostaModeloPortao`); `test:almoxarifado` **44/44**, `test:validation` **4/4**, `test:safealter` **3/3**, `test:sqlite` **16/16** (rodados depois de `d91bd389`; a `693d7289` só mexe no Frota); tela **269 suítes, 3486/3486** (sozinha, depois de `693d7289`); `build` com `CI=true` **"Compiled successfully."**. Etapa: servidor `frotasKmDatasECep` **17/17**; os 30 arquivos de Frota do servidor saem com 0; tela `FrotasEtapa12` **3/3**, `Configuracoes.cep` **3/3**. Controle positivo: servidor 13 sabotagens, tela 8 — todas vermelhas no cenário que as nomeia.
 
 ---
 
@@ -1254,6 +1271,63 @@ motorista, só o das dele. Pedido de foto de outro motorista responde *"Foto nã
 - As telas de Viagens, Abastecimentos e Manutenções do gestor continuam subindo o km do veículo como antes (só sobem — nunca descem).
 - Ctrl+clique e "abrir em nova aba" usam o endereço da lista, que ainda vence em 2 horas.
 
+## Etapa 12 — km, datas dos relatórios e CEP conferidos (2026-11-30)
+
+Três conferências que ficaram anotadas (E11, E15 e C28). Nenhuma aparece no uso normal — o formulário do escritório manda número, o
+calendário manda data certa —, mas cada uma deixava um número errado entrar calado: um km digitado com vírgula virava "vazio" (e, no
+cadastro do veículo, **apagava** o km); escolher a data inicial depois da final mostrava as tabelas vazias como se não houvesse gasto; e
+um CEP incompleto da empresa aparecia assim na linha de onde as viagens saem.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| km com vírgula ou letras ("130,5", "abc") nas telas do escritório era aceito e o km ficava vazio; no cadastro do veículo, apagava o km | Recusado com *"KM inválido"*; nada é gravado e o número de antes fica |
+| km negativo (na próxima revisão da manutenção, por exemplo) era gravado | Recusado com *"KM inválido"* |
+| Apagar o km da viagem ou da manutenção ao editar (chamada direta) gravava **0** | Mantém o número gravado (como o formulário já fazia) |
+| Horímetro torto no cadastro do veículo virava 0 | Recusado com *"Horímetro inválido"* |
+| Relatórios com a data inicial depois da final: tabelas vazias, sem explicação | Aviso *"A data inicial (30/11/2026) é depois da data final (01/11/2026). Corrija o período."*; as tabelas ficam as do último período |
+| **Exportar planilha** com o período invertido baixava uma planilha vazia | Mostra o mesmo aviso e não baixa |
+| Data torta por chamada direta ("outubro", "2026-02-30") comparava como texto | Recusada: *"Data inicial inválida. Use o formato AAAA-MM-DD."* (ou *"Data final…"*) |
+| CEP da empresa em Configurações era texto livre; "CEP 123" saía assim na linha "Saindo de: GMP" | O campo aceita só números e formata (09844-100), com aviso enquanto incompleto; CEP sem 8 números não aparece na origem |
+
+### As regras, com o cenário exato
+
+**1. km torto no escritório (RN-F12.01/02).** O formulário só deixa digitar número; o cenário é de chamada direta (ou de um navegador
+que deixe passar). Ex.: `POST /api/frotas/abastecimentos` com `km_abastecimento: "130,5"` → *"KM inválido"* e nada gravado. Vale para
+**KM Atual** (veículo), **KM no abastecimento**, **KM saída**, **KM retorno**, **KM rodado**, o **KM** do checklist do escritório, **KM na
+manutenção** e **Próxima revisão (KM)**. Ponto decimal vale (`"130.5"`); zero vale; vazio = não informado.
+
+**2. Número antigo não trava a edição (RN-F12.03).** Um registro gravado antes desta etapa com km negativo (só por chamada direta) abre
+no formulário com esse número; salvar mudando outro campo (a descrição, o destino) grava normalmente. Trocar o km por outro número torto
+é recusado.
+
+**3. Vazio na edição mantém (RN-F12.04).** Na edição de **Viagens** e **Manutenções**, km vazio mantém o gravado. Em **Abastecimentos**,
+apagar o km apaga (o de antes). No **Novo Veículo**, km vazio vira 0.
+
+**4. Período invertido em Relatórios (RN-F12.06/08).** **Frota → Relatórios**: data inicial **30/11/2026** → as tabelas recarregam
+(*"Período: a partir de 30/11/2026"*). Data final **01/11/2026** → aparece embaixo das datas *"A data inicial (30/11/2026) é depois da
+data final (01/11/2026). Corrija o período."*; as tabelas e a linha *"Período: a partir de 30/11/2026"* não mudam; **Filtrar período** e
+**Atualizar** não fazem nada. **Exportar planilha** → o mesmo texto em aviso vermelho, sem download. Troque a final para **15/12/2026** →
+o aviso some e as tabelas recarregam (*"Período: 30/11/2026 a 15/12/2026"*). O mesmo dia nas duas datas vale. O aviso não sai na
+impressão.
+
+**5. Data torta por chamada direta (RN-F12.05).** `GET /api/frotas/relatorios/consumo?data_inicio=outubro` → *"Data inicial inválida.
+Use o formato AAAA-MM-DD."*; `data_fim=2026-02-30` → *"Data final inválida. Use o formato AAAA-MM-DD."*. Vale também para o custo por
+veículo e para a planilha.
+
+**6. CEP da empresa (RN-F12.09/10).** **Configurações → Empresa → CEP**: digite `0984a4` → o campo mostra **09844** e, embaixo,
+*"CEP incompleto: digite os 8 números."*; continue até **09844-100** → o aviso some. Colar *"CEP: 09820000"* vira **09820-000**. Com um CEP
+incompleto gravado, o portal (**Saída**) e a **Nova Viagem** do escritório mostram o endereço da GMP **sem** o CEP; com os 8 números,
+*"…, CEP 09844-100"*.
+
+### O que esta etapa não cobre
+
+- O **pedido de compra** (Compras) continua usando o CEP da empresa como está gravado; um CEP torto de antes só some ao ser redigitado
+  em Configurações (C30).
+- Configurações continua salvando a cada tecla: um CEP incompleto **fica gravado** (com o aviso); quem o lê na Frota o deixa de fora.
+- O km com **vírgula** não é convertido (B106); a pergunta do km menor nas telas do escritório continua só no portal (B36).
+
 ## Onde estamos e o que vem a seguir
 
 - **Feito:** Etapa 1 — portal do motorista (vínculo usuário ↔ motorista, escopo do motorista, km/L pela ordem do km, uma viagem em
@@ -1273,12 +1347,13 @@ motorista, só o das dele. Pedido de foto de outro motorista responde *"Foto nã
   Etapa 10 (2026-10-30) — Voltar no topo dos formulários do portal.
   Etapa 11 (2026-11-30) — salvar o cadastro do veículo não volta mais o km/horímetro lançado pelo motorista (C15); a foto abre mesmo com
   a tela aberta há mais de 2 horas (C17).
+  Etapa 12 (2026-11-30) — o km das telas do escritório recusa texto (E11), os relatórios recusam período invertido ou torto (E15), o CEP
+  da empresa é conferido (C28).
 - **O módulo está pronto para uso** (B72). O ciclo do motorista está fechado: registrar → foto → alerta → tratar → ele vê. Não há etapa
   grande nova planejada.
 - **Depende do André:** as placas, modelos e km dos 4 veículos da planilha (V01, V02, V03, C01) para o cadastro inicial; a folha inteira
   do formulário (seção 3); o consumo esperado da máquina em litros por hora, se quiser o alerta de consumo dela (D12).
-- **Backlog pequeno** (sem etapa própria): o Status do cadastro do veículo pelo mesmo caminho do km (C29); o km do gestor recusar texto e
-  as datas dos relatórios invertidas (E11, E15); a pergunta do km menor nas telas do gestor (B36); a tela antiga "Novo Checklist" (C5 —
+- **Backlog pequeno** (sem etapa própria): o Status do cadastro do veículo pelo mesmo caminho do km (C29); a pergunta do km menor nas telas do gestor (B36); a tela antiga "Novo Checklist" (C5 —
   decisão do André). O D14 (remover foto pela lista) saiu daqui na Etapa 7. Detalhe no fim do plano
   [`2026-10-28-frotas-etapa7-remover-foto-pela-lista.md`](../superpowers/plans/2026-10-28-frotas-etapa7-remover-foto-pela-lista.md).
 - **Antes de apresentar:** percorrer os roteiros do guia clicando (E2, E4, E9, E14, E16, E20) e rodar as consultas A1–A8 em produção.

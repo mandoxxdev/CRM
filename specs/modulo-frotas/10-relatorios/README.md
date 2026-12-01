@@ -1,6 +1,8 @@
 # 10 — Relatórios (custo por veículo, consumo, planilha)
 
-> **Status:** 🟢 **fechada na Etapa 4** (2026-10-23), na `main`, commits `99658314` (plano) a `bcb498a0` (Fase 5), mais o fechamento — ver a lista abaixo. Fecha o
+> **Status:** 🟢 **fechada na Etapa 4** (2026-10-23); **Etapa 12** (2026-11-30, `34270890`, `d91bd389`, `693d7289`): período torto ou
+> invertido recusado com mensagem (E15).
+> A Etapa 4 está na `main`, commits `99658314` (plano) a `bcb498a0` (Fase 5), mais o fechamento — ver a lista abaixo. Fecha o
 > achado **A7** (multas fora do período no custo por veículo) do [mapa](../README.md) e as limitações **D3** (planilha sem multas),
 > **D9** (consumo da máquina, na parte do relatório) e **D11** (custo por veículo só com o km).
 >
@@ -56,6 +58,13 @@ tinha multas.
 
 - **Alerta de consumo baixo da máquina** (D12): o cadastro não tem "consumo esperado em L/h".
 - **Consumo em "Meus registros"** do motorista (D13): a tela dele não mostra consumo.
-- **Recusar período fora do formato** (E15): a tela só manda datas do calendário.
+- ~~**Recusar período fora do formato** (E15): a tela só manda datas do calendário.~~ **Feito na Etapa 12** (2026-11-30, plano
+  `docs/superpowers/plans/2026-11-30-frotas-etapa12-km-datas-e-cep-conferidos.md`):
+  - [x] data torta → 400 *"Data inicial inválida. Use o formato AAAA-MM-DD."* / *"Data final inválida. Use o formato AAAA-MM-DD."*, nas
+    três rotas (custo por veículo, consumo, planilha) — RN-F12.05/07, `34270890`; só hora de verdade depois do dia — `693d7289` (Fase 5)
+  - [x] período invertido → 400 *"A data inicial (DD/MM/AAAA) é depois da data final (DD/MM/AAAA). Corrija o período."* — RN-F12.06, `34270890`
+  - [x] a tela avisa com o mesmo texto, não pede e **Exportar planilha** não baixa — RN-F12.08, `d91bd389`
+  Esta linha dizia que a recusa não era necessária porque "a tela só manda datas do calendário"; **estava incompleta**: a tela manda datas
+  certas, mas **invertidas**, e o resultado eram tabelas vazias sem explicação.
 - **Multas com status torto já gravadas** e **litros ≤ 0 já gravados**: o sistema recusa daqui em diante; os antigos ficam (consultas
   **A6** e **A7** antes do deploy).

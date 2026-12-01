@@ -1,6 +1,7 @@
 # 16 — km e horímetro confiáveis no portal (A8, A10)
 
-> **Status:** 🟢 **entregue na Etapa 3** (2026-10-23), na `main`, commits `64d85bf2` (plano) a `a7427207` (Fase 5) — ver a lista
+> **Status:** 🟢 **entregue na Etapa 3** (2026-10-23); **Etapa 12** (2026-11-30, `34270890`, `693d7289`): o km das telas do gestor recusa
+> texto e negativo (E11). A Etapa 3 está na `main`, commits `64d85bf2` (plano) a `a7427207` (Fase 5) — ver a lista
 > abaixo. Fecha os achados **A8** (km menor que o atual passava calado) e **A10** (máquina por horímetro gravava as horas no km) do
 > [mapa](../README.md), e de carona o **E5** (`role` "Admin" maiúsculo).
 >
@@ -83,7 +84,14 @@ fora: o **Status** do cadastro tem o mesmo problema (C29, achado da Fase 5 — j
 - **O servidor não recusa km digitado em máquina** pelas telas do gestor (B39, C13).
 - **Corrigir os dados antigos** de máquina que já tinham horas no km — consulta **A4** para produção (local: zero máquinas).
 - **Almoxarifado** tem a mesma comparação exata do `role` (`=== 'admin'`) — fora do módulo Frota (E8).
-- **km torto nas telas do gestor** (`"130,5"` vira vazio sem erro, desde a Etapa 1) — medido na Fase 5 e não mexido (E11).
+- ~~**km torto nas telas do gestor** (`"130,5"` vira vazio sem erro, desde a Etapa 1) — medido na Fase 5 e não mexido (E11).~~ **Feito na
+  Etapa 12** (2026-11-30, plano `docs/superpowers/plans/2026-11-30-frotas-etapa12-km-datas-e-cep-conferidos.md`):
+  - [x] régua do portal no km de todas as rotas do gestor (veículo, abastecimento, viagem, checklist, manutenção — km e próxima revisão):
+    torto ou negativo → 400 *"KM inválido"*, nada gravado; o horímetro do cadastro → *"Horímetro inválido"* — RN-F12.01/02, `34270890`
+  - [x] PUT: igual ao gravado passa sem conferência; vazio mantém na viagem e na manutenção (antes `''` gravava **0**) — RN-F12.03/04, `34270890`
+  - [x] o não mexido do cadastro (igual ao lido, RN-F11.02) não passa pela régua — `693d7289` (Fase 5)
+  A E11 citava só abastecimento e viagem; **estava incompleta**: a medida da Etapa 12 achou o cadastro do veículo **apagando** o km
+  (`PUT km_atual: "abc"` → NULL) e a manutenção gravando próxima revisão negativa (B105).
 
 ## Testes
 

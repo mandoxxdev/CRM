@@ -76,6 +76,9 @@ salvo. O formulário de **Abastecimento** tem os mesmos dois.
 - **Combustível** — Vazio, ¼, ½, ¾ ou Cheio (opcional; toque de novo para desmarcar).
 - **Saindo de: GMP** — só na Saída, fixo: toda saída é da empresa (não há o que digitar). Embaixo aparece o **endereço da GMP**, o
   mesmo cadastrado em **Configurações → Empresa** (endereço, cidade, estado e CEP); se lá estiver vazio, a linha do endereço não aparece.
+  O CEP só entra na linha se tiver os 8 números (*"…, CEP 09844-100"*); incompleto, a linha sai sem ele. Em **Configurações → Empresa**
+  o campo **CEP** aceita só números, formata enquanto se digita (*"09844-100"*) e, enquanto não tiver os 8, mostra embaixo *"CEP
+  incompleto: digite os 8 números."* (o que foi digitado fica gravado assim mesmo).
 - **Indo para onde (destino)** — só na Saída, opcional: uma **lista** dos destinos já cadastrados (clientes, obras, fornecedores). Cada
   opção mostra o nome e a cidade: *"Obra Beta — São Bernardo do Campo/SP"* (destino antigo, sem cidade, mostra só o nome). Se o lugar
   não está na lista, toque **+ Novo destino**, digite o **Nome** e o **endereço** (veja "O endereço do destino", abaixo) e **Adicionar**:
@@ -417,14 +420,16 @@ Regras das viagens (valem também para o gestor):
 | Aprovar viagem que não está **solicitada** | *"Só é possível aprovar viagem solicitada"* |
 | KM retorno menor que KM saída | *"KM do retorno (…) menor que o KM da saída (…). Confira o hodômetro."* |
 | Horímetro retorno menor que horímetro saída | *"Horímetro do retorno (… h) menor que o da saída (… h). Confira o painel."* |
-| Horímetro que não é número (com vírgula, letras) ou negativo, em Viagens ou Abastecimentos | *"Horímetro inválido"* (nada é gravado) |
+| KM que não é número (com vírgula, letras) ou negativo, em qualquer tela do escritório: **KM Atual** (Veículos), **KM no abastecimento**, **KM saída**, **KM retorno**, **KM rodado**, o **KM** do checklist, **KM na manutenção** e **Próxima revisão (KM)** | *"KM inválido"* (nada é gravado). Ponto decimal vale (*130.5*); um número gravado antes desta regra e que volta igual no formulário passa |
+| Horímetro que não é número (com vírgula, letras) ou negativo, em Viagens, Abastecimentos ou no cadastro do veículo | *"Horímetro inválido"* (nada é gravado) |
 | Litros vazio, zero, negativo ou que não é número, ao lançar ou corrigir um abastecimento | *"Informe os litros"* (nada é gravado; litros em branco no lançamento: *"Veículo, litros e data são obrigatórios"*) |
 | Status da multa diferente de pendente, pago ou contestado (só por chamada direta; a tela oferece só os três) | *"Status de pagamento inválido"* |
 | Data/hora de retorno antes da saída | *"Data/hora do retorno anterior à saída (…)."* (se uma das duas não tem hora, compara só o dia) |
 | Pôr em andamento uma viagem de veículo que já tem outra em andamento | *"Este veículo já está em uso (saída sem retorno)."* |
 | Pôr em andamento uma viagem de motorista que já tem outra em andamento | *"Você já tem uma saída sem retorno. Registre o retorno primeiro."* |
 
-Uma viagem nova sem status nasce **solicitada**. O km rodado é calculado (retorno − saída) quando os dois km estão preenchidos.
+Uma viagem nova sem status nasce **solicitada**. O km rodado é calculado (retorno − saída) quando os dois km estão preenchidos. Na edição
+de uma viagem ou de uma manutenção, km em branco mantém o número gravado; num abastecimento, apagar o km apaga.
 
 **Motorista esqueceu de registrar o retorno:** o veículo fica preso como "em uso". Em **Viagens**, edite a viagem, preencha **KM
 retorno** (numa máquina por horímetro, **Horímetro retorno (máquina)**, e deixe o KM vazio) e mude o status para **concluida**. O
@@ -510,6 +515,13 @@ Consulta (o motorista não tem esta tela).
 daquele dia em diante; só a final, até aquele dia (inteiro). As tabelas se atualizam ao mudar a data. Embaixo das datas aparece o
 período aplicado — *"Período: 01/10/2026 a 31/10/2026"*, *"Período: a partir de 01/10/2026"*, *"Período: até 31/10/2026"* ou
 *"Período: tudo"* — e ele sai também na impressão.
+
+**Data inicial depois da final.** Com as duas datas preenchidas e a inicial depois da final, aparece embaixo das datas *"A data inicial
+(30/11/2026) é depois da data final (01/11/2026). Corrija o período."*; a tela não busca nada (as tabelas e a linha do período continuam as
+do último período válido), **Filtrar período** e **Atualizar** não fazem nada e **Exportar planilha** mostra o mesmo texto em aviso, sem
+baixar. O mesmo dia nas duas datas vale. Corrigindo uma das datas, as tabelas recarregam. Esse aviso não sai na impressão. Uma data em
+formato errado por chamada direta é recusada com *"Data inicial inválida. Use o formato AAAA-MM-DD."* (ou *"Data final inválida. Use o
+formato AAAA-MM-DD."*); a planilha segue as mesmas regras.
 
 **Custos por veículo.** Uma linha por veículo ativo (o excluído não aparece), por placa:
 

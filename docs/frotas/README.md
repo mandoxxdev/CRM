@@ -1,6 +1,9 @@
 # Módulo Frota — guia do que existe hoje
 
-> **Onde paramos:** **Etapa 11 — o km do cadastro não volta e a foto de tela aberta há muito tempo abre — entregue em 2026-11-30**
+> **Onde paramos:** **Etapa 12 — km, datas dos relatórios e CEP conferidos — entregue em 2026-11-30** (`34270890`, `d91bd389`, `693d7289`): o km das
+> telas do escritório recusa texto e negativo (*"KM inválido"*); **Relatórios** avisa e não carrega quando a data inicial está depois da
+> final (e **Exportar planilha** não baixa); o **CEP** de **Configurações → Empresa** aceita só números, formata e avisa quando incompleto, e
+> o CEP incompleto não aparece na origem das viagens. Antes: **Etapa 11 — o km do cadastro não volta e a foto de tela aberta há muito tempo abre — entregue em 2026-11-30**
 > (`020e199c`, `51032062`, `6210ba7d`): salvar o cadastro do veículo só grava o km/horímetro que o gestor mexeu (o número lançado pelo
 > motorista com a janela aberta fica; mexido sobre número que mudou, aviso com o número de agora); o clique na foto pede um endereço novo
 > (a foto abre com a lista aberta há mais de 2 horas). Antes: **Etapa 10 — Voltar no topo dos formulários do portal — entregue em 2026-10-30** (`79aad18f`): Saída, Retorno,
@@ -453,7 +456,27 @@ da Ana (ou o celular dela).
 
 **Não cobre:** o **Status** do cadastro ainda volta ao do formulário (C29); Ctrl+clique e "abrir em nova aba" usam o endereço da lista.
 
-## O que as Etapas 1 a 11 **não** cobrem
+## Roteiro de teste manual (Etapa 12: km, datas dos relatórios e CEP)
+
+Preparação: como administrador, um carro qualquer e, em **Frota → Relatórios**, algum abastecimento ou manutenção no mês.
+
+1. **Frota → Relatórios**: data inicial **30/11/2026** → a linha embaixo diz *"Período: a partir de 30/11/2026"*.
+2. Data final **01/11/2026** → aparece *"A data inicial (30/11/2026) é depois da data final (01/11/2026). Corrija o período."*; as tabelas
+   e a linha *"Período: a partir de 30/11/2026"* não mudam. Clique **Filtrar período** e **Atualizar**: nada muda.
+3. **Exportar planilha** → aviso vermelho com o mesmo texto; nenhum arquivo é baixado.
+4. Troque a data final para **15/12/2026** → o aviso some; *"Período: 30/11/2026 a 15/12/2026"*. **Exportar planilha** baixa.
+5. **Imprimir** com o período invertido (volte a final para 01/11): o aviso não aparece no papel; a linha do período, sim.
+6. **Configurações → Empresa → CEP**: apague e digite `0984a4` → o campo mostra **09844** e *"CEP incompleto: digite os 8 números."*;
+   termine `100` → **09844-100**, sem aviso.
+7. Apague até ficar **0984** e abra **Frota → Meu painel → Saída** (ou **Frota → Viagens → Nova Viagem**): *"Saindo de: GMP"* com o
+   endereço **sem** CEP. Volte o CEP para **09844-100**: a linha termina em *"CEP 09844-100"*.
+8. O km torto não se digita pela tela (o campo é numérico). Para ver, por chamada direta (ferramenta de API, logado como administrador):
+   `POST /api/frotas/abastecimentos` com `{"veiculo_id": <id>, "litros": 10, "data_abastecimento": "2026-11-30", "km_abastecimento":
+   "130,5"}` → 400 *"KM inválido"*.
+
+**Não cobre:** o pedido de compra ainda usa um CEP torto gravado antes (C30); km com vírgula não é convertido (B106).
+
+## O que as Etapas 1 a 12 **não** cobrem
 
 - Saber **quem** mudou um perfil (não há trilha); lembrar o Consulta de quem foi administrador **pelo cadastro de usuário** e deixou de
   ser; o menu de quem **deixa** de ser administrador muda ao abrir o **Painel** (ou no Atualizar dele); nas outras telas, só ao recarregar. *(Dizia: "Dar Administrador de Frota pela tela de
