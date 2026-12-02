@@ -57,13 +57,18 @@ pessoas, e quem recebe não tem as pastas: um `relatorio.pdf` solto não diz de 
 
 **Tempo gasto: UMA tabela só, e nada mais (pedido do André, 03/11/2026).** Quem lê o relatório precisa de tudo muito simples.
 A seção de tempo se chama "Tempo gasto" e tem **uma** tabela: "O que foi feito | Tempo", uma linha por **assunto** (3 a 6
-linhas) com as horas **medidas** pelo `horas.js --semana ... --grupos`, arredondadas a 15 min, e o Total (= o total do
-`horas.js`). Embaixo, uma frase: "Tempo medido pelo registro do trabalho feito na semana." **Sem** coluna de estimado, **sem**
-barra por área e sem notas. O resumo do topo cita só esse total.
+linhas) com a soma do **realizado** das conclusões da semana (`docs/estimativas/AAAA-MM/conclusao_*.txt`, linha `*Total: …
+realizado …*`), agrupado por assunto, e o Total (= a soma de todas as conclusões da semana). Embaixo, uma frase: "O tempo inclui
+entender o pedido, fazer, testar e conferir." **Sem** coluna de estimado, **sem** barra por área e sem notas. O resumo do topo
+cita só esse total.
 
-**Nunca some o "realizado" das estimativas.** Ele acrescenta a cada alteração uma parte fixa de análise e teste do André, pela
-tabela, mesmo quando ele não gastou esse tempo. Na semana de 08 a 14/11/2026 a soma deu 91h45 para 29h medidas, e o André leu
-como "pedi 30h e entregou 90" (15/11/2026). Isto dizia "use o realizado"; **estava errado**.
+**O tempo do relatório é o mesmo que já foi mandado ao grupo nas conclusões (decidido pelo André em 02/12/2026).** O realizado
+soma o tempo de execução, medido pelo `horas.js`, com a parte do André (análise, teste e conferência). É esse tempo que a empresa
+já recebeu, e o relatório não pode dizer outro número. Isto dizia "nunca some o realizado; use o `horas.js`" (15/11/2026, quando a
+soma deu 91h45 para 29h medidas). O problema daquela semana era não haver limite no realizado. **Estava errado** usar só o
+`horas.js`, porque ele deixa de fora o tempo do André. Desde 02/12 o limite da semana é contado pelo realizado, e por isso o
+relatório e as conclusões passam a mostrar o mesmo número. O `horas.js` continua a ser o medidor da execução e do "realizado" de
+cada fechamento.
 
 ## Passo a passo
 
