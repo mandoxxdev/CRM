@@ -58,7 +58,12 @@ pessoas, e quem recebe não tem as pastas: um `relatorio.pdf` solto não diz de 
 **Tempo gasto: UMA tabela só, e nada mais (pedido do André, 03/11/2026).** Quem lê o relatório precisa de tudo muito simples.
 A seção de tempo se chama "Tempo gasto" e tem **uma** tabela: "O que foi feito | Tempo", uma linha por **assunto** (3 a 6
 linhas) com a soma do **realizado** das conclusões da semana (`docs/estimativas/AAAA-MM/conclusao_*.txt`, linha `*Total: …
-realizado …*`), agrupado por assunto, e o Total (= a soma de todas as conclusões da semana). Embaixo, uma frase: "O tempo inclui
+realizado …*`), agrupado por assunto, e o Total (= a soma de todas as conclusões da semana). **Só as conclusões do
+André:** o autor é quem criou o arquivo (`git log --diff-filter=A --format=%an -- <arquivo>`), e as do `mandoxxdev` (Matheus
+Honrado, que gerencia o projeto e trabalha por conta própria, por exemplo em Propostas, no menu lateral e na Lista de Preços)
+**ficam fora**, assim como os commits dele no `horas.js` (`--autor "Andre Melo"`). Em 02/12/2026 a soma da semana pegou 5
+conclusões dele (3h15) sem perceber, e o relatório de 22 a 28/11/2026, feito antes de o `horas.js` separar as duas
+identidades, juntou o trabalho dos dois. Embaixo, uma frase: "O tempo inclui
 entender o pedido, fazer, testar e conferir." **Sem** coluna de estimado, **sem** barra por área e sem notas. O resumo do topo
 cita só esse total.
 
