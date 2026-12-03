@@ -1,0 +1,33 @@
+*Planejamento — Controle de Industrialização no Comercial*
+_03/12/2026_
+
+*1. Ordem de industrialização*
+Novo item no Comercial para abrir uma ordem de industrialização ligada a um cliente já cadastrado, com o valor do pedido, a entrada e as parcelas recebidas (quem informou e quando) e se o material comprado pelo cliente abate do pedido ou corre por fora.
+Tempo estimado: *1h30*
+
+*2. Entrada das notas e propostas em lote*
+Arrastar vários arquivos de uma vez (XML da nota fiscal, PDF do DANFE e propostas dos fornecedores). Cada arquivo mostra a situação (na fila, lendo, lido, precisa de revisão, erro); arquivo repetido não entra duas vezes. O XML é lido por inteiro e sem erro: fornecedor, itens, impostos, desconto, frete e o "por conta e ordem"; a nota é classificada em venda, devolução ou remessa pelo CFOP.
+Tempo estimado: *2h*
+
+*3. Conta do material e do saldo a pagar*
+Material bruto, devoluções, material líquido, total pago, saldo a pagar e a diferença contra os orçamentos, sempre pelo valor total de cada nota. Devolução seguida de refaturamento se anula sozinha; material faturado acima do orçado aparece item a item.
+Tempo estimado: *1h30*
+
+*4. Telas da ordem*
+Lista das ordens com filtros e, dentro da ordem: documentos, notas com os itens, materiais, orçamentos com o saldo de cada item (orçado, faturado, a faturar) e o painel de apuração com os valores editáveis e o saldo recalculando na hora.
+Tempo estimado: *2h*
+
+*5. Ligação de cada item da nota ao item do orçamento e tela de revisão*
+O sistema liga sozinho cada item de nota ao item de orçamento correspondente (medidas, descrição, quantidade, preço) e aprende com cada confirmação. A tela de revisão junta só o que precisa de gente: valor que não fecha, item sem orçamento, fornecedor não cadastrado e leitura duvidosa.
+Tempo estimado: *1h30*
+
+*6. Relatório para o cliente*
+Botão "Gerar relatório" que congela os números da versão e gera a planilha Excel (Resumo, Notas Fiscais, Materiais, Orçamentos) e o PDF no padrão da GMP, com os itens fora do orçado numa seção à parte e o histórico das versões geradas.
+Tempo estimado: *1h30*
+
+*7. Leitura de PDF escaneado*
+DANFE escaneado ou foto e proposta em PDF lidos por inteligência artificial e sempre enviados para a revisão; sem a leitura automática ligada, o documento entra para preencher à mão na revisão.
+Tempo estimado: *1h*
+
+*Total estimado: 11h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
