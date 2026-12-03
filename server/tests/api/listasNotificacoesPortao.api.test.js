@@ -197,7 +197,9 @@ const QUEM_CHAMA = {
   'CustosViagens.js': [['clientes'], 'comercial'], 'ProjetoForm.js': [['clientes', 'projetos'], 'comercial'], 'Projetos.js': [['projetos'], 'comercial'],
   'OSComercialForm.js': [['projetos'], 'comercial'], 'PropostaForm.js': [['clientes', 'projetos'], 'comercial (nao montado)'],
   'OportunidadeForm.js': [['clientes'], 'comercial (nao montado)'], 'proposta/GerarPropostaModal.js': [['clientes'], 'comercial (nao montado)'],
-  'proposta/PropostaForm.js': [['clientes'], 'comercial'],
+  // 27/11/2026 (busca de cliente com 5 mil clientes, 3e3424c): o `/clientes` saiu do formulario da proposta para o SeletorCliente, que ele usa —
+  // e que a Industrializacao tambem usa. As duas telas montadas na moldura do Comercial.
+  'proposta/SeletorCliente.js': [['clientes'], 'comercial'],
   // Etapa 193 (RN-193.05): o `/clientes` do formulario de material mudou para `rotasCadastroMaterial.js` (cada porta diz de onde vem a
   // lista; o Compras usa a lista minima sob o gate do cadastro). Mesma moldura (almoxarifado).
   'almoxarifado/rotasCadastroMaterial.js': [['clientes'], 'almoxarifado'], 'almoxarifado/ReservasAlmoxarifado.js': [['clientes', 'projetos'], 'almoxarifado'],

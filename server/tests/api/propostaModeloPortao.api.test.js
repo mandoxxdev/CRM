@@ -5,8 +5,8 @@
  *   RN-147.01  as 20 rotas do modelo (/api/proposta-template*, /api/proposta-blocos*, /api/proposta-texto-biblioteca*) passam pelo
  *              `exigirComercialNoModeloDaProposta` logo depois do login (antes do multer): o Comercial pela regua da tela OU o caminho
  *              de Configuracoes (o Administrativo pela regua da tela + administrador do modulo Comercial)
- *   RN-147.02  as 5 /api/comercial/listas-precos* passam pelo `exigirComercialNasPropostas` (sem o caminho de Configuracoes)
- *   RN-147.03  PROPOSTAS_PORTAO_DE_MODULO=desligado desliga tambem as 25
+ *   RN-147.02  as 6 /api/comercial/listas-precos* (a 6a, PUT /:id/ocultas, veio com as colunas ocultas da Lista de Precos, d779b1b) passam pelo `exigirComercialNasPropostas` (sem o caminho de Configuracoes)
+ *   RN-147.03  PROPOSTAS_PORTAO_DE_MODULO=desligado desliga tambem as 26
  *   RN-147.04  o documento da proposta continua saindo: o PDF e o preview pela rota, com o portao ligado, para quem tem o Comercial, e
  *              nenhuma URL do servidor que o documento referencia cai no portao
  *
@@ -125,7 +125,7 @@ const TODAS = [...FONTE.matchAll(/^app\.(get|post|put|patch|delete)\('(\/api\/(?
   .map((m) => ({ metodo: m[1].toUpperCase(), rota: m[2], resto: m[3] }));
 const MODELO = TODAS.filter((r) => PREFIXOS_MODELO.test(r.rota));
 const LISTAS = TODAS.filter((r) => r.rota.startsWith('/api/comercial/listas-precos'));
-// Etapa 153 (RN-153.04): as mesmas 25, conferidas nas camadas do Express montado, com o portao que o cenario do fonte espera de cada uma
+// Etapa 153 (RN-153.04): as mesmas 26, conferidas nas camadas do Express montado, com o portao que o cenario do fonte espera de cada uma
 const ROTAS_DAS_CAMADAS = [
   ...MODELO.map((r) => ({ metodo: r.metodo, rota: r.rota, cadeia: camadas.cadeiaDoPortao('exigirComercialNoModeloDaProposta') })),
   ...LISTAS.map((r) => ({ metodo: r.metodo, rota: r.rota, cadeia: camadas.cadeiaDoPortao('exigirComercialNasPropostas') })),
@@ -211,13 +211,13 @@ async function logar(u) {
 }
 
 // ── RN-147.01/02: a regua pelo fonte ──────────────────────────────────────────────────────
-test('[RN-147.01/02, C319, C329] fonte: as 20 do modelo com exigirComercialNoModeloDaProposta e as 5 das listas com exigirComercialNasPropostas, como 2o middleware', () => {
+test('[RN-147.01/02, C319, C329] fonte: as 20 do modelo com exigirComercialNoModeloDaProposta e as 6 das listas com exigirComercialNasPropostas, como 2o middleware', () => {
   assert.strictEqual(MODELO.length, 20, `esperava 20 rotas do modelo, achei ${MODELO.length}`);
-  assert.strictEqual(LISTAS.length, 5, `esperava 5 rotas das listas, achei ${LISTAS.length}`);
+  assert.strictEqual(LISTAS.length, 6, `esperava 6 rotas das listas, achei ${LISTAS.length}`);
   // regua independente: todo registro (qualquer verbo, use/all/route, qualquer aspa) desses prefixos no index.js
   const reReg = /\.(get|post|put|patch|delete|all|use|route)\(\s*["'`]\/api\/(proposta-template|proposta-blocos|proposta-texto-biblioteca|comercial\/listas-precos)/;
   const linhas = FONTE.split('\n').filter((l) => reReg.test(l));
-  assert.strictEqual(linhas.length, 25, "ha registro dessas rotas fora do formato app.<verbo>('/api/...', ...) numa linha so");
+  assert.strictEqual(linhas.length, 26, "ha registro dessas rotas fora do formato app.<verbo>('/api/...', ...) numa linha so");
   const fora = [];
   const varrer = (d) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
@@ -241,14 +241,14 @@ test('[RN-147.01/02, C319, C329] fonte: as 20 do modelo com exigirComercialNoMod
 });
 
 // ── Etapa 153 (RN-153.04): o que a regua do texto nao le (receptor apelidado, app[verbo], .call, search, arquivo fora do index.js) ──
-test('[RN-147.01/02, Etapa 153 RN-153.04] as camadas do Express montado: so as 20 do modelo e as 5 das listas atendem os 4 prefixos, cada uma com o login e o portao antes de tudo; nenhum middleware so delas, nenhum app.param', () => {
+test('[RN-147.01/02, Etapa 153 RN-153.04] as camadas do Express montado: so as 20 do modelo e as 6 das listas atendem os 4 prefixos, cada uma com o login e o portao antes de tudo; nenhum middleware so delas, nenhum app.param', () => {
   const cam = camadas.lerCamadas(pasta);
   assert.deepStrictEqual(camadas.conferirCamadas(cam, ROTAS_DAS_CAMADAS, { neutro: NEUTRO, prefixos: PREFIXOS_DO_TESTE }), []);
   assert.ok(cam.despacho.length === AMOSTRAS_DAS_CAMADAS.length && cam.despacho.filter((d) => d.atendida).length >= ROTAS_DAS_CAMADAS.length, 'o despejo nao despachou as amostras');
 });
 
-// ── RN-147.01/02: pela rota, cada uma das 25 ──────────────────────────────────────────────
-test('[RN-147.01/02, C319, C329] o usuario que a tela barra do Comercial (so a direta do Operacional) toma 403 em cada uma das 25 — e nada muda', async () => {
+// ── RN-147.01/02: pela rota, cada uma das 26 ──────────────────────────────────────────────
+test('[RN-147.01/02, C319, C329] o usuario que a tela barra do Comercial (so a direta do Operacional) toma 403 em cada uma das 26 — e nada muda', async () => {
   const b = ctx.u.soOperacional;
   const antes = await retrato();
   const arquivos0 = arquivosDaPasta();
@@ -262,7 +262,7 @@ test('[RN-147.01/02, C319, C329] o usuario que a tela barra do Comercial (so a d
   await pausa(300);
   assert.strictEqual(await retrato(), antes, 'uma rota barrada mudou o modelo, os blocos, os textos ou as listas');
   assert.deepStrictEqual(arquivosDaPasta(), arquivos0, 'um upload barrado gravou arquivo (o portao depois do multer)');
-  assert.strictEqual(await contarNegados(b.id) - log0, 25, 'cada 403 registra o acesso negado no log');
+  assert.strictEqual(await contarNegados(b.id) - log0, 26, 'cada 403 registra o acesso negado no log');
 });
 
 // ── a metade positiva: o fluxo inteiro de quem tem o Comercial (direta, nao administrador) ─
