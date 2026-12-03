@@ -5,4 +5,4 @@ O Comercial nasceu antes das specs (propostas, clientes, dashboard, lista de pre
 
 | # | Feature | Status | Spec |
 |---|---|---|---|
-| 01 | Controle de Industrialização por Encomenda | 🟡 em construção (Etapa 291) | `01-controle-industrializacao/README.md` |
+| 01 | Controle de Industrialização por Encomenda | 🟡 entregue e testado (Etapa 291, `6b84715` a `35f1824`); para 🟢 falta abrir o PDF do relatório em produção (sem Chrome aqui) | `01-controle-industrializacao/README.md` |

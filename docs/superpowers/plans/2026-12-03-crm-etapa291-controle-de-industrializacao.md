@@ -96,17 +96,56 @@ As RN acima valem com estas correções (o texto delas foi escrito antes da revi
 
 | # | Task | Tipo | Estado |
 |---|---|---|---|
-| T1 | `services/industrializacao/schema.js` — tabelas `ind_*` + seed de exemplo (env `IND_SEED_EXEMPLO=1` ou ordem vazia) | tronco | ⏳ |
-| T2 | `services/industrializacao/numeros.js` (texto↔centavos/milésimos) + `nfeXml.js` (parser determinístico) + `cfop.js` + `chave.js` (DV) | tronco | ⏳ |
-| T3 | `services/industrializacao/apuracao.js` — RN-291.10 a .14, testes dos casos de borda ANTES | tronco | ⏳ |
-| T4 | `services/industrializacao/importacao.js` — pipeline por arquivo (hash, tipo, XML/PDF texto/escaneado, validação) | tronco | ⏳ |
-| T5 | `services/industrializacao/vinculo.js` — RN-291.16/.17 | galho (consome T1-T2) | ⏳ |
-| T6 | `routes/industrializacao.js` + montagem em `index.js` | tronco | ⏳ |
-| T7 | Telas (`client/src/components/industrializacao/`) + menu + rotas | galho (contra o contrato) | ⏳ |
-| T8 | `services/industrializacao/relatorio.js` — XLSX (xlsx) + PDF (puppeteer) do snapshot | galho | ⏳ |
-| T9 | `services/industrializacao/leituraIA.js` — PDF escaneado/imagem/proposta (fetch na API, só com chave) | galho | ⏳ |
-| T10 | Teste de integração que cruza: criar ordem → importar XMLs (venda, devolução, refaturamento, desconto no rodapé, item repetido) → orçamento → vincular → pagamentos → apuração → relatório | integração | ⏳ |
+| T1 | `services/industrializacao/schema.js` — tabelas `ind_*` (criadas na primeira chamada) | tronco | ✅ `193c899` — o seed virou `scripts/seed-industrializacao-exemplo.js --aplicar` (divergência 1) |
+| T2 | `numeros.js` (texto↔centavos/milésimos, unitário em BigInt) + `nfeXml.js` + `regrasFiscais.js` (CFOP, chave, DV) | tronco | ✅ `193c899` — `cfop.js` e `chave.js` viraram um arquivo só |
+| T3 | `services/industrializacao/apuracao.js` — RN-291.10 a .14, testes dos casos de borda ANTES | tronco | ✅ `193c899` |
+| T4 | `services/industrializacao/importacao.js` + `pdfTexto.js` — pipeline por arquivo (hash, tipo, XML/PDF texto/escaneado, validação, fila) | tronco | ✅ `193c899` |
+| T5 | `services/industrializacao/vinculo.js` — RN-291.16/.17 | tronco (achado 14) | ✅ `193c899` |
+| T6 | `routes/industrializacao.js` + montagem em `index.js` + `servico.js` | tronco | ✅ `193c899` |
+| T7 | Telas (`client/src/components/industrializacao/`) + menu + rotas | galho (contra o contrato) | ✅ `35f1824` |
+| T8 | `services/industrializacao/relatorio.js` — XLSX + PDF do snapshot | galho | ✅ `193c899` — PDF que falha não derruba a versão (divergência 3) |
+| T9 | `services/industrializacao/leituraIA.js` — escaneado/imagem/proposta (fetch na API, só com chave) | galho | ✅ `193c899` (leitor simulado no teste) |
+| T10 | Teste de integração pela rota: ordem → XMLs com os casos de borda → orçamento → vínculo → pagamentos → apuração → relatório → link | integração | ✅ `193c899` — 21/21; sabotagem: 8 vermelhos e de volta a 21/21 |
+
+Executado em sequência numa sessão só (nenhum galho em paralelo: as telas dependiam do contrato que as rotas fecharam no mesmo dia).
+
+## Onde a execução divergiu do plano
+
+1. **Seed de exemplo** fora do boot: virou script à mão. Uma ordem fictícia criada no boot (ou com env esquecida ligada) se misturaria com as
+   reais em produção.
+2. **RN-291.05 e RN-291.10** valem com as correções da Fase 2 (achados 1 e 9), já escritas acima — a spec diz o que estava errado.
+3. **Conferência ao vivo (Fase 4), 5 achados corrigidos antes do commit:** (a) PDF do relatório falhando (máquina sem Chrome) derrubava a
+   versão inteira → a planilha sai e a tela avisa; (b) item de devolução sem orçamento aparecia positivo em "fora do orçado", como segunda
+   compra → sai negativo e marcado; (c) descrição espremida palavra por palavra em tela estreita; (d) abas em duas linhas no celular;
+   (e) XML de uma linha só na revisão → recuado. (a) e (b) ganharam teste com controle de sabotagem.
+4. **Dois testes de guarda de outra etapa** ficaram vermelhos com trabalho desta semana que já estava no ar (RN-147: a 6ª rota da Lista de
+   Preços; RN-154: o SeletorCliente) — réguas atualizadas em `4a18541`, sem mudar código.
+
+## Verificação (03/12/2026)
+
+- `test:api`: **715/725** arquivos na rodada completa. Dos 10 vermelhos, 2 eram réguas desatualizadas por trabalho desta semana
+  (`listasNotificacoesPortao`, agora 10/10, e o RN-147 de `propostaModeloPortao`, agora 7/8) — `4a18541`. Os outros 8, nenhum desta etapa:
+  só **"Could not find Chrome"** nesta máquina em `lembretesEValidadeDasPropostasNoDiaLocal`, `osModeloContratoPortao`,
+  `propostaDocumentoDesconto`, `propostaItensIguais` e no 8º caso de `propostaModeloPortao`; BI-T01 (`propostaBilingueTemplate`) e BI-A06
+  (`traducoesProposta`), já vermelhos antes; `propostaPdfExigeLogin` (rota de upload de outra etapa, já vermelho); `propostaItemInvalido`
+  RN-143.05 (Chrome num caso e, no outro, vermelho também no commit anterior a esta sessão — conferido numa worktree).
+- `test:almoxarifado` ok · `test:validation` 4/4 · `test:safealter` 3/3 · `test:sqlite` 16/16 · client **294 suítes / 3726 testes** ·
+  `CI=true react-scripts build` ok.
+- Ao vivo (servidor e build do clone, banco de teste): lista, sete abas, relatório v1 (XLSX aberto: 4 abas, identificadores texto, link
+  assinado abre sem login e recusa token adulterado), celular.
+
+## Retro (4 números)
+
+- Rodadas de correção até verde: 1 por achado (nenhum teste falhou 3 vezes seguidas).
+- Achados: Fase 2 — 15 reais; Fase 4 ao vivo — 5 reais, 0 ruído.
+- Paralelismo: 0 galhos em paralelo.
+- Defeito que escapou: preencher na próxima etapa.
 
 ## Próxima tarefa detalhada
 
-T1 (banco). Depois T2-T4 no serviço, T6 as rotas, T7 as telas.
+**Conferir o PDF do relatório em produção** (único item 🟡): abrir uma ordem, *Gerar relatório*, baixar o PDF da versão. O que olhar: logo
+da GMP, as três partes, a tabela "Fora do orçado" e o rodapé "Apuração versão N · gerada em … · por …" em toda página. Se sair errado, o
+HTML está em `relatorio.js` (`gerarHtml`, `rodapePdf`) e o PDF vem de `gerarPdfDeHtml` do `index.js` (mesma fila serial da proposta).
+
+Depois, se a empresa quiser leitura de escaneado e foto: `ANTHROPIC_API_KEY` no servidor (B4). Contrato que ela consome: `leituraIA.js`
+devolve `{ finalidade: 'nota'|'proposta'|'outro', nota, proposta, campos_duvidosos }`; tudo o que ela lê vai para a revisão.

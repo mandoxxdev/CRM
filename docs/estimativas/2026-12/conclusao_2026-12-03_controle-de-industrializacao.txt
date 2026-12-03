@@ -1,0 +1,13 @@
+*Concluído — Controle de Industrialização no Comercial*
+_03/12/2026_
+
+1. Ordem de industrialização — estimado 1h30 · realizado não separado
+2. Entrada das notas e propostas em lote — estimado 2h · realizado não separado
+3. Conta do material e do saldo a pagar — estimado 1h30 · realizado não separado
+4. Telas da ordem — estimado 2h · realizado não separado
+5. Ligação de cada item da nota ao item do orçamento e tela de revisão — estimado 1h30 · realizado não separado
+6. Relatório para o cliente — estimado 1h30 · realizado não separado
+7. Leitura de PDF escaneado — estimado 1h · realizado não separado
+
+*Total: estimado 11h · realizado não medido*
+_O trabalho foi todo gravado de uma vez no fim do dia, e a medição de horas conta o intervalo entre as gravações: ela mostra cerca de 1h30, o que não corresponde ao tempo real. Por isso não informo o realizado desta entrega._
