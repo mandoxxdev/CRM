@@ -264,6 +264,7 @@ const Layout = () => {
     { path: '/comercial/produtos', icon: FiPackage, label: 'Produtos' },
     { path: '/comercial/propostas', icon: FiFileText, label: 'Propostas' },
     { path: '/comercial/lista-precos', icon: FiDollarSign, label: 'Lista de Preços' },
+    { path: '/comercial/industrializacao', icon: FiLayers, label: 'Industrialização' },
     { path: '/comercial/aprovacoes', icon: FiCheckCircle, label: 'Aprovações' },
     { path: '/comercial/ordens-servico', icon: FiTool, label: 'Ordens de Serviço' },
     { path: '/comercial/atividades', icon: FiCalendar, label: 'Atividades' },

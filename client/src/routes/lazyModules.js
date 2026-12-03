@@ -52,6 +52,8 @@ export const ProdutosPorFamilia = page(() => import('../components/ProdutosPorFa
 export const ProdutoForm = page(() => import('../components/ProdutoForm'));
 export const Atividades = page(() => import('../components/Atividades'));
 export const ListaPrecos = page(() => import('../components/ListaPrecos'));
+export const OrdensIndustrializacao = page(() => import('../components/industrializacao/OrdensIndustrializacao'));
+export const OrdemIndustrializacao = page(() => import('../components/industrializacao/OrdemIndustrializacao'));
 export const Relatorios = page(() => import('../components/Relatorios'));
 export const MaquinasVendidas = page(() => import('../components/MaquinasVendidas'));
 export const CustosViagens = page(() => import('../components/CustosViagens'));

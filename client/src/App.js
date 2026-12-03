@@ -57,6 +57,8 @@ import {
   ProdutoForm,
   Atividades,
   ListaPrecos,
+  OrdensIndustrializacao,
+  OrdemIndustrializacao,
   Relatorios,
   MaquinasVendidas,
   CustosViagens,
@@ -321,6 +323,8 @@ export function AppRoutes() {
         <Route path="produtos/editar/:id" element={<ProdutoForm />} />
         <Route path="atividades" element={<Atividades />} />
         <Route path="lista-precos" element={<ListaPrecos />} />
+        <Route path="industrializacao" element={<OrdensIndustrializacao />} />
+        <Route path="industrializacao/:id" element={<OrdemIndustrializacao />} />
         <Route path="relatorios" element={<Relatorios />} />
         <Route path="maquinas-vendidas" element={<MaquinasVendidas />} />
         <Route path="custos-viagens" element={<CustosViagens />} />
