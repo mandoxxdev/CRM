@@ -23051,6 +23051,13 @@ require('./routes/producao')(rotasModulos, db, authenticateToken, checkModulePer
 // ── Módulo TODOLIST ──────────────────────────────────────────────────────────
 require('./routes/todolist')(rotasModulos, db, authenticateToken, checkModulePermission);
 
+// ── Comercial: Controle de Industrialização (Etapa 291) ──────────────────────
+// Portão do Comercial (RN-291.20); arquivos em PERSISTENT_DATA_DIR/industrializacao; o segredo assina o link do arquivo original no
+// relatório; o PDF sai do MESMO Chromium da proposta (gerarPdfDeHtml, fila serial da Etapa 80). Leitura por IA só com ANTHROPIC_API_KEY.
+require('./routes/industrializacao')(rotasModulos, db, authenticateToken, exigirComercialNasPropostas, {
+  dataDir: PERSISTENT_DATA_DIR, segredo: JWT_SECRET, gerarPdfDeHtml,
+});
+
 // Adaptador de WhatsApp (recebe {to,message} do alertService e envia via Z-API/Meta)
 require('./routes/whatsappGateway')(rotasModulos);
 
