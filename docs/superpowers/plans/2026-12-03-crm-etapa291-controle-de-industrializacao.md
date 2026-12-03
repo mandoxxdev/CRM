@@ -1,0 +1,112 @@
+# Etapa 291 (crm) — Controle de Industrialização por Encomenda
+
+Spec: `specs/modulo-comercial/01-controle-industrializacao/README.md`. Origem: `docs/superpowers/specs/2026-12-03-crm-industrializacao-prompt-original.pdf`.
+Pedido: "Faça isso no módulo comercial por favor, me entregue pronto" (03/12/2026). Estimativa: `docs/estimativas/2026-12/estimativa_2026-12-03_controle-de-industrializacao.*`.
+
+## Regras de negócio
+
+| ID | Regra | Cenário |
+|---|---|---|
+| RN-291.01 | Número de nota, série, número de orçamento e código de produto são **texto** em todo lugar (banco, API, XLSX). | NF `006668` continua `006668`; código `223.561` continua `223.561`. |
+| RN-291.02 | Dinheiro em centavos inteiros, quantidade em ×10 000 inteiro. Nada de float no banco. | `1234.56` → 123456; `5.0000` → 50000. |
+| RN-291.03 | `chave_acesso` é única: reimportar a mesma nota não duplica. Documento com o mesmo SHA-256 na mesma ordem não reprocessa — avisa "Este arquivo já está nesta ordem." | subir o mesmo XML duas vezes → 1 nota. |
+| RN-291.04 | O tipo do arquivo vem do conteúdo: `<nfeProc`/`<NFe` → XML de NF-e; `%PDF` → PDF; JPEG/PNG → imagem; outro → erro "Formato não reconhecido (use XML de NF-e, PDF ou imagem)." | XML renomeado para .pdf é lido como XML. |
+| RN-291.05 | Tipo da nota pelo **CFOP** (do item mais frequente): 1201/1202/1410/1411/1503/1553/1660-1662/2201/2202/2410/2411/2503/2553/2660-2662/5201/5202/5410/5411/5413/5503/5553/5556/5660-5662/6201/6202/6410/6411/6413/6503/6553/6556/6660-6662 → `devolucao`; 5901/5902/5924/5925/6901/6902/6924/6925/5949/6949 → `remessa`; resto → `venda`. | nota com CFOP 5556 → devolução, valor negativo na conta. |
+| RN-291.06 | Validação: soma dos itens − desconto + IPI + frete (+ outras despesas) = total da nota, tolerância R$ 0,02; qtd × unitário = total do item (tolerância R$ 0,02); chave com 44 dígitos e DV módulo 11 válido; CNPJ do emitente cadastrado no Compras. Falhou → nota `precisa_revisao` com o campo marcado. **O total nunca é recalculado** — fica o do documento. | nota com desconto no rodapé: soma dos itens ≠ total, mas fecha com o desconto → ok. |
+| RN-291.07 | Itens são chaveados por nota + **sequência** (o mesmo código pode vir duas vezes). | código 4710 duas vezes na nota → 2 itens. |
+| RN-291.08 | XML → confiança 100% e `extraido` (salvo validação falha). PDF com texto sem XML da mesma chave → `precisa_revisao`. PDF escaneado/imagem → IA (se configurada) e **sempre** `precisa_revisao`; sem IA → `precisa_revisao` sem itens, para preencher à mão. Nunca grava nota "lida" em branco. | PDF sem texto e sem chave da IA → documento `precisa_revisao` com o motivo. |
+| RN-291.09 | Industrialização por conta e ordem: o texto de `infAdic/infCpl` é guardado e mostrado (onde aparece "por conta e ordem"). | nota contra o cliente com "entregue por conta e ordem a GMP". |
+| RN-291.10 | `material_bruto` = Σ total das notas `venda`; `devolucoes` = Σ total das `devolucao` (gravado **negativo**); `material_liquido` = bruto + devoluções. Remessa não entra. | |
+| RN-291.11 | `total_pago` = Σ pagamentos (entrada + parcelas). `saldo_a_pagar` = pedido − pago − material líquido; com `material_deduz_do_pedido = 0`, pedido − pago. | |
+| RN-291.12 | `total_orcado` = Σ total dos orçamentos; `diferenca` = material líquido − orçado. Positiva não é erro: mostrada por item. | |
+| RN-291.13 | Refaturamento não é caso especial: devolução (negativa) e nova venda se anulam na soma, as duas aparecem. | venda 1000, devolução −300, refaturamento 300 → líquido 1000. |
+| RN-291.14 | Saldo por item de orçamento = orçado − Σ faturado vinculado (acumulado entre notas; pode ficar negativo). | 260 kg orçados, 520 faturados → saldo −260. |
+| RN-291.15 | Apuração ao vivo; "Gerar relatório" grava `ind_apuracao` (versão, snapshot JSON, quem, quando, arquivos) e o relatório sai do snapshot. | subir nota depois não muda a versão 1. |
+| RN-291.16 | Vínculo por item: status `automatico` / `sugerido` / `confirmado` / `sem_orcamento`. Ordem: de-para salvo (fornecedor + código → item) → score (dimensões > descrição > quantidade > unitário). Score ≥ 0,75 e um candidato → `automatico`; ≥ 0,45 ou mais de um candidato acima → `sugerido`; abaixo → `sem_orcamento`. Só orçamentos do mesmo fornecedor e da mesma ordem. `sem_orcamento` não bloqueia a apuração. | |
+| RN-291.17 | Confirmar ou escolher um vínculo grava o de-para (fornecedor_id + código do produto → orcamento_item_id). | a próxima nota com o mesmo código liga sozinha. |
+| RN-291.18 | Valor informado à mão (pedido, pagamentos, deduz) guarda quem e quando. | |
+| RN-291.19 | Proposta de várias páginas com o cabeçalho e o total repetidos: os itens acumulam, o total não (vale para a leitura por IA e para o preenchimento manual). | |
+| RN-291.20 | Acesso: as rotas usam o portão do Comercial (`exigirComercialNasPropostas`). | usuário sem o Comercial → 403. |
+
+## Contratos de API (prefixo `/api/comercial/industrializacao`, todas com login + portão do Comercial)
+
+Valores em reais e quantidades vão e voltam como **texto decimal** (`"1234.56"`, `"5.0000"`), RN-291.02.
+
+| Método e rota | Corpo | Resposta | Recusas (mensagem literal) |
+|---|---|---|---|
+| `GET /ordens?cliente_id=&status=` | — | `[{ id, codigo, cliente_id, cliente_nome, descricao, status, data_abertura, valor_pedido, material_liquido, saldo_a_pagar, ultima_movimentacao, pendencias }]` | — |
+| `POST /ordens` | `{ cliente_id, descricao, valor_pedido?, material_deduz_do_pedido?, entrada?: { valor, data } }` | 201 `{ id, codigo }` | 400 "Escolha o cliente." / 400 "Cliente não encontrado." / 400 "Valor inválido: use números (ex.: 1234,56)." |
+| `GET /ordens/:id` | — | `{ ordem, documentos, notas (com itens), orcamentos (com itens e saldo), pagamentos, apuracao, pendencias, versoes }` | 404 "Ordem não encontrada." |
+| `PUT /ordens/:id` | `{ descricao?, status?, valor_pedido?, material_deduz_do_pedido? }` | `{ ok: true }` | 400 valor inválido / 400 "Status inválido." |
+| `POST /ordens/:id/pagamentos` | `{ tipo: 'entrada'|'parcela', valor, data, observacao? }` | 201 `{ id }` | 400 "Tipo de pagamento inválido." / valor inválido / 400 "Informe a data do pagamento." |
+| `DELETE /ordens/:id/pagamentos/:pid` | — | `{ ok: true }` | 404 "Pagamento não encontrado." |
+| `POST /ordens/:id/documentos` (multipart `arquivos[]`, até 100) | — | `{ documentos: [{ id, nome, status, mensagem }] }` | 400 "Envie pelo menos um arquivo." |
+| `POST /ordens/:id/documentos/:did/reprocessar` | — | `{ id, status, mensagem }` | 404 |
+| `GET /ordens/:id/documentos/:did/arquivo` | — | o arquivo original | 404 |
+| `PUT /notas/:nid` | campos do cabeçalho (`numero, serie, tipo, data_emissao, valor_*, fornecedor_id, revisado`) | `{ ok, validacao }` | 400 valor inválido |
+| `PUT /notas/:nid/itens/:iid` | campos do item | `{ ok }` | 400 |
+| `POST /notas/:nid/itens` / `DELETE /notas/:nid/itens/:iid` | item | 201 / ok | 400 |
+| `PUT /itens/:iid/vinculo` | `{ orcamento_item_id | null }` | `{ ok, status }` (grava de-para, RN-291.17) | 400 "Este item de orçamento não é desta ordem." |
+| `POST /ordens/:id/orcamentos` | `{ fornecedor_id?, fornecedor_nome?, numero, data_emissao, validade, condicao_pagamento, itens: [{ codigo, descricao, unidade, quantidade, valor_unitario, desconto, valor_total }], valor_ipi?, valor_total? }` | 201 `{ id }` | 400 "Informe o número do orçamento." |
+| `PUT /orcamentos/:oid` / `DELETE /orcamentos/:oid` | idem | ok | 404 |
+| `POST /ordens/:id/vincular` | — | `{ automaticos, sugeridos, sem_orcamento }` (refaz o automático; não mexe em `confirmado`) | — |
+| `POST /ordens/:id/relatorio` | — | 201 `{ versao, xlsx_url, pdf_url }` (snapshot, RN-291.15) | — |
+| `GET /ordens/:id/relatorio/:versao.(xlsx|pdf)` | — | o arquivo | 404 |
+
+## Fase 2 — revisão do plano (agente fresco, 03/12/2026): 15 achados, todos incorporados
+
+As RN acima valem com estas correções (o texto delas foi escrito antes da revisão; onde divergir, vale esta seção):
+
+1. **Sinal da devolução:** `valor_total_centavos` é gravado **como veio no documento** (positivo); o sinal sai do `tipo`, só na apuração
+   (RN-291.10). A validação compara valores do documento. Item de devolução entra **negativo** no faturado do orçamento; item de
+   **remessa** fica fora do vínculo e do faturado. Devolução emitida pelo cliente/GMP: o fornecedor é o **destinatário** da nota.
+2. **PDF: nota ou proposta?** PDF com chave de 44 dígitos ou com "DANFE" no texto é nota; o resto é proposta (orçamento). A finalidade
+   pode ser trocada na revisão. **Nota não revisada entra na conta** e a apuração avisa "inclui N notas não revisadas" (o relatório leva
+   o aviso).
+3. **XML substitui a nota lida de PDF com a mesma chave**, preservando os vínculos `confirmado` pela sequência. Nota digitada à mão
+   sem chave é deduplicada por CNPJ do emitente + número + série.
+4. **Desvincular é decisão:** `PUT /itens/:iid/vinculo {null}` grava `confirmado` com orçamento nulo; o `/vincular` não mexe em
+   `confirmado`. Não grava de-para.
+5. **De-para entre ordens:** guarda fornecedor + código do produto → código e descrição normalizada do item de orçamento escolhido e é
+   resolvido **dentro dos orçamentos da ordem atual**; mais de um destino → `sugerido`; unidade diferente nunca vira `automatico`.
+6. **Revisado aceita a divergência:** `revisado=1` grava quem/quando e as divergências aceitas; a validação só volta a reprovar se os
+   valores mudarem. Confiança por campo em `confianca` (JSON, 0–1); limite **0,9** (RN-291.21). Correção manual na revisão também guarda
+   quem e quando.
+7. **Reprocessar nota revisada é recusado:** "Esta nota já foi revisada; reprocessar desfaria as correções."
+8. **Valor unitário em texto** com as casas do documento (até 10) — `valor_unitario` TEXT, conta qtd × unitário em BigInt. Fórmula da
+   nota: vProd − vDesc + vST + vFCPST + vFrete + vSeg + vOutro + vII + vIPI = vNF (±0,02). Desconto do item de orçamento em **reais**.
+9. **CFOP:** venda só por lista explícita (51xx, 54xx, 61xx, 64xx exceto os de devolução/remessa); fora das listas ou empate →
+   `indefinido`, revisão, **fora da conta** até alguém escolher o tipo.
+10. **Nota em outra ordem:** "Esta nota já está na ordem {codigo}." Rotas `DELETE /notas/:nid` e `DELETE /ordens/:id/documentos/:did`.
+    Destinatário diferente do cliente da ordem (CNPJ) vira pendência (pode ser por conta e ordem — só avisa).
+11. Rotas novas: `GET /ordens/:id/documentos` (a fila), `GET /itens/:iid/candidatos`. Importação **assíncrona**: `POST /documentos`
+    responde 202 com os documentos `na_fila`; o processamento roda em seguida, um por vez. Recusas: "Envie no máximo 100 arquivos por
+    vez." / "Arquivo grande demais (máximo 25 MB)." Status da ordem: `aberta`, `em_andamento`, `concluida`, `cancelada`. Status de
+    documento: `na_fila`, `processando`, `extraido`, `precisa_revisao`, `erro`.
+12. Pedido não informado → saldo `null` e "Informe o valor do pedido" (já na RN-291.11); o relatório leva o aviso.
+13. Relatório: link de cada nota com **token assinado** (leitura do arquivo original sem login); seção "Fora do orçado" com o motivo;
+    rodapé com versão, data e quem gerou; as três partes (cliente, GMP industrializadora, fornecedores). Snapshot =
+    `{ ordem, cliente, apuracao, notas[itens], orcamentos[itens, saldos], pagamentos, fora_do_orcado, avisos, versao, gerado_por, gerado_em }`.
+14. Ordem das tasks: T5 (vínculo) é **tronco** e vem antes de T6.
+15. Fornecedor por **chave** = `fornecedor_id` ou CNPJ (o que houver); `/vincular` reassocia pelo CNPJ notas e orçamentos sem
+    fornecedor que o Compras já cadastrou; trocar o fornecedor da nota limpa os vínculos não confirmados. Seed de exemplo **só** com
+    `IND_SEED_EXEMPLO=1`.
+
+## Tasks (tronco → galho)
+
+| # | Task | Tipo | Estado |
+|---|---|---|---|
+| T1 | `services/industrializacao/schema.js` — tabelas `ind_*` + seed de exemplo (env `IND_SEED_EXEMPLO=1` ou ordem vazia) | tronco | ⏳ |
+| T2 | `services/industrializacao/numeros.js` (texto↔centavos/milésimos) + `nfeXml.js` (parser determinístico) + `cfop.js` + `chave.js` (DV) | tronco | ⏳ |
+| T3 | `services/industrializacao/apuracao.js` — RN-291.10 a .14, testes dos casos de borda ANTES | tronco | ⏳ |
+| T4 | `services/industrializacao/importacao.js` — pipeline por arquivo (hash, tipo, XML/PDF texto/escaneado, validação) | tronco | ⏳ |
+| T5 | `services/industrializacao/vinculo.js` — RN-291.16/.17 | galho (consome T1-T2) | ⏳ |
+| T6 | `routes/industrializacao.js` + montagem em `index.js` | tronco | ⏳ |
+| T7 | Telas (`client/src/components/industrializacao/`) + menu + rotas | galho (contra o contrato) | ⏳ |
+| T8 | `services/industrializacao/relatorio.js` — XLSX (xlsx) + PDF (puppeteer) do snapshot | galho | ⏳ |
+| T9 | `services/industrializacao/leituraIA.js` — PDF escaneado/imagem/proposta (fetch na API, só com chave) | galho | ⏳ |
+| T10 | Teste de integração que cruza: criar ordem → importar XMLs (venda, devolução, refaturamento, desconto no rodapé, item repetido) → orçamento → vincular → pagamentos → apuração → relatório | integração | ⏳ |
+
+## Próxima tarefa detalhada
+
+T1 (banco). Depois T2-T4 no serviço, T6 as rotas, T7 as telas.
