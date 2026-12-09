@@ -12,11 +12,11 @@ import { formatarDataDoBanco } from '../utils/dataLocal';
 import { baixarDocumentoPedido } from '../utils/baixarDocumentoPedido';
 import { SkeletonTable } from './SkeletonLoader';
 import { MIN_COMPARAR, MAX_COMPARAR, urlDaComparacao } from './compras/comparacaoDeCotacoes';
+import './Compras.css';
+import './Loading.css';
 
 // Etapa 304 (RN-304.01): o title do botao "Comparar cotações" enquanto ha menos de 2 marcadas.
 export const LITERAL_MARQUE_PARA_COMPARAR = 'Marque de 2 a 6 cotações para comparar';
-import './Compras.css';
-import './Loading.css';
 
 // Etapa 40 (RN-E16): as opcoes do filtro de status sao POR ABA. Antes o select trazia uma mistura
 // (ativo/inativo/pendente/...) e a aba Cotacoes oferecia `pendente`, que nunca casa com uma
