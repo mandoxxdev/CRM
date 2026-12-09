@@ -67,12 +67,14 @@ identidades, juntou o trabalho dos dois. Embaixo, uma frase: "O tempo inclui
 entender o pedido, fazer, testar e conferir." **Sem** coluna de estimado, **sem** barra por área e sem notas. O resumo do topo
 cita só esse total.
 
-**O tempo do relatório é o mesmo que já foi mandado ao grupo nas conclusões (decidido pelo André em 02/12/2026).** O realizado
-soma o tempo de execução, medido pelo `horas.js`, com a parte do André (análise, teste e conferência). É esse tempo que a empresa
-já recebeu, e o relatório não pode dizer outro número. Isto dizia "nunca some o realizado; use o `horas.js`" (15/11/2026, quando a
-soma deu 91h45 para 29h medidas). O problema daquela semana era não haver limite no realizado. **Estava errado** usar só o
-`horas.js`, porque ele deixa de fora o tempo do André. Desde 02/12 o limite da semana é contado pelo realizado, e por isso o
-relatório e as conclusões passam a mostrar o mesmo número. O `horas.js` continua a ser o medidor da execução e do "realizado" de
+**O tempo do relatório é o mesmo que já foi mandado ao grupo nas conclusões (decidido pelo André em 02/12/2026).** Desde
+18/11/2026 o realizado de cada conclusão é a execução daquela tarefa medida pelo `horas.js`, **arredondada para cima** na unidade da
+estimativa (15 min, mínimo por tarefa). Por isso a soma das conclusões da semana fica acima do `horas.js` da semana inteira (31h15
+contra cerca de 24 h em 29/11-05/12): são dezenas de arredondamentos para cima. É esse tempo que a empresa já recebeu, e o relatório
+não pode dizer outro número. Isto dizia, em 02/12/2026, que o realizado "soma a parte do André (análise, teste e conferência)" —
+**estava errado**: a parte fixa saiu da conta em 18/11. Antes de 18/11 o realizado tinha essa parte, e por isso as semanas de 01-07 e
+08-14/11 somam 63 h e 93 h de realizado (o problema do "pedi 30h e entregou 90", 15/11/2026). Desde 02/12 o limite da semana é
+contado pelo realizado, e por isso o relatório e as conclusões passam a mostrar o mesmo número. O `horas.js` continua a ser o medidor da execução e do "realizado" de
 cada fechamento.
 
 ## Passo a passo
