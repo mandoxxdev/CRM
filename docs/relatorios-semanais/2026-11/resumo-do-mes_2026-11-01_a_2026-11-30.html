@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resumo do mês — novembro de 2026</title>
+<style>
+  :root { --tinta:#1f2a37; --suave:#5b6675; --linha:#e3e7ec; --fundo:#ffffff; --cartao:#f6f8fa;
+          --tela:#2f80ed; --bastidores:#8a5cf6; --testes:#f2994a; --doc:#9aa5b1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fundo); color:var(--tinta); font:16px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:21px; margin:40px 0 12px; border-bottom:2px solid var(--linha); padding-bottom:6px; }
+  h3 { font-size:17px; margin:24px 0 6px; }
+  .sub { color:var(--suave); margin:0 0 24px; }
+  .resumo { background:var(--cartao); border-left:4px solid var(--tela); padding:16px 20px; border-radius:6px; font-size:17px; }
+  .item { border:1px solid var(--linha); border-radius:8px; padding:16px 20px; margin:16px 0; }
+  .item p { margin:6px 0; } .rotulo { font-weight:600; color:var(--suave); }
+  figure { margin:12px 0; } figure img { width:100%; border:1px solid var(--linha); border-radius:6px; }
+  figcaption { color:var(--suave); font-size:14px; }
+  .barra { display:flex; height:28px; border-radius:6px; overflow:hidden; margin:12px 0 6px; }
+  .barra span { display:block; }
+  .legenda { display:flex; flex-wrap:wrap; gap:8px 20px; font-size:14px; color:var(--suave); }
+  .legenda i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+  table { border-collapse:collapse; width:100%; font-size:15px; } td, th { border-bottom:1px solid var(--linha); padding:8px; text-align:left; }
+  .nota { font-size:14px; color:var(--suave); }
+  @media print { main { padding:0; } h2, h3 { break-after:avoid; } figure { break-inside:avoid; } figure img { width:auto; max-width:100%; max-height:90mm; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Resumo do mês — novembro de 2026</h1>
+  <p class="sub">01/11 a 30/11/2026 · CRM GMP Industriais</p>
+
+  <p class="resumo">Em novembro, o cadastro de material passou a ser feito no Compras, com a lista dos
+  fornecedores de cada material, o código de cada um no pedido de compra e o histórico de preços, e o
+  Almoxarifado ganhou a correção da validade do lote, os filtros da Fila de separação e a busca da entrega
+  na devolução. Por baixo, a peça de lote bloqueado, reprovado ou vencido deixou de sair e de ficar guardada
+  para quem espera, o que está separado para uma requisição deixou de ir para outra, cada peça passou a sair
+  da prateleira onde foi separada e desfazer um lançamento passou a devolver as peças às prateleiras de onde
+  saíram. No fim do mês, a tela Scanner passou a aceitar o leitor de QR por USB e a Frota, a Fábrica, o
+  Compras e o Comercial receberam correções. No mês foram cerca de 102 horas de trabalho, quase três
+  quartos delas na separação, na entrega e no cuidado com os lotes do almoxarifado.</p>
+
+  <h2>Horas do mês</h2>
+  <p>Cerca de <strong>102 horas</strong> de desenvolvimento no mês.</p>
+  <div class="barra" role="img" aria-label="Divisão do tempo">
+    <span style="width:2.7%;background:var(--tela)"></span>
+    <span style="width:8%;background:var(--bastidores)"></span>
+    <span style="width:31.2%;background:var(--testes)"></span>
+    <span style="width:58.1%;background:var(--doc)"></span>
+  </div>
+  <div class="legenda">
+    <span><i style="background:var(--tela)"></i>Telas que você usa — 3%</span>
+    <span><i style="background:var(--bastidores)"></i>Motor do sistema — 8%</span>
+    <span><i style="background:var(--testes)"></i>Conferências automáticas — 31%</span>
+    <span><i style="background:var(--doc)"></i>Planejamento e manuais — 58%</span>
+  </div>
+
+  <h3>Horas por semana</h3>
+  <table>
+    <tr><th>Semana</th><th>Horas no mês</th></tr>
+    <tr><td>01/11 a 07/11</td><td>28 h</td></tr>
+    <tr><td>08/11 a 14/11</td><td>29 h</td></tr>
+    <tr><td>15/11 a 21/11</td><td>21 h</td></tr>
+    <tr><td>22/11 a 28/11</td><td>18 h</td></tr>
+    <tr><td>29/11 a 30/11 (a semana vai até 05/12; os dias de dezembro contam no mês de dezembro)</td><td>6 h</td></tr>
+    <tr><th>Total do mês</th><th>102 h</th></tr>
+  </table>
+
+  <h3>Horas por atividade</h3>
+  <table>
+    <tr><th>Atividade</th><th>Horas</th></tr>
+    <tr><td>Lotes bloqueados, reprovados ou vencidos e peças com número de série: saída, reservas, validade, telas e relatórios</td><td>44 h</td></tr>
+    <tr><td>Separação, entrega e Fila de separação: o que está separado para cada requisição e de qual prateleira sai</td><td>27 h</td></tr>
+    <tr><td>Planejamento, estimativas de tempo e relatórios</td><td>11 h</td></tr>
+    <tr><td>Cadastro de material no Compras: fornecedores, códigos, preços, famílias, categorias, tipos, EPI e foto do fornecedor</td><td>10 h</td></tr>
+    <tr><td>Desfazer lançamentos e ajuste de saldo: as peças voltam às prateleiras de onde saíram</td><td>7 h</td></tr>
+    <tr><td>Scanner, Frota, Fábrica, cotação do Compras e cadastro de clientes</td><td>3 h</td></tr>
+    <tr><th>Total</th><th>102 h</th></tr>
+  </table>
+  <p>Mexer nas telas foi a parte rápida: 3% do tempo, mesmo com todas as novidades do mês. O grosso foi
+  no cuidado com o estoque do almoxarifado: uma peça de lote bloqueado que não pode sair, duas requisições
+  disputando a mesma prateleira, uma peça separada em duas vezes, um lançamento desfeito semanas depois.
+  Cada uma dessas situações foi planejada antes de mexer, e cerca de um terço do tempo foi nas conferências
+  automáticas — robôs que repetem essas situações a cada mudança, para que o que já funciona não quebre
+  escondido. Esses erros quase nunca aparecem num teste feito à mão e custam caro quando aparecem: viram
+  peça entregue em dobro, peça bloqueada indo para a produção ou estoque por prateleira que não bate com o
+  galpão.</p>
+  <p class="nota">As horas são estimadas pelo registro do trabalho salvo ao longo do mês. Pesquisa,
+  conversas e testes feitos à mão não entram — o número real é maior.</p>
+
+  <h2>O que mudou no mês</h2>
+
+  <div class="item">
+    <h3>Cadastro de material no Compras</h3>
+    <p>O cadastro de material passou a ser feito só no Compras, com a tela Materiais igual à do
+    Almoxarifado. Cada material lista os seus fornecedores, com o código, a descrição e o preço de cada um, e
+    logo abaixo o histórico de preços das cotações e dos pedidos; na cotação e no pedido de compra, embaixo
+    do código da GMP, aparece o código do fornecedor. Famílias, categorias e tipos de material passaram a ser
+    cadastrados no Compras, e o Almoxarifado consulta. O material criado pelo Almoxarifado numa sobra chega
+    ao Compras com o selo “Cadastro a completar”, o EPI explica o número e a validade do CA, a ficha do
+    fornecedor ganhou foto e a busca de materiais passou a achar pelo nome e pelo código do fornecedor.</p>
+    <figure><img src="2026-11-08_a_2026-11-14/prints/compras-fornecedores-do-material.png" alt="Material com dois fornecedores e o histórico de preços"><figcaption>O rolamento com dois fornecedores, cada um com o seu código e preço, e o histórico de cotações e pedidos.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Validade do lote</h3>
+    <p>A data de validade digitada errada num lote passou a ter conserto: em Lotes e Séries, o botão
+    Corrigir validade grava a data certa, o motivo e quem corrigiu. Na nota fiscal, antes de confirmar,
+    aparece um aviso quando a data da nota não bate com a do lote, e a entrada num lote já vencido avisa que a
+    saída fica bloqueada até liberar o vencimento. Isso evita material bom parado por engano e material
+    vencido indo para a produção.</p>
+    <figure><img src="2026-11-01_a_2026-11-07/prints/lote-corrigir-validade.png" alt="Janela Corrigir validade de um lote"><figcaption>Lotes e Séries → Corrigir validade: a data nova e o motivo.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Lote que não pode sair não sai</h3>
+    <p>A peça de lote bloqueado, reprovado ou vencido deixou de ser aprovada, separada e entregue, e de ficar
+    guardada para quem espera o material. Quando o lote é liberado, as peças vão para quem esperava, na ordem
+    da fila, com o aviso ao solicitante. A lista de Materiais, o extrato do material e os relatórios de saldo
+    passaram a mostrar quanto do estoque está “em lote impedido” e qual lote, e a lista “Sai de” mostra o lote
+    bloqueado apagado, com o motivo. É como uma etiqueta “não usar” na caixa, visível de longe.</p>
+    <figure><img src="2026-11-08_a_2026-11-14/prints/materiais-lote-impedido.png" alt="Lista de materiais com o aviso de lote impedido"><figcaption>Na lista de Materiais, o aviso em amarelo embaixo da quantidade.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Separação e entrega: cada peça para a sua requisição</h3>
+    <p>O que está separado para uma requisição deixou de ir para outra, ou para outra peça da mesma: a lista
+    “Sai de” mostra quanto sobra em cada local e quanto já está separado para outras. A peça separada em duas
+    vezes, parte de uma prateleira e parte de outra, fica anotada nas duas, e a entrega tira cada parte de onde
+    foi pega. A entrega passou a conferir todos os itens antes de dar baixa em qualquer material, inclusive
+    quando a prateleira ou o lote estão bloqueados, e diz o motivo da recusa. A requisição ganhou o campo
+    Projeto.</p>
+    <figure><img src="2026-11-01_a_2026-11-07/prints/sai-de-mostra-sobra.png" alt="Lista Sai de com o que sobra em cada local"><figcaption>Separação: o local mostra quanto sobra e quanto já está separado para outras requisições.</figcaption></figure>
+    <figure><img src="2026-11-22_a_2026-11-28/prints/requisicao-separado-de-duas.png" alt="Detalhe da requisição com a peça separada de duas prateleiras"><figcaption>Parafuso separado de duas prateleiras: as duas ficam anotadas.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Fila de separação com filtros e prateleiras divididas</h3>
+    <p>A Fila de separação ganhou os filtros Setor, Projeto e Localização, e passou a agrupar por setor ou por
+    projeto; a lista de coleta imprime só o que está na tela. A dica “Pegar em” passou a dividir o que há em
+    cada prateleira entre as requisições, na ordem de urgência, em vez de mandar duas requisições à mesma
+    prateleira.</p>
+    <figure><img src="2026-11-15_a_2026-11-21/prints/fila-separacao-filtros.png" alt="Fila de separação filtrada por localização"><figcaption>Filtrando pelo corredor B-01: ficam 3 das 12 requisições, cada uma com o lugar onde pegar.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Peças com número de série</h3>
+    <p>A transferência de peça com número de série passou a pedir quais séries mudam de prateleira, e cada
+    série passa a constar no destino. Material de cliente com número de série ou com lote passou a poder ser
+    devolvido ao cliente pelo sistema. Nas listas de séries, a de lote bloqueado vem apagada, e na saída o lote
+    diz quantas peças estão livres e quantas estão bloqueadas.</p>
+    <figure><img src="2026-11-22_a_2026-11-28/prints/transferencia-series.png" alt="Transferência pedindo as séries que mudam de prateleira"><figcaption>A transferência pede as séries que mudam de prateleira.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Devoluções e lançamentos desfeitos</h3>
+    <p>A devolução ganhou a busca da entrega pelo número da requisição, pela OS ou pela data. Desfazer uma
+    saída, um ajuste de saldo ou excluir uma requisição já entregue passou a devolver as peças às prateleiras
+    de onde saíram, e desfazer um ajuste antigo desfaz só a diferença que ele fez, sem apagar o que entrou e
+    saiu depois. O histórico de Movimentações passou a dizer de quais prateleiras a peça saiu.</p>
+    <figure><img src="2026-11-15_a_2026-11-21/prints/devolucoes-buscar-entrega.png" alt="Busca da entrega na tela de devolução"><figcaption>Digitando parte do número da requisição, só a entrega dela fica na lista.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>No fim do mês: Scanner, Frota, Fábrica, Compras e Comercial</h3>
+    <p>A tela Scanner passou a aceitar o leitor de QR por USB, além da câmera. Na Frota, salvar o cadastro do
+    veículo deixou de voltar o km, e a foto passou a abrir mesmo depois de muito tempo. A Ordem de Serviço da
+    Fábrica passou a gravar as datas e o resto do formulário. No Compras, a lixeira some da cotação que já
+    virou pedido. No Comercial, salvar um cliente que não existe mais passou a avisar, em vez de parecer que
+    salvou.</p>
+  </div>
+
+  <p>Também no mês: tudo o que se digita em qualquer formulário passou a ser gravado em maiúsculo, com acento (ficam
+  de fora e-mail, senha, site, lote e número de série); trocar de aba do navegador deixou de apagar as
+  quantidades digitadas na separação e na entrega; e a tela Materiais de clientes passou a mostrar os números
+  com vírgula.</p>
+
+  <h2>Relatórios das semanas</h2>
+  <ul>
+    <li>01/11 a 07/11 — correção da validade do lote, aviso na nota, Compras → Materiais igual ao Almoxarifado
+      e o que está separado que não vai para outra requisição (arquivo <em>relatorio-semanal_2026-11-01_a_2026-11-07.pdf</em>)</li>
+    <li>08/11 a 14/11 — fornecedores de cada material com código e preço, cadastros passando para o Compras e
+      lotes que não podem sair (arquivo <em>relatorio-semanal_2026-11-08_a_2026-11-14.pdf</em>)</li>
+    <li>15/11 a 21/11 — filtros da Fila de separação, busca da entrega na devolução, cadastro a completar no
+      Compras e CA do EPI (arquivo <em>relatorio-semanal_2026-11-15_a_2026-11-21.pdf</em>)</li>
+    <li>22/11 a 28/11 — foto do fornecedor, Fila que divide as prateleiras, separação de duas prateleiras e
+      entrega que confere tudo antes de dar baixa (arquivo <em>relatorio-semanal_2026-11-22_a_2026-11-28.pdf</em>)</li>
+    <li>29/11 a 05/12 — leitor de QR por USB, Frota, Ordem de Serviço da Fábrica e entrega com prateleira
+      bloqueada; os dias de dezembro contam no mês de dezembro (arquivo <em>relatorio-semanal_2026-11-29_a_2026-12-05.pdf</em>)</li>
+  </ul>
+</main>
+</body>
+</html>
