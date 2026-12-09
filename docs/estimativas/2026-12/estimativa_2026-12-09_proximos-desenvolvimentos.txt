@@ -1,0 +1,29 @@
+*Planejamento — próximos desenvolvimentos (Compras, Almoxarifado e Frota)*
+_09/12/2026_
+
+*1. Compras: histórico de preços do material na ordem certa*
+No cadastro do material, pedidos e cotações antigos gravados sem data caem hoje no fim do histórico de preços e aparecem sem data. Eles passam a usar a data em que foram lançados, e preços antigos gravados de forma ilegível deixam de aparecer como valor quebrado.
+Tempo estimado: *45min*
+
+*2. Compras: máscara de CNPJ na janela do grupo homologado*
+Na tela de um grupo de fornecedores homologados, a janela Editar fornecedor aceita o CNPJ como texto livre. O campo passa a se formatar sozinho enquanto se digita, igual à ficha do fornecedor.
+Tempo estimado: *45min*
+
+*3. Almoxarifado: entrega de material com lote e saldo negativo, com a prateleira padrão bloqueada*
+No último caso que sobrou, a entrega ainda tira parte das peças do estoque e só depois recusa o resto. Ela passa a recusar antes de tirar qualquer peça, igual aos outros casos já corrigidos.
+Tempo estimado: *1h30*
+
+*4. Almoxarifado: janela de entrega com série de um lote esvaziado na mesma entrega*
+Quando outro item da mesma entrega esvazia o lote, a janela ainda sugere a série desse lote, e a entrega recusa. A janela passa a sugerir só o que pode sair.
+Tempo estimado: *1h*
+
+*5. Frota: status da manutenção conferido ao salvar*
+A manutenção passa a aceitar só os status Agendada, Em andamento e Concluída, com aviso quando vier outro valor.
+Tempo estimado: *45min*
+
+*6. Frota: portal do motorista com a lista de veículos atualizada*
+Ao abrir a saída no portal do motorista, a lista de veículos é lida de novo, para não oferecer um veículo que entrou em manutenção com a tela aberta.
+Tempo estimado: *30min*
+
+*Total estimado: 5h15*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
