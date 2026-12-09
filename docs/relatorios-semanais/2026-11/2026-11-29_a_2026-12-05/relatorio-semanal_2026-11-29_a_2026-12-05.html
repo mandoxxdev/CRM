@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório da semana — Semana de 29/11 a 05/12/2026</title>
+<style>
+  :root { --tinta:#1f2a37; --suave:#5b6675; --linha:#e3e7ec; --fundo:#ffffff; --cartao:#f6f8fa; --tela:#2f80ed; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fundo); color:var(--tinta); font:16px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:21px; margin:40px 0 12px; border-bottom:2px solid var(--linha); padding-bottom:6px; }
+  h3 { font-size:17px; margin:24px 0 6px; }
+  .sub { color:var(--suave); margin:0 0 24px; }
+  .resumo { background:var(--cartao); border-left:4px solid var(--tela); padding:16px 20px; border-radius:6px; font-size:17px; }
+  .item { border:1px solid var(--linha); border-radius:8px; padding:16px 20px; margin:16px 0; }
+  .item p { margin:6px 0; } .rotulo { font-weight:600; color:var(--suave); }
+  table { border-collapse:collapse; width:100%; font-size:15px; } td, th { border-bottom:1px solid var(--linha); padding:8px; text-align:left; }
+  td:last-child, th:last-child { white-space:nowrap; }
+  figure { margin:12px 0; } figure img { width:100%; border:1px solid var(--linha); border-radius:6px; }
+  figure.estreita img { width:auto; max-width:100%; }
+  figcaption { color:var(--suave); font-size:14px; }
+  @media print { main { padding:0; } h2, h3 { break-after:avoid; } tr { break-inside:avoid; } .item { break-inside:avoid; } figure { break-inside:avoid; } figure img { width:auto; max-width:100%; max-height:90mm; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>O que foi feito no sistema nesta semana</h1>
+  <p class="sub">Semana de 29/11 a 05/12/2026 · CRM GMP Industriais</p>
+
+  <p class="resumo">No Compras, dá para comparar cotações lado a lado, imprimir ou levar a comparação para o Excel, e ver o último
+  preço comprado de cada material no pedido e na cotação. Por baixo, a entrega do almoxarifado passou a recusar, antes de tirar
+  qualquer peça do estoque, o que está numa prateleira bloqueada, e as telas e mensagens do almoxarifado passaram a mostrar os
+  números com vírgula. Foram 31h15 de trabalho: quase metade no almoxarifado, o resto no Compras, na Frota, na Ordem de Serviço
+  da Fábrica e no Comercial.</p>
+
+  <h2>O que você já pode ver na tela</h2>
+
+  <div class="item">
+    <h3>Comparar cotações lado a lado</h3>
+    <p><span class="rotulo">Onde:</span> Compras → Cotações → marque de 2 a 6 cotações → Comparar cotações</p>
+    <p><span class="rotulo">Antes:</span> para saber qual fornecedor tinha o melhor preço, era preciso abrir cada cotação e anotar
+    os valores à parte.</p>
+    <p><span class="rotulo">Agora:</span> as cotações aparecem em colunas, uma linha por material, e o menor preço de cada material
+    vem destacado em verde. A cotação vencida ganha um aviso. A comparação pode ser impressa ou levada para o Excel, e nada é
+    gravado: é só consulta.</p>
+    <figure><img src="prints/comparar-cotacoes.png" alt="Tela Comparar cotações com três fornecedores">
+    <figcaption>Três cotações dos mesmos rolamentos: o menor preço de cada um aparece em verde.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Último preço comprado no pedido e na cotação</h3>
+    <p><span class="rotulo">Onde:</span> Compras → Pedidos de Compra e Compras → Cotações, na lista de itens</p>
+    <p><span class="rotulo">Antes:</span> ao digitar o valor de um item, quem comprava não via quanto tinha pago da última vez.</p>
+    <p><span class="rotulo">Agora:</span> embaixo do valor unitário aparece o último preço pago, o fornecedor, o pedido e a data. O
+    botão <b>Usar</b> copia esse preço para o item, e um preço muito diferente do comum ganha um aviso.</p>
+    <figure><img src="prints/cotacao-ultimo-preco.png" alt="Itens da cotação com o último preço comprado embaixo do valor">
+    <figcaption>Cada rolamento mostra o último preço pago, de quem e quando.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Avisos de CNPJ e de e-mail no cadastro do fornecedor</h3>
+    <p><span class="rotulo">Onde:</span> Compras → Fornecedores → editar um fornecedor (também pela tela Fornecedores homologados)</p>
+    <p><span class="rotulo">Antes:</span> um CNPJ com dígito errado, um CNPJ que já existia em outro fornecedor ou um e-mail
+    incompleto eram gravados sem nenhum aviso.</p>
+    <p><span class="rotulo">Agora:</span> o campo avisa na hora, embaixo, para conferir antes de salvar. O aviso não impede o
+    salvar.</p>
+    <figure><img src="prints/fornecedor-avisos.png" alt="Cadastro do fornecedor com aviso de CNPJ inválido e de e-mail fora do formato">
+    <figcaption>CNPJ com dígito errado e e-mail sem o final: os dois campos avisam.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Leitor de QR por USB</h3>
+    <p><span class="rotulo">Onde:</span> Almoxarifado → Scanner, e em qualquer tela do sistema</p>
+    <p><span class="rotulo">Antes:</span> a etiqueta só era lida pela câmera do celular. Um leitor de mesa ou de pistola não
+    funcionava em nenhuma tela.</p>
+    <p><span class="rotulo">Agora:</span> a tela Scanner tem o campo <b>Leitor de QR</b>, sempre pronto: é só ler a etiqueta e a
+    tela do item abre. Em qualquer outra tela, com o cursor fora dos campos, a leitura também abre a etiqueta. Se o leitor estiver
+    com o Caps Lock ligado, a leitura é corrigida e aparece um aviso. Falta testar com o aparelho de verdade, quando ele chegar.</p>
+    <figure class="estreita"><img src="prints/scanner-leitor-usb.png" alt="Tela Scanner com o campo Leitor de QR">
+    <figcaption>O campo Leitor de QR fica em cima, mesmo quando a câmera não está disponível.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Frota: concluir a manutenção libera o veículo</h3>
+    <p><span class="rotulo">Onde:</span> Frota → Manutenções</p>
+    <p><span class="rotulo">Antes:</span> o veículo levado para a oficina continuava parado no sistema mesmo depois de a manutenção
+    terminar, e a lista não dizia se a manutenção estava em andamento ou concluída.</p>
+    <p><span class="rotulo">Agora:</span> concluir a manutenção devolve o veículo para Ativo, a lista mostra a coluna
+    <b>Status</b> e, ao salvar, a tela avisa o que acontece com o veículo.</p>
+    <figure><img src="prints/frota-manutencoes.png" alt="Lista de manutenções da Frota com a coluna Status">
+    <figcaption>A lista de manutenções com a coluna Status.</figcaption></figure>
+  </div>
+
+  <h2>O que foi feito por baixo — e por que importa</h2>
+  <p>Parte do trabalho não muda a aparência das telas: é o “motor” que faz as contas e guarda as informações. Quando ele erra, o
+  erro aparece depois, em forma de estoque que não bate ou de material que some. Esta semana, no motor:</p>
+
+  <div class="item">
+    <h3>A entrega não tira peça de prateleira bloqueada</h3>
+    <p><span class="rotulo">O problema:</span> uma peça separada para uma requisição podia estar numa prateleira que depois foi
+    bloqueada (por avaria, por inventário). Em alguns casos (entrega em duas vezes, dois itens do mesmo material, lote ou número
+    de série guardado só ali, material que aceita saldo negativo) a entrega tirava parte das peças e só depois recusava o resto.
+    O estoque ficava pela metade, sem a entrega concluída.</p>
+    <p><span class="rotulo">O que foi feito:</span> a entrega confere tudo antes de tirar qualquer peça e, se algo não pode sair,
+    recusa de uma vez, dizendo o motivo. A janela de entrega já sugere só o que pode sair, e a peça separada de outra prateleira
+    fica guardada para a requisição.</p>
+    <p><span class="rotulo">O que isso evita:</span> é como o caixa que só passa a compra depois de conferir que todos os itens
+    estão no carrinho, em vez de cobrar metade e descobrir no fim que faltava um.</p>
+  </div>
+
+  <div class="item">
+    <h3>Números com vírgula e telas que dizem de onde a peça saiu</h3>
+    <p><span class="rotulo">O problema:</span> quantidades fracionadas apareciam com ponto (2.5 em vez de 2,5) em várias telas e
+    mensagens do almoxarifado. O extrato do material não dizia de qual prateleira as peças tinham saído, e um ajuste de estoque
+    mostrava o novo total em vez de quanto tinha tirado ou posto.</p>
+    <p><span class="rotulo">O que foi feito:</span> as Requisições, o Recebimento, as Inspeções, as Devoluções, o Extrato, a tela
+    Movimentações, o painel inicial, o relatório Histórico de movimentações e as mensagens de recusa passaram a usar vírgula e o
+    nome certo de cada tipo de lançamento. O extrato e o relatório mostram de onde as peças saíram, o detalhe da requisição mostra
+    o projeto, e o ajuste mostra quanto mudou.</p>
+    <p><span class="rotulo">O que isso evita:</span> leitura errada de quantidade (2.500 parece dois mil e quinhentos) e dúvida
+    sobre de onde saiu o material.</p>
+  </div>
+
+  <div class="item">
+    <h3>Compras: fornecedor inativo fora do pedido e da cotação</h3>
+    <p><span class="rotulo">O problema:</span> um fornecedor desativado ainda aparecia na lista ao fazer um pedido ou uma cotação,
+    e a cotação que já tinha virado pedido ainda mostrava a lixeira.</p>
+    <p><span class="rotulo">O que foi feito:</span> o pedido e a cotação passaram a oferecer só fornecedores ativos e a recusar um
+    inativo (o que já estava gravado continua). A lixeira some da cotação que já gerou pedido.</p>
+    <p><span class="rotulo">O que isso evita:</span> comprar de quem não fornece mais e apagar a cotação que deu origem a um pedido.</p>
+  </div>
+
+  <div class="item">
+    <h3>Frota: o cadastro do veículo não desfaz o que mudou</h3>
+    <p><span class="rotulo">O problema:</span> com o cadastro do veículo aberto, se o km ou o status mudassem por outra tela (um
+    abastecimento, uma manutenção), salvar o cadastro voltava o valor antigo. A foto de uma tela aberta havia horas não subia, e
+    km, datas e CEP aceitavam valores errados.</p>
+    <p><span class="rotulo">O que foi feito:</span> salvar o cadastro mantém o km, o horímetro e o status atuais. A foto passou a
+    subir mesmo com a tela aberta há muito tempo. O km recusa texto, os relatórios recusam data de início depois da data de fim, e
+    o CEP da empresa é conferido.</p>
+    <p><span class="rotulo">O que isso evita:</span> veículo com km voltando para trás e relatório de período impossível.</p>
+  </div>
+
+  <div class="item">
+    <h3>Ordem de Serviço da Fábrica e Comercial gravam o que mostram</h3>
+    <p><span class="rotulo">O problema:</span> ao criar ou editar a Ordem de Serviço, parte do que era preenchido (as datas,
+    entre outros campos) não era gravada. O botão Salvar da tela de detalhes não gravava nada, e o lembrete de proposta no
+    calendário de Atividades abria outra coisa. No Comercial, salvar um cliente que já tinha sido apagado parecia dar certo.</p>
+    <p><span class="rotulo">O que foi feito:</span> a Ordem de Serviço grava tudo o que foi preenchido, recusa data com ano
+    errado e sai no documento com a assinatura do responsável. O Salvar dos detalhes grava, o lembrete abre só o lembrete, e o
+    Comercial avisa quando o cadastro não existe mais.</p>
+    <p><span class="rotulo">O que isso evita:</span> perder o que foi digitado achando que estava salvo.</p>
+  </div>
+
+  <p>Também: na inspeção, um instrumento de medição perdido, avariado, em manutenção ou bloqueado deixou de poder ser usado para
+  medir.</p>
+
+  <h2>Tempo gasto</h2>
+  <table>
+    <tr><th>O que foi feito</th><th>Tempo</th></tr>
+    <tr><td>Almoxarifado: entrega com prateleira bloqueada</td><td>9h</td></tr>
+    <tr><td>Almoxarifado: vírgula, nomes e origem das peças nas telas, relatórios e mensagens; instrumentos na inspeção</td><td>8h45</td></tr>
+    <tr><td>Almoxarifado: leitor de QR por USB</td><td>1h30</td></tr>
+    <tr><td>Compras: comparar cotações, último preço comprado e avisos no fornecedor</td><td>5h15</td></tr>
+    <tr><td>Frota: manutenção, km, status, foto e datas</td><td>4h15</td></tr>
+    <tr><td>Ordem de Serviço da Fábrica, calendário de Atividades e Comercial</td><td>2h30</td></tr>
+    <tr><th>Total</th><th>31h15</th></tr>
+  </table>
+  <p>O tempo inclui entender o pedido, fazer, testar e conferir.</p>
+
+  <h2>Quer conferir?</h2>
+  <ol>
+    <li>Abra <b>Compras → Cotações</b>, marque COT-2026-041, COT-2026-044 e COT-2026-045 e clique em <b>Comparar cotações</b>: o
+    menor preço de cada rolamento aparece em verde. Teste <b>Imprimir</b> e <b>Exportar Excel</b>.</li>
+    <li>Ainda em <b>Cotações</b>, abra a COT-2026-044: embaixo do valor de cada item aparece o último preço comprado. Clique em
+    <b>Usar</b> para copiar o preço.</li>
+    <li>Em <b>Compras → Fornecedores</b>, edite um fornecedor e digite no CNPJ 12.345.678/0001-00: aparece o aviso de CNPJ
+    inválido. Clique em <b>Cancelar</b> para não gravar.</li>
+    <li>Abra <b>Almoxarifado → Scanner</b>: o campo <b>Leitor de QR</b> já vem com o cursor. Cole o link de uma etiqueta e
+    aperte Enter: a tela do item abre.</li>
+    <li>Em <b>Frota → Manutenções</b>, edite uma manutenção em andamento e mude para concluída: o veículo volta para Ativo em
+    <b>Veículos</b>.</li>
+  </ol>
+</main>
+</body>
+</html>
