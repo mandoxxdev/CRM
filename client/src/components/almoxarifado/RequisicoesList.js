@@ -563,6 +563,10 @@ const serieNaoSai = (s) => serieImpedida(s) || serieSoNaBloqueada(s);
 const rotuloSerieSoNaBloqueada = (s) => ` · lote ${s.lote_codigo} — só em prateleira bloqueada: não sai`;
 const FRASE_SERIES_SO_NA_BLOQUEADA = 'Séries de lote guardado só em prateleira bloqueada vêm apagadas: só saem depois que a prateleira for '
   + 'desbloqueada na tela Localizações.';
+// Etapa 326 (D (289) 2, B1708; RN-326.04..07): a série de um lote cujas peças em prateleira livre já saem por um item ACIMA da mesma entrega.
+const rotuloSerieLoteEsvaziado = (s) => ` · lote ${s.lote_codigo} — o que está em prateleira livre já sai por um item acima: não sai`;
+const FRASE_SERIES_LOTE_ESVAZIADO = 'Séries de lote cujas peças em prateleira livre já saem por um item acima desta entrega vêm apagadas: o resto '
+  + 'do lote está em prateleira bloqueada. Escolha séries de outro lote, ou desmarque as do item acima.';
 
 // Etapa 60 (RN-01/04): o máximo separável que a tela conhece, na mesma régua do servidor:
 // base = min(pendente de separação, saldo − o que OUTROS itens do mesmo material separam nesta
@@ -1592,6 +1596,28 @@ const RequisicoesList = () => {
     return { visiveis, escolhidas, falhou: info.falhou, lotesMisturados: lotesEscolhidos.size > 1 };
   };
 
+  // Etapa 326 (D (289) 2, B1708; RN-326.04..07): o item que sai pelo lote das séries (sem prateleira escolhida e sem a parte da separação — o
+  // pedaço "só pelo lote" da entrega) tira do lote primeiro as prateleiras livres, na ordem dos itens, qualquer que seja a série. A série do lote
+  // cujo livre (`lote_saldo_livre`, da listagem) os itens ACIMA do mesmo material, nesse mesmo caminho, já levam inteiro — e que tem peça em
+  // prateleira bloqueada — acharia só a bloqueada: a porta recusa. Conservadora: só conta o que esses itens certamente levam (as séries
+  // marcadas de um lote só); item com prateleira escolhida ou com a parte da separação não entra (D (326) 1). Sem o campo: como antes.
+  const saiPeloLoteDasSeries = (i) => !lerValorOrigem(origensEntrega[i.id]?.valor) && (!temPlanejada(i) || !!origensEntrega[i.id]?.automatico);
+  const serieDeLoteEsvaziado = (item, serie) => {
+    if (!serie || !serie.lote_id || typeof serie.lote_saldo_livre !== 'number' || serieNaoSai(serie)) return false;
+    if (!(Number(serie.lote_saldo_positivo) - serie.lote_saldo_livre > 1e-9)) return false; // sem peça em prateleira bloqueada
+    if (!saiPeloLoteDasSeries(item)) return false;
+    const doMaterial = (detalhe?.itens || []).filter((o) => Number(o.material_id) === Number(item.material_id));
+    const pos = doMaterial.findIndex((o) => o.id === item.id);
+    const loteDe = new Map((seriesEntrega[item.material_id]?.series || []).map((s) => [Number(s.id), Number(s.lote_id) || null]));
+    const levado = doMaterial.slice(0, Math.max(0, pos)).reduce((soma, o) => {
+      if (!saiPeloLoteDasSeries(o)) return soma;
+      const esc = seriesDoItem(o)?.escolhidas || [];
+      if (!esc.length || esc.some((id) => loteDe.get(Number(id)) !== Number(serie.lote_id))) return soma;
+      return soma + esc.length;
+    }, 0);
+    return levado > 1e-9 && serie.lote_saldo_livre - levado <= 1e-9;
+  };
+
   // Confirmar só com cada item serializado (com quantidade > 0) tendo EXATAMENTE a quantidade.
   const entregaSeriesPendente = () => (detalhe?.itens || []).some((i) => {
     if (maxQtdEntrega(i) <= 0) return false;
@@ -1601,6 +1627,8 @@ const RequisicoesList = () => {
     if (!s) return false;
     if (s.carregando) return true;
     if (s.lotesMisturados) return true;
+    // Etapa 326 (RN-326.06): a marcada cujo lote o item acima esvaziou trava o Confirmar (a porta recusaria).
+    if (s.visiveis.some((x) => s.escolhidas.includes(Number(x.id)) && serieDeLoteEsvaziado(i, x))) return true;
     return s.escolhidas.length !== qtd;
   });
 
@@ -3261,10 +3289,12 @@ const RequisicoesList = () => {
                                 const id = Number(serie.id);
                                 const marcada = s.escolhidas.includes(id);
                                 const impedida = serieNaoSai(serie); // Etapa 232 (B1524); Etapa 289 (B1687): ou o lote só em prateleira bloqueada
-                                const bloqueada = impedida || (!marcada && (escolhidasOutros.has(id) || s.escolhidas.length >= qtdEntregar));
+                                // Etapa 326 (RN-326.04/06): o lote esvaziado pelo item acima — apagada; a marcada fica desmarcável.
+                                const esvaziada = !impedida && !escolhidasOutros.has(id) && serieDeLoteEsvaziado(item, serie);
+                                const bloqueada = impedida || (!marcada && (esvaziada || escolhidasOutros.has(id) || s.escolhidas.length >= qtdEntregar));
                                 return (
                                   <label key={serie.id} style={{ fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: 4,
-                                    ...(impedida ? { opacity: 0.6 } : {}) }}
+                                    ...(impedida || esvaziada ? { opacity: 0.6 } : {}) }}
                                     title={escolhidasOutros.has(id) ? 'Já escolhida em outro item' : undefined}>
                                     <input type="checkbox" data-serie-id={id} checked={marcada} disabled={bloqueada}
                                       onChange={() => alternarSerie(item.id, id)} />
@@ -3275,6 +3305,11 @@ const RequisicoesList = () => {
                                     {impedida && (
                                       <span data-serie-situacao={id} style={{ color: 'var(--gmp-error)', fontSize: '0.7rem' }}>
                                         {serieImpedida(serie) ? rotuloSerieImpedida(serie) : rotuloSerieSoNaBloqueada(serie)}
+                                      </span>
+                                    )}
+                                    {esvaziada && (
+                                      <span data-serie-situacao={id} style={{ color: 'var(--gmp-error)', fontSize: '0.7rem' }}>
+                                        {rotuloSerieLoteEsvaziado(serie)}
                                       </span>
                                     )}
                                   </label>
@@ -3290,6 +3325,11 @@ const RequisicoesList = () => {
                           {s.visiveis.some(serieSoNaBloqueada) && (
                             <div id={`entrega-series-prateleira-bloqueada-${item.id}`} style={{ fontSize: '0.7rem', color: 'var(--gmp-text-light)', marginTop: 4 }}>
                               {FRASE_SERIES_SO_NA_BLOQUEADA}
+                            </div>
+                          )}
+                          {s.visiveis.some((x) => !serieNaoSai(x) && serieDeLoteEsvaziado(item, x)) && (
+                            <div id={`entrega-series-lote-esvaziado-${item.id}`} style={{ fontSize: '0.7rem', color: 'var(--gmp-text-light)', marginTop: 4 }}>
+                              {FRASE_SERIES_LOTE_ESVAZIADO}
                             </div>
                           )}
                           {s.lotesMisturados && (

@@ -59,7 +59,16 @@ async function listarSeriesDoMaterial(db, materialId, { status } = {}) {
                WHERE es.material_id = s.material_id AND es.lote_id = lt.id AND es.quantidade > ${FOLGA} AND COALESCE(lb.bloqueada, 0) = 1)
                AND NOT EXISTS (SELECT 1 FROM estoque_saldo_almoxarifado es LEFT JOIN localizacoes_almoxarifado lv ON lv.id = es.localizacao_id
                WHERE es.material_id = s.material_id AND es.lote_id = lt.id AND es.quantidade > ${FOLGA} AND COALESCE(lv.bloqueada, 0) = 0)
-             THEN 1 ELSE 0 END AS lote_so_em_prateleira_bloqueada
+             THEN 1 ELSE 0 END AS lote_so_em_prateleira_bloqueada,
+           -- Etapa 326 (D (289) 2, B1708; RN-326.01): quanto do lote esta em prateleira LIVRE (a linha sem endereco conta como livre; so as
+           -- linhas com saldo > folga, a negativa nao conta) — o que a saida pelo lote sem endereco tira primeiro. A janela de entrega desconta
+           -- o que os itens anteriores da mesma entrega levam do lote e apaga a serie do item que acharia so a bloqueada. Null sem lote e no
+           -- material que aceita saldo negativo (o motor nao confere o endereco do lote).
+           CASE WHEN lt.id IS NULL OR COALESCE(mt.permite_saldo_negativo, 0) = 1
+               OR (SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global') = '1' THEN NULL
+             ELSE (SELECT COALESCE(SUM(es.quantidade), 0) FROM estoque_saldo_almoxarifado es LEFT JOIN localizacoes_almoxarifado lv
+               ON lv.id = es.localizacao_id WHERE es.material_id = s.material_id AND es.lote_id = lt.id AND es.quantidade > ${FOLGA}
+               AND COALESCE(lv.bloqueada, 0) = 0) END AS lote_saldo_livre
       FROM series_almoxarifado s
       LEFT JOIN materiais_almoxarifado mt ON mt.id = s.material_id
       LEFT JOIN lotes_almoxarifado lt ON lt.id = s.lote_id
@@ -71,6 +80,7 @@ async function listarSeriesDoMaterial(db, materialId, { status } = {}) {
     lote_esta_impedido: Number(r.lote_esta_impedido) === 1,
     lote_vencido_sem_liberacao: Number(r.lote_vencido_sem_liberacao) === 1,
     lote_so_em_prateleira_bloqueada: Number(r.lote_so_em_prateleira_bloqueada) === 1, // Etapa 289 (B1687)
+    lote_saldo_livre: r.lote_saldo_livre == null ? null : Number(r.lote_saldo_livre), // Etapa 326 (B1708)
   }));
 }
 
