@@ -29,6 +29,7 @@
 const { getPerfilFromUser } = require('../almoxarifado/permissions');
 const { isModuleAdmin, isSystemAdmin, parseAdminModulos } = require('../systemPermissions');
 const { temSaldoInicial } = require('../almoxarifado/materialService');
+const { podeAprovarPedido } = require('./aprovacaoDoPedido');
 
 const ACOES_DO_CADASTRO = ['criar_material', 'editar_material'];
 
@@ -52,6 +53,9 @@ function exigir(acoes) {
 function minhasPermissoes(user) {
   const acoes = {};
   for (const acao of ACOES_DO_CADASTRO) acoes[acao] = pode(user, acao);
+  // Etapa 320 (RN-320.03): a tela do pedido le daqui se mostra Aprovado/Rejeitado no select. NAO entra em `ACOES_DO_CADASTRO`
+  // (a `leitura` e a `escrita` do cadastro de material continuam so com as duas). Quem decide e o servidor (`aprovacaoDoPedido`).
+  acoes.aprovar_pedido = podeAprovarPedido(user);
   return { perfil: getPerfilFromUser(user), acoes };
 }
 

@@ -51,7 +51,7 @@ const LITERAL_403 = 'Sem permissão para esta operação';
   await test('[admin do Compras] minhas-permissoes: cria e edita; o perfil do almoxarifado continua PRODUCAO', async () => {
     for (const u of [ADMIN_COMPRAS, ADMIN_COMPRAS_TEXTO]) {
       const r = await as(u, () => request(app).get('/api/compras/materiais/aux/minhas-permissoes'));
-      assert.deepStrictEqual(r.body, { perfil: 'PRODUCAO', acoes: { criar_material: true, editar_material: true } });
+      assert.deepStrictEqual(r.body, { perfil: 'PRODUCAO', acoes: { criar_material: true, editar_material: true, aprovar_pedido: true } });
     }
   });
 

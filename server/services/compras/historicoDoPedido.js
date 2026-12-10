@@ -228,12 +228,18 @@ const CAMPOS_CRUS = {
 };
 const CRUS_ESCONDIDOS = new Set(['pedido_item_id', 'movimentacao_id', 'recebimento_id']);
 
+// Etapa 320 (RN-320.04): a linha que PoE o pedido em aprovado/rejeitado diz "Pedido aprovado"/"Pedido rejeitado" — pelo PUT
+// (`EDICAO`, chave `Status` com o rotulo) ou pelo PATCH (`STATUS_MANUAL_ALTERADO`, chave crua `status`).
+const ROTULO_DA_APROVACAO = { aprovado: 'Pedido aprovado', rejeitado: 'Pedido rejeitado' };
+const rotuloDaAprovacao = (status) => (status ? ROTULO_DA_APROVACAO[String(status).trim().toLowerCase()] || null : null);
+
 function rotuloDaLinha(acao, novos) {
   if (acao === 'CRIACAO') return 'Pedido criado';
-  if (acao === 'EDICAO') return 'Pedido alterado';
+  if (acao === 'EDICAO') return rotuloDaAprovacao(novos && novos.Status) || 'Pedido alterado';
   if (acao === 'EXCLUSAO') return 'Pedido excluído';
   if (acao === 'STATUS_MANUAL_ALTERADO') {
-    return novos && String(novos.status || '').toLowerCase() === 'cancelado' && novos.motivo ? 'Pedido cancelado' : 'Status alterado';
+    if (novos && String(novos.status || '').toLowerCase() === 'cancelado' && novos.motivo) return 'Pedido cancelado';
+    return rotuloDaAprovacao(novos && novos.status) || 'Status alterado';
   }
   if (acao === 'STATUS_AUTOMATICO_RECEBIDO') return 'Pedido fechado pelo recebimento';
   if (acao === 'STATUS_AUTOMATICO_REABERTO') return 'Pedido reaberto pelo estorno de uma entrada';

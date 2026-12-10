@@ -102,12 +102,12 @@ const LITERAL_403 = 'Sem permissão para esta operação';
   await test('[minhas-permissoes] responde o que a tela pode mostrar, sem 403 para quem nao pode', async () => {
     const c = await as(COMPRADOR, () => request(app).get('/api/compras/materiais/aux/minhas-permissoes'));
     assert.strictEqual(c.status, 200);
-    assert.deepStrictEqual(c.body, { perfil: 'PRODUCAO', acoes: { criar_material: false, editar_material: false } });
+    assert.deepStrictEqual(c.body, { perfil: 'PRODUCAO', acoes: { criar_material: false, editar_material: false, aprovar_pedido: false } });
     // Etapa 193 (RN-193.03): o Almoxarife nao cadastra mais pelo Compras; o administrador do Compras sim.
     const a = await as(ALMOXARIFE, () => request(app).get('/api/compras/materiais/aux/minhas-permissoes'));
-    assert.deepStrictEqual(a.body, { perfil: 'ALMOXARIFE', acoes: { criar_material: false, editar_material: false } });
+    assert.deepStrictEqual(a.body, { perfil: 'ALMOXARIFE', acoes: { criar_material: false, editar_material: false, aprovar_pedido: false } });
     const ac = await as(ADMIN_COMPRAS, () => request(app).get('/api/compras/materiais/aux/minhas-permissoes'));
-    assert.deepStrictEqual(ac.body, { perfil: 'PRODUCAO', acoes: { criar_material: true, editar_material: true } });
+    assert.deepStrictEqual(ac.body, { perfil: 'PRODUCAO', acoes: { criar_material: true, editar_material: true, aprovar_pedido: true } });
   });
 
   // ══ Incluir ═══════════════════════════════════════════════════════════════════════════════════════════════════

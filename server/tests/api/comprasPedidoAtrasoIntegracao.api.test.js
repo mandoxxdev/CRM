@@ -419,7 +419,8 @@ function diasDeHoje(n) {
       'fixture: o pedido tinha de estar atrasado de novo depois do 9a');
 
     // Etapa 317 (RN-317.04): era `cancelado`, que esta porta nao poe mais (so o `cancelarPedido`, com motivo); `rejeitado` tambem sai do atraso.
-    const r = await pedidoCompraService.alterarStatusPedido(db, HIST.id, 'rejeitado');
+    // Etapa 320 (RN-320.01): rejeitar e so de quem aprova - o servico recebe o usuario (sem usuario, recusa).
+    const r = await pedidoCompraService.alterarStatusPedido(db, HIST.id, 'rejeitado', ADMIN);
     assert.deepStrictEqual(r, { id: HIST.id, numero: HIST.numero, status: 'rejeitado' }, JSON.stringify(r));
     assert.strictEqual((await naLista('', HIST.id)).atrasado, 0,
       'o servico nao tirou o pedido do atraso');

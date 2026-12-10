@@ -103,7 +103,17 @@ const STATUS = [
   { valor: 'cancelado', label: 'Cancelado' },
 ];
 
-const LITERAL_SEM_ITEM = 'Inclua ao menos um item no pedido de compra';
+/**
+ * Etapa 320 (RN-320.03, B127) — aprovar ou rejeitar é só de quem aprova pedidos de compra (administrador do Compras ou do sistema;
+ * `aprovar_pedido` de `minhas-permissoes`). Para quem não aprova, o select esconde Aprovado/Rejeitado — a não ser o status já gravado
+ * no pedido aberto, que o servidor aceita reescrever — e diz por quê. O servidor decide nas três portas; a tela só evita a viagem.
+ * O pedido rejeitado abre com a faixa que diz o caminho de volta: corrigir e pôr em Pendente.
+ */
+const STATUS_DA_APROVACAO = ['aprovado', 'rejeitado'];
+export const LITERAL_SO_QUEM_APROVA_TELA = 'Aprovar ou rejeitar é só para quem aprova pedidos de compra (administrador do Compras).';
+export const LITERAL_PEDIDO_REJEITADO = 'Pedido rejeitado — corrija o que for preciso e volte o status para Pendente para pedir nova aprovação.';
+
+const LITERAL_SEM_ITEM ='Inclua ao menos um item no pedido de compra';
 const LITERAL_AVISO_PRECO = 'Sem preço o custo médio do material não é alimentado no recebimento.';
 
 /**
@@ -431,6 +441,11 @@ const PedidoCompraForm = () => {
   // servidor, e a recusa dele aparece dentro da janela).
   const [novoMaterialAberto, setNovoMaterialAberto] = useState(false);
   const [podeCriarMaterial, setPodeCriarMaterial] = useState(null);
+  // Etapa 320 (RN-320.03, B127): `aprovar_pedido` do mesmo `minhas-permissoes`. `null` = nao respondeu ou falhou -> o select mostra
+  // Aprovado/Rejeitado (falha ABERTA: quem decide e o servidor, que recusa com a literal). `statusGravado` e o status do pedido
+  // aberto para edicao: reescreve-lo passa no servidor, entao ele continua no select mesmo para quem nao aprova.
+  const [podeAprovar, setPodeAprovar] = useState(null);
+  const [statusGravado, setStatusGravado] = useState(null);
   // Etapa 171 (RN-171.01): a OS do cabecalho. `''` = compra para estoque.
   const [osId, setOsId] = useState('');
   const [ordensServico, setOrdensServico] = useState([]);
@@ -525,6 +540,7 @@ const PedidoCompraForm = () => {
       .then((res) => {
         const acoes = res && res.data && res.data.acoes;
         if (vivo && acoes && typeof acoes.criar_material === 'boolean') setPodeCriarMaterial(acoes.criar_material);
+        if (vivo && acoes && typeof acoes.aprovar_pedido === 'boolean') setPodeAprovar(acoes.aprovar_pedido);
       })
       .catch(() => { /* falha aberta: o botao fica, o servidor decide */ });
     return () => { vivo = false; };
@@ -627,6 +643,7 @@ const PedidoCompraForm = () => {
         setDataPedido((p.data_pedido || '').slice(0, 10));
         setPrevisaoEntrega((p.previsao_entrega || '').slice(0, 10));
         setStatus(p.status || 'pendente');
+        setStatusGravado(p.status || null);
         setCancelamento(p.status === 'cancelado' ? p : null);
         setObservacoes(p.observacoes || '');
         // `=== 1` estrito: o contrato é NÚMERO 0|1 (o SQLite não tem boolean). Um `Boolean(p.x)`
@@ -1065,6 +1082,11 @@ const PedidoCompraForm = () => {
               {textoDoCancelamento(cancelamento)}
             </p>
           )}
+          {statusGravado === 'rejeitado' && (
+            <p data-testid="aviso-rejeitado" role="note" style={{ color: '#c0392b', fontWeight: 600 }}>
+              {LITERAL_PEDIDO_REJEITADO}
+            </p>
+          )}
           {soStatus && (
             <p data-testid="aviso-so-status" role="alert" style={{ color: '#b9770e' }}>
               {LITERAL_SO_STATUS}
@@ -1177,8 +1199,13 @@ const PedidoCompraForm = () => {
                   onChange={(ev) => setStatus(ev.target.value)}
                   className="filter-select"
                 >
-                  {STATUS.filter((s) => s.valor !== 'cancelado' || cancelamento).map((s) => <option key={s.valor} value={s.valor}>{s.label}</option>)}
+                  {STATUS.filter((s) => (s.valor !== 'cancelado' || cancelamento)
+                    && (podeAprovar !== false || !STATUS_DA_APROVACAO.includes(s.valor) || s.valor === statusGravado))
+                    .map((s) => <option key={s.valor} value={s.valor}>{s.label}</option>)}
                 </select>
+                {podeAprovar === false && (
+                  <small data-testid="aviso-so-quem-aprova" style={{ color: '#666', maxWidth: 260 }}>{LITERAL_SO_QUEM_APROVA_TELA}</small>
+                )}
               </label>
             </div>
 

@@ -117,6 +117,8 @@ const { can, getPerfilFromUser } = require('../almoxarifado/permissions');
 const { registrarAuditoria } = require('../almoxarifado/audit');
 // Etapa 319 (RN-319.01 a 05, B126): a trilha de criar, editar e excluir o pedido — o historico da tela.
 const historicoDoPedido = require('./historicoDoPedido');
+// Etapa 320 (RN-320.01, B127): aprovar/rejeitar so por quem aprova - a regua e a literal moram em `aprovacaoDoPedido.js`.
+const { assertSoQuemAprova } = require('./aprovacaoDoPedido');
 // Etapa 39 (RN-39.02): a conta do documento e a de `pedidoTotais.js` — implementador UNICO da
 // RN-03/04/05 da Etapa 32, restaurado IGUAL de `b3abc723` com os 22 testes. Ninguem soma por fora.
 const { calcularTotaisPedido } = require('./pedidoTotais');
@@ -852,6 +854,8 @@ async function criarPedido(db, dados, user) {
   if (querVincular && !can(user, 'gerenciar_reposicao')) throw erroPermissao(user, 'gerenciar_reposicao');
   // Etapa 317 (RN-317.04): pedido nao nasce cancelado — cancelar e pelo `cancelarPedido`, com motivo.
   assertNaoCancelaSemMotivo(dados.status);
+  // Etapa 320 (RN-320.01): pedido so nasce aprovado/rejeitado por quem aprova - antes de qualquer escrita.
+  assertSoQuemAprova(user, dados.status);
 
   await assertFornecedorAtivo(db, dados.fornecedor_id, FORNECEDOR_INATIVO_PEDIDO);
   // Etapa 171 (RN-171.02/03): a OS conferida ANTES de qualquer escrita, como o fornecedor.
@@ -996,6 +1000,8 @@ async function alterarStatusPedido(db, pedidoId, status, user = null) {
   if (!pedido) throw erro(PEDIDO_NAO_ENCONTRADO, 404);
   // Etapa 317 (RN-317.04): o PATCH nao cancela — so o `cancelarPedido`, com motivo.
   assertNaoCancelaSemMotivo(status, pedido.status);
+  // Etapa 320 (RN-320.01/02): o PATCH so aprova/rejeita por quem aprova; reescrever o mesmo status passa.
+  assertSoQuemAprova(user, status, pedido.status);
   // Etapa 122 (C255a, B788 — o core muda por decisao reversivel, letra B): a mudanca manual que MUDA o status limpa
   // `fechado_automaticamente_de` no mesmo UPDATE — o `recebido` (ou o que vier) passa a ser do comprador, e o estorno da nota
   // nao o desfaz. Reescrever o mesmo status mantem a coluna (o mesmo criterio da trilha abaixo: nao e decisao nova). Antes o
@@ -1109,6 +1115,8 @@ async function atualizarPedido(db, pedidoId, dados, user = null) {
   if (linhaRecebida || documentoVinculado) throw erro(jaTeveRecebimentoEdicao(pedido.numero));
   // Etapa 317 (RN-317.04): o PUT nao cancela; o pedido ja cancelado, editado com o mesmo status, passa.
   assertNaoCancelaSemMotivo(dados.status, pedido.status);
+  // Etapa 320 (RN-320.01/02): o PUT so MUDA para aprovado/rejeitado por quem aprova; o aprovado reescrito passa (B127).
+  assertSoQuemAprova(user, dados.status, pedido.status);
 
   await assertFornecedorAtivo(db, dados.fornecedor_id, FORNECEDOR_INATIVO_PEDIDO, pedido.fornecedor_id);
   // Etapa 171 (RN-171.04): colocar, trocar ou tirar a OS e por aqui, DEPOIS da guarda de recebimento acima (a OS nao

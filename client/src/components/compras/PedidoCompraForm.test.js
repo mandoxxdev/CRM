@@ -2593,3 +2593,67 @@ describe('Etapa 317 — cancelamento com motivo', () => {
     expect(textoDe('aviso-cancelado')).toMatch(/^Pedido cancelado em 10\/12\/2026,? \d{2}:30 por Compradora Ana — Motivo: Fornecedor sem prazo$/);
   });
 });
+
+// ── Etapa 320 (RN-320.03, B127) — Aprovado/Rejeitado no select so para quem aprova ─────────────────────────────────────────────
+describe('Etapa 320 — aprovacao so por quem aprova', () => {
+  // Literais escritas aqui, e nao importadas: importar afirmaria "a tela concorda consigo mesma".
+  const LITERAL_SO_QUEM_APROVA = 'Aprovar ou rejeitar é só para quem aprova pedidos de compra (administrador do Compras).';
+  const LITERAL_REJEITADO = 'Pedido rejeitado — corrija o que for preciso e volte o status para Pendente para pedir nova aprovação.';
+  const opcoes = () => [...porTestId('pedido-status').querySelectorAll('option')].map((o) => o.value);
+  let aprovar;
+  beforeEach(() => {
+    aprovar = undefined;
+    const getBase = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => {
+      if (url === '/compras/materiais/aux/minhas-permissoes') {
+        return aprovar === undefined
+          ? Promise.reject(new Error('fora do ar'))
+          : Promise.resolve({ data: { perfil: 'PRODUCAO', acoes: { criar_material: aprovar, editar_material: aprovar, aprovar_pedido: aprovar } } });
+      }
+      return getBase(url, cfg);
+    });
+  });
+
+  test('(320a) quem nao aprova: pedido novo sem Aprovado/Rejeitado no select, com o aviso de quem aprova', async () => {
+    aprovar = false;
+    await renderizarEm('/compras/pedidos/novo');
+    expect(opcoes()).toEqual(['pendente', 'em_analise', 'enviado', 'recebido']);
+    expect(textoDe('aviso-so-quem-aprova')).toBe(LITERAL_SO_QUEM_APROVA);
+  });
+
+  test('(320b) quem nao aprova, no pedido ja aprovado: Aprovado continua (o gravado), Rejeitado nao', async () => {
+    aprovar = false;
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(porTestId('pedido-status').value).toBe('aprovado');
+    expect(opcoes()).toContain('aprovado');
+    expect(opcoes()).not.toContain('rejeitado');
+  });
+
+  test('(320c) quem aprova ve Aprovado e Rejeitado, sem o aviso; falha do minhas-permissoes mostra os dois (falha aberta)', async () => {
+    aprovar = true;
+    await renderizarEm('/compras/pedidos/novo');
+    expect(opcoes()).toEqual(expect.arrayContaining(['aprovado', 'rejeitado']));
+    expect(porTestId('aviso-so-quem-aprova')).toBeNull();
+    act(() => root.unmount());
+    root = createRoot(container);
+
+    aprovar = undefined;
+    await renderizarEm('/compras/pedidos/novo');
+    expect(opcoes()).toEqual(expect.arrayContaining(['aprovado', 'rejeitado']));
+    expect(porTestId('aviso-so-quem-aprova')).toBeNull();
+  });
+
+  test('(320d) o pedido rejeitado abre com a faixa que diz o caminho de volta', async () => {
+    aprovar = false;
+    detalhe418 = { ...PEDIDO_418, status: 'rejeitado' };
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(textoDe('aviso-rejeitado')).toBe(LITERAL_REJEITADO);
+    expect(opcoes()).toContain('rejeitado');
+    expect(opcoes()).not.toContain('aprovado');
+    act(() => root.unmount());
+    root = createRoot(container);
+    detalhe418 = PEDIDO_418;
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(porTestId('aviso-rejeitado')).toBeNull();
+  });
+});

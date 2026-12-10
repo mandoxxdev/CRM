@@ -171,7 +171,7 @@ const ADMIN_MODULO_ALMOX = { id: 7, nome: 'Adm Modulo Almox', role: 'usuario', a
     const MAT = await material();
     for (const u of [ADMIN_COMPRAS, SUPER, ROLE_ADMIN]) {
       const p = await as(u, () => request(app).get('/api/compras/materiais/aux/minhas-permissoes'));
-      assert.deepStrictEqual(p.body.acoes, { criar_material: true, editar_material: true }, `${u.nome}: ${JSON.stringify(p.body)}`);
+      assert.deepStrictEqual(p.body.acoes, { criar_material: true, editar_material: true, aprovar_pedido: true }, `${u.nome}: ${JSON.stringify(p.body)}`);
       const l = await as(u, () => request(app).get('/api/compras/materiais/cadastro'));
       assert.strictEqual(l.status, 200, `${u.nome} lista: ${l.status}`);
       const c = await as(u, () => request(app).post('/api/compras/materiais/cadastro').send(corpo({ codigo: `OK-${u.id}` })));
@@ -186,7 +186,7 @@ const ADMIN_MODULO_ALMOX = { id: 7, nome: 'Adm Modulo Almox', role: 'usuario', a
     const antesArquivos = arquivos();
     for (const u of [ALMOXARIFE, ENGENHARIA, ADMIN_PERFIL_ALMOX, ADMIN_MODULO_ALMOX]) {
       const p = await as(u, () => request(app).get('/api/compras/materiais/aux/minhas-permissoes'));
-      assert.deepStrictEqual(p.body.acoes, { criar_material: false, editar_material: false }, `${u.nome}: ${JSON.stringify(p.body)}`);
+      assert.deepStrictEqual(p.body.acoes, { criar_material: false, editar_material: false, aprovar_pedido: false }, `${u.nome}: ${JSON.stringify(p.body)}`);
       const chamadas = [
         ['lista', () => request(app).get('/api/compras/materiais/cadastro')],
         ['clientes', () => request(app).get('/api/compras/materiais/aux/clientes')],
