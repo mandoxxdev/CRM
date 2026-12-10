@@ -494,8 +494,14 @@ const ERRO_STATUS = 'Dados inválidos — status: status do pedido inválido (us
     assert.strictEqual((await cabecalho(pedido.id)).status, 'pendente', 'o status invalido foi gravado');
     assert.strictEqual(await contarItens(pedido.id), 1, 'o PUT recusado pelo Zod substituiu as linhas');
 
+    // Etapa 317 (RN-317.04): `cancelado` saiu do laco — o PUT nao cancela (400 afirmado logo abaixo); cancelar e pelo
+    // `POST /:id/cancelar`, com motivo.
+    const cancelado = await request(app).put(`/api/compras/pedidos/${pedido.id}`)
+      .send(payload([{ material_id: materialIdA, quantidade: 5, valor_unitario: 2 }], { status: 'cancelado' }));
+    assert.strictEqual(cancelado.status, 400, `status cancelado: esperava 400, veio ${cancelado.status}`);
+    assert.strictEqual(cancelado.body.error, 'Para cancelar, use o botão Cancelar e informe o motivo.');
     // METADE POSITIVA: a transicao valida grava (senao "recusa todo status" passaria).
-    for (const bom of ['pendente', 'aprovado', 'rejeitado', 'em_analise', 'enviado', 'recebido', 'cancelado']) {
+    for (const bom of ['pendente', 'aprovado', 'rejeitado', 'em_analise', 'enviado', 'recebido']) {
       const r = await request(app).put(`/api/compras/pedidos/${pedido.id}`)
         .send(payload([{ material_id: materialIdA, quantidade: 5, valor_unitario: 2 }], { status: bom }));
       assert.strictEqual(r.status, 200, `status ${bom}: esperava 200, veio ${r.status} ${JSON.stringify(r.body)}`);

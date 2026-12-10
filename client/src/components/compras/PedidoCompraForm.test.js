@@ -248,7 +248,6 @@ const PEDIDO_418_LISTA = {
   data_pedido: '2026-09-10', previsao_entrega: '2026-09-25', status: 'aprovado',
 };
 
-const LITERAL_409_DELETE = 'Pedido de compra PC-2026-418 já teve recebimento — não pode ser excluído';
 const LITERAL_400_PUT = 'Pedido de compra PC-2026-418 já teve recebimento — não pode mais ser editado';
 const LITERAL_400_ZOD = 'Dados inválidos — itens.0.quantidade: quantidade do item do pedido deve ser um número maior que zero';
 const LITERAL_SEM_ITEM = 'Inclua ao menos um item no pedido de compra';
@@ -640,42 +639,16 @@ test('(g2) a recusa do PUT por recebimento aparece em role=alert, e o PUT bom pa
   expect(toast.success).toHaveBeenCalledTimes(1);
 });
 
-// ── (h2) o 409 da RN-C08 chega a quem clica na lixeira ────────────────────────────────────────
-test('(h2) a lixeira da aba Pedidos mostra a literal do 409, nao a generica', async () => {
+// -- (h2) Etapa 317 (RN-317.01, B124): a lixeira da aba Pedidos SAIU — o pedido se cancela, com motivo --
+// Ate a 316 este cenario afirmava a literal do 409 do DELETE na lixeira. O DELETE continua no servidor (com o mesmo 409,
+// `comprasPedidoEditarExcluir.api.test.js`), mas a tela nao o oferece mais: o bloco "Etapa 317" mede o botao que a substitui.
+test('(h2) a aba Pedidos nao tem lixeira: o pedido tem o botao Cancelar e nenhum clique chama o DELETE', async () => {
   pedidosDoBanco = [PEDIDO_418_LISTA];
-  const confirmOriginal = window.confirm;
-  window.confirm = jest.fn(() => true);
-  api.delete.mockImplementation(() => Promise.reject({
-    response: { status: 409, data: { error: LITERAL_409_DELETE } },
-  }));
-  try {
-    await renderizarEm('/compras/pedidos');
-    expect(texto()).toContain('PC-2026-418');
-
-    const lixeira = [...container.querySelectorAll('button[title="Excluir"]')][0];
-    await clicar(lixeira);
-
-    expect(api.delete.mock.calls).toHaveLength(1);
-    expect(api.delete.mock.calls[0][0]).toBe('/compras/pedidos/418');
-    // A literal DO SERVIDOR. Hoje o `catch` de `Compras.js` troca qualquer erro por
-    // 'Erro ao excluir item' e o 409 que a Task 3 congela fica indistinguível de um 500.
-    expect(toast.error).toHaveBeenCalledWith(LITERAL_409_DELETE);
-    expect(toast.error).not.toHaveBeenCalledWith('Erro ao excluir item');
-    // E a linha continua na lista: recusado é recusado.
-    expect(texto()).toContain('PC-2026-418');
-
-    // Metade positiva no MESMO cenário: com o DELETE passando, o toast é de sucesso e a lista é
-    // recarregada. Sem ela, um `catch` que mostrasse a literal e engolisse o sucesso passaria.
-    const listasAntes = chamadasLista().length;
-    api.delete.mockImplementation(() => Promise.resolve({
-      data: { message: 'Pedido de compra excluído com sucesso' },
-    }));
-    await clicar([...container.querySelectorAll('button[title="Excluir"]')][0]);
-    expect(toast.success).toHaveBeenCalledTimes(1);
-    expect(chamadasLista().length).toBe(listasAntes + 1);
-  } finally {
-    window.confirm = confirmOriginal;
-  }
+  await renderizarEm('/compras/pedidos');
+  expect(texto()).toContain('PC-2026-418');
+  expect(container.querySelector('button[title="Excluir"]')).toBeNull();
+  expect(porTestId('btn-cancelar-pedido-418')).not.toBeNull();
+  expect(api.delete).not.toHaveBeenCalled();
 });
 
 // ── (i) os dois `<Link>` mortos de `Compras.js` agora chegam na tela ──────────────────────────
@@ -2518,5 +2491,103 @@ describe('Etapa 316 — avisos de preco e quantidade faltando', () => {
     await submeter();
     expect(chamadasPatchStatus(418)).toHaveLength(1);
     expect(chamadasPut(418)).toHaveLength(0);
+  });
+});
+
+// ── Etapa 317 (RN-317.01 a 07, B124) — cancelar com motivo, sem apagar ──────────────────────────────────────────────────────
+describe('Etapa 317 — cancelamento com motivo', () => {
+  const LITERAL_MOTIVO = 'Informe o motivo do cancelamento (pelo menos 5 caracteres).';
+  const naJanela = (id) => document.body.querySelector(`[data-testid="${id}"]`);
+  const chamadasCancelar = (id) => api.post.mock.calls.filter(([url]) => url === `/compras/pedidos/${id}/cancelar`);
+  const PEDIDO_418_CANCELADO = {
+    ...PEDIDO_418_LISTA, status: 'cancelado', cancelado_motivo: 'Fornecedor sem prazo',
+    cancelado_por_nome: 'Compradora Ana', cancelado_em: '2026-12-10 12:30:00',
+  };
+  async function confirmarJanela() {
+    await act(async () => {
+      naJanela('cancelar-pedido-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    await esperarEfeitos();
+  }
+  function digitarMotivo(valor) {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+    act(() => {
+      setter.call(naJanela('cancelar-pedido-motivo'), valor);
+      naJanela('cancelar-pedido-motivo').dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+
+  test('(317a) [RN-317.01/02] Cancelar abre a janela; motivo curto e recusado sem chamar o servidor; com motivo, POST /cancelar e a lista recarrega', async () => {
+    pedidosDoBanco = [PEDIDO_418_LISTA];
+    const postBase = api.post.getMockImplementation();
+    api.post.mockImplementation((url, corpo) => (url === '/compras/pedidos/418/cancelar'
+      ? Promise.resolve({ data: { id: 418, numero: 'PC-2026-418', status: 'cancelado', cancelado_motivo: corpo.motivo } })
+      : postBase(url, corpo)));
+    await renderizarEm('/compras/pedidos');
+    expect(naJanela('cancelar-pedido-modal')).toBeNull();
+    await clicar(porTestId('btn-cancelar-pedido-418'));
+    expect(naJanela('cancelar-pedido-modal')).not.toBeNull();
+    expect(naJanela('cancelar-pedido-modal').textContent).toContain('Cancelar o pedido PC-2026-418');
+
+    digitarMotivo('  abc  ');
+    await confirmarJanela();
+    expect(naJanela('cancelar-pedido-erro').textContent).toBe(LITERAL_MOTIVO);
+    expect(chamadasCancelar(418)).toHaveLength(0);
+
+    const listasAntes = chamadasLista().length;
+    digitarMotivo('  Fornecedor sem prazo  ');
+    await confirmarJanela();
+    expect(chamadasCancelar(418)).toHaveLength(1);
+    expect(chamadasCancelar(418)[0][1]).toEqual({ motivo: 'Fornecedor sem prazo' });
+    expect(naJanela('cancelar-pedido-modal')).toBeNull();
+    expect(toast.success).toHaveBeenCalledWith('Pedido PC-2026-418 cancelado');
+    expect(chamadasLista().length).toBe(listasAntes + 1);
+    expect(api.delete).not.toHaveBeenCalled();
+  });
+
+  test('(317b) [RN-317.03] a recusa do servidor fica na janela, que continua aberta; Esc fecha sem cancelar', async () => {
+    pedidosDoBanco = [PEDIDO_418_LISTA];
+    api.post.mockImplementation((url) => (url === '/compras/pedidos/418/cancelar'
+      ? Promise.reject({ response: { status: 409, data: { error: 'Pedido de compra PC-2026-418 já está cancelado' } } })
+      : Promise.reject(new Error(`POST inesperado: ${url}`))));
+    await renderizarEm('/compras/pedidos');
+    await clicar(porTestId('btn-cancelar-pedido-418'));
+    digitarMotivo('Fornecedor sem prazo');
+    await confirmarJanela();
+    expect(naJanela('cancelar-pedido-erro').textContent).toBe('Pedido de compra PC-2026-418 já está cancelado');
+    expect(naJanela('cancelar-pedido-modal')).not.toBeNull();
+    expect(naJanela('cancelar-pedido-confirmar').disabled).toBe(false);
+    expect(toast.success).not.toHaveBeenCalled();
+
+    await act(async () => {
+      naJanela('cancelar-pedido-motivo').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(naJanela('cancelar-pedido-modal')).toBeNull();
+  });
+
+  test('(317c) [RN-317.07] o cancelado continua na lista, sem o botao Cancelar, com o motivo e quem/quando no title', async () => {
+    pedidosDoBanco = [PEDIDO_418_CANCELADO];
+    await renderizarEm('/compras/pedidos');
+    expect(texto()).toContain('PC-2026-418');
+    expect(porTestId('btn-cancelar-pedido-418')).toBeNull();
+    expect(textoDe('pedido-cancelado-418')).toBe('Motivo: Fornecedor sem prazo');
+    const title = porTestId('pedido-cancelado-418').getAttribute('title');
+    expect(title).toMatch(/^Pedido cancelado em 10\/12\/2026,? \d{2}:30 por Compradora Ana — Motivo: Fornecedor sem prazo$/);
+  });
+
+  test('(317d) [RN-317.04/07] no formulario, Cancelado so aparece no pedido ja cancelado, que abre com a faixa', async () => {
+    await renderizarEm('/compras/pedidos/novo');
+    const opcoes = () => [...porTestId('pedido-status').querySelectorAll('option')].map((o) => o.value);
+    expect(opcoes()).not.toContain('cancelado');
+    expect(opcoes()).toContain('rejeitado');
+    expect(porTestId('aviso-cancelado')).toBeNull();
+    act(() => root.unmount());
+    root = createRoot(container);
+
+    detalhe418 = { ...PEDIDO_418, status: 'cancelado', cancelado_motivo: 'Fornecedor sem prazo', cancelado_por_nome: 'Compradora Ana', cancelado_em: '2026-12-10 12:30:00' };
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(porTestId('pedido-status').value).toBe('cancelado');
+    expect(opcoes()).toContain('cancelado');
+    expect(textoDe('aviso-cancelado')).toMatch(/^Pedido cancelado em 10\/12\/2026,? \d{2}:30 por Compradora Ana — Motivo: Fornecedor sem prazo$/);
   });
 });

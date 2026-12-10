@@ -376,6 +376,18 @@ app.put('/api/compras/pedidos/:id', authenticateToken, checkModulePermission('co
     }
   });
 
+// Etapa 317 (RN-317.01 a 03, B124): CANCELAR com motivo, sem apagar — a unica porta que poe `cancelado` (as outras recusam com
+// `Para cancelar, use o botão Cancelar e informe o motivo.`). Corpo `{ motivo }`, validado no servico (literal propria, sem o
+// prefixo do Zod). Mesmo gate das outras portas de pedido. Fica ACIMA do `DELETE` generico `/:tipo/:id` com as outras (POST nao
+// e sombreado, mas as rotas de pedido ficam juntas). O `DELETE` abaixo continua no servidor (a tela nao o oferece mais).
+app.post('/api/compras/pedidos/:id/cancelar', authenticateToken, checkModulePermission('compras'), async (req, res) => {
+  try {
+    res.json(await pedidoCompraService.cancelarPedido(db, req.params.id, req.body && req.body.motivo, req.user));
+  } catch (e) {
+    res.status(e.status || 500).json({ error: e.message });
+  }
+});
+
 app.delete('/api/compras/pedidos/:id', authenticateToken, checkModulePermission('compras'), async (req, res) => {
   try {
     res.json(await pedidoCompraService.excluirPedido(db, req.params.id));

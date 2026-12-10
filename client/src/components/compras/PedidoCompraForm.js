@@ -76,6 +76,7 @@ import { toast } from 'react-toastify';
 import { formatarErroPermissao } from '../../utils/permissaoErro';
 import { baixarDocumentoPedido } from '../../utils/baixarDocumentoPedido';
 import { mascararTelefoneCompleto, mascararTelefoneDigitando } from '../../utils/telefone';
+import { textoDoCancelamento } from './CancelarPedidoModal';
 import '../Compras.css';
 import './PedidoCompraForm.css';
 import FornecedorModal, { colocarNoTopo, juntarListaCarregada } from './FornecedorModal';
@@ -449,6 +450,10 @@ const PedidoCompraForm = () => {
   const [carregando, setCarregando] = useState(edicao);
   // 0|1 do servidor -> boolean local. Só existe no modo edição (a criação não tem recebimento).
   const [soStatus, setSoStatus] = useState(false);
+  // Etapa 317 (RN-317.04/07, B124): o cancelamento gravado (`{ cancelado_em, cancelado_por_nome, cancelado_motivo }`) ou null. Cancelar e
+  // pelo botao **Cancelar** da lista, com motivo (`POST /:id/cancelar`): o select de status nao oferece mais *Cancelado* (o servidor
+  // recusaria com "Para cancelar, use o botao Cancelar e informe o motivo."), a nao ser no pedido ja cancelado — que abre com a faixa.
+  const [cancelamento, setCancelamento] = useState(null);
   // Etapa 308 (RN-308.03 a 06): o último preço comprado de cada material; em edição, sem o próprio pedido.
   const ultimosPrecos = useUltimosPrecos(itens, fornecedorId, edicao ? id : null);
   // Etapa 78 (RN-78.06): "Documento (PDF)" em voo — trava o botão enquanto o servidor gera o PDF.
@@ -621,6 +626,7 @@ const PedidoCompraForm = () => {
         setDataPedido((p.data_pedido || '').slice(0, 10));
         setPrevisaoEntrega((p.previsao_entrega || '').slice(0, 10));
         setStatus(p.status || 'pendente');
+        setCancelamento(p.status === 'cancelado' ? p : null);
         setObservacoes(p.observacoes || '');
         // `=== 1` estrito: o contrato é NÚMERO 0|1 (o SQLite não tem boolean). Um `Boolean(p.x)`
         // aceitaria a string '0' de um contrato futuro e travaria o formulário de todo pedido.
@@ -1053,6 +1059,11 @@ const PedidoCompraForm = () => {
         <form data-testid="form-pedido-compra" onSubmit={handleSubmit} className="module-content">
           {/* `role="alert"` como as demais mensagens desta tela: o comprador precisa saber POR QUE
               os campos estão travados antes de tentar mexer neles. */}
+          {cancelamento && (
+            <p data-testid="aviso-cancelado" role="note" style={{ color: '#c0392b', fontWeight: 600 }}>
+              {textoDoCancelamento(cancelamento)}
+            </p>
+          )}
           {soStatus && (
             <p data-testid="aviso-so-status" role="alert" style={{ color: '#b9770e' }}>
               {LITERAL_SO_STATUS}
@@ -1165,7 +1176,7 @@ const PedidoCompraForm = () => {
                   onChange={(ev) => setStatus(ev.target.value)}
                   className="filter-select"
                 >
-                  {STATUS.map((s) => <option key={s.valor} value={s.valor}>{s.label}</option>)}
+                  {STATUS.filter((s) => s.valor !== 'cancelado' || cancelamento).map((s) => <option key={s.valor} value={s.valor}>{s.label}</option>)}
                 </select>
               </label>
             </div>

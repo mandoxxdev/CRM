@@ -152,7 +152,12 @@ async function createTestApp(options = {}) {
     -- Etapa 171 (RN-171.01): a OS do pedido (ALTERS_PEDIDOS_COMPRA do index.js). NULL = estoque.
     os_id INTEGER,
     -- Etapa 192 (RN-192.07): a OS digitada (ALTERS_PEDIDOS_COMPRA do index.js), exclusiva com os_id.
-    os_texto TEXT
+    os_texto TEXT,
+    -- Etapa 317 (RN-317.02): o cancelamento com motivo (ALTERS_PEDIDOS_COMPRA do index.js).
+    cancelado_motivo TEXT,
+    cancelado_por INTEGER,
+    cancelado_por_nome TEXT,
+    cancelado_em DATETIME
   )`);
 
   // `cotacoes` é tabela CORE (`server/index.js:19244`). Entra no harness na Etapa 40 porque a

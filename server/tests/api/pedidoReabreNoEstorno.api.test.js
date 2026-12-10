@@ -261,7 +261,8 @@ function capturarWarn(fn) {
     const mat = await novoMaterial();
     const { pedido, linhas } = await novoPedido([{ material_id: mat, quantidade: 8, valor_unitario: 1 }]);
     const recId = await receber(pedido, [itemDaTela(mat, linhas[0], 8)]);
-    assert.strictEqual((await request(app).patch(`/api/compras/pedidos/${pedido.id}/status`).send({ status: 'cancelado' })).status, 200);
+    // Etapa 317 (RN-317.04): cancelar e pelo `POST /:id/cancelar`, com motivo (o PATCH nao cancela mais).
+    assert.strictEqual((await request(app).post(`/api/compras/pedidos/${pedido.id}/cancelar`).send({ motivo: 'Cancelado no teste' })).status, 200);
     const [mov] = await entradasDe(recId);
     const r = await estornarPelaRota(mov.id);
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));

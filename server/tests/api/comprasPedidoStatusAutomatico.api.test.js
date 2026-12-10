@@ -190,8 +190,9 @@ function capturarWarn(fn) {
     const materialId = await novoMaterial();
     const { pedido, linhas } = await novoPedido({ itens: [{ material_id: materialId, quantidade: 4, valor_unitario: 3 }] });
     const recId = await receberPeloFluxo(pedido, [itemDaTela(materialId, linhas[0].id, 4)]);
-    // O comprador cancela pela porta real da Etapa 39, DEPOIS de o documento existir.
-    const patch = await request(app).patch(`/api/compras/pedidos/${pedido.id}/status`).send({ status: 'cancelado' });
+    // O comprador cancela pela porta real (Etapa 317: o `POST /:id/cancelar`, com motivo — o PATCH nao cancela mais), DEPOIS de o
+    // documento existir.
+    const patch = await request(app).post(`/api/compras/pedidos/${pedido.id}/cancelar`).send({ motivo: 'Cancelado no teste' });
     assert.strictEqual(patch.status, 200, JSON.stringify(patch.body));
 
     const linhasLog = await capturarWarn(async () => {

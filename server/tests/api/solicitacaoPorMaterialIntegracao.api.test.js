@@ -278,7 +278,8 @@ let seq = 0;
     assert.strictEqual(await naSugestao(Z), null, 'fixture: com o pedido vivo, Z nao podia ser sugerido');
     assert.deepStrictEqual(await verificarMinimos(Z), [], 'fixture: com o pedido vivo, o minimo nao podia duplicar');
 
-    ok(await como(ADMIN).patch(`/api/compras/pedidos/${pedido.id}/status`).send({ status: 'cancelado' }), 200, 'PATCH cancelado');
+    // Etapa 317 (RN-317.04): cancelar e pelo `POST /:id/cancelar`, com motivo (o PATCH nao cancela mais).
+    ok(await como(ADMIN).post(`/api/compras/pedidos/${pedido.id}/cancelar`).send({ motivo: 'Cancelado no teste' }), 200, 'cancelar');
     assert.deepStrictEqual(await naSugestao(Z), { a_caminho: 0, disponivel: 4, posicao: 4, quantidade_sugerida: 6 },
       'o pedido cancelado continuou contando a caminho');
     const novas = await verificarMinimos(Z);

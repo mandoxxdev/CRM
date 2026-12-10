@@ -223,8 +223,13 @@ const contarPedidos = async (db) => (await dbGet(db, 'SELECT COUNT(*) as n FROM 
     const p = await dbGet(db, 'SELECT status FROM pedidos_compra WHERE id = ?', [semStatus.body.id]);
     assert.strictEqual(p.status, 'pendente', `default deveria ser pendente, veio ${p.status}`);
 
+    // Metade positiva: os valores do enum passam (laco). Etapa 317 (RN-317.04): `cancelado` saiu do laco — pedido nao nasce
+    // cancelado; cancelar e pelo `POST /:id/cancelar`, com motivo (o 400 e afirmado logo abaixo).
+    const cancelado = await request(app).post('/api/compras/pedidos').send(payloadValido({ status: 'cancelado' }));
+    assert.strictEqual(cancelado.status, 400, `status cancelado: esperava 400, veio ${cancelado.status}`);
+    assert.strictEqual(cancelado.body.error, 'Para cancelar, use o botão Cancelar e informe o motivo.');
     // Metade positiva: os SETE valores do enum passam (laco).
-    for (const bom of ['pendente', 'aprovado', 'rejeitado', 'em_analise', 'enviado', 'recebido', 'cancelado']) {
+    for (const bom of ['pendente', 'aprovado', 'rejeitado', 'em_analise', 'enviado', 'recebido']) {
       const r = await request(app).post('/api/compras/pedidos').send(payloadValido({ status: bom }));
       assert.strictEqual(r.status, 201, `status ${bom}: esperava 201, veio ${r.status} ${JSON.stringify(r.body)}`);
       const g = await dbGet(db, 'SELECT status FROM pedidos_compra WHERE id = ?', [r.body.id]);

@@ -233,7 +233,7 @@ function diasDeHoje(n) {
     // corpo com `itens`/`fornecedor_id` nao pode virar edicao por uma porta que promete so status.
     const outroMaterial = await novoMaterial();
     const r = await patchStatus(pedido.id, {
-      status: 'cancelado',
+      status: 'rejeitado', // Etapa 317: era `cancelado`, que o PATCH nao poe mais (RN-317.04)
       fornecedor_id: 999999,
       previsao_entrega: diasDeHoje(90),
       itens: [{ material_id: outroMaterial, quantidade: 1, valor_unitario: 1 }],
@@ -241,7 +241,7 @@ function diasDeHoje(n) {
     });
     assert.strictEqual(r.status, 200, `esperava 200, veio ${r.status} ${JSON.stringify(r.body)}`);
     const depois = await dbGet(db, 'SELECT fornecedor_id, previsao_entrega, status FROM pedidos_compra WHERE id = ?', [pedido.id]);
-    assert.strictEqual(depois.status, 'cancelado', JSON.stringify(depois));
+    assert.strictEqual(depois.status, 'rejeitado', JSON.stringify(depois));
     assert.strictEqual(depois.fornecedor_id, fornecedorAntes.fornecedor_id,
       `o corpo extra mudou o fornecedor: ${JSON.stringify(depois)}`);
     assert.strictEqual(depois.previsao_entrega, fornecedorAntes.previsao_entrega,

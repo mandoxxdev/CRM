@@ -19486,6 +19486,11 @@ const ALTERS_PEDIDOS_COMPRA = [
   // Etapa 192 (RN-192.07/08): a OS DIGITADA, quando a OS nao esta cadastrada (ate 60 caracteres, exclusiva com `os_id`).
   // So texto: nao reserva no recebimento, nao entra no encerramento nem na trava de exclusao da OS (tudo isso le `os_id`).
   'os_texto TEXT',
+  // Etapa 317 (RN-317.02, B124): o cancelamento com motivo — quem, quando e por que. So `cancelarPedido` grava.
+  'cancelado_motivo TEXT',
+  'cancelado_por INTEGER',
+  'cancelado_por_nome TEXT',
+  'cancelado_em DATETIME',
 ];
 db.run(`CREATE TABLE IF NOT EXISTS pedidos_compra (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -407,6 +407,32 @@ const PEDIDO_NAO_ENCONTRADO = 'Pedido de compra não encontrado';
 const jaTeveRecebimentoEdicao = (numero) => `Pedido de compra ${numero} já teve recebimento — não pode mais ser editado`;
 const jaTeveRecebimentoExclusao = (numero) => `Pedido de compra ${numero} já teve recebimento — não pode ser excluído`;
 
+/**
+ * Etapa 317 (RN-317.01 a 06, B124) — CANCELAR o pedido com motivo, sem apagar.
+ *
+ * O pedido do Compras (03/12): "cancelar pede o motivo e guarda quem cancelou e quando; o cancelado continua na lista para
+ * consulta". Ate aqui `cancelado` era so um dos 7 status, posto por qualquer porta (select do formulario, POST/PUT, PATCH) sem
+ * motivo, e a lixeira da lista apagava o pedido de vez. Agora:
+ *  - `cancelarPedido` (rota `POST /api/compras/pedidos/:id/cancelar`) e a UNICA porta que poe `cancelado`: exige o motivo
+ *    (`MOTIVO_CANCELAMENTO_MINIMO` caracteres sem os espacos das pontas), grava `cancelado_motivo/_por/_por_nome/_em` e a
+ *    trilha `STATUS_MANUAL_ALTERADO` (a mesma da troca manual: a Auditoria mostra as duas juntas);
+ *  - as outras portas recusam MUDAR para `cancelado` (`CANCELAR_PELO_BOTAO`) — reescrever `cancelado` num pedido ja cancelado
+ *    passa (o formulario de um pedido cancelado manda o status que leu);
+ *  - COM recebimento o cancelamento e aceito, como a troca manual de status sempre foi (ele so escreve o cabecalho; o
+ *    almoxarifado ja trata pedido cancelado com nota, `receiptService`, e os testes do estorno o exercitam);
+ *  - a solicitacao da Reposicao e a cotacao continuam ligadas ao pedido cancelado (o pedido existe; a Reposicao ja tira o
+ *    cancelado do "a caminho", D3 da solicitacao) — ao contrario do DELETE, que as soltava porque o pedido sumia.
+ */
+const MOTIVO_CANCELAMENTO_MINIMO = 5;
+const MOTIVO_CANCELAMENTO_OBRIGATORIO = `Informe o motivo do cancelamento (pelo menos ${MOTIVO_CANCELAMENTO_MINIMO} caracteres).`;
+const CANCELAR_PELO_BOTAO = 'Para cancelar, use o botão Cancelar e informe o motivo.';
+const jaCancelado = (numero) => `Pedido de compra ${numero} já está cancelado`;
+const ehCancelado = (status) => String(status || '').trim().toLowerCase() === 'cancelado';
+/** Mudar PARA `cancelado` fora do `cancelarPedido` → 400. Reescrever o `cancelado` que ja estava gravado passa. */
+function assertNaoCancelaSemMotivo(statusNovo, statusAtual = null) {
+  if (ehCancelado(statusNovo) && !ehCancelado(statusAtual)) throw erro(CANCELAR_PELO_BOTAO);
+}
+
 /** Perna 1 da regua: alguma linha deste pedido com material JA RECEBIDO (entrada fisica feita). */
 async function linhaComRecebimento(db, pedidoId) {
   return dbGet(db, `SELECT id FROM itens_pedido_compra
@@ -752,6 +778,8 @@ async function criarPedido(db, dados, user) {
   // chamada que foi NEGADA, e o cenario (11) afirma `COUNT(pedidos_compra)` inalterado.
   const querVincular = dados.solicitacao_id !== undefined && dados.solicitacao_id !== null;
   if (querVincular && !can(user, 'gerenciar_reposicao')) throw erroPermissao(user, 'gerenciar_reposicao');
+  // Etapa 317 (RN-317.04): pedido nao nasce cancelado — cancelar e pelo `cancelarPedido`, com motivo.
+  assertNaoCancelaSemMotivo(dados.status);
 
   await assertFornecedorAtivo(db, dados.fornecedor_id, FORNECEDOR_INATIVO_PEDIDO);
   // Etapa 171 (RN-171.02/03): a OS conferida ANTES de qualquer escrita, como o fornecedor.
@@ -894,6 +922,8 @@ async function obterPedido(db, pedidoId) {
 async function alterarStatusPedido(db, pedidoId, status, user = null) {
   const pedido = await dbGet(db, 'SELECT id, numero, status FROM pedidos_compra WHERE id = ?', [pedidoId]);
   if (!pedido) throw erro(PEDIDO_NAO_ENCONTRADO, 404);
+  // Etapa 317 (RN-317.04): o PATCH nao cancela — so o `cancelarPedido`, com motivo.
+  assertNaoCancelaSemMotivo(status, pedido.status);
   // Etapa 122 (C255a, B788 — o core muda por decisao reversivel, letra B): a mudanca manual que MUDA o status limpa
   // `fechado_automaticamente_de` no mesmo UPDATE — o `recebido` (ou o que vier) passa a ser do comprador, e o estorno da nota
   // nao o desfaz. Reescrever o mesmo status mantem a coluna (o mesmo criterio da trilha abaixo: nao e decisao nova). Antes o
@@ -932,6 +962,43 @@ async function alterarStatusPedido(db, pedidoId, status, user = null) {
 }
 
 /**
+ * Etapa 317 (RN-317.01 a 03) — cancela o pedido com motivo: status `cancelado` + quem, quando e por que, sem apagar nada.
+ * Ver o bloco das literais (`MOTIVO_CANCELAMENTO_MINIMO`). O `UPDATE` so pega pedido AINDA nao cancelado (`WHERE`): dois
+ * cancelamentos ao mesmo tempo nao sobrescrevem o motivo do primeiro — o segundo leva o 409. Limpa `fechado_automaticamente_de`
+ * como a troca manual de status (o `cancelado` e decisao do comprador; o estorno de nota nao o desfaz).
+ */
+async function cancelarPedido(db, pedidoId, motivo, user = null) {
+  const pedido = await dbGet(db, 'SELECT id, numero, status FROM pedidos_compra WHERE id = ?', [pedidoId]);
+  if (!pedido) throw erro(PEDIDO_NAO_ENCONTRADO, 404);
+  const texto = typeof motivo === 'string' ? motivo.trim() : '';
+  if (texto.length < MOTIVO_CANCELAMENTO_MINIMO) throw erro(MOTIVO_CANCELAMENTO_OBRIGATORIO);
+  if (ehCancelado(pedido.status)) throw erro(jaCancelado(pedido.numero), 409);
+  const nome = (user && (user.nome || user.email)) || null;
+  const r = await dbRun(db, `UPDATE pedidos_compra SET status = 'cancelado', cancelado_motivo = ?, cancelado_por = ?,
+      cancelado_por_nome = ?, cancelado_em = CURRENT_TIMESTAMP, fechado_automaticamente_de = NULL, updated_at = CURRENT_TIMESTAMP
+    WHERE id = ? AND LOWER(TRIM(COALESCE(status, ''))) <> 'cancelado'`,
+  [texto, (user && user.id) || null, nome, pedido.id]);
+  if (!r.changes) throw erro(jaCancelado(pedido.numero), 409);
+  try {
+    await registrarAuditoria(db, {
+      entidade: 'pedido_compra',
+      entidade_id: pedido.id,
+      acao: 'STATUS_MANUAL_ALTERADO',
+      usuario_id: user?.id,
+      usuario_nome: nome,
+      dados_anteriores: { status: pedido.status },
+      dados_novos: { status: 'cancelado', motivo: texto },
+      justificativa: `Pedido cancelado: ${texto}`,
+    });
+  } catch (e) {
+    console.warn(`[compras] trilha do cancelamento do pedido ${pedido.numero || pedido.id} falhou: ${e.message}`);
+  }
+  const gravado = await dbGet(db, `SELECT id, numero, status, cancelado_motivo, cancelado_por, cancelado_por_nome, cancelado_em
+    FROM pedidos_compra WHERE id = ?`, [pedido.id]);
+  return gravado;
+}
+
+/**
  * RN-C07 — edita o pedido e SUBSTITUI as linhas, se e somente se o recebimento permitir.
  *
  * A ORDEM DAS OPERACOES E A REGRA, nao estilo (nao ha transacao neste modulo):
@@ -962,12 +1029,14 @@ async function atualizarPedido(db, pedidoId, dados) {
   // Etapa 39 (RN-39.04): o `SELECT` passa a ler `fornecedor_id` atual, o snapshot e os encargos —
   // e o que decide se o snapshot e reescrito e o que preserva um encargo ausente no payload.
   const pedido = await dbGet(db, `SELECT id, numero, fornecedor_id, snap_fornecedor_nome, snap_fornecedor_cnpj,
-    total_icms_st, valor_frete, total_desconto, os_id, os_texto FROM pedidos_compra WHERE id = ?`, [pedidoId]);
+    total_icms_st, valor_frete, total_desconto, os_id, os_texto, status FROM pedidos_compra WHERE id = ?`, [pedidoId]);
   if (!pedido) throw erro(PEDIDO_NAO_ENCONTRADO, 404);
 
   const linhaRecebida = await linhaComRecebimento(db, pedido.id);
   const documentoVinculado = await recebimentoVinculadoAoPedido(db, pedido.id);
   if (linhaRecebida || documentoVinculado) throw erro(jaTeveRecebimentoEdicao(pedido.numero));
+  // Etapa 317 (RN-317.04): o PUT nao cancela; o pedido ja cancelado, editado com o mesmo status, passa.
+  assertNaoCancelaSemMotivo(dados.status, pedido.status);
 
   await assertFornecedorAtivo(db, dados.fornecedor_id, FORNECEDOR_INATIVO_PEDIDO, pedido.fornecedor_id);
   // Etapa 171 (RN-171.04): colocar, trocar ou tirar a OS e por aqui, DEPOIS da guarda de recebimento acima (a OS nao
@@ -1680,6 +1749,9 @@ module.exports = {
   obterPedido,
   atualizarPedido,
   alterarStatusPedido,
+  cancelarPedido,
+  CANCELAR_PELO_BOTAO,
+  MOTIVO_CANCELAMENTO_OBRIGATORIO,
   excluirPedido,
   buscarMateriais,
   importarPedidos,

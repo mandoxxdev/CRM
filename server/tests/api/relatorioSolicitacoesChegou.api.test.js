@@ -179,7 +179,8 @@ const ADMIN = { id: 273, nome: 'Admin E72 T3', role: 'admin', is_superadmin: 1, 
     assert.deepStrictEqual(tres(await linhaDe(solId)),
       { status: 'VINCULADO', recebido_no_pedido: 4, a_caminho: 6, pedido_encerrado: false });
     setUser(ADMIN);
-    const c = await request(app).patch(`/api/compras/pedidos/${pedido.id}/status`).send({ status: 'cancelado' });
+    // Etapa 317 (RN-317.04): cancelar e pelo `POST /:id/cancelar`, com motivo (o PATCH nao cancela mais).
+    const c = await request(app).post(`/api/compras/pedidos/${pedido.id}/cancelar`).send({ motivo: 'Cancelado no teste' });
     assert.strictEqual(c.status, 200, JSON.stringify(c.body));
     assert.deepStrictEqual(tres(await linhaDe(solId)),
       { status: 'VINCULADO', recebido_no_pedido: 4, a_caminho: 0, pedido_encerrado: true });

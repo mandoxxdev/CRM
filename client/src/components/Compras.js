@@ -3,11 +3,12 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { toast } from 'react-toastify';
 import {
-  FiPlus, FiSearch, FiEdit, FiTrash2, FiDownload,
+  FiPlus, FiSearch, FiEdit, FiTrash2, FiDownload, FiXCircle,
   FiShoppingCart, FiDollarSign,
   FiFilter, FiCalendar, FiTrendingUp, FiTrendingDown, FiPrinter, FiEye
 } from 'react-icons/fi';
 import PreviaPedido from './compras/PreviaPedido';
+import CancelarPedidoModal, { textoDoCancelamento } from './compras/CancelarPedidoModal';
 import { exportToExcel } from '../utils/exportExcel';
 import { formatarDataDoBanco } from '../utils/dataLocal';
 import { baixarDocumentoPedido } from '../utils/baixarDocumentoPedido';
@@ -82,6 +83,8 @@ const Compras = () => {
   const [documentoId, setDocumentoId] = useState(null);
   // Etapa 310 (RN-PC.02): o pedido cuja prévia está aberta ({ id, numero }) ou null.
   const [previa, setPrevia] = useState(null);
+  // Etapa 317 (RN-317.01): o pedido cuja janela "Cancelar" está aberta ({ id, numero }) ou null.
+  const [aCancelar, setACancelar] = useState(null);
   // Etapa 40 (RN-E16): ao trocar de aba, `<Compras/>` NAO remonta (as tres rotas renderizam o
   // mesmo elemento e o React Router v6 preserva o state). Um `filterStatus='inativo'` vindo da aba
   // Fornecedores iria em `GET /compras/cotacoes?status=inativo` (lista vazia) enquanto o select,
@@ -509,6 +512,17 @@ const Compras = () => {
                     >
                       {pedido.status || 'pendente'}
                     </span>
+                    {/* Etapa 317 (RN-317.07): o motivo embaixo do status; quem e quando no `title`. */}
+                    {pedido.status === 'cancelado' && pedido.cancelado_motivo && (
+                      <div
+                        className="pedido-cancelado-motivo"
+                        data-testid={`pedido-cancelado-${pedido.id}`}
+                        title={textoDoCancelamento(pedido)}
+                        style={{ fontSize: 12, color: '#7f8c8d', marginTop: 4, maxWidth: 220 }}
+                      >
+                        {`Motivo: ${pedido.cancelado_motivo}`}
+                      </div>
+                    )}
                   </td>
                   {/* Etapa 171 (RN-171.05): a OS do pedido. */}
                   <td data-testid={`pedido-os-${pedido.id}`}>{rotuloOsDoPedido(pedido) || '-'}</td>
@@ -540,13 +554,20 @@ const Compras = () => {
                       >
                         <FiPrinter />
                       </button>
-                      <button
-                        onClick={() => handleDelete(pedido.id, 'pedidos')}
-                        className="btn-icon btn-danger"
-                        title="Excluir"
-                      >
-                        <FiTrash2 />
-                      </button>
+                      {/* Etapa 317 (RN-317.01, B124): a lixeira (exclusão definitiva) saiu da lista — o pedido se CANCELA, com motivo,
+                          e continua aqui para consulta. O `DELETE` segue no servidor, sem botão. */}
+                      {pedido.status !== 'cancelado' && (
+                        <button
+                          type="button"
+                          onClick={() => setACancelar({ id: pedido.id, numero: pedido.numero })}
+                          className="btn-icon btn-danger"
+                          title="Cancelar pedido"
+                          aria-label={`Cancelar o pedido ${pedido.numero || pedido.id}`}
+                          data-testid={`btn-cancelar-pedido-${pedido.id}`}
+                        >
+                          <FiXCircle />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -752,6 +773,15 @@ const Compras = () => {
         {activeSection === 'cotacoes' && renderCotacoes()}
       </div>
       <PreviaPedido aberto={!!previa} pedidoId={previa && previa.id} numero={previa && previa.numero} onFechar={() => setPrevia(null)} />
+      <CancelarPedidoModal
+        pedido={aCancelar}
+        onFechar={() => setACancelar(null)}
+        onCancelado={(p) => {
+          setACancelar(null);
+          toast.success(`Pedido ${p.numero || aCancelar.numero || ''} cancelado`.replace('  ', ' '));
+          loadData();
+        }}
+      />
     </div>
   );
 };

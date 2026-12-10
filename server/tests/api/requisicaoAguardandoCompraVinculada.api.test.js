@@ -69,6 +69,12 @@ const APR = { id: 7312, nome: 'Aprovador E73T1', role: 'admin', is_superadmin: 1
     return { id: r.body.id, linha };
   };
   const patchPedido = async (pedidoId, status) => {
+    // Etapa 317 (RN-317.04): o PATCH nao cancela — `cancelado` vai pela porta do cancelamento, com motivo.
+    if (status === 'cancelado') {
+      const c = await request(app).post(`/api/compras/pedidos/${pedidoId}/cancelar`).send({ motivo: 'Cancelado no teste' });
+      assert.strictEqual(c.status, 200, `cancelar: ${JSON.stringify(c.body)}`);
+      return;
+    }
     const r = await request(app).patch(`/api/compras/pedidos/${pedidoId}/status`).send({ status });
     assert.strictEqual(r.status, 200, `PATCH ${status}: ${JSON.stringify(r.body)}`);
   };

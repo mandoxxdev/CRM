@@ -93,9 +93,15 @@ function resultadoDe(resultados, chave) {
       itens.push({ material_id: await novoMaterial(), quantidade, valor_unitario: 7 });
     }
     const r = await request(app).post('/api/compras/pedidos').send({
-      fornecedor_id: forn.lastID, previsao_entrega: previsao, status, itens,
+      fornecedor_id: forn.lastID, previsao_entrega: previsao, status: status === 'cancelado' ? 'pendente' : status, itens,
     });
     assert.strictEqual(r.status, 201, `fixture: POST do pedido falhou ${r.status} ${JSON.stringify(r.body)}`);
+    // Etapa 317 (RN-317.04): pedido nao nasce cancelado — cancela pela porta real, com motivo.
+    if (status === 'cancelado') {
+      const c = await request(app).post(`/api/compras/pedidos/${r.body.id}/cancelar`).send({ motivo: 'Cancelado no teste' });
+      assert.strictEqual(c.status, 200, `fixture: cancelar falhou ${JSON.stringify(c.body)}`);
+      r.body.status = 'cancelado';
+    }
     return r.body;
   }
 

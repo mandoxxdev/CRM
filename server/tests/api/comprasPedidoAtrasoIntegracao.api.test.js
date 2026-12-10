@@ -418,8 +418,9 @@ function diasDeHoje(n) {
     assert.strictEqual((await naLista('', HIST.id)).atrasado, 1,
       'fixture: o pedido tinha de estar atrasado de novo depois do 9a');
 
-    const r = await pedidoCompraService.alterarStatusPedido(db, HIST.id, 'cancelado');
-    assert.deepStrictEqual(r, { id: HIST.id, numero: HIST.numero, status: 'cancelado' }, JSON.stringify(r));
+    // Etapa 317 (RN-317.04): era `cancelado`, que esta porta nao poe mais (so o `cancelarPedido`, com motivo); `rejeitado` tambem sai do atraso.
+    const r = await pedidoCompraService.alterarStatusPedido(db, HIST.id, 'rejeitado');
+    assert.deepStrictEqual(r, { id: HIST.id, numero: HIST.numero, status: 'rejeitado' }, JSON.stringify(r));
     assert.strictEqual((await naLista('', HIST.id)).atrasado, 0,
       'o servico nao tirou o pedido do atraso');
     assert.deepStrictEqual(

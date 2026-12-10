@@ -307,7 +307,8 @@ const APR = { id: 7342, nome: 'Aprovador E73T4', role: 'admin', is_superadmin: 1
   await test('[cancelado] pedido CANCELADO com a solicitacao ainda VINCULADO: as tres portas dao AGUARDANDO_ESTOQUE', async () => {
     const m = await material({ minimo: 10 });
     const c = await compraVinculada(m, 10);
-    const p = await request(app).patch(`/api/compras/pedidos/${c.pedido.id}/status`).send({ status: 'cancelado' });
+    // Etapa 317 (RN-317.04): cancelar e pelo `POST /:id/cancelar`, com motivo (o PATCH nao cancela mais).
+    const p = await request(app).post(`/api/compras/pedidos/${c.pedido.id}/cancelar`).send({ motivo: 'Cancelado no teste' });
     assert.strictEqual(p.status, 200, JSON.stringify(p.body));
     assert.strictEqual(await statusSolicitacao(c.solicitacao), 'VINCULADO', 'premissa: cancelar o pedido nao fecha a solicitacao');
     const r = [await porAprovar([[m, 3]]), await porValor([[m, 6]]), await porEnvioAutomatico([[m, 1]])];
