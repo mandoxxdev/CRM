@@ -4968,7 +4968,8 @@ ou Estoque (sem OS)."* e não grava nada.
 
 **Cadastrar uma OS sem sair do pedido.** Se a OS ainda não existe, o botão **+ Nova OS**, ao lado do campo **OS**, abre a janela **Nova OS**
 por cima do pedido, com: **Número da OS** (já preenchido com o próximo número da sequência; dá para trocar), **Tipo** (*Fabricação*,
-*Manutenção*, *Montagem* ou *Reparo*; o padrão é *Fabricação*), **Data de abertura** (a de hoje) e **Descrição** (opcional). **Salvar OS**
+*Manutenção*, *Montagem* ou *Reparo*; o padrão é *Fabricação*), **Origem** (*Venda*, *Avulsa* ou *Interna (da empresa)*; o padrão é
+*Avulsa*), **Data de abertura** (a de hoje) e **Descrição** (opcional). **Salvar OS**
 cadastra a OS com status *pendente*, fecha a janela e deixa a OS nova **escolhida** no campo **OS** do pedido; os itens que estavam com a OS
 anterior do pedido passam para ela (o item trocado à mão para outra OS fica como está), e o item adicionado depois já vem com ela. O resto
 do pedido — fornecedor, datas, itens, quantidades e valores — fica exatamente como estava, e o pedido **não** é salvo: falta salvá-lo. Sem
@@ -9103,7 +9104,12 @@ O sistema guarda o instante de cada registro no horário universal (três horas 
   (número, revisão, cliente, projeto, tipo, prioridade, status, abertura, prevista, responsável, valor, descrição, observações), as datas de
   *Entrada Pedido*, *Entrega*, *Ordem Produção* e *Conferência*, o vendedor e o orçamento aprovado, o contrato e o pedido (frete, montagem, nível
   de necessidade, equipamento, quantidade), os dados do equipamento, as documentações marcadas, as configurações, a inspeção e o teste final
-  (aprovado/reprovado, conferente, assinatura). Ao reabrir, os campos voltam como foram salvos. Os textos desses campos ficam como foram
+  (aprovado/reprovado, conferente, assinatura). Ao reabrir, os campos voltam como foram salvos. **Origem** diz de onde a OS veio: *Venda* (aberta
+  da proposta aprovada), *Avulsa* (serviço sem proposta) ou *Interna (da empresa)*; a OS nova começa em *Avulsa*, e a lista de **Fábrica →
+  Ordens de Serviço** mostra a coluna **Origem**. A OS criada pelo Comercial a partir da proposta aprovada nasce como *Venda*; a criada por
+  outro caminho sem dizer a origem nasce *Venda* se tem proposta e *Avulsa* se não tem. As OS antigas que vieram de proposta aparecem como
+  *Venda*; as outras, como *Não informada* — o sistema não adivinha: escolha a origem editando a OS. Salvar sem mexer na origem não a altera.
+  Uma origem fora das três é recusada com *"Origem da OS inválida: use venda, avulsa ou interna."* e nada da OS é salvo. Os textos desses campos ficam como foram
   digitados; tipo, prioridade, descrição e observações são gravados em MAIÚSCULAS. Um campo de texto deixado em branco volta, ao reabrir, com o
   valor padrão da tela (*Revisão* 00, *Frete* EXW, *Montagem* Inclusa, *Nível Necessidade* Normal, *Equipamento* PADRÃO, *Área de Instalação*
   Segura) e é salvo assim no próximo **Salvar**. A OS criada pelo Comercial (a partir da proposta aprovada) só grava os campos básicos; os

@@ -94,6 +94,9 @@ md5 depois do restauro: `PedidoCompraForm.js` `1c54cd63a7fd2adf5b182af5af79f279`
 
 ## Próxima tarefa detalhada — item 7 da estimativa: origem da OS (venda, avulsa ou interna) (1h)
 
+> **Feita na Etapa 314** (`8b819133`, 10/12/2026) — plano `docs/superpowers/plans/2026-12-10-compras-etapa314-origem-da-os.md`. O legado sem
+> proposta **não** foi derivado (fica "Não informada"); a origem no rótulo do select do pedido ficou de fora (B121).
+
 Pedido do Compras (03/12): a OS diz se é de **venda**, **avulsa** ou **interna**. Hoje não existe; só `proposta_id` preenchido indica venda.
 
 - **Banco:** coluna nova `ordens_servico.origem TEXT` (valores `venda|avulsa|interna`). Padrão de migração da casa: `ALTER TABLE

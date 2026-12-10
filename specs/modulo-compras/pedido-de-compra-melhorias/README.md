@@ -3,7 +3,7 @@
 > **Status:** 🟡 em andamento. Entregues na Etapa 310 (10/12/2026): **formato novo do documento** (RN-PC.01, `54f8dec1`) e **prévia** (RN-PC.02,
 > `c52895ab`); na Etapa 311 (10/12/2026): **item 4, fim da OS digitada** (RN-PC.04 no cabeçalho, `422fd0dc`, B118); na Etapa 312 (10/12/2026):
 > **item 5, OS do item só cadastrada** (RN-PC.05, `77bcd5cf`, B119); na Etapa 313 (10/12/2026): **item 6, "+ Nova OS" no pedido** (RN-PC.03,
-> `88d6194c`, B120). Falta: itens 7 a 19 da
+> `88d6194c`, B120). Na Etapa 314 (10/12/2026): **item 7, origem da OS** (RN-PC.03b, `8b819133`, B121). Falta: itens 8 a 19 da
 > estimativa, na ordem dela. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
@@ -17,7 +17,7 @@
 | Formato Tecnopar, A4 deitada | Documento em A4 em pé (`server/services/compras/pedidoDocumentoHtml.js:348`), PDF por Puppeteer (`index.js:491`). Colunas: It, Material, Descrição, OS, NCM, Peso, Qtde, Un, Unitário, %IPI, Total; totais com ICMS-ST | A4 deitada; número e total em destaque; coluna **Vl. IPI**; sem ICMS; entrega geral (já é: "Entregar em" no cabeçalho); peso já opcional |
 | 06 Prévia | `GET /api/compras/pedidos/:id/documento` devolve o HTML (`routes/compras.js:331`) e **nenhuma tela chama**; a tela baixa o PDF direto | Botão de prévia |
 | 01 "+ Nova OS" | OS criada só em Fábrica (`OSForm`) e no Comercial (a partir de proposta). `POST /api/operacional/ordens-servico` (`index.js:21048`) | **Feito — Etapa 313** (`88d6194c`): janela curta `NovaOsModal` no pedido, a OS nova escolhida no cabeçalho e nos itens. Era: janela no pedido; `OSForm` devolver o id — **o `OSForm` não foi usado** (B120) |
-| 01 OS de venda/avulsa/interna | Não existe; só `proposta_id` preenchido indica venda | Coluna de origem |
+| 01 OS de venda/avulsa/interna | Não existe; só `proposta_id` preenchido indica venda | **Feito — Etapa 314** (`8b819133`): coluna `ordens_servico.origem` (venda, avulsa, interna), campo na Fábrica e no "+ Nova OS", coluna na lista; legado com proposta vira venda, sem proposta fica "Não informada" (B121). Era: coluna de origem |
 | 02 Sem "OS digitada" | Opção "OS não cadastrada — digitar" grava `pedidos_compra.os_texto` (`PedidoCompraForm.js:1007`) | **Feito — Etapa 311** (`422fd0dc`): sem a opção no pedido novo, servidor recusa texto novo, pedido antigo mostra o texto só para leitura. Era: tirar a opção; legado só leitura |
 | 03 OS por item só cadastrada | Texto livre com sugestões (`PedidoCompraForm.js:1212`), `itens_pedido_compra.os_texto` | **Feito — Etapa 312** (`77bcd5cf`): lista de OS cadastradas, padrão do cabeçalho; servidor recusa texto novo que não é OS cadastrada. Era: lista de OS cadastradas, padrão do cabeçalho |
 | 03 Rateio entre destinos | Não existe | Tabela de destinos do item (OS, setor, estoque geral) e recebimento |
@@ -59,6 +59,12 @@
   que o acompanhavam, e o resto do pedido não muda; a recusa do servidor fica na janela. O "respeitando quem pode cadastrar OS" do pedido:
   quem decide é o servidor, e ele hoje deixa passar qualquer usuário logado (achado de B120, sem mudança). Plano:
   `docs/superpowers/plans/2026-12-10-compras-etapa313-nova-os-no-pedido.md`.
+- [x] **RN-PC.03b (origem da OS) — Etapa 314, `8b819133`:** coluna `ordens_servico.origem` (`venda` | `avulsa` | `interna`); `POST` sem
+  origem grava `venda` com `proposta_id` e `avulsa` sem; `PUT` sem origem não toca; fora dos três → 400 *"Origem da OS inválida: use venda,
+  avulsa ou interna."*. Legado: com proposta vira `venda` na subida; sem proposta fica `NULL` ("Não informada", sem adivinhar). Telas: campo
+  Origem no `OSForm` e no `NovaOsModal` (padrão Avulsa), coluna na lista da Fábrica, `origem: 'venda'` no `OSComercialForm`. Não feito: a
+  origem no rótulo do select de OS do pedido (B121, descartado nesta etapa). Plano:
+  `docs/superpowers/plans/2026-12-10-compras-etapa314-origem-da-os.md`.
 - **RN-PC.10 (cancelar):** cancelar exige motivo; grava usuário e data; a exclusão definitiva sai da tela.
 - **RN-PC.11 (número):** número sequencial de 6 dígitos, único; os existentes recebem número pela ordem de criação; o código antigo fica
   guardado e a busca o acha.

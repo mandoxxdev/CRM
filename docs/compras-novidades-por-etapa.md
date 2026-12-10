@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 313 entregue (item 6 da estimativa):** o pedido de compra ganha o botão
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 314 entregue (item 7 da estimativa):** a OS passa a dizer **de onde veio** —
+> **Venda**, **Avulsa** ou **Interna (da empresa)** —, com o campo na Fábrica e na janela **+ Nova OS** do pedido, e a coluna **Origem** na
+> lista de OS; a OS antiga sem proposta aparece como *Não informada* (B121). Próximo: item 8 (**+ Novo material** no pedido). Antes:
+> **2026-12-10 — Etapa 313 entregue (item 6 da estimativa):** o pedido de compra ganha o botão
 > **+ Nova OS**: cadastra a OS numa janela sem sair do pedido, e ela volta já escolhida no pedido e nos itens que o acompanhavam; fornecedor,
 > itens, quantidades e valores ficam como estavam (B120). Próximo: item 7 (origem da OS: venda, avulsa ou interna). Antes:
 > **2026-12-10 — Etapa 312 entregue (item 5 da estimativa):** a OS de cada item do pedido de compra é
@@ -818,6 +821,23 @@
   (`GET /api/operacional/ordens-servico/proximo-numero`) exige o módulo Operacional; o comprador sem ele vê o campo vazio com *"Não foi
   possível sugerir o próximo número — digite o número da OS."*. **Reversível:** tirar o botão e a janela (dois arquivos da tela). `88d6194c`.
 
+- **B121 — 10/12/2026 (Etapa 314): origem da OS numa coluna nova, com padrão por proposta e o legado sem adivinhação.** Item 7 do pedido de
+  03/12 (*"Considerar OS originadas de vendas, OS avulsas e OS internas da empresa."*). Escolhido: coluna `ordens_servico.origem` (TEXT,
+  `venda` | `avulsa` | `interna`), no `CREATE` e por `ALTER` na subida (`server/index.js`, logo depois das `osMigrations`); a regra mora em
+  `server/services/osOrigem.js`. `POST /api/operacional/ordens-servico` sem origem: **`venda` se veio `proposta_id`, senão `avulsa`** (o
+  Comercial e qualquer cliente antigo da porta continuam funcionando sem mandar nada); `PUT` sem origem (ausente, `null` ou `''`) **não toca**
+  a coluna; valor fora dos três → 400 *"Origem da OS inválida: use venda, avulsa ou interna."* antes de gravar (caixa e espaços são
+  tolerados). **Legado:** no callback do `ALTER`, `UPDATE ... SET origem = 'venda' WHERE origem IS NULL AND proposta_id IS NOT NULL` (roda a
+  cada subida, idempotente: só toca linha sem origem); **sem proposta fica `NULL`** e as telas mostram *Não informada* — quem sabe se uma OS
+  antiga era avulsa ou interna é a Fábrica, editando a OS. Telas: campo **Origem** no `OSForm` (nova começa em *Avulsa*; a antiga sem origem
+  mostra *Não informada* e salva `''`, que o servidor mantém), coluna **Origem** na lista da Fábrica, o mesmo campo na janela **+ Nova OS**
+  do pedido (começa em *Avulsa*) e `origem: 'venda'` no corpo do `OSComercialForm` (uma linha, sem refatorar a área de Propostas).
+  **Descartado:** derivar `avulsa` para todo o legado sem proposta (afirmaria algo que ninguém informou — e `interna` seria indistinguível
+  depois); começar a Nova OS da Fábrica sem padrão, obrigando a escolher (mais um clique em toda OS, e o servidor já tem o padrão); mostrar a
+  origem no rótulo do select de OS do pedido de compra (`GET /api/compras/aux/ordens-servico` é lido por testes com esquema próprio da
+  tabela e o rótulo já mostra número e cliente — fica para quando o Compras pedir). **Reversível:** a coluna pode ficar sem uso; tirar o
+  campo das três telas e a validação do servidor volta ao comportamento anterior. `8b819133`.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -1004,6 +1024,50 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 314 — A OS diz de onde veio: venda, avulsa ou interna (2026-12-10)
+
+**Em uma frase.** Toda OS passa a ter uma **Origem** — **Venda** (aberta da proposta aprovada), **Avulsa** (serviço sem proposta) ou
+**Interna (da empresa)** —, para separar as compras de cada tipo de OS.
+
+### O que há de novo (visível para o usuário)
+- **Fábrica → Ordens de Serviço → Nova OS / Editar:** campo **Origem** ao lado do tipo; a OS nova começa em *Avulsa*.
+- **Fábrica → Ordens de Serviço:** coluna **Origem** na lista.
+- **Compras → Pedido → + Nova OS:** a janela também pergunta a **Origem** (começa em *Avulsa*).
+- A OS aberta pelo **Comercial** a partir da proposta aprovada já nasce como **Venda**.
+- OS antigas: as que vieram de proposta aparecem como **Venda**; as outras aparecem como **Não informada** até alguém escolher na edição.
+
+### Por baixo do capô
+- A origem é guardada na própria OS; o servidor recusa qualquer valor fora dos três.
+- Quem cria OS sem dizer a origem continua funcionando: com proposta vira Venda, sem proposta vira Avulsa.
+- Editar a OS sem mexer na origem não a altera.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Só dava para saber se a OS tinha proposta | Toda OS nova diz se é **Venda**, **Avulsa** ou **Interna (da empresa)** |
+| A lista de OS não separava os tipos de OS | Coluna **Origem** na lista da Fábrica |
+| OS antiga: nada | Com proposta: **Venda**; sem proposta: **Não informada** (escolher na edição) |
+
+### As regras, com o cenário exato
+- **Origem fora das três** (por integração ou valor antigo) → *"Origem da OS inválida: use venda, avulsa ou interna."*, nada é gravado.
+- **OS criada sem origem** → com proposta, **Venda**; sem proposta, **Avulsa**.
+- **OS editada sem mexer na origem** → continua como estava (inclusive *Não informada*).
+- **OS antiga com proposta** → passa a **Venda** sozinha; **OS antiga sem proposta** → *Não informada* (o sistema não adivinha).
+
+### Roteiro de teste manual (clicável)
+1. **Fábrica → Ordens de Serviço → Nova OS** → o campo **Origem** vem em *Avulsa* → troque para **Interna (da empresa)** → salve.
+2. Na lista, a OS nova mostra **Interna (da empresa)** na coluna **Origem**.
+3. Abra uma OS antiga sem proposta pelo lápis → **Origem** mostra *Não informada* → salve sem mexer → continua *Não informada* → edite de
+   novo, escolha **Avulsa** e salve → a lista mostra **Avulsa**.
+4. **Comercial → Ordens de Serviço** → numa proposta aprovada, **Criar OS** → na lista da Fábrica ela aparece como **Venda**.
+5. **Compras → Pedidos → Novo → + Nova OS** → o campo **Origem** vem em *Avulsa* → escolha **Interna (da empresa)** → **Salvar OS** → na
+   Fábrica, a OS aparece com essa origem.
+
+### O que a etapa NÃO cobre
+- A origem no rótulo da lista de OS do pedido de compra nem filtro por origem nos relatórios (ninguém pediu ainda; B121).
+- Preencher a origem das OS antigas sem proposta: fica com quem conhece a OS, editando na Fábrica.
+- Restringir quem cadastra OS no servidor (achado de B120, sem mudança).
 
 ## Etapa 313 — "+ Nova OS" no pedido de compra (2026-12-10)
 
