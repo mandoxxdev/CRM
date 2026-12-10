@@ -107,9 +107,11 @@ jest.mock('../../components/almoxarifado/RequisicoesMaterialContext', () => ({
   RequisicoesMaterialProvider: ({ children }) => children,
   useRequisicoesMaterial: () => ({}),
 }));
+// Etapa 321: o usuario e trocavel (o rascunho do pedido novo e por usuario); `mock` no nome para a fabrica do jest.mock poder le-lo.
+let mockUsuarioLogado = { id: 64, nome: 'Comprador Teste' };
 jest.mock('../../context/AuthContext', () => ({
   AuthProvider: ({ children }) => children,
-  useAuth: () => ({ user: { id: 64, nome: 'Comprador Teste' }, loading: false }),
+  useAuth: () => ({ user: mockUsuarioLogado, loading: false }),
 }));
 
 // Fornecedor **312** e material **907** são as fixtures que o plano fixou para o client desta
@@ -278,6 +280,9 @@ let ordensDoBanco;
 
 beforeEach(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
+  // Etapa 321: o rascunho do pedido novo mora no localStorage, que o jsdom divide entre os cenarios do arquivo.
+  window.localStorage.clear();
+  mockUsuarioLogado = { id: 64, nome: 'Comprador Teste' };
   pedidosDoBanco = [];
   detalhe418 = PEDIDO_418;
   ordensDoBanco = ORDENS_SERVICO;
@@ -2655,5 +2660,228 @@ describe('Etapa 320 — aprovacao so por quem aprova', () => {
     detalhe418 = PEDIDO_418;
     await renderizarEm('/compras/pedidos/editar/418');
     expect(porTestId('aviso-rejeitado')).toBeNull();
+  });
+});
+
+// ── Etapa 321 (RN-321.01 a 06, B128) — o rascunho do pedido novo, guardado no navegador ───────────────────────────────────────
+describe('Etapa 321 — rascunho salvo sozinho', () => {
+  // Chave e literais escritas aqui, e nao importadas: importar afirmaria "a tela concorda consigo mesma".
+  const CHAVE = 'rascunho-pedido-compra:64';
+  const lerGuardado = () => {
+    const bruto = window.localStorage.getItem(CHAVE);
+    return bruto ? JSON.parse(bruto) : null;
+  };
+  const dois = (n) => String(n).padStart(2, '0');
+  const quando = (d) => `${dois(d.getDate())}/${dois(d.getMonth() + 1)} às ${dois(d.getHours())}:${dois(d.getMinutes())}`;
+  const RASCUNHO = (salvo = new Date(Date.now() - 2 * 60 * 60 * 1000), extra = {}) => ({
+    versao: 1,
+    salvo_em: salvo.toISOString(),
+    fornecedorId: '312', fornecedorNome: 'Aços Vale Ltda',
+    osId: '57', osNumero: 'OS-2026-057',
+    dataPedido: '2026-12-09', previsaoEntrega: '2026-12-20',
+    observacoes: 'Urgente para a linha 3',
+    condicoes: { condicao_pagamento: 'Boleto', frete_modalidade: '', transportadora: '', transportadora_telefone: '',
+      via_transporte: '', tabela_preco: '', contato: 'Sr. Paulo', local_entrega: '', local_cobranca: '' },
+    encargos: { total_icms_st: '', valor_frete: '80', total_desconto: '' },
+    ipiPadrao: 10,
+    itens: [{
+      material_id: 907, codigo: 'ALM-0907', descricao: 'Chapa Aço 3mm', unidade: 'KG', quantidade: '4', valor_unitario: '25',
+      ipi_percentual: 10, ncm: '7208.51.00', peso_unitario: '2.5', observacao: 'Pintura epóxi', os_texto: 'OS-2026-057',
+    }],
+    ...extra,
+  });
+  const guardar = (obj, chave = CHAVE) => window.localStorage.setItem(chave, JSON.stringify(obj));
+
+  test('(321a) [RN-321.01/02] o que se digita e guardado 1 s depois da ultima mudanca, na chave do usuario, sem o status', async () => {
+    await renderizarEm('/compras/pedidos/novo');
+    expect(porTestId('aviso-rascunho')).toBeNull();
+    await preencherPedidoValido();
+    jest.useFakeTimers();
+    try {
+      digitarTextarea(porTestId('pedido-observacoes'), 'Urgente');
+      await act(async () => { jest.advanceTimersByTime(999); });
+      expect((lerGuardado() || {}).observacoes).not.toBe('Urgente');
+      await act(async () => { jest.advanceTimersByTime(1); });
+      const r = lerGuardado();
+      expect(r).not.toBeNull();
+      expect(r.versao).toBe(1);
+      expect(r.observacoes).toBe('Urgente');
+      expect(r.fornecedorId).toBe('312');
+      expect(r.previsaoEntrega).toBe('2026-09-30');
+      expect(r.itens).toHaveLength(1);
+      expect(r.itens[0]).toMatchObject({ material_id: 907, codigo: 'ALM-0907', quantidade: '4', valor_unitario: '25' });
+      expect(r).not.toHaveProperty('status');
+      expect(Object.keys(window.localStorage).filter((k) => k.startsWith('rascunho-pedido-compra'))).toEqual([CHAVE]);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  test('(321b) [RN-321.03/04] reabrir: a faixa pergunta e nada volta sozinho; Continuar repoe tudo; salvar manda o repostos e apaga o rascunho', async () => {
+    const salvo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    guardar(RASCUNHO(salvo));
+    await renderizarEm('/compras/pedidos/novo');
+    expect(textoDe('aviso-rascunho')).toContain(`Há um rascunho de pedido não salvo, de ${quando(salvo)}.`);
+    // Antes de escolher, o formulario esta vazio.
+    expect(porTestId('pedido-fornecedor').value).toBe('');
+    expect(porTestId('pedido-observacoes').value).toBe('');
+    expect(porTestId('qtd-item-907')).toBeNull();
+
+    await clicar(porTestId('rascunho-continuar'));
+    expect(porTestId('aviso-rascunho')).toBeNull();
+    expect(porTestId('avisos-preenchimento')).toBeNull();
+    expect(porTestId('pedido-fornecedor').value).toBe('312');
+    expect(porTestId('pedido-os').value).toBe('57');
+    expect(porTestId('pedido-data').value).toBe('2026-12-09');
+    expect(porTestId('pedido-previsao').value).toBe('2026-12-20');
+    expect(porTestId('pedido-observacoes').value).toBe('Urgente para a linha 3');
+    expect(porTestId('pedido-status').value).toBe('pendente');
+    expect(porTestId('qtd-item-907').value).toBe('4');
+    expect(porTestId('valor-item-907').value).toBe('25');
+    expect(porTestId('os-item-907').value).toBe('OS-2026-057');
+    expect(porTestId('pedido-frete').value).toBe('80');
+    expect(porTestId('pedido-contato').value).toBe('Sr. Paulo');
+
+    await submeter();
+    expect(chamadasPost()).toHaveLength(1);
+    expect(chamadasPost()[0][1]).toMatchObject({
+      fornecedor_id: 312, os_id: 57, data_pedido: '2026-12-09', previsao_entrega: '2026-12-20', status: 'pendente',
+      observacoes: 'Urgente para a linha 3', condicao_pagamento: 'Boleto', contato: 'Sr. Paulo', valor_frete: 80,
+      itens: [{
+        material_id: 907, quantidade: 4, valor_unitario: 25, ipi_percentual: 10, ncm: '7208.51.00', peso_unitario: 2.5,
+        observacao: 'Pintura epóxi', os_texto: 'OS-2026-057',
+      }],
+    });
+    expect(window.localStorage.getItem(CHAVE)).toBeNull();
+    // Nenhum timer atrasado regrava depois do sucesso.
+    await act(async () => { await new Promise((r) => setTimeout(r, 1100)); });
+    expect(window.localStorage.getItem(CHAVE)).toBeNull();
+  });
+
+  test('(321c) [RN-321.04] Descartar apaga o rascunho e deixa o formulario vazio', async () => {
+    guardar(RASCUNHO());
+    await renderizarEm('/compras/pedidos/novo');
+    await clicar(porTestId('rascunho-descartar'));
+    expect(porTestId('aviso-rascunho')).toBeNull();
+    expect(window.localStorage.getItem(CHAVE)).toBeNull();
+    expect(porTestId('pedido-fornecedor').value).toBe('');
+    expect(porTestId('qtd-item-907')).toBeNull();
+  });
+
+  test('(321d) [RN-321.05] rascunho ilegivel, de outra versao ou com mais de 7 dias: sem faixa, e apagado; com 6 dias, faixa', async () => {
+    const ruins = [
+      '{nao e json',
+      JSON.stringify({ ...RASCUNHO(), versao: 2 }),
+      JSON.stringify({ ...RASCUNHO(), itens: 'x' }),
+      JSON.stringify(RASCUNHO(new Date(Date.now() - 8 * 24 * 60 * 60 * 1000))),
+    ];
+    for (const bruto of ruins) {
+      window.localStorage.setItem(CHAVE, bruto);
+      await renderizarEm('/compras/pedidos/novo');
+      expect(porTestId('aviso-rascunho')).toBeNull();
+      expect(window.localStorage.getItem(CHAVE)).toBeNull();
+      expect(texto()).toContain('Novo pedido de compra');
+      act(() => root.unmount());
+      root = createRoot(container);
+    }
+    guardar(RASCUNHO(new Date(Date.now() - 6 * 24 * 60 * 60 * 1000)));
+    await renderizarEm('/compras/pedidos/novo');
+    expect(porTestId('aviso-rascunho')).not.toBeNull();
+  });
+
+  test('(321e) [RN-321.05] navegador que recusa o armazenamento: a tela abre, preenche e salva normalmente', async () => {
+    const proto = Object.getPrototypeOf(window.localStorage);
+    const espioes = ['getItem', 'setItem', 'removeItem'].map((m) => jest.spyOn(proto, m).mockImplementation(() => {
+      throw new Error('SecurityError: armazenamento bloqueado');
+    }));
+    try {
+      await renderizarEm('/compras/pedidos/novo');
+      expect(porTestId('aviso-rascunho')).toBeNull();
+      await preencherPedidoValido();
+      await act(async () => { await new Promise((r) => setTimeout(r, 1100)); });
+      await submeter();
+      expect(alertas()).toBe('');
+      expect(chamadasPost()).toHaveLength(1);
+      expect(toast.success).toHaveBeenCalledWith('Pedido PC-2026-640 criado');
+      expect(espioes[1]).toHaveBeenCalled();
+    } finally {
+      espioes.forEach((e) => e.mockRestore());
+    }
+  });
+
+  test('(321f) [RN-321.05] o rascunho e de quem digitou: outro usuario no mesmo navegador nao o ve nem o apaga', async () => {
+    mockUsuarioLogado = { id: 99, nome: 'Compradora Ana' };
+    await renderizarEm('/compras/pedidos/novo');
+    digitarTextarea(porTestId('pedido-observacoes'), 'Rascunho da Ana');
+    await act(async () => { await new Promise((r) => setTimeout(r, 1100)); });
+    expect(JSON.parse(window.localStorage.getItem('rascunho-pedido-compra:99')).observacoes).toBe('Rascunho da Ana');
+    act(() => root.unmount());
+    root = createRoot(container);
+
+    mockUsuarioLogado = { id: 64, nome: 'Comprador Teste' };
+    await renderizarEm('/compras/pedidos/novo');
+    expect(porTestId('aviso-rascunho')).toBeNull();
+    await act(async () => { await new Promise((r) => setTimeout(r, 1100)); });
+    act(() => root.unmount());
+    root = createRoot(container);
+
+    mockUsuarioLogado = { id: 99, nome: 'Compradora Ana' };
+    await renderizarEm('/compras/pedidos/novo');
+    expect(porTestId('aviso-rascunho')).not.toBeNull();
+    await clicar(porTestId('rascunho-continuar'));
+    expect(porTestId('pedido-observacoes').value).toBe('Rascunho da Ana');
+  });
+
+  test('(321g) [RN-321.03] fornecedor fora da lista e OS que fechou ficam de fora, com aviso', async () => {
+    guardar(RASCUNHO(undefined, {
+      fornecedorId: '999', fornecedorNome: 'Velho Ltda', osId: '40', osNumero: 'OS-2026-040',
+      itens: [{ ...RASCUNHO().itens[0], os_texto: 'OS-2026-040' }],
+    }));
+    await renderizarEm('/compras/pedidos/novo');
+    await clicar(porTestId('rascunho-continuar'));
+    expect(porTestId('pedido-fornecedor').value).toBe('');
+    expect(porTestId('pedido-os').value).toBe('');
+    expect(porTestId('os-item-907').value).toBe('');
+    const avisos = textoDe('avisos-preenchimento');
+    expect(avisos).toContain('O fornecedor Velho Ltda está inativo ou não está mais cadastrado e ficou de fora — escolha o fornecedor.');
+    expect(avisos).toContain('A OS OS-2026-040 não está mais aberta e ficou de fora — o pedido ficou em Estoque (sem OS).');
+    expect(avisos).toContain('Itens que ficaram sem OS (a OS deles não está mais aberta): ALM-0907.');
+    expect(porTestId('qtd-item-907').value).toBe('4');
+  });
+
+  test('(321h) [RN-321.06] edicao e pedido da Reposicao: sem faixa e sem gravar por cima do rascunho', async () => {
+    const guardado = JSON.stringify(RASCUNHO());
+    window.localStorage.setItem(CHAVE, guardado);
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(porTestId('aviso-rascunho')).toBeNull();
+    digitarTextarea(porTestId('pedido-observacoes'), 'Mudou na edicao');
+    await act(async () => { await new Promise((r) => setTimeout(r, 1100)); });
+    expect(window.localStorage.getItem(CHAVE)).toBe(guardado);
+    act(() => root.unmount());
+    root = createRoot(container);
+
+    await renderizarEm('/compras/pedidos/novo?material=907&codigo=ALM-0907&material_nome=Chapa&quantidade=2');
+    expect(porTestId('aviso-rascunho')).toBeNull();
+    digitarTextarea(porTestId('pedido-observacoes'), 'Da reposicao');
+    await act(async () => { await new Promise((r) => setTimeout(r, 1100)); });
+    expect(window.localStorage.getItem(CHAVE)).toBe(guardado);
+  });
+
+  test('(321i) [RN-321.03/04] com a faixa na tela nada e guardado; salvar que falha mantem o rascunho', async () => {
+    const guardado = JSON.stringify(RASCUNHO());
+    window.localStorage.setItem(CHAVE, guardado);
+    await renderizarEm('/compras/pedidos/novo');
+    digitarTextarea(porTestId('pedido-observacoes'), 'Digitado sem escolher');
+    await act(async () => { await new Promise((r) => setTimeout(r, 1100)); });
+    expect(window.localStorage.getItem(CHAVE)).toBe(guardado);
+
+    await clicar(porTestId('rascunho-continuar'));
+    api.post.mockImplementation((url, corpo) => (url === '/compras/pedidos/calcular'
+      ? Promise.resolve({ data: calcularComoServidor(corpo) })
+      : Promise.reject({ response: { status: 400, data: { error: 'Fornecedor não encontrado' } } })));
+    await submeter();
+    expect(alertas()).toContain('Fornecedor não encontrado');
+    expect(lerGuardado()).not.toBeNull();
+    expect(lerGuardado().observacoes).toBe('Urgente para a linha 3');
   });
 });

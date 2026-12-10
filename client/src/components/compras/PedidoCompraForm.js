@@ -90,6 +90,21 @@ import { useUltimosPrecos, UltimoPreco } from './ultimoPreco';
 import {
   fornecedorInativo, fornecedoresParaEscolha, rotuloDoFornecedor, AVISO_FORNECEDOR_INATIVO_PEDIDO,
 } from './fornecedoresParaEscolha';
+import { useAuth } from '../../context/AuthContext';
+import {
+  apagarRascunho, gravarRascunho, lerRascunho, rascunhoTemConteudo, literalRascunho, LITERAL_RASCUNHO_AJUDA, DEBOUNCE_RASCUNHO_MS,
+} from './rascunhoDoPedido';
+
+/**
+ * Etapa 321 (RN-321.05): o id do usuário logado, para a chave do rascunho. A tela também é montada fora do `AuthProvider` (o
+ * teste do F2 a monta solta): sem provedor, `useAuth` lança — aqui vira "sem usuário", e sem usuário não há rascunho.
+ */
+function useUsuarioId() {
+  let auth = null;
+  try { auth = useAuth(); } catch (e) { auth = null; }
+  return auth && auth.user && auth.user.id != null ? auth.user.id : null;
+}
+const textoOuVazio = (v) => (v == null ? '' : String(v));
 
 // Os 7 status do contrato (`STATUS_PEDIDO_COMPRA` do servidor). A ordem é a do schema; os rótulos
 // são os mesmos do filtro de `Compras.js`, para a mesma coisa não ter dois nomes no módulo.
@@ -502,6 +517,25 @@ const PedidoCompraForm = () => {
   // CORE, outra tabela, que traria o registro errado em silêncio.
   const solicitacaoId = params.get('solicitacao');
 
+  /**
+   * ── Etapa 321 (RN-321.01 a 06, B128) — o rascunho do pedido NOVO, no navegador ─────────────────────────────────────────────
+   *
+   * Só o "Novo Pedido" puro tem rascunho: a edição já tem o pedido no servidor, e o pedido aberto pela Reposição (`?material=`,
+   * `?solicitacao=`) carrega o vínculo na URL — devolvê-lo num "Novo Pedido" sem a URL perderia o vínculo calado. Ao abrir com
+   * rascunho guardado, a faixa PERGUNTA (Continuar / Descartar) — nunca repõe sozinha; enquanto ela está na tela, nada é guardado
+   * (o rascunho antigo não é atropelado pelo que se digita antes de escolher). Salvo o pedido, o rascunho é apagado.
+   */
+  const usuarioId = useUsuarioId();
+  const reposicao = Boolean(params.get('material') || solicitacaoId);
+  const rascunhoAtivo = !edicao && !reposicao && usuarioId != null;
+  const [rascunhoPendente, setRascunhoPendente] = useState(() => (rascunhoAtivo ? lerRascunho(usuarioId) : null));
+  // Os avisos do que ficou de fora ao repor o rascunho (fornecedor inativo, OS fechada).
+  const [avisosPreenchimento, setAvisosPreenchimento] = useState([]);
+  // Depois do salvar com sucesso: nenhum timer atrasado regrava o rascunho que acabou de ser apagado.
+  const rascunhoEncerradoRef = useRef(false);
+  const dadosDoRascunhoRef = useRef(null);
+  const podeGuardarRascunhoRef = useRef(false);
+
   // Etapa 173 (RN-173.05): com o fornecedor travado (pedido recebido) ou o pedido ainda carregando
   // (o `soStatus` so chega com o GET /:id), o F2 nao abre nada.
   const podeCadastrarFornecedor = !carregando && !soStatus;
@@ -807,6 +841,124 @@ const PedidoCompraForm = () => {
     setItens((atuais) => atuais.map((it) => ({ ...it, ipi_percentual: n })));
   };
 
+  // ── Etapa 321: o que o rascunho guarda (RN-321.02). O status NÃO: o pedido novo nasce Pendente, e guardar Aprovado traria de
+  // volta, para quem não aprova, o que a régua da Etapa 320 recusa. Nomes de fornecedor e OS vão junto só para o aviso, se um
+  // deles tiver saído da lista até a volta.
+  const dadosDoRascunho = {
+    fornecedorId: textoOuVazio(fornecedorId),
+    fornecedorNome: (fornecedores.find((f) => String(f.id) === String(fornecedorId)) || {}).razao_social || '',
+    osId: osId === OS_DIGITAR ? '' : textoOuVazio(osId),
+    osNumero: numeroDaOsEscolhida(osId),
+    dataPedido,
+    previsaoEntrega,
+    observacoes,
+    condicoes,
+    encargos,
+    ipiPadrao,
+    itens: itens.map((it) => ({
+      material_id: it.material_id, codigo: it.codigo, descricao: it.descricao, unidade: it.unidade,
+      quantidade: it.quantidade, valor_unitario: it.valor_unitario, ipi_percentual: it.ipi_percentual,
+      ncm: it.ncm, peso_unitario: it.peso_unitario, observacao: it.observacao, os_texto: it.os_texto,
+    })),
+  };
+  const assinaturaDoRascunho = JSON.stringify(dadosDoRascunho);
+  dadosDoRascunhoRef.current = dadosDoRascunho;
+  podeGuardarRascunhoRef.current = rascunhoAtivo && !rascunhoPendente && !rascunhoEncerradoRef.current;
+
+  const guardarRascunhoAgora = useCallback(() => {
+    if (!podeGuardarRascunhoRef.current) return;
+    const dados = dadosDoRascunhoRef.current;
+    if (rascunhoTemConteudo(dados)) gravarRascunho(usuarioId, dados);
+    else apagarRascunho(usuarioId);
+  }, [usuarioId]);
+
+  // RN-321.01: 1 s depois da última mudança.
+  useEffect(() => {
+    if (!rascunhoAtivo || rascunhoPendente) return undefined;
+    const timer = setTimeout(guardarRascunhoAgora, DEBOUNCE_RASCUNHO_MS);
+    return () => clearTimeout(timer);
+  }, [assinaturaDoRascunho, rascunhoAtivo, rascunhoPendente, guardarRascunhoAgora]);
+
+  // A tela desmontada não grava mais nada (um timer que escapasse do `clearTimeout` gravaria o estado velho por cima de outro).
+  useEffect(() => () => { podeGuardarRascunhoRef.current = false; }, []);
+
+  // RN-321.01: fechar a aba (ou recarregar) no meio do segundo do debounce não perde a última tecla.
+  useEffect(() => {
+    if (!rascunhoAtivo) return undefined;
+    window.addEventListener('pagehide', guardarRascunhoAgora);
+    return () => window.removeEventListener('pagehide', guardarRascunhoAgora);
+  }, [rascunhoAtivo, guardarRascunhoAgora]);
+
+  /**
+   * Repõe no formulário um pedido guardado no formato do rascunho (RN-321.03). O que não pode mais ser escolhido fica de fora,
+   * com aviso, em vez de ficar num `<select>` que mostraria outra opção que a gravada: fornecedor inativo ou fora da lista, OS do
+   * cabeçalho ou do item que não está mais aberta. Devolve os avisos.
+   */
+  const aplicarNoFormulario = (d) => {
+    const avisos = [];
+    const fid = textoOuVazio(d.fornecedorId);
+    const fornecedor = fornecedores.find((f) => String(f.id) === fid);
+    if (fid !== '' && (!fornecedor || fornecedorInativo(fornecedor))) {
+      avisos.push(`O fornecedor ${(fornecedor && fornecedor.razao_social) || d.fornecedorNome || `#${fid}`} está inativo ou não está mais `
+        + 'cadastrado e ficou de fora — escolha o fornecedor.');
+      setFornecedorId('');
+    } else {
+      setFornecedorId(fid);
+    }
+    const oid = textoOuVazio(d.osId);
+    const osAberta = ordensServico.find((os) => String(os.id) === oid);
+    if (oid !== '' && !osAberta) {
+      avisos.push(`A OS ${d.osNumero || `#${oid}`} não está mais aberta e ficou de fora — o pedido ficou em Estoque (sem OS).`);
+    }
+    setOsId(osAberta ? oid : '');
+    setOsTexto('');
+    const numerosAbertos = new Set(ordensServico.filter((os) => os.numero_os).map((os) => String(os.numero_os)));
+    const itensSemOs = [];
+    const linhasNovas = (Array.isArray(d.itens) ? d.itens : [])
+      .filter((it) => it && Number(it.material_id) > 0)
+      .map((it) => {
+        const os = textoOuVazio(it.os_texto).trim();
+        const osOk = os === '' || numerosAbertos.has(os);
+        if (!osOk) itensSemOs.push(it);
+        return novaLinha({
+          material_id: Number(it.material_id),
+          codigo: textoOuVazio(it.codigo),
+          descricao: textoOuVazio(it.descricao),
+          unidade: textoOuVazio(it.unidade) || 'UN',
+          quantidade: textoOuVazio(it.quantidade),
+          valor_unitario: textoOuVazio(it.valor_unitario),
+          ipi_percentual: Number(it.ipi_percentual) || 0,
+          ncm: textoOuVazio(it.ncm),
+          peso_unitario: textoOuVazio(it.peso_unitario),
+          observacao: textoOuVazio(it.observacao),
+          os_texto: osOk ? os : '',
+        });
+      });
+    if (itensSemOs.length) {
+      avisos.push(`Itens que ficaram sem OS (a OS deles não está mais aberta): ${listaDeItens(itensSemOs)}.`);
+    }
+    setItens(linhasNovas);
+    setDetalhesAbertos({});
+    setDataPedido(textoOuVazio(d.dataPedido) || hojeISO());
+    setPrevisaoEntrega(textoOuVazio(d.previsaoEntrega));
+    setStatus('pendente');
+    setObservacoes(textoOuVazio(d.observacoes));
+    setCondicoes(Object.fromEntries(Object.keys(CONDICOES_VAZIAS).map((k) => [k, textoOuVazio((d.condicoes || {})[k])])));
+    setEncargos(Object.fromEntries(Object.keys(ENCARGOS_VAZIOS).map((k) => [k, textoOuVazio((d.encargos || {})[k])])));
+    setIpiPadrao(Number(d.ipiPadrao) || 0);
+    return avisos;
+  };
+
+  // RN-321.03/04: os dois botões da faixa.
+  const continuarRascunho = () => {
+    setAvisosPreenchimento(aplicarNoFormulario(rascunhoPendente));
+    setRascunhoPendente(null);
+  };
+  const descartarRascunho = () => {
+    apagarRascunho(usuarioId);
+    setRascunhoPendente(null);
+  };
+
   const temItemSemPreco = itens.some(semPreco);
   const itensSemPreco = itens.filter(semPreco);
   const itensSemQuantidade = itens.filter(semQuantidade);
@@ -902,6 +1054,11 @@ const PedidoCompraForm = () => {
         toast.success('Pedido de compra atualizado');
       } else {
         const res = await api.post('/compras/pedidos', payload);
+        // Etapa 321 (RN-321.04): o pedido foi para o servidor — o rascunho acabou. A trava vem antes do apagar, para o timer do
+        // debounce que ainda estiver armado não regravá-lo.
+        rascunhoEncerradoRef.current = true;
+        podeGuardarRascunhoRef.current = false;
+        apagarRascunho(usuarioId);
         toast.success(`Pedido ${res.data?.numero || ''} criado`.trim());
         if (res.data?.vinculo_solicitacao === 'falhou') {
           toast.warn('O pedido foi criado, mas a solicitação não pôde ser vinculada.');
@@ -1070,6 +1227,37 @@ const PedidoCompraForm = () => {
           </div>
         );
       })()}
+
+      {/* Etapa 321 (RN-321.03): a faixa do rascunho — pergunta, não repõe sozinha. */}
+      {rascunhoPendente && (
+        <div
+          data-testid="aviso-rascunho"
+          role="note"
+          style={{
+            background: 'rgba(52, 152, 219, 0.10)', border: '1px solid #3498db', borderRadius: 8,
+            padding: '10px 14px', marginBottom: 16, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center',
+          }}
+        >
+          <span style={{ flex: '1 1 260px' }}>
+            <strong>{literalRascunho(rascunhoPendente.salvo_em)}</strong>
+            <br />
+            <small>{LITERAL_RASCUNHO_AJUDA}</small>
+          </span>
+          <button type="button" className="btn-premium" data-testid="rascunho-continuar" onClick={continuarRascunho}>
+            Continuar rascunho
+          </button>
+          <button type="button" className="btn-secondary" data-testid="rascunho-descartar" onClick={descartarRascunho}>
+            Descartar rascunho
+          </button>
+        </div>
+      )}
+      {avisosPreenchimento.length > 0 && (
+        <div data-testid="avisos-preenchimento" role="note" style={{ color: '#b9770e', marginBottom: 16 }}>
+          <ul style={{ margin: 0 }}>
+            {avisosPreenchimento.map((a) => <li key={a}>{a}</li>)}
+          </ul>
+        </div>
+      )}
 
       {carregando ? (
         <div className="loading"><p>Carregando pedido...</p></div>
