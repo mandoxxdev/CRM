@@ -1,6 +1,7 @@
 # Pedido de compra — melhorias pedidas em 03/12/2026 e formato novo do documento
 
-> **Status:** 🔴 especificado em 10/12/2026, nada entregue. Estimativa:
+> **Status:** 🟡 em andamento. Entregues na Etapa 310 (10/12/2026): **formato novo do documento** (RN-PC.01, `54f8dec1`) e **prévia** (RN-PC.02,
+> `c52895ab`). Falta: itens 4 a 19 da estimativa, na ordem dela. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.

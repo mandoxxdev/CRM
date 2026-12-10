@@ -1,0 +1,7 @@
+*Concluído — próximos desenvolvimentos (Compras, Almoxarifado e Frota)*
+_10/12/2026_
+
+1. Compras: histórico de preços do material na ordem certa — estimado 45min · realizado 30min
+
+*Total: estimado 45min · realizado 30min*
+_Os itens 2 a 6 voltam para a fila depois das prioridades pedidas em 10/12 (formato do pedido, prévia e anexos no cadastro de materiais)._

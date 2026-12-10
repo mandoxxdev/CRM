@@ -537,9 +537,22 @@ Esse histórico é lido em **Almoxarifado → Auditoria**, filtrando a entidade 
 
 ### 2.10 Anexos do material
 
-Além da foto, cada material guarda **documentos**. Na lista de **Almoxarifado → Materiais**, a coluna de ações de cada linha tem um ícone de **clipe** (*"Anexos e documentos deste material"*) que abre a janela **Anexos do material**, identificada pelo código e pelo nome. É onde ficam a **ficha técnica**, o **desenho** e o **catálogo do fabricante** — documentos que valem para o item, não para um lançamento dele.
+Além da foto, cada material guarda **documentos** — a **ficha técnica**, o **desenho**, o **manual** e o **catálogo do fabricante**, que valem
+para o item, não para um lançamento dele. Como o resto do cadastro, eles são **incluídos e removidos no Compras**; o Almoxarifado consulta e baixa.
 
-O clipe aparece para todo mundo que enxerga a tela, inclusive para quem só consulta: **ver e baixar** é liberado a qualquer perfil do módulo, e é **enviar** e **remover** que dependem do perfil. Material desativado continua aceitando anexo — ficha técnica de item aposentado é exatamente o tipo de documento que se precisa consultar depois. As regras completas de formato, tamanho, permissão e registro de download estão em **15.2.4**.
+**No Compras** (*Compras → Materiais → editar o material*), a seção **Anexos** lista os documentos (nome, tamanho, quem enviou, data e a
+descrição, se houver) com o botão de baixar e a lixeira, e tem o envio: escolher o arquivo, uma descrição opcional e **Anexar**. Aceita **PDF,
+imagem (JPEG, PNG, WebP), planilha (xlsx) ou documento (docx)**, até **50 MB** por arquivo — a seção diz isso ao lado do campo. Fora disso o
+sistema recusa com *"Anexo deve ser PDF, imagem, planilha (xlsx) ou documento (docx)"* ou *"Arquivo excede o limite de 50 MB"*. No material
+novo a seção mostra *"Salve o material para anexar os documentos dele."*: o documento precisa de um material gravado. Remover tira o anexo da
+lista, mas o registro de quem enviou, baixou e removeu continua na auditoria.
+
+**No Almoxarifado**, a ficha *Ver* do material tem a mesma seção **Anexos**, só com o botão de baixar; e a lista de **Almoxarifado →
+Materiais** tem, na coluna de ações, o ícone de **clipe** (*"Anexos e documentos deste material"*) que abre a janela **Anexos do material**,
+também só para ver e baixar. Ver e baixar é liberado a qualquer perfil do módulo. Quem tentar incluir ou remover anexo de material pelo
+Almoxarifado (por fora da tela) recebe *"Os anexos do material são incluídos e removidos em Compras → Materiais."*. Material desativado
+continua com os anexos à vista — ficha técnica de item aposentado é exatamente o tipo de documento que se precisa consultar depois. O registro
+de download e as regras dos anexos das outras telas do Almoxarifado estão em **15.2.4**.
 
 ### 2.11 Inativar e reativar um material
 
@@ -4950,6 +4963,23 @@ nenhuma OS. Trocar para uma OS da lista (ou para *Estoque (sem OS)*) apaga o tex
 
 **Pedidos que nascem de outro lugar.** O pedido gerado de uma cotação (14c.9) ou de uma solicitação da Reposição (21b.3d) nasce **sem**
 OS, e a importação por planilha (14b.6) não lê OS: para vincular, edite o pedido antes do primeiro recebimento.
+
+### 14b.2c O documento do pedido e a prévia
+
+O pedido salvo vira o **documento que vai ao fornecedor**, em PDF, numa folha **A4 deitada**: no alto, a GMP, **PEDIDO DE COMPRA** com o
+número, data do pedido, situação, previsão de entrega, OS (quando há), emissão e usuário, e o **Total do pedido** num quadro em destaque; depois,
+lado a lado, os **dados do fornecedor** e os **dados para faturamento**; o **Local de entrega** (um só, do pedido inteiro); os dados
+complementares (condição de pagamento, transportadora, frete, contato, observações); os **itens** — It., Material (com o código do fornecedor
+embaixo, quando há), Descrição / Observação, OS (só quando algum item tem), NCM, Qtde., Un, Valor Unitário, Valor Total, % IPI, **Vl. IPI**
+(o valor do IPI da linha) e **Peso Un (kg)** (com "—" quando o peso não foi preenchido — ele não é obrigatório); e os totais: produtos, IPI,
+desconto, frete e total geral. A linha **Total ICMS-ST** só aparece quando o pedido tem ICMS-ST diferente de zero. No fim, o local de
+cobrança e as assinaturas *Depto. Compras* e *Diretoria*; o rodapé de cada folha diz *Folha X/Y* e quem imprimiu.
+
+**Prévia.** Antes de baixar, dá para ver a folha como vai sair: o ícone de **olho** na lista de pedidos (*Prévia*) ou o botão **Prévia** no
+pedido aberto (só no pedido já salvo). A janela mostra o documento e tem **Voltar** (fecha a janela; o pedido aberto atrás continua como
+estava), **Imprimir** e **Baixar PDF**; o **Esc** também fecha. A prévia mostra o pedido **gravado** — no pedido aberto, a janela avisa *"A
+prévia mostra o pedido salvo. O que ainda não foi salvo não aparece."*. Se o pedido não existir mais, a janela mostra *"Pedido de compra não
+encontrado"*.
 
 ### 14b.3 O que o sistema recusa, e com que mensagem
 

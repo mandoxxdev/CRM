@@ -178,11 +178,13 @@ test('travessia: nome com barra ou subpasta nao passa, mesmo com query valida', 
 test('os anexos da Etapa 32 continuam funcionando (rota autenticada propria)', async () => {
   const ctx = await createTestApp();
   try {
-    const mat = await dbRun(ctx.db,
-      `INSERT INTO materiais_almoxarifado (codigo, nome, unidade) VALUES (?,?,?)`,
-      ['MAT-1', 'Chapa', 'KG']);
+    // Etapa 310 (RN-AM.04): anexo de MATERIAL passou a ser do Compras (o Almoxarifado recusa incluir); o anexo de uma requisicao
+    // prova o mesmo — a rota autenticada propria dos anexos do almoxarifado continua funcionando.
+    const req = await dbRun(ctx.db,
+      `INSERT INTO requisicoes_almoxarifado (numero, status, solicitante_id, solicitante_nome) VALUES (?,?,?,?)`,
+      ['REQ-URL-1', 'pendente', 1, 'Teste']);
     const criado = await request(ctx.app).post('/api/almoxarifado/anexos')
-      .field('entidade', 'material').field('entidade_id', String(mat.lastID)).field('tipo', 'FICHA')
+      .field('entidade', 'requisicao').field('entidade_id', String(req.lastID)).field('tipo', 'FOTO')
       .attach('arquivo', Buffer.from('%PDF-1.4 x'), 'cert.pdf');
     assert.strictEqual(criado.status, 201, JSON.stringify(criado.body));
 

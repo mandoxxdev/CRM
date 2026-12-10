@@ -5,7 +5,14 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-01 — Etapa 308 entregue:** no pedido de compra e na cotação, embaixo do valor unitário de
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 310 entregue (as 3 prioridades do pedido de 10/12):** o documento do pedido de
+> compra sai em **A4 deitada**, no modelo enviado pelo Compras (total em destaque, Vl. IPI, peso no fim, **sem ICMS** quando zerado, um local de
+> entrega só); o pedido ganha a **Prévia** (formulário e lista); e o cadastro de material no Compras ganha a seção **Anexos** (até 50 MB; o
+> Almoxarifado só consulta e baixa) — B114 a B117, A13. A **Etapa 309** entregou o histórico de preços na ordem certa (B112); a máscara de
+> CNPJ do grupo (B113) ficou pausada pela prioridade nova. Próximos: os itens 4 a 19 da estimativa
+> `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (spec
+> `specs/modulo-compras/pedido-de-compra-melhorias/README.md`).
+> Antes: **2026-12-01 — Etapa 308 entregue:** no pedido de compra e na cotação, embaixo do valor unitário de
 > cada item, aparece o **último preço comprado** do material (com o pedido e a data), o botão **Usar** e um aviso quando o digitado é mais
 > que o dobro ou menos que a metade dele — sem impedir o salvar (B109 a B111).
 > Antes: **2026-12-01 — Etapa 307 entregue:** a janela **Editar fornecedor** da tela do grupo homologado mostra os mesmos avisos
@@ -172,6 +179,10 @@
   ambiente do servidor (vale maiúscula ou espaço; qualquer outro valor não libera), as rotas de cadastro do Almoxarifado voltam a gravar
   como antes, sem instalar versão nova; o servidor avisa no início. A **tela** do Almoxarifado continua só de consulta. Não ligue sem
   necessidade: deixe sem a variável.
+- **A13 (Etapa 310) — conferir o limite de tamanho do proxy antes de anunciar os anexos de 50 MB:** o servidor aceita até 50 MB por anexo
+  do material, mas o proxy na frente dele (Coolify) pode ter um limite menor e recusar o arquivo antes de ele chegar — o usuário veria um
+  erro genérico. O repositório não tem esse limite escrito em lugar nenhum. Teste depois do deploy: anexe um PDF de 20 a 40 MB num
+  material pelo Compras; se falhar com erro de rede ou 413, suba o limite do proxy para pelo menos 50 MB.
 
 ### B. Decisões que eu tomei e você pode reverter
 - **B1 — Esta frente vive em `main`, e `main` tem OUTRO pedido de compra.** A branch
@@ -745,6 +756,24 @@
   preços do material (Etapa 214) fica na porta de quem cadastra material; o comprador comum não o alcança. **Descartado:** abrir a porta do
   histórico (ele traz também as cotações — decisão separada). Quem abre o pedido já vê os pedidos com preço na aba Pedidos: nada novo é
   exposto. **Reversível.** `3d6ac9d0`.
+- **B112 — 10/12/2026 (Etapa 309): o histórico de preços do material tira a linha com preço gravado como texto que não é número** (`'12,50'`,
+  `''` — aparecia "R$ NaN"). **Descartado:** mostrar "-" no lugar (o quadro só existe para mostrar preço). Preço vazio (NULL) e zero continuam
+  aparecendo (pedido sem preço fechado é caso real). **Reversível:** uma condição da leitura. `76e3628d`.
+- **B113 — (Etapa 309, pausada em 10/12/2026): a máscara de CNPJ da janela do grupo é a da ficha** — planejada, não entregue; o trabalho
+  está guardado e volta depois das prioridades de 10/12.
+- **B114 — 10/12/2026 (Etapa 310): o ICMS-ST sai do documento do pedido só quando é zero.** O pedido do Compras foi "não precisamos do campo
+  ICMS". **Descartado:** tirar a linha de vez — um pedido antigo com ICMS-ST gravado teria o total geral sem fechar no papel. O campo do
+  formulário continua (tirar dele é outra decisão). **Reversível.** `54f8dec1`.
+- **B115 — 10/12/2026 (Etapa 310): a coluna Origem do modelo enviado (0 - Nacional) ficou fora do documento.** O cadastro de material não
+  tem esse campo e ninguém pediu para criar. Se o Compras quiser, é um campo novo no material e uma coluna no documento.
+- **B116 — 10/12/2026 (Etapa 310): a prévia é do pedido GRAVADO.** No formulário, a janela avisa *"A prévia mostra o pedido salvo. O que
+  ainda não foi salvo não aparece."*. **Descartado:** montar a prévia do que está na tela sem salvar (seria uma segunda montagem do documento,
+  que pode divergir do PDF). A "emissão definitiva depois da aprovação" do pedido de melhorias fica para o item da aprovação. `c52895ab`.
+- **B117 — 10/12/2026 (Etapa 310): anexo do material é cadastro — só o Compras inclui e remove; o Almoxarifado consulta e baixa.** Até aqui
+  a lista do Almoxarifado deixava incluir e remover anexo de material (contra a regra de 12/11). Limite de **50 MB** só para o material (o
+  geral continua 10 MB) e, além de PDF e imagem, **planilha (xlsx) e documento (docx)**. **Descartado:** subir o limite de todos os anexos
+  (os outros não pediram) e aceitar qualquer tipo de arquivo (executável no disco do servidor). A mesma chave de volta do cadastro (A12)
+  devolve ao Almoxarifado o incluir e o remover. `cf9ea92a`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -932,6 +961,71 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 310 — Pedido de compra no formato novo, prévia do pedido e anexos no material (2026-12-10)
+
+**Em uma frase.** As três prioridades do pedido de 10/12/2026: o documento do pedido de compra no modelo que o Compras enviou (folha
+deitada, sem ICMS, entrega geral, peso opcional), uma prévia antes de baixar ou imprimir, e um lugar no cadastro do material para guardar os
+documentos que acompanham o material.
+
+### O que há de novo (visível para o usuário)
+- **Documento do pedido (PDF)** em **A4 deitada**: número grande e **total do pedido** em destaque no topo; fornecedor e dados de
+  faturamento lado a lado; **Local de entrega** (um só, do pedido) antes dos itens; itens com **NCM, Qtde., Un, Valor Unitário, Valor Total,
+  % IPI, Vl. IPI e Peso**; o **ICMS-ST** só aparece quando tem valor.
+- **Prévia** do pedido: botão **Prévia** no formulário (pedido já salvo) e ícone de olho na lista de pedidos. Abre a folha como vai sair,
+  com **Voltar**, **Imprimir** e **Baixar PDF**.
+- **Compras → Materiais → editar → seção Anexos**: incluir (PDF, imagem, planilha xlsx ou documento docx, até 50 MB, com descrição
+  opcional), baixar e remover. No material novo, a seção pede para salvar antes. No **Almoxarifado** (ficha *Ver* e o botão de anexos da
+  lista), os anexos do material aparecem só para baixar.
+
+### Por baixo do capô
+- O documento é o mesmo de antes (as mesmas contas e os mesmos dados), com o desenho novo; a coluna Vl. IPI usa o IPI de cada linha que o
+  sistema já calculava.
+- A prévia mostra exatamente o que vira PDF, sem rodar nada dentro da folha.
+- Os anexos do material usam o mesmo guarda-arquivos dos anexos do almoxarifado (fora do endereço público, com registro de quem incluiu,
+  baixou e removeu); o arquivo de um material não abre pelo endereço de outro.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Documento do pedido em A4 em pé, total só no rodapé | A4 deitada, total do pedido em destaque no topo |
+| Sem a coluna do valor do IPI por item | Coluna **Vl. IPI** ao lado do % IPI |
+| ICMS-ST sempre nos totais, mesmo zerado | Só quando tem valor |
+| Local de entrega no rodapé | Antes dos itens, um só para o pedido |
+| Baixava o PDF sem ver antes | **Prévia** com Voltar, Imprimir e Baixar PDF |
+| Material sem lugar para os documentos dele no Compras | Seção **Anexos** (até 50 MB) |
+| Almoxarifado incluía e removia anexo de material | Almoxarifado só consulta e baixa |
+
+### As regras, com o cenário exato
+- **Peso vazio** → a coluna Peso mostra "—"; o pedido salva normalmente (o peso nunca foi obrigatório).
+- **Pedido com ICMS-ST 0,00** → a linha *Total ICMS-ST* não aparece; com 1,50 → aparece *Total ICMS-ST 1,50* e o total geral fecha.
+- **Prévia no formulário** → a janela diz *"A prévia mostra o pedido salvo. O que ainda não foi salvo não aparece."*.
+- **Anexo de 60 MB** no Compras → *"Arquivo excede o limite de 50 MB"*; um **.exe** → *"Anexo deve ser PDF, imagem, planilha (xlsx) ou
+  documento (docx)"*.
+- **Almoxarifado tentando incluir ou remover anexo de material** (por fora da tela) → *"Os anexos do material são incluídos e removidos em
+  Compras → Materiais."*.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos** → ícone de olho de um pedido → confira a folha deitada, o total no topo, a coluna Vl. IPI e o peso no fim →
+   **Voltar**.
+2. Abra o mesmo pedido (lápis) → **Prévia** → leia o aviso do pedido salvo → **Baixar PDF** → o arquivo abre deitado.
+3. **Compras → Materiais** → editar um material → seção **Anexos** → escolha um PDF → **Anexar** → aparece na lista com tamanho, quem
+   enviou e a data → baixe → remova.
+4. **Almoxarifado → Materiais** → *Ver* o mesmo material (ou o botão de anexos da lista) → o anexo aparece com o botão de baixar, sem
+   **Anexar** e sem lixeira.
+
+### O que a etapa NÃO cobre
+- Os itens 4 a 19 do pedido de melhorias (OS só cadastrada, "+ Nova OS", "+ Novo material", numeração só com números, cancelamento com
+  motivo, histórico, aprovação, rascunho, cópia, IPI do material, divisão do item entre destinos, peças e kg) — estimados e na fila.
+- A coluna Origem do modelo (B115) e a previsão de entrega por item (a entrega continua uma só, como o Compras pediu).
+- O limite do proxy para arquivos grandes (A13).
+
+## Etapa 309 — Histórico de preços do material na ordem certa (2026-12-10)
+
+**Em uma frase.** No cadastro do material, o quadro *Histórico de preços* punha no fim, sem data, os pedidos e cotações antigos gravados sem
+data, e mostrava "R$ NaN" para preço gravado de forma ilegível; agora usa a data em que o documento foi lançado (no dia de Brasília) e tira a
+linha ilegível (B112). Pedido ou cotação *Cancelado* / *Rejeitado* escritos com maiúscula ou espaço também ficam fora, como no último preço.
+A segunda parte planejada (máscara de CNPJ na janela do grupo) ficou pausada.
 
 ## Etapa 308 — O último preço comprado ao digitar o valor do item (2026-12-01)
 

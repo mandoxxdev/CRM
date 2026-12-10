@@ -14,9 +14,9 @@ Régua: tabela do passo 3 da skill (Compras ~1h a 1h30 por alteração de cadast
 
 | # | Tarefa | Execução estimada | Régua horas.js | Informado | Etapa/plano | Régua usada | Execução medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Documento do pedido em A4 deitada, modelo Tecnopar, sem ICMS, entrega geral, peso opcional | 1h30 | Etapa 213 (impresso) | 1h30 | — | Compras tela+impresso | — | — | — |
-| 2 | Prévia do pedido (o `GET …/documento` já existe e ninguém chama) | 45min | ajuste de tela | 45min | — | mudança pequena | — | — | — |
-| 3 | Anexos no material pelo Compras (rotas `portaCompras` sobre `anexoService`, limite próprio, Almoxarifado só leitura) | 1h30 | Etapa 263 (foto) | 1h30 | — | Compras cadastro | — | — | — |
+| 1 | Documento do pedido em A4 deitada, modelo Tecnopar, sem ICMS, entrega geral, peso opcional | 1h30 | Etapa 213 (impresso) | 1h30 | Etapa 310 T1 | Compras tela+impresso | ~3 min | 30min | `54f8dec1` |
+| 2 | Prévia do pedido (o `GET …/documento` já existe e ninguém chama) | 45min | ajuste de tela | 45min | Etapa 310 T2 | mudança pequena | ~3 min | 30min | `c52895ab` |
+| 3 | Anexos no material pelo Compras (rotas `portaCompras` sobre `anexoService`, limite próprio, Almoxarifado só leitura) | 1h30 | Etapa 263 (foto) | 1h30 | Etapa 310 T3 | Compras cadastro | ~6 min | 30min | `cf9ea92a` |
 | 4 | Fim da OS digitada | 45min | Etapa 192 | 45min | — | mudança pequena | — | — | — |
 | 5 | OS do item só cadastradas, padrão do cabeçalho | 1h30 | Etapa 193 | 1h30 | — | Compras cadastro | — | — | — |
 | 6 | "+ Nova OS" (janela com `OSForm`, devolver o id) | 2h | Etapa 263 (F2) | 2h | — | tela+servidor | — | — | — |
@@ -40,3 +40,6 @@ Medir no fechamento:
 ```
 node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-10 --ate 2026-12-31 --autor "Andre Melo" --grupos "Formato do pedido=formato|paisagem|deitad;Previa=previa|prévia;Anexos do material=anexo;OS do pedido=OS digitada|OS do item|Nova OS|origem da OS;Novo material=Novo material;Avisos=aviso.*pedido;Cancelamento=cancel;Numeracao=numera|sequencial;Historico do pedido=historico do pedido;Aprovacao=aprova;Rascunho=rascunho;Duplicar=duplic|copiar pedido;IPI do material=IPI do material;Rateio=rateio|destino;Pecas e kg=pecas e kg"
 ```
+
+
+Fechamento parcial (10/12/2026): itens 1 a 3 entregues na Etapa 310 (plano `docs/superpowers/plans/2026-12-10-compras-etapa310-formato-do-pedido-previa-e-anexos.md`). O `horas.js` mediu ~12 min de execução para os três (commits às 03:28, 03:31 e 03:37, numa sessão com a Etapa 309 às 03:18); o realizado é o mínimo de 30 min por tarefa da regra. A conclusão `conclusao_2026-12-10_…txt` vai sendo completada a cada item seguinte.

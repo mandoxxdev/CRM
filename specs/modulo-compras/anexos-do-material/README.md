@@ -1,6 +1,9 @@
 # Anexos no cadastro de materiais (Compras)
 
-> **Status:** 🔴 especificado em 10/12/2026. Estimativa: item 3 de
+> **Status:** 🟢 entregue na Etapa 310 (10/12/2026, `cf9ea92a`). RN-AM.01 a 05 com testes (`comprasAnexosDoMaterial.api.test.js`, 6 cenários;
+> `MateriaisCompras.test.js`, 3). A RN-AM.02 dizia "proposta: 50 MB, mais os documentos de escritório e desenho comuns se o serviço aceitar
+> sem risco": ficou **50 MB** e **xlsx/docx** além de PDF e imagem; desenho (DWG) **não** entrou — o tipo do arquivo que o navegador manda
+> não é confiável para ele e o servidor nomeia a extensão pelo tipo. Pendente de deploy: o limite do proxy (A13 de `docs/compras-novidades-por-etapa.md`). Estimativa: item 3 de
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md`.
 > Pedido (André, 10/12/2026): *"disponibilizar o feature de anexar documentos no cadastro de materiais, pois há materiais que acompanham
 > alguns arquivos um pouco extensos que os documentam"*.

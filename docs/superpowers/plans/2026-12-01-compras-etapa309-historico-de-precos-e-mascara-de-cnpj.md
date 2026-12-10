@@ -78,7 +78,7 @@ Grupo: Compras → Fornecedores homologados → grupo → lápis → janela (abr
 | # | Task | Tipo | Estado |
 |---|---|---|---|
 | T1 | Servidor: `dataDoDocumentoSql` em `ultimosPrecos.js`; `historicoDePrecos` com a data, o filtro de preço texto e o status sem caixa; testes novos em `historicoDePrecos.api.test.js` (RN-309.01 a 03; integração: pedido e cotação criados pelo `POST` real, data apagada por `UPDATE` como o legado) | tronco | feita (10/12): 8/8 no historico, 12/12 no ultimo preco; controle positivo: 6 sabotagens (data de cotacao e de pedido, preco texto nos dois lados, caixa e espaco do status), cada uma derrubou o cenario da sua RN |
-| T2 | Tela: máscara em `FornecedoresDoGrupo.js`; cenários em `FornecedoresDoGrupoAvisos.test.js` (RN-309.04 a 06; 307c atualizado) | galho | — |
+| T2 | Tela: máscara em `FornecedoresDoGrupo.js`; cenários em `FornecedoresDoGrupoAvisos.test.js` (RN-309.04 a 06; 307c atualizado) | galho | **pausada (10/12)** pela prioridade nova do Andre (formato do pedido, previa e anexos, Etapa 310): a mascara e os campos estao no stash "Compras 309 item 2 (mascara CNPJ no grupo) pela metade"; faltam os testes (o 307c muda de sentido, RN-309.06) e o ponto medio 1 da revisao (a busca de fornecedor por CNPJ so com digitos nao acha o gravado com mascara — fazer a busca ignorar a pontuacao, como a de CPF) |
 | T3 | Fechamento | — | — |
 
 Integração que cruza: (T1) os documentos nascem pelas rotas reais de cotação e pedido e são lidos pela rota do histórico; o último preço da
