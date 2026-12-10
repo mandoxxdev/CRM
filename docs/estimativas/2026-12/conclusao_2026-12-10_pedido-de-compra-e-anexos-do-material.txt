@@ -17,8 +17,9 @@ _10/12/2026_
 14. Rascunho salvo sozinho — estimado 1h30 · realizado 30min
 15. Copiar um pedido anterior — estimado 1h · realizado 30min
 16. IPI sugerido pelo cadastro do material — estimado 1h15 · realizado 45min
+17. Um item dividido entre várias OS, departamento ou estoque geral — 1ª parte — estimado 2h · realizado 30min
 
-*Total: estimado 23h · realizado 8h30*
+*Total: estimado 25h · realizado 9h*
 _O item 9 avisa os itens sem preço e sem quantidade. O aviso de destino fica para quando um item puder ser dividido entre destinos (itens 17 e 18): hoje o item sem OS vai para o estoque._
 _No item 10 o pedido deixa de ser apagado pela tela: ele é cancelado, com motivo, e continua na lista._
 _No item 11 os pedidos novos recebem número só com dígitos, em sequência; os pedidos que já existiam mantêm o número antigo e continuam sendo achados pela busca._
@@ -27,4 +28,5 @@ _No item 13 só o administrador do Compras (ou do sistema) aprova ou rejeita o p
 _No item 14 o pedido novo fica guardado no próprio navegador enquanto é preenchido; ao abrir de novo, o sistema pergunta se continua ou descarta o rascunho. Salvar o pedido apaga o rascunho. Ele não aparece em outro computador, e a edição de um pedido já salvo não tem rascunho._
 _No item 15 o botão Copiar, na lista de pedidos e no pedido aberto, cria um pedido novo com o fornecedor, os itens e as condições de um anterior. Nada é gravado até salvar. O número, as datas e a situação não são copiados, e o que não pode mais ser usado (fornecedor ou material inativo, OS encerrada) fica de fora, com aviso na tela._
 _No item 16 o cadastro do material ganhou o campo IPI (%), e o item novo do pedido de compra já nasce com essa alíquota, marcada "do cadastro". Ela continua podendo ser trocada no item; o material sem IPI no cadastro segue o IPI do pedido. Mudar o IPI no cadastro não muda pedidos já feitos. Quem pode trocar o IPI sugerido continua sendo quem edita o pedido, até a empresa definir._
-_Os itens 17 a 19 do planejamento continuam na fila, na mesma ordem._
+_No item 17 um item do pedido de compra pode ser dividido entre várias OS, um departamento e o estoque geral, cada parte com a sua quantidade e o seu custo (por exemplo, 100 kg: 40 kg para uma OS, 30 kg para outra e 30 kg para o estoque). A soma das partes tem de ser igual à quantidade do item, e o fornecedor continua vendo um item só no pedido. Os departamentos são os mesmos da requisição de material, até a empresa confirmar. Por enquanto a divisão fica registrada no pedido: o recebimento ainda não separa o material por destino._
+_Os itens 18 e 19 do planejamento continuam na fila, na mesma ordem. O item 18 (a divisão no recebimento) depende de a empresa responder se o almoxarifado separa cada parte na chegada e como fica a entrega parcial._
