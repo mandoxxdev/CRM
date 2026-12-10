@@ -6,6 +6,7 @@ import { podeGravarConfigAlmox } from '../../utils/systemPermissions';
 import api from '../../services/api';
 import { useCategoriasMaterial } from '../../hooks/useCategoriasMaterial';
 import FornecedoresDoMaterial from '../compras/FornecedoresDoMaterial';
+import AnexosDocumento from './AnexosDocumento';
 import { resolveMaterialPhotoUrl } from '../../utils/resolveMaterialPhotoUrl';
 import { formatLocalizacaoLabel } from '../../utils/localizacaoLabel';
 import { toast } from 'react-toastify';
@@ -104,6 +105,19 @@ const MaterialAlmoxarifadoForm = ({ rotas = ROTAS_ALMOXARIFADO }) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isEdit = !!id;
+  // Etapa 310 (RN-AM.01/04): os anexos do material — incluidos e removidos no Compras (rotas proprias, 50 MB); na consulta do
+  // Almoxarifado, so ver e baixar (rotas do almoxarifado, que recusam incluir e remover anexo de material).
+  const portaAnexosCompras = useMemo(() => (rotas.modulo === 'compras' && id ? {
+    listar: `/compras/materiais/cadastro/${id}/anexos`,
+    enviar: `/compras/materiais/cadastro/${id}/anexos`,
+    arquivo: (anexoId) => `/compras/materiais/cadastro/${id}/anexos/${anexoId}/arquivo`,
+    remover: (anexoId) => `/compras/materiais/cadastro/${id}/anexos/${anexoId}`,
+    podeEditar: !somenteLeitura,
+    accept: 'application/pdf,image/jpeg,image/png,image/webp,.xlsx,.docx,'
+      + 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    limiteMb: 50,
+    permissoes: rotas.api.permissoes,
+  } : null), [rotas.modulo, id, somenteLeitura]);
   const fileInputRef = useRef();
   // Conta as escolhas de foto: o FileReader de uma escolha cuja foto foi RECUSADA nao repinta o preview.
   const fotoTentativaRef = useRef(0);
@@ -1207,6 +1221,21 @@ const MaterialAlmoxarifadoForm = ({ rotas = ROTAS_ALMOXARIFADO }) => {
                       Salve o material para vincular os fornecedores (cada um com o seu código).
                     </p>
                   </>
+                )}
+              </div>
+            )}
+
+            {/* Etapa 310 (RN-AM.01 a 04): documentos que acompanham o material (manuais, desenhos, certificados). */}
+            {(rotas.modulo === 'compras' || somenteLeitura) && (
+              <div style={sectionCardStyle} data-testid="secao-anexos-material">
+                <div className="almox-section-title">Anexos</div>
+                {isEdit ? (
+                  <AnexosDocumento entidade="material" entidadeId={id} titulo={null} somenteLeitura={somenteLeitura}
+                    porta={portaAnexosCompras} />
+                ) : (
+                  <p style={{ fontSize: '0.85rem', color: 'var(--gmp-text-light)', margin: 0 }} data-testid="anexos-depois-de-salvar">
+                    Salve o material para anexar os documentos dele.
+                  </p>
                 )}
               </div>
             )}

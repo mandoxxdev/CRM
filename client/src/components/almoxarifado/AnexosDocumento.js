@@ -93,7 +93,13 @@ async function mensagemDoServidor(err, generica) {
   return generica;
 }
 
-function AnexosDocumento({ entidade, entidadeId, titulo = 'Anexos', somenteLeitura = false }) {
+/**
+ * Etapa 310 (RN-AM.01): `porta` opcional — outra familia de rotas para o MESMO anexo. O cadastro do material no Compras passa
+ * `{ listar, enviar, arquivo(id), remover(id), podeEditar, accept, limiteMb }` (rotas `/compras/materiais/cadastro/:id/anexos`): sem o
+ * tipo (o servidor grava "Documento do material") e com a permissao vinda de quem monta (a tela do Compras so abre para quem cadastra).
+ * Sem `porta`, tudo como antes.
+ */
+function AnexosDocumento({ entidade, entidadeId, titulo = 'Anexos', somenteLeitura = false, porta = null }) {
   // A UI barra ANTES do formulario — achado IMPORTANTE da revisao adversarial, e nao e zelo: o
   // CLAUDE.md diz, com todas as letras, que GET /almoxarifado/minhas-permissoes 'existe so para a
   // UI barrar antes do formulario'. Sem isto, CONSULTA — o perfil cujo nome e leitura pura — via
@@ -101,9 +107,11 @@ function AnexosDocumento({ entidade, entidadeId, titulo = 'Anexos', somenteLeitu
   // QUALIDADE/PRODUCAO/COMPRAS/GESTOR viam a lixeira que a assimetria da B68 existe para negar.
   // O hook falha ABERTO de proposito (documentado nele): quem decide continua sendo o backend, e
   // esconder acao por erro de rede seria pior que mostrar uma que toma 403.
-  const { pode } = useAlmoxPermissoes();
-  const podeAnexar = !somenteLeitura && pode('anexar_documento');
-  const podeRemover = !somenteLeitura && pode('remover_anexo');
+  // Etapa 310: com `porta`, a pergunta de permissao vai a porta dela (no Compras, a do cadastro) — a tela do Compras nao chama rota do
+  // Almoxarifado. Sem `porta`, a do Almoxarifado, como antes.
+  const { pode } = useAlmoxPermissoes(porta && porta.permissoes ? porta.permissoes : undefined);
+  const podeAnexar = !somenteLeitura && (porta ? !!porta.podeEditar : pode('anexar_documento'));
+  const podeRemover = !somenteLeitura && (porta ? !!porta.podeEditar : pode('remover_anexo'));
   const [anexos, setAnexos] = useState([]);
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
@@ -114,14 +122,14 @@ function AnexosDocumento({ entidade, entidadeId, titulo = 'Anexos', somenteLeitu
   const [descricao, setDescricao] = useState('');
 
   // Regra 4: enquanto o registro-pai não tem `id`, não existe nada para listar nem para anexar.
-  const habilitado = Boolean(entidade) && Boolean(entidadeId);
+  const habilitado = (Boolean(entidade) || Boolean(porta)) && Boolean(entidadeId);
 
   const carregar = useCallback(async () => {
     if (!habilitado) return;
     setCarregando(true);
     try {
       // Regra 5: sem cache. `entidade` e `entidade_id` vão nos params — a rota filtra pelos dois.
-      const res = await api.get(ROTA, { params: { entidade, entidade_id: Number(entidadeId) } });
+      const res = porta ? await api.get(porta.listar) : await api.get(ROTA, { params: { entidade, entidade_id: Number(entidadeId) } });
       setAnexos(Array.isArray(res.data) ? res.data : []);
       setErro('');
     } catch (err) {
@@ -130,7 +138,7 @@ function AnexosDocumento({ entidade, entidadeId, titulo = 'Anexos', somenteLeitu
     } finally {
       setCarregando(false);
     }
-  }, [entidade, entidadeId, habilitado]);
+  }, [entidade, entidadeId, habilitado, porta]);
 
   useEffect(() => { carregar(); }, [carregar]);
 
@@ -142,15 +150,17 @@ function AnexosDocumento({ entidade, entidadeId, titulo = 'Anexos', somenteLeitu
     }
     setEnviando(true);
     const corpo = new FormData();
-    corpo.append('entidade', entidade);
-    corpo.append('entidade_id', String(Number(entidadeId)));
-    corpo.append('tipo', tipo);
+    if (!porta) {
+      corpo.append('entidade', entidade);
+      corpo.append('entidade_id', String(Number(entidadeId)));
+      corpo.append('tipo', tipo);
+    }
     if (descricao.trim()) corpo.append('descricao', descricao.trim());
     corpo.append('arquivo', arquivo);
     try {
       // Regra 3: NENHUM header aqui. O interceptor tira o `Content-Type` e o navegador põe o
       // boundary do multipart.
-      await api.post(ROTA, corpo);
+      await api.post(porta ? porta.enviar : ROTA, corpo);
       setArquivo(null);
       setDescricao('');
       setErro('');
@@ -171,7 +181,7 @@ function AnexosDocumento({ entidade, entidadeId, titulo = 'Anexos', somenteLeitu
     let url = null;
     try {
       // Regra 1: pela rota autenticada, como blob.
-      const res = await api.get(`${ROTA}/${anexo.id}/arquivo`, { responseType: 'blob' });
+      const res = await api.get(porta ? porta.arquivo(anexo.id) : `${ROTA}/${anexo.id}/arquivo`, { responseType: 'blob' });
       url = window.URL.createObjectURL(new Blob([res.data], { type: anexo.mime_type || undefined }));
       const link = document.createElement('a');
       link.href = url;
@@ -196,7 +206,7 @@ function AnexosDocumento({ entidade, entidadeId, titulo = 'Anexos', somenteLeitu
     // O servidor faz soft delete (D5): some da lista, sobrevive na auditoria e no disco.
     if (!window.confirm(`Remover o anexo "${anexo.nome_original}"?`)) return;
     try {
-      await api.delete(`${ROTA}/${anexo.id}`);
+      await api.delete(porta ? porta.remover(anexo.id) : `${ROTA}/${anexo.id}`);
       setErro('');
       toast.success('Anexo removido');
       await carregar();
@@ -267,14 +277,17 @@ function AnexosDocumento({ entidade, entidadeId, titulo = 'Anexos', somenteLeitu
 
       {podeAnexar && (
         <div className="almox-anexos-form">
-          <select
+          {porta && porta.limiteMb && (
+            <span className="almox-anexos-meta" data-testid="anexo-limite">{`PDF, imagem, planilha (xlsx) ou documento (docx), até ${porta.limiteMb} MB`}</span>
+          )}
+          {!porta && <select
             className="almox-input"
             data-testid="anexo-tipo"
             value={tipo}
             onChange={(e) => setTipo(e.target.value)}
           >
             {TIPOS.map((t) => <option key={t.valor} value={t.valor}>{t.rotulo}</option>)}
-          </select>
+          </select>}
           <input
             className="almox-input"
             type="text"
@@ -287,7 +300,7 @@ function AnexosDocumento({ entidade, entidadeId, titulo = 'Anexos', somenteLeitu
           <input
             type="file"
             data-testid="anexo-arquivo"
-            accept="application/pdf,image/jpeg,image/jpg,image/png,image/webp"
+            accept={porta && porta.accept ? porta.accept : 'application/pdf,image/jpeg,image/jpg,image/png,image/webp'}
             onChange={(e) => setArquivo(e.target.files?.[0] || null)}
           />
           <button

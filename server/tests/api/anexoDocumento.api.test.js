@@ -12,6 +12,12 @@ const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbAll } = require('../../services/almoxarifado/db');
 
+// Etapa 310 (RN-AM.04): desde 10/12/2026 o Almoxarifado nao inclui nem remove anexo de MATERIAL (e do Compras). Este arquivo prova o
+// mecanismo generico dos anexos e usa o material como entidade de exemplo; liga a chave de reversao do cadastro
+// (ALMOX_CADASTRO_MATERIAL=liberado) para continuar provando o mesmo. A recusa com a chave desligada e as rotas do Compras:
+// comprasAnexosDoMaterial.api.test.js.
+process.env.ALMOX_CADASTRO_MATERIAL = 'liberado';
+
 let passou = 0, falhou = 0;
 const testes = [];
 function test(nome, fn) { testes.push([nome, fn]); }

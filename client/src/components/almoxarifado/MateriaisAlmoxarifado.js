@@ -356,6 +356,7 @@ const MateriaisAlmoxarifado = () => {
           subtitulo={`${anexosMaterial.codigo} — ${anexosMaterial.nome}`}
           entidade="material"
           entidadeId={anexosMaterial.id}
+          somenteLeitura /* Etapa 310 (RN-AM.04): anexo do material e incluido e removido no Compras; aqui so consulta e baixa */
           onClose={() => setAnexosMaterial(null)}
         />
       )}

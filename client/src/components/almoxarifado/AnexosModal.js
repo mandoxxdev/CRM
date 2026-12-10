@@ -19,7 +19,7 @@ import './Almoxarifado.css';
  * decisão B68 da Etapa 32, escrita. Gatear a abertura por `anexar_documento` a contradiria em
  * silêncio. Quem esconde o formulário e a lixeira é o `AnexosDocumento` (`:104-106`).
  */
-function AnexosModal({ titulo = 'Anexos', subtitulo, entidade, entidadeId, onClose }) {
+function AnexosModal({ titulo = 'Anexos', subtitulo, entidade, entidadeId, onClose, somenteLeitura = false }) {
   // Mesma RN-01 do bloco, aplicada na casca: sem registro no banco não há o que listar. Aqui a
   // guarda serve para não desenhar um overlay vazio — a requisição já é barrada pela guarda
   // própria de `AnexosDocumento.js:117`, e não por esta.
@@ -43,7 +43,7 @@ function AnexosModal({ titulo = 'Anexos', subtitulo, entidade, entidadeId, onClo
           )}
           {/* `titulo={null}`: o cabeçalho acima já diz o que é. Sem isso o usuário lê "Anexos"
               duas vezes, uma embaixo da outra. */}
-          <AnexosDocumento entidade={entidade} entidadeId={entidadeId} titulo={null} />
+          <AnexosDocumento entidade={entidade} entidadeId={entidadeId} titulo={null} somenteLeitura={somenteLeitura} />
         </div>
       </div>
     </div>

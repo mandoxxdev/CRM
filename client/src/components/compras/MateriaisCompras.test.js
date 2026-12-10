@@ -219,7 +219,8 @@ describe('Compras → Materiais — o formulário do Almoxarifado pelas portas d
   test('editar (RN-193.04): escolher a foto envia pela porta do Compras', async () => {
     api.post.mockResolvedValue({ data: { foto: 'f.png', foto_url: '/api/uploads/almoxarifado/f.png' } });
     await renderizar('/compras/materiais/editar/77');
-    const input = container.querySelector('input[type="file"]');
+    // Etapa 310: o cadastro do Compras ganhou o campo de arquivo dos Anexos; a foto e o de imagem.
+    const input = container.querySelector('input[type="file"][accept="image/*"]');
     const arquivo = new File(['x'], 'f.png', { type: 'image/png' });
     Object.defineProperty(input, 'files', { value: [arquivo], configurable: true });
     await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -558,5 +559,54 @@ describe('Compras → Materiais — cadastro a completar', () => {
     await renderizar('/almoxarifado/materiais/ver/77');
     expect(nome().value).toBe('Valvula gaveta');
     expect(container.querySelector('[data-testid="material-cadastro-a-completar"]')).toBeNull();
+  });
+});
+
+describe('Compras → Materiais — anexos do material (Etapa 310, RN-AM.01 a 04)', () => {
+  const ANEXO = { id: 5, entidade: 'material', entidade_id: 77, tipo: 'Documento do material', nome_original: 'manual-redutor.pdf',
+    tamanho_bytes: 2048, uploaded_by_nome: 'Comprador', created_at: '2026-12-10 12:00:00', descricao: 'Manual' };
+  const comAnexo = () => {
+    const base = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => (url === '/compras/materiais/cadastro/77/anexos' ? Promise.resolve({ data: [ANEXO] }) : base(url, cfg)));
+  };
+  const secao = () => container.querySelector('[data-testid="secao-anexos-material"]');
+
+  test('(RN-AM.01) editar no Compras: lista pela rota do Compras e envia o arquivo para ela, sem tipo nem entidade; nada do Almoxarifado', async () => {
+    comAnexo();
+    await renderizar('/compras/materiais/editar/77');
+    expect(secao()).not.toBeNull();
+    expect(secao().textContent).toContain('manual-redutor.pdf');
+    expect(secao().textContent).toContain('até 50 MB');
+    expect(secao().querySelector('[data-testid="anexo-tipo"]')).toBeNull();
+    expect(secao().querySelector('[data-testid="anexo-remover-5"]')).not.toBeNull();
+    const input = secao().querySelector('[data-testid="anexo-arquivo"]');
+    Object.defineProperty(input, 'files', { value: [new File(['%PDF'], 'desenho.pdf', { type: 'application/pdf' })], configurable: true });
+    await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+    await act(async () => { secao().querySelector('[data-testid="anexo-enviar"]').click(); });
+    await esperar();
+    const envio = api.post.mock.calls.find((c) => c[0] === '/compras/materiais/cadastro/77/anexos');
+    expect(envio).toBeTruthy();
+    expect(envio[1].get('arquivo').name).toBe('desenho.pdf');
+    expect(envio[1].get('entidade')).toBeNull();
+    expect(envio[1].get('tipo')).toBeNull();
+    expect(urlsDoAlmoxarifado()).toEqual([]);
+  });
+
+  test('(RN-AM.03) material novo: a seção pede para salvar antes, sem campo de arquivo de anexo', async () => {
+    await renderizar('/compras/materiais/novo');
+    expect(secao()).not.toBeNull();
+    expect(container.querySelector('[data-testid="anexos-depois-de-salvar"]').textContent).toBe('Salve o material para anexar os documentos dele.');
+    expect(secao().querySelector('[data-testid="anexo-arquivo"]')).toBeNull();
+  });
+
+  test('(RN-AM.04) a ficha "Ver" do Almoxarifado mostra os anexos só para baixar (sem enviar nem remover)', async () => {
+    const base = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => (url === '/almoxarifado/anexos' ? Promise.resolve({ data: [ANEXO] }) : base(url, cfg)));
+    await renderizar('/almoxarifado/materiais/ver/77');
+    expect(secao()).not.toBeNull();
+    expect(secao().textContent).toContain('manual-redutor.pdf');
+    expect(secao().querySelector('[data-testid="anexo-baixar-5"]')).not.toBeNull();
+    expect(secao().querySelector('[data-testid="anexo-enviar"]')).toBeNull();
+    expect(secao().querySelector('[data-testid="anexo-remover-5"]')).toBeNull();
   });
 });

@@ -13,7 +13,7 @@ const { erroComMensagemUsuario } = require('../../services/errosApi');
 const { anexarPrateleirasDaBaixa } = require('../../services/almoxarifado/prateleirasDaBaixa'); // Etapa 294 (B1698)
 const { anexarTipoDoOriginal } = require('../../services/almoxarifado/quantidadeDoMovimento'); // Etapa 300 (D (298) 2, B1704)
 // Etapa 215 (RN-215.02): as gravacoes de categoria saem do Almoxarifado (o cadastro e do Compras).
-const { recusarCategoriasNoAlmoxarifado } = require('../../services/compras/cadastroDeMaterial');
+const { recusarCategoriasNoAlmoxarifado, cadastroNoAlmoxarifadoLiberado } = require('../../services/compras/cadastroDeMaterial');
 const XLSX = require('xlsx');
 // Etapa 162 (RN-162.03/.09): o dia e a hora de Brasilia no export
 const diaLocal = require('../../services/diaLocal');
@@ -155,6 +155,12 @@ async function runInitSchemaWithRetry(db, retries = 3) {
     }
   }
 }
+
+// Etapa 310 (RN-AM.02/04): as literais dos anexos do material.
+const LIMITE_ANEXO_MATERIAL_MB = 50;
+const MSG_ANEXOS_DO_MATERIAL_NO_COMPRAS = 'Os anexos do material são incluídos e removidos em Compras → Materiais.';
+const MSG_ANEXO_MATERIAL_GRANDE = `Arquivo excede o limite de ${LIMITE_ANEXO_MATERIAL_MB} MB`;
+const MSG_TIPO_ANEXO_MATERIAL = 'Anexo deve ser PDF, imagem, planilha (xlsx) ou documento (docx)';
 
 module.exports = function registerExtendedRoutes(app, db, authenticateToken, uploadsAlmoxDir, uploadsAnexosDir, dataDir, portaCompras = null) {
   runInitSchemaWithRetry(db).catch((e) => console.error('Falha definitiva schema almoxarifado v3:', e.message));
@@ -1996,6 +2002,12 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
       return res.status(400).json({ error: msg });
     }),
     async (req, res) => {
+      // Etapa 310 (RN-AM.04): anexo de MATERIAL e cadastro, e cadastro e do Compras (CLAUDE.md, 12/11/2026). O corpo multipart so existe
+      // depois do multer, entao a recusa vem aqui e apaga o arquivo que ja foi gravado. Mesma chave de reversao do cadastro.
+      if (String(req.body && req.body.entidade) === 'material' && !cadastroNoAlmoxarifadoLiberado()) {
+        limparUploadOrfaoEm(req, uploadsAnexosDir);
+        return res.status(403).json({ error: MSG_ANEXOS_DO_MATERIAL_NO_COMPRAS });
+      }
       if (!req.file) return res.status(400).json({ error: 'Arquivo é obrigatório' });
       const parsed = AnexoCreateSchema.safeParse(req.body);
       if (!parsed.success) {
@@ -2017,7 +2029,12 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
 
   app.get('/api/almoxarifado/anexos/:id/arquivo', auth, requirePermission('visualizar'), async (req, res) => {
     try {
-      const anexo = await anexoService.getAnexoParaDownload(db, req.params.id);
+      await enviarArquivoDoAnexo(req, res, await anexoService.getAnexoParaDownload(db, req.params.id));
+    } catch (e) { handleError(res, e); }
+  });
+
+  // Etapa 310: o corpo do download, comum a esta rota e a do Compras (anexos do material). Os comentarios sao os da Etapa 32.
+  function enviarArquivoDoAnexo(req, res, anexo) {
       // `basename` e a guarda de travessia: mesmo que a coluna seja adulterada por outra via,
       // o caminho nunca sai de uploadsAnexosDir.
       const arquivo = path.join(uploadsAnexosDir, path.basename(anexo.arquivo_path));
@@ -2055,14 +2072,90 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
       const asciiSeguro = nomeAnexo.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '') || 'anexo';
       res.setHeader('Content-Disposition',
         `attachment; filename="${asciiSeguro}"; filename*=UTF-8''${encodeURIComponent(nomeAnexo)}`);
-      res.sendFile(arquivo);
+      return res.sendFile(arquivo);
+  }
+
+  app.delete('/api/almoxarifado/anexos/:id', auth, requirePermission('remover_anexo'), async (req, res) => {
+    try {
+      // Etapa 310 (RN-AM.04): o Almoxarifado nao remove anexo de material.
+      const alvo = await dbGet(db, 'SELECT entidade FROM anexos_documento_almoxarifado WHERE id = ? AND ativo = 1', [Number(req.params.id) || 0]);
+      if (alvo && alvo.entidade === 'material' && !cadastroNoAlmoxarifadoLiberado()) {
+        return res.status(403).json({ error: MSG_ANEXOS_DO_MATERIAL_NO_COMPRAS });
+      }
+      res.json(await anexoService.removerAnexo(db, req.user, req.params.id));
     } catch (e) { handleError(res, e); }
   });
 
-  app.delete('/api/almoxarifado/anexos/:id', auth, requirePermission('remover_anexo'), async (req, res) => {
-    try { res.json(await anexoService.removerAnexo(db, req.user, req.params.id)); }
-    catch (e) { handleError(res, e); }
-  });
+  // ── Etapa 310 (RN-AM.01 a 05): anexos do material pelo Compras ─────────────────────────────────────────────────────────────
+  // Mesmo servico, mesma tabela e mesma pasta (fora do estatico) dos anexos do almoxarifado, com a entidade fixa 'material' e o
+  // portao do Compras: ler com a leitura do cadastro, incluir e remover com 'editar_material'. Limite proprio de 50 MB (os
+  // documentos que acompanham o material sao extensos; o geral continua 10 MB) e, alem de PDF e imagem, planilha e texto do
+  // Office (xlsx, docx) — nada executavel, a extensao continua vindo do tipo aceito, nunca do nome.
+  if (portaCompras) {
+    const MIME_ANEXO_MATERIAL = {
+      'application/pdf': '.pdf',
+      'image/jpeg': '.jpg', 'image/jpg': '.jpg', 'image/png': '.png', 'image/webp': '.webp',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+    };
+    const uploadAnexoMaterial = multer({
+      storage: multer.diskStorage({
+        destination: (req, file, cb) => {
+          try { fs.mkdirSync(uploadsAnexosDir, { recursive: true }); } catch (e) { /* ja existe */ }
+          cb(null, uploadsAnexosDir);
+        },
+        filename: (req, file, cb) => {
+          const ext = MIME_ANEXO_MATERIAL[String(file.mimetype || '').toLowerCase()] || '.bin';
+          cb(null, `anexo-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
+        },
+      }),
+      limits: { fileSize: LIMITE_ANEXO_MATERIAL_MB * 1024 * 1024 },
+      fileFilter: (req, file, cb) => {
+        if (MIME_ANEXO_MATERIAL[String(file.mimetype || '').toLowerCase()]) return cb(null, true);
+        cb(erroComMensagemUsuario(MSG_TIPO_ANEXO_MATERIAL));
+      },
+    });
+    // O anexo tem de ser DESTE material (o id do anexo e sequencial; sem isto, a rota de um material abria o de outro).
+    const anexoDoMaterial = async (req) => {
+      const linha = await dbGet(db, `SELECT id, arquivo_path, nome_original, mime_type FROM anexos_documento_almoxarifado
+        WHERE id = ? AND entidade = 'material' AND entidade_id = ? AND ativo = 1`, [Number(req.params.anexoId) || 0, Number(req.params.id) || 0]);
+      if (!linha) { const e = new Error('Anexo não encontrado'); e.status = 404; throw e; }
+      return linha;
+    };
+
+    app.get('/api/compras/materiais/cadastro/:id/anexos', ...portaCompras.leitura, async (req, res) => {
+      try { res.json(await anexoService.listarAnexos(db, { entidade: 'material', entidade_id: req.params.id })); }
+      catch (e) { handleError(res, e); }
+    });
+    app.post('/api/compras/materiais/cadastro/:id/anexos', ...portaCompras.escrita('editar_material'),
+      (req, res, next) => uploadAnexoMaterial.single('arquivo')(req, res, (err) => {
+        if (!err) return next();
+        limparUploadOrfaoEm(req, uploadsAnexosDir);
+        const msg = err.code === 'LIMIT_FILE_SIZE' ? MSG_ANEXO_MATERIAL_GRANDE : err.message;
+        return res.status(400).json({ error: msg });
+      }),
+      async (req, res) => {
+        if (!req.file) return res.status(400).json({ error: 'Arquivo é obrigatório' });
+        const descricao = req.body && typeof req.body.descricao === 'string' ? req.body.descricao.trim().slice(0, 300) : '';
+        try {
+          res.status(201).json(await anexoService.registrarAnexo(db, req.user,
+            { entidade: 'material', entidade_id: req.params.id, tipo: 'Documento do material', descricao: descricao || undefined }, req.file));
+        } catch (e) {
+          limparUploadOrfaoEm(req, uploadsAnexosDir);
+          handleError(res, e);
+        }
+      });
+    app.get('/api/compras/materiais/cadastro/:id/anexos/:anexoId/arquivo', ...portaCompras.leitura, async (req, res) => {
+      try { await enviarArquivoDoAnexo(req, res, await anexoDoMaterial(req)); }
+      catch (e) { handleError(res, e); }
+    });
+    app.delete('/api/compras/materiais/cadastro/:id/anexos/:anexoId', ...portaCompras.escrita('editar_material'), async (req, res) => {
+      try {
+        const anexo = await anexoDoMaterial(req);
+        res.json(await anexoService.removerAnexo(db, req.user, anexo.id));
+      } catch (e) { handleError(res, e); }
+    });
+  }
 
   // ── Assinatura digital da entrega de requisicao (Etapa 15, Task 1 — contrato C1) ─────────────
   // Upload CLONE de uploadFotoOcorrencia (acima): gravacao FLAT em uploadsAlmoxDir com prefixo
