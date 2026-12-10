@@ -84,6 +84,9 @@ md5 depois do restauro (iguais aos de antes): `NovoMaterialModal.js` `b562aa743b
 
 ## Próxima tarefa detalhada — item 9 da estimativa: avisos de preço, quantidade e destino faltando antes de salvar (45min)
 
+> **Feita na Etapa 316** (`8bbf7a17`, 10/12/2026) — plano `docs/superpowers/plans/2026-12-10-compras-etapa316-avisos-antes-de-salvar.md`. Seguiu a
+> proposta: preço e quantidade; "destino" sem aviso (B123); preço só avisa, sem confirmação.
+
 Pedido do Compras (03/12): avisar, antes de salvar, o item sem preço, sem quantidade ou sem destino.
 
 - **Hoje (medido 10/12):** a única recusa local é `LITERAL_SEM_ITEM` (*"Inclua ao menos um item no pedido de compra"*,

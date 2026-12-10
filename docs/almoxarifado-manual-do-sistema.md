@@ -5031,7 +5031,8 @@ encontrado"*.
 | OS digitada nova (só por outro caminho; a tela não tem onde digitar), ou outro texto no lugar da OS digitada de um pedido antigo | *"A OS digitada não é mais aceita: escolha uma OS cadastrada ou Estoque (sem OS)."* |
 | Pedido antigo: OS cadastrada **e** a OS digitada antiga ao mesmo tempo (idem) | *"Escolha a OS da lista ou digite, não os dois."* |
 | OS digitada que não é texto (idem) | *"OS digitada inválida."* |
-| Quantidade **zero, negativa ou não numérica** | *"quantidade do item do pedido deve ser um número maior que zero"* |
+| Quantidade **vazia, zero ou negativa** na tela | A tela recusa antes de chamar o servidor e diz quais itens: *"Itens sem quantidade: ⟨códigos dos materiais⟩ — a quantidade deve ser um número maior que zero."* — o mesmo aviso já aparece abaixo dos itens enquanto o pedido é montado, e o campo fica vermelho |
+| Quantidade **zero, negativa ou não numérica** por outro caminho (integração, planilha) | *"quantidade do item do pedido deve ser um número maior que zero"* |
 | Valor unitário **negativo** | *"valor unitário do item não pode ser negativo"* |
 | **Status** fora dos sete valores | *"status do pedido inválido (use pendente, aprovado, rejeitado, em_analise, enviado, recebido ou cancelado)"* |
 | **Data do pedido** que não seja uma data | *"data do pedido inválida (use AAAA-MM-DD)"* |
@@ -5051,6 +5052,11 @@ branco.
 
 **A recusa nomeia a posição do item.** Num pedido com três itens, o erro do segundo vem como
 `itens.1` (a contagem começa em zero) — é assim que você sabe **qual** linha corrigir.
+
+**Item sem preço é aviso, não recusa.** Com algum item de valor unitário vazio ou zero, aparece abaixo dos itens *"Sem preço o custo médio
+do material não é alimentado no recebimento."* e, logo abaixo, *"Itens sem preço: ⟨códigos dos materiais⟩."*, com o campo do valor em
+amarelo. O pedido é salvo normalmente, sem pergunta: há compra fechada sem preço. Esses avisos não aparecem no pedido que já teve
+recebimento (14b.4b). Não há aviso de destino: o item com OS *—* vai para o estoque, e é uma escolha válida (14b.2b).
 
 ### 14b.4 Editar e excluir — e o que trava o pedido
 

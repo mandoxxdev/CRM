@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 315 entregue (item 8 da estimativa):** o pedido de compra ganha o botão **+ Novo material**:
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 316 entregue (item 9 da estimativa):** o pedido de compra diz **quais** itens estão sem quantidade ou sem preço,
+> antes de salvar: sem quantidade não salva, sem preço salva e só avisa; "destino" fica sem aviso (item sem OS vai para o estoque, B123).
+> Próximo: item 10 (cancelamento com motivo, sem apagar o pedido). Antes: **2026-12-10 — Etapa 315 entregue (item 8 da estimativa):** o pedido de compra ganha o botão **+ Novo material**:
 > cadastra o material numa janela sem sair do pedido, e ele volta já incluído como item; fornecedor, itens, quantidades e valores ficam como
 > estavam; o botão só aparece para quem cadastra material no Compras (B122). Próximo: item 9 (avisos de preço e quantidade faltando antes de
 > salvar). Antes: **2026-12-10 — Etapa 314 entregue (item 7 da estimativa):** a OS passa a dizer **de onde veio** —
@@ -862,6 +864,22 @@
   o Compras cadastra material — o comprador comum não verá o botão; se o Compras quiser o atalho para todos os compradores, é mudar quem
   cadastra material, não esta tela. **Reversível:** tirar o botão e a janela (um arquivo novo e ~40 linhas do pedido). `a93f1c65`.
 
+- **B123 — 10/12/2026 (Etapa 316): avisos de preço e quantidade que nomeiam o item; quantidade recusa, preço só avisa; sem aviso de "destino".**
+  Item 9 do pedido do Compras de 03/12 (*"o pedido avisa os itens sem preço, sem quantidade ou sem destino"*). Escolhido: abaixo da tabela
+  de itens do `PedidoCompraForm`, enquanto o pedido é montado, *"Itens sem quantidade: ⟨códigos⟩ — a quantidade deve ser um número maior
+  que zero."* e *"Itens sem preço: ⟨códigos⟩."* (o aviso fixo do custo médio continua), com o campo do item marcado (`aria-invalid` e borda
+  vermelha na quantidade, borda âmbar no preço). **Quantidade** vazia, zero ou negativa é **recusa local** no salvar, com a mesma frase em
+  `role="alert"` e sem chamar o servidor — ele recusa de qualquer jeito (`QTD_ITEM_PEDIDO_INVALIDA`), mas com `itens.N.quantidade`, que
+  diz a posição e não o material. **Preço** vazio ou zero é **só aviso**: o salvar segue, porque pedido sem preço fechado é caso real e o
+  servidor aceita (decisão antiga, aviso do custo médio). O pedido já recebido (só status) não mostra os avisos. Nenhuma mudança no
+  servidor. **"Destino" fica sem aviso (a linha do .txt da estimativa fica como foi mandada):** desde a Etapa 312 o item com OS *—* vai
+  para o estoque e é escolha válida — o item novo nasce com a OS do cabeçalho, e *—* num pedido com OS só aparece por troca manual ou em
+  pedido antigo (de antes da OS por item); um aviso ali acusaria só escolhas deliberadas e todo pedido antigo aberto para editar. O aviso de
+  destino passa a fazer sentido com a divisão do item entre destinos (itens 17 e 18), onde a soma das partes pode não fechar.
+  **Descartado:** janela de confirmação no salvar listando os itens sem preço (trava, a cada pedido, quem compra sem preço de propósito);
+  recusar o item sem preço (contraria a decisão do custo médio); aviso de "item sem OS num pedido com OS". **Reversível:** os avisos e a
+  recusa são ~40 linhas do `PedidoCompraForm`; tirar a recusa local devolve a palavra ao 400 do servidor. `8bbf7a17`.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -1048,6 +1066,50 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 316 — Avisos de preço e quantidade faltando no pedido de compra (2026-12-10)
+
+**Em uma frase.** Enquanto o pedido de compra é montado, a tela diz **quais** itens estão sem quantidade ou sem preço: sem quantidade o
+pedido não salva, sem preço ele salva e só avisa.
+
+### O que há de novo (visível para o usuário)
+- **Compras → Pedidos → Novo (ou Editar):** abaixo da lista de itens, *"Itens sem quantidade: ALM-0907 — a quantidade deve ser um número
+  maior que zero."* e *"Itens sem preço: ALM-0907, ALM-0901."*, com os códigos dos materiais. O campo que falta fica marcado: vermelho na
+  quantidade, amarelo no preço.
+- **Salvar pedido** com item sem quantidade (vazia, zero ou negativa): a tela recusa com a mesma frase e nada é gravado.
+- **Salvar pedido** com item sem preço: o pedido é salvo normalmente — o aviso é só para o comprador saber.
+
+### Por baixo do capô
+- A quantidade já era recusada pelo sistema, mas a mensagem dizia a **posição** do item (*itens.1*), não o material. Agora a tela recusa
+  antes, pelo código.
+- O pedido sem preço continua aceito: há compra fechada sem preço, e o aviso do custo médio continua.
+- **Destino:** o item com OS *—* vai para o estoque e é uma escolha válida, por isso não há aviso de "sem destino". Ele volta a fazer
+  sentido quando um item puder ser dividido entre vários destinos.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| *"Sem preço o custo médio do material não é alimentado no recebimento."* sem dizer qual item | O mesmo aviso **e** *"Itens sem preço: ⟨códigos⟩."* |
+| Quantidade 0: o erro do sistema com *itens.0.quantidade* depois de salvar | *"Itens sem quantidade: ⟨códigos⟩ — …"* já na tela, e o salvar é recusado sem sair dela |
+| — | O campo do item que falta fica marcado |
+
+### As regras, com o cenário exato
+- **Quantidade vazia, zero ou negativa** → *"Itens sem quantidade: ⟨códigos⟩ — a quantidade deve ser um número maior que zero."* na tela e no
+  salvar; nada é gravado.
+- **Preço vazio ou zero** → *"Itens sem preço: ⟨códigos⟩."*; o salvar segue, sem pergunta.
+- **Pedido que já teve recebimento** → sem esses avisos (só o status pode mudar).
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos → Novo** → escolha o fornecedor, busque *CHAPA* e clique no **+** de dois materiais.
+2. Apague a quantidade do primeiro → aparece *"Itens sem quantidade: …"* com o código dele, e o campo fica vermelho.
+3. Clique em **Salvar pedido** → a mesma frase aparece no topo e o pedido não é salvo.
+4. Digite a quantidade de volta → o aviso some. Deixe o valor unitário do segundo em branco → *"Itens sem preço: …"* com o código dele.
+5. **Salvar pedido** → o pedido é criado normalmente.
+
+### O que a etapa NÃO cobre
+- Aviso de "sem destino" (veja acima).
+- A importação por planilha: continua com as regras dela.
+- Cancelar o pedido com motivo: é o próximo item da fila.
 
 ## Etapa 315 — "+ Novo material" no pedido de compra (2026-12-10)
 

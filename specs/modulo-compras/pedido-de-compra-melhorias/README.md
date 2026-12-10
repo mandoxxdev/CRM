@@ -4,7 +4,8 @@
 > `c52895ab`); na Etapa 311 (10/12/2026): **item 4, fim da OS digitada** (RN-PC.04 no cabeçalho, `422fd0dc`, B118); na Etapa 312 (10/12/2026):
 > **item 5, OS do item só cadastrada** (RN-PC.05, `77bcd5cf`, B119); na Etapa 313 (10/12/2026): **item 6, "+ Nova OS" no pedido** (RN-PC.03,
 > `88d6194c`, B120). Na Etapa 314 (10/12/2026): **item 7, origem da OS** (RN-PC.03b, `8b819133`, B121). Na Etapa 315 (10/12/2026): **item 8,
-> "+ Novo material" no pedido** (RN-PC.03c, `a93f1c65`, B122). Falta: itens 9 a 19 da estimativa, na ordem dela. Estimativa:
+> "+ Novo material" no pedido** (RN-PC.03c, `a93f1c65`, B122). Na Etapa 316 (10/12/2026): **item 9, avisos de preço e
+> quantidade** (RN-PC.09, `8bbf7a17`, B123; "destino" sem aviso, ver a RN). Falta: itens 10 a 19 da estimativa, na ordem dela. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -31,7 +32,7 @@
 | IPI sugerido | Fichas fixas 0/3,25/5/6,5/10/15 (`opcoesPedido.js:80`); material sem IPI | IPI no material |
 | Histórico | Só a troca manual de status vai a `auditoria_log_almoxarifado` | Registro de criar/editar/cancelar |
 | Duplicação | Não existe | Copiar pedido |
-| Validação | Bloqueia sem item; aviso de item sem preço; quantidade > 0 no servidor | Aviso de quantidade e destino |
+| Validação | Bloqueia sem item; aviso de item sem preço; quantidade > 0 no servidor | **Feito — Etapa 316** (`8bbf7a17`): avisos que nomeiam os itens sem quantidade (recusa local) e sem preço (só aviso). Era: aviso de quantidade e destino — **destino ficou sem aviso** (B123) |
 
 ## Regras (numeradas por item da estimativa; o plano de cada etapa detalha cenários e mensagens)
 
@@ -72,6 +73,12 @@
   topo da busca e vira item com os padrões do **+**; o resto do pedido não muda; a recusa do servidor fica na janela. **O "Esperado" da linha
   04 da tabela acima (`onSalvo`/`onCancelar` no `MaterialAlmoxarifadoForm`) não foi seguido:** janela curta, como na 313 (B122). Plano:
   `docs/superpowers/plans/2026-12-10-compras-etapa315-novo-material-no-pedido.md`.
+- [x] **RN-PC.09 (avisos antes de salvar) — Etapa 316, `8bbf7a17`:** abaixo dos itens, enquanto o pedido é montado, *"Itens sem
+  quantidade: ⟨códigos⟩ — a quantidade deve ser um número maior que zero."* e *"Itens sem preço: ⟨códigos⟩."*, com o campo marcado;
+  quantidade vazia, zero ou negativa recusa o salvar na tela (sem chamar o servidor), preço vazio ou zero só avisa (o salvar segue, sem
+  confirmação); pedido só-status sem os avisos. **"Sem destino" do pedido não foi feito, de propósito:** o item com OS *—* vai para o
+  estoque e é escolha válida desde a Etapa 312 — o aviso volta com o rateio (itens 17/18). B123. Plano:
+  `docs/superpowers/plans/2026-12-10-compras-etapa316-avisos-antes-de-salvar.md`.
 - **RN-PC.10 (cancelar):** cancelar exige motivo; grava usuário e data; a exclusão definitiva sai da tela.
 - **RN-PC.11 (número):** número sequencial de 6 dígitos, único; os existentes recebem número pela ordem de criação; o código antigo fica
   guardado e a busca o acha.
