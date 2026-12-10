@@ -70,6 +70,7 @@ const {
   PedidoCalcularSchema,
 } = require('../services/compras/schemas');
 const pedidoCompraService = require('../services/compras/pedidoCompraService');
+const sectorMaterialService = require('../services/almoxarifado/sectorMaterialService');
 // Etapa 39 (RN-39.02/RN-39.05/RN-39.06): a conta do documento e as opcoes do formulario, ambas da
 // Etapa 32 da main, restauradas apos o merge B18. `calcularTotaisPedido` e o implementador UNICO da
 // conta — a calculadora chama a MESMA funcao que `criarPedido` grava, e o teste afirma previa == gravado.
@@ -225,6 +226,20 @@ app.get('/api/compras/aux/ordens-servico', authenticateToken, checkModulePermiss
       rows.push(...extra);
     }
     res.json(rows);
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+/**
+ * Etapa 324 (RN-324.02, B131) — os DEPARTAMENTOS para o destino de um item dividido, no portao de COMPRAS. A lista e a de
+ * `setores_requisicao_almoxarifado` (a mesma do campo Departamento da requisicao, `GET /api/almoxarifado/setores-requisicao`, que
+ * exige o modulo do almoxarifado). So `id` e `nome` dos ativos, na ordem do cadastro.
+ */
+app.get('/api/compras/aux/setores', authenticateToken, checkModulePermission('compras'), async (req, res) => {
+  try {
+    await sectorMaterialService.ensureSetoresRequisicao(db);
+    res.json(await dbAll(db, 'SELECT id, nome FROM setores_requisicao_almoxarifado WHERE ativo = 1 ORDER BY ordem, nome'));
   } catch (e) {
     res.status(500).json({ error: e.message });
   }

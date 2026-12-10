@@ -24,6 +24,8 @@ const { dbGet, dbAll } = require('../almoxarifado/db');
 const { registrarAuditoriaDoAto } = require('../almoxarifado/audit');
 const { alteracoesDaLinha } = require('../almoxarifado/auditLabels');
 const { formatarValor, formatarUnitario, formatarQuantidade, formatarData } = require('./pedidoDocumentoHtml');
+// Etapa 324 (RN-324.05): a divisao do item entre destinos entra na foto (e na frase "o que mudou").
+const destinosDoItem = require('./destinosDoItem');
 
 const ENTIDADE = 'pedido_compra';
 const PEDIDO_NAO_ENCONTRADO = 'Pedido de compra não encontrado';
@@ -74,6 +76,7 @@ const CAMPOS_ITEM = [
   ['valor_unitario', 'preço unitário', unitario],
   ['ipi_percentual', 'IPI', percentual],
   ['os_texto', 'OS do item', texto],
+  ['destinos', 'destinos', texto],
   ['observacao', 'observação', texto],
   ['ncm', 'NCM', texto],
 ];
@@ -96,9 +99,11 @@ async function fotoDoPedido(db, pedidoId) {
     }
     osNumero = osNumero || `OS #${p.os_id}`;
   }
-  const itens = await dbAll(db, `SELECT material_id, codigo, descricao, quantidade, valor_unitario, ipi_percentual, os_texto,
+  const linhas = await dbAll(db, `SELECT id, material_id, codigo, descricao, quantidade, valor_unitario, ipi_percentual, os_texto,
       observacao, ncm
     FROM itens_pedido_compra WHERE pedido_id = ? ORDER BY item_numero, id`, [pedidoId]);
+  const destinos = await destinosDoItem.lerDestinosDoPedido(db, pedidoId);
+  const itens = linhas.map((l) => ({ ...l, destinos: destinosDoItem.textoDosDestinos(destinos.get(Number(l.id))) }));
   return {
     id: p.id,
     numero: p.numero,

@@ -70,6 +70,10 @@ export function pedidoParaCopia(p) {
         peso_unitario: texto(it.peso_unitario),
         observacao: texto(it.observacao),
         os_texto: texto(it.os_texto),
+        // Etapa 324 (RN-324.07): a divisao do item vem junto (a OS que fechou tira a divisao inteira, com aviso, na reposicao).
+        ...(Array.isArray(it.destinos) && it.destinos.length ? { destinos: it.destinos.map((d) => ({
+          tipo: d.tipo, os_id: texto(d.os_id), os_numero: texto(d.os_numero), setor: texto(d.setor), quantidade: texto(d.quantidade),
+        })) } : {}),
       })),
     },
   };

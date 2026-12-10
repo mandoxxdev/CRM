@@ -96,6 +96,9 @@ const fkCheck = (db) => dbAll(db, 'PRAGMA foreign_key_check');
   await dbRun(db, ddlDe('services/almoxarifado/schema.js', 'itens_pedido_compra'));
   // `quantidade_recebida` (Etapa 37) + as 5 colunas de linha da 39, do MESMO array do `safeAlter`.
   await aplicarAlters(db, 'itens_pedido_compra', altersDe('services/almoxarifado/schema.js', 'itensPedidoCols'));
+  // Etapa 324: os destinos do item (filha de `itens_pedido_compra`, criada junto dela no `initSchema`) — `atualizarPedido` e
+  // `excluirPedido` os apagam antes das linhas, e a FK desta DDL e a que vigia essa ordem.
+  await dbRun(db, ddlDe('services/almoxarifado/schema.js', 'itens_pedido_compra_destinos'));
   await dbRun(db, ddlDe('services/almoxarifado/schema.js', 'itens_cotacao'));
   // Etapa 213: o mesmo safeAlter de `schema.js` (`codigo_fornecedor` na linha da cotacao) e o catalogo do fornecedor com o vinculo
   // da Etapa 212, que `resolverItens` le para a foto do codigo — em producao as duas existem (index.js + initSchema).

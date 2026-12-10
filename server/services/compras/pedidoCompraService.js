@@ -117,6 +117,8 @@ const { can, getPerfilFromUser } = require('../almoxarifado/permissions');
 const { registrarAuditoria } = require('../almoxarifado/audit');
 // Etapa 319 (RN-319.01 a 05, B126): a trilha de criar, editar e excluir o pedido — o historico da tela.
 const historicoDoPedido = require('./historicoDoPedido');
+// Etapa 324 (RN-324.01 a .06, B131): os destinos de cada item (item dividido entre OS, departamento e estoque geral).
+const destinosDoItem = require('./destinosDoItem');
 // Etapa 320 (RN-320.01, B127): aprovar/rejeitar so por quem aprova - a regua e a literal moram em `aprovacaoDoPedido.js`.
 const { assertSoQuemAprova } = require('./aprovacaoDoPedido');
 // Etapa 39 (RN-39.02): a conta do documento e a de `pedidoTotais.js` — implementador UNICO da
@@ -694,12 +696,20 @@ async function relerPedido(db, pedidoId) {
       item_numero, ncm, peso_unitario, ipi_percentual, observacao, os_texto, codigo_fornecedor
     FROM itens_pedido_compra WHERE pedido_id = ? ORDER BY item_numero, id`, [pedidoId]);
   const { itens, totais } = calcularTotaisPedido(linhas, encargosDoPayload({}, pedido));
+  // Etapa 324 (RN-324.04): os destinos de cada item, com o custo de cada parte (quantidade x preco unitario do item) calculado aqui.
+  const destinos = await destinosDoItem.lerDestinosDoPedido(db, pedidoId);
+  const precoDaLinha = new Map(linhas.map((l) => [Number(l.id), l.valor_unitario]));
+  const itensComDestinos = itens.map((it) => ({
+    ...it,
+    destinos: (destinos.get(Number(it.id)) || [])
+      .map((d) => ({ ...d, custo: destinosDoItem.custoDaParte(d.quantidade, precoDaLinha.get(Number(it.id))) })),
+  }));
   return {
     ...semColunasCruas(pedido),
     // Etapa 171 (RN-171.05): `os_id` ja vem no `p.*`; numero e status lidos vivos (M2).
     ...(await lerOsDoPedido(db, pedido.os_id)),
     fornecedor: montarFornecedor(pedido),
-    itens,
+    itens: itensComDestinos,
     totais,
   };
 }
@@ -807,15 +817,17 @@ async function resolverItens(db, itens, fornecedorId = null) {
  * ⚠️ `quantidade_recebida` NAO esta na lista de colunas (decisao 3 do cabecalho): nasce 0 pelo
  * DEFAULT do DDL da Etapa 37. Nao "simplifique" o INSERT incluindo a coluna.
  */
-async function inserirLinhasDoPedido(db, pedidoId, itensResolvidos) {
+async function inserirLinhasDoPedido(db, pedidoId, itensResolvidos, destinosPorItem = []) {
   for (let i = 0; i < itensResolvidos.length; i++) {
     const item = itensResolvidos[i];
-    await dbRun(db, `INSERT INTO itens_pedido_compra
+    const r = await dbRun(db, `INSERT INTO itens_pedido_compra
       (pedido_id, material_id, codigo, descricao, quantidade, valor_unitario, unidade,
        item_numero, ncm, peso_unitario, ipi_percentual, observacao, os_texto, codigo_fornecedor)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [pedidoId, item.material_id, item.codigo, item.descricao, item.quantidade, item.valor_unitario, item.unidade,
       i + 1, item.ncm, item.peso_unitario, item.ipi_percentual, item.observacao, item.os_texto == null ? null : item.os_texto, item.codigo_fornecedor == null ? null : item.codigo_fornecedor]);
+    // Etapa 324 (RN-324.03): os destinos vao com a linha (o `PUT` substitui as linhas, e os destinos junto).
+    if (destinosPorItem[i] && destinosPorItem[i].length) await destinosDoItem.gravarDestinos(db, r.lastID, destinosPorItem[i]);
   }
 }
 
@@ -869,6 +881,8 @@ async function criarPedido(db, dados, user) {
   const itensResolvidos = await resolverItens(db, dados.itens, dados.fornecedor_id);
   // Etapa 312 (RN-312.01): a OS de cada item tem de ser uma OS cadastrada — ANTES de qualquer escrita.
   await assertOsDosItensCadastradas(db, itensResolvidos, osId);
+  // Etapa 324 (RN-324.02): os destinos de cada item, conferidos ANTES de qualquer escrita.
+  const destinosPorItem = await destinosDoItem.resolverDestinos(db, dados.itens, itensResolvidos, { osIdDoCabecalho: osId });
 
   // `status` so entra na lista de colunas quando VEIO: bindar `null` sobrescreveria o
   // `DEFAULT 'pendente'` do DDL com NULL, e a tela de Compras filtra por essa coluna.
@@ -896,7 +910,7 @@ async function criarPedido(db, dados, user) {
   // VAZIO: sem estas linhas a porta responde criado e o recebimento nao encontra nada para
   // receber. `quantidade_recebida` NAO esta na lista de colunas, de proposito (decisao 3 do
   // cabecalho) — ela nasce 0 pelo DEFAULT do DDL da Etapa 37.
-  await inserirLinhasDoPedido(db, pedidoId, itensResolvidos);
+  await inserirLinhasDoPedido(db, pedidoId, itensResolvidos, destinosPorItem);
 
   // `valor_total` DERIVADO — nunca o do payload. Etapa 39 (RN-39.02): a conta e a de
   // `pedidoTotais` (linha arredondada ANTES de somar, IPI por linha, encargos) e `valor_total` e o
@@ -1148,6 +1162,9 @@ async function atualizarPedido(db, pedidoId, dados, user = null) {
   const textosGravados = (await dbAll(db, 'SELECT os_texto FROM itens_pedido_compra WHERE pedido_id = ?', [pedido.id]))
     .map((l) => l.os_texto);
   await assertOsDosItensCadastradas(db, itensResolvidos, osId === undefined ? pedido.os_id : osId, textosGravados);
+  // Etapa 324 (RN-324.02): OS e departamento que ja estavam num destino deste pedido passam (lidos antes do `DELETE`).
+  const destinosPorItem = await destinosDoItem.resolverDestinos(db, dados.itens, itensResolvidos,
+    { osIdDoCabecalho: osId === undefined ? pedido.os_id : osId, pedidoId: pedido.id });
 
   // Etapa 319 (RN-319.02): a foto de ANTES, depois de todas as guardas e antes da primeira escrita — a diferenca e calculada no
   // servidor contra o que estava gravado. Falha ao fotografar so tira a linha do historico.
@@ -1174,8 +1191,9 @@ async function atualizarPedido(db, pedidoId, dados, user = null) {
 
   // SUBSTITUICAO, nao merge: a tela manda a lista inteira e um `UPDATE` linha a linha exigiria que
   // o client mandasse os ids e acertasse o que sumiu — e um item removido na tela ficaria no banco.
+  await destinosDoItem.apagarDestinosDoPedido(db, pedido.id);
   await dbRun(db, 'DELETE FROM itens_pedido_compra WHERE pedido_id = ?', [pedido.id]);
-  await inserirLinhasDoPedido(db, pedido.id, itensResolvidos);
+  await inserirLinhasDoPedido(db, pedido.id, itensResolvidos, destinosPorItem);
   // Etapa 39 (RN-39.02): os totais pela mesma conta do `POST`; encargo AUSENTE no payload mantem o
   // gravado (`encargosDoPayload`), presente sobrescreve.
   await gravarTotais(db, pedido.id, itensResolvidos, encargosDoPayload(dados, pedido));
@@ -1215,6 +1233,8 @@ async function excluirPedido(db, pedidoId, user = null) {
   // Etapa 319 (RN-319.03): o resumo do que vai ser apagado, para a trilha `EXCLUSAO` (gravada depois do `DELETE`).
   const fotoAntes = await historicoDoPedido.fotografar(db, pedido.id);
 
+  // Etapa 324: os destinos antes das linhas (FK ligada em producao).
+  await destinosDoItem.apagarDestinosDoPedido(db, pedido.id);
   await dbRun(db, 'DELETE FROM itens_pedido_compra WHERE pedido_id = ?', [pedido.id]);
   // ⚠️ AS SOLICITACOES ANTES DO CABECALHO, e a ordem e a mesma regra dos filhos: em PRODUCAO a FK
   // esta ON e a sequencia itens -> solicitacoes -> cabecalho e a unica que nao deixa nada

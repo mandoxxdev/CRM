@@ -2179,6 +2179,23 @@ async function initSchemaUmaExecucao(db) {
   // Indice em `pedido_id`: a tabela nao tinha NENHUM indice, e a partir desta etapa toda leitura
   // de saldo do pedido (rota aux, rota de itens e o acumulador da entrada) filtra por pedido_id.
   await dbRun(db, 'CREATE INDEX IF NOT EXISTS idx_itens_pedido_compra_pedido ON itens_pedido_compra(pedido_id)');
+  // Etapa 324 (RN-324.01, B131): os DESTINOS de um item do pedido — o item dividido entre OS, departamento e estoque geral. Tabela
+  // filha nova (nada a migrar: item sem linha aqui = como antes). `os_numero` e a foto do numero da OS no salvar; `setor` e o NOME
+  // do departamento (`setores_requisicao_almoxarifado`, como `requisicoes.departamento`). O custo de cada parte nao e gravado.
+  // Ninguem do almoxarifado le esta tabela ainda (o recebimento e o item 18). `pedidoCompraService` apaga os filhos antes das linhas.
+  await dbRun(db, `CREATE TABLE IF NOT EXISTS itens_pedido_compra_destinos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    item_id INTEGER NOT NULL,
+    tipo TEXT NOT NULL CHECK (tipo IN ('os', 'setor', 'estoque')),
+    os_id INTEGER,
+    os_numero TEXT,
+    setor TEXT,
+    quantidade REAL NOT NULL,
+    ordem INTEGER,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (item_id) REFERENCES itens_pedido_compra(id) ON DELETE CASCADE
+  )`);
+  await dbRun(db, 'CREATE INDEX IF NOT EXISTS idx_itens_pedido_compra_destinos_item ON itens_pedido_compra_destinos(item_id)');
 
   // ── Itens de cotação (Etapa 41, Task 1) ──
   // Espelho de `itens_pedido_compra` SEM `quantidade_recebida` (cotação não é recebida): `codigo`,

@@ -3192,3 +3192,211 @@ describe('Etapa 323 — IPI sugerido pelo cadastro do material', () => {
     expect(itemDoPost(907).ipi_percentual).toBe(10);
   });
 });
+
+describe('Etapa 324 — item dividido entre destinos', () => {
+  // Literais escritas aqui, e nao importadas: importar afirmaria "a tela concorda consigo mesma".
+  const SETORES = [{ id: 1, nome: 'Engenharia' }, { id: 3, nome: 'Produção' }];
+  const itemDoPost = () => chamadasPost()[0][1].itens.find((it) => it.material_id === 907);
+  const chamadasSetores = () => api.get.mock.calls.filter(([url]) => url === '/compras/aux/setores');
+  beforeEach(() => {
+    const getBase = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => (url === '/compras/aux/setores' ? Promise.resolve({ data: SETORES }) : getBase(url, cfg)));
+  });
+  // O exemplo do Compras (03/12): 100 kg a R$ 20,00.
+  async function itemDe100() {
+    await renderizarEm('/compras/pedidos/novo');
+    await selecionar(porTestId('pedido-fornecedor'), '312');
+    digitar(porTestId('busca-material'), 'CHAPA');
+    await clicar(porTestId('botao-buscar-material'));
+    await clicar(porTestId('adicionar-material-907'));
+    digitar(porTestId('qtd-item-907'), '100');
+    digitar(porTestId('valor-item-907'), '20');
+    await esperarEfeitos();
+    await clicar(porTestId('detalhes-item-907'));
+  }
+  async function dividirComoOCliente() {
+    await clicar(porTestId('dividir-item-907'));
+    await selecionar(porTestId('destino-tipo-907-0'), 'os');
+    await selecionar(porTestId('destino-os-907-0'), '58');
+    digitar(porTestId('destino-qtd-907-0'), '40');
+    await clicar(porTestId('destino-adicionar-907'));
+    await selecionar(porTestId('destino-os-907-1'), '57');
+    digitar(porTestId('destino-qtd-907-1'), '30');
+    await clicar(porTestId('destino-adicionar-907'));
+    await selecionar(porTestId('destino-tipo-907-2'), 'estoque');
+    await esperarEfeitos();
+  }
+
+  test('(324a) [RN-324.04/07] o exemplo do cliente: 3 destinos, o custo de cada parte, "dividido" na linha e o POST com os destinos', async () => {
+    await itemDe100();
+    expect(textoDe('dividir-item-907')).toBe('Dividir entre destinos');
+    await clicar(porTestId('dividir-item-907'));
+    // O primeiro destino nasce com a quantidade inteira, no estoque geral (o item estava sem OS).
+    expect(porTestId('destino-tipo-907-0').value).toBe('estoque');
+    expect(porTestId('destino-qtd-907-0').value).toBe('100');
+    expect(textoDe('divisao-situacao-907')).toBe('Distribuído: 100 KG, igual à quantidade do item.');
+    await selecionar(porTestId('destino-tipo-907-0'), 'os');
+    await selecionar(porTestId('destino-os-907-0'), '58');
+    digitar(porTestId('destino-qtd-907-0'), '40');
+    await esperarEfeitos();
+    expect(textoDe('divisao-situacao-907')).toBe('Falta distribuir 60 KG.');
+    await clicar(porTestId('destino-adicionar-907'));
+    expect(porTestId('destino-qtd-907-1').value).toBe('60');
+    await selecionar(porTestId('destino-os-907-1'), '57');
+    digitar(porTestId('destino-qtd-907-1'), '30');
+    await clicar(porTestId('destino-adicionar-907'));
+    expect(porTestId('destino-qtd-907-2').value).toBe('30');
+    await selecionar(porTestId('destino-tipo-907-2'), 'estoque');
+    expect([0, 1, 2].map((i) => textoDe(`destino-custo-907-${i}`))).toEqual(['R$ 800,00', 'R$ 600,00', 'R$ 600,00']);
+    expect(textoDe('divisao-situacao-907')).toBe('Distribuído: 100 KG, igual à quantidade do item.');
+    expect(porTestId('os-item-907')).toBeNull();
+    expect(textoDe('dividido-item-907')).toBe('dividido (3)');
+    expect(porTestId('dividido-item-907').getAttribute('title')).toBe('OS OS-2026-058: 40; OS OS-2026-057: 30; Estoque geral: 30');
+    await submeter();
+    expect(chamadasPost()).toHaveLength(1);
+    expect(itemDoPost().destinos).toEqual([
+      { tipo: 'os', os_id: 58, setor: null, quantidade: 40 },
+      { tipo: 'os', os_id: 57, setor: null, quantidade: 30 },
+      { tipo: 'estoque', os_id: null, setor: null, quantidade: 30 },
+    ]);
+    expect(itemDoPost().os_texto).toBeNull();
+  });
+
+  test('(324b) [RN-324.02/07] soma errada, departamento vazio e estoque 2x sao recusados na tela, com a literal; departamento da lista vai no POST', async () => {
+    await itemDe100();
+    await dividirComoOCliente();
+    digitar(porTestId('destino-qtd-907-2'), '20');
+    await esperarEfeitos();
+    expect(textoDe('divisao-situacao-907')).toBe('Falta distribuir 10 KG.');
+    await submeter();
+    expect(chamadasPost()).toHaveLength(0);
+    expect(alertas()).toContain('Os destinos do item ALM-0907 somam 90 e o item tem 100: a soma dos destinos deve ser igual à quantidade do item.');
+    digitar(porTestId('destino-qtd-907-2'), '35');
+    await esperarEfeitos();
+    expect(textoDe('divisao-situacao-907')).toBe('Os destinos passaram 5 KG da quantidade do item.');
+    digitar(porTestId('destino-qtd-907-2'), '30');
+    await selecionar(porTestId('destino-tipo-907-1'), 'estoque');
+    await submeter();
+    expect(chamadasPost()).toHaveLength(0);
+    expect(alertas()).toContain('O estoque geral só pode aparecer uma vez nos destinos do item.');
+    await selecionar(porTestId('destino-tipo-907-1'), 'setor');
+    await submeter();
+    expect(chamadasPost()).toHaveLength(0);
+    expect(alertas()).toContain('Escolha o departamento do destino.');
+    // A lista de departamentos veio do Compras, uma vez so.
+    expect(chamadasSetores()).toHaveLength(1);
+    expect([...porTestId('destino-setor-907-1').options].map((o) => o.textContent)).toEqual(['Escolha o departamento', 'Engenharia', 'Produção']);
+    await selecionar(porTestId('destino-setor-907-1'), 'Produção');
+    await submeter();
+    expect(chamadasPost()).toHaveLength(1);
+    expect(itemDoPost().destinos[1]).toEqual({ tipo: 'setor', os_id: null, setor: 'Produção', quantidade: 30 });
+  });
+
+  test('(324c) [RN-324.01/03] desfazer a divisao volta a OS do item; o POST sai sem destinos', async () => {
+    await itemDe100();
+    await dividirComoOCliente();
+    // Trocar a OS do cabecalho (de Estoque para uma OS) nao mexe no item dividido: ele nao tem OS do item.
+    await selecionar(porTestId('pedido-os'), '58');
+    await clicar(porTestId('desfazer-divisao-907'));
+    expect(porTestId('dividido-item-907')).toBeNull();
+    expect(porTestId('os-item-907')).not.toBeNull();
+    expect(porTestId('os-item-907').value).toBe('');
+    expect(porTestId('dividir-item-907')).not.toBeNull();
+    await submeter();
+    expect(chamadasPost()).toHaveLength(1);
+    expect('destinos' in itemDoPost()).toBe(false);
+  });
+
+  test('(324d) [RN-324.07] o item com OS, dividido, comeca na OS dele; trocar a OS do cabecalho nao mexe no item dividido', async () => {
+    await itemDe100();
+    await selecionar(porTestId('pedido-os'), '57');
+    expect(porTestId('os-item-907').value).toBe('OS-2026-057');
+    await clicar(porTestId('dividir-item-907'));
+    expect(porTestId('destino-tipo-907-0').value).toBe('os');
+    expect(porTestId('destino-os-907-0').value).toBe('57');
+    await selecionar(porTestId('pedido-os'), '58');
+    expect(porTestId('os-item-907')).toBeNull();
+    expect(porTestId('destino-os-907-0').value).toBe('57');
+    await submeter();
+    expect(itemDoPost().os_texto).toBeNull();
+    expect(itemDoPost().destinos).toEqual([{ tipo: 'os', os_id: 57, setor: null, quantidade: 100 }]);
+  });
+
+  test('(324e) [RN-324.03/07] a edicao abre com os destinos gravados (a OS que fechou continua, marcada) e o PUT os leva', async () => {
+    detalhe418 = {
+      ...PEDIDO_418,
+      itens: [{
+        ...PEDIDO_418.itens[0], quantidade: 9,
+        destinos: [
+          { tipo: 'os', os_id: 40, os_numero: 'OS-2026-040', setor: null, quantidade: 5, custo: 175 },
+          { tipo: 'setor', os_id: null, os_numero: null, setor: 'Engenharia', quantidade: 4, custo: 140 },
+        ],
+      }],
+    };
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(textoDe('dividido-item-907')).toBe('dividido (2)');
+    await clicar(porTestId('dividido-item-907'));
+    expect(porTestId('destino-os-907-0').value).toBe('40');
+    expect(porTestId('destino-os-907-0').selectedOptions[0].textContent).toBe('OS OS-2026-040 (gravada)');
+    expect(porTestId('destino-setor-907-1').value).toBe('Engenharia');
+    expect([0, 1].map((i) => textoDe(`destino-custo-907-${i}`))).toEqual(['R$ 175,00', 'R$ 140,00']);
+    await submeter();
+    expect(chamadasPut(418)).toHaveLength(1);
+    expect(chamadasPut(418)[0][1].itens[0].destinos).toEqual([
+      { tipo: 'os', os_id: 40, setor: null, quantidade: 5 },
+      { tipo: 'setor', os_id: null, setor: 'Engenharia', quantidade: 4 },
+    ]);
+  });
+
+  test('(324f) [RN-324.07] a copia leva a divisao; com uma OS que fechou, a divisao fica de fora, com aviso', async () => {
+    const comDivisao = (destinos) => ({
+      ...PEDIDO_418_DOCUMENTO,
+      itens: [{ ...PEDIDO_418_DOCUMENTO.itens[0], material_ativo: 1, quantidade: 9, destinos }],
+    });
+    detalhe418 = comDivisao([
+      { tipo: 'os', os_id: 58, os_numero: 'OS-2026-058', setor: null, quantidade: 6, custo: 210 },
+      { tipo: 'estoque', os_id: null, os_numero: null, setor: null, quantidade: 3, custo: 105 },
+    ]);
+    await renderizarEm('/compras/pedidos/novo?copiar=418');
+    await esperarEfeitos();
+    expect(textoDe('dividido-item-907')).toBe('dividido (2)');
+    await submeter();
+    expect(itemDoPost().destinos).toEqual([
+      { tipo: 'os', os_id: 58, setor: null, quantidade: 6 },
+      { tipo: 'estoque', os_id: null, setor: null, quantidade: 3 },
+    ]);
+    act(() => root.unmount());
+    root = createRoot(container);
+    api.post.mockClear();
+
+    detalhe418 = comDivisao([
+      { tipo: 'os', os_id: 40, os_numero: 'OS-2026-040', setor: null, quantidade: 6, custo: 210 },
+      { tipo: 'estoque', os_id: null, os_numero: null, setor: null, quantidade: 3, custo: 105 },
+    ]);
+    await renderizarEm('/compras/pedidos/novo?copiar=418');
+    await esperarEfeitos();
+    expect(porTestId('dividido-item-907')).toBeNull();
+    expect(textoDe('avisos-preenchimento'))
+      .toContain('A divisão do item ALM-0907 ficou de fora: a OS OS-2026-040 não está mais aberta — divida de novo.');
+  });
+
+  test('(324g) [RN-324.07] o rascunho guarda a divisao e a repoe', async () => {
+    const CHAVE = 'rascunho-pedido-compra:64';
+    await itemDe100();
+    await dividirComoOCliente();
+    await act(async () => { await new Promise((r) => setTimeout(r, 1100)); });
+    const guardado = JSON.parse(window.localStorage.getItem(CHAVE));
+    expect(guardado.itens[0].destinos).toEqual([
+      { tipo: 'os', os_id: '58', os_numero: 'OS-2026-058', setor: '', quantidade: '40' },
+      { tipo: 'os', os_id: '57', os_numero: 'OS-2026-057', setor: '', quantidade: '30' },
+      { tipo: 'estoque', os_id: '', os_numero: '', setor: '', quantidade: '30' },
+    ]);
+    act(() => root.unmount());
+    root = createRoot(container);
+    await renderizarEm('/compras/pedidos/novo');
+    await clicar(porTestId('rascunho-continuar'));
+    expect(textoDe('dividido-item-907')).toBe('dividido (3)');
+    await submeter();
+    expect(itemDoPost().destinos.map((d) => d.quantidade)).toEqual([40, 30, 30]);
+  });
+});

@@ -222,3 +222,20 @@
 .pedido-form input.pedido-form-falta { border-color: var(--gmp-danger, #c0392b); }
 .pedido-form input.pedido-form-falta-preco { border-color: var(--gmp-warning, #e59800); }
 .pedido-form .pedido-form-detalhes .pedido-form-ipi-cadastro { font-size: 0.75em; opacity: 0.8; }
+/* Etapa 324 (RN-324.07): o item dividido entre destinos — a marca na coluna OS e o editor em "detalhes". */
+.pedido-form .pedido-form-dividido {
+  border: 1px solid var(--gmp-primary, #1f5f8b);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--gmp-primary, #1f5f8b);
+  font-size: 0.8em;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+.pedido-form .pedido-form-divisao { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.pedido-form .pedido-form-divisao-titulo { font-weight: 600; }
+.pedido-form .pedido-form-divisao-tabela td { padding: 3px 6px; vertical-align: middle; }
+.pedido-form .pedido-form-divisao-tabela select { margin-right: 6px; max-width: 220px; }
+.pedido-form .pedido-form-divisao-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.pedido-form .pedido-form-divisao-ok { color: var(--gmp-success, #1e8449); margin: 0; }
+.pedido-form .pedido-form-divisao-falta { color: var(--gmp-danger, #c0392b); margin: 0; }

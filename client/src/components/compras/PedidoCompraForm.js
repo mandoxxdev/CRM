@@ -95,6 +95,11 @@ import {
   apagarRascunho, gravarRascunho, lerRascunho, rascunhoTemConteudo, literalRascunho, LITERAL_RASCUNHO_AJUDA, DEBOUNCE_RASCUNHO_MS,
 } from './rascunhoDoPedido';
 import { pedidoParaCopia, literalCopia, LITERAL_FALHA_COPIA } from './copiaDoPedido';
+// Etapa 324 (RN-324.07, B131): o item dividido entre destinos (OS, departamento, estoque geral).
+import EditorDeDivisao from './EditorDeDivisao';
+import {
+  estaDividido, problemaDaDivisao, destinosParaPayload, destinosDaOrigem, destinosParaGuardar, rotuloDoDestino, formatarQtd,
+} from './regrasDaDivisao';
 
 /**
  * Etapa 321 (RN-321.05): o id do usuário logado, para a chave do rascunho. A tela também é montada fora do `AuthProvider` (o
@@ -272,6 +277,8 @@ const novaLinha = (dados) => ({
   // cadastrada, escolhido num `<select>`; `os_texto_gravado` é o que o pedido aberto já tinha no item (a OS digitada antiga
   // continua escolhível nele até salvar com outra).
   os_texto: '', os_texto_gravado: '',
+  // Etapa 324 (RN-324.01): os destinos do item dividido; `[]` = item de um destino só (como antes).
+  destinos: [],
   ...dados,
 });
 
@@ -511,6 +518,9 @@ const PedidoCompraForm = () => {
   // longos). Item novo nasce com ele; cada item pode divergir em "detalhes".
   const [ipiPadrao, setIpiPadrao] = useState(0);
   const [detalhesAbertos, setDetalhesAbertos] = useState({});
+  // Etapa 324 (RN-324.02): os departamentos do destino (`GET /compras/aux/setores`), carregados quando algum item é dividido.
+  const [setores, setSetores] = useState([]);
+  const setoresPedidosRef = useRef(false);
 
   const [termoMaterial, setTermoMaterial] = useState('');
   const [materiais, setMateriais] = useState([]);
@@ -732,6 +742,7 @@ const PedidoCompraForm = () => {
           os_texto: item.os_texto == null ? '' : String(item.os_texto),
           os_texto_gravado: item.os_texto == null ? '' : String(item.os_texto),
           codigo_fornecedor: item.codigo_fornecedor || '',
+          destinos: destinosDaOrigem(item.destinos),
         })));
         // O IPI padrão do pedido aberto é o que a maioria dos itens usa.
         if (itensDoServidor.length) {
@@ -852,7 +863,8 @@ const PedidoCompraForm = () => {
     const nova = numeroNovo === undefined ? numeroDaOsEscolhida(valor) : numeroNovo;
     setOsId(valor);
     if (anterior !== nova) {
-      setItens((atuais) => atuais.map((it) => (it.os_texto === anterior ? { ...it, os_texto: nova } : it)));
+      // Etapa 324: o item dividido não tem OS do item — a OS vai em cada destino; trocar o cabeçalho não o mexe.
+      setItens((atuais) => atuais.map((it) => (it.os_texto === anterior && !estaDividido(it) ? { ...it, os_texto: nova } : it)));
     }
   };
 
@@ -860,6 +872,19 @@ const PedidoCompraForm = () => {
     setItens((atuais) => atuais.map((it) => (it.chave === chave ? { ...it, [campo]: valor } : it)));
   };
   const removerItem = (chave) => setItens((atuais) => atuais.filter((it) => it.chave !== chave));
+  // Etapa 324 (RN-324.07): dividir tira a OS do item (o servidor recusa as duas juntas); desfazer volta ao item sem OS.
+  const alterarDestinos = (chave, destinos) => {
+    setItens((atuais) => atuais.map((it) => (it.chave === chave
+      ? { ...it, destinos, os_texto: destinos.length ? '' : it.os_texto } : it)));
+  };
+  const algumDividido = itens.some(estaDividido);
+  useEffect(() => {
+    if (!algumDividido || setoresPedidosRef.current) return;
+    setoresPedidosRef.current = true;
+    api.get('/compras/aux/setores')
+      .then((res) => setSetores(Array.isArray(res.data) ? res.data : []))
+      .catch(() => toast.warn('Não foi possível carregar os departamentos — os destinos podem ser OS ou estoque geral.'));
+  }, [algumDividido]);
 
   /** Aplica o IPI padrão a TODOS os itens — o item pode divergir depois, em "detalhes". Etapa 323 (RN-323.04): inclusive os que nasceram com o
    *  IPI do cadastro do material — clicar na ficha é um gesto explícito de "vale para todos". */
@@ -887,6 +912,7 @@ const PedidoCompraForm = () => {
       material_id: it.material_id, codigo: it.codigo, descricao: it.descricao, unidade: it.unidade,
       quantidade: it.quantidade, valor_unitario: it.valor_unitario, ipi_percentual: it.ipi_percentual,
       ncm: it.ncm, peso_unitario: it.peso_unitario, observacao: it.observacao, os_texto: it.os_texto,
+      ...(estaDividido(it) ? { destinos: destinosParaGuardar(it.destinos) } : {}),
     })),
   };
   const assinaturaDoRascunho = JSON.stringify(dadosDoRascunho);
@@ -942,12 +968,23 @@ const PedidoCompraForm = () => {
     setOsTexto('');
     const numerosAbertos = new Set(ordensServico.filter((os) => os.numero_os).map((os) => String(os.numero_os)));
     const itensSemOs = [];
+    // Etapa 324 (RN-324.07): a divisão vem junto; se uma OS dela não está mais aberta, a divisão inteira fica de fora (tirar só
+    // aquela parte deixaria a soma errada), com aviso.
+    const idsAbertos = new Set(ordensServico.map((os) => String(os.id)));
+    const avisosDivisao = [];
     const linhasNovas = (Array.isArray(d.itens) ? d.itens : [])
       .filter((it) => it && Number(it.material_id) > 0)
       .map((it) => {
         const os = textoOuVazio(it.os_texto).trim();
         const osOk = os === '' || numerosAbertos.has(os);
         if (!osOk) itensSemOs.push(it);
+        let destinos = destinosDaOrigem(it.destinos);
+        const fechada = destinos.find((x) => x.tipo === 'os' && !idsAbertos.has(String(x.os_id)));
+        if (fechada) {
+          avisosDivisao.push(`A divisão do item ${rotuloDoItem(it)} ficou de fora: a ${rotuloDoDestino(fechada)} não está mais aberta — `
+            + 'divida de novo.');
+          destinos = [];
+        }
         return novaLinha({
           material_id: Number(it.material_id),
           codigo: textoOuVazio(it.codigo),
@@ -959,12 +996,14 @@ const PedidoCompraForm = () => {
           ncm: textoOuVazio(it.ncm),
           peso_unitario: textoOuVazio(it.peso_unitario),
           observacao: textoOuVazio(it.observacao),
-          os_texto: osOk ? os : '',
+          os_texto: osOk && destinos.length === 0 ? os : '',
+          destinos,
         });
       });
     if (itensSemOs.length) {
       avisos.push(`Itens que ficaram sem OS (a OS deles não está mais aberta): ${listaDeItens(itensSemOs)}.`);
     }
+    avisos.push(...avisosDivisao);
     setItens(linhasNovas);
     setDetalhesAbertos({});
     setDataPedido(textoOuVazio(d.dataPedido) || hojeISO());
@@ -1073,6 +1112,12 @@ const PedidoCompraForm = () => {
       setErro(`${LITERAL_ITENS_SEM_QTD}${listaDeItens(itensSemQuantidade)}${LITERAL_QTD_MAIOR_QUE_ZERO}`);
       return;
     }
+    // Etapa 324 (RN-324.02/07): a divisão errada é recusada AQUI, com a literal do servidor (que diz qual item). Não chama o servidor.
+    const problemaDivisao = itens.map((it) => problemaDaDivisao(it, rotuloDoItem(it))).find(Boolean);
+    if (problemaDivisao) {
+      setErro(problemaDivisao);
+      return;
+    }
     const payload = {
       fornecedor_id: Number(fornecedorId),
       os_id: osIdParaPayload(osId),
@@ -1094,7 +1139,10 @@ const PedidoCompraForm = () => {
         peso_unitario: pesoParaPayload(it.peso_unitario),
         observacao: it.observacao || '',
         // Etapa 193 (RN-193.07): sempre presente — o `PUT` substitui as linhas, entao a OS do item vai e volta com elas.
-        os_texto: osDoItemParaPayload(it.os_texto),
+        os_texto: estaDividido(it) ? null : osDoItemParaPayload(it.os_texto),
+        // Etapa 324 (RN-324.03): só no item dividido — o `PUT` substitui as linhas, e a linha sem a chave nasce sem destinos (desfazer
+        // a divisão e salvar apaga os destinos gravados).
+        ...(estaDividido(it) ? { destinos: destinosParaPayload(it.destinos) } : {}),
       })),
     };
     // Só na criação, e só quando veio pela Reposição: o `PUT` do servidor IGNORA `solicitacao_id`
@@ -1618,9 +1666,22 @@ const PedidoCompraForm = () => {
                             {linha && linha.valor_linha != null ? formatCurrency(linha.valor_linha) : '—'}
                           </td>
                           <td>
-                            {/* Etapa 193 (RN-193.07): a OS do item — só justifica a compra (não reserva nada). Etapa 312
+                            {/* Etapa 324 (RN-324.07): o item dividido não tem a OS do item — a coluna diz "dividido", e os destinos
+                                ficam em "detalhes". */}
+                            {estaDividido(it) ? (
+                              <button
+                                type="button"
+                                data-testid={`dividido-item-${it.material_id}`}
+                                className="pedido-form-dividido"
+                                title={it.destinos.map((d) => `${rotuloDoDestino(d)}: ${formatarQtd(d.quantidade)}`).join('; ')}
+                                onClick={() => setDetalhesAbertos((d) => ({ ...d, [it.chave]: true }))}
+                              >
+                                {`dividido (${it.destinos.length})`}
+                              </button>
+                            ) : (
+                            /* Etapa 193 (RN-193.07): a OS do item — só justifica a compra (não reserva nada). Etapa 312
                                 (RN-312.03): só entre as OS cadastradas (as do cabeçalho); o texto digitado antes da 312
-                                aparece como opção só do item que já o tinha. */}
+                                aparece como opção só do item que já o tinha. */
                             <select
                               data-testid={`os-item-${it.material_id}`}
                               className="filter-select"
@@ -1638,6 +1699,7 @@ const PedidoCompraForm = () => {
                                 <option key={os.id} value={String(os.numero_os)}>{rotuloDaOs(os)}</option>
                               ))}
                             </select>
+                            )}
                           </td>
                           <td>
                             {/* O IPI do item fica VISÍVEL na linha fechada: se ficasse só dentro de
@@ -1725,6 +1787,15 @@ const PedidoCompraForm = () => {
                                   />
                                 </label>
                               </div>
+                              {/* Etapa 324 (RN-324.07): dividir o item entre OS, departamento e estoque geral. */}
+                              <EditorDeDivisao
+                                item={it}
+                                osDisponiveis={osDosItens}
+                                setores={setores}
+                                disabled={soStatus}
+                                osDoItem={osDosItens.find((os) => it.os_texto !== '' && String(os.numero_os) === it.os_texto) || null}
+                                onChange={(destinos) => alterarDestinos(it.chave, destinos)}
+                              />
                             </td>
                           </tr>
                         )}
