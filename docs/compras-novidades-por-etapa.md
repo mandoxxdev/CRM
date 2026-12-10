@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 321 entregue (item 14 da estimativa):** o **Novo Pedido** de compra fica
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 322 entregue (item 15 da estimativa):** o botão **Copiar** (na lista de pedidos
+> e no pedido aberto) cria um pedido de compra novo com o fornecedor, os itens e as condições de um anterior; nada é gravado até **Salvar
+> pedido**, e o que não pode mais ser usado (fornecedor inativo, material inativo, OS fechada) fica de fora com aviso (B129). Próximo: item 16
+> (IPI sugerido pelo cadastro do material). Antes: **2026-12-10 — Etapa 321 entregue (item 14 da estimativa):** o **Novo Pedido** de compra fica
 > guardado neste navegador enquanto se digita; ao reabrir depois de fechar sem querer, uma faixa pergunta se continua ou descarta o
 > rascunho; salvar o pedido apaga o rascunho (B128). Próximo: item 15 (copiar um pedido anterior). Antes: **2026-12-10 — Etapa 320 entregue (item 13 da estimativa):** só o **administrador do Compras** (ou do sistema) põe o pedido de compra
 > em *Aprovado* ou *Rejeitado*; quem não aprova não vê as duas opções e, por fora, leva a recusa; o pedido rejeitado abre com o aviso para
@@ -977,6 +980,21 @@
   repor sem perguntar; vários rascunhos por usuário; gravar ao desmontar a tela. **Reversível:** tirar `rascunhoDoPedido.js` e o bloco do
   formulário; nada no servidor. `95a0a4d1`.
 
+- **B129 — 10/12/2026 (Etapa 322): copiar o pedido de compra é da tela; o servidor só diz se o material ainda está ativo.** Item 15 do
+  pedido do Compras de 03/12 (*"um botão cria um pedido novo a partir de um anterior, com fornecedor, itens e condições"*). Escolhido:
+  ícone **Copiar** na linha da lista e **Copiar pedido** no pedido aberto, os dois para `/compras/pedidos/novo?copiar=<id>`; o formulário lê a
+  origem pelo `GET /:id`, a põe no formato do rascunho (B128) e reusa a mesma reposição — fornecedor inativo vazio com aviso, OS do pedido
+  ou do item que fechou fora com aviso; OS digitada antiga fora com aviso. Não vêm da origem: número, datas (hoje; previsão vazia), status
+  (*Pendente*), cancelamento, cotação/solicitação, recebido e código do fornecedor do item. Nada é gravado até **Salvar pedido** (`POST`
+  normal). Servidor: `obterPedido` acrescenta `itens[].material_ativo` (0|1, `COALESCE(ativo, 1)`; material apagado = 0) e a cópia deixa
+  esses itens de fora, com aviso — **aditivo**; `criarPedido` continua sem recusar material inativo (mudar isso afetaria importação e
+  cotação). `App.js` ganhou `key` nas rotas `novo` e `editar/:id`: sem ela o React Router reaproveitava o formulário e o estado do pedido
+  aberto vazava na cópia. Cópia × rascunho: no `?copiar=` a faixa do rascunho não aparece e nada é gravado até a origem chegar; depois, a
+  cópia **substitui** o rascunho guardado (um por usuário). **Descartado:** rota `POST /:id/copiar` que gravasse direto (pedido sem
+  conferência e número gasto se o comprador desistir); copiar as datas; copiar a OS digitada antiga (recusada desde a Etapa 311); oferecer o
+  rascunho na cópia; vários rascunhos. **Reversível:** tirar os dois links e o bloco `copiarId` do formulário; o `material_ativo` é só
+  leitura. `6cd265bd`.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -1169,6 +1187,53 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 322 — Copiar um pedido de compra anterior (2026-12-10)
+
+**Em uma frase.** Um botão cria um pedido de compra novo a partir de um anterior, já com o fornecedor, os itens e as condições; o comprador
+confere e salva.
+
+### O que há de novo (visível para o usuário)
+- **Compras → Pedidos:** cada linha ganhou o ícone **Copiar** (ao lado do lápis). No pedido aberto pelo lápis, o botão **Copiar pedido**
+  fica junto de **Prévia** e **Documento (PDF)**.
+- Os dois abrem o **Novo pedido de compra** já preenchido, com a faixa *"Cópia do pedido 000123: confira e clique em Salvar pedido — nada foi
+  gravado ainda. Não foram copiados o número, as datas, o status e o que já foi recebido."*
+- Vêm da origem: fornecedor, OS, observações, condição de pagamento, frete, transportadora, contato, endereços, frete/desconto/ICMS ST, o
+  IPI e os itens (quantidade, valor, IPI, NCM, peso, observação e OS de cada item).
+- Ficam de fora, com aviso na tela: o fornecedor que foi inativado, o material que foi desativado (*"Materiais inativos que não foram
+  copiados: ALM-0901."*), a OS que não está mais aberta e a OS digitada à mão em pedido antigo.
+
+### Por baixo do capô
+- Nada é gravado ao copiar: o pedido novo só existe depois de **Salvar pedido**, com número novo, data de hoje e status *Pendente* (passa
+  pela aprovação como qualquer pedido). O histórico do pedido novo começa em *Pedido criado*; o pedido de origem não muda.
+- Pedido cancelado ou já recebido também pode ser copiado.
+- A cópia passa a ser o rascunho do pedido novo (substitui um rascunho guardado antes).
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Para repetir uma compra, redigitava-se fornecedor, itens e condições | **Copiar** e conferir |
+| — | O que não pode mais ser usado fica de fora, com aviso |
+
+### As regras, com o cenário exato
+- **Copiar o pedido 000123** → *Novo pedido de compra* com tudo dele, data de hoje, previsão vazia, *Pendente* → **Salvar pedido** → novo
+  número; o 000123 fica como estava.
+- **Fornecedor do pedido foi inativado** → campo **Fornecedor** vazio, com o aviso para escolher outro; o resto vem.
+- **Um dos materiais foi desativado** → esse item não vem, e o aviso diz o código.
+- **A OS do pedido foi concluída** → o pedido novo vem em *Estoque (sem OS)*, com aviso.
+- **Copiar e desistir** → nada foi gravado.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos** → no pedido de um fornecedor ativo, clique no ícone **Copiar** → confira a faixa, o fornecedor, os itens e as
+   condições; data de hoje, previsão vazia, *Pendente*.
+2. **Salvar pedido** → a lista mostra o pedido novo com outro número; abra o de origem → igual a antes.
+3. Abra um pedido pelo lápis → **Copiar pedido** → a tela vira *Novo pedido de compra* (sem o número do aberto).
+4. Desative um material em **Compras → Materiais** e copie um pedido que o tem → o item não vem e o aviso diz o código.
+
+### O que a etapa NÃO cobre
+- Copiar vários pedidos de uma vez.
+- As datas não são copiadas (a previsão de entrega fica vazia de propósito: outra compra, outro prazo).
+- Quem salva um pedido por fora da tela com material inativo continua conseguindo (a tela é que deixa de fora).
 
 ## Etapa 321 — Rascunho do pedido de compra salvo sozinho (2026-12-10)
 

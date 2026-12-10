@@ -8,8 +8,8 @@
 > quantidade** (RN-PC.09, `8bbf7a17`, B123; "destino" sem aviso, ver a RN). Na Etapa 317 (10/12/2026): **item 10, cancelamento com motivo** (RN-PC.10,
 > `65650363`, B124). Na Etapa 318 (10/12/2026): **item 11, numeração só com números** (RN-PC.11 **corrigida**, `e5420329`, B125). Na Etapa 319 (10/12/2026): **item 12, histórico de alterações do
 > pedido** (RN-PC.12, `257df5cd`, B126). Na Etapa 320 (10/12/2026): **item 13, aprovação só por quem aprova** (RN-PC.13, `3519425d`, B127, D-320). Na Etapa 321 (10/12/2026): **item 14, rascunho salvo sozinho** (RN-PC.14,
-> `95a0a4d1`, B128).
-> Falta: itens 15 a 19 da estimativa, na ordem dela. Estimativa:
+> `95a0a4d1`, B128). Na Etapa 322 (10/12/2026): **item 15, copiar um pedido anterior** (RN-PC.15, `6cd265bd`, B129).
+> Falta: itens 16 a 19 da estimativa, na ordem dela. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -35,7 +35,7 @@
 | Entrega por item | Não existe (deliberado, `schema.js:2161`) | **Fora**: o André pediu entrega geral |
 | IPI sugerido | Fichas fixas 0/3,25/5/6,5/10/15 (`opcoesPedido.js:80`); material sem IPI | IPI no material |
 | Histórico | Só a troca manual de status vai a `auditoria_log_almoxarifado` | **Feito — Etapa 319** (`257df5cd`): criar, editar (só o que mudou) e excluir gravam trilha; `GET /api/compras/pedidos/:id/historico`; bloco **Histórico de alterações** no formulário (B126). Era: registro de criar/editar/cancelar |
-| Duplicação | Não existe | Copiar pedido |
+| Duplicação | Não existe | **Feito — Etapa 322** (`6cd265bd`): **Copiar** na lista e no pedido aberto abre o Novo Pedido preenchido (`?copiar=`); o `GET /:id` diz `material_ativo`; nada gravado até salvar (B129). Era: copiar pedido |
 | Validação | Bloqueia sem item; aviso de item sem preço; quantidade > 0 no servidor | **Feito — Etapa 316** (`8bbf7a17`): avisos que nomeiam os itens sem quantidade (recusa local) e sem preço (só aviso). Era: aviso de quantidade e destino — **destino ficou sem aviso** (B123) |
 
 ## Regras (numeradas por item da estimativa; o plano de cada etapa detalha cenários e mensagens)
@@ -120,6 +120,14 @@
   sucesso e Descartar apagam; ilegível, de outra versão ou com mais de 7 dias é ignorado e apagado; armazenamento recusado = sem
   rascunho. Nada no servidor. Edição e Reposição sem rascunho (B128). Plano:
   `docs/superpowers/plans/2026-12-10-compras-etapa321-rascunho-do-pedido.md`.
+- **RN-PC.15 (copiar) — feito na Etapa 322 (`6cd265bd`):** ícone **Copiar** na linha da lista e **Copiar pedido** no pedido aberto levam a
+  `/compras/pedidos/novo?copiar=<id>`; a tela lê a origem pelo `GET /api/compras/pedidos/:id` e preenche fornecedor, OS, observações,
+  condições, encargos (0 = vazio), IPI e itens (quantidade, valor, IPI, NCM, peso, observação, OS do item). Não vêm: número, datas (hoje;
+  previsão vazia), status (*Pendente*), cancelamento, cotação/solicitação, recebido, código do fornecedor do item. Fora com aviso:
+  fornecedor inativo, material com `material_ativo = 0` (campo novo do `GET /:id`: `COALESCE(ativo, 1)`, apagado = 0), OS fechada (pedido e
+  item), OS digitada antiga. Nada gravado até **Salvar pedido** (`POST`, *Pedido criado*); a origem não muda. No `?copiar=` o rascunho
+  (RN-PC.14) não é oferecido nem apagado antes de a cópia chegar; depois a cópia é o rascunho. `App.js`: `key` nas rotas `novo` e
+  `editar/:id` (B129). Plano: `docs/superpowers/plans/2026-12-10-compras-etapa322-copiar-pedido.md`.
 
 ## Decisões (reversíveis; vão para a letra B de `docs/compras-novidades-por-etapa.md` quando cada etapa fechar)
 

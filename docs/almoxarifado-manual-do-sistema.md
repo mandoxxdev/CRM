@@ -4766,7 +4766,7 @@ uma **cotação** com um clique (14c.9) — nos três casos ele é o mesmo docum
 
 A aba mostra, por pedido: **Número**, **Fornecedor**, **Valor Total**, **Data Pedido**, **Previsão
 Entrega**, **Status**, **OS** (o número da OS para a qual o pedido foi feito, ou `-` no pedido para estoque — 14b.2b) e os botões de
-**editar**, **prévia**, **documento** e **cancelar** (14b.4). O pedido cancelado continua na lista, com *Motivo: …* embaixo do status (passando
+**editar**, **copiar** (cria um pedido novo a partir deste — 14b.2), **prévia**, **documento** e **cancelar** (14b.4). O pedido cancelado continua na lista, com *Motivo: …* embaixo do status (passando
 o mouse, aparece quem cancelou e quando), e o filtro de status *Cancelado* o acha. O **Exportar Excel** traz a mesma coluna **OS**. Há busca por número do pedido ou razão
 social do fornecedor, filtro por status, a caixa **"Só atrasados"** e o botão **Exportar Excel**. Sem
 nenhum pedido cadastrado — e também quando um filtro não deixa nenhuma linha —, a lista mostra
@@ -4975,6 +4975,22 @@ mais aberta): ⟨códigos⟩."* **Salvar pedido** com sucesso apaga o rascunho; 
 **de cada usuário** e **deste navegador**: outra pessoa no mesmo computador não o vê, e ele não aparece em outro computador. Há um rascunho
 por usuário; rascunho com mais de 7 dias é esquecido. Num navegador que não deixa guardar dados (janela anônima, por exemplo) o pedido
 funciona normalmente, só sem rascunho. A **edição** de um pedido já salvo e o pedido aberto pela **Reposição** (21b.3d) não têm rascunho.
+
+**Copiar um pedido anterior.** O ícone **Copiar** de cada linha da lista (14b.1, *"Copiar para um pedido novo"*) e o botão **Copiar pedido**
+do pedido aberto pelo lápis (ao lado de **Prévia**) abrem o **Novo pedido de compra** já preenchido com o pedido escolhido, e com a faixa
+*"Cópia do pedido ⟨número⟩: confira e clique em Salvar pedido — nada foi gravado ainda. Não foram copiados o número, as datas, o status e o
+que já foi recebido."* (enquanto o pedido é lido, *"Copiando o pedido…"*). Vêm do pedido de origem: **Fornecedor**, **OS**, **Observações**,
+as condições (pagamento, frete, via, transportadora e telefone, tabela de preço, contato, **Entregar em**, **Cobrar em**), frete, desconto,
+ICMS ST, o IPI dos itens e os itens com quantidade, valor unitário, IPI, NCM, peso, observação e OS de cada item. Não vêm: o número (o
+sistema gera outro ao salvar), a **Data do pedido** (fica a de hoje), a **Previsão de entrega** (fica vazia), o **Status** (fica *Pendente*),
+o cancelamento, a cotação e a solicitação ligadas, o que já foi recebido e o código do fornecedor de cada item (o sistema o põe de novo ao
+salvar). O que não pode mais ser usado fica de fora, com aviso: o fornecedor inativo (*"O fornecedor ⟨nome⟩ está inativo ou não está mais
+cadastrado e ficou de fora — escolha o fornecedor."*), o material desativado (*"Materiais inativos que não foram copiados: ⟨códigos⟩."*),
+a OS do pedido ou do item que não está mais aberta (os mesmos avisos do rascunho, acima) e a OS digitada em pedido antigo (*"A OS digitada
+(antiga) ⟨texto⟩ não foi copiada — escolha uma OS cadastrada ou Estoque (sem OS)."*). **Nada é gravado ao copiar:** o pedido novo só
+existe depois de **Salvar pedido**, e o de origem não muda. Pedido cancelado ou já recebido também pode ser copiado. Ao copiar, a faixa do
+rascunho não aparece; a cópia passa a ser o rascunho do pedido novo (no lugar do que estivesse guardado). Se o pedido de origem não puder
+ser lido, a tela avisa *"Não foi possível carregar o pedido a copiar."* e o pedido novo fica vazio.
 
 ### 14b.2b Pedido para uma OS
 
