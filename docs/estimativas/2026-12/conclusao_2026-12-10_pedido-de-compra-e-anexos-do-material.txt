@@ -4,6 +4,7 @@ _10/12/2026_
 1. Pedido de compra no formato novo — estimado 1h30 · realizado 30min
 2. Prévia do pedido antes de baixar — estimado 45min · realizado 30min
 3. Anexos no cadastro de materiais — estimado 1h30 · realizado 30min
+4. Fim do campo "OS digitada" — estimado 45min · realizado 30min
 
-*Total: estimado 3h45 · realizado 1h30*
-_Os itens 4 a 19 do planejamento continuam na fila, na mesma ordem._
+*Total: estimado 4h30 · realizado 2h*
+_Os itens 5 a 19 do planejamento continuam na fila, na mesma ordem._
