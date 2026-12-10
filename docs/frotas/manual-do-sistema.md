@@ -398,6 +398,16 @@ está como **Consulta**, esses botões (e o de aprovar viagem) não aparecem: a 
   recusado com *"O status desta manutenção mudou enquanto ela estava aberta. Feche, abra de novo e confira."* e nada é gravado. Se a
   manutenção foi excluída nesse meio: *"Manutenção não encontrada"*.
 
+**Os três status da manutenção.** O sistema só aceita **Planejada**, **Em andamento** e **Concluída** (na integração: `agendada`,
+`em_andamento` e `concluida`; espaços nas pontas são ignorados). Sem status, a manutenção nova é gravada como **Concluída**; na edição,
+deixar o status em branco mantém o que estava gravado. Qualquer outro texto é recusado com *"Status da manutenção inválido. Use agendada
+(Planejada), em_andamento (Em andamento) ou concluida (Concluída)."* e nada é gravado. Pela tela isso não acontece: o campo é uma lista.
+
+Uma manutenção que já estava gravada com outro texto continua abrindo e salvando: na edição, o Status mostra *"(texto) (fora da lista)"*
+com o aviso *"Status gravado fora da lista: "(texto)". Escolha Planejada, Em andamento ou Concluída; sem mexer, ele fica como está."*.
+Salvar sem mexer no Status mantém o texto antigo; escolher um dos três grava o escolhido (e a opção antiga some da lista — para voltar a
+ela, **Cancelar**). Trocar o texto antigo por outro texto fora da lista é recusado.
+
 Depois de **Salvar** ou **Excluir**, além de *"Registro atualizado"* / *"Registro criado"* / *"Registro excluído"*, aparece:
 
 | Situação | Aviso |

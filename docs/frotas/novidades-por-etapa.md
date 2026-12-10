@@ -4,7 +4,9 @@
 > Para quem **usa** o sistema (sem número de etapa nem histórico), o documento é o
 > [`manual-do-sistema.md`](manual-do-sistema.md). Guia com roteiro de teste: [`README.md`](README.md).
 >
-> **Onde estamos:** **Etapa 14 (concluir a manutenção libera o veículo) entregue** em 2026-12-01, na `main` (`4ae311f8` estimativa,
+> **Onde estamos:** **Etapa 327 (o status da manutenção conferido ao salvar — D21) entregue** em 2026-12-10, na `main` (`c3cf0193`
+> servidor e tela, mais o fechamento) — A10, B115–B116; a D21 saiu das limitações. A numeração passou a ser a única do projeto (a etapa
+> seguinte à 14 da Frota é a 327, depois da 326 do Almoxarifado). Antes: **Etapa 14 (concluir a manutenção libera o veículo) entregue** em 2026-12-01, na `main` (`4ae311f8` estimativa,
 > `10ee838d` plano, `75fc4862` servidor, `7f945514` tela, `c36ea96c` Fase 5, mais o fechamento) — A9, B111–B114, C31, D20–D22, E35–E36.
 > Antes: **Etapa 13 (salvar o cadastro do veículo não volta mais o Status — C29) entregue** em 2026-12-01, na `main`
 > (`d2609b48` estimativa, `d4e545d5` plano, `f3f622ef` servidor, `4b28a337` tela, `e72122c3` Fase 5, mais o fechamento) — B109–B110,
@@ -155,6 +157,21 @@ WHERE m.status = 'em_andamento' ORDER BY v.placa, m.data_manutencao;
   para **Concluída** (o veículo continua ativo).
 - **Linhas com o veículo `manutencao`:** o carro está mesmo na oficina; concluir a manutenção o libera.
 
+**A10 — manutenções com status fora da lista (Etapa 327).** Até aqui o servidor gravava qualquer texto no status da manutenção (só por
+chamada direta; a tela sempre mandou um dos três). Depois do deploy, esses textos continuam gravados e editáveis, mas não podem ser
+trocados por outro texto fora da lista.
+
+```sql
+SELECT status, COUNT(*) FROM frotas_manutencoes
+WHERE status IS NULL OR status NOT IN ('agendada', 'em_andamento', 'concluida')
+GROUP BY status;
+```
+
+- **Nenhuma linha (o esperado; o módulo não foi usado):** nada a fazer.
+- **Alguma linha:** em **Frota → Manutenções**, abra cada uma (o Status aparece como *"(texto) (fora da lista)"*, com o aviso
+  *"Status gravado fora da lista: …"*), escolha **Planejada**, **Em andamento** ou **Concluída** e salve. Atenção: escolher **Em
+  andamento** põe o veículo em manutenção.
+
 ### B — decisões tomadas sem consulta (todas reversíveis). O André arbitra lendo aqui.
 
 | # | Etapa | Escolhido | Descartado | Por quê |
@@ -272,6 +289,8 @@ WHERE m.status = 'em_andamento' ORDER BY v.placa, m.data_manutencao;
 | B112 | F14 | **Só veículo ativo entra em manutenção** (ao criar ou editar para Em andamento); inativo e vendido ficam | manter o de antes (qualquer um virava manutencao) | com a B111, um vendido que recebesse manutenção voltaria a **ativo** ao concluir — reaparecendo no portal |
 | B114 | F14 | **Só o gestor (quem altera o cadastro do veículo) libera o veículo pela manutenção**; o motorista conclui a dele, mas o veículo fica em manutenção até o gestor concluir ou liberar (achado da Fase 5) | o motorista liberar a que lançou | ele desfazia o "manutencao" posto à mão pelo gestor (criar em andamento + concluir) e saía pelo portal. Ele continua pondo em manutenção, como antes |
 | B113 | F14 | **Só a transição mexe no veículo**: editar uma manutenção sem mudar o Status dela (o custo) não o põe nem tira da manutenção | recalcular o Status do veículo a cada gravação | recalcular re-prenderia o veículo que o gestor liberou à mão com a manutenção ainda em andamento |
+| B115 | 327 | **O status da manutenção só aceita `agendada`, `em_andamento` e `concluida`** (aparados) ao criar e ao trocar; outro → 400 *"Status da manutenção inválido. Use agendada (Planejada), em_andamento (Em andamento) ou concluida (Concluída)."*, nada gravado. **O igual ao gravado passa** (uma manutenção antiga com outro texto continua editável sem trocar o status); vazio no criar = Concluída, vazio na edição mantém o gravado | (a) recusar também o igual ao gravado; (b) converter os textos antigos no boot; (c) a mensagem só com os nomes da tela | (a) travaria corrigir o custo de uma manutenção antiga; (b) não se sabe o que cada texto queria dizer (A10 os acha); (c) a recusa só chega a quem chama a API direto, que manda o código — a frase traz o código e o nome. Reversível: uma função só |
+| B116 | 327 | **A tela mostra o status antigo fora da lista** como opção *"(texto) (fora da lista)"* com o aviso *"Status gravado fora da lista: "(texto)". Escolha Planejada, Em andamento ou Concluída; sem mexer, ele fica como está."*; escolher um da lista tira a opção antiga (para voltar, Cancelar) | (a) o select ficar em "Selecione..." (o de antes); (b) recusar abrir a edição | (a) escondia o valor real e parecia vazio; (b) travaria corrigir a linha. É o "aviso quando vier outro valor" da estimativa — a tela nunca manda outro valor, então o aviso é sobre o que **está gravado** |
 | B44 | F3 (fechamento) | **Próxima etapa = relatórios fechados**: multas no período (A7), a máquina no relatório (horímetro e consumo em litros por hora) e a aba de multas na planilha | foto da avaria/cupom; seção 3 do formulário | deixa a feature 10 (Relatórios) 🟢 sem infraestrutura nova; foto exige anexo (guardar arquivo, tamanho, quem vê), que é etapa própria; a seção 3 depende da folha inteira |
 
 ### C — furos conhecidos em operação
@@ -379,8 +398,9 @@ WHERE m.status = 'em_andamento' ORDER BY v.placa, m.data_manutencao;
 - **D20 — o "manutencao" posto à mão sai ao concluir** (Etapa 14): o sistema não distingue o Status que o gestor pôs à mão do que a
   manutenção pôs; o gestor concluir a última em andamento do veículo o devolve a ativo (o motorista não libera — B114). Quem quer o carro parado depois da oficina troca o Status
   de novo.
-- **D21 — o status da manutenção é texto livre fora da tela**: a tela oferece Planejada, Em andamento e Concluída; uma chamada direta
-  com outro valor grava, e ele conta como "não em andamento".
+- **D21 — RESOLVIDA na Etapa 327 (2026-12-10, `c3cf0193`).** O status da manutenção só aceita os três da lista ao criar e ao trocar
+  (B115); o antigo fora da lista aparece na tela com aviso (B116). *Dizia:* "o status da manutenção é texto livre fora da tela: a tela
+  oferece Planejada, Em andamento e Concluída; uma chamada direta com outro valor grava, e ele conta como 'não em andamento'."
 - **D22 — o portal não se atualiza sozinho**: o motorista com a Saída aberta antes da conclusão vê o carro indisponível até voltar e
   abrir de novo. E o painel tem o atraso de até 30 segundos de sempre.
   sem o endereço; a origem não é cadastro de endereço (vem de Configurações → Empresa).
@@ -1487,6 +1507,50 @@ mudou enquanto ela estava aberta. Feche, abra de novo e confira."*; nada gravado
 - O status da manutenção continua aceitando texto fora da lista por chamada direta (D21).
 - O portal aberto antes da conclusão continua mostrando o carro indisponível até o motorista voltar e abrir de novo (D22).
 
+## Etapa 327 — O status da manutenção conferido ao salvar (2026-12-10)
+
+A tela de Manutenções sempre ofereceu três status — **Planejada**, **Em andamento** e **Concluída** —, mas o sistema gravava qualquer
+texto que chegasse por outro caminho (uma integração, uma chamada direta). Um *"em andamento"* escrito com espaço, por exemplo, não punha
+o veículo em manutenção e aparecia cru na lista. Agora o sistema só aceita os três; o que já estiver gravado com outro texto continua
+abrindo e salvando, e a tela avisa.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Por chamada direta, qualquer texto no status gravava (*"cancelada"*, *"Concluida"*, *"em andamento"*) | Recusado: *"Status da manutenção inválido. Use agendada (Planejada), em_andamento (Em andamento) ou concluida (Concluída)."*, nada gravado |
+| *" em_andamento "* (com espaço) gravava com espaço e **não** punha o veículo em manutenção | Grava *em_andamento* e põe o veículo em manutenção |
+| Editar com o status vazio gravava o status vazio | Mantém o status gravado |
+| A manutenção antiga com outro texto abria com o Status em **"Selecione..."** (o valor real escondido) | O select mostra *"(texto) (fora da lista)"* e o aviso *"Status gravado fora da lista: …"* |
+
+### As regras, com o cenário exato
+
+**Preparação.** Como administrador, um carro *STA0001* **ativo**.
+
+**1. A tela continua igual (RN-327.01).** **Frota → Manutenções** → **Nova Manutenção**: *STA0001*, "Freio", **Status Em andamento** →
+**Salvar** → *"Registro criado"* e *"O veículo STA0001 entrou em manutenção."*. O select tem só **Planejada**, **Em andamento** e
+**Concluída** — pela tela não há como mandar outro valor.
+
+**2. Outro valor é recusado (RN-327.01/02).** Só por chamada direta à API (ferramenta de teste ou integração):
+`POST /api/frotas/manutencoes` com `{"veiculo_id": <id>, "descricao": "Freio", "status": "cancelada"}` → **400** *"Status da manutenção
+inválido. Use agendada (Planejada), em_andamento (Em andamento) ou concluida (Concluída)."*; nada aparece na lista. O mesmo ao editar
+uma manutenção trocando o status para *"finalizada"* — nem o custo mandado junto é gravado, e o veículo não sai da manutenção.
+
+**3. A manutenção antiga continua editável (RN-327.03, B115).** Uma manutenção gravada antes com outro texto (para simular, só pelo banco
+de teste: `UPDATE frotas_manutencoes SET status = 'Finalizada' WHERE id = <id>`). Na lista, a coluna **Status** mostra *Finalizada*.
+**Editar** → o Status mostra *"Finalizada (fora da lista)"* e, embaixo, *"Status gravado fora da lista: "Finalizada". Escolha Planejada,
+Em andamento ou Concluída; sem mexer, ele fica como está."*. Mude só o **Custo** → **Salvar** → *"Registro atualizado"*; o status continua
+*Finalizada*.
+
+**4. Trocar para um da lista (RN-327.04, B116).** Na mesma manutenção, **Editar** → escolha **Concluída**: a opção antiga e o aviso somem
+→ **Salvar** → *"Registro atualizado"*; a coluna mostra **Concluída**.
+
+### O que esta etapa não cobre
+
+- Os textos antigos não são convertidos sozinhos: a consulta **A10** os acha; quem arruma é o gestor, abrindo e escolhendo um dos três.
+- Depois de escolher um status da lista na edição, a opção antiga some; para voltar a ela, **Cancelar** e abrir de novo.
+- O portal aberto antes da conclusão continua mostrando o carro indisponível até o motorista voltar e abrir de novo (D22 — a próxima).
+
 ## Onde estamos e o que vem a seguir
 
 - **Feito:** Etapa 1 — portal do motorista (vínculo usuário ↔ motorista, escopo do motorista, km/L pela ordem do km, uma viagem em
@@ -1510,6 +1574,7 @@ mudou enquanto ela estava aberta. Feche, abra de novo e confira."*; nada gravado
   da empresa é conferido (C28).
   Etapa 13 (2026-12-01) — salvar o cadastro do veículo não volta mais o Status (C29).
   Etapa 14 (2026-12-01) — concluir ou excluir a manutenção em andamento libera o veículo; coluna Status nas Manutenções.
+  Etapa 327 (2026-12-10) — o status da manutenção só aceita Planejada, Em andamento e Concluída; o antigo fora da lista aparece com aviso.
 - **O módulo está pronto para uso** (B72). O ciclo do motorista está fechado: registrar → foto → alerta → tratar → ele vê. Não há etapa
   grande nova planejada.
 - **Depende do André:** as placas, modelos e km dos 4 veículos da planilha (V01, V02, V03, C01) para o cadastro inicial; a folha inteira

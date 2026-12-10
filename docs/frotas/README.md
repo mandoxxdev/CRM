@@ -1,6 +1,8 @@
 # Módulo Frota — guia do que existe hoje
 
-> **Onde paramos:** **Etapa 14 — concluir a manutenção libera o veículo — entregue em 2026-12-01** (`75fc4862`, `7f945514`, `c36ea96c`): concluir,
+> **Onde paramos:** **Etapa 327 — o status da manutenção conferido ao salvar — entregue em 2026-12-10** (`c3cf0193`): a manutenção só aceita
+> **Planejada**, **Em andamento** e **Concluída**; a antiga gravada com outro texto continua abrindo e salvando, com o aviso *"Status gravado
+> fora da lista: …"*. Roteiro: "Roteiro de teste manual (Etapa 327…)". A numeração das etapas passou a ser a única do projeto. Antes: **Etapa 14 — concluir a manutenção libera o veículo — entregue em 2026-12-01** (`75fc4862`, `7f945514`, `c36ea96c`): concluir,
 > voltar para Planejada ou excluir a última manutenção em andamento devolve o veículo a **ativo** (o motorista volta a poder sair com ele);
 > só veículo ativo entra em manutenção; a lista de Manutenções tem a coluna **Status** e a tela avisa o que aconteceu com o veículo.
 > Roteiro: "Roteiro de teste manual (Etapa 14…)". Antes: **Etapa 13 — salvar o cadastro do veículo não volta mais o Status — entregue em 2026-12-01** (`f3f622ef`, `4b28a337`):
@@ -523,6 +525,22 @@ carro *STA0002*.
 
 **Não cobre:** o portal aberto antes da conclusão continua mostrando o carro indisponível até o motorista voltar e abrir de novo; um
 carro posto em **manutencao** à mão volta a ativo quando a última manutenção em andamento dele é concluída.
+
+## Roteiro de teste manual (Etapa 327: o status da manutenção)
+
+Preparação: como administrador, o carro *STA0001* **ativo** e uma manutenção dele.
+
+1. **Frota → Manutenções** → **Editar** a manutenção: o **Status** oferece só **Planejada**, **Em andamento** e **Concluída**, sem aviso.
+2. (Só no banco de teste, para simular uma linha antiga) `UPDATE frotas_manutencoes SET status = 'Finalizada' WHERE id = <id>`. Recarregue
+   a lista: a coluna **Status** mostra *Finalizada*.
+3. **Editar** → o Status mostra *"Finalizada (fora da lista)"* e, embaixo, *"Status gravado fora da lista: "Finalizada". Escolha Planejada,
+   Em andamento ou Concluída; sem mexer, ele fica como está."*. Mude só o **Custo** → **Salvar** → *"Registro atualizado"*; o Status
+   continua *Finalizada*.
+4. **Editar** → escolha **Concluída**: a opção antiga e o aviso somem → **Salvar** → a coluna mostra **Concluída**.
+5. (Só com ferramenta de API) `POST /api/frotas/manutencoes` com `"status": "cancelada"` → **400** *"Status da manutenção inválido. Use
+   agendada (Planejada), em_andamento (Em andamento) ou concluida (Concluída)."*, nada na lista.
+
+**Não cobre:** os textos antigos não são convertidos sozinhos (a consulta A10 das novidades os acha).
 
 ## O que as Etapas 1 a 14 **não** cobrem
 

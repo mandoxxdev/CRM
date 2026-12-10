@@ -37,8 +37,25 @@ metade: nada tirava. A Etapa 13 declarou isso no "não cobre".
 
 Testes: `server/tests/api/frotasFimDaManutencao.api.test.js`, `client/src/components/frotas/FrotasEtapa14.test.js`.
 
+## Etapa 327 (2026-12-10) — o status da manutenção conferido ao salvar (D21)
+
+Plano: [`2026-12-10-frotas-etapa327-status-da-manutencao.md`](../../../docs/superpowers/plans/2026-12-10-frotas-etapa327-status-da-manutencao.md).
+
+- [x] **RN-327.01** `POST`: status fora de `agendada`/`em_andamento`/`concluida` (aparados) → 400 *"Status da manutenção inválido. Use
+  agendada (Planejada), em_andamento (Em andamento) ou concluida (Concluída)."* (`code: STATUS_MANUTENCAO_INVALIDO`), nada gravado; vazio →
+  `concluida`; aparado grava o da lista (e o `' em_andamento '` põe o veículo em manutenção, o que antes não fazia) — `c3cf0193`
+- [x] **RN-327.02** `PUT` trocando para fora da lista → o mesmo 400, antes de gravar qualquer campo ou mexer no veículo — `c3cf0193`
+- [x] **RN-327.03** `PUT` com o status igual ao gravado (aparado) passa mesmo fora da lista (B115); vazio mantém o gravado (antes gravava
+  `''`) — `c3cf0193`
+- [x] **RN-327.04** trocar o antigo para um da lista grava, com a transição da Etapa 14 — `c3cf0193`
+- [x] **RN-327.05** tela: o gravado fora da lista vira opção *"(texto) (fora da lista)"* com o aviso do campo; sem mexer, salvar manda o
+  gravado (B116) — `c3cf0193`
+
+Testes: `server/tests/api/frotasStatusDaManutencao.api.test.js` (5), `client/src/components/frotas/FrotasStatusDaManutencao.test.js` (3).
+
 ## Fora (declarado)
 
-- O status da manutenção continua texto livre no servidor (valor fora da lista conta como "não em andamento") — D21.
+- ~~O status da manutenção continua texto livre no servidor (valor fora da lista conta como "não em andamento") — D21.~~ **Resolvido na
+  Etapa 327** (`c3cf0193`): os três da lista ao criar e ao trocar; o antigo continua editável.
 - O portal aberto antes da conclusão mostra o veículo indisponível até o motorista voltar e abrir de novo — D22.
 - O `manutencao` posto à mão sai quando o **gestor** conclui a última em andamento — D20.
