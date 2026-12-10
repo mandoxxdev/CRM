@@ -182,7 +182,6 @@ function rotuloDaOs(os) {
 // `OS digitada (antiga): <texto>`, e o texto é só leitura. Trocar de opção NÃO a tira da lista (dá para voltar a ela antes
 // de salvar); depois de salvo com outra opção o pedido perde o texto e a opção não volta (o servidor recusa texto novo).
 const OS_DIGITAR = '__digitar__';
-const OS_TEXTO_MAX = 60;
 // Fase 5 (X4): o teto do NCM do item no servidor (`services/compras/schemas.js`, NCM_INVALIDO).
 const NCM_MAX_ITEM = 10;
 
@@ -215,8 +214,10 @@ const novaLinha = (dados) => ({
   chave: `linha-${(sequenciaLinha += 1)}`,
   // O documento por item (RN-39.01). `''` em NCM/peso é "o do material" — a tela não inventa 0.
   ipi_percentual: 0, ncm: '', peso_unitario: '', observacao: '',
-  // Etapa 193 (RN-193.07): a OS do item (texto livre, só justificativa). `''` = sem OS.
-  os_texto: '',
+  // Etapa 193 (RN-193.07): a OS do item (só justificativa). `''` = sem OS. Etapa 312 (RN-312.03): é o número de uma OS
+  // cadastrada, escolhido num `<select>`; `os_texto_gravado` é o que o pedido aberto já tinha no item (a OS digitada antiga
+  // continua escolhível nele até salvar com outra).
+  os_texto: '', os_texto_gravado: '',
   ...dados,
 });
 
@@ -590,6 +591,7 @@ const PedidoCompraForm = () => {
           peso_unitario: item.peso_unitario == null ? '' : String(item.peso_unitario),
           observacao: item.observacao || '',
           os_texto: item.os_texto == null ? '' : String(item.os_texto),
+          os_texto_gravado: item.os_texto == null ? '' : String(item.os_texto),
           codigo_fornecedor: item.codigo_fornecedor || '',
         })));
         // O IPI padrão do pedido aberto é o que a maioria dos itens usa.
@@ -683,7 +685,32 @@ const PedidoCompraForm = () => {
       // copiado aqui fazia o salvar do pedido responder 400 "itens.0.ncm: ...". Mais longo que 10 fica `''` (o servidor
       // completa com o do cadastro, como antes da 192).
       ...ncmEPesoDoMaterial(material),
+      // Etapa 312 (RN-312.03): o item novo nasce com a OS do cabeçalho (Estoque = sem OS).
+      os_texto: numeroDaOsEscolhida(osId),
     })]);
+  };
+
+  // Etapa 312 (RN-312.03): as OS que o item pode escolher — as mesmas do `<select>` do cabeçalho (a lista aberta e, na edição,
+  // a OS gravada no pedido), pelo NÚMERO, que é o que o item grava. Sem número (OS apagada) não entra: não há o que gravar.
+  const osDosItens = (() => {
+    const lista = ordensServico.filter((os) => os.numero_os);
+    if (osDoPedido && osDoPedido.numero_os && !lista.some((os) => String(os.id) === String(osDoPedido.id))) lista.push(osDoPedido);
+    return lista;
+  })();
+  const numeroDaOsEscolhida = (valor) => {
+    if (valor === '' || valor == null || valor === OS_DIGITAR) return '';
+    const os = osDosItens.find((o) => String(o.id) === String(valor));
+    return os ? String(os.numero_os) : '';
+  };
+  // Trocar a OS do cabeçalho leva junto os itens que estavam com a OS ANTERIOR do cabeçalho (ou sem OS, se ele era Estoque);
+  // o item trocado à mão para outra OS (ou para "—" com o cabeçalho numa OS) fica como está.
+  const mudarOsDoCabecalho = (valor) => {
+    const anterior = numeroDaOsEscolhida(osId);
+    const nova = numeroDaOsEscolhida(valor);
+    setOsId(valor);
+    if (anterior !== nova) {
+      setItens((atuais) => atuais.map((it) => (it.os_texto === anterior ? { ...it, os_texto: nova } : it)));
+    }
   };
 
   const alterarItem = (chave, campo, valor) => {
@@ -1006,7 +1033,7 @@ const PedidoCompraForm = () => {
                 <select
                   data-testid="pedido-os"
                   value={osId}
-                  onChange={(ev) => setOsId(ev.target.value)}
+                  onChange={(ev) => mudarOsDoCabecalho(ev.target.value)}
                   disabled={soStatus}
                   className="filter-select"
                 >
@@ -1213,20 +1240,26 @@ const PedidoCompraForm = () => {
                             {linha && linha.valor_linha != null ? formatCurrency(linha.valor_linha) : '—'}
                           </td>
                           <td>
-                            {/* Etapa 193 (RN-193.07): a OS do item — só justifica a compra (não reserva nada). Sugere as OS
-                                da lista do cabeçalho, mas aceita qualquer texto (OS não cadastrada também). */}
-                            <input
+                            {/* Etapa 193 (RN-193.07): a OS do item — só justifica a compra (não reserva nada). Etapa 312
+                                (RN-312.03): só entre as OS cadastradas (as do cabeçalho); o texto digitado antes da 312
+                                aparece como opção só do item que já o tinha. */}
+                            <select
                               data-testid={`os-item-${it.material_id}`}
-                              className="pedido-form-input"
-                              list="pedido-os-itens"
-                              maxLength={OS_TEXTO_MAX}
+                              className="filter-select"
                               disabled={soStatus}
-                              placeholder="—"
                               aria-label={`OS do item ${it.codigo || it.descricao || ''}`.trim()}
                               value={it.os_texto}
                               onChange={(ev) => alterarItem(it.chave, 'os_texto', ev.target.value)}
-                              style={{ width: 120 }}
-                            />
+                              style={{ width: 140 }}
+                            >
+                              <option value="">—</option>
+                              {it.os_texto_gravado && !osDosItens.some((os) => String(os.numero_os) === it.os_texto_gravado) && (
+                                <option value={it.os_texto_gravado}>{`OS digitada (antiga): ${it.os_texto_gravado}`}</option>
+                              )}
+                              {osDosItens.map((os) => (
+                                <option key={os.id} value={String(os.numero_os)}>{rotuloDaOs(os)}</option>
+                              ))}
+                            </select>
                           </td>
                           <td>
                             {/* O IPI do item fica VISÍVEL na linha fechada: se ficasse só dentro de
@@ -1328,13 +1361,6 @@ const PedidoCompraForm = () => {
             {temItemSemPreco && itens.length > 0 && (
               <p style={{ color: '#b9770e' }}>{LITERAL_AVISO_PRECO}</p>
             )}
-            {/* Etapa 193 (RN-193.07): as sugestões da OS do item — o número das OS que o formulário já carregou para o
-                cabeçalho (nenhuma consulta nova). Só sugestão: o campo aceita qualquer texto. */}
-            <datalist id="pedido-os-itens">
-              {ordensServico.filter((os) => os.numero_os).map((os) => (
-                <option key={os.id} value={os.numero_os}>{rotuloDaOs(os)}</option>
-              ))}
-            </datalist>
           </section>
 
           {/* ── 3. condições ──────────────────────────────────────────────────────────────── */}

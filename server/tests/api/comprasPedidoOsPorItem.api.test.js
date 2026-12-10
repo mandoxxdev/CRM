@@ -14,6 +14,9 @@
  * - importacao: coluna `OS do item` (o export do CRM) ou `OS` (planilha de fora) vira a OS da linha; acima de 60 -> aviso e a
  *   linha entra sem OS;
  * - almoxarifado: receber o pedido nao reserva nada pela OS do item; a OS do item nao conta como pedido da OS.
+ * Etapa 312 (RN-312.01 a 04): a OS do item so entra se for o `numero_os` de uma OS cadastrada aberta (ou a OS do cabecalho, mesmo
+ * fechada); no `PUT`, o texto que ja estava num item do pedido passa (pedido antigo semeado por UPDATE); na importacao, a OS nao
+ * cadastrada vira aviso e a linha entra sem OS. As OS que os cenarios da 193 usam sao cadastradas no comeco.
  *
  * Executar: cd server && node tests/api/comprasPedidoOsPorItem.api.test.js
  */
@@ -46,6 +49,13 @@ const textoDoHtml = (html) => String(html).replace(/<[^>]+>/g, ' ').replace(/\s+
     id INTEGER PRIMARY KEY AUTOINCREMENT, numero_os TEXT UNIQUE NOT NULL, cliente_id INTEGER,
     tipo_os TEXT NOT NULL DEFAULT 'producao', status TEXT DEFAULT 'pendente', data_abertura DATE NOT NULL DEFAULT '2026-10-30')`);
   const osCad = (await dbRun(db, "INSERT INTO ordens_servico (numero_os, status) VALUES ('E193-OS-A', 'em_andamento')")).lastID;
+  // Etapa 312 (RN-312.01): a OS do item so entra se for o numero de uma OS cadastrada — as OS que os cenarios da 193 usam
+  // passam a existir no cadastro (abertas), para os cenarios continuarem medindo o que mediam.
+  for (const numero of ['OS 5001', 'OS 5002 (cliente B)', 'OS 5099', 'OS <5002> & cia', '😀'.repeat(60), '4471', 'OS 8001',
+    'OS 6001', 'OS 6002', 'OS 7001', 'OS 7002']) {
+    // eslint-disable-next-line no-await-in-loop
+    await dbRun(db, "INSERT INTO ordens_servico (numero_os, status) VALUES (?, 'pendente')", [numero]);
+  }
 
   const forn = (await dbRun(db, "INSERT INTO fornecedores (razao_social, cnpj, status) VALUES ('FORNECEDOR E193O','19319319000193','ativo')")).lastID;
   const m1 = (await dbRun(db, `INSERT INTO materiais_almoxarifado (codigo, nome, unidade, ativo, quantidade_atual, custo_unitario)
@@ -219,7 +229,7 @@ const textoDoHtml = (html) => String(html).replace(/<[^>]+>/g, ' ').replace(/\s+
     const osItem = (await dbRun(db, "INSERT INTO ordens_servico (numero_os, status) VALUES ('E193-OS-ITEM', 'em_andamento')")).lastID;
     const p = await request(app).post('/api/compras/pedidos').send(payload([
       item(m1, { os_texto: 'E193-OS-ITEM', quantidade: 3, valor_unitario: 1 }),
-      item(m2, { os_texto: String(osItem), quantidade: 2, valor_unitario: 1 }),
+      item(m2, { os_texto: 'OS 8001', quantidade: 2, valor_unitario: 1 }),
     ], { status: 'pendente' }));
     assert.strictEqual(p.status, 201, JSON.stringify(p.body));
     const linhas = await dbAll(db, 'SELECT id, material_id, quantidade FROM itens_pedido_compra WHERE pedido_id = ? ORDER BY item_numero', [p.body.id]);
@@ -250,6 +260,81 @@ const textoDoHtml = (html) => String(html).replace(/<[^>]+>/g, ' ').replace(/\s+
     const mov = await dbAll(db, "SELECT os_id FROM movimentacoes_almoxarifado WHERE recebimento_id = ? AND tipo = 'ENTRADA_COMPRA'", [rec]);
     assert.ok(mov.length === 2 && mov.every((x) => x.os_id == null), `entrada marcada com OS: ${JSON.stringify(mov)}`);
     assert.deepStrictEqual(await osencerrada.pedidosDaOs(db, osItem), []);
+  });
+
+  // ── Etapa 312 — a OS do item so entre as cadastradas ─────────────────────────────────────────────────────────────────
+  const NAO_CADASTRADA = (t) => `OS do item não cadastrada: ${t}. Escolha uma OS da lista.`;
+  const osFechadaId = (await dbRun(db, "INSERT INTO ordens_servico (numero_os, status) VALUES ('E312-FECHADA', 'concluida')")).lastID;
+
+  await test('[RN-312.01] POST com OS do item nao cadastrada -> 400 literal, nada gravado (rota e criarPedido direto)', async () => {
+    const antes = await contar();
+    const r = await request(app).post('/api/compras/pedidos').send(payload([item(m1, { os_texto: 'OS 5001' }), item(m2, { os_texto: ' OS 9999 inventada ' })]));
+    assert.deepStrictEqual([r.status, r.body.error], [400, NAO_CADASTRADA('OS 9999 inventada')], JSON.stringify(r.body));
+    let e; try { await pedidoCompraService.criarPedido(db, payload([item(m1, { os_texto: 'XPTO' })]), ADMIN); } catch (x) { e = x; }
+    assert.ok(e, 'criarPedido aceitou OS nao cadastrada');
+    assert.deepStrictEqual([e.status, e.message], [400, NAO_CADASTRADA('XPTO')]);
+    // o id da OS nao e o numero dela
+    const pelaId = await request(app).post('/api/compras/pedidos').send(payload([item(m1, { os_texto: String(osCad) })]));
+    assert.deepStrictEqual([pelaId.status, pelaId.body.error], [400, NAO_CADASTRADA(String(osCad))]);
+    assert.deepStrictEqual(await contar(), antes);
+  });
+
+  await test('[RN-312.01] OS FECHADA no item -> 400; a mesma OS fechada como OS do cabecalho do pedido passa no item', async () => {
+    const antes = await contar();
+    const r = await request(app).post('/api/compras/pedidos').send(payload([item(m1, { os_texto: 'E312-FECHADA' })]));
+    assert.deepStrictEqual([r.status, r.body.error], [400, NAO_CADASTRADA('E312-FECHADA')], JSON.stringify(r.body));
+    assert.deepStrictEqual(await contar(), antes);
+    // o cabecalho so mantem OS fechada no PUT (RN-171.03): pedido criado com a OS aberta e a OS fechada depois
+    const osQueFecha = (await dbRun(db, "INSERT INTO ordens_servico (numero_os, status) VALUES ('E312-VAI-FECHAR', 'pendente')")).lastID;
+    const p = await request(app).post('/api/compras/pedidos').send(payload([item(m1), item(m2)], { os_id: osQueFecha }));
+    assert.strictEqual(p.status, 201, JSON.stringify(p.body));
+    await dbRun(db, "UPDATE ordens_servico SET status = 'concluida' WHERE id = ?", [osQueFecha]);
+    const put = await request(app).put(`/api/compras/pedidos/${p.body.id}`).send(payload([item(m1, { os_texto: 'E312-VAI-FECHAR' }), item(m2, { os_texto: 'E312-VAI-FECHAR' })], { os_id: osQueFecha }));
+    assert.strictEqual(put.status, 200, JSON.stringify(put.body));
+    assert.deepStrictEqual(await osDasLinhas(p.body.id), ['E312-VAI-FECHAR', 'E312-VAI-FECHAR']);
+    // controle: outra OS fechada (nao a do cabecalho) continua recusada no mesmo PUT
+    const outra = await request(app).put(`/api/compras/pedidos/${p.body.id}`).send(payload([item(m1, { os_texto: 'E312-FECHADA' })], { os_id: osQueFecha }));
+    assert.deepStrictEqual([outra.status, outra.body.error], [400, NAO_CADASTRADA('E312-FECHADA')]);
+    void osFechadaId;
+  });
+
+  await test('[RN-312.02] PUT: texto antigo ja gravado num item do pedido passa (mesmo em outra linha); texto novo nao cadastrado -> 400 e nada muda', async () => {
+    const p = await request(app).post('/api/compras/pedidos').send(payload([item(m1), item(m2)]));
+    assert.strictEqual(p.status, 201, JSON.stringify(p.body));
+    // o pedido antigo (OS digitada no item, antes da 312) e semeado direto no banco
+    await dbRun(db, "UPDATE itens_pedido_compra SET os_texto = 'OS ANTIGA 77 digitada' WHERE pedido_id = ? AND item_numero = 1", [p.body.id]);
+    const mantem = await request(app).put(`/api/compras/pedidos/${p.body.id}`).send(payload([
+      item(m2, { os_texto: 'OS 5001' }), item(m1, { os_texto: ' OS ANTIGA 77 digitada ' }),
+    ]));
+    assert.strictEqual(mantem.status, 200, JSON.stringify(mantem.body));
+    assert.deepStrictEqual(await osDasLinhas(p.body.id), ['OS 5001', 'OS ANTIGA 77 digitada']);
+    const outro = await request(app).put(`/api/compras/pedidos/${p.body.id}`).send(payload([
+      item(m2, { os_texto: 'OS 5001' }), item(m1, { os_texto: 'OS ANTIGA 78 digitada' }),
+    ], { observacoes: 'nao pode gravar' }));
+    assert.deepStrictEqual([outro.status, outro.body.error], [400, NAO_CADASTRADA('OS ANTIGA 78 digitada')], JSON.stringify(outro.body));
+    assert.deepStrictEqual(await osDasLinhas(p.body.id), ['OS 5001', 'OS ANTIGA 77 digitada'], 'a recusa nao pode ter mexido nas linhas');
+    // trocado por uma OS cadastrada, o texto antigo sai do pedido e nao volta
+    const troca = await request(app).put(`/api/compras/pedidos/${p.body.id}`).send(payload([item(m2, { os_texto: 'OS 5001' }), item(m1, { os_texto: 'OS 5099' })]));
+    assert.strictEqual(troca.status, 200, JSON.stringify(troca.body));
+    const volta = await request(app).put(`/api/compras/pedidos/${p.body.id}`).send(payload([item(m2), item(m1, { os_texto: 'OS ANTIGA 77 digitada' })]));
+    assert.deepStrictEqual([volta.status, volta.body.error], [400, NAO_CADASTRADA('OS ANTIGA 77 digitada')]);
+    assert.deepStrictEqual(await osDasLinhas(p.body.id), ['OS 5001', 'OS 5099']);
+  });
+
+  await test('[RN-312.04] importacao: OS do item nao cadastrada -> aviso literal e a linha entra sem OS; a cadastrada entra', async () => {
+    const r = await request(app).post('/api/compras/pedidos/importar').send({ linhas: [
+      { 'Número': 'IMP-312', 'Fornecedor': 'FORNECEDOR E193O', 'Código': 'E193O-M1', 'Quantidade': 1, 'OS do item': 'OS 6001' },
+      { 'Número': 'IMP-312', 'Fornecedor': 'FORNECEDOR E193O', 'Código': 'E193O-M2', 'Quantidade': 1, 'OS do item': 'OS SEM CADASTRO' },
+      { 'Número': 'IMP-312', 'Fornecedor': 'FORNECEDOR E193O', 'Código': 'E193O-M2', 'Quantidade': 1, 'OS do item': 'E312-FECHADA' },
+    ] });
+    assert.strictEqual(r.status, 201, JSON.stringify(r.body));
+    assert.strictEqual(r.body.pedidos.length, 1, JSON.stringify(r.body));
+    assert.deepStrictEqual(await osDasLinhas(r.body.pedidos[0].id), ['OS 6001', null, null]);
+    const avisos = (r.body.avisos || []).filter((a) => a.campo === 'os_texto');
+    assert.deepStrictEqual(avisos.map((a) => [a.linha, a.motivo]), [
+      [2, 'OS do item não cadastrada: OS SEM CADASTRO — a linha entrou sem OS'],
+      [3, 'OS do item não cadastrada: E312-FECHADA — a linha entrou sem OS'],
+    ]);
   });
 
   await close();

@@ -5,6 +5,7 @@
  *   3. o almoxarife continua lendo o material (a tela de consulta usa o GET do almoxarifado);
  *   4. o pedido de compra leva esse material em dois itens com OS diferentes (justificativa por item);
  *   5. o documento do pedido mostra as duas OS; nada fica reservado por OS.
+ * Etapa 312 (RN-312.01): antes de existir OS cadastrada a OS do item recusa (4a); o pedido de (4) usa OS cadastradas.
  * Plano: docs/superpowers/plans/2026-10-30-compras-etapa193-cadastro-so-no-compras-e-os-por-item.md
  *
  * Executar: cd server && node tests/api/comprasEtapa193Integracao.api.test.js
@@ -61,8 +62,23 @@ const textoDoHtml = (html) => String(html).replace(/<[^>]+>/g, ' ').replace(/\s+
     assert.strictEqual(r.body.codigo, 'VLV-E193');
   });
 
-  await test('4. pedido com o material em dois itens, OS diferentes por item (201)', async () => {
+  await test('4a. [RN-312.01] sem OS cadastrada (nem a tabela de OS) a OS do item recusa: 400 literal, nada gravado', async () => {
     setUser(ADMIN);
+    const antes = (await dbGet(db, 'SELECT COUNT(*) AS n FROM pedidos_compra')).n;
+    const r = await request(app).post('/api/compras/pedidos').send({
+      fornecedor_id: forn, itens: [{ material_id: materialId, quantidade: 1, valor_unitario: 100, os_texto: 'OS 5101' }],
+    });
+    assert.deepStrictEqual([r.status, r.body.error], [400, 'OS do item não cadastrada: OS 5101. Escolha uma OS da lista.'], JSON.stringify(r.body));
+    assert.strictEqual((await dbGet(db, 'SELECT COUNT(*) AS n FROM pedidos_compra')).n, antes);
+  });
+
+  await test('4. [RN-312.01] OS cadastradas -> pedido com o material em dois itens, OS diferentes por item (201)', async () => {
+    setUser(ADMIN);
+    // Etapa 312: a OS do item e o numero de uma OS cadastrada (o harness nao tem a tabela core; criada aqui, como nos outros testes).
+    await dbRun(db, `CREATE TABLE IF NOT EXISTS ordens_servico (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, numero_os TEXT UNIQUE NOT NULL, cliente_id INTEGER,
+      tipo_os TEXT NOT NULL DEFAULT 'producao', status TEXT DEFAULT 'pendente', data_abertura DATE NOT NULL DEFAULT '2026-12-10')`);
+    await dbRun(db, "INSERT INTO ordens_servico (numero_os, status) VALUES ('OS 5101', 'pendente'), ('OS 5102 obra norte', 'em_andamento')");
     const r = await request(app).post('/api/compras/pedidos').send({
       fornecedor_id: forn,
       itens: [

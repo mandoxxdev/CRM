@@ -320,6 +320,45 @@ function normalizarOsDoItem(valor) {
 }
 
 /**
+ * Etapa 312 (RN-312.01/02, item 5 do pedido do Compras de 03/12/2026: a OS de cada item "so entre as cadastradas") — a OS do
+ * item continua TEXTO (`itens_pedido_compra.os_texto` = o `numero_os` da OS), para documento, lista, busca, export e importacao
+ * seguirem lendo o mesmo campo, sem migracao. O que muda e a porta: texto que vai ser gravado tem de ser o `numero_os` (aparado,
+ * igual) de uma OS de `ordens_servico` ABERTA (a regua da lista `GET /api/compras/aux/ordens-servico`, `STATUS_OS_FECHADA`) — ou
+ * da OS do CABECALHO deste pedido, mesmo fechada (a lista da tela a inclui por `?incluir`, e o cabecalho mantem a OS fechada,
+ * RN-171.03) — ou um texto que JA ESTAVA gravado num item deste pedido (`textosGravados`, so no `PUT`: o pedido antigo com OS
+ * digitada no item continua salvando, como o cabecalho da 311). O `PUT` substitui as linhas, entao "ja gravado" e por PEDIDO, nao
+ * por linha (descartado: casar por `item_numero` — reordenar ou apagar um item mudaria a posicao e recusaria o texto antigo).
+ * Sem tabela `ordens_servico` (banco sem o modulo operacional) nenhuma OS e cadastrada: so passa o que ja estava gravado.
+ * Descartado: coluna `os_id` no item (migracao, e o documento/lista/importacao teriam de mudar junto — o pedido do cliente e
+ * so que a escolha venha da lista).
+ */
+const osDoItemNaoCadastrada = (texto) => `OS do item não cadastrada: ${texto}. Escolha uma OS da lista.`;
+async function numerosDeOsAceitos(db, textos, osIdDoCabecalho = null) {
+  const unicos = [...new Set(textos.filter((t) => t != null && t !== ''))];
+  if (unicos.length === 0) return new Set();
+  let linhas;
+  try {
+    linhas = await dbAll(db, `SELECT id, TRIM(numero_os) AS numero_os, status FROM ordens_servico
+      WHERE TRIM(numero_os) IN (${unicos.map(() => '?').join(', ')})`, unicos);
+  } catch (e) {
+    if (!/no such table/i.test(String(e && e.message))) throw e;
+    linhas = [];
+  }
+  const cabecalho = osIdDoCabecalho == null ? null : Number(osIdDoCabecalho);
+  return new Set(linhas
+    .filter((l) => !osFechada(l.status) || (cabecalho !== null && Number(l.id) === cabecalho))
+    .map((l) => l.numero_os));
+}
+async function assertOsDosItensCadastradas(db, itensResolvidos, osIdDoCabecalho = null, textosGravados = []) {
+  const jaGravados = new Set(textosGravados.filter((t) => t != null).map((t) => String(t).trim()));
+  const novos = itensResolvidos.map((i) => i.os_texto).filter((t) => t != null && !jaGravados.has(t));
+  if (novos.length === 0) return;
+  const aceitos = await numerosDeOsAceitos(db, novos, osIdDoCabecalho);
+  const recusado = novos.find((t) => !aceitos.has(t));
+  if (recusado !== undefined) throw erro(osDoItemNaoCadastrada(recusado));
+}
+
+/**
  * RN-192.07 — `os_id` e `os_texto` sao EXCLUSIVOS, e no ESTADO FINAL: no `PUT` a chave ausente herda o gravado, entao
  * mandar so `os_id` num pedido de OS digitada tambem recusa (descartado: limpar o outro calado — trocaria a OS do pedido
  * sem o payload dizer). O formulario manda as duas chaves sempre, uma delas vazia.
@@ -724,6 +763,8 @@ async function criarPedido(db, dados, user) {
   await assertOsAceitaCompra(db, osId);
 
   const itensResolvidos = await resolverItens(db, dados.itens, dados.fornecedor_id);
+  // Etapa 312 (RN-312.01): a OS de cada item tem de ser uma OS cadastrada — ANTES de qualquer escrita.
+  await assertOsDosItensCadastradas(db, itensResolvidos, osId);
 
   // `status` so entra na lista de colunas quando VEIO: bindar `null` sobrescreveria o
   // `DEFAULT 'pendente'` do DDL com NULL, e a tela de Compras filtra por essa coluna.
@@ -938,6 +979,11 @@ async function atualizarPedido(db, pedidoId, dados) {
   assertOsExclusiva(osId === undefined ? pedido.os_id : osId, osTexto === undefined ? pedido.os_texto : osTexto);
   await assertOsAceitaCompra(db, osId, pedido.os_id);
   const itensResolvidos = await resolverItens(db, dados.itens, dados.fornecedor_id);
+  // Etapa 312 (RN-312.02): OS do item nova tem de ser cadastrada; a que ja estava gravada num item deste pedido passa
+  // (lida ANTES do `DELETE` das linhas, abaixo).
+  const textosGravados = (await dbAll(db, 'SELECT os_texto FROM itens_pedido_compra WHERE pedido_id = ?', [pedido.id]))
+    .map((l) => l.os_texto);
+  await assertOsDosItensCadastradas(db, itensResolvidos, osId === undefined ? pedido.os_id : osId, textosGravados);
 
   const sets = ['fornecedor_id = ?'];
   const valores = [dados.fornecedor_id];
@@ -1297,6 +1343,7 @@ const CHAVES_OS_PLANILHA = ['os', 'o.s.', 'ordem de servico', 'ordem de serviço
 // (o operador apaga colunas antes de reimportar) e olhar `Status`/`Valor Total` (planilha de fornecedor tambem as tem).
 const CHAVES_SO_DO_EXPORT_DO_CRM = ['atrasado', 'dias de atraso'];
 const AVISO_OS_ITEM_LONGA = 'OS do item com mais de 60 caracteres — a linha entrou sem OS';
+const avisoOsDoItemNaoCadastrada = (texto) => `OS do item não cadastrada: ${texto} — a linha entrou sem OS`;
 function osDaLinhaDaPlanilha(row) {
   const temColunaDoItem = CHAVES_OS_DO_ITEM.some((k) => Object.prototype.hasOwnProperty.call(row, k));
   const exportDoCrm = CHAVES_SO_DO_EXPORT_DO_CRM.some((k) => Object.prototype.hasOwnProperty.call(row, k));
@@ -1533,6 +1580,12 @@ async function importarPedidos(db, corpo, user) {
     // Etapa 193 (RN-193.09): a OS da linha (ver `osDaLinhaDaPlanilha`). Longa demais -> aviso e a linha entra sem OS.
     const osDaLinha = osDaLinhaDaPlanilha(row);
     if (osDaLinha.aviso) avisos.push({ linha: numeroDaLinha, campo: 'os_texto', motivo: osDaLinha.aviso });
+    // Etapa 312 (RN-312.04): OS do item que nao e uma OS cadastrada aberta -> AVISO e a linha entra sem OS (como a longa demais).
+    // Descartado: recusar a planilha inteira — a OS do item e so justificativa, e perder o pedido por ela seria pior.
+    if (osDaLinha.os != null && !(await numerosDeOsAceitos(db, [osDaLinha.os])).has(osDaLinha.os)) {
+      avisos.push({ linha: numeroDaLinha, campo: 'os_texto', motivo: avisoOsDoItemNaoCadastrada(osDaLinha.os) });
+      osDaLinha.os = null;
+    }
 
     if (!grupos.has(chaveGrupo)) grupos.set(chaveGrupo, new Map());
     const porFornecedor = grupos.get(chaveGrupo);

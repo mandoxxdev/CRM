@@ -1869,15 +1869,19 @@ describe('Etapa 192 — OS digitada e NCM do material', () => {
 });
 
 /**
- * ── Etapa 193 — OS por item (RN-193.07 a RN-193.09) ─────────────────────────────────────────────────────────────
+ * ── Etapa 193 — OS por item (RN-193.07 a RN-193.09); Etapa 312 — só entre as cadastradas (RN-312.03) ───────────────────
  *
- * Contrato: cada linha de item tem o campo `os-item-<material_id>` (texto, maxLength 60) com sugestoes das OS que o
- * formulario ja carrega (`<datalist id="pedido-os-itens">`, valor = numero da OS), mas aceita qualquer texto. O payload
- * leva SEMPRE `itens[].os_texto` — aparado, `null` quando vazio (o `PUT` substitui as linhas: a OS vai e volta com elas).
- * A OS do cabecalho nao muda. Pedido da Reposicao nasce com os itens sem OS.
+ * Contrato desde a 312: cada linha de item tem o `<select>` `os-item-<material_id>` com "—" (sem OS) e as OS que o formulario
+ * ja carrega para o cabecalho (valor = NUMERO da OS, rotulo = o do cabecalho). O item novo nasce com a OS do cabecalho; trocar
+ * a OS do cabecalho leva os itens que estavam com a anterior. O texto gravado que nao e OS da lista vira a opcao
+ * `OS digitada (antiga): <texto>` so naquele item. O payload leva SEMPRE `itens[].os_texto` — `null` quando "—".
+ * A OS do cabecalho nao muda por causa do item. Pedido da Reposicao nasce com os itens sem OS.
  */
 describe('Etapa 193 — OS por item', () => {
-  test('(193a) cada item tem o campo OS com sugestoes das OS; o POST leva a OS de cada item (aparada) e null no vazio', async () => {
+  const opcoesDoItem = (materialId) => [...porTestId(`os-item-${materialId}`).querySelectorAll('option')]
+    .map((o) => [o.value, o.textContent]);
+
+  test('(193a) [RN-312.03] cada item tem o select de OS com "—" e as OS cadastradas; o POST leva o numero escolhido e null no "—"', async () => {
     await renderizarEm('/compras/pedidos/novo');
     await preencherPedidoValido();
     digitar(porTestId('busca-material'), 'CHAPA');
@@ -1887,16 +1891,20 @@ describe('Etapa 193 — OS por item', () => {
     await esperarEfeitos();
 
     const campo = porTestId('os-item-907');
-    expect(campo).not.toBeNull();
-    expect(campo.getAttribute('maxlength')).toBe('60');
-    expect(campo.getAttribute('list')).toBe('pedido-os-itens');
-    const sugestoes = [...container.querySelectorAll('datalist#pedido-os-itens option')].map((o) => o.getAttribute('value'));
-    expect(sugestoes).toEqual(['OS-2026-058', 'OS-2026-057', 'OS-2026-055']);
-    digitar(campo, '  OS 5001 (fora da lista)  ');
+    expect(campo.tagName).toBe('SELECT');
+    expect(campo.value).toBe('');
+    expect(opcoesDoItem(907)).toEqual([
+      ['', '—'],
+      ['OS-2026-058', 'OS-2026-058 — Frigorifico Serra'],
+      ['OS-2026-057', 'OS-2026-057 — Laticinios Vale'],
+      ['OS-2026-055', 'OS-2026-055'],
+    ]);
+    expect(container.querySelector('datalist#pedido-os-itens')).toBeNull();
+    await selecionar(campo, 'OS-2026-057');
     await submeter();
 
     const payload = chamadasPost()[0][1];
-    expect(payload.itens.map((i) => [i.material_id, i.os_texto])).toEqual([[907, 'OS 5001 (fora da lista)'], [901, null]]);
+    expect(payload.itens.map((i) => [i.material_id, i.os_texto])).toEqual([[907, 'OS-2026-057'], [901, null]]);
     // a OS do cabecalho segue a de antes: estoque
     expect(payload.os_id).toBeNull();
     expect(payload.os_texto).toBeNull();
@@ -1906,21 +1914,23 @@ describe('Etapa 193 — OS por item', () => {
     detalhe418 = {
       ...PEDIDO_418,
       itens: [
-        { ...PEDIDO_418.itens[0], os_texto: 'OS 5001' },
-        { id: 4182, material_id: 901, codigo: 'ALM-0901', descricao: 'Chapa 2', unidade: 'KG', quantidade: 2, valor_unitario: 10, quantidade_recebida: 0, os_texto: 'OS 5002' },
+        { ...PEDIDO_418.itens[0], os_texto: 'OS-2026-058' },
+        { id: 4182, material_id: 901, codigo: 'ALM-0901', descricao: 'Chapa 2', unidade: 'KG', quantidade: 2, valor_unitario: 10, quantidade_recebida: 0, os_texto: 'OS-2026-057' },
       ],
     };
     await renderizarEm('/compras/pedidos/editar/418');
-    expect(porTestId('os-item-907').value).toBe('OS 5001');
-    expect(porTestId('os-item-901').value).toBe('OS 5002');
-    digitar(porTestId('os-item-901'), 'OS 5099');
+    expect(porTestId('os-item-907').value).toBe('OS-2026-058');
+    expect(porTestId('os-item-901').value).toBe('OS-2026-057');
+    // OS cadastrada nao vira opcao "antiga"
+    expect(opcoesDoItem(907).some(([, t]) => t.startsWith('OS digitada (antiga)'))).toBe(false);
+    await selecionar(porTestId('os-item-901'), 'OS-2026-055');
     await submeter();
     const corpo = chamadasPut(418)[0][1];
-    expect(corpo.itens.map((i) => [i.material_id, i.os_texto])).toEqual([[907, 'OS 5001'], [901, 'OS 5099']]);
+    expect(corpo.itens.map((i) => [i.material_id, i.os_texto])).toEqual([[907, 'OS-2026-058'], [901, 'OS-2026-055']]);
   });
 
   test('(193c) pedido ja recebido: o campo OS do item trava e o salvar continua so status', async () => {
-    detalhe418 = { ...PEDIDO_418_RECEBIDO, itens: [{ ...PEDIDO_418.itens[0], os_texto: 'OS 5001' }] };
+    detalhe418 = { ...PEDIDO_418_RECEBIDO, itens: [{ ...PEDIDO_418.itens[0], os_texto: 'OS-2026-058' }] };
     await renderizarEm('/compras/pedidos/editar/418');
     expect(porTestId('os-item-907').disabled).toBe(true);
     await submeter();
@@ -1936,6 +1946,69 @@ describe('Etapa 193 — OS por item', () => {
     await esperarEfeitos();
     await submeter();
     expect(chamadasPost()[0][1].itens[0].os_texto).toBeNull();
+  });
+
+  test('(312a) [RN-312.03] o item novo nasce com a OS do cabecalho; com o cabecalho em Estoque nasce "—"', async () => {
+    await renderizarEm('/compras/pedidos/novo');
+    await selecionar(porTestId('pedido-os'), '57');
+    await preencherPedidoValido();
+    expect(porTestId('os-item-907').value).toBe('OS-2026-057');
+    await selecionar(porTestId('pedido-os'), '');
+    digitar(porTestId('busca-material'), 'CHAPA');
+    await clicar(porTestId('botao-buscar-material'));
+    await clicar(porTestId('adicionar-material-901'));
+    expect(porTestId('os-item-901').value).toBe('');
+  });
+
+  test('(312b) [RN-312.03] trocar a OS do cabecalho leva os itens que estavam com a anterior; o item trocado a mao fica', async () => {
+    await renderizarEm('/compras/pedidos/novo');
+    await selecionar(porTestId('pedido-os'), '58');
+    await preencherPedidoValido();
+    digitar(porTestId('busca-material'), 'CHAPA');
+    await clicar(porTestId('botao-buscar-material'));
+    await clicar(porTestId('adicionar-material-901'));
+    digitar(porTestId('qtd-item-901'), '1');
+    await esperarEfeitos();
+    expect([porTestId('os-item-907').value, porTestId('os-item-901').value]).toEqual(['OS-2026-058', 'OS-2026-058']);
+    await selecionar(porTestId('os-item-901'), 'OS-2026-055');
+    await selecionar(porTestId('pedido-os'), '57');
+    expect([porTestId('os-item-907').value, porTestId('os-item-901').value]).toEqual(['OS-2026-057', 'OS-2026-055']);
+    // cabecalho para Estoque: o item que acompanhava fica sem OS; o trocado a mao continua
+    await selecionar(porTestId('pedido-os'), '');
+    await submeter();
+    const payload = chamadasPost()[0][1];
+    expect(payload.itens.map((i) => [i.material_id, i.os_texto])).toEqual([[907, null], [901, 'OS-2026-055']]);
+  });
+
+  test('(312c) [RN-312.03] item antigo com OS digitada: opcao "OS digitada (antiga)" so nele; salvar sem mexer devolve o texto', async () => {
+    detalhe418 = {
+      ...PEDIDO_418,
+      itens: [
+        { ...PEDIDO_418.itens[0], os_texto: 'OS 5001 digitada' },
+        { id: 4182, material_id: 901, codigo: 'ALM-0901', descricao: 'Chapa 2', unidade: 'KG', quantidade: 2, valor_unitario: 10, quantidade_recebida: 0, os_texto: null },
+      ],
+    };
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(porTestId('os-item-907').value).toBe('OS 5001 digitada');
+    expect(opcoesDoItem(907)).toEqual([
+      ['', '—'],
+      ['OS 5001 digitada', 'OS digitada (antiga): OS 5001 digitada'],
+      ['OS-2026-058', 'OS-2026-058 — Frigorifico Serra'],
+      ['OS-2026-057', 'OS-2026-057 — Laticinios Vale'],
+      ['OS-2026-055', 'OS-2026-055'],
+    ]);
+    expect(opcoesDoItem(901).some(([, t]) => t.startsWith('OS digitada (antiga)'))).toBe(false);
+    await submeter();
+    expect(chamadasPut(418)[0][1].itens.map((i) => [i.material_id, i.os_texto])).toEqual([[907, 'OS 5001 digitada'], [901, null]]);
+  });
+
+  test('(312d) [RN-312.03] item antigo trocado para uma OS cadastrada manda o numero; a opcao antiga continua para voltar', async () => {
+    detalhe418 = { ...PEDIDO_418, itens: [{ ...PEDIDO_418.itens[0], os_texto: 'OS 5001 digitada' }] };
+    await renderizarEm('/compras/pedidos/editar/418');
+    await selecionar(porTestId('os-item-907'), 'OS-2026-058');
+    expect(opcoesDoItem(907).map(([v]) => v)).toContain('OS 5001 digitada');
+    await submeter();
+    expect(chamadasPut(418)[0][1].itens[0].os_texto).toBe('OS-2026-058');
   });
 });
 
