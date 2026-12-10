@@ -652,6 +652,30 @@ async function listManutencoes(db, { search, veiculo_id, tipo } = {}, user) {
 const MANUTENCAO_EM_ANDAMENTO = 'em_andamento';
 const MSG_MANUTENCAO_MUDOU = 'O status desta manutenção mudou enquanto ela estava aberta. Feche, abra de novo e confira.'; // RN-F14.13
 
+// ── Etapa 327 (Frota D21): o status da manutencao conferido ao salvar (RN-327.01..04) ─────────────────────────────────────────
+// Antes o POST gravava `data.status || 'concluida'` e o PUT `data.status ?? current.status`: qualquer texto por chamada direta gravava,
+// a lista o mostrava cru e ele contava como "nao em andamento" (um ' em_andamento' com espaco nem punha o veiculo em manutencao).
+const STATUS_MANUTENCAO = ['agendada', 'em_andamento', 'concluida'];
+const MSG_STATUS_MANUTENCAO_INVALIDO = 'Status da manutenção inválido. Use agendada (Planejada), em_andamento (Em andamento) ou concluida (Concluída).';
+
+/** RN-327.01: vazio -> null (quem chama decide); texto da lista (aparado) -> ele; o resto -> 400 com os tres aceitos. */
+function lerStatusDaManutencao(v) {
+  if (v === undefined || v === null || v === '') return null;
+  const s = typeof v === 'string' ? v.trim() : null;
+  if (!s || !STATUS_MANUTENCAO.includes(s)) throw erro(400, MSG_STATUS_MANUTENCAO_INVALIDO, 'STATUS_MANUTENCAO_INVALIDO');
+  return s;
+}
+
+/**
+ * RN-327.02/03 (B115): o status de um PUT. Vazio -> o gravado fica (antes '' gravava ''); igual ao gravado (aparado) -> o gravado fica,
+ * mesmo fora da lista: uma manutencao antiga com outro texto continua editavel sem trocar o status. Trocado -> passa pela regua.
+ */
+function statusDoPutDaManutencao(enviado, gravado) {
+  if (enviado === undefined || enviado === null || enviado === '') return gravado;
+  if (typeof enviado === 'string' && gravado != null && enviado.trim() === String(gravado).trim()) return gravado;
+  return lerStatusDaManutencao(enviado);
+}
+
 /** RN-F14.04/05: so veiculo ativo (a regua da Etapa 13) entra, e so se ESTA manutencao ainda esta em andamento nele. */
 async function entrarEmManutencao(db, manutencaoId, veiculoId) {
   const r = await dbRun(db, `UPDATE frotas_veiculos SET status = 'manutencao', updated_at = CURRENT_TIMESTAMP
@@ -695,6 +719,7 @@ async function createManutencao(db, user, data) {
     err.status = 400;
     throw err;
   }
+  const statusManutencao = lerStatusDaManutencao(data.status) ?? 'concluida'; // Etapa 327 (RN-327.01): antes gravava qualquer texto
   const kmManutencao = lerKmDoGestor(data.km_manutencao); // Frota Etapa 12 (RN-F12.02)
   const proximaRevisaoKm = lerKmDoGestor(data.proxima_revisao_km);
   const r = await dbRun(db, `INSERT INTO frotas_manutencoes
@@ -705,7 +730,7 @@ async function createManutencao(db, user, data) {
     Number(data.custo) || 0, data.pecas_descricao || null, kmManutencao,
     data.data_manutencao || hojeLocalISO(), // Etapa 164 (RN-164.06, B1048): o dia de Brasilia, nao o UTC
     proximaRevisaoKm,
-    data.proxima_revisao_data || null, data.status || 'concluida',
+    data.proxima_revisao_data || null, statusManutencao,
     user?.id || null, user?.nome || user?.name || null, data.observacoes || null,
     data.requisicao_almox_id || null,
   ]);
@@ -714,7 +739,7 @@ async function createManutencao(db, user, data) {
   }
   const mudancas = [];
   // Frota Etapa 14 (RN-F14.05): antes punha 'manutencao' em qualquer veiculo (vendido e inativo inclusive)
-  if (data.status === MANUTENCAO_EM_ANDAMENTO) mudancas.push(await entrarEmManutencao(db, r.lastID, data.veiculo_id));
+  if (statusManutencao === MANUTENCAO_EM_ANDAMENTO) mudancas.push(await entrarEmManutencao(db, r.lastID, data.veiculo_id));
   const row = await dbGet(db, 'SELECT * FROM frotas_manutencoes WHERE id = ?', [r.lastID]);
   return { ...row, ...(await veiculosDaResposta(db, mudancas)) };
 }
@@ -731,6 +756,7 @@ async function updateManutencao(db, id, data, user) {
   // Frota Etapa 12 (RN-F12.02/03/04): torto -> 400; igual ao gravado passa; nao informado mantem (antes '' gravava 0)
   const kmManutencao = kmDoPut(data.km_manutencao, current.km_manutencao) ?? current.km_manutencao;
   const proximaRevisaoKm = kmDoPut(data.proxima_revisao_km, current.proxima_revisao_km) ?? current.proxima_revisao_km;
+  const statusManutencao = statusDoPutDaManutencao(data.status, current.status); // Etapa 327 (RN-327.02/03)
   // Frota Etapa 14, Fase 5 (2): grava so se o status e o veiculo ainda sao os lidos — a transicao abaixo e calculada sobre eles. Sem
   // isso, o formulario velho de outra pessoa (status em andamento) regravava em andamento DEPOIS da conclusao que liberou o veiculo:
   // manutencao em andamento com o veiculo ativo (3/10 na sonda). O resto do formulario segue a regra de sempre (o ultimo grava).
@@ -745,7 +771,7 @@ async function updateManutencao(db, id, data, user) {
     kmManutencao,
     data.data_manutencao ?? current.data_manutencao,
     proximaRevisaoKm,
-    data.proxima_revisao_data ?? current.proxima_revisao_data, data.status ?? current.status,
+    data.proxima_revisao_data ?? current.proxima_revisao_data, statusManutencao,
     data.observacoes ?? current.observacoes,
     data.requisicao_almox_id ?? current.requisicao_almox_id, id, current.status, current.veiculo_id,
   ]);

@@ -54,6 +54,18 @@ const COLUNA_FOTOS = {
 export const STATUS_MANUTENCAO = { agendada: 'Planejada', em_andamento: 'Em andamento', concluida: 'Concluída' };
 
 /**
+ * Etapa 327 (RN-327.05, B116): o status gravado fora da lista (de antes da conferencia no servidor) aparece no select como ele e com um
+ * aviso; sem mexer, salvar o mantem (o servidor aceita o igual ao gravado). Vazio ou da lista: sem opcao a mais e sem aviso.
+ */
+export const statusForaDaLista = (s) => (s != null && String(s).trim() !== '' && !STATUS_MANUTENCAO[String(s).trim()] ? String(s) : null);
+export const avisoStatusForaDaLista = (s) => `Status gravado fora da lista: "${s}". Escolha Planejada, Em andamento ou Concluída; sem mexer, ele fica como está.`;
+const opcoesDoStatusDaManutencao = (atual) => {
+  const opcoes = Object.entries(STATUS_MANUTENCAO).map(([value, label]) => ({ value, label }));
+  const fora = statusForaDaLista(atual);
+  return fora ? [...opcoes, { value: fora, label: `${fora} (fora da lista)` }] : opcoes;
+};
+
+/**
  * Frota Etapa 14 (RN-F14.09/12): os avisos do veiculo que a manutencao mudou (ou segurou) — a resposta de salvar e de excluir.
  * Mensagens literais do plano: docs/superpowers/plans/2026-12-01-frotas-etapa14-fim-da-manutencao.md.
  */
@@ -254,7 +266,8 @@ export const ENTITY_CONFIGS = {
       { key: 'km_manutencao', label: 'KM na manutenção', type: 'number' },
       { key: 'proxima_revisao_km', label: 'Próxima revisão (KM)', type: 'number' },
       { key: 'proxima_revisao_data', label: 'Próxima revisão (data)', type: 'date' },
-      { key: 'status', label: 'Status', type: 'select', options: Object.entries(STATUS_MANUTENCAO).map(([value, label]) => ({ value, label })) }, // RN-F14.10
+      { key: 'status', label: 'Status', type: 'select', options: opcoesDoStatusDaManutencao(form?.status), // RN-F14.10
+        aviso: statusForaDaLista(form?.status) ? avisoStatusForaDaLista(statusForaDaLista(form?.status)) : null }, // Etapa 327 (RN-327.05)
       { key: 'pecas_descricao', label: 'Peças utilizadas', type: 'textarea', full: true },
       { key: 'requisicao_almox_id', label: 'Nº requisição almoxarifado (opcional)', type: 'number' },
       { key: 'observacoes', label: 'Observações', type: 'textarea', full: true },
