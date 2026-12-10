@@ -1,7 +1,8 @@
 # Pedido de compra — melhorias pedidas em 03/12/2026 e formato novo do documento
 
 > **Status:** 🟡 em andamento. Entregues na Etapa 310 (10/12/2026): **formato novo do documento** (RN-PC.01, `54f8dec1`) e **prévia** (RN-PC.02,
-> `c52895ab`). Falta: itens 4 a 19 da estimativa, na ordem dela. Estimativa:
+> `c52895ab`); na Etapa 311 (10/12/2026): **item 4, fim da OS digitada** (RN-PC.04 no cabeçalho, `422fd0dc`, B118). Falta: itens 5 a 19 da
+> estimativa, na ordem dela. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -15,7 +16,7 @@
 | 06 Prévia | `GET /api/compras/pedidos/:id/documento` devolve o HTML (`routes/compras.js:331`) e **nenhuma tela chama**; a tela baixa o PDF direto | Botão de prévia |
 | 01 "+ Nova OS" | OS criada só em Fábrica (`OSForm`) e no Comercial (a partir de proposta). `POST /api/operacional/ordens-servico` (`index.js:21048`) | Janela no pedido; `OSForm` devolver o id |
 | 01 OS de venda/avulsa/interna | Não existe; só `proposta_id` preenchido indica venda | Coluna de origem |
-| 02 Sem "OS digitada" | Opção "OS não cadastrada — digitar" grava `pedidos_compra.os_texto` (`PedidoCompraForm.js:1007`) | Tirar a opção; legado só leitura |
+| 02 Sem "OS digitada" | Opção "OS não cadastrada — digitar" grava `pedidos_compra.os_texto` (`PedidoCompraForm.js:1007`) | **Feito — Etapa 311** (`422fd0dc`): sem a opção no pedido novo, servidor recusa texto novo, pedido antigo mostra o texto só para leitura. Era: tirar a opção; legado só leitura |
 | 03 OS por item só cadastrada | Texto livre com sugestões (`PedidoCompraForm.js:1212`), `itens_pedido_compra.os_texto` | Lista de OS cadastradas, padrão do cabeçalho |
 | 03 Rateio entre destinos | Não existe | Tabela de destinos do item (OS, setor, estoque geral) e recebimento |
 | 04 "+ Novo material" | Só na tela Compras → Materiais; o form (`MaterialAlmoxarifadoForm.js`) navega ao salvar e não devolve o registro | `onSalvo`/`onCancelar` e janela |
@@ -40,6 +41,11 @@
   pede para salvar antes (a prévia é do gravado).
 - **RN-PC.04/05 (OS):** pedido novo só com OS cadastrada ou "Estoque (sem OS)"; o item herda a OS do cabeçalho e pode trocar por outra
   cadastrada; pedido antigo com texto digitado continua mostrando o texto até alguém trocar.
+  - [x] **RN-PC.04 (cabeçalho) — Etapa 311, `422fd0dc`:** `POST` com `os_texto` não vazio → 400 *"A OS digitada não é mais aceita: escolha uma
+    OS cadastrada ou Estoque (sem OS)."*; `PUT` aceita só o mesmo texto gravado (ou `null`/`''`, que limpa); a tela não tem mais a opção
+    de digitar e mostra o texto antigo só para leitura (`OS digitada (antiga): <texto>`). Plano:
+    `docs/superpowers/plans/2026-12-10-compras-etapa311-so-os-cadastrada.md`.
+  - [ ] **RN-PC.05 (OS do item só cadastrada)** — item 5 da estimativa, o próximo.
 - **RN-PC.10 (cancelar):** cancelar exige motivo; grava usuário e data; a exclusão definitiva sai da tela.
 - **RN-PC.11 (número):** número sequencial de 6 dígitos, único; os existentes recebem número pela ordem de criação; o código antigo fica
   guardado e a busca o acha.

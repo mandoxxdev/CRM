@@ -38,6 +38,8 @@ Divergências do previsto:
 
 ## Próxima tarefa detalhada — item 4 da estimativa: fim da "OS digitada"
 
+> **Feita na Etapa 311** (`422fd0dc`, 10/12/2026) — plano `docs/superpowers/plans/2026-12-10-compras-etapa311-so-os-cadastrada.md`.
+
 - Tela: `client/src/components/compras/PedidoCompraForm.js:1006-1029` — tirar a opção `__digitar__` ("OS não cadastrada — digitar") e o
   campo *OS digitada*; pedido antigo com `os_texto` mostra o texto só para leitura, com a opção de escolher uma OS cadastrada (que limpa o
   texto ao salvar).

@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 310 entregue (as 3 prioridades do pedido de 10/12):** o documento do pedido de
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 311 entregue (item 4 da estimativa):** o pedido de compra só aceita **OS cadastrada**
+> ou *Estoque (sem OS)* — a opção de digitar a OS saiu; o pedido antigo com OS digitada continua mostrando o texto, só para leitura (B118).
+> Próximo: item 5 (a OS de cada item só entre as cadastradas). Antes: **2026-12-10 — Etapa 310 entregue (as 3 prioridades do pedido de 10/12):** o documento do pedido de
 > compra sai em **A4 deitada**, no modelo enviado pelo Compras (total em destaque, Vl. IPI, peso no fim, **sem ICMS** quando zerado, um local de
 > entrega só); o pedido ganha a **Prévia** (formulário e lista); e o cadastro de material no Compras ganha a seção **Anexos** (até 50 MB; o
 > Almoxarifado só consulta e baixa) — B114 a B117, A13. A **Etapa 309** entregou o histórico de preços na ordem certa (B112); a máscara de
@@ -774,6 +776,13 @@
   geral continua 10 MB) e, além de PDF e imagem, **planilha (xlsx) e documento (docx)**. **Descartado:** subir o limite de todos os anexos
   (os outros não pediram) e aceitar qualquer tipo de arquivo (executável no disco do servidor). A mesma chave de volta do cadastro (A12)
   devolve ao Almoxarifado o incluir e o remover. `cf9ea92a`.
+- **B118 — 10/12/2026 (Etapa 311): a OS digitada saiu do pedido de compra; o pedido antigo guarda o texto, só para leitura.** Pedido do
+  Compras de 03/12 ("utilizar exclusivamente as OS cadastradas"). Escolhido: o servidor recusa OS digitada nova com *"A OS digitada não é
+  mais aceita: escolha uma OS cadastrada ou Estoque (sem OS)."* (pedido novo, ou texto diferente do gravado na edição); o pedido antigo salva
+  com o mesmo texto, ou troca para uma OS cadastrada / Estoque, e aí perde o texto de vez. Na tela, a opção antiga fica na lista até salvar,
+  para poder voltar atrás. **Descartado:** apagar os textos antigos (o Compras pediu que o pedido antigo continue mostrando o que foi digitado)
+  e converter o texto antigo para a OS cadastrada de mesmo número (casaria errado quando o texto não é exatamente o número). A OS de cada
+  item continua texto livre até o item 5. **Reversível:** voltar a aceitar é tirar uma linha do servidor e a opção da tela. `422fd0dc`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -961,6 +970,44 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 311 — Pedido só com OS cadastrada (2026-12-10)
+
+**Em uma frase.** O pedido de compra deixa de aceitar a OS digitada: a OS é sempre uma das cadastradas ou *Estoque (sem OS)*, como o Compras
+pediu em 03/12, para evitar OS repetida ou escrita errado; o pedido antigo com OS digitada continua mostrando o que foi escrito.
+
+### O que há de novo (visível para o usuário)
+- No campo **OS** do pedido de compra **não existe mais** a opção *OS não cadastrada — digitar* nem o campo de texto.
+- O **pedido antigo** que tinha OS digitada abre com a opção *OS digitada (antiga): ⟨texto⟩* escolhida e o texto num campo cinza, só para
+  ler. Salvar sem mexer mantém o texto; escolher uma OS cadastrada ou *Estoque (sem OS)* e salvar troca de vez.
+
+### Por baixo do capô
+- O servidor recusa OS digitada nova mesmo que alguém tente por fora da tela; só aceita o mesmo texto que o pedido antigo já tinha.
+- A lista, a busca, o Exportar Excel e o documento do pedido continuam mostrando o texto dos pedidos antigos.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Opção *OS não cadastrada — digitar* abria um campo de texto livre | Só OS cadastrada ou *Estoque (sem OS)* |
+| Uma OS escrita errado virava um pedido "de OS" que não reservava nada | Não dá mais para criar; o servidor recusa |
+| Pedido antigo com OS digitada: texto editável | Texto só para leitura; dá para trocar por uma OS cadastrada |
+
+### As regras, com o cenário exato
+- **Pedido novo com OS digitada** (por fora da tela) → *"A OS digitada não é mais aceita: escolha uma OS cadastrada ou Estoque (sem OS)."*,
+  nada é gravado.
+- **Pedido antigo, salvar sem trocar a OS** → aceito, o texto fica igual.
+- **Pedido antigo, outro texto** (por fora da tela) → a mesma mensagem acima, nada muda.
+- **Pedido antigo, trocar para a OS cadastrada ou Estoque e salvar** → o texto some; a opção antiga não volta.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos → Novo** → abra o campo **OS**: só *Estoque (sem OS)* e as OS cadastradas; nenhuma opção de digitar.
+2. Abra (lápis) um pedido antigo que tinha OS digitada → o campo **OS** mostra *OS digitada (antiga): ⟨texto⟩* e o texto aparece cinza, sem
+   deixar escrever → **Salvar** → o pedido continua com o texto na lista.
+3. No mesmo pedido, escolha uma OS cadastrada → **Salvar** → a lista mostra a OS cadastrada; ao abrir de novo, a opção antiga sumiu.
+
+### O que a etapa NÃO cobre
+- A **OS de cada item** continua com texto livre e sugestões — é o item 5 da estimativa, o próximo.
+- Os pedidos antigos não são convertidos para a OS cadastrada de mesmo número (B118).
 
 ## Etapa 310 — Pedido de compra no formato novo, prévia do pedido e anexos no material (2026-12-10)
 

@@ -4955,11 +4955,16 @@ o pedido mostra o número novo); se a OS não existir mais, aparece *OS #⟨núm
 **O que acontece com o material.** Quando a nota de um pedido com OS entra no estoque, o que entrou fica **reservado para a OS** — só a
 requisição daquela OS o leva —, e se a OS for cancelada ou concluída, o material volta ao estoque comum (9.3e).
 
-**OS que não está cadastrada.** No campo **OS**, a opção **OS não cadastrada — digitar** abre um campo de texto (até 60 caracteres) para
-o número da OS como ele é conhecido. A OS digitada aparece na lista (coluna **OS**), é achada pela busca da lista, sai no Exportar Excel e
-no documento (*OS: ⟨texto⟩*). Ela é **só texto**: o pedido continua sendo, para o estoque, um pedido de **estoque** — o material que chega
-**não** fica reservado para OS nenhuma, a OS digitada não aparece no recebimento e não conta para o encerramento nem para a exclusão de
-nenhuma OS. Trocar para uma OS da lista (ou para *Estoque (sem OS)*) apaga o texto.
+**Só OS cadastrada.** O campo **OS** aceita apenas *Estoque (sem OS)* ou uma OS cadastrada; não há como digitar o número de uma OS. Se o
+servidor receber uma OS digitada (por outro caminho que não a tela), recusa com *"A OS digitada não é mais aceita: escolha uma OS cadastrada
+ou Estoque (sem OS)."* e não grava nada.
+
+**Pedido antigo com OS digitada.** Pedidos feitos quando ainda era possível digitar a OS guardam o texto: ele aparece na lista (coluna
+**OS**), é achado pela busca da lista, sai no Exportar Excel e no documento (*OS: ⟨texto⟩*). Ao abrir um desses pedidos, o campo **OS** vem
+em *OS digitada (antiga): ⟨texto⟩* e o texto aparece num campo cinza, só para leitura. Salvar sem trocar mantém o texto. Escolher uma OS
+cadastrada (ou *Estoque (sem OS)*) e salvar troca a OS e apaga o texto de vez — antes de salvar, a opção antiga continua na lista para voltar
+atrás. O texto é **só texto**: para o estoque, o pedido é de **estoque** — o material que chega **não** fica reservado para OS nenhuma, a OS
+digitada não aparece no recebimento e não conta para o encerramento nem para a exclusão de nenhuma OS.
 
 **Pedidos que nascem de outro lugar.** O pedido gerado de uma cotação (14c.9) ou de uma solicitação da Reposição (21b.3d) nasce **sem**
 OS, e a importação por planilha (14b.6) não lê OS: para vincular, edite o pedido antes do primeiro recebimento.
@@ -4988,8 +4993,8 @@ encontrado"*.
 | Salvar **sem nenhum item** | A tela recusa antes mesmo de chamar o servidor: *"Inclua ao menos um item no pedido de compra"* |
 | Salvar **sem fornecedor** | *"Dados inválidos — fornecedor_id: fornecedor do pedido é obrigatório"* |
 | Item **sem material** | *"material do item é obrigatório"* |
-| OS digitada com mais de 60 caracteres | *"OS digitada: no máximo 60 caracteres."* |
-| OS da lista **e** OS digitada no mesmo pedido (só por outro caminho; a tela troca uma pela outra) | *"Escolha a OS da lista ou digite, não os dois."* |
+| OS digitada nova (só por outro caminho; a tela não tem onde digitar), ou outro texto no lugar da OS digitada de um pedido antigo | *"A OS digitada não é mais aceita: escolha uma OS cadastrada ou Estoque (sem OS)."* |
+| Pedido antigo: OS cadastrada **e** a OS digitada antiga ao mesmo tempo (idem) | *"Escolha a OS da lista ou digite, não os dois."* |
 | OS digitada que não é texto (idem) | *"OS digitada inválida."* |
 | Quantidade **zero, negativa ou não numérica** | *"quantidade do item do pedido deve ser um número maior que zero"* |
 | Valor unitário **negativo** | *"valor unitário do item não pode ser negativo"* |
