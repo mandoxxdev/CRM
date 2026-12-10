@@ -11,6 +11,7 @@
  * cadastro de material.
  */
 const { dbRun, dbGet, dbAll } = require('../almoxarifado/db');
+const { dataDoDocumentoSql } = require('./ultimosPrecos');
 
 const MSG = {
   MATERIAL_NAO_ENCONTRADO: 'Material não encontrado',
@@ -191,19 +192,25 @@ async function remover(db, materialId, linhaId) {
  * da mais recente para a mais antiga, no maximo 100. Leitura pura, sem tabela nova (B87). Fora: cotacao cancelada; pedido cancelado
  * ou rejeitado. Cotacao rejeitada entra (foi preco cotado), com o status.
  */
+/**
+ * Etapa 309 (G19): data pela regua do ultimo preco (RN-309.01 — vazia/NULL vale a criacao no dia de Brasilia), preco gravado como texto
+ * que nao e numero fora (RN-309.02, B112 — virava "R$ NaN" na tela) e status sem caixa nem espaco (RN-309.03).
+ */
 async function historicoDePrecos(db, materialId) {
   return dbAll(db, `SELECT * FROM (
-      SELECT 'cotacao' AS origem, c.id AS documento_id, c.numero, COALESCE(c.data_cotacao, date(c.created_at)) AS data, c.status,
+      SELECT 'cotacao' AS origem, c.id AS documento_id, c.numero, ${dataDoDocumentoSql('c', 'data_cotacao')} AS data, c.status,
         c.fornecedor_id, COALESCE(NULLIF(f.nome_fantasia, ''), f.razao_social) AS fornecedor_nome,
         i.quantidade, i.unidade, i.valor_unitario, i.id AS linha_id
       FROM itens_cotacao i JOIN cotacoes c ON c.id = i.cotacao_id LEFT JOIN fornecedores f ON f.id = c.fornecedor_id
-      WHERE i.material_id = ? AND COALESCE(c.status, '') <> 'cancelado'
+      WHERE i.material_id = ? AND LOWER(TRIM(COALESCE(c.status, ''))) <> 'cancelado'
+        AND typeof(i.valor_unitario) <> 'text'
       UNION ALL
-      SELECT 'pedido', p.id, p.numero, COALESCE(p.data_pedido, date(p.created_at)), p.status,
+      SELECT 'pedido', p.id, p.numero, ${dataDoDocumentoSql('p', 'data_pedido')}, p.status,
         p.fornecedor_id, COALESCE(NULLIF(f.nome_fantasia, ''), f.razao_social),
         i.quantidade, i.unidade, i.valor_unitario, i.id
       FROM itens_pedido_compra i JOIN pedidos_compra p ON p.id = i.pedido_id LEFT JOIN fornecedores f ON f.id = p.fornecedor_id
-      WHERE i.material_id = ? AND COALESCE(p.status, '') NOT IN ('cancelado', 'rejeitado')
+      WHERE i.material_id = ? AND LOWER(TRIM(COALESCE(p.status, ''))) NOT IN ('cancelado', 'rejeitado')
+        AND typeof(i.valor_unitario) <> 'text'
     ) ORDER BY data DESC, origem DESC, documento_id DESC, linha_id DESC LIMIT 100`, [materialId, materialId]);
 }
 

@@ -29,10 +29,14 @@ function lerIds(texto) {
 }
 
 /**
- * A data do pedido; vazia, em branco ou NULL (o formulario antigo mandava '' — Fase 2 (2)) vale a data de criacao no dia de Brasilia
- * (`created_at` e UTC; -3 h, Brasilia sem horario de verao — Fase 2 (5)).
+ * A data de um documento de compra (pedido, cotacao) em SQL; vazia, em branco ou NULL (o formulario antigo mandava '' — Fase 2 (2) da
+ * 308) vale a data de criacao no dia de Brasilia (`created_at` e UTC; -3 h, Brasilia sem horario de verao — Fase 2 (5)); so o dia
+ * (10 caracteres). Etapa 309 (RN-309.01, G19): a mesma expressao serve o historico de precos do material (`fornecedoresDoMaterial`).
  */
-const DATA_DO_PEDIDO = "substr(COALESCE(NULLIF(TRIM(p.data_pedido), ''), date(p.created_at, '-3 hours')), 1, 10)";
+const dataDoDocumentoSql = (alias, coluna) =>
+  `substr(COALESCE(NULLIF(TRIM(${alias}.${coluna}), ''), date(${alias}.created_at, '-3 hours')), 1, 10)`;
+
+const DATA_DO_PEDIDO = dataDoDocumentoSql('p', 'data_pedido');
 
 const SELECT_LINHA = `SELECT i.material_id, p.id AS pedido_id, p.numero,
     ${DATA_DO_PEDIDO} AS data,
@@ -101,4 +105,4 @@ function criarHandler(db) {
   };
 }
 
-module.exports = { ultimosPrecos, lerIds, idValido, criarHandler, MAXIMO_MATERIAIS, MSG_MAXIMO };
+module.exports = { ultimosPrecos, lerIds, idValido, criarHandler, dataDoDocumentoSql, MAXIMO_MATERIAIS, MSG_MAXIMO };
