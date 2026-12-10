@@ -11,8 +11,10 @@ _10/12/2026_
 8. Atalho "+ Novo material" no pedido — estimado 2h · realizado 30min
 9. Avisos de preço, quantidade e destino faltando — estimado 45min · realizado 30min
 10. Cancelamento com motivo, sem apagar o pedido — estimado 1h30 · realizado 30min
+11. Numeração só com números — estimado 2h · realizado 45min
 
-*Total: estimado 13h15 · realizado 5h*
+*Total: estimado 15h15 · realizado 5h45*
 _O item 9 avisa os itens sem preço e sem quantidade. O aviso de destino fica para quando um item puder ser dividido entre destinos (itens 17 e 18): hoje o item sem OS vai para o estoque._
 _No item 10 o pedido deixa de ser apagado pela tela: ele é cancelado, com motivo, e continua na lista._
-_Os itens 11 a 19 do planejamento continuam na fila, na mesma ordem._
+_No item 11 os pedidos novos recebem número só com dígitos, em sequência; os pedidos que já existiam mantêm o número antigo e continuam sendo achados pela busca._
+_Os itens 12 a 19 do planejamento continuam na fila, na mesma ordem._
