@@ -89,3 +89,6 @@ export const ROTAS_COMPRAS = {
   proprietario: true,
   linksConfiguracao: false,
 };
+
+// As unidades do cadastro de material — o formulario completo e a janela "Novo material" do pedido de compra (Etapa 315).
+export const UNIDADES_MATERIAL = ['UN', 'KG', 'G', 'L', 'ML', 'M', 'CM', 'M²', 'M³', 'CX', 'PC', 'PAR', 'ROLO', 'BALDE', 'TAMBOR', 'SACO'];

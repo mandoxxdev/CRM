@@ -80,6 +80,7 @@ import '../Compras.css';
 import './PedidoCompraForm.css';
 import FornecedorModal, { colocarNoTopo, juntarListaCarregada } from './FornecedorModal';
 import NovaOsModal from './NovaOsModal';
+import NovoMaterialModal from './NovoMaterialModal';
 import PreviaPedido from './PreviaPedido';
 import useAtalhoF2 from './useAtalhoF2';
 import { useCodigosDoFornecedor, CelulaCodigo } from './codigosDoFornecedor';
@@ -406,6 +407,11 @@ const PedidoCompraForm = () => {
   const [novoFornecedorAberto, setNovoFornecedorAberto] = useState(false);
   // Etapa 313 (RN-313.01): a janela "Nova OS" — cadastra a OS sem sair do pedido.
   const [novaOsAberta, setNovaOsAberta] = useState(false);
+  // Etapa 315 (RN-315.01): a janela "Novo material" — cadastra o material sem sair do pedido. `podeCriarMaterial` vem de
+  // `minhas-permissoes` do Compras; `null` = ainda nao respondeu ou falhou -> o botao aparece (falha ABERTA: quem decide e o
+  // servidor, e a recusa dele aparece dentro da janela).
+  const [novoMaterialAberto, setNovoMaterialAberto] = useState(false);
+  const [podeCriarMaterial, setPodeCriarMaterial] = useState(null);
   // Etapa 171 (RN-171.01): a OS do cabecalho. `''` = compra para estoque.
   const [osId, setOsId] = useState('');
   const [ordensServico, setOrdensServico] = useState([]);
@@ -479,6 +485,27 @@ const PedidoCompraForm = () => {
     setNovaOsAberta(false);
     toast.success(`OS ${nova.numero_os} cadastrada e escolhida no pedido`);
   };
+
+  // Etapa 315 (RN-315.03): o material novo entra no topo da busca e vira um item, com os mesmos padroes do "+" da busca
+  // (quantidade 1, IPI do pedido, NCM/peso do cadastro, OS do cabecalho). O resto do pedido nao muda.
+  const aoSalvarMaterial = (novo) => {
+    setMateriais((atual) => colocarNoTopo(atual, novo));
+    adicionarMaterial(novo);
+    setNovoMaterialAberto(false);
+    toast.success(`Material ${novo.codigo} cadastrado e incluído no pedido`);
+  };
+
+  // Etapa 315 (RN-315.01): quem cadastra material no Compras (admin do Compras ou do sistema). So esconde com resposta clara.
+  useEffect(() => {
+    let vivo = true;
+    api.get('/compras/materiais/aux/minhas-permissoes')
+      .then((res) => {
+        const acoes = res && res.data && res.data.acoes;
+        if (vivo && acoes && typeof acoes.criar_material === 'boolean') setPodeCriarMaterial(acoes.criar_material);
+      })
+      .catch(() => { /* falha aberta: o botao fica, o servidor decide */ });
+    return () => { vivo = false; };
+  }, []);
 
   const setCondicao = (campo, valor) => setCondicoes((c) => ({ ...c, [campo]: valor }));
   const setEncargo = (campo, valor) => setEncargos((c) => ({ ...c, [campo]: valor }));
@@ -1162,6 +1189,17 @@ const PedidoCompraForm = () => {
               >
                 <FiSearch /> {buscando ? 'Buscando...' : 'Buscar material'}
               </button>
+              {podeCadastrarFornecedor && podeCriarMaterial !== false && (
+                <button
+                  type="button"
+                  className="btn-novo-fornecedor"
+                  data-testid="pedido-novo-material"
+                  title="Cadastrar um material sem sair do pedido"
+                  onClick={() => setNovoMaterialAberto(true)}
+                >
+                  + Novo material
+                </button>
+              )}
             </div>
 
             {materiais.length > 0 && (
@@ -1586,6 +1624,11 @@ const PedidoCompraForm = () => {
         aberto={novaOsAberta}
         onSalvo={aoSalvarOs}
         onFechar={() => setNovaOsAberta(false)}
+      />
+      <NovoMaterialModal
+        aberto={novoMaterialAberto}
+        onSalvo={aoSalvarMaterial}
+        onFechar={() => setNovoMaterialAberto(false)}
       />
     </div>
   );

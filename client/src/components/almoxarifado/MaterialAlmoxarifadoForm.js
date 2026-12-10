@@ -12,13 +12,13 @@ import { formatLocalizacaoLabel } from '../../utils/localizacaoLabel';
 import { toast } from 'react-toastify';
 import { FiSave, FiArrowLeft, FiImage, FiRefreshCw } from 'react-icons/fi';
 import AvisoDaListaRecusada, { OpcaoForaDaLista } from './AvisoDaListaRecusada';
-import { ROTAS_ALMOXARIFADO, AVISO_CADASTRO_NO_COMPRAS } from './rotasCadastroMaterial';
+import { ROTAS_ALMOXARIFADO, AVISO_CADASTRO_NO_COMPRAS, UNIDADES_MATERIAL as UNIDADES } from './rotasCadastroMaterial';
 import './Almoxarifado.css';
 
 // Etapa 26: a lista de categorias saiu daqui (era uma de três cópias hardcoded) e passou a vir
 // de GET /almoxarifado/categorias, via useCategoriasMaterial.
 
-const UNIDADES = ['UN', 'KG', 'G', 'L', 'ML', 'M', 'CM', 'M²', 'M³', 'CX', 'PC', 'PAR', 'ROLO', 'BALDE', 'TAMBOR', 'SACO'];
+// Etapa 315: a lista de unidades mora em rotasCadastroMaterial.js (a janela "Novo material" do pedido usa a mesma).
 
 const CLASSES_ABC = ['A', 'B', 'C'];
 

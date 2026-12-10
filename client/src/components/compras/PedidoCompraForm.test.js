@@ -2233,3 +2233,214 @@ describe('Etapa 313 — + Nova OS no pedido', () => {
     expect(porTestId('pedido-nova-os')).toBeNull();
   });
 });
+
+// ── Etapa 315 (RN-315.01 a 06) — "+ Novo material": cadastrar o material sem sair do pedido ─────────────────────────────────
+// A janela e um portal no <body> (fora do `container`): por isso `naJanela`. O material novo e o 950 (fora das fixtures), com o
+// codigo que o `proximo-codigo` da familia 3 sugere. Criterio do cliente (03/12): o pedido volta com fornecedor, itens,
+// quantidades e valores como estavam — e o material novo ja no pedido.
+describe('Etapa 315 — + Novo material no pedido', () => {
+  const ROTA_CADASTRO = '/compras/materiais/cadastro';
+  const naJanela = (id) => document.body.querySelector(`[data-testid="${id}"]`);
+  const chamadasCadastro = () => api.post.mock.calls.filter(([url]) => url === ROTA_CADASTRO);
+  const FAMILIAS = [
+    { id: 3, codigo: 'CHP', nome: 'Chapas', parent_id: null },
+    { id: 4, codigo: 'CHF', nome: 'Chapas finas', parent_id: 3 },
+    { id: 6, codigo: 'PAR', nome: 'Parafusos', parent_id: null },
+  ];
+  const MATERIAL_950 = {
+    id: 950, codigo: 'CHP-012', nome: 'CHAPA AÇO 5MM', descricao: null, unidade: 'KG', ncm: '72085100', peso_unitario: 2.5,
+    familia_id: 3, categoria: 'Aço carbono',
+  };
+  let respostaPermissoes;
+  let respostaCadastro;
+
+  beforeEach(() => {
+    respostaPermissoes = () => Promise.resolve({ data: { perfil: 'COMPRAS', acoes: { criar_material: true, editar_material: true } } });
+    respostaCadastro = () => Promise.resolve({ data: MATERIAL_950 });
+    const getBase = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => {
+      if (url === '/compras/materiais/aux/minhas-permissoes') return respostaPermissoes();
+      if (url === '/compras/materiais/aux/familias') return Promise.resolve({ data: FAMILIAS });
+      if (url === '/compras/materiais/aux/categorias') return Promise.resolve({ data: [{ nome: 'Aço carbono' }, { nome: 'EPIs' }] });
+      if (url === '/compras/materiais/aux/proximo-codigo') {
+        return Promise.resolve({ data: { codigo: String(cfg?.params?.familia_id) === '3' ? 'CHP-012' : 'PAR-031' } });
+      }
+      return getBase(url, cfg);
+    });
+    const postBase = api.post.getMockImplementation();
+    api.post.mockImplementation((url, corpo) => (url === ROTA_CADASTRO ? respostaCadastro(corpo) : postBase(url, corpo)));
+  });
+
+  async function pedidoPreenchido({ os = '' } = {}) {
+    await renderizarEm('/compras/pedidos/novo');
+    if (os) await selecionar(porTestId('pedido-os'), os);
+    await preencherPedidoValido();
+  }
+  const estadoDoPedido = () => ({
+    fornecedor: porTestId('pedido-fornecedor').value,
+    data: porTestId('pedido-data').value,
+    previsao: porTestId('pedido-previsao').value,
+    qtd: porTestId('qtd-item-907').value,
+    valor: porTestId('valor-item-907').value,
+  });
+  const ESTADO_PREENCHIDO = { fornecedor: '312', data: '2026-09-16', previsao: '2026-09-30', qtd: '4', valor: '25' };
+  async function salvarJanela() {
+    await act(async () => {
+      naJanela('novo-material-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    await esperarEfeitos();
+  }
+  async function preencherJanela({ familia = '3', nome = 'Chapa aço 5mm', categoria = 'Aço carbono' } = {}) {
+    if (familia) await selecionar(naJanela('novo-material-familia'), familia);
+    if (nome) digitar(naJanela('novo-material-nome'), nome);
+    if (categoria) await selecionar(naJanela('novo-material-categoria'), categoria);
+  }
+
+  test('(315a) [RN-315.01/02] o botao abre a janela com as familias raiz; a familia sugere o codigo; salvar manda os campos a porta do Compras', async () => {
+    await pedidoPreenchido();
+    expect(porTestId('pedido-novo-material').textContent).toContain('+ Novo material');
+    expect(naJanela('novo-material-modal')).toBeNull();
+    await clicar(porTestId('pedido-novo-material'));
+
+    expect(naJanela('novo-material-modal')).not.toBeNull();
+    expect(container.contains(naJanela('novo-material-modal'))).toBe(false); // portal: fora do <form> do pedido
+    expect([...naJanela('novo-material-familia').querySelectorAll('option')].map((o) => o.value)).toEqual(['', '3', '6']);
+    expect(naJanela('novo-material-unidade').value).toBe('UN');
+    await preencherJanela();
+    expect(naJanela('novo-material-codigo').value).toBe('CHP-012');
+    await selecionar(naJanela('novo-material-unidade'), 'KG');
+    digitar(naJanela('novo-material-ncm'), ' 72085100 ');
+    digitar(naJanela('novo-material-peso'), '2,5');
+    await salvarJanela();
+
+    expect(chamadasCadastro()).toHaveLength(1);
+    expect(chamadasCadastro()[0][1]).toEqual({
+      codigo: 'CHP-012', codigo_auto: true, nome: 'Chapa aço 5mm', familia_id: 3, categoria: 'Aço carbono', unidade: 'KG',
+      ncm: '72085100', peso_unitario: 2.5,
+    });
+    expect(chamadasPost()).toHaveLength(0); // salvar a janela nao salva o pedido
+  });
+
+  test('(315b) [RN-315.03] salvo: o material vira item com os padroes do "+" e entra na busca; o resto do pedido fica igual', async () => {
+    await pedidoPreenchido({ os: '58' });
+    await clicar(porTestId('pedido-novo-material'));
+    await preencherJanela();
+    await salvarJanela();
+
+    expect(naJanela('novo-material-modal')).toBeNull();
+    expect(porTestId('qtd-item-950').value).toBe('1');
+    expect(porTestId('os-item-950').value).toBe('OS-2026-058');
+    expect(porTestId('adicionar-material-950')).not.toBeNull(); // na lista da busca, no topo
+    expect(porTestId('adicionar-material-907')).not.toBeNull();
+    expect(estadoDoPedido()).toEqual(ESTADO_PREENCHIDO);
+    expect(porTestId('os-item-907').value).toBe('OS-2026-058');
+    expect(toast.success).toHaveBeenCalledWith('Material CHP-012 cadastrado e incluído no pedido');
+
+    digitar(porTestId('valor-item-950'), '30');
+    await esperarEfeitos();
+    await submeter();
+    const payload = chamadasPost()[0][1];
+    expect(payload.fornecedor_id).toBe(312);
+    expect(payload.itens.map((i) => [i.material_id, i.quantidade, i.valor_unitario, i.ncm, i.peso_unitario, i.os_texto]))
+      .toEqual([[907, 4, 25, '', '', 'OS-2026-058'], [950, 1, 30, '72085100', 2.5, 'OS-2026-058']]);
+  });
+
+  test('(315c) [RN-315.02] obrigatorios: familia, codigo e nome, categoria — a mensagem fica na janela e nada e gravado', async () => {
+    await pedidoPreenchido();
+    await clicar(porTestId('pedido-novo-material'));
+    await salvarJanela();
+    expect(naJanela('novo-material-erro').textContent).toBe('Selecione a família do material.');
+    await preencherJanela({ nome: '', categoria: '' });
+    await salvarJanela();
+    expect(naJanela('novo-material-erro').textContent).toBe('Informe o código e o nome do material.');
+    digitar(naJanela('novo-material-nome'), '   ');
+    await salvarJanela();
+    expect(naJanela('novo-material-erro').textContent).toBe('Informe o código e o nome do material.');
+    digitar(naJanela('novo-material-nome'), 'Chapa');
+    await salvarJanela();
+    expect(naJanela('novo-material-erro').textContent).toBe('Selecione a categoria do material.');
+    await selecionar(naJanela('novo-material-categoria'), 'EPIs');
+    digitar(naJanela('novo-material-peso'), 'abc');
+    await salvarJanela();
+    expect(naJanela('novo-material-erro').textContent).toBe('Peso unitário inválido.');
+    expect(chamadasCadastro()).toHaveLength(0);
+    expect(naJanela('novo-material-modal')).not.toBeNull();
+    expect(estadoDoPedido()).toEqual(ESTADO_PREENCHIDO);
+  });
+
+  test('(315c2) [RN-315.02] codigo digitado a mao vai como esta (sem codigo_auto) e trocar a familia nao o apaga', async () => {
+    await renderizarEm('/compras/pedidos/novo');
+    await clicar(porTestId('pedido-novo-material'));
+    await preencherJanela();
+    digitar(naJanela('novo-material-codigo'), 'CHP-900');
+    await selecionar(naJanela('novo-material-familia'), '6');
+    expect(naJanela('novo-material-codigo').value).toBe('CHP-900');
+    await salvarJanela();
+    expect(chamadasCadastro()[0][1]).toEqual({
+      codigo: 'CHP-900', nome: 'Chapa aço 5mm', familia_id: 6, categoria: 'Aço carbono', unidade: 'UN',
+    });
+  });
+
+  test.each([
+    [400, { error: 'Código já existe' }, 'Código já existe'],
+    [403, { error: 'Sem permissão para esta operação', acao: 'criar_material', perfil: 'COMPRAS' }, 'Sem permissão para criar material'],
+  ])('(315d) [RN-315.04] recusa %i do servidor: a mensagem aparece na janela, que fica aberta, e o pedido nao muda', async (status, data, msg) => {
+    respostaCadastro = () => Promise.reject({ response: { status, data } });
+    await pedidoPreenchido({ os: '57' });
+    await clicar(porTestId('pedido-novo-material'));
+    await preencherJanela();
+    await salvarJanela();
+
+    expect(naJanela('novo-material-modal')).not.toBeNull();
+    expect(naJanela('novo-material-erro').getAttribute('role')).toBe('alert');
+    expect(naJanela('novo-material-erro').textContent).toContain(msg);
+    expect(naJanela('novo-material-salvar').disabled).toBe(false);
+    expect(porTestId('qtd-item-950')).toBeNull();
+    expect(porTestId('adicionar-material-950')).toBeNull();
+    expect(estadoDoPedido()).toEqual(ESTADO_PREENCHIDO);
+    expect(porTestId('os-item-907').value).toBe('OS-2026-057');
+    expect(chamadasPost()).toHaveLength(0);
+  });
+
+  test('(315e) [RN-315.05] Esc e Cancelar fecham sem cadastrar nada e o pedido fica igual', async () => {
+    await pedidoPreenchido({ os: '57' });
+    await clicar(porTestId('pedido-novo-material'));
+    await preencherJanela();
+    await act(async () => {
+      naJanela('novo-material-nome').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    await esperarEfeitos();
+    expect(naJanela('novo-material-modal')).toBeNull();
+
+    await clicar(porTestId('pedido-novo-material'));
+    expect(naJanela('novo-material-nome').value).toBe(''); // reabre limpa
+    await act(async () => {
+      naJanela('novo-material-cancelar').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+    });
+    await esperarEfeitos();
+    expect(naJanela('novo-material-modal')).toBeNull();
+    expect(chamadasCadastro()).toHaveLength(0);
+    expect(porTestId('qtd-item-950')).toBeNull();
+    expect(estadoDoPedido()).toEqual(ESTADO_PREENCHIDO);
+    expect(porTestId('os-item-907').value).toBe('OS-2026-057');
+  });
+
+  test('(315f) [RN-315.01] sem permissao de cadastrar material: sem o botao; permissoes que falham: o botao fica (falha aberta)', async () => {
+    respostaPermissoes = () => Promise.resolve({ data: { perfil: 'PRODUCAO', acoes: { criar_material: false, editar_material: false } } });
+    await renderizarEm('/compras/pedidos/novo');
+    expect(porTestId('pedido-novo-material')).toBeNull();
+    expect(porTestId('botao-buscar-material')).not.toBeNull();
+    act(() => root.unmount());
+    root = createRoot(container);
+
+    respostaPermissoes = () => Promise.reject({ response: { status: 500, data: { error: 'falhou' } } });
+    await renderizarEm('/compras/pedidos/novo');
+    expect(porTestId('pedido-novo-material')).not.toBeNull();
+  });
+
+  test('(315g) [RN-315.01] pedido ja recebido (so status): sem o botao', async () => {
+    detalhe418 = PEDIDO_418_RECEBIDO;
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(porTestId('pedido-novo-material')).toBeNull();
+  });
+});
