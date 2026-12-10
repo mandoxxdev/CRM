@@ -15,8 +15,9 @@
  * coagidas: `fornecedor_id`, `material_id`, `quantidade`, `valor_unitario`, `ipi_percentual`,
  * `peso_unitario` (quando preenchido), os três encargos (e `solicitacao_id`, quando vem por query).
  * E `os_id` (Etapa 171): número, ou `null` para "Estoque (sem OS)" — sempre presente, porque no `PUT`
- * `null` TIRA a OS e a chave ausente não mexe (I6 da revisão da Fase 2). E `os_texto` (Etapa 192): a OS DIGITADA,
- * quando a OS não está cadastrada — também sempre presente, e exclusiva com `os_id` (um dos dois vai `null`).
+ * `null` TIRA a OS e a chave ausente não mexe (I6 da revisão da Fase 2). E `os_texto` (Etapa 192): a OS DIGITADA —
+ * também sempre presente, e exclusiva com `os_id` (um dos dois vai `null`). Desde a Etapa 311 (RN-311.03) ela não se
+ * digita mais: só o pedido ANTIGO que já tem texto o devolve, igual ao gravado, enquanto a opção antiga ficar escolhida.
  *
  * ⚠️ O QUE O PAYLOAD **NÃO** LEVA, e é decisão, não esquecimento:
  * - `numero`: é gerado pelo servidor (`inserirComNumeroUnico(db, 'PC', …)`). A tela não tem campo
@@ -176,8 +177,10 @@ function rotuloDaOs(os) {
   return os.cliente_nome ? `${numero} — ${os.cliente_nome}` : numero;
 }
 
-// Etapa 192 (RN-192.07): a opção do `<select>` que abre o campo da OS DIGITADA (OS não cadastrada). Não é id de OS:
-// `osIdParaPayload` a manda como `null`, e o texto vai em `os_texto`. O limite é o do servidor (60).
+// Etapa 192 (RN-192.07): a opção do `<select>` da OS DIGITADA. Não é id de OS: `osIdParaPayload` a manda como `null`, e o
+// texto vai em `os_texto`. Etapa 311 (RN-311.03): a opção só existe no pedido ANTIGO que já tem texto gravado, rotulada
+// `OS digitada (antiga): <texto>`, e o texto é só leitura. Trocar de opção NÃO a tira da lista (dá para voltar a ela antes
+// de salvar); depois de salvo com outra opção o pedido perde o texto e a opção não volta (o servidor recusa texto novo).
 const OS_DIGITAR = '__digitar__';
 const OS_TEXTO_MAX = 60;
 // Fase 5 (X4): o teto do NCM do item no servidor (`services/compras/schemas.js`, NCM_INVALIDO).
@@ -405,7 +408,8 @@ const PedidoCompraForm = () => {
   // A OS gravada no pedido, como o `GET /:id` a descreve — para o `<select>` mostra-la mesmo se a
   // lista nao a trouxer (OS apagada, M2), em vez de cair calado em "Estoque".
   const [osDoPedido, setOsDoPedido] = useState(null);
-  // Etapa 192 (RN-192.07): o texto da OS digitada — vale só com `osId === OS_DIGITAR`.
+  // Etapa 192 (RN-192.07): o texto da OS digitada — vale só com `osId === OS_DIGITAR`. Etapa 311: só o gravado no pedido
+  // antigo, nunca digitado aqui.
   const [osTexto, setOsTexto] = useState('');
   const [numero, setNumero] = useState('');
   const [dataPedido, setDataPedido] = useState(hojeISO());
@@ -1007,7 +1011,7 @@ const PedidoCompraForm = () => {
                   className="filter-select"
                 >
                   <option value="">Estoque (sem OS)</option>
-                  <option value={OS_DIGITAR}>OS não cadastrada — digitar</option>
+                  {osTexto && <option value={OS_DIGITAR}>{`OS digitada (antiga): ${osTexto}`}</option>}
                   {ordensServico.map((os) => (
                     <option key={os.id} value={os.id}>{rotuloDaOs(os)}</option>
                   ))}
@@ -1018,15 +1022,14 @@ const PedidoCompraForm = () => {
               </label>
               {osId === OS_DIGITAR && (
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  OS digitada
+                  OS digitada (antiga)
                   <input
                     data-testid="pedido-os-texto"
                     className="pedido-form-input"
-                    maxLength={OS_TEXTO_MAX}
-                    placeholder="número da OS (não cadastrada)"
                     value={osTexto}
-                    onChange={(ev) => setOsTexto(ev.target.value)}
-                    disabled={soStatus}
+                    readOnly
+                    disabled
+                    title="OS digitada em pedido antigo — só leitura. Para mudar, escolha uma OS cadastrada ou Estoque."
                   />
                 </label>
               )}

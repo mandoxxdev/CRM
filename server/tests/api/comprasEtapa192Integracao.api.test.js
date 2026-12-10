@@ -4,7 +4,8 @@
  *   1. o administrador do Compras (sem perfil de almoxarifado) cadastra um material com NCM e peso pela porta do Compras (M1);
  *   2. a busca de material do pedido o encontra JA com NCM e peso (P1, RN-192.09);
  *   3. o fornecedor pessoa fisica e cadastrado com CPF e nome em minusculas (F1, RN-192.01/05);
- *   4. o pedido sai para esse fornecedor com OS digitada e o item SEM NCM no corpo (P1, RN-192.07);
+ *   4. o pedido sai para esse fornecedor com o item SEM NCM no corpo (P1); a OS digitada pela rota e recusada desde a
+ *      Etapa 311 (RN-311.01), entao o texto antigo e semeado direto no banco, como os pedidos gravados ate 10/12/2026;
  *   5. o documento do pedido mostra o nome em MAIUSCULAS, `CPF` no lugar do CNPJ, `OS: <texto>` e o NCM do material.
  * Plano: docs/superpowers/plans/2026-10-30-compras-etapa192-cpf-maiusculas-os-digitada-ncm-materiais.md
  *
@@ -67,13 +68,19 @@ const textoDoHtml = (html) => String(html).replace(/<[^>]+>/g, ' ').replace(/\s+
     assert.strictEqual(f.email, 'Joao@Exemplo.com');
   });
 
-  await test('4. pedido para esse fornecedor com OS digitada e item sem NCM no corpo (201)', async () => {
-    const r = await request(app).post('/api/compras/pedidos').send({
+  await test('4. pedido para esse fornecedor com item sem NCM no corpo (201); OS digitada antiga semeada (Etapa 311)', async () => {
+    const recusa = await request(app).post('/api/compras/pedidos').send({
       fornecedor_id: fornecedorId, os_texto: 'OS 7781 externa',
+      itens: [{ material_id: materialId, quantidade: 2, valor_unitario: 150 }],
+    });
+    assert.strictEqual(recusa.status, 400, JSON.stringify(recusa.body));
+    const r = await request(app).post('/api/compras/pedidos').send({
+      fornecedor_id: fornecedorId,
       itens: [{ material_id: materialId, quantidade: 2, valor_unitario: 150 }],
     });
     assert.strictEqual(r.status, 201, JSON.stringify(r.body));
     pedidoId = r.body.id;
+    await dbRun(db, 'UPDATE pedidos_compra SET os_texto = ? WHERE id = ?', ['OS 7781 externa', pedidoId]);
     const p = await dbGet(db, 'SELECT os_id, os_texto FROM pedidos_compra WHERE id = ?', [pedidoId]);
     assert.deepStrictEqual(p, { os_id: null, os_texto: 'OS 7781 externa' });
   });

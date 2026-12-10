@@ -1591,7 +1591,7 @@ describe('Etapa 171 — OS no pedido de compra', () => {
     expect(select.value).toBe('');
     expect(opcoesOs()).toEqual([
       ['', 'Estoque (sem OS)'],
-      ['__digitar__', 'OS não cadastrada — digitar'], // Etapa 192 (RN-192.07)
+      // Etapa 311 (RN-311.03): sem a opcao "OS não cadastrada — digitar" (era da Etapa 192)
       ['58', 'OS-2026-058 — Frigorifico Serra'],
       ['57', 'OS-2026-057 — Laticinios Vale'],
       ['55', 'OS-2026-055'],
@@ -1687,7 +1687,7 @@ describe('Etapa 171 — OS no pedido de compra', () => {
     await renderizarEm('/compras/pedidos/novo');
     expect(toast.warn).toHaveBeenCalledWith('Não foi possível carregar as OS — o pedido pode ser salvo para estoque.');
     expect(alertas()).not.toContain('falhou');
-    expect(opcoesOs()).toEqual([['', 'Estoque (sem OS)'], ['__digitar__', 'OS não cadastrada — digitar']]);
+    expect(opcoesOs()).toEqual([['', 'Estoque (sem OS)']]);
     await preencherPedidoValido();
     await submeter();
     expect(chamadasPost()[0][1].os_id).toBeNull();
@@ -1712,80 +1712,80 @@ describe('Etapa 171 — OS no pedido de compra', () => {
 /**
  * ── Etapa 192 — OS digitada (RN-192.07/08) e NCM/peso do material na linha nova (RN-192.09) ─────────────────────
  *
- * Contrato: a opcao "OS não cadastrada — digitar" (valor `__digitar__`) do `<select data-testid="pedido-os">` abre o campo
- * `pedido-os-texto` (maxLength 60). O payload leva SEMPRE `os_id` e `os_texto` — um deles `null` (no `PUT`, `null` limpa
- * e a chave ausente nao mexe). A edicao de pedido com `os_texto` abre ja na opcao de digitar, com o texto gravado.
+ * Etapa 311 (RN-311.03): a OS digitada nao se digita mais. O pedido NOVO nao tem a opcao nem o campo; o pedido ANTIGO que
+ * tem `os_texto` gravado abre na opcao `__digitar__` rotulada `OS digitada (antiga): <texto>`, com o texto SO LEITURA
+ * (`pedido-os-texto` desabilitado), e o `PUT` devolve o texto igual enquanto a opcao ficar escolhida. O payload leva SEMPRE
+ * `os_id` e `os_texto` — um deles `null` (no `PUT`, `null` limpa e a chave ausente nao mexe).
  */
 describe('Etapa 192 — OS digitada e NCM do material', () => {
-  test('(192a) escolher "OS não cadastrada — digitar" abre o campo e o POST leva os_texto com os_id null', async () => {
+  const opcoesOs = () => [...porTestId('pedido-os').querySelectorAll('option')].map((o) => [o.value, o.textContent]);
+  const ANTIGO = { ...PEDIDO_418, os_id: null, os_numero: null, os_texto: 'OS 4471 (cliente)' };
+
+  test('(311a) pedido novo: sem a opcao de digitar, sem o campo, e o POST leva os_texto null', async () => {
     await renderizarEm('/compras/pedidos/novo');
+    expect(opcoesOs().some(([v]) => v === '__digitar__')).toBe(false);
+    expect(opcoesOs().some(([, t]) => /digit/i.test(t))).toBe(false);
     expect(porTestId('pedido-os-texto')).toBeNull();
     await preencherPedidoValido();
-    await selecionar(porTestId('pedido-os'), '__digitar__');
-    const campo = porTestId('pedido-os-texto');
-    expect(campo).not.toBeNull();
-    expect(campo.getAttribute('maxlength')).toBe('60');
-    digitar(campo, 'OS 4471 (cliente)');
-    await submeter();
-
-    const payload = chamadasPost()[0][1];
-    expect(payload.os_id).toBeNull();
-    expect(payload.os_texto).toBe('OS 4471 (cliente)');
-  });
-
-  test('(192b) com OS da lista o POST leva os_texto null; "digitar" sem texto vira estoque', async () => {
-    await renderizarEm('/compras/pedidos/novo');
-    await preencherPedidoValido();
-    await selecionar(porTestId('pedido-os'), '__digitar__');
-    digitar(porTestId('pedido-os-texto'), 'OS 9');
     await selecionar(porTestId('pedido-os'), '57');
     expect(porTestId('pedido-os-texto')).toBeNull();
     await submeter();
     expect(chamadasPost()[0][1]).toMatchObject({ os_id: 57, os_texto: null });
   });
 
-  test('(192b2) "digitar" escolhido e deixado vazio: o POST leva os_id null e os_texto null (compra para estoque)', async () => {
+  test('(311b) pedido novo para estoque: os_id null e os_texto null', async () => {
     await renderizarEm('/compras/pedidos/novo');
     await preencherPedidoValido();
-    await selecionar(porTestId('pedido-os'), '__digitar__');
-    expect(porTestId('pedido-os-texto').value).toBe('');
     await submeter();
     const corpo = chamadasPost()[0][1];
+    expect('os_texto' in corpo).toBe(true);
     expect(corpo.os_id).toBeNull();
     expect(corpo.os_texto).toBeNull();
   });
 
-  test('(192c) a edicao de pedido com os_texto abre na opcao de digitar e o PUT devolve o texto', async () => {
-    detalhe418 = { ...PEDIDO_418, os_id: null, os_numero: null, os_texto: 'OS 4471 (cliente)' };
+  test('(311c) pedido antigo com OS digitada abre na opcao antiga, texto so leitura, e o PUT devolve o texto igual', async () => {
+    detalhe418 = ANTIGO;
     await renderizarEm('/compras/pedidos/editar/418');
     expect(porTestId('pedido-os').value).toBe('__digitar__');
-    expect(porTestId('pedido-os-texto').value).toBe('OS 4471 (cliente)');
+    expect(opcoesOs()).toContainEqual(['__digitar__', 'OS digitada (antiga): OS 4471 (cliente)']);
+    const campo = porTestId('pedido-os-texto');
+    expect(campo.value).toBe('OS 4471 (cliente)');
+    expect(campo.disabled).toBe(true);
+    expect(campo.readOnly).toBe(true);
+    digitar(campo, 'OS 9999'); // so leitura: o React nao tem onChange, o valor volta ao do estado
     await submeter();
     expect(chamadasPut(418)[0][1]).toMatchObject({ os_id: null, os_texto: 'OS 4471 (cliente)' });
   });
 
-  test('(192c2) na edicao de OS digitada, trocar para a OS da lista manda os_texto null (a chave viaja)', async () => {
-    detalhe418 = { ...PEDIDO_418, os_id: null, os_numero: null, os_texto: 'OS 4471 (cliente)' };
+  test('(311d) pedido antigo: trocar para a OS cadastrada manda os_texto null (a chave viaja) e esconde o texto', async () => {
+    detalhe418 = ANTIGO;
     await renderizarEm('/compras/pedidos/editar/418');
     await selecionar(porTestId('pedido-os'), '58');
+    expect(porTestId('pedido-os-texto')).toBeNull();
+    // a opcao antiga continua na lista ate salvar (da para voltar)
+    expect(opcoesOs()).toContainEqual(['__digitar__', 'OS digitada (antiga): OS 4471 (cliente)']);
     await submeter();
     const corpo = chamadasPut(418)[0][1];
     expect('os_texto' in corpo).toBe(true);
     expect(corpo).toMatchObject({ os_id: 58, os_texto: null });
   });
 
-  test('(192d) a recusa do servidor da OS digitada aparece em role=alert', async () => {
-    const literal = 'OS digitada: no máximo 60 caracteres.';
-    api.post.mockImplementation((url, corpo) => (url === '/compras/pedidos/calcular'
-      ? Promise.resolve({ data: calcularComoServidor(corpo) })
-      : Promise.reject({ response: { status: 400, data: { error: literal } } })));
-    await renderizarEm('/compras/pedidos/novo');
-    await preencherPedidoValido();
-    await selecionar(porTestId('pedido-os'), '__digitar__');
-    digitar(porTestId('pedido-os-texto'), 'OS 1');
+  test('(311e) pedido antigo: trocar para Estoque manda os_id null e os_texto null', async () => {
+    detalhe418 = ANTIGO;
+    await renderizarEm('/compras/pedidos/editar/418');
+    await selecionar(porTestId('pedido-os'), '');
+    await submeter();
+    expect(chamadasPut(418)[0][1]).toMatchObject({ os_id: null, os_texto: null });
+  });
+
+  test('(311f) a recusa do servidor da OS digitada aparece em role=alert', async () => {
+    const literal = 'A OS digitada não é mais aceita: escolha uma OS cadastrada ou Estoque (sem OS).';
+    detalhe418 = ANTIGO;
+    api.put.mockImplementation(() => Promise.reject({ response: { status: 400, data: { error: literal } } }));
+    await renderizarEm('/compras/pedidos/editar/418');
     await submeter();
     expect(alertas()).toContain(literal);
-    expect(porTestId('pedido-os-texto').value).toBe('OS 1');
+    expect(porTestId('pedido-os-texto').value).toBe('OS 4471 (cliente)');
   });
 
   test('(192e) o item novo nasce com o NCM e o peso que a busca de material devolve', async () => {

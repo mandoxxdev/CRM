@@ -278,20 +278,25 @@ function normalizarOsId(valor) {
  * `assertOsAceitaCompra`, nao reserva nada no recebimento e nao entra no encerramento nem na trava de exclusao da OS
  * (todos leem `os_id`). Mora no SERVICO, e nao no Zod, pelo mesmo motivo da OS: cotacao e importacao chamam
  * `criarPedido` direto — e para a literal sair inteira, sem o prefixo `Dados inválidos — os_texto:` do `validate()`.
- * `undefined` = nao mexe; `null`/`''`/so espacos = sem texto; o resto aparado, ate 60 caracteres (contados por
- * caractere, nao por unidade UTF-16). Numero vira texto (planilha); outro tipo -> 400.
+ * `undefined` = nao mexe; `null`/`''`/so espacos = sem texto. Numero vira texto (planilha); outro tipo -> 400.
+ *
+ * Etapa 311 (RN-311.01/02, pedido do cliente de 03/12/2026: "utilizar exclusivamente as OS cadastradas") — a OS digitada
+ * NAO ENTRA MAIS: texto novo -> 400 `OS_TEXTO_RECUSADA`, no `POST` (`gravado` = null) e no `PUT` (texto diferente do
+ * gravado). So o pedido ANTIGO que ja tem texto pode mante-lo (o mesmo texto, aparado, passa) ou limpa-lo (`null`/`''`).
+ * O teto de 60 caracteres saiu junto: o unico texto aceito e o que ja esta gravado, que nasceu dentro dele (Etapa 192).
+ * Descartado: apagar os textos antigos (o cliente pediu que o pedido antigo continue mostrando o que foi digitado).
  */
-const OS_TEXTO_MAX = 60;
+const OS_TEXTO_MAX = 60; // so a OS do item usa (RN-193.07)
 const OS_DOIS = 'Escolha a OS da lista ou digite, não os dois.';
-const OS_TEXTO_LONGA = 'OS digitada: no máximo 60 caracteres.';
 const OS_TEXTO_INVALIDA = 'OS digitada inválida.';
-function normalizarOsTexto(valor) {
+const OS_TEXTO_RECUSADA = 'A OS digitada não é mais aceita: escolha uma OS cadastrada ou Estoque (sem OS).';
+function normalizarOsTexto(valor, gravado = null) {
   if (valor === undefined) return undefined;
   if (valor === null) return null;
   if (typeof valor !== 'string' && !(typeof valor === 'number' && Number.isFinite(valor))) throw erro(OS_TEXTO_INVALIDA);
   const t = String(valor).trim();
   if (t === '') return null;
-  if ([...t].length > OS_TEXTO_MAX) throw erro(OS_TEXTO_LONGA);
+  if (gravado == null || t !== String(gravado).trim()) throw erro(OS_TEXTO_RECUSADA);
   return t;
 }
 
@@ -713,7 +718,8 @@ async function criarPedido(db, dados, user) {
   // Etapa 171 (RN-171.02/03): a OS conferida ANTES de qualquer escrita, como o fornecedor.
   const osId = normalizarOsId(dados.os_id);
   // Etapa 192 (RN-192.07): a OS digitada, exclusiva com a da lista — conferida antes da consulta da OS.
-  const osTexto = normalizarOsTexto(dados.os_texto);
+  // Etapa 311 (RN-311.01): pedido NOVO nao tem texto gravado — qualquer OS digitada recusa.
+  const osTexto = normalizarOsTexto(dados.os_texto, null);
   assertOsExclusiva(osId, osTexto);
   await assertOsAceitaCompra(db, osId);
 
@@ -927,7 +933,8 @@ async function atualizarPedido(db, pedidoId, dados) {
   // ganha excecao). Manter a mesma OS passa mesmo fechada (RN-171.03).
   const osId = normalizarOsId(dados.os_id);
   // Etapa 192 (RN-192.08): ausente nao mexe, `''`/`null` limpa; a exclusividade vale para o que FICA gravado.
-  const osTexto = normalizarOsTexto(dados.os_texto);
+  // Etapa 311 (RN-311.02): so o MESMO texto gravado passa (pedido antigo mantido); texto diferente recusa.
+  const osTexto = normalizarOsTexto(dados.os_texto, pedido.os_texto);
   assertOsExclusiva(osId === undefined ? pedido.os_id : osId, osTexto === undefined ? pedido.os_texto : osTexto);
   await assertOsAceitaCompra(db, osId, pedido.os_id);
   const itensResolvidos = await resolverItens(db, dados.itens, dados.fornecedor_id);
