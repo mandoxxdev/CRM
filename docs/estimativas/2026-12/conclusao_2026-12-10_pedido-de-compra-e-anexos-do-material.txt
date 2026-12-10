@@ -10,7 +10,9 @@ _10/12/2026_
 7. Origem da OS: venda, avulsa ou interna — estimado 1h · realizado 30min
 8. Atalho "+ Novo material" no pedido — estimado 2h · realizado 30min
 9. Avisos de preço, quantidade e destino faltando — estimado 45min · realizado 30min
+10. Cancelamento com motivo, sem apagar o pedido — estimado 1h30 · realizado 30min
 
-*Total: estimado 11h45 · realizado 4h30*
+*Total: estimado 13h15 · realizado 5h*
 _O item 9 avisa os itens sem preço e sem quantidade. O aviso de destino fica para quando um item puder ser dividido entre destinos (itens 17 e 18): hoje o item sem OS vai para o estoque._
-_Os itens 10 a 19 do planejamento continuam na fila, na mesma ordem._
+_No item 10 o pedido deixa de ser apagado pela tela: ele é cancelado, com motivo, e continua na lista._
+_Os itens 11 a 19 do planejamento continuam na fila, na mesma ordem._
