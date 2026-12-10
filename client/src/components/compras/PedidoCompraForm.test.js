@@ -2444,3 +2444,79 @@ describe('Etapa 315 — + Novo material no pedido', () => {
     expect(porTestId('pedido-novo-material')).toBeNull();
   });
 });
+
+// ── Etapa 316 (RN-316.01 a 04) — avisos que NOMEIAM o item sem preço ou sem quantidade, antes de salvar ─────────────────────
+// Literais escritas aqui, e nao importadas do componente (ver o cabecalho deste arquivo).
+describe('Etapa 316 — avisos de preco e quantidade faltando', () => {
+  const LITERAL_SEM_QTD_0907 = 'Itens sem quantidade: ALM-0907 — a quantidade deve ser um número maior que zero.';
+
+  async function doisItens() {
+    await renderizarEm('/compras/pedidos/novo');
+    await preencherPedidoValido(); // 907: 4 x 25
+    await clicar(porTestId('adicionar-material-901'));
+    digitar(porTestId('qtd-item-901'), '2');
+    digitar(porTestId('valor-item-901'), '10');
+    await esperarEfeitos();
+  }
+
+  test.each([[''], ['0'], ['-2']])('(316a) [RN-316.02] quantidade %p: o salvar e recusado na tela com o codigo do item, sem chamar o servidor', async (qtd) => {
+    await doisItens();
+    digitar(porTestId('qtd-item-907'), qtd);
+    await esperarEfeitos();
+    await submeter();
+
+    expect(chamadasPost()).toHaveLength(0);
+    expect(alertas()).toContain(LITERAL_SEM_QTD_0907);
+    expect(alertas()).not.toContain('ALM-0901'); // so o item que falta
+    expect(porTestId('qtd-item-907').getAttribute('aria-invalid')).toBe('true');
+    expect(porTestId('qtd-item-901').getAttribute('aria-invalid')).toBe('false');
+    expect(texto()).toContain('Novo pedido de compra'); // o formulario fica de pe
+  });
+
+  test('(316b) [RN-316.01] o aviso de quantidade aparece antes de salvar e sai quando a quantidade e corrigida; ai o pedido salva', async () => {
+    await doisItens();
+    expect(porTestId('aviso-itens-sem-quantidade')).toBeNull();
+    digitar(porTestId('qtd-item-907'), '0');
+    await esperarEfeitos();
+    expect(textoDe('aviso-itens-sem-quantidade')).toBe(LITERAL_SEM_QTD_0907);
+    expect(chamadasPost()).toHaveLength(0);
+
+    digitar(porTestId('qtd-item-907'), '3');
+    await esperarEfeitos();
+    expect(porTestId('aviso-itens-sem-quantidade')).toBeNull();
+    await submeter();
+    expect(chamadasPost()).toHaveLength(1);
+    expect(chamadasPost()[0][1].itens.map((it) => it.quantidade)).toEqual([3, 2]);
+  });
+
+  test('(316c) [RN-316.03] preco vazio ou zero: o aviso nomeia so os itens sem preco, e o salvar segue sem confirmacao', async () => {
+    const confirmar = jest.spyOn(window, 'confirm');
+    await doisItens();
+    expect(porTestId('aviso-itens-sem-preco')).toBeNull();
+    digitar(porTestId('valor-item-901'), '');
+    await esperarEfeitos();
+    expect(textoDe('aviso-itens-sem-preco')).toBe('Itens sem preço: ALM-0901.');
+    expect(texto()).toContain(LITERAL_AVISO_PRECO);
+    digitar(porTestId('valor-item-907'), '0');
+    await esperarEfeitos();
+    expect(textoDe('aviso-itens-sem-preco')).toBe('Itens sem preço: ALM-0907, ALM-0901.');
+    expect(porTestId('valor-item-907').className).toContain('pedido-form-falta-preco');
+
+    await submeter();
+    expect(confirmar).not.toHaveBeenCalled();
+    expect(chamadasPost()).toHaveLength(1);
+    expect(chamadasPost()[0][1].itens.map((it) => it.valor_unitario)).toEqual([0, 0]);
+    expect(toast.success).toHaveBeenCalledWith('Pedido PC-2026-640 criado');
+    confirmar.mockRestore();
+  });
+
+  test('(316d) [RN-316.04] pedido ja recebido (so status): sem avisos de item e o salvar segue no PATCH', async () => {
+    detalhe418 = { ...PEDIDO_418_RECEBIDO, itens: [{ ...PEDIDO_418.itens[0], quantidade: 9, valor_unitario: 0 }] };
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(porTestId('aviso-itens-sem-preco')).toBeNull();
+    expect(porTestId('aviso-itens-sem-quantidade')).toBeNull();
+    await submeter();
+    expect(chamadasPatchStatus(418)).toHaveLength(1);
+    expect(chamadasPut(418)).toHaveLength(0);
+  });
+});

@@ -105,6 +105,23 @@ const LITERAL_SEM_ITEM = 'Inclua ao menos um item no pedido de compra';
 const LITERAL_AVISO_PRECO = 'Sem preço o custo médio do material não é alimentado no recebimento.';
 
 /**
+ * Etapa 316 (RN-316.01 a 04) — os avisos de preço e quantidade que NOMEIAM o item.
+ *
+ * O aviso fixo acima dizia que havia item sem preço, não QUAL — num pedido de trinta linhas o comprador caçava a linha. A
+ * quantidade vazia ou zero só voltava como o 400 do servidor (`itens.N.quantidade: …`), com o índice e não o código. Agora a
+ * tela lista os códigos antes de salvar: quantidade é RECUSA local (o servidor recusa de qualquer jeito), preço é só AVISO
+ * (pedido sem preço fechado é caso real e o servidor aceita). "Destino" não tem aviso: item com OS "—" vai para o estoque e é
+ * escolha válida desde a Etapa 312 (B123).
+ */
+const LITERAL_ITENS_SEM_PRECO = 'Itens sem preço: ';
+const LITERAL_ITENS_SEM_QTD = 'Itens sem quantidade: ';
+const LITERAL_QTD_MAIOR_QUE_ZERO = ' — a quantidade deve ser um número maior que zero.';
+const rotuloDoItem = (it) => it.codigo || it.descricao || `material ${it.material_id}`;
+const listaDeItens = (lista) => [...new Set(lista.map(rotuloDoItem))].join(', ');
+const semQuantidade = (it) => !(Number(it.quantidade) > 0);
+const semPreco = (it) => !(Number(it.valor_unitario) > 0);
+
+/**
  * Etapa 39, onda de correção F4 — a faixa do pedido que JÁ TEVE RECEBIMENTO.
  *
  * O comprador preenchia o formulário inteiro de um pedido já recebido, clicava em "Salvar pedido"
@@ -766,7 +783,9 @@ const PedidoCompraForm = () => {
     setItens((atuais) => atuais.map((it) => ({ ...it, ipi_percentual: n })));
   };
 
-  const temItemSemPreco = itens.some((it) => !(Number(it.valor_unitario) > 0));
+  const temItemSemPreco = itens.some(semPreco);
+  const itensSemPreco = itens.filter(semPreco);
+  const itensSemQuantidade = itens.filter(semQuantidade);
   const fornecedorSel = fornecedores.find((f) => String(f.id) === String(fornecedorId)) || null;
   const ipiOpcoes = (opcoes.ipi_sugerido || []).map((v) => ({ valor: v, curto: ipiRotulo(v) }));
 
@@ -815,6 +834,12 @@ const PedidoCompraForm = () => {
     // sem linha é o defeito que a Fase 0 mediu em produção: cabeça gravada, item nenhum.
     if (itens.length === 0) {
       setErro(LITERAL_SEM_ITEM);
+      return;
+    }
+    // Etapa 316 (RN-316.02): quantidade vazia, zero ou negativa é recusada AQUI, com os códigos — o servidor recusaria com
+    // `itens.N.quantidade`, que não diz qual material. Não chama o servidor.
+    if (itensSemQuantidade.length > 0) {
+      setErro(`${LITERAL_ITENS_SEM_QTD}${listaDeItens(itensSemQuantidade)}${LITERAL_QTD_MAIOR_QUE_ZERO}`);
       return;
     }
     const payload = {
@@ -1271,6 +1296,8 @@ const PedidoCompraForm = () => {
                             <input
                               data-testid={`qtd-item-${it.material_id}`}
                               type="number"
+                              aria-invalid={!soStatus && semQuantidade(it)}
+                              className={!soStatus && semQuantidade(it) ? 'pedido-form-falta' : undefined}
                               disabled={soStatus}
                               min="0"
                               step="any"
@@ -1283,6 +1310,7 @@ const PedidoCompraForm = () => {
                             <input
                               data-testid={`valor-item-${it.material_id}`}
                               type="number"
+                              className={!soStatus && semPreco(it) ? 'pedido-form-falta-preco' : undefined}
                               disabled={soStatus}
                               min="0"
                               step="any"
@@ -1423,6 +1451,17 @@ const PedidoCompraForm = () => {
                 o que não pode é o comprador não saber o que está deixando de acontecer. */}
             {temItemSemPreco && itens.length > 0 && (
               <p style={{ color: '#b9770e' }}>{LITERAL_AVISO_PRECO}</p>
+            )}
+            {/* Etapa 316 (RN-316.01/03): QUAIS itens — antes de salvar. Quantidade é recusa no salvar; preço só avisa. */}
+            {!soStatus && itensSemQuantidade.length > 0 && (
+              <p data-testid="aviso-itens-sem-quantidade" style={{ color: '#c0392b' }}>
+                {`${LITERAL_ITENS_SEM_QTD}${listaDeItens(itensSemQuantidade)}${LITERAL_QTD_MAIOR_QUE_ZERO}`}
+              </p>
+            )}
+            {!soStatus && itensSemPreco.length > 0 && (
+              <p data-testid="aviso-itens-sem-preco" style={{ color: '#b9770e' }}>
+                {`${LITERAL_ITENS_SEM_PRECO}${listaDeItens(itensSemPreco)}.`}
+              </p>
             )}
           </section>
 

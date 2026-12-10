@@ -218,3 +218,6 @@
   font-weight: 800;
   color: var(--pf-dinheiro);
 }
+/* Etapa 316 (RN-316.01/03): o campo do item que falta — vermelho a quantidade (recusa no salvar), âmbar o preço (só aviso). */
+.pedido-form input.pedido-form-falta { border-color: var(--gmp-danger, #c0392b); }
+.pedido-form input.pedido-form-falta-preco { border-color: var(--gmp-warning, #e59800); }
