@@ -9,6 +9,8 @@ _10/12/2026_
 6. Atalho "+ Nova OS" no pedido — estimado 2h · realizado 30min
 7. Origem da OS: venda, avulsa ou interna — estimado 1h · realizado 30min
 8. Atalho "+ Novo material" no pedido — estimado 2h · realizado 30min
+9. Avisos de preço, quantidade e destino faltando — estimado 45min · realizado 30min
 
-*Total: estimado 11h · realizado 4h*
-_Os itens 9 a 19 do planejamento continuam na fila, na mesma ordem._
+*Total: estimado 11h45 · realizado 4h30*
+_O item 9 avisa os itens sem preço e sem quantidade. O aviso de destino fica para quando um item puder ser dividido entre destinos (itens 17 e 18): hoje o item sem OS vai para o estoque._
+_Os itens 10 a 19 do planejamento continuam na fila, na mesma ordem._
