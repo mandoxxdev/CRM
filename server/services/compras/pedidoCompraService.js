@@ -115,6 +115,8 @@ const { RE_COLISAO_NUMERO, NUMERO_TENTATIVAS } = require('../almoxarifado/numero
 const purchaseService = require('../almoxarifado/purchaseService');
 const { can, getPerfilFromUser } = require('../almoxarifado/permissions');
 const { registrarAuditoria } = require('../almoxarifado/audit');
+// Etapa 319 (RN-319.01 a 05, B126): a trilha de criar, editar e excluir o pedido — o historico da tela.
+const historicoDoPedido = require('./historicoDoPedido');
 // Etapa 39 (RN-39.02): a conta do documento e a de `pedidoTotais.js` — implementador UNICO da
 // RN-03/04/05 da Etapa 32, restaurado IGUAL de `b3abc723` com os 22 testes. Ninguem soma por fora.
 const { calcularTotaisPedido } = require('./pedidoTotais');
@@ -838,7 +840,7 @@ async function gravarTotais(db, pedidoId, itensResolvidos, encargos) {
  * @param {object} db     sqlite3.Database
  * @param {object} dados  `req.body` parseado: { fornecedor_id, itens[], status?, data_pedido?,
  *                        previsao_entrega?, observacoes?, solicitacao_id? }
- * @param {object} user   usuario autenticado (usado no `warn` do vinculo; o core nao tem auditoria)
+ * @param {object} user   usuario autenticado (o `warn` do vinculo e, desde a Etapa 319, quem criou na trilha `CRIACAO`)
  * @returns {Promise<object>} o pedido relido, com `itens` e — se veio `solicitacao_id` —
  *                            `vinculo_solicitacao: 'ok' | 'falhou'`
  */
@@ -913,6 +915,9 @@ async function criarPedido(db, dados, user) {
       pedido.vinculo_solicitacao = 'falhou';
     }
   }
+
+  // Etapa 319 (RN-319.01/04): a trilha `CRIACAO` com o resumo, DEPOIS de tudo gravado — falhar nao desfaz o pedido (so `warn`).
+  await historicoDoPedido.registrarCriacao(db, pedidoId, user);
 
   return pedido;
 }
@@ -1092,7 +1097,7 @@ async function cancelarPedido(db, pedidoId, motivo, user = null) {
  * ⚠️ `quantidade_recebida` NAO e escrita: as linhas novas nascem 0 pelo DEFAULT do DDL. Isso e
  * seguro exatamente porque a regua acima ja garantiu que **nao havia** recebimento nenhum.
  */
-async function atualizarPedido(db, pedidoId, dados) {
+async function atualizarPedido(db, pedidoId, dados, user = null) {
   // Etapa 39 (RN-39.04): o `SELECT` passa a ler `fornecedor_id` atual, o snapshot e os encargos —
   // e o que decide se o snapshot e reescrito e o que preserva um encargo ausente no payload.
   const pedido = await dbGet(db, `SELECT id, numero, fornecedor_id, snap_fornecedor_nome, snap_fornecedor_cnpj,
@@ -1121,6 +1126,10 @@ async function atualizarPedido(db, pedidoId, dados) {
     .map((l) => l.os_texto);
   await assertOsDosItensCadastradas(db, itensResolvidos, osId === undefined ? pedido.os_id : osId, textosGravados);
 
+  // Etapa 319 (RN-319.02): a foto de ANTES, depois de todas as guardas e antes da primeira escrita — a diferenca e calculada no
+  // servidor contra o que estava gravado. Falha ao fotografar so tira a linha do historico.
+  const fotoAntes = await historicoDoPedido.fotografar(db, pedido.id);
+
   const sets = ['fornecedor_id = ?'];
   const valores = [dados.fornecedor_id];
   for (const [col, valor] of camposDoCabecalho(dados)) { sets.push(`${col} = ?`); valores.push(valor); }
@@ -1147,6 +1156,8 @@ async function atualizarPedido(db, pedidoId, dados) {
   // Etapa 39 (RN-39.02): os totais pela mesma conta do `POST`; encargo AUSENTE no payload mantem o
   // gravado (`encargosDoPayload`), presente sobrescreve.
   await gravarTotais(db, pedido.id, itensResolvidos, encargosDoPayload(dados, pedido));
+  // Etapa 319 (RN-319.02/04): `EDICAO` so com o que mudou (nada mudou -> nenhuma linha); depois da gravacao, sem derrubar o 200.
+  await historicoDoPedido.registrarEdicao(db, fotoAntes, pedido.id, user);
 
   return relerPedido(db, pedido.id);
 }
@@ -1171,13 +1182,15 @@ async function atualizarPedido(db, pedidoId, dados) {
  * que corrompe a leitura do almoxarifado, e a regua acima ja garantiu que **nada** foi recebido
  * contra este pedido, entao nao ha conta de estoque a perder.
  */
-async function excluirPedido(db, pedidoId) {
+async function excluirPedido(db, pedidoId, user = null) {
   const pedido = await dbGet(db, 'SELECT id, numero FROM pedidos_compra WHERE id = ?', [pedidoId]);
   if (!pedido) throw erro(PEDIDO_NAO_ENCONTRADO, 404);
 
   const linhaRecebidaNoDelete = await linhaComRecebimento(db, pedido.id);
   const documentoVinculadoNoDelete = await recebimentoVinculadoAoPedido(db, pedido.id);
   if (linhaRecebidaNoDelete || documentoVinculadoNoDelete) throw erro(jaTeveRecebimentoExclusao(pedido.numero), 409);
+  // Etapa 319 (RN-319.03): o resumo do que vai ser apagado, para a trilha `EXCLUSAO` (gravada depois do `DELETE`).
+  const fotoAntes = await historicoDoPedido.fotografar(db, pedido.id);
 
   await dbRun(db, 'DELETE FROM itens_pedido_compra WHERE pedido_id = ?', [pedido.id]);
   // ⚠️ AS SOLICITACOES ANTES DO CABECALHO, e a ordem e a mesma regra dos filhos: em PRODUCAO a FK
@@ -1195,6 +1208,7 @@ async function excluirPedido(db, pedidoId) {
   const cotacoesLiberadas = (await dbRun(db,
     'UPDATE cotacoes SET pedido_id = NULL, updated_at = CURRENT_TIMESTAMP WHERE pedido_id = ?', [pedido.id])).changes || 0;
   await dbRun(db, 'DELETE FROM pedidos_compra WHERE id = ?', [pedido.id]);
+  await historicoDoPedido.registrarExclusao(db, fotoAntes, user);
   return {
     message: 'Pedido de compra excluído com sucesso',
     // A contagem sai na resposta porque apagar um pedido MUDA o estado de outro modulo: quem clicou
@@ -1818,6 +1832,8 @@ module.exports = {
   alterarStatusPedido,
   cancelarPedido,
   CANCELAR_PELO_BOTAO,
+  // Etapa 319 (RN-319.05): o historico do pedido, para a rota `GET /api/compras/pedidos/:id/historico`.
+  lerHistorico: historicoDoPedido.lerHistorico,
   MOTIVO_CANCELAMENTO_OBRIGATORIO,
   excluirPedido,
   buscarMateriais,

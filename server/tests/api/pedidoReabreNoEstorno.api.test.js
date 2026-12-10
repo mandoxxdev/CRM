@@ -111,8 +111,10 @@ function capturarWarn(fn) {
     'SELECT quantidade_recebida AS q FROM itens_pedido_compra WHERE id = ?', [linhaId])).q;
   const saldoAtual = async (materialId) => (await dbGet(db,
     'SELECT quantidade_atual AS q FROM materiais_almoxarifado WHERE id = ?', [materialId])).q;
+  // Etapa 319: a trilha de criar/editar/excluir o pedido (CRIACAO/EDICAO/EXCLUSAO) nao e o que este arquivo mede.
   const trilhaDo = (pedidoId) => dbAll(db, `SELECT acao, dados_anteriores, dados_novos, justificativa
-    FROM auditoria_log_almoxarifado WHERE entidade = 'pedido_compra' AND entidade_id = ? ORDER BY id`, [pedidoId]);
+    FROM auditoria_log_almoxarifado WHERE entidade = 'pedido_compra' AND entidade_id = ?
+    AND acao NOT IN ('CRIACAO', 'EDICAO', 'EXCLUSAO') ORDER BY id`, [pedidoId]);
   const situacaoDe = async (pedidoId) => (await receiptService.situacaoDosPedidosCompra(db))
     .find((l) => l.id === pedidoId);
   const emPendentes = async (pedido) => (await request(app)

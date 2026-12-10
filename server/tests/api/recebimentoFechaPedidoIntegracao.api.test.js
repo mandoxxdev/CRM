@@ -89,8 +89,10 @@ function diasDeHoje(n) {
     'SELECT status FROM pedidos_compra WHERE id = ?', [id])).status;
   // Etapa 71, Fase 5: a porta manual (PATCH ./status) passou a gravar STATUS_MANUAL_ALTERADO; o
   // PATCH da fixture do (1) nao e o fato medido — esta trilha e a do fechamento automatico.
+  // Etapa 319: criar/editar/excluir o pedido tambem deixam trilha (CRIACAO/EDICAO/EXCLUSAO) — fora do que se mede aqui.
   const trilhaDoPedido = (id) => dbAll(db, `SELECT acao, usuario_nome FROM auditoria_log_almoxarifado
-    WHERE entidade = 'pedido_compra' AND entidade_id = ? AND acao <> 'STATUS_MANUAL_ALTERADO' ORDER BY id`, [id]);
+    WHERE entidade = 'pedido_compra' AND entidade_id = ? AND acao <> 'STATUS_MANUAL_ALTERADO'
+    AND acao NOT IN ('CRIACAO', 'EDICAO', 'EXCLUSAO') ORDER BY id`, [id]);
   const cartaoParcial = async () => (await alertRegistry.montarCentral(db)).alertas
     .find((a) => a.chave === 'PEDIDO_COMPRA_PARCIAL');
   const filaParcial = () => dbAll(db,

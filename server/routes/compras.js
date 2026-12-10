@@ -370,7 +370,7 @@ app.get('/api/compras/pedidos/:id/documento.pdf', authenticateToken, checkModule
 app.put('/api/compras/pedidos/:id', authenticateToken, checkModulePermission('compras'),
   validate(PedidoCompraCreateSchema), async (req, res) => {
     try {
-      res.json(await pedidoCompraService.atualizarPedido(db, req.params.id, req.body));
+      res.json(await pedidoCompraService.atualizarPedido(db, req.params.id, req.body, req.user));
     } catch (e) {
       res.status(e.status || 500).json({ error: e.message });
     }
@@ -388,9 +388,20 @@ app.post('/api/compras/pedidos/:id/cancelar', authenticateToken, checkModulePerm
   }
 });
 
+// Etapa 319 (RN-319.05, B126): o HISTORICO do pedido — o que mudou, quem mudou, quando (criar, editar, status, cancelar, as
+// automaticas do recebimento), da mais nova para a mais antiga. Mesmo gate do `GET` do pedido. Tres segmentos: o generico
+// `DELETE /:tipo/:id` nao o alcanca, mas fica junto das outras rotas de pedido.
+app.get('/api/compras/pedidos/:id/historico', authenticateToken, checkModulePermission('compras'), async (req, res) => {
+  try {
+    res.json(await pedidoCompraService.lerHistorico(db, req.params.id));
+  } catch (e) {
+    res.status(e.status || 500).json({ error: e.message });
+  }
+});
+
 app.delete('/api/compras/pedidos/:id', authenticateToken, checkModulePermission('compras'), async (req, res) => {
   try {
-    res.json(await pedidoCompraService.excluirPedido(db, req.params.id));
+    res.json(await pedidoCompraService.excluirPedido(db, req.params.id, req.user));
   } catch (e) {
     res.status(e.status || 500).json({ error: e.message });
   }

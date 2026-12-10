@@ -300,6 +300,8 @@ beforeEach(() => {
     if (url === '/compras/pedidos-aux/opcoes') return Promise.resolve({ data: OPCOES });
     // Etapa 171 (RN-171.06): a lista do `<select>` de OS. Trocavel por cenario (`ordensDoBanco`).
     if (url === '/compras/aux/ordens-servico') return Promise.resolve({ data: ordensDoBanco });
+    // Etapa 319: o historico do pedido em edicao (o painel e testado em HistoricoDoPedido.test.js).
+    if (/^\/compras\/pedidos\/\d+\/historico$/.test(url)) return Promise.resolve({ data: [] });
     return Promise.reject(new Error(`URL inesperada no teste: ${url}`));
   });
   // Etapa 39: o POST e por URL — `/calcular` responde a conta simulada (ver `calcularComoServidor`)

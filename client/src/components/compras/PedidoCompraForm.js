@@ -83,6 +83,7 @@ import FornecedorModal, { colocarNoTopo, juntarListaCarregada } from './Forneced
 import NovaOsModal from './NovaOsModal';
 import NovoMaterialModal from './NovoMaterialModal';
 import PreviaPedido from './PreviaPedido';
+import HistoricoDoPedido from './HistoricoDoPedido';
 import useAtalhoF2 from './useAtalhoF2';
 import { useCodigosDoFornecedor, CelulaCodigo } from './codigosDoFornecedor';
 import { useUltimosPrecos, UltimoPreco } from './ultimoPreco';
@@ -1658,6 +1659,8 @@ const PedidoCompraForm = () => {
           </div>
         </form>
       )}
+      {/* Etapa 319 (RN-319.06): o historico de alteracoes do pedido gravado — so na edicao. */}
+      {edicao && !carregando && <HistoricoDoPedido pedidoId={id} />}
       <PreviaPedido
         aberto={previaAberta}
         pedidoId={id}
