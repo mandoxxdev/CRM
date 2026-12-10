@@ -8,6 +8,7 @@ _10/12/2026_
 5. OS do item só entre as cadastradas — estimado 1h30 · realizado 30min
 6. Atalho "+ Nova OS" no pedido — estimado 2h · realizado 30min
 7. Origem da OS: venda, avulsa ou interna — estimado 1h · realizado 30min
+8. Atalho "+ Novo material" no pedido — estimado 2h · realizado 30min
 
-*Total: estimado 9h · realizado 3h30*
-_Os itens 8 a 19 do planejamento continuam na fila, na mesma ordem._
+*Total: estimado 11h · realizado 4h*
+_Os itens 9 a 19 do planejamento continuam na fila, na mesma ordem._
