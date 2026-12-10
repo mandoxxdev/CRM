@@ -79,6 +79,7 @@ import { mascararTelefoneCompleto, mascararTelefoneDigitando } from '../../utils
 import '../Compras.css';
 import './PedidoCompraForm.css';
 import FornecedorModal, { colocarNoTopo, juntarListaCarregada } from './FornecedorModal';
+import NovaOsModal from './NovaOsModal';
 import PreviaPedido from './PreviaPedido';
 import useAtalhoF2 from './useAtalhoF2';
 import { useCodigosDoFornecedor, CelulaCodigo } from './codigosDoFornecedor';
@@ -403,6 +404,8 @@ const PedidoCompraForm = () => {
   const codigosDoFornecedor = useCodigosDoFornecedor(fornecedorId);
   // Etapa 173 (RN-173.01): a janela do F2 — cadastra o fornecedor sem sair do pedido.
   const [novoFornecedorAberto, setNovoFornecedorAberto] = useState(false);
+  // Etapa 313 (RN-313.01): a janela "Nova OS" — cadastra a OS sem sair do pedido.
+  const [novaOsAberta, setNovaOsAberta] = useState(false);
   // Etapa 171 (RN-171.01): a OS do cabecalho. `''` = compra para estoque.
   const [osId, setOsId] = useState('');
   const [ordensServico, setOrdensServico] = useState([]);
@@ -468,6 +471,15 @@ const PedidoCompraForm = () => {
     toast.success(`Fornecedor ${novo.razao_social} cadastrado e escolhido no pedido`);
   };
 
+  // Etapa 313 (RN-313.03): a OS nova entra no topo da lista (o servidor ordena por id DESC), fica escolhida no cabecalho e,
+  // pela regra da 312, os itens que acompanhavam o cabecalho a recebem. O resto do pedido nao muda.
+  const aoSalvarOs = (nova) => {
+    setOrdensServico((atual) => colocarNoTopo(atual, nova));
+    mudarOsDoCabecalho(String(nova.id), String(nova.numero_os));
+    setNovaOsAberta(false);
+    toast.success(`OS ${nova.numero_os} cadastrada e escolhida no pedido`);
+  };
+
   const setCondicao = (campo, valor) => setCondicoes((c) => ({ ...c, [campo]: valor }));
   const setEncargo = (campo, valor) => setEncargos((c) => ({ ...c, [campo]: valor }));
 
@@ -477,7 +489,8 @@ const PedidoCompraForm = () => {
   const carregarOrdensServico = useCallback((incluir, estaVivo) => {
     const config = incluir ? { params: { incluir } } : undefined;
     return api.get('/compras/aux/ordens-servico', config)
-      .then((res) => { if (estaVivo()) setOrdensServico(Array.isArray(res.data) ? res.data : []); })
+      // Etapa 313: junta em vez de trocar — a lista que chega DEPOIS de um "+ Nova OS" nao apaga a OS recem-cadastrada.
+      .then((res) => { if (estaVivo()) setOrdensServico((atual) => juntarListaCarregada(atual, res.data)); })
       .catch(() => { if (estaVivo()) toast.warn('Não foi possível carregar as OS — o pedido pode ser salvo para estoque.'); });
   }, []);
 
@@ -704,9 +717,10 @@ const PedidoCompraForm = () => {
   };
   // Trocar a OS do cabeçalho leva junto os itens que estavam com a OS ANTERIOR do cabeçalho (ou sem OS, se ele era Estoque);
   // o item trocado à mão para outra OS (ou para "—" com o cabeçalho numa OS) fica como está.
-  const mudarOsDoCabecalho = (valor) => {
+  // `numeroNovo` (Etapa 313): a OS recem-cadastrada ainda nao esta em `ordensServico` neste render — quem a cadastrou diz o numero.
+  const mudarOsDoCabecalho = (valor, numeroNovo) => {
     const anterior = numeroDaOsEscolhida(osId);
-    const nova = numeroDaOsEscolhida(valor);
+    const nova = numeroNovo === undefined ? numeroDaOsEscolhida(valor) : numeroNovo;
     setOsId(valor);
     if (anterior !== nova) {
       setItens((atuais) => atuais.map((it) => (it.os_texto === anterior ? { ...it, os_texto: nova } : it)));
@@ -1047,6 +1061,17 @@ const PedidoCompraForm = () => {
                   )}
                 </select>
               </label>
+              {podeCadastrarFornecedor && (
+                <button
+                  type="button"
+                  className="btn-novo-fornecedor"
+                  data-testid="pedido-nova-os"
+                  title="Cadastrar uma OS sem sair do pedido"
+                  onClick={() => setNovaOsAberta(true)}
+                >
+                  + Nova OS
+                </button>
+              )}
               {osId === OS_DIGITAR && (
                 <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   OS digitada (antiga)
@@ -1556,6 +1581,11 @@ const PedidoCompraForm = () => {
         aberto={novoFornecedorAberto}
         onSalvo={aoSalvarFornecedor}
         onFechar={() => setNovoFornecedorAberto(false)}
+      />
+      <NovaOsModal
+        aberto={novaOsAberta}
+        onSalvo={aoSalvarOs}
+        onFechar={() => setNovaOsAberta(false)}
       />
     </div>
   );

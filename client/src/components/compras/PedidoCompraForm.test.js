@@ -49,6 +49,7 @@ import { AppRoutes } from '../../App';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
 import { exportToExcel } from '../../utils/exportExcel';
+import { hojeLocalISO } from '../../utils/dataLocal';
 
 jest.mock('../../services/api', () => ({
   __esModule: true,
@@ -2059,5 +2060,175 @@ describe('Etapa 303 — fornecedor inativo no pedido', () => {
     await submeter();
     expect(chamadasPut(418)).toHaveLength(1);
     expect(chamadasPut(418)[0][1].fornecedor_id).toBe(377);
+  });
+});
+
+// ── Etapa 313 (RN-313.01 a 05) — "+ Nova OS": cadastrar a OS sem sair do pedido ──────────────────────────────────────────
+// A janela e um portal no <body> (fora do `container`): por isso `naJanela`, e nao `porTestId`. A OS nova e a 91 (fora das
+// fixtures) com o numero que o `proximo-numero` sugere. Criterio do cliente (03/12): o pedido volta com fornecedor, itens,
+// quantidades e valores como estavam.
+describe('Etapa 313 — + Nova OS no pedido', () => {
+  const ROTA_OS = '/operacional/ordens-servico';
+  const naJanela = (id) => document.body.querySelector(`[data-testid="${id}"]`);
+  const chamadasNovaOs = () => api.post.mock.calls.filter(([url]) => url === ROTA_OS);
+  let respostaProximo;
+  let respostaNovaOs;
+
+  beforeEach(() => {
+    respostaProximo = () => Promise.resolve({ data: { proximo_numero: 'OS-2026-059' } });
+    respostaNovaOs = () => Promise.resolve({ data: { id: 91, message: 'Ordem de Serviço criada com sucesso' } });
+    const getBase = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => (url === `${ROTA_OS}/proximo-numero` ? respostaProximo() : getBase(url, cfg)));
+    const postBase = api.post.getMockImplementation();
+    api.post.mockImplementation((url, corpo) => (url === ROTA_OS ? respostaNovaOs(corpo) : postBase(url, corpo)));
+  });
+
+  // O pedido preenchido ANTES de abrir a janela: fornecedor 312, datas, item 907 (4 x 25) e, com `segundoItem`, o 901 (1 x 10).
+  async function pedidoPreenchido({ os = '', segundoItem = false } = {}) {
+    await renderizarEm('/compras/pedidos/novo');
+    if (os) await selecionar(porTestId('pedido-os'), os);
+    await preencherPedidoValido();
+    if (segundoItem) {
+      digitar(porTestId('busca-material'), 'CHAPA');
+      await clicar(porTestId('botao-buscar-material'));
+      await clicar(porTestId('adicionar-material-901'));
+      digitar(porTestId('qtd-item-901'), '1');
+      digitar(porTestId('valor-item-901'), '10');
+      await esperarEfeitos();
+    }
+  }
+  const estadoDoPedido = () => ({
+    fornecedor: porTestId('pedido-fornecedor').value,
+    data: porTestId('pedido-data').value,
+    previsao: porTestId('pedido-previsao').value,
+    qtd: porTestId('qtd-item-907').value,
+    valor: porTestId('valor-item-907').value,
+  });
+  const ESTADO_PREENCHIDO = { fornecedor: '312', data: '2026-09-16', previsao: '2026-09-30', qtd: '4', valor: '25' };
+  async function salvarJanela() {
+    await act(async () => {
+      naJanela('nova-os-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    await esperarEfeitos();
+  }
+
+  test('(313a) [RN-313.01/02] o botao abre a janela com o proximo numero, Fabricacao e a data de hoje; salvar manda os campos a rota da OS', async () => {
+    await pedidoPreenchido();
+    expect(porTestId('pedido-nova-os').textContent).toContain('+ Nova OS');
+    expect(naJanela('nova-os-modal')).toBeNull();
+    await clicar(porTestId('pedido-nova-os'));
+
+    expect(naJanela('nova-os-modal')).not.toBeNull();
+    expect(container.contains(naJanela('nova-os-modal'))).toBe(false); // portal: fora do <form> do pedido
+    expect(naJanela('nova-os-numero').value).toBe('OS-2026-059');
+    expect(naJanela('nova-os-tipo').value).toBe('fabricacao');
+    expect(naJanela('nova-os-data').value).toBe(hojeLocalISO());
+    await selecionar(naJanela('nova-os-tipo'), 'manutencao');
+    digitar(naJanela('nova-os-descricao'), 'Reforma da prensa');
+    await salvarJanela();
+
+    expect(chamadasNovaOs()).toHaveLength(1);
+    expect(chamadasNovaOs()[0][1]).toEqual({
+      numero_os: 'OS-2026-059', tipo_os: 'manutencao', data_abertura: hojeLocalISO(), status: 'pendente',
+      descricao: 'Reforma da prensa',
+    });
+    // salvar a janela nao salva o pedido
+    expect(chamadasPost()).toHaveLength(0);
+  });
+
+  test('(313b) [RN-313.03] salva: a OS nova fica escolhida no cabecalho e no item que o acompanhava; o resto do pedido fica igual', async () => {
+    await pedidoPreenchido({ segundoItem: true });
+    await selecionar(porTestId('os-item-901'), 'OS-2026-055');
+    await clicar(porTestId('pedido-nova-os'));
+    await salvarJanela();
+
+    expect(naJanela('nova-os-modal')).toBeNull();
+    expect(porTestId('pedido-os').value).toBe('91');
+    expect([...porTestId('pedido-os').querySelectorAll('option')].map((o) => [o.value, o.textContent])[1])
+      .toEqual(['91', 'OS-2026-059']);
+    expect(porTestId('os-item-907').value).toBe('OS-2026-059');
+    expect(porTestId('os-item-901').value).toBe('OS-2026-055'); // trocado a mao: fica
+    expect(estadoDoPedido()).toEqual(ESTADO_PREENCHIDO);
+    expect([porTestId('qtd-item-901').value, porTestId('valor-item-901').value]).toEqual(['1', '10']);
+    expect(toast.success).toHaveBeenCalledWith('OS OS-2026-059 cadastrada e escolhida no pedido');
+
+    // o pedido sai com ela
+    await submeter();
+    const payload = chamadasPost()[0][1];
+    expect(payload.os_id).toBe(91);
+    expect(payload.fornecedor_id).toBe(312);
+    expect(payload.itens.map((i) => [i.material_id, i.os_texto, i.quantidade, i.valor_unitario]))
+      .toEqual([[907, 'OS-2026-059', 4, 25], [901, 'OS-2026-055', 1, 10]]);
+  });
+
+  test('(313c) [RN-313.03] o item adicionado depois nasce com a OS nova', async () => {
+    await renderizarEm('/compras/pedidos/novo');
+    await clicar(porTestId('pedido-nova-os'));
+    await salvarJanela();
+    await preencherPedidoValido();
+    expect(porTestId('os-item-907').value).toBe('OS-2026-059');
+  });
+
+  test.each([
+    [400, 'Número de OS já existe'],
+    [403, 'Acesso negado ao módulo operacional'],
+  ])('(313d) [RN-313.04] recusa %i do servidor: a mensagem aparece na janela, que fica aberta, e o pedido nao muda', async (status, msg) => {
+    respostaNovaOs = () => Promise.reject({ response: { status, data: { error: msg } } });
+    await pedidoPreenchido({ os: '58' });
+    await clicar(porTestId('pedido-nova-os'));
+    await salvarJanela();
+
+    expect(naJanela('nova-os-modal')).not.toBeNull();
+    expect(naJanela('nova-os-erro').getAttribute('role')).toBe('alert');
+    expect(naJanela('nova-os-erro').textContent).toBe(msg);
+    expect(porTestId('pedido-os').value).toBe('58');
+    expect(porTestId('os-item-907').value).toBe('OS-2026-058');
+    expect(estadoDoPedido()).toEqual(ESTADO_PREENCHIDO);
+    expect([...porTestId('pedido-os').querySelectorAll('option')].some((o) => o.value === '91')).toBe(false);
+    expect(chamadasPost()).toHaveLength(0);
+  });
+
+  test('(313e) [RN-313.05] Esc e Cancelar fecham sem cadastrar nada e o pedido fica igual', async () => {
+    await pedidoPreenchido({ os: '57' });
+    await clicar(porTestId('pedido-nova-os'));
+    digitar(naJanela('nova-os-numero'), 'OS-X');
+    await act(async () => {
+      naJanela('nova-os-numero').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    await esperarEfeitos();
+    expect(naJanela('nova-os-modal')).toBeNull();
+
+    await clicar(porTestId('pedido-nova-os'));
+    expect(naJanela('nova-os-numero').value).toBe('OS-2026-059'); // reabre limpa
+    await act(async () => {
+      naJanela('nova-os-cancelar').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+    });
+    await esperarEfeitos();
+    expect(naJanela('nova-os-modal')).toBeNull();
+    expect(chamadasNovaOs()).toHaveLength(0);
+    expect(porTestId('pedido-os').value).toBe('57');
+    expect(porTestId('os-item-907').value).toBe('OS-2026-057');
+    expect(estadoDoPedido()).toEqual(ESTADO_PREENCHIDO);
+  });
+
+  test('(313f) [RN-313.02] sem a sugestao do numero (sem o modulo Operacional) o campo fica vazio; vazio nao salva', async () => {
+    respostaProximo = () => Promise.reject({ response: { status: 403, data: { error: 'Acesso negado' } } });
+    await renderizarEm('/compras/pedidos/novo');
+    await clicar(porTestId('pedido-nova-os'));
+    expect(naJanela('nova-os-numero').value).toBe('');
+    expect(naJanela('nova-os-aviso').textContent).toBe('Não foi possível sugerir o próximo número — digite o número da OS.');
+    await salvarJanela();
+    expect(naJanela('nova-os-erro').textContent).toBe('Informe o número da OS.');
+    expect(chamadasNovaOs()).toHaveLength(0);
+    digitar(naJanela('nova-os-numero'), '  OS-777  ');
+    await salvarJanela();
+    expect(chamadasNovaOs()[0][1].numero_os).toBe('OS-777');
+    expect(porTestId('pedido-os').value).toBe('91');
+  });
+
+  test('(313g) [RN-313.01] pedido ja recebido (so status): sem o botao', async () => {
+    detalhe418 = PEDIDO_418_RECEBIDO;
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(porTestId('pedido-nova-os')).toBeNull();
   });
 });
