@@ -68,7 +68,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import * as XLSX from 'xlsx';
 import {
-  FiArrowLeft, FiCheck, FiChevronDown, FiChevronUp, FiPlus, FiPrinter, FiSave, FiSearch, FiTrash2, FiUpload,
+  FiArrowLeft, FiCheck, FiChevronDown, FiChevronUp, FiEye, FiPlus, FiPrinter, FiSave, FiSearch, FiTrash2, FiUpload,
 } from 'react-icons/fi';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
@@ -78,6 +78,7 @@ import { mascararTelefoneCompleto, mascararTelefoneDigitando } from '../../utils
 import '../Compras.css';
 import './PedidoCompraForm.css';
 import FornecedorModal, { colocarNoTopo, juntarListaCarregada } from './FornecedorModal';
+import PreviaPedido from './PreviaPedido';
 import useAtalhoF2 from './useAtalhoF2';
 import { useCodigosDoFornecedor, CelulaCodigo } from './codigosDoFornecedor';
 import { useUltimosPrecos, UltimoPreco } from './ultimoPreco';
@@ -421,6 +422,8 @@ const PedidoCompraForm = () => {
   const ultimosPrecos = useUltimosPrecos(itens, fornecedorId, edicao ? id : null);
   // Etapa 78 (RN-78.06): "Documento (PDF)" em voo — trava o botão enquanto o servidor gera o PDF.
   const [baixandoDocumento, setBaixandoDocumento] = useState(false);
+  // Etapa 310 (RN-PC.02): a prévia do documento, do pedido gravado.
+  const [previaAberta, setPreviaAberta] = useState(false);
 
   // Etapa 39: o documento.
   const [opcoes, setOpcoes] = useState(OPCOES_VAZIAS);
@@ -1489,6 +1492,17 @@ const PedidoCompraForm = () => {
               <button
                 type="button"
                 className="btn-secondary"
+                data-testid="btn-previa-pedido"
+                onClick={() => setPreviaAberta(true)}
+                title="Ver o pedido como vai sair, antes de baixar ou imprimir"
+              >
+                <FiEye /> Prévia
+              </button>
+            )}
+            {edicao && (
+              <button
+                type="button"
+                className="btn-secondary"
                 onClick={handleDocumento}
                 disabled={baixandoDocumento}
                 title="Baixar o pedido de compra em PDF, como vai para o fornecedor"
@@ -1502,6 +1516,13 @@ const PedidoCompraForm = () => {
           </div>
         </form>
       )}
+      <PreviaPedido
+        aberto={previaAberta}
+        pedidoId={id}
+        numero={numero}
+        avisarNaoSalvo
+        onFechar={() => setPreviaAberta(false)}
+      />
       <FornecedorModal
         aberto={novoFornecedorAberto}
         onSalvo={aoSalvarFornecedor}

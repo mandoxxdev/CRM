@@ -5,8 +5,9 @@ import { toast } from 'react-toastify';
 import {
   FiPlus, FiSearch, FiEdit, FiTrash2, FiDownload,
   FiShoppingCart, FiDollarSign,
-  FiFilter, FiCalendar, FiTrendingUp, FiTrendingDown, FiPrinter
+  FiFilter, FiCalendar, FiTrendingUp, FiTrendingDown, FiPrinter, FiEye
 } from 'react-icons/fi';
+import PreviaPedido from './compras/PreviaPedido';
 import { exportToExcel } from '../utils/exportExcel';
 import { formatarDataDoBanco } from '../utils/dataLocal';
 import { baixarDocumentoPedido } from '../utils/baixarDocumentoPedido';
@@ -79,6 +80,8 @@ const Compras = () => {
   // enquanto o Chromium do servidor gera o arquivo (um segundo clique abriria outra aba no
   // navegador compartilhado da proposta, de graca).
   const [documentoId, setDocumentoId] = useState(null);
+  // Etapa 310 (RN-PC.02): o pedido cuja prévia está aberta ({ id, numero }) ou null.
+  const [previa, setPrevia] = useState(null);
   // Etapa 40 (RN-E16): ao trocar de aba, `<Compras/>` NAO remonta (as tres rotas renderizam o
   // mesmo elemento e o React Router v6 preserva o state). Um `filterStatus='inativo'` vindo da aba
   // Fornecedores iria em `GET /compras/cotacoes?status=inativo` (lista vazia) enquanto o select,
@@ -519,6 +522,16 @@ const Compras = () => {
                           `?token=` na URL nem `window.open` (B27). */}
                       <button
                         type="button"
+                        onClick={() => setPrevia({ id: pedido.id, numero: pedido.numero })}
+                        className="btn-icon"
+                        title="Prévia"
+                        aria-label={`Prévia do pedido ${pedido.numero || pedido.id}`}
+                        data-testid={`btn-previa-${pedido.id}`}
+                      >
+                        <FiEye />
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => handleDocumento(pedido)}
                         disabled={documentoId === pedido.id}
                         className="btn-icon"
@@ -738,6 +751,7 @@ const Compras = () => {
         {activeSection === 'pedidos' && renderPedidos()}
         {activeSection === 'cotacoes' && renderCotacoes()}
       </div>
+      <PreviaPedido aberto={!!previa} pedidoId={previa && previa.id} numero={previa && previa.numero} onFechar={() => setPrevia(null)} />
     </div>
   );
 };
