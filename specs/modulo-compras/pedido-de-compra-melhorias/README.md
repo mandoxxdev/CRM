@@ -5,7 +5,8 @@
 > **item 5, OS do item só cadastrada** (RN-PC.05, `77bcd5cf`, B119); na Etapa 313 (10/12/2026): **item 6, "+ Nova OS" no pedido** (RN-PC.03,
 > `88d6194c`, B120). Na Etapa 314 (10/12/2026): **item 7, origem da OS** (RN-PC.03b, `8b819133`, B121). Na Etapa 315 (10/12/2026): **item 8,
 > "+ Novo material" no pedido** (RN-PC.03c, `a93f1c65`, B122). Na Etapa 316 (10/12/2026): **item 9, avisos de preço e
-> quantidade** (RN-PC.09, `8bbf7a17`, B123; "destino" sem aviso, ver a RN). Falta: itens 10 a 19 da estimativa, na ordem dela. Estimativa:
+> quantidade** (RN-PC.09, `8bbf7a17`, B123; "destino" sem aviso, ver a RN). Na Etapa 317 (10/12/2026): **item 10, cancelamento com motivo** (RN-PC.10,
+> `65650363`, B124). Falta: itens 11 a 19 da estimativa, na ordem dela. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -26,7 +27,7 @@
 | 07 Numeração | `PC-` + base36 aleatório (`numeroDoc.js:100`), `numero TEXT UNIQUE` | Sequencial numérico, migrando os existentes pela ordem de criação |
 | Rascunho | Não existe | Rascunho automático |
 | Aprovação | Qualquer usuário do módulo põe qualquer status (`routes/compras.js:420`, sem `requirePermission`) | Ação "aprovar pedido" e quem pode |
-| Cancelamento | Status sem motivo; excluir é `DELETE` definitivo (`pedidoCompraService.js:985`) | Motivo/usuário/data; sem exclusão |
+| Cancelamento | Status sem motivo; excluir é `DELETE` definitivo (`pedidoCompraService.js:985`) | **Feito — Etapa 317** (`65650363`): `POST /:id/cancelar` com motivo, quem e quando; as outras portas não põem `cancelado`; a lixeira saiu da tela (o `DELETE` ficou no servidor, sem botão — B124). Era: motivo/usuário/data; sem exclusão |
 | Unidades peça + kg | Uma unidade por item; `unidade_compra`/`fator_conversao_compra` no material, sem uso no pedido | Segunda quantidade |
 | Entrega por item | Não existe (deliberado, `schema.js:2161`) | **Fora**: o André pediu entrega geral |
 | IPI sugerido | Fichas fixas 0/3,25/5/6,5/10/15 (`opcoesPedido.js:80`); material sem IPI | IPI no material |
@@ -79,7 +80,14 @@
   confirmação); pedido só-status sem os avisos. **"Sem destino" do pedido não foi feito, de propósito:** o item com OS *—* vai para o
   estoque e é escolha válida desde a Etapa 312 — o aviso volta com o rateio (itens 17/18). B123. Plano:
   `docs/superpowers/plans/2026-12-10-compras-etapa316-avisos-antes-de-salvar.md`.
-- **RN-PC.10 (cancelar):** cancelar exige motivo; grava usuário e data; a exclusão definitiva sai da tela.
+- [x] **RN-PC.10 (cancelar) — Etapa 317, `65650363`:** cancelar exige motivo; grava usuário e data; a exclusão definitiva sai da tela.
+  `POST /api/compras/pedidos/:id/cancelar` `{ motivo }` (≥ 5 caracteres sem os espaços das pontas → senão 400 *"Informe o motivo do
+  cancelamento (pelo menos 5 caracteres)."*; já cancelado → 409 *"Pedido de compra ⟨número⟩ já está cancelado"*) grava `status`,
+  `cancelado_motivo`, `cancelado_por`, `cancelado_por_nome`, `cancelado_em` e a trilha `STATUS_MANUAL_ALTERADO`; `POST`/`PUT`/`PATCH`
+  recusam mudar para `cancelado` (*"Para cancelar, use o botão Cancelar e informe o motivo."*). Aceito com recebimento; cotação e solicitação
+  continuam ligadas; o `DELETE` ficou no servidor, sem botão. Tela: **Cancelar** no lugar da lixeira, motivo na lista, faixa no formulário,
+  *Cancelado* fora do select. Não feito: o motivo no documento impresso (B124). Plano:
+  `docs/superpowers/plans/2026-12-10-compras-etapa317-cancelamento-com-motivo.md`.
 - **RN-PC.11 (número):** número sequencial de 6 dígitos, único; os existentes recebem número pela ordem de criação; o código antigo fica
   guardado e a busca o acha.
 

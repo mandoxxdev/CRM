@@ -75,6 +75,10 @@ md5 depois do restauro (igual ao de antes): `PedidoCompraForm.js` `029833170d785
 
 ## Próxima tarefa detalhada — item 10 da estimativa: cancelamento com motivo, sem apagar o pedido (1h30)
 
+> **Feita na Etapa 317** (`65650363`, 10/12/2026) — plano `docs/superpowers/plans/2026-12-10-compras-etapa317-cancelamento-com-motivo.md`. Mudou
+> do proposto: **cancelar é aceito com recebimento** (a troca manual sempre aceitou, e o almoxarifado já trata pedido cancelado com nota);
+> cotação e solicitação continuam ligadas; o `DELETE` ficou no servidor, sem botão (B124).
+
 Pedido do Compras (03/12): *"Cancelar pede o motivo e guarda quem cancelou e quando. O pedido cancelado continua na lista para
 consulta."* RN-PC.10 da spec: *"cancelar exige motivo; grava usuário e data; a exclusão definitiva sai da tela."*
 

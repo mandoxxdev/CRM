@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 316 entregue (item 9 da estimativa):** o pedido de compra diz **quais** itens estão sem quantidade ou sem preço,
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 317 entregue (item 10 da estimativa):** o pedido de compra se **cancela com motivo**, sem apagar: o botão
+> **Cancelar** da lista guarda o motivo, quem e quando, e o pedido continua na lista; a lixeira saiu da tela e *Cancelado* saiu do select
+> (B124). Próximo: item 11 (numeração só com números). Antes: **2026-12-10 — Etapa 316 entregue (item 9 da estimativa):** o pedido de compra diz **quais** itens estão sem quantidade ou sem preço,
 > antes de salvar: sem quantidade não salva, sem preço salva e só avisa; "destino" fica sem aviso (item sem OS vai para o estoque, B123).
 > Próximo: item 10 (cancelamento com motivo, sem apagar o pedido). Antes: **2026-12-10 — Etapa 315 entregue (item 8 da estimativa):** o pedido de compra ganha o botão **+ Novo material**:
 > cadastra o material numa janela sem sair do pedido, e ele volta já incluído como item; fornecedor, itens, quantidades e valores ficam como
@@ -880,6 +882,27 @@
   recusar o item sem preço (contraria a decisão do custo médio); aviso de "item sem OS num pedido com OS". **Reversível:** os avisos e a
   recusa são ~40 linhas do `PedidoCompraForm`; tirar a recusa local devolve a palavra ao 400 do servidor. `8bbf7a17`.
 
+- **B124 — 10/12/2026 (Etapa 317): cancelar com motivo por uma porta só; aceito com recebimento; cotação e solicitação continuam ligadas; DELETE sem botão.**
+  Item 10 do pedido do Compras de 03/12. Escolhido: colunas `cancelado_motivo`, `cancelado_por`, `cancelado_por_nome`, `cancelado_em` em
+  `pedidos_compra` (ALTER no callback do CREATE; primeiro boot conferido em pasta vazia) e a rota `POST /api/compras/pedidos/:id/cancelar`
+  `{ motivo }` — motivo com pelo menos 5 caracteres sem os espaços das pontas (*"Informe o motivo do cancelamento (pelo menos 5
+  caracteres)."*), 409 *"Pedido de compra ⟨número⟩ já está cancelado"* (o `UPDATE` só pega pedido ainda não cancelado: dois cancelamentos
+  juntos não sobrescrevem o motivo), trilha `STATUS_MANUAL_ALTERADO` com o motivo (a mesma da troca manual, para a Auditoria mostrar as duas
+  juntas) e `fechado_automaticamente_de` limpo como na troca manual. **As outras portas** (`POST`, `PUT`, `PATCH …/status`) recusam
+  **mudar** para `cancelado` com *"Para cancelar, use o botão Cancelar e informe o motivo."*; reescrever o `cancelado` gravado passa (o
+  formulário de um pedido cancelado manda o status que leu). **Com recebimento o cancelamento é aceito**, como a troca manual de status
+  sempre foi: só o cabeçalho muda, e o almoxarifado já trata pedido cancelado com nota (não ressuscita o status, o estorno não reabre).
+  **Cotação e solicitação da Reposição continuam ligadas** ao pedido cancelado: o pedido existe, a Reposição já tira o cancelado do "a
+  caminho" (D3 da solicitação) e soltar o vínculo apagaria o histórico — a consequência é que a cotação de um pedido cancelado não gera outro
+  pedido (comprar de novo = **Novo Pedido**). **DELETE:** continua no servidor, com as regras de antes, sem botão na tela (a lixeira da lista
+  deu lugar ao **Cancelar**). Tela: janela `CancelarPedidoModal` (mecânica da `NovaOsModal`), *Motivo: …* embaixo do status na lista (quem e
+  quando no `title`), *Cancelado* fora do select do formulário (só no pedido já cancelado, que abre com a faixa). **Descartado:** recusar o
+  cancelamento com recebimento (tiraria um gesto que o almoxarifado e os testes do estorno exercitam); soltar a cotação e a solicitação como o
+  DELETE fazia; apagar a rota DELETE; aceitar `{ status: 'cancelado', motivo }` no `PATCH` (duas portas para o mesmo gesto); o cancelamento no
+  documento impresso (fica para quando pedirem — o documento de um pedido cancelado sai como antes). **Achado:** 13 arquivos de teste punham
+  `cancelado` pelo `POST`/`PUT`/`PATCH`; passaram a cancelar pela rota nova (ou a usar `rejeitado` onde o cancelado não era o assunto).
+  **Reversível:** tirar a recusa das três portas e voltar a lixeira na lista; as colunas podem ficar sem uso. `65650363`.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -1066,6 +1089,51 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 317 — Cancelar o pedido de compra com motivo, sem apagar (2026-12-10)
+
+**Em uma frase.** O pedido de compra deixa de ser apagado: o botão **Cancelar** pede o motivo, guarda quem cancelou e quando, e o pedido
+continua na lista para consulta.
+
+### O que há de novo (visível para o usuário)
+- **Compras → Pedidos:** a lixeira do pedido deu lugar ao botão **Cancelar** (o **x** vermelho). Ele abre a janela *"Cancelar o pedido
+  ⟨número⟩"* com o **Motivo do cancelamento**.
+- O pedido cancelado fica na lista com o status *cancelado* e *Motivo: …* embaixo; passando o mouse, aparece *"Pedido cancelado em
+  ⟨data e hora⟩ por ⟨nome⟩ — Motivo: …"*. O filtro *Cancelado* o acha.
+- Abrindo o pedido cancelado, a mesma frase aparece no topo do formulário.
+- O campo **Status** do formulário não oferece mais *Cancelado*: cancelar é só pelo botão, com motivo.
+
+### Por baixo do capô
+- O cancelamento fica guardado no pedido (motivo, quem, quando) e na trilha de auditoria.
+- Pedido que já teve recebimento também pode ser cancelado: só o status muda, o que entrou no estoque continua lá.
+- A cotação e a solicitação de compra que geraram o pedido continuam ligadas a ele.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Lixeira apagava o pedido para sempre | **Cancelar** guarda o pedido, com motivo, quem e quando |
+| Status *Cancelado* escolhido no formulário, sem motivo | Só pelo botão **Cancelar**, com motivo |
+| Pedido apagado sumia da lista | Pedido cancelado continua na lista, com o motivo à vista |
+
+### As regras, com o cenário exato
+- **Sem motivo ou com menos de 5 letras** → *"Informe o motivo do cancelamento (pelo menos 5 caracteres)."* na janela; nada muda.
+- **Pedido já cancelado** (lista desatualizada) → *"Pedido de compra ⟨número⟩ já está cancelado"*; o motivo de quem cancelou primeiro fica.
+- **Cancelado por outro caminho** (integração) → *"Para cancelar, use o botão Cancelar e informe o motivo."*.
+- **Desfazer:** abrir o pedido cancelado e escolher outro status.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos** → no pedido de teste, clique no **x** vermelho (**Cancelar pedido**).
+2. Digite *"abc"* → **Cancelar pedido** → aparece *"Informe o motivo do cancelamento (pelo menos 5 caracteres)."*.
+3. Digite *"Fornecedor sem prazo"* → **Cancelar pedido** → *"Pedido ⟨número⟩ cancelado"*; o pedido continua na lista com *Motivo:
+   Fornecedor sem prazo* embaixo do status e sem o botão **Cancelar**.
+4. Passe o mouse no motivo → aparece quem cancelou, a data e a hora.
+5. Abra o pedido (lápis) → a faixa *"Pedido cancelado em … por … — Motivo: …"* está no topo e o status é *Cancelado*.
+6. **Novo Pedido** → o campo **Status** não tem *Cancelado*.
+
+### O que a etapa NÃO cobre
+- O motivo no documento impresso do pedido.
+- Excluir pedido pela tela (saiu de propósito; só pela integração).
+- Numeração só com números: é o próximo item da fila.
 
 ## Etapa 316 — Avisos de preço e quantidade faltando no pedido de compra (2026-12-10)
 

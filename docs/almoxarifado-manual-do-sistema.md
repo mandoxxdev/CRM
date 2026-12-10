@@ -4763,7 +4763,8 @@ uma **cotação** com um clique (14c.9) — nos três casos ele é o mesmo docum
 
 A aba mostra, por pedido: **Número**, **Fornecedor**, **Valor Total**, **Data Pedido**, **Previsão
 Entrega**, **Status**, **OS** (o número da OS para a qual o pedido foi feito, ou `-` no pedido para estoque — 14b.2b) e os botões de
-**editar** e **excluir**. O **Exportar Excel** traz a mesma coluna **OS**. Há busca por número do pedido ou razão
+**editar**, **prévia**, **documento** e **cancelar** (14b.4). O pedido cancelado continua na lista, com *Motivo: …* embaixo do status (passando
+o mouse, aparece quem cancelou e quando), e o filtro de status *Cancelado* o acha. O **Exportar Excel** traz a mesma coluna **OS**. Há busca por número do pedido ou razão
 social do fornecedor, filtro por status, a caixa **"Só atrasados"** e o botão **Exportar Excel**. Sem
 nenhum pedido cadastrado — e também quando um filtro não deixa nenhuma linha —, a lista mostra
 *"Nenhum pedido encontrado"*.
@@ -4859,7 +4860,7 @@ descrito na seção 21c-bis.
 | **Fornecedor** | Obrigatório. Lista de razões sociais cadastradas; o padrão é *"Selecione o fornecedor"*. Só os fornecedores **ativos** são oferecidos; no pedido já gravado com um fornecedor que ficou inativo, ele aparece marcado *(inativo)* (14c.3) |
 | **Data do pedido** | Calendário, já preenchido com a data corrente |
 | **Previsão de entrega** | Calendário, opcional |
-| **Status** | *Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido, Cancelado* — o padrão é *Pendente* |
+| **Status** | *Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido* — o padrão é *Pendente*. *Cancelado* não aparece aqui: cancelar é pelo botão **Cancelar** da lista, com motivo (14b.4). No pedido já cancelado a opção aparece, e o formulário abre com a faixa *"Pedido cancelado em ⟨data e hora⟩ por ⟨nome⟩ — Motivo: ⟨motivo⟩"* |
 | **OS** | Opcional. *Estoque (sem OS)* (o padrão) ou a ordem de serviço para a qual a compra é feita; o botão **+ Nova OS** ao lado cadastra uma OS sem sair do pedido — 14b.2b |
 | **Observações** | Texto livre |
 | **Itens do pedido** | Um ou mais materiais, cada um com **Quantidade** e **Valor unitário** |
@@ -5035,6 +5036,9 @@ encontrado"*.
 | Quantidade **zero, negativa ou não numérica** por outro caminho (integração, planilha) | *"quantidade do item do pedido deve ser um número maior que zero"* |
 | Valor unitário **negativo** | *"valor unitário do item não pode ser negativo"* |
 | **Status** fora dos sete valores | *"status do pedido inválido (use pendente, aprovado, rejeitado, em_analise, enviado, recebido ou cancelado)"* |
+| **Status** *Cancelado* escolhido por outro caminho que não o botão **Cancelar** (integração, ou o formulário aberto antes desta mudança) | *"Para cancelar, use o botão Cancelar e informe o motivo."* — e **nada** é gravado. Salvar um pedido que **já estava** cancelado, com o mesmo status, continua valendo |
+| Cancelar **sem motivo**, ou com menos de 5 letras | *"Informe o motivo do cancelamento (pelo menos 5 caracteres)."* — na janela, que fica aberta |
+| Cancelar um pedido **já cancelado** (lista desatualizada, ou duas pessoas ao mesmo tempo) | *"Pedido de compra ⟨número⟩ já está cancelado"* — o motivo de quem cancelou primeiro fica |
 | **Data do pedido** que não seja uma data | *"data do pedido inválida (use AAAA-MM-DD)"* |
 | **Previsão de entrega** que não seja uma data | *"previsão de entrega inválida (use AAAA-MM-DD)"* |
 | Fornecedor que **não existe** | *"Fornecedor não encontrado"* — e **nada** é gravado |
@@ -5058,9 +5062,21 @@ do material não é alimentado no recebimento."* e, logo abaixo, *"Itens sem pre
 amarelo. O pedido é salvo normalmente, sem pergunta: há compra fechada sem preço. Esses avisos não aparecem no pedido que já teve
 recebimento (14b.4b). Não há aviso de destino: o item com OS *—* vai para o estoque, e é uma escolha válida (14b.2b).
 
-### 14b.4 Editar e excluir — e o que trava o pedido
+### 14b.4 Editar, cancelar e excluir — e o que trava o pedido
 
-Editar substitui os itens do pedido e **recalcula o valor total**. Excluir apaga o pedido **com os
+Editar substitui os itens do pedido e **recalcula o valor total**.
+
+**Cancelar, sem apagar.** Na lista, o botão **Cancelar** (o **x** vermelho) do pedido abre a janela *"Cancelar o pedido ⟨número⟩"*, que pede o
+**Motivo do cancelamento** (pelo menos 5 letras). **Cancelar pedido** grava o status *Cancelado*, o motivo, quem cancelou e a data e a hora;
+o pedido **continua na lista** para consulta, com o motivo embaixo do status, e nada dele é apagado. **Voltar**, o **×** e **Esc** fecham sem
+cancelar. Se o sistema recusar (pedido já cancelado), a mensagem aparece na janela, que fica aberta. O pedido cancelado não tem mais o
+botão **Cancelar**. O cancelamento fica na trilha de auditoria, com o motivo. Ele vale também para o pedido que já teve recebimento: só o
+status muda, e o que já entrou no estoque continua lá. **A cotação** que gerou o pedido e **a solicitação de compra** da Reposição
+continuam ligadas ao pedido cancelado (a Reposição já não conta o pedido cancelado como material a caminho, 21b.3b). Para desfazer um
+cancelamento, abra o pedido e escolha outro status (o motivo fica guardado).
+
+**Excluir saiu da tela.** A lista de pedidos não tem mais a lixeira: o pedido errado é **cancelado**, com motivo. Excluir de vez só pela
+integração, com as regras abaixo; elas continuam valendo para quem chama o sistema por fora. Excluir apaga o pedido **com os
 itens dele**.
 
 > **Os dois só valem enquanto nenhum recebimento tocou o pedido.** Depois disso:
@@ -5083,8 +5099,7 @@ para uma linha que não existe mais, **sem nenhum aviso**. Por isso a trava é d
 não há como corrigir só a observação ou só a previsão de entrega depois que a primeira carga chegou.
 **A única exceção é o Status**, que tem caminho próprio (14b.4b).
 
-**A lixeira não fica desabilitada** num pedido travado — a recusa de exclusão aparece depois da
-tentativa, com a frase acima, e nada é gravado. Já o **formulário de edição avisa antes**: ao abrir
+**O formulário de edição avisa antes**: ao abrir
 um pedido que já teve recebimento, ele mostra a faixa de aviso e desabilita os campos travados
 (14b.4b).
 
@@ -5138,8 +5153,8 @@ intacta. É por isso que ele é permitido onde a edição completa é recusada: 
 substitui as linhas do pedido, e substituí-las **zeraria a quantidade recebida** — o pedido voltaria
 a aparecer aberto, com o saldo inteiro, e o mesmo material poderia ser recebido duas vezes.
 
-> **O sistema não julga qual status faz sentido.** Qualquer um dos sete é aceito, inclusive marcar
-> como *Cancelado* um pedido cujo material já entrou no estoque. Não há fluxo de aprovação nem
+> **O sistema não julga qual status faz sentido.** Qualquer um dos outros seis é aceito; *Cancelado* é pelo botão **Cancelar** da lista,
+> com motivo (14b.4) — e ele aceita até o pedido cujo material já entrou no estoque. Não há fluxo de aprovação nem
 > sequência obrigatória de status no módulo Compras (14b.8) — a escolha é do comprador, e o efeito
 > visível é a coluna **Status**, o selo de atraso e os filtros.
 
@@ -5233,8 +5248,8 @@ virou qual número de pedido.
 
 > **⚠️ Importar a mesma planilha duas vezes cria os pedidos duas vezes.** O sistema não tem como
 > saber que aquela ordem já entrou, porque o número do pedido é gerado por ele e não vem da planilha.
-> **Importe uma vez.** Se duplicar, apague os pedidos repetidos pela lixeira — e note que os que já
-> tiverem recebimento não sairão (14b.4).
+> **Importe uma vez.** Se duplicar, cancele os pedidos repetidos pelo botão **Cancelar** da lista, com o motivo (por exemplo,
+> *"Importado em dobro"*) — eles continuam na lista como cancelados (14b.4).
 
 ### 14b.7 Exportar
 
@@ -5593,8 +5608,8 @@ da confirmação:
 - cotação **sem pedido gerado** (com ou sem linhas): é apagada **com as linhas dela** — *"Item
   excluído com sucesso"*;
 - cotação **que já gerou pedido**: recusada com *"Cotação ⟨número⟩ já gerou o pedido ⟨PC-…⟩ — não
-  pode ser excluída"*. Para excluí-la é preciso primeiro excluir o pedido (14c.9), o que libera a
-  cotação.
+  pode ser excluída"*. Antes, excluir o pedido a liberava (14c.9); a tela não exclui mais pedidos, e o
+  pedido cancelado continua preso à cotação.
 
 A cotação que já gerou pedido não mostra a lixeira na lista; a recusa acima só aparece se a lista estiver
 desatualizada (outra pessoa gerou o pedido depois de a lista abrir). Se o pedido já teve recebimento, ele não pode ser
@@ -5648,8 +5663,9 @@ nada é gravado):
 
 A cotação de um fornecedor que ficou inativo continua podendo ser aberta e salva, mas não vira pedido enquanto ele estiver inativo (14c.3).
 
-**Excluir o pedido gerado libera a cotação.** A lixeira do pedido (14b.4 — só enquanto nenhum
-recebimento o tocou) apaga o pedido e **solta o vínculo**: na aba Cotações a coluna *Pedido* volta a
+**Cancelar o pedido gerado não libera a cotação.** O pedido cancelado continua existindo, e a cotação continua mostrando o número dele
+na coluna *Pedido*, sem **Gerar pedido** nem lixeira; para comprar de novo, faça um pedido novo (**Novo Pedido**). **Excluir o pedido gerado libera a cotação.** Só pela
+integração (a tela não tem mais a lixeira do pedido, 14b.4), e só enquanto nenhum recebimento o tocou: apagar o pedido e **solta o vínculo**: na aba Cotações a coluna *Pedido* volta a
 `-`, o botão **Gerar pedido** reaparece e a cotação volta a poder ser editada ou excluída. O status
 da cotação **continua Aprovado** — o sistema não o desfaz. Gerar de novo cria um pedido com **número
 novo**, a partir das linhas **da cotação** — o que tiver sido alterado no pedido anterior (previsão,
