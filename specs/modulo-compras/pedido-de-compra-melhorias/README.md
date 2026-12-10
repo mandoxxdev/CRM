@@ -1,0 +1,53 @@
+# Pedido de compra — melhorias pedidas em 03/12/2026 e formato novo do documento
+
+> **Status:** 🔴 especificado em 10/12/2026, nada entregue. Estimativa:
+> `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
+> Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
+> `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
+> Campo entrega pode deixar no geral, o campo peso pode deixar, mas não precisa ser obrigatório"*).
+
+## O sistema hoje × o pedido (medido em 10/12/2026)
+
+| Pedido | Hoje (onde) | Falta |
+|---|---|---|
+| Formato Tecnopar, A4 deitada | Documento em A4 em pé (`server/services/compras/pedidoDocumentoHtml.js:348`), PDF por Puppeteer (`index.js:491`). Colunas: It, Material, Descrição, OS, NCM, Peso, Qtde, Un, Unitário, %IPI, Total; totais com ICMS-ST | A4 deitada; número e total em destaque; coluna **Vl. IPI**; sem ICMS; entrega geral (já é: "Entregar em" no cabeçalho); peso já opcional |
+| 06 Prévia | `GET /api/compras/pedidos/:id/documento` devolve o HTML (`routes/compras.js:331`) e **nenhuma tela chama**; a tela baixa o PDF direto | Botão de prévia |
+| 01 "+ Nova OS" | OS criada só em Fábrica (`OSForm`) e no Comercial (a partir de proposta). `POST /api/operacional/ordens-servico` (`index.js:21048`) | Janela no pedido; `OSForm` devolver o id |
+| 01 OS de venda/avulsa/interna | Não existe; só `proposta_id` preenchido indica venda | Coluna de origem |
+| 02 Sem "OS digitada" | Opção "OS não cadastrada — digitar" grava `pedidos_compra.os_texto` (`PedidoCompraForm.js:1007`) | Tirar a opção; legado só leitura |
+| 03 OS por item só cadastrada | Texto livre com sugestões (`PedidoCompraForm.js:1212`), `itens_pedido_compra.os_texto` | Lista de OS cadastradas, padrão do cabeçalho |
+| 03 Rateio entre destinos | Não existe | Tabela de destinos do item (OS, setor, estoque geral) e recebimento |
+| 04 "+ Novo material" | Só na tela Compras → Materiais; o form (`MaterialAlmoxarifadoForm.js`) navega ao salvar e não devolve o registro | `onSalvo`/`onCancelar` e janela |
+| 07 Numeração | `PC-` + base36 aleatório (`numeroDoc.js:100`), `numero TEXT UNIQUE` | Sequencial numérico, migrando os existentes pela ordem de criação |
+| Rascunho | Não existe | Rascunho automático |
+| Aprovação | Qualquer usuário do módulo põe qualquer status (`routes/compras.js:420`, sem `requirePermission`) | Ação "aprovar pedido" e quem pode |
+| Cancelamento | Status sem motivo; excluir é `DELETE` definitivo (`pedidoCompraService.js:985`) | Motivo/usuário/data; sem exclusão |
+| Unidades peça + kg | Uma unidade por item; `unidade_compra`/`fator_conversao_compra` no material, sem uso no pedido | Segunda quantidade |
+| Entrega por item | Não existe (deliberado, `schema.js:2161`) | **Fora**: o André pediu entrega geral |
+| IPI sugerido | Fichas fixas 0/3,25/5/6,5/10/15 (`opcoesPedido.js:80`); material sem IPI | IPI no material |
+| Histórico | Só a troca manual de status vai a `auditoria_log_almoxarifado` | Registro de criar/editar/cancelar |
+| Duplicação | Não existe | Copiar pedido |
+| Validação | Bloqueia sem item; aviso de item sem preço; quantidade > 0 no servidor | Aviso de quantidade e destino |
+
+## Regras (numeradas por item da estimativa; o plano de cada etapa detalha cenários e mensagens)
+
+- **RN-PC.01 (formato):** A4 deitada; cabeçalho com GMP, número e emissão, validade/previsão, total em caixa; blocos Fornecedor e Entrega;
+  itens: #, Código (+ código do fornecedor), Descrição (+ observação e OS do item), NCM, Qtde, Un, Unitário, Total, IPI %, Vl. IPI, Peso.
+  **Sem ICMS** (nem a linha ICMS-ST dos totais quando zero). Peso vazio mostra "—". Entrega: o "Entregar em" do pedido, um só.
+  A coluna **Origem** do modelo não existe no cadastro: fica fora (decisão abaixo).
+- **RN-PC.02 (prévia):** a prévia mostra o mesmo HTML que vira PDF; fechar volta ao formulário com tudo preenchido; pedido ainda não salvo
+  pede para salvar antes (a prévia é do gravado).
+- **RN-PC.04/05 (OS):** pedido novo só com OS cadastrada ou "Estoque (sem OS)"; o item herda a OS do cabeçalho e pode trocar por outra
+  cadastrada; pedido antigo com texto digitado continua mostrando o texto até alguém trocar.
+- **RN-PC.10 (cancelar):** cancelar exige motivo; grava usuário e data; a exclusão definitiva sai da tela.
+- **RN-PC.11 (número):** número sequencial de 6 dígitos, único; os existentes recebem número pela ordem de criação; o código antigo fica
+  guardado e a busca o acha.
+
+## Decisões (reversíveis; vão para a letra B de `docs/compras-novidades-por-etapa.md` quando cada etapa fechar)
+
+- **Origem do material (0 – Nacional) fora do documento:** o cadastro não tem o campo e ninguém pediu. Descartado: criar o campo só para
+  a coluna.
+- **Entrega por item fora**, pela frase do André ("pode deixar no geral"), contra a sugestão do documento.
+- **Rateio (17/18) e peças+kg (19) por último:** mexem no recebimento do Almoxarifado e dependem de resposta (os destinos "departamento"
+  serão os setores já cadastrados; o preço é por peça ou por kg).
+- **Aprovação (13):** sem a resposta de quem aprova, o caminho reversível é uma ação nova dada ao perfil de administrador do Compras.
