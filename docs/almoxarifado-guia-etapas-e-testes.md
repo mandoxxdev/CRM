@@ -5,12 +5,15 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-10 (Etapa 325 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-10 (Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
 >
-> **10/12/2026: Etapa 325 (Almoxarifado) fechada** — com a localização padrão bloqueada, a entrega do material com lote que aceita saldo
+> **10/12/2026: Etapa 326 (Almoxarifado) fechada** — na janela de entrega, a série de um lote cujas peças em prateleira livre já saem por um item
+> acima da mesma entrega vem apagada, com o motivo ao lado, e o **Confirmar** não libera com ela marcada (seção "Etapa 326" abaixo). **Próxima:** o
+> status da manutenção conferido ao salvar, na Frota (item 5 da estimativa de 09/12).
+>
+> **Depois disto, 10/12/2026: Etapa 325 (Almoxarifado) fechada** — com a localização padrão bloqueada, a entrega do material com lote que aceita saldo
 > negativo, com peça de algum lote separada para outra requisição, recusa **antes** de tirar qualquer peça quando a parte automática certamente
-> sai sem prateleira (seção "Etapa 325" abaixo). As Etapas 303 a 324 foram do Compras (`docs/compras-novidades-por-etapa.md`). **Próxima:** a
-> janela de entrega com série de um lote esvaziado na mesma entrega (item 4 da estimativa de 09/12).
+> sai sem prateleira (seção "Etapa 325" abaixo). As Etapas 303 a 324 foram do Compras (`docs/compras-novidades-por-etapa.md`).
 >
 > **Depois disto, 01/12/2026: Etapa 308 (Compras) fechada** — no pedido de compra e na cotação, embaixo do valor unitário de cada item,
 > aparece o último preço comprado do material (pedido e data), o botão **Usar** e um aviso quando o digitado é mais que o dobro ou menos que a
@@ -7709,6 +7712,35 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 326 — A janela de entrega não sugere a série de um lote que outro item da mesma entrega esvazia (ENTREGUE — 2026-12-10)
+
+**Em uma frase:** num material com série e lote, quando um item de cima da entrega já leva a peça que o lote tem numa prateleira livre, a série desse
+lote vem **apagada** no item de baixo (o resto do lote está numa prateleira bloqueada e a entrega seria recusada), com o motivo ao lado.
+
+| Antes | Agora |
+|---|---|
+| *SA* (lote *L1*, prateleira livre) marcada no item 1 → *SB* (lote *L1*, prateleira bloqueada) aparecia normal no item 2 e a entrega recusava ao confirmar | *SB* vem apagada no item 2: *"· lote L1 — o que está em prateleira livre já sai por um item acima: não sai"*, e a frase embaixo |
+| *SB* marcada no item 2 antes de marcar o item 1: o **Confirmar** ficava liberado | *SB* continua marcada, com o motivo, e o **Confirmar** fica apagado até desmarcar |
+| As duas séries do *L1* no mesmo item; *B-01* livre; o lote com outra peça livre: oferecidas | Igual — oferecidas |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Entre como **administrador**. Um material com **Controle por lote** e **Controle por número de série**, sem saldo negativo. Entradas: 1 do *L1* em
+   *A-01* com a série *SA*; 1 do *L1* em *B-01* com *SB*; 2 do *L2* em *C-03* com *S1* e *S2*.
+2. Requisição com **dois itens** desse material, 1 cada, aprovada: **Iniciar Separação** com 1 em cada, sem escolher de onde sai.
+3. **Configurações → Localizações** → bloqueie *B-01*.
+4. Abra a requisição → **Entregar escolhendo de onde sai…** (o **Sai de** no automático nos dois itens). Marque *SA* no item 1. **Confira** que no item
+   2 *SB* vem apagada com *"· lote L1 — o que está em prateleira livre já sai por um item acima: não sai"* e, embaixo, *"Séries de lote cujas peças em
+   prateleira livre já saem por um item acima desta entrega vêm apagadas: o resto do lote está em prateleira bloqueada. Escolha séries de outro lote,
+   ou desmarque as do item acima."*
+5. Marque *S1* no item 2 → **Confirmar** → a entrega sai.
+6. (De novo, com outra requisição igual) marque primeiro *SB* no item 2 e depois *SA* no item 1 → *SB* fica marcada com o motivo e o **Confirmar**
+   fica apagado; desmarque *SB* e marque *S2* → o **Confirmar** volta.
+7. (Controle) Desbloqueie *B-01* e abra de novo → nada vem apagado.
+
+**O que a etapa não cobre:** o item de cima com **Sai de** numa prateleira escolhida, ou com a parte da separação, não apaga a série no item de baixo
+(a entrega continua recusando antes de tirar qualquer peça) — limitação **D (326)** do documento de novidades.
 
 ## Etapa 325 — A localização padrão bloqueada: o saldo negativo com lote e peça separada num lote recusa antes de tirar qualquer peça (ENTREGUE — 2026-12-10)
 
