@@ -3,6 +3,7 @@ _10/12/2026_
 
 1. Compras: histórico de preços do material na ordem certa — estimado 45min · realizado 30min
 2. Compras: máscara de CNPJ na janela do grupo homologado — estimado 45min · realizado 30min
+3. Almoxarifado: entrega de material com lote e saldo negativo, com a prateleira padrão bloqueada — estimado 1h30 · realizado 30min
 
-*Total: estimado 1h30 · realizado 1h*
-_Os itens 3 a 6 continuam na fila, depois das prioridades pedidas em 10/12 (formato do pedido, prévia e anexos no cadastro de materiais)._
+*Total: estimado 3h · realizado 1h30*
+_Os itens 4 a 6 continuam na fila._

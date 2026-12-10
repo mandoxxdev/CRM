@@ -8,7 +8,7 @@ os 4 veiculos, secao 3, D12, C5) e a area do Matheus (Propostas, Comercial/Indus
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | Historico de precos na ordem certa (G19) | 45min | cadastro do Compras pequeno | 45min | Compras 309 (plano no stash@{0}) | 308: 45min | — | — | — |
 | 2 | Mascara de CNPJ no modal do grupo | 45min | idem | 45min | Compras 309 | 307: 30min | 0,1 h (~6min) | 30min | `b0b35a3a`, `45d82406` |
-| 3 | D (293) 1: lote + saldo negativo + padrao bloqueada, recusa antes de baixar | 1h30 | fatia de motor | 1h30 | proxima da 302 / fim do plano da 293 | 289-297: 45min a 1h15 | — | — | — |
+| 3 | D (293) 1: lote + saldo negativo + padrao bloqueada, recusa antes de baixar | 1h30 | fatia de motor | 1h30 | Almoxarifado 325 | 289-297: 45min a 1h15 | 0,3 h (~18min) | 30min | `23f853df` e o fechamento |
 | 4 | D (289) 2: serie de lote esvaziado por outro item da mesma entrega | 1h | fatia de motor + janela | 1h | novidades D (289) 2 | 290/292: 45min a 1h | — | — | — |
 | 5 | Frota D21: status da manutencao validado | 45min | regra pequena | 45min | proxima do plano Frota 14 | Frota 13: 45min | — | — | — |
 | 6 | Frota D22: portal recarrega veiculos ao abrir a Saida | 30min | ajuste de tela | 30min | proxima do plano Frota 14 | — | — | — | — |
