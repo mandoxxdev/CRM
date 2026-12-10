@@ -181,7 +181,7 @@ O formulário é dividido em sete blocos, sempre nesta ordem:
 | Identificação | Código, Nome do Material, Descrição Técnica |
 | Classificação | Família, Subfamília, Categoria, Tipo de Material, Material crítico |
 | Propriedade | Proprietário (GMP ou um cliente) |
-| Dados Técnicos | Fabricante, Código no Fabricante, Marca, Modelo, Norma Técnica, Material Construtivo, Peso Unitário (kg), Dimensões, NCM, Observações Gerais |
+| Dados Técnicos | Fabricante, Código no Fabricante, Marca, Modelo, Norma Técnica, Material Construtivo, Peso Unitário (kg), Dimensões, NCM, IPI (%), Observações Gerais |
 | Estoque e Reposição | Unidade de Medida, Saldo Inicial (ou Quantidade Atual, ao editar), Estoque Mínimo, Estoque Máximo, Ponto de Reposição, Lote Econômico, Localização no estoque |
 | Controles | as sete opções descritas em 2.7 |
 | Unidades e Custos | Classe ABC (com legenda), Custo Unitário (R$), Como é comprado (com a frase "1 CX contém 12 UN"), Fornecedor Principal, Código no Fornecedor |
@@ -416,6 +416,7 @@ O bloco **Dados Técnicos** é o que transforma o cadastro em ficha de material,
 | Peso Unitário (kg) | peso de uma unidade — também é o que permite calcular rendimento quando um material sai para corte e volta transformado (ver 21.4) |
 | Dimensões | medidas do item, em texto livre |
 | NCM | classificação fiscal |
+| IPI (%) | a alíquota de IPI do material, de 0 a 100 com até 2 casas decimais; vazio = sem IPI no cadastro. É a que o pedido de compra sugere no item ao incluir o material (14b.2), e continua trocável lá. Fora da faixa, o cadastro não salva e diz *"Dados inválidos — ipi_percentual: IPI deve estar entre 0 e 100, com até 2 casas decimais"*. Mudar o IPI aqui não muda pedidos já feitos. Na consulta do Almoxarifado aparece só para leitura |
 | Nº do CA / Validade do CA | só EPI — o Certificado de Aprovação e a data até quando vale; sem CA, ou com a validade anterior a hoje, o EPI não é entregue pela tela de Entrega de EPI (21-bis). Os dois campos só aparecem quando o material é EPI pelas mesmas marcas da Entrega de EPI (21-bis.2): o Tipo de Material escolhido marcado como EPI no cadastro de tipos, o tipo *EPI*, a categoria *EPIs* ou o material já ligado a um tipo de EPI; trocar o tipo ou a categoria na tela os mostra ou esconde na hora. Junto deles aparece a frase *"CA é o Certificado de Aprovação do EPI (equipamento de proteção individual): o número e a data de validade que constam no certificado. Só vale para material do tipo EPI."* Escondidos, o CA que já estava gravado não se perde: o salvar o mantém como estava |
 | Observações Gerais | texto longo, para o que não cabe nos campos acima |
 
@@ -4891,14 +4892,21 @@ e o sistema grava o do material ao salvar. Quando o campo está vazio, a dica *"
 **Reposição** (21b.3d) também entra com o NCM e o peso do material; se o material não for achado pelo código, eles ficam vazios e o
 sistema os completa ao salvar.
 
+**O IPI do item vem do cadastro do material.** Se o material tem **IPI (%)** no cadastro (2.4, *Dados Técnicos*), o item entra com essa
+alíquota, e a linha mostra, por exemplo, **IPI 6,5% do cadastro** — inclusive o 0% de material isento. Material sem IPI no cadastro
+entra com o **IPI dos itens** do pedido, como antes. Vale para o **+** da busca, para a janela **+ Novo material** e para o pedido aberto
+pela **Reposição**. O IPI continua trocável em *detalhes* (**IPI deste item**); trocado, a marca *do cadastro* some. Clicar numa ficha de
+**IPI dos itens** (*"vale para todos"*) troca o IPI de **todos** os itens, inclusive os que vieram do cadastro. Qualquer pessoa que edita o
+pedido pode trocar o IPI do item. Copiar um pedido (14b.1) e continuar um rascunho trazem o IPI que cada item tinha.
+
 **Cadastrar um material sem sair do pedido.** Se o material ainda não existe, o botão **+ Novo material**, ao lado de **Buscar material**,
 abre a janela **Novo material** por cima do pedido, com: **Família** (só as famílias principais), **Código** (preenchido com o próximo
-código da família ao escolhê-la; dá para trocar), **Nome do material**, **Categoria**, **Unidade** (o padrão é *UN*), **NCM (opcional)** e
-**Peso unitário (kg, opcional)**. **Salvar material** cadastra o material (o mesmo cadastro de **Compras → Materiais**), fecha a janela, põe
-o material no topo da tabela de resultados da busca e já o inclui como item, como o **+**: quantidade 1, o IPI do pedido, o NCM e o peso
+código da família ao escolhê-la; dá para trocar), **Nome do material**, **Categoria**, **Unidade** (o padrão é *UN*), **NCM (opcional)**,
+**Peso unitário (kg, opcional)** e **IPI (%, opcional)**. **Salvar material** cadastra o material (o mesmo cadastro de **Compras → Materiais**), fecha a janela, põe
+o material no topo da tabela de resultados da busca e já o inclui como item, como o **+**: quantidade 1, o IPI digitado (sem ele, o IPI do pedido), o NCM e o peso
 digitados e a OS do pedido. O resto do pedido — fornecedor, datas, itens, quantidades e valores — fica exatamente como estava, e o pedido
 **não** é salvo: falta salvá-lo. Sem família, a janela avisa *"Selecione a família do material."*; sem código ou nome, *"Informe o código e o
-nome do material."*; sem categoria, *"Selecione a categoria do material."*; peso que não é número, *"Peso unitário inválido."*. Se outra
+nome do material."*; sem categoria, *"Selecione a categoria do material."*; peso que não é número, *"Peso unitário inválido."*; IPI fora de 0 a 100 ou com mais de 2 casas decimais, *"IPI deve estar entre 0 e 100, com até 2 casas decimais."*. Se outra
 pessoa cadastrar um material da mesma família ao mesmo tempo, o código sugerido é trocado pelo próximo livre; o código digitado à mão é
 gravado como está, e se já existir a janela avisa *"Código já existe"*. Qualquer recusa aparece dentro da janela, que fica aberta, e o
 pedido não muda. **Cancelar**, o **×** e **Esc** fecham sem cadastrar nada; clicar fora da janela não fecha. O botão só aparece para quem

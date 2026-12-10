@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 322 entregue (item 15 da estimativa):** o botão **Copiar** (na lista de pedidos
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 323 entregue (item 16 da estimativa):** o cadastro do material (Compras →
+> Materiais e a janela **+ Novo material** do pedido) ganhou o campo **IPI (%)**, e o item novo do pedido de compra já nasce com essa
+> alíquota, marcada *do cadastro*; continua trocável no item, e o material sem IPI segue o IPI do pedido (B130; quem pode trocar é
+> pergunta, D-323). Próximo: itens 17 e 18 (um item dividido entre várias OS, departamento ou estoque geral). Antes: **2026-12-10 — Etapa 322 entregue (item 15 da estimativa):** o botão **Copiar** (na lista de pedidos
 > e no pedido aberto) cria um pedido de compra novo com o fornecedor, os itens e as condições de um anterior; nada é gravado até **Salvar
 > pedido**, e o que não pode mais ser usado (fornecedor inativo, material inativo, OS fechada) fica de fora com aviso (B129). Próximo: item 16
 > (IPI sugerido pelo cadastro do material). Antes: **2026-12-10 — Etapa 321 entregue (item 14 da estimativa):** o **Novo Pedido** de compra fica
@@ -995,6 +998,22 @@
   rascunho na cópia; vários rascunhos. **Reversível:** tirar os dois links e o bloco `copiarId` do formulário; o `material_ativo` é só
   leitura. `6cd265bd`.
 
+- **B130 — 10/12/2026 (Etapa 323): o IPI mora no cadastro do material e o pedido só sugere.** Item 16 do pedido do Compras de 03/12
+  (*"o material ganha o IPI no cadastro, e o pedido já sugere essa alíquota, que continua podendo ser trocada"*). Escolhido: coluna
+  `materiais_almoxarifado.ipi_percentual` (`REAL`, NULL = sem IPI no cadastro; 0 = isento, e vale como sugestão), por `safeAlter` junto das
+  outras colunas do material; `MaterialSchema` aceita 0 a 100 com até 2 casas (fora disso 400 *"IPI deve estar entre 0 e 100, com até 2
+  casas decimais"*); grava só pela porta do Compras (a do Almoxarifado já recusa: cadastro é do Compras) e entra no `campos_lidos` (409 de
+  quem mudou por outro). A busca do pedido (`GET /api/compras/materiais`) devolve o campo; o item novo — pela busca, pela janela **+ Novo
+  material** e pela pré-carga da Reposição — nasce com o IPI do cadastro, senão com o do pedido (como antes). A linha mostra *do cadastro*
+  enquanto o item estiver com ele. Clicar numa ficha de **IPI dos itens** continua valendo **para todos**, inclusive os que vieram do
+  cadastro (é um gesto explícito de "vale para todos"; o pedido já avisava que dá para mudar item a item). Cópia (B129) e rascunho (B128)
+  levam o IPI que o item tinha, sem consultar o cadastro. A cotação não tem IPI por item: nada a sugerir lá. **"Ajuste autorizado":**
+  nenhuma trava de perfil nesta etapa — qualquer comprador troca o IPI do item, como hoje (D-323). **Descartado:** travar a troca do IPI a
+  um perfil (o Compras não tem perfis e ninguém disse quem autoriza); a ficha do pedido poupar os itens do cadastro (o comprador que clica
+  "vale para todos" esperaria todos); atualizar o IPI dos pedidos abertos quando o cadastro muda (o pedido é o documento enviado);
+  sugerir na importação por planilha e na cotação → pedido (trazem o IPI delas). **Reversível:** a coluna é opcional; tirar o campo das
+  duas telas e o `ipiDoCadastro` do formulário do pedido volta ao IPI do pedido. `6f8b377e`.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -1032,6 +1051,10 @@
 - **D-320** — Para o Compras (Etapa 320, B127): **quem aprova** o pedido de compra? Hoje é o administrador do Compras (a marca no cadastro
   do usuário) ou do sistema. E, depois de aprovado, **editar** o pedido (preço, quantidade, fornecedor) deve devolvê-lo para nova
   aprovação? Hoje não devolve: o pedido continua aprovado. Também não é obrigatório passar pela aprovação antes de *Enviado*.
+
+- **D-323** — Para o Compras (Etapa 323, B130): o pedido diz *"IPI — sugerir alíquota do cadastro fiscal, com ajuste autorizado"*. **Quem**
+  pode trocar o IPI sugerido no item? Hoje qualquer comprador que edita o pedido troca, como antes. Se for só um perfil (ou com motivo),
+  dá para travar a troca quando ela diverge do cadastro.
 ### G. Dívidas conhecidas, declaradas
 - **G1 — corrigido na Etapa 100 (`f8033192`).** O `DELETE` genérico de `/api/compras/:tipo/:id`
   sombreava `grupos` (400 'Tipo inválido'): o botão "Remover grupo" nunca removia. A rota de grupos subiu
@@ -1187,6 +1210,54 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 323 — IPI sugerido pelo cadastro do material (2026-12-10)
+
+**Em uma frase.** O material ganha o IPI no cadastro, e o pedido de compra já sugere essa alíquota no item, que continua podendo ser
+trocada.
+
+### O que há de novo (visível para o usuário)
+- **Compras → Materiais** (incluir e editar): campo **IPI (%)** em *Dados Técnicos*, ao lado do **NCM**. Vazio = o material não tem IPI no
+  cadastro. Aceita de 0 a 100, com até 2 casas decimais; fora disso o cadastro não salva e diz *"IPI deve estar entre 0 e 100, com até 2
+  casas decimais"*.
+- A janela **+ Novo material** do pedido ganhou o campo **IPI (%, opcional)**, com a mesma regra.
+- **Pedido de compra:** o item incluído pela busca, pela janela **+ Novo material** ou vindo da Reposição já nasce com o IPI do cadastro do
+  material, e a linha mostra **IPI 6,5% do cadastro**. Material sem IPI no cadastro nasce com o **IPI dos itens** do pedido, como antes.
+- **Almoxarifado → Materiais** (consulta): o IPI aparece só para leitura.
+
+### Por baixo do capô
+- O IPI do item continua trocável em *detalhes*; trocado, a marca *do cadastro* some. Clicar numa ficha de **IPI dos itens** continua
+  valendo para **todos** os itens, inclusive os que vieram do cadastro.
+- O pedido grava o IPI que o item levar. Mudar o IPI no cadastro depois **não** muda pedidos já feitos.
+- Copiar um pedido e continuar um rascunho trazem o IPI que cada item tinha.
+- Quem pode trocar o IPI sugerido: hoje, qualquer comprador que edita o pedido (pergunta aberta, D-323).
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| O material não tinha IPI; todo item nascia com o IPI do pedido | O item nasce com o IPI do cadastro do material, se houver |
+| Item com alíquota própria era trocado à mão, um por um | Já vem certo, marcado *do cadastro*, e continua trocável |
+
+### As regras, com o cenário exato
+- **Material com IPI 6,5% no cadastro**, pedido com **IPI dos itens 10%** → o item nasce com **6,5% do cadastro**.
+- **Material sem IPI no cadastro**, pedido com 10% → o item nasce com 10%.
+- **Material com IPI 0% no cadastro** (isento) → o item nasce com **0% do cadastro**.
+- **Trocar o IPI do item para 15%** → grava 15%; a marca *do cadastro* some.
+- **Clicar em 5% no IPI dos itens** → todos os itens vão para 5%, inclusive os do cadastro.
+- **Cadastro com IPI 101 ou 5,555** → não salva: *"IPI deve estar entre 0 e 100, com até 2 casas decimais"*.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Materiais** → edite um material → *Dados Técnicos* → **IPI (%)** = 6,5 → **Salvar**.
+2. **Compras → Pedidos → Novo Pedido** → escolha o fornecedor → **IPI dos itens** = 10 → busque o material e clique em **+** → a linha mostra
+   **IPI 6,5% do cadastro**. Inclua um material sem IPI → **IPI 10%**.
+3. Abra *detalhes* do primeiro item → escolha 15 → a marca *do cadastro* some → **Salvar pedido** → reabra: 15%.
+4. **+ Novo material** → preencha, **IPI (%, opcional)** = 3,25 → **Salvar material** → o item novo mostra **IPI 3,25% do cadastro**.
+5. **Almoxarifado → Materiais** → **Ver** o material → o IPI aparece, sem poder mudar.
+
+### O que a etapa NÃO cobre
+- Travar a troca do IPI a quem "autoriza" (ninguém disse quem é; D-323).
+- Atualizar pedidos já feitos quando o IPI do cadastro muda.
+- Importação de pedidos por planilha e cotação → pedido continuam com o IPI que trazem (a cotação não tem IPI por item).
 
 ## Etapa 322 — Copiar um pedido de compra anterior (2026-12-10)
 

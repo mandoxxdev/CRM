@@ -8,8 +8,9 @@
 > quantidade** (RN-PC.09, `8bbf7a17`, B123; "destino" sem aviso, ver a RN). Na Etapa 317 (10/12/2026): **item 10, cancelamento com motivo** (RN-PC.10,
 > `65650363`, B124). Na Etapa 318 (10/12/2026): **item 11, numeração só com números** (RN-PC.11 **corrigida**, `e5420329`, B125). Na Etapa 319 (10/12/2026): **item 12, histórico de alterações do
 > pedido** (RN-PC.12, `257df5cd`, B126). Na Etapa 320 (10/12/2026): **item 13, aprovação só por quem aprova** (RN-PC.13, `3519425d`, B127, D-320). Na Etapa 321 (10/12/2026): **item 14, rascunho salvo sozinho** (RN-PC.14,
-> `95a0a4d1`, B128). Na Etapa 322 (10/12/2026): **item 15, copiar um pedido anterior** (RN-PC.15, `6cd265bd`, B129).
-> Falta: itens 16 a 19 da estimativa, na ordem dela. Estimativa:
+> `95a0a4d1`, B128). Na Etapa 322 (10/12/2026): **item 15, copiar um pedido anterior** (RN-PC.15, `6cd265bd`, B129). Na Etapa 323 (10/12/2026): **item 16, IPI sugerido pelo cadastro do
+> material** (RN-PC.16, `6f8b377e`, B130, D-323).
+> Falta: itens 17 a 19 da estimativa, na ordem dela. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -33,7 +34,7 @@
 | Cancelamento | Status sem motivo; excluir é `DELETE` definitivo (`pedidoCompraService.js:985`) | **Feito — Etapa 317** (`65650363`): `POST /:id/cancelar` com motivo, quem e quando; as outras portas não põem `cancelado`; a lixeira saiu da tela (o `DELETE` ficou no servidor, sem botão — B124). Era: motivo/usuário/data; sem exclusão |
 | Unidades peça + kg | Uma unidade por item; `unidade_compra`/`fator_conversao_compra` no material, sem uso no pedido | Segunda quantidade |
 | Entrega por item | Não existe (deliberado, `schema.js:2161`) | **Fora**: o André pediu entrega geral |
-| IPI sugerido | Fichas fixas 0/3,25/5/6,5/10/15 (`opcoesPedido.js:80`); material sem IPI | IPI no material |
+| IPI sugerido | Fichas fixas 0/3,25/5/6,5/10/15 (`opcoesPedido.js:80`); material sem IPI | **Feito — Etapa 323** (`6f8b377e`): **IPI (%)** no cadastro do material (`materiais_almoxarifado.ipi_percentual`); o item novo do pedido nasce com ele, marcado *do cadastro*, e continua trocável; sem ele, o IPI do pedido (B130). As fichas do pedido não mudaram. Era: IPI no material |
 | Histórico | Só a troca manual de status vai a `auditoria_log_almoxarifado` | **Feito — Etapa 319** (`257df5cd`): criar, editar (só o que mudou) e excluir gravam trilha; `GET /api/compras/pedidos/:id/historico`; bloco **Histórico de alterações** no formulário (B126). Era: registro de criar/editar/cancelar |
 | Duplicação | Não existe | **Feito — Etapa 322** (`6cd265bd`): **Copiar** na lista e no pedido aberto abre o Novo Pedido preenchido (`?copiar=`); o `GET /:id` diz `material_ativo`; nada gravado até salvar (B129). Era: copiar pedido |
 | Validação | Bloqueia sem item; aviso de item sem preço; quantidade > 0 no servidor | **Feito — Etapa 316** (`8bbf7a17`): avisos que nomeiam os itens sem quantidade (recusa local) e sem preço (só aviso). Era: aviso de quantidade e destino — **destino ficou sem aviso** (B123) |
@@ -128,6 +129,13 @@
   item), OS digitada antiga. Nada gravado até **Salvar pedido** (`POST`, *Pedido criado*); a origem não muda. No `?copiar=` o rascunho
   (RN-PC.14) não é oferecido nem apagado antes de a cópia chegar; depois a cópia é o rascunho. `App.js`: `key` nas rotas `novo` e
   `editar/:id` (B129). Plano: `docs/superpowers/plans/2026-12-10-compras-etapa322-copiar-pedido.md`.
+- **RN-PC.16 (IPI do material) — feito na Etapa 323 (`6f8b377e`):** coluna `materiais_almoxarifado.ipi_percentual` (`REAL`, NULL = sem IPI
+  no cadastro), campo **IPI (%)** em *Dados Técnicos* (Compras → Materiais) e na janela **+ Novo material**; 0 a 100 com até 2 casas, fora
+  disso 400 *"IPI deve estar entre 0 e 100, com até 2 casas decimais"*; só a porta do Compras grava; entra no `campos_lidos`. A busca
+  `GET /api/compras/materiais` devolve `ipi_percentual`; o item novo (busca, + Novo material, Reposição) nasce com ele, senão com o IPI do
+  pedido; a linha mostra *do cadastro* enquanto o item estiver com ele; a ficha **IPI dos itens** continua valendo para todos. Cópia e
+  rascunho levam o IPI do item. Sem trava de perfil para trocar (D-323). Plano:
+  `docs/superpowers/plans/2026-12-10-compras-etapa323-ipi-do-material.md`.
 
 ## Decisões (reversíveis; vão para a letra B de `docs/compras-novidades-por-etapa.md` quando cada etapa fechar)
 
