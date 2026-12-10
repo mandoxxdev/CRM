@@ -5,9 +5,11 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 311 entregue (item 4 da estimativa):** o pedido de compra só aceita **OS cadastrada**
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 312 entregue (item 5 da estimativa):** a OS de cada item do pedido de compra é
+> uma **lista das OS cadastradas**, já vindo com a OS do pedido e trocável item a item; o item antigo com OS digitada mostra o texto como
+> opção só dele (B119). Próximo: item 6 (botão **+ Nova OS** no pedido). Antes: **2026-12-10 — Etapa 311 entregue (item 4 da estimativa):** o pedido de compra só aceita **OS cadastrada**
 > ou *Estoque (sem OS)* — a opção de digitar a OS saiu; o pedido antigo com OS digitada continua mostrando o texto, só para leitura (B118).
-> Próximo: item 5 (a OS de cada item só entre as cadastradas). Antes: **2026-12-10 — Etapa 310 entregue (as 3 prioridades do pedido de 10/12):** o documento do pedido de
+> Antes: **2026-12-10 — Etapa 310 entregue (as 3 prioridades do pedido de 10/12):** o documento do pedido de
 > compra sai em **A4 deitada**, no modelo enviado pelo Compras (total em destaque, Vl. IPI, peso no fim, **sem ICMS** quando zerado, um local de
 > entrega só); o pedido ganha a **Prévia** (formulário e lista); e o cadastro de material no Compras ganha a seção **Anexos** (até 50 MB; o
 > Almoxarifado só consulta e baixa) — B114 a B117, A13. A **Etapa 309** entregou o histórico de preços na ordem certa (B112); a máscara de
@@ -784,6 +786,17 @@
   e converter o texto antigo para a OS cadastrada de mesmo número (casaria errado quando o texto não é exatamente o número). A OS de cada
   item continua texto livre até o item 5. **Reversível:** voltar a aceitar é tirar uma linha do servidor e a opção da tela. `422fd0dc`.
 
+- **B119 — 10/12/2026 (Etapa 312): a OS de cada item só entre as cadastradas, guardada como o número da OS.** Item 5 do pedido do Compras
+  de 03/12. Escolhido: o item continua guardando **texto** (`itens_pedido_compra.os_texto` = o `numero_os`), e o servidor só aceita texto
+  novo igual ao número de uma OS cadastrada **aberta** (a mesma régua da lista de OS do pedido) ou da OS do **cabeçalho** do pedido, mesmo
+  fechada; fora disso *"OS do item não cadastrada: ⟨texto⟩. Escolha uma OS da lista."*. Na edição, um texto que **já estava** num item do
+  pedido passa (por pedido, não por linha: o salvar substitui as linhas). Na tela, item novo nasce com a OS do cabeçalho e trocar a OS do
+  cabeçalho leva os itens que estavam com a anterior (o item trocado à mão fica). Na importação, OS do item não cadastrada vira **aviso** e
+  a linha entra sem OS. **Descartado:** coluna `os_id` no item (migração, e documento, lista, busca, export e importação mudando juntos sem
+  ganho para o pedido do cliente); recusar a planilha inteira (sem o aviso, a recusa derrubava o grupo todo — medido); casar o texto antigo
+  por posição do item (reordenar recusaria o texto antigo); reescrever todos os itens ao trocar a OS do cabeçalho (apagaria a troca feita à
+  mão). **Reversível:** tirar a conferência é uma chamada no servidor; a tela volta ao campo de texto pelo histórico. `77bcd5cf`.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -970,6 +983,47 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 312 — OS do item só entre as cadastradas (2026-12-10)
+
+**Em uma frase.** A OS de cada item do pedido de compra deixa de ser texto livre: vira uma lista das OS cadastradas, já vindo com a OS
+escolhida no pedido, e pode ser trocada item a item — o fim da OS digitada que a Etapa 311 começou pelo cabeçalho.
+
+### O que há de novo (visível para o usuário)
+- Na tabela de itens do pedido, a coluna **OS** virou uma **lista**: *—* (sem OS) e as mesmas OS do campo **OS** do pedido.
+- O **item novo já vem com a OS do pedido** (pedido em *Estoque (sem OS)* → item *—*).
+- **Trocar a OS do pedido** leva junto os itens que estavam com a OS anterior; o item que foi trocado à mão fica como está.
+- O **item antigo** que tinha OS digitada mostra a opção *OS digitada (antiga): ⟨texto⟩* só nele. Salvar sem mexer mantém o texto; trocar
+  por uma OS cadastrada e salvar troca de vez.
+
+### Por baixo do capô
+- O item continua guardando o **número** da OS: o documento, a lista, a busca e o Exportar Excel não mudaram.
+- O servidor recusa OS do item que não seja uma OS cadastrada aberta (ou a OS do próprio pedido), mesmo por fora da tela.
+- Na **importação por planilha**, a OS do item que não está cadastrada vira **aviso** e a linha entra sem OS.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| OS do item: campo de texto com sugestões, aceitava qualquer coisa | Lista das OS cadastradas |
+| Item novo nascia sem OS | Nasce com a OS do pedido |
+| Um número errado no item ia impresso no pedido | O servidor recusa; a planilha avisa e entra sem OS |
+
+### As regras, com o cenário exato
+- **Item com OS que não está cadastrada** (por fora da tela) → *"OS do item não cadastrada: ⟨texto⟩. Escolha uma OS da lista."*, nada é
+  gravado. OS **fechada** (concluída, cancelada, encerrada) também, a não ser que seja a OS do próprio pedido.
+- **Pedido antigo, salvar com o texto que já estava num item** → aceito. Texto novo → a mesma mensagem acima, nada muda.
+- **Planilha com OS do item não cadastrada** → aviso *"OS do item não cadastrada: ⟨texto⟩ — a linha entrou sem OS"*, o resto entra.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos → Novo** → escolha uma OS no campo **OS** → busque e adicione um material → a coluna **OS** do item já mostra a mesma OS.
+2. Adicione outro item → troque a OS dele na lista para outra OS → troque a OS do pedido → o primeiro item acompanha, o segundo não.
+3. Abra a lista da OS de um item → só *—* e OS cadastradas; não dá para escrever.
+4. Abra (lápis) um pedido antigo com OS digitada no item → aparece *OS digitada (antiga): ⟨texto⟩* → **Salvar** → o texto continua; troque
+   por uma OS cadastrada → **Salvar** → ao abrir de novo, a opção antiga sumiu.
+
+### O que a etapa NÃO cobre
+- Cadastrar uma OS nova sem sair do pedido (botão **+ Nova OS**) — é o item 6 da estimativa, o próximo.
+- Os itens antigos não são convertidos para a OS cadastrada de mesmo número (B119).
 
 ## Etapa 311 — Pedido só com OS cadastrada (2026-12-10)
 

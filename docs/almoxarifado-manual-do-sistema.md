@@ -4881,11 +4881,18 @@ e o sistema grava o do material ao salvar. Quando o campo está vazio, a dica *"
 **Reposição** (21b.3d) também entra com o NCM e o peso do material; se o material não for achado pelo código, eles ficam vazios e o
 sistema os completa ao salvar.
 
-**A OS de cada item.** Cada item tem a coluna **OS** (opcional, até 60 caracteres): a OS que justifica a compra daquele item, digitada
-ou escolhida entre as OS cadastradas que o campo sugere. Itens do mesmo pedido podem ter OS diferentes. Ela sai no documento (coluna
+**A OS de cada item.** Cada item tem a coluna **OS** (opcional): uma lista com *—* (sem OS) e as mesmas OS cadastradas do campo **OS** do
+pedido (14b.2b); não dá para escrever. O item novo já vem com a OS do pedido (pedido em *Estoque (sem OS)*: item *—*), e trocar a OS do pedido
+leva junto os itens que estavam com a OS anterior — o item trocado à mão para outra OS fica como está. Itens do mesmo pedido podem ter OS
+diferentes. O item guarda o **número** da OS escolhida (se a OS for renumerada depois, o item continua com o número antigo). Ela sai no documento (coluna
 **OS**, só quando algum item tem), no Exportar Excel (coluna *OS do item*) e a busca da lista acha por ela. É **só justificativa**: não
-separa material para OS nenhuma no recebimento — a OS de verdade é dada na liberação do material. Mais de 60 caracteres: *"OS do item: no
-máximo 60 caracteres."*. Na importação por planilha, a coluna *OS do item* (ou *OS*, numa planilha de fora) vira a OS do item.
+separa material para OS nenhuma no recebimento — a OS de verdade é dada na liberação do material. Se o servidor receber, por outro
+caminho que não a tela, uma OS de item que não é uma OS cadastrada aberta (nem a OS do próprio pedido), recusa com *"OS do item não
+cadastrada: ⟨texto⟩. Escolha uma OS da lista."* e não grava nada. **Item antigo com OS digitada:** o item que tinha uma OS escrita à mão
+mostra a opção *OS digitada (antiga): ⟨texto⟩* só nele; salvar sem mexer mantém o texto, e trocar por uma OS cadastrada e salvar troca de
+vez. Na importação por planilha, a coluna *OS do item* (ou *OS*, numa planilha de fora) vira a OS do item; se ela não for uma OS cadastrada
+aberta, a linha entra sem OS com o aviso *"OS do item não cadastrada: ⟨texto⟩ — a linha entrou sem OS"* (mais de 60 caracteres: *"OS do
+item com mais de 60 caracteres — a linha entrou sem OS"*).
 
 **O total é do sistema, não seu.** Cada linha mostra o **Subtotal** (`quantidade × valor unitário`) e
 embaixo da tabela aparece **"Total: R$ …"**, que é a soma dos subtotais. Não existe campo de valor

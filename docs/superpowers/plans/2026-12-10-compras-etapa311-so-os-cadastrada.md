@@ -65,6 +65,8 @@ md5 depois do restauro: `pedidoCompraService.js` `fbee4fd796ff0705c21cd8865904b9
 
 ## Próxima tarefa detalhada — item 5 da estimativa: OS do item só entre as cadastradas (RN-PC.05)
 
+> **Feita na Etapa 312** (`77bcd5cf`, 10/12/2026) — plano `docs/superpowers/plans/2026-12-10-compras-etapa312-os-do-item-cadastrada.md`.
+
 - Tela: `client/src/components/compras/PedidoCompraForm.js:~1212` — a coluna OS do item é `<input list="pedido-os-itens">` (texto livre com
   sugestões, `datalist` em ~1330, `maxLength={OS_TEXTO_MAX}`). Trocar por um `<select>` das mesmas OS do cabeçalho (`ordensServico`), com
   padrão = a OS do cabeçalho; item antigo com texto que não é OS cadastrada mostra o texto só para leitura, como a 311 fez no cabeçalho.
