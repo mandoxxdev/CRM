@@ -1,0 +1,86 @@
+*Planejamento — pedido de compra e anexos no cadastro de materiais*
+_10/12/2026_
+
+_Prioridade_
+
+*1. Pedido de compra no formato novo*
+O documento do pedido passa para a folha A4 deitada, no modelo enviado: número e total em destaque, dados do fornecedor e da entrega no topo, e os itens com código, descrição, NCM, quantidade, unidade, valor unitário, total, IPI em % e em reais, e peso. Sem a coluna de ICMS. O local de entrega fica um só para o pedido inteiro, e o peso aparece quando preenchido, sem ser obrigatório.
+Tempo estimado: *1h30*
+
+*2. Prévia do pedido antes de baixar*
+Um botão mostra o pedido como vai sair, antes de baixar ou imprimir, e volta para a edição sem perder nada.
+Tempo estimado: *45min*
+
+*3. Anexos no cadastro de materiais*
+O cadastro do material no Compras ganha a seção Anexos, para guardar os documentos que acompanham o material (manuais, desenhos, certificados), com arquivos maiores que os aceitos hoje. O Almoxarifado vê e baixa, sem incluir nem apagar.
+Tempo estimado: *1h30*
+
+_Demais pedidos do documento de melhorias, nesta ordem_
+
+*4. Fim do campo "OS digitada"*
+O pedido passa a aceitar só OS cadastradas. Os pedidos antigos com OS digitada continuam mostrando o que foi escrito.
+Tempo estimado: *45min*
+
+*5. OS do item só entre as cadastradas*
+A OS de cada item vira uma lista das OS cadastradas, já vindo com a OS escolhida no pedido, e pode ser trocada item a item.
+Tempo estimado: *1h30*
+
+*6. Atalho "+ Nova OS" no pedido*
+Uma janela para cadastrar a OS sem sair do pedido, igual ao "+ Novo fornecedor", respeitando quem pode cadastrar OS. O pedido continua preenchido e a OS nova já vem escolhida.
+Tempo estimado: *2h*
+
+*7. Origem da OS: venda, avulsa ou interna*
+A OS passa a dizer de onde veio, para separar as de venda, as avulsas e as internas da empresa.
+Tempo estimado: *1h*
+
+*8. Atalho "+ Novo material" no pedido*
+Uma janela para cadastrar o material sem sair do pedido. Ao salvar, o material já aparece na busca e o pedido continua como estava.
+Tempo estimado: *2h*
+
+*9. Avisos de preço, quantidade e destino faltando*
+Antes de salvar, o pedido avisa os itens sem preço, sem quantidade ou sem destino.
+Tempo estimado: *45min*
+
+*10. Cancelamento com motivo, sem apagar o pedido*
+Cancelar pede o motivo e guarda quem cancelou e quando. O pedido cancelado continua na lista para consulta.
+Tempo estimado: *1h30*
+
+*11. Numeração só com números*
+O pedido passa a ter número sequencial (000001, 000002…), continuando dos pedidos que já existem, sem repetir.
+Tempo estimado: *2h*
+
+*12. Histórico de alterações do pedido*
+Cada pedido mostra o que mudou, quem mudou, a data e a hora.
+Tempo estimado: *2h*
+
+*13. Aprovação só por quem tem autorização*
+Só quem tiver a autorização aprova o pedido. Pedido recusado volta para correção. Depende de saber quem aprova.
+Tempo estimado: *2h*
+
+*14. Rascunho salvo sozinho*
+O pedido em preenchimento fica guardado enquanto se digita e volta se a tela for fechada sem querer.
+Tempo estimado: *1h30*
+
+*15. Copiar um pedido anterior*
+Um botão cria um pedido novo a partir de um anterior, com fornecedor, itens e condições.
+Tempo estimado: *1h*
+
+*16. IPI sugerido pelo cadastro do material*
+O material ganha o IPI no cadastro, e o pedido já sugere essa alíquota, que continua podendo ser trocada.
+Tempo estimado: *1h15*
+
+*17. Um item dividido entre várias OS, departamento ou estoque geral — 1ª parte*
+No pedido, um item pode ser dividido entre destinos (ex.: 40 kg para uma OS, 30 kg para outra, 30 kg para o estoque), com o custo de cada parte. O fornecedor continua recebendo um item só.
+Tempo estimado: *2h*
+
+*18. Um item dividido entre destinos — 2ª parte*
+No recebimento, o Almoxarifado vê a divisão e o material vai para o destino certo.
+Tempo estimado: *2h*
+
+*19. Peças e kg no mesmo item*
+O item passa a guardar a quantidade em peças e o peso em kg ao mesmo tempo. Depende de saber em qual das duas o preço é cobrado.
+Tempo estimado: *2h*
+
+*Total estimado: 29h*
+_Os itens 1 a 3 começam primeiro. A previsão de entrega por item fica de fora, porque a entrega continua uma só para o pedido inteiro._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
