@@ -62,6 +62,9 @@
  *      `POST /api/compras/pedidos` **nao tem campo de numero na entrada** (mandar `numero` no
  *      payload e ignorado, e ha cenario congelando isso), entao nao existe escolha humana a ser
  *      reescrita pelo retry. `cotacoes.numero` continua fora, e continua DIGITADO.
+ *   3. (Etapa 318) O item 2 DEIXOU de valer: o pedido de compra nao chama mais `inserirComNumeroUnico` — o numero
+ *      dele virou sequencial de 6 digitos (`inserirComNumeroSequencial` em `pedidoCompraService`), que so reaproveita
+ *      daqui `RE_COLISAO_NUMERO` e `NUMERO_TENTATIVAS`. Os quatro documentos do almoxarifado seguem com este gerador.
  */
 
 /** Tentativas de INSERT com numero novo antes de desistir (RN-04). */

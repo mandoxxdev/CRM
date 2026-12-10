@@ -12,7 +12,7 @@
  *
  * ⚠️ O QUE MUDOU EM RELAÇÃO À ETAPA 32 (`b3abc723`), e por quê:
  * - `proximo_numero` SAIU: era o número DIGITADO da 32, e desde a Etapa 38 o número do pedido é
- *   GERADO pelo servidor (`PC-…`, B19). Sugerir um número que ninguém digita confundiria a tela.
+ *   GERADO pelo servidor (`PC-…`, B19; desde a Etapa 318, `000123`, sequencial). Sugerir um número que ninguém digita confundiria a tela.
  * - As chaves ganharam os nomes do contrato congelado da Etapa 39 (`frete_modalidades`,
  *   `condicoes_pagamento`, `vias_transporte`, `ipi_sugerido`) — plural para a lista, singular era o
  *   nome da COLUNA. `total_materiais` também saiu: a tela de pedido da 38 já tem a busca própria

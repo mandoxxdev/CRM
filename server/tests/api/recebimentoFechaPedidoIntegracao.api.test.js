@@ -135,7 +135,7 @@ function diasDeHoje(n) {
     });
     // Passo 2 — o pedido NASCE da cotacao (a porta da Etapa 41), nao de um INSERT a mao.
     PEDIDO = await cotacaoService.gerarPedidoDaCotacao(db, COTACAO.id, ADMIN);
-    assert.ok(/^PC-[A-Z0-9]+$/.test(PEDIDO.numero), `numero fora do molde gerado: ${PEDIDO.numero}`);
+    assert.ok(/^[0-9]{6}$/.test(PEDIDO.numero), `numero fora do molde gerado: ${PEDIDO.numero}`);
     // A previsao vencida entra pela porta de edicao do pedido (o pedido gerado nasce sem ela), que e
     // o gesto real do comprador depois de negociar o prazo.
     assert.strictEqual((await request(app).patch(`/api/compras/pedidos/${PEDIDO.id}/status`)

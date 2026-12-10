@@ -126,7 +126,7 @@ const fkCheck = (db) => dbAll(db, 'PRAGMA foreign_key_check');
     assert.strictEqual((await dbGet(db, 'SELECT COUNT(*) AS n FROM pedidos_compra WHERE id = ?', [p.id])).n, 0, 'cabecalho apagado');
     assert.deepStrictEqual(await fkCheck(db), []);
     const p2 = await gerar(c.id);
-    assert.ok(/^PC-/.test(p2.numero) && p2.numero !== p.numero, 'ciclo gerar -> excluir -> gerar com FK ON');
+    assert.ok(/^[0-9]{6}$/.test(p2.numero) && p2.numero !== p.numero, 'ciclo gerar -> excluir -> gerar com FK ON');
     assert.deepStrictEqual(await fkCheck(db), []);
   });
   await test('(2) excluirCotacao com itens sob FK ON: controle positivo (DELETE cru da cotacao com itens FALHA), depois o servico resolve, 0 itens_cotacao, foreign_key_check vazio', async () => {

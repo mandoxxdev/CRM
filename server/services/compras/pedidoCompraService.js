@@ -26,6 +26,8 @@
  *    apagar em silencio faria o proximo leitor confiar nela de novo.
  *    Descartado: `numero` digitado com 409 na colisao (devolve ao comprador um erro que ele nao
  *    tem como resolver sozinho e reintroduz a colisao que a Etapa 31 fechou).
+ *    ⚠️ Etapa 318: o numero continua GERADO, mas deixou de vir de `inserirComNumeroUnico` (era `PC-` +
+ *    carimbo + aleatorios ate aqui): agora e a sequencia de 6 digitos de `inserirComNumeroSequencial` (abaixo).
  *
  * 2. **`valor_total` e DERIVADO**, num `UPDATE` apos os itens. A lista de Compras mostra esse
  *    numero em destaque; aceita-lo do payload faria a tela exibir um total que nao bate com item
@@ -109,7 +111,7 @@ const { dbRun, dbGet, dbAll } = require('../almoxarifado/db');
 const {
   extrairDoRow, normalizarChavesDaLinha, valorCruDoRow, numeroDaPlanilha, dataDaPlanilha,
 } = require('./planilhaCompras');
-const { inserirComNumeroUnico } = require('../almoxarifado/numeroDoc');
+const { RE_COLISAO_NUMERO, NUMERO_TENTATIVAS } = require('../almoxarifado/numeroDoc');
 const purchaseService = require('../almoxarifado/purchaseService');
 const { can, getPerfilFromUser } = require('../almoxarifado/permissions');
 const { registrarAuditoria } = require('../almoxarifado/audit');
@@ -123,6 +125,74 @@ const { condicaoDeBusca } = require('../buscaSemCaixa');
 
 /** Molde de erro traduzido (mesmo `erro()` dos servicos do almoxarifado: a rota le `.status`). */
 const erro = (msg, status = 400) => Object.assign(new Error(msg), { status });
+
+/**
+ * Etapa 318 (item 11 da estimativa de 10/12; B125) — NUMERO DO PEDIDO SO COM DIGITOS, sequencial: `000001`,
+ * `000002`… Pedido do Compras (03/12): trocar o `PC-` + carimbo base36 + 8 aleatorios (da Etapa 31, via
+ * `inserirComNumeroUnico`) por um numero que a pessoa le e dita.
+ *
+ * - RN-318.01 (formato): `padStart(6, '0')` — 6 digitos com zeros a esquerda; passou de 999999, vira 7 digitos
+ *   (nada fatia o numero por posicao).
+ * - RN-318.02 (de onde parte): `n = 1 + MAIOR( maior numero so de digitos ja gravado, quantos pedidos tem numero
+ *   antigo )`. "Numero so de digitos" = so `0-9`, com 6 ou mais (o `GLOB`); o `PC-…` nao conta como numero, conta
+ *   como pedido que ja existe — assim a sequencia CONTINUA depois dos pedidos antigos (com 40 `PC-…` o primeiro
+ *   novo e `000041`) e os numeros 1..40 ficam livres para numerar os antigos pela ordem de criacao, se o Compras
+ *   pedir (B125: descartado renumerar agora, porque `recebimentos_material_almoxarifado.pedido_compra_numero`
+ *   guarda o `numero` como TEXTO e o papel de quem ja recebeu ficaria com outro numero).
+ * - RN-318.03 (sem repetir, nem depois de apagar): o ultimo numero entregue fica guardado em
+ *   `numeracao_sequencial` (`chave = 'pedido_compra'`, tabela criada aqui na primeira vez, `CREATE TABLE IF NOT
+ *   EXISTS` — molde do `ensureSetoresRequisicao`), e o proximo sai de UM `UPDATE … RETURNING` (um comando SQLite e
+ *   atomico: dois pedidos juntos nunca levam o mesmo). O `MAIOR(…)` da RN-318.02 entra no mesmo `UPDATE`, entao o
+ *   contador nunca fica abaixo do que ja esta gravado. Sem o contador (so `MAX(numero)+1`), apagar pelo `DELETE` o
+ *   pedido de numero mais alto devolvia o numero dele ao proximo — medido: 3 arquivos de teste que excluem e geram
+ *   de novo da cotacao ficaram vermelhos.
+ * - RN-318.04 (cinto): o `UNIQUE` de `numero` segue valendo; colisao -> pega o proximo, ate `NUMERO_TENTATIVAS`, com a
+ *   regua estreita da Etapa 31 (`RE_COLISAO_NUMERO`). Se o `INSERT` falhar por outro motivo, o numero e devolvido ao
+ *   contador quando ninguem pegou outro depois (`WHERE ultimo = n`) — senao fica um buraco, nunca repeticao.
+ * - O `numero` antigo dos `PC-…` NAO muda: a busca, o recebimento e os avisos continuam achando-os como antes.
+ */
+const CHAVE_NUMERACAO = 'pedido_compra';
+const NUMERO_SO_DIGITOS_SQL = `(numero GLOB '[0-9][0-9][0-9][0-9][0-9][0-9]*' AND numero NOT GLOB '*[^0-9]*')`;
+const PISO_DA_SEQUENCIA_SQL = `MAX(
+    COALESCE((SELECT MAX(CAST(numero AS INTEGER)) FROM pedidos_compra WHERE ${NUMERO_SO_DIGITOS_SQL}), 0),
+    (SELECT COUNT(*) FROM pedidos_compra WHERE numero IS NULL OR NOT ${NUMERO_SO_DIGITOS_SQL})
+  )`;
+const tabelasDeNumeracaoProntas = new WeakSet();
+
+async function proximoNumeroDoPedido(db) {
+  if (!tabelasDeNumeracaoProntas.has(db)) {
+    await dbRun(db, `CREATE TABLE IF NOT EXISTS numeracao_sequencial (
+      chave TEXT PRIMARY KEY,
+      ultimo INTEGER NOT NULL DEFAULT 0,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`);
+    tabelasDeNumeracaoProntas.add(db);
+  }
+  await dbRun(db, 'INSERT OR IGNORE INTO numeracao_sequencial (chave, ultimo) VALUES (?, 0)', [CHAVE_NUMERACAO]);
+  const linha = await dbGet(db, `UPDATE numeracao_sequencial
+    SET ultimo = MAX(ultimo, ${PISO_DA_SEQUENCIA_SQL}) + 1, updated_at = CURRENT_TIMESTAMP
+    WHERE chave = ? RETURNING ultimo`, [CHAVE_NUMERACAO]);
+  return Number(linha.ultimo);
+}
+
+/** Insere o cabecalho com o proximo numero da sequencia; devolve `{ numero, resultado }` (o numero que FICOU). */
+async function inserirComNumeroSequencial(db, colunas, valores) {
+  const sql = `INSERT INTO pedidos_compra (${colunas.join(', ')}) VALUES (${colunas.map(() => '?').join(', ')})`;
+  for (let tentativa = 1; tentativa <= NUMERO_TENTATIVAS; tentativa += 1) {
+    const n = await proximoNumeroDoPedido(db);
+    const numero = String(n).padStart(6, '0');
+    try {
+      const resultado = await dbRun(db, sql, [numero, ...valores.slice(1)]); // colunas[0] e `numero` (criarPedido)
+      return { numero, resultado };
+    } catch (e) {
+      if (RE_COLISAO_NUMERO.test(String((e && e.message) || ''))) continue;
+      await dbRun(db, 'UPDATE numeracao_sequencial SET ultimo = ultimo - 1 WHERE chave = ? AND ultimo = ?', [CHAVE_NUMERACAO, n])
+        .catch(() => {});
+      throw e;
+    }
+  }
+  throw erro('Não foi possível gerar um número único para o pedido de compra', 500);
+}
 
 /**
  * 403 no MESMO shape de `requirePermission` (`permissions.js`): `{ error, acao, perfil }`.
@@ -809,13 +879,10 @@ async function criarPedido(db, dados, user) {
     colunas.push(col); valores.push(valor);
   }
 
-  // O `numero` e gerado DENTRO do retry (Etapa 31): o `fn` contem APENAS o INSERT do cabecalho, e
-  // nada e escrito entre a geracao e ele — se o UNIQUE recusar, a tentativa seguinte repete o
-  // INSERT inteiro com numero novo, e repetir os itens aqui gravaria linha duplicada.
-  const { numero, resultado } = await inserirComNumeroUnico(db, 'PC', async (numeroGerado) => {
-    valores[0] = numeroGerado;
-    return dbRun(db, `INSERT INTO pedidos_compra (${colunas.join(', ')}) VALUES (${colunas.map(() => '?').join(', ')})`, valores);
-  });
+  // Etapa 318 (RN-318.01 a .04): o `numero` e o proximo da sequencia de 6 digitos, tirado do contador
+  // `numeracao_sequencial` por um `UPDATE … RETURNING` (um comando so: dois pedidos juntos nunca levam o mesmo). O retry
+  // segue repetindo APENAS o INSERT do cabecalho: repetir os itens aqui gravaria linha duplicada.
+  const { numero, resultado } = await inserirComNumeroSequencial(db, colunas, valores);
   const pedidoId = resultado.lastID;
 
   // ⚠️ O LACO QUE A ETAPA INTEIRA EXISTE PARA GARANTIR (vive em `inserirLinhasDoPedido` desde a
@@ -1181,11 +1248,11 @@ async function buscarMateriais(db, search) {
  * acontecer. Esta funcao recebe a planilha inteira (ja em JSON) e cria **um pedido por ordem**.
  *
  * ⚠️ CADA GRUPO PASSA PELO MESMO `criarPedido` DA TASK 2, nunca por `INSERT` direto. E exigencia
- * de escopo e tem consequencia medida: e `criarPedido` quem gera o `numero` (`PC-…`), deriva
+ * de escopo e tem consequencia medida: e `criarPedido` quem gera o `numero` (`000123`; `PC-…` ate a 318), deriva
  * `valor_total`, copia `codigo`/`descricao`/`unidade` do material e deixa `quantidade_recebida`
  * nascer 0 pelo DEFAULT. Um `INSERT` na rota daria uma SEGUNDA regra de criacao de pedido, e a
  * primeira edicao as separaria — com a importada sendo a que ninguem olha. O cenario (2) do teste
- * afirma `/^PC-/` e `valor_total` = soma justamente para que essa separacao derrube a suite.
+ * afirma o numero de 6 digitos (era `/^PC-/` ate a Etapa 318) e `valor_total` = soma justamente para que essa separacao derrube a suite.
  *
  * ⚠️ A ENTRADA E JSON, NAO `.xlsx` — e o precedente medido desta base: quem le o arquivo e o
  * NAVEGADOR (`XLSX.read` em `client/src/components/ItensFornecedor.js`, que monta `{ linhas }` e

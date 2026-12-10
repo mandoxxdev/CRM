@@ -595,7 +595,7 @@ app.put('/api/compras/cotacoes/:id', authenticateToken, checkModulePermission('c
     catch (e) { respondeErro(res, e); }
   });
 // Etapa 41 (RN-F07…F11): a conversao. Sem corpo — tudo vem da cotacao; o servico chama
-// `pedidoCompraService.criarPedido` (numero PC- gerado, total derivado, resolverItens), grava o vinculo
+// `pedidoCompraService.criarPedido` (numero gerado — sequencial de 6 digitos desde a Etapa 318, total derivado, resolverItens), grava o vinculo
 // e devolve o pedido relido. 201 como o POST de pedido. `req.user` vai para `criarPedido` (o gate de
 // `gerenciar_reposicao` nao dispara: a conversao nao manda `solicitacao_id`).
 app.post('/api/compras/cotacoes/:id/gerar-pedido', authenticateToken, checkModulePermission('compras'), async (req, res) => {

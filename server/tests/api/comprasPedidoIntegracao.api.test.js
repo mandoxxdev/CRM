@@ -214,7 +214,7 @@ const semPermissao = (perfil) => 'Autorizar recebimento acima do pedido exige a 
     // passo 1 — POST /api/compras/pedidos: fornecedor + 1 item de 10 a 7 -> 201 com numero PC-…
     PEDIDO = await novoPedidoPelaRota([{ material_id: MAT.id, quantidade: 10, valor_unitario: 7 }]);
     assert.ok(PEDIDO.id, 'a resposta do POST tem de trazer o id do pedido');
-    assert.match(PEDIDO.numero || '', /^PC-[0-9A-Z]+$/, `numero fora do formato: ${PEDIDO.numero}`);
+    assert.match(PEDIDO.numero || '', /^[0-9]{6}$/, `numero fora do formato: ${PEDIDO.numero}`);
     [LINHA] = await idsDasLinhas(PEDIDO.id);
     assert.ok(LINHA, 'o 201 nao prova nada: a LINHA do item tem de existir no banco');
 
@@ -491,7 +491,7 @@ const semPermissao = (perfil) => 'Autorizar recebimento acima do pedido exige a 
       itens: [{ material_id: mat.id, quantidade: 8, valor_unitario: 3 }],
     }, ADMIN);
     assert.ok(pedido.id, 'criarPedido pelo servico tem de resolver com o pedido');
-    assert.match(pedido.numero || '', /^PC-[0-9A-Z]+$/, `numero fora do formato: ${pedido.numero}`);
+    assert.match(pedido.numero || '', /^[0-9]{6}$/, `numero fora do formato: ${pedido.numero}`);
     const linhas = await dbAll(db, `SELECT id, material_id, codigo, descricao, quantidade,
       valor_unitario, unidade, quantidade_recebida FROM itens_pedido_compra WHERE pedido_id = ?`, [pedido.id]);
     assert.strictEqual(linhas.length, 1, `esperava 1 linha gravada, vieram ${linhas.length}`);

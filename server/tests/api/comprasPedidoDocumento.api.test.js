@@ -110,7 +110,7 @@ const NAO_ENCONTRADO = 'Pedido de compra não encontrado';
     const r = await post(corpoPedido(matA));
     assert.strictEqual(r.status, 201, JSON.stringify(r.body));
     criadoId = r.body.id;
-    assert.ok(/^PC-/.test(r.body.numero), 'o numero continua GERADO (B19)');
+    assert.ok(/^[0-9]{6}$/.test(r.body.numero), 'o numero continua GERADO (B19)');
     // 13 x 2,191 = 28,48 e 2 x 85,11 = 170,22 -> 198,70; IPI 6,5% = 1,85 + 11,06 = 12,91
     assert.strictEqual(r.body.totais.total_produtos, 198.70);
     assert.strictEqual(r.body.totais.total_ipi, 12.91);
@@ -513,7 +513,7 @@ const NAO_ENCONTRADO = 'Pedido de compra não encontrado';
       const r = await aux(criadoId);
       assert.strictEqual(r.status, 200, JSON.stringify(r.body));
       assert.strictEqual(r.body.id, criadoId);
-      assert.ok(/^PC-/.test(r.body.numero));
+      assert.ok(/^[0-9]{6}$/.test(r.body.numero));
       assert.strictEqual(r.body.data_pedido, '2025-12-16');
       assert.strictEqual(r.body.previsao_entrega, '2025-12-18');
       assert.strictEqual(r.body.fornecedor.nome, 'TECNOPAR FIXADORES LTDA');

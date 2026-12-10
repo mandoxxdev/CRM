@@ -1,6 +1,6 @@
 /**
  * Etapa 41, Task 2 — a CONVERSAO: `POST /api/compras/cotacoes/:id/gerar-pedido` (RN-F07…RN-F12,
- * RN-F15). O servico chama `pedidoCompraService.criarPedido` (numero `PC-` gerado, total derivado,
+ * RN-F15). O servico chama `pedidoCompraService.criarPedido` (numero gerado — 6 digitos desde a Etapa 318, total derivado,
  * `resolverItens`), grava `cotacoes.pedido_id` + `status = 'aprovado'` e devolve o pedido relido.
  *
  * ⚠️ O (10) afirma que EXCLUIR o pedido gerado LIBERA a cotacao (`pedido_id` volta a NULL,
@@ -51,11 +51,11 @@ const ADMIN = { id: 101, nome: 'Admin E41 T2 Gerar', role: 'admin', is_superadmi
   const contaOrfaos = async () => (await dbGet(db,
     'SELECT COUNT(*) AS n FROM pedidos_compra WHERE id NOT IN (SELECT pedido_id FROM cotacoes WHERE pedido_id IS NOT NULL)')).n;
 
-  await test('(1) RN-F07 gerar -> 201 pedido PC-, total = soma, 2 linhas com codigo/descricao/unidade e recebida 0; cotacao ganha pedido_id e status aprovado; cabecalho: observacoes da cotacao, status pendente, previsao_entrega null', async () => {
+  await test('(1) RN-F07 gerar -> 201 pedido com numero de 6 digitos, total = soma, 2 linhas com codigo/descricao/unidade e recebida 0; cotacao ganha pedido_id e status aprovado; cabecalho: observacoes da cotacao, status pendente, previsao_entrega null', async () => {
     const c = await cotar([{ material_id: mA, quantidade: 2, valor_unitario: 10 }, { material_id: mB, quantidade: 1, valor_unitario: 5 }], { status: 'em_analise', observacoes: 'frete incluso E41' });
     const r = await gerar(c.id);
     assert.strictEqual(r.status, 201, JSON.stringify(r.body));
-    assert.ok(/^PC-/.test(r.body.numero), r.body.numero);
+    assert.ok(/^[0-9]{6}$/.test(r.body.numero), r.body.numero);
     assert.strictEqual(r.body.valor_total, 25);
     assert.strictEqual(r.body.fornecedor_id, fA);
     assert.deepStrictEqual(r.body.itens.map((i) => [i.material_id, i.quantidade, i.valor_unitario, i.codigo, i.quantidade_recebida]),
@@ -133,7 +133,7 @@ const ADMIN = { id: 101, nome: 'Admin E41 T2 Gerar', role: 'admin', is_superadmi
   await test('(8) pelo SERVICO: gerarPedidoDaCotacao direto produz o mesmo pedido que a rota', async () => {
     const c = await cotar([{ material_id: mB, quantidade: 3, valor_unitario: 2 }]);
     const p = await cotacaoService.gerarPedidoDaCotacao(db, c.id, ADMIN);
-    assert.ok(/^PC-/.test(p.numero)); assert.strictEqual(p.valor_total, 6);
+    assert.ok(/^[0-9]{6}$/.test(p.numero)); assert.strictEqual(p.valor_total, 6);
     assert.strictEqual((await get(c.id)).body.pedido_id, p.id);
     let e; try { await cotacaoService.gerarPedidoDaCotacao(db, c.id, ADMIN); } catch (x) { e = x; }
     assert.strictEqual(e && e.status, 409);
@@ -174,7 +174,7 @@ const ADMIN = { id: 101, nome: 'Admin E41 T2 Gerar', role: 'admin', is_superadmi
     const codigos = rs.map((r) => r.status);
     assert.deepStrictEqual([...codigos].sort(), [201, 409, 409, 409, 409, 409], `status: ${codigos.join(',')}`);
     const vencedor = rs.find((r) => r.status === 201).body;
-    assert.ok(/^PC-/.test(vencedor.numero), vencedor.numero);
+    assert.ok(/^[0-9]{6}$/.test(vencedor.numero), vencedor.numero);
     for (const r of rs.filter((x) => x.status === 409)) {
       assert.strictEqual(r.body.error, `Cotação ${c.numero} já gerou o pedido ${vencedor.numero}`, JSON.stringify(r.body));
     }

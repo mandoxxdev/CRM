@@ -103,7 +103,7 @@ const contarPedidos = async (db) => (await dbGet(db, 'SELECT COUNT(*) as n FROM 
     }));
     assert.strictEqual(r.status, 201, `esperava 201, veio ${r.status} ${JSON.stringify(r.body)}`);
     assert.ok(r.body.id, 'resposta sem id do pedido');
-    assert.match(r.body.numero || '', /^PC-[0-9A-Z]+$/, `numero fora do formato: ${r.body.numero}`);
+    assert.match(r.body.numero || '', /^[0-9]{6}$/, `numero fora do formato: ${r.body.numero}`);
 
     // O QUE MEDE O DANO: o 201 nao prova nada; a contagem de linhas prova.
     const linhas = await dbAll(db, 'SELECT * FROM itens_pedido_compra WHERE pedido_id = ? ORDER BY id', [r.body.id]);
@@ -147,7 +147,7 @@ const contarPedidos = async (db) => (await dbGet(db, 'SELECT COUNT(*) as n FROM 
     const r = await request(app).post('/api/compras/pedidos').send(payloadValido({ numero: 'EU-ESCOLHI' }));
     assert.strictEqual(r.status, 201, `esperava 201, veio ${r.status} ${JSON.stringify(r.body)}`);
     assert.notStrictEqual(r.body.numero, 'EU-ESCOLHI', 'o numero do payload venceu o do servidor');
-    assert.match(r.body.numero || '', /^PC-[0-9A-Z]+$/, `numero fora do formato: ${r.body.numero}`);
+    assert.match(r.body.numero || '', /^[0-9]{6}$/, `numero fora do formato: ${r.body.numero}`);
     const gravado = await dbGet(db, 'SELECT numero FROM pedidos_compra WHERE id = ?', [r.body.id]);
     assert.strictEqual(gravado.numero, r.body.numero, 'o numero devolvido nao e o gravado');
 

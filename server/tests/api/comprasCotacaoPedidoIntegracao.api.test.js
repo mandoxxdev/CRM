@@ -67,7 +67,7 @@ const SETE = { razao_social: 'Integração E41', nome_fantasia: '', cnpj: '', co
     assert.strictEqual(c.itens.length, 2);
     const g = await gerar(c.id);
     assert.strictEqual(g.status, 201, JSON.stringify(g.body));
-    assert.ok(/^PC-/.test(g.body.numero), g.body.numero);
+    assert.ok(/^[0-9]{6}$/.test(g.body.numero), g.body.numero);
     assert.strictEqual(g.body.observacoes, 'frete incluso');
     assert.strictEqual(g.body.fornecedor_id, fId);
     // o pedido gerado e um pedido NORMAL: lista de Compras e aux do recebimento da Etapa 37
@@ -119,7 +119,7 @@ const SETE = { razao_social: 'Integração E41', nome_fantasia: '', cnpj: '', co
     assert.strictEqual(c.valor_total, 13);
     assert.strictEqual(c.itens.length, 2);
     const p = await cotacaoService.gerarPedidoDaCotacao(db, c.id, ADMIN);
-    assert.ok(/^PC-/.test(p.numero), p.numero);
+    assert.ok(/^[0-9]{6}$/.test(p.numero), p.numero);
     assert.strictEqual(p.valor_total, 13);
     assert.strictEqual(p.observacoes, 'pelo servico');
     // a ROTA le o MESMO pedido que o servico devolveu

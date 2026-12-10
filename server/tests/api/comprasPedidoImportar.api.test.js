@@ -210,8 +210,8 @@ const AVISO_DATA_PEDIDO = 'data do pedido não reconhecida (use AAAA-MM-DD ou DD
     // O NUMERO VEM DO SERVICO (`inserirComNumeroUnico(db, 'PC', …)`), nao da planilha — e os dois
     // sao DIFERENTES: e a prova de que houve duas insercoes de cabecalho, nao uma reaproveitada.
     const [a, b] = r.body.pedidos;
-    assert.ok(/^PC-/.test(a.numero), `numero fora do padrao PC-: ${a.numero}`);
-    assert.ok(/^PC-/.test(b.numero), `numero fora do padrao PC-: ${b.numero}`);
+    assert.ok(/^[0-9]{6}$/.test(a.numero), `numero fora do padrao de 6 digitos: ${a.numero}`);
+    assert.ok(/^[0-9]{6}$/.test(b.numero), `numero fora do padrao de 6 digitos: ${b.numero}`);
     assert.notStrictEqual(a.numero, b.numero, 'os dois pedidos sairam com o MESMO numero');
 
     const cabA = await cabecalho(a.id);

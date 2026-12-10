@@ -137,8 +137,8 @@ function diasDeHoje(n) {
 
   /**
    * O pedido nasce pelo SERVICO REAL. Devolve o objeto relido (com `itens`, cada um com `id`), e o
-   * `numero` e o GERADO por `inserirComNumeroUnico` — `PC-<carimbo base36><8 aleatorios>`, longo o
-   * bastante para que o `?search=` (que e `numero LIKE '%x%'`) case exatamente um pedido.
+   * `numero` e o GERADO pelo servico — desde a Etapa 318 o sequencial de 6 digitos (`000003`; era `PC-<carimbo
+   * base36><8 aleatorios>`); inteiro, o `?search=` (que e `numero LIKE '%x%'`) ainda casa exatamente um pedido.
    */
   async function novoPedidoPeloServico({ previsao, status = 'pendente', quantidade = 10 }) {
     const mat = await novoMaterial();
@@ -204,7 +204,7 @@ function diasDeHoje(n) {
     assert.ok(HIST.id, `criarPedido tinha de resolver com o pedido: ${JSON.stringify(HIST)}`);
     // O `numero` e o que o assunto do e-mail do BLOCO C afirma — um INSERT a mao o deixaria a
     // cargo do fixture e o BLOCO C mediria a propria string que ele escreveu.
-    assert.ok(/^PC-[A-Z0-9]+$/.test(HIST.numero), `numero fora do molde gerado: ${HIST.numero}`);
+    assert.ok(/^[0-9]{6}$/.test(HIST.numero), `numero fora do molde gerado: ${HIST.numero}`);
     assert.strictEqual(HIST.previsao_entrega, PREVISAO_HIST, JSON.stringify(HIST));
     assert.strictEqual(HIST.status, 'pendente', JSON.stringify(HIST));
     assert.strictEqual(HIST.itens.length, 1, `o pedido nasceu sem linha: ${JSON.stringify(HIST.itens)}`);
