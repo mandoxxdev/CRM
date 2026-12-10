@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 319 entregue (item 12 da estimativa):** cada pedido de compra
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 320 entregue (item 13 da estimativa):** só o **administrador do Compras** (ou do sistema) põe o pedido de compra
+> em *Aprovado* ou *Rejeitado*; quem não aprova não vê as duas opções e, por fora, leva a recusa; o pedido rejeitado abre com o aviso para
+> corrigir e voltar a *Pendente* (B127; quem aprova ainda é pergunta, D-320). Próximo: item 14 (rascunho salvo sozinho). Antes: **2026-12-10 — Etapa 319 entregue (item 12 da estimativa):** cada pedido de compra
 > mostra o **histórico de alterações** no próprio formulário — o que mudou, quem mudou, a data e a hora; criar, editar e excluir passam a
 > deixar registro, e salvar sem mudar nada não deixa (B126). Próximo: item 13 (aprovação só por quem tem autorização). Antes: **2026-12-10 — Etapa 318 entregue (item 11 da estimativa):** o pedido de compra novo ganha
 > **número só com dígitos, em sequência** (`000001`, `000002`…), continuando depois dos pedidos que já existiam; os antigos mantêm o número
@@ -942,6 +944,24 @@
   atual). **Não registrado:** ordem dos itens, peso, código do fornecedor e o retrato fiscal do fornecedor. **Reversível:** tirar as três
   chamadas de `pedidoCompraService` e o bloco do formulário; as linhas gravadas ficam na Auditoria. `257df5cd`.
 
+- **B127 — 10/12/2026 (Etapa 320): aprovar/rejeitar o pedido de compra só pelo administrador do Compras ou do sistema, pelas portas que já
+  existem.** Item 13 do pedido do Compras de 03/12 (*"só quem tiver a autorização aprova o pedido; pedido recusado volta para correção"*).
+  Ninguém respondeu **quem aprova** (D-320). Escolhido: a mesma régua de quem cadastra material no Compras (Etapa 193) —
+  `admin_modulos` com `'compras'` (`isModuleAdmin`, que também aceita o superadmin) ou administrador do sistema (`isSystemAdmin`), em
+  `services/compras/aprovacaoDoPedido.js` (`podeAprovarPedido`). As três portas que gravam status (`POST`, `PUT`, `PATCH /status`) recusam
+  com **403** *"Só quem aprova pedidos de compra (administrador do Compras) pode aprovar ou recusar."* **mudar** para `aprovado`/`rejeitado`
+  a quem não passa, antes de qualquer escrita (molde: `assertNaoCancelaSemMotivo` da 317). Reescrever o status gravado passa (o formulário
+  do pedido aprovado manda `aprovado` de volta; sem isso só quem aprova editaria o pedido aprovado); sair de `aprovado`/`rejeitado` passa
+  (o rejeitado volta para `pendente` pelo comprador = "volta para correção"). Cotação → pedido e importação chamam `criarPedido` sem status
+  (nascem `pendente`); o recebimento grava `recebido` direto — nada disso passa pela régua. `minhas-permissoes` do Compras ganha
+  `aprovar_pedido` (fora de `ACOES_DO_CADASTRO`, que segue sendo a porta do cadastro); a tela esconde *Aprovado*/*Rejeitado* de quem não
+  aprova (menos o status gravado) e falha aberta. O histórico (319) rotula *Pedido aprovado*/*Pedido rejeitado*. **Descartado:** rotas
+  próprias `POST /:id/aprovar` e `/rejeitar { motivo }` com botões (o desenho sugerido no plano da 319 — maior, e o select já é o gesto da
+  tela; fica para quando a empresa disser quem aprova); motivo obrigatório na recusa (vai em *Observações*, que o histórico já registra);
+  editar o pedido aprovado devolvê-lo a `pendente` (bloquearia correções simples; ver D-320); marca d'água "não aprovado" na prévia/PDF (o
+  documento já mostra a *Situação*, e o template tem invariantes de paginação). **Reversível:** trocar `podeAprovarPedido` (outra régua) ou
+  tirar as três chamadas de `assertSoQuemAprova`. `3519425d`.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -976,6 +996,9 @@
   (`000001` em diante — os números estão reservados), com o código antigo guardado e buscável? Hoje mantêm o `PC-…`, porque o recebimento
   e o papel já enviado ao fornecedor citam esse código.
 
+- **D-320** — Para o Compras (Etapa 320, B127): **quem aprova** o pedido de compra? Hoje é o administrador do Compras (a marca no cadastro
+  do usuário) ou do sistema. E, depois de aprovado, **editar** o pedido (preço, quantidade, fornecedor) deve devolvê-lo para nova
+  aprovação? Hoje não devolve: o pedido continua aprovado. Também não é obrigatório passar pela aprovação antes de *Enviado*.
 ### G. Dívidas conhecidas, declaradas
 - **G1 — corrigido na Etapa 100 (`f8033192`).** O `DELETE` genérico de `/api/compras/:tipo/:id`
   sombreava `grupos` (400 'Tipo inválido'): o botão "Remover grupo" nunca removia. A rota de grupos subiu
@@ -1130,6 +1153,65 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+
+## Etapa 320 — Aprovação do pedido de compra só por quem aprova (2026-12-10)
+
+**Em uma frase.** Só o administrador do Compras (ou do sistema) põe o pedido de compra em *Aprovado* ou *Rejeitado*; o pedido rejeitado
+volta para o comprador corrigir e pedir nova aprovação.
+
+### O que há de novo (visível para o usuário)
+- **Compras → Pedidos → Novo Pedido ou lápis:** para quem não aprova, o campo **Status** não oferece mais *Aprovado* nem *Rejeitado*, e
+  embaixo dele aparece: *"Aprovar ou rejeitar é só para quem aprova pedidos de compra (administrador do Compras)."* Quem aprova vê as duas
+  opções como antes.
+- O pedido **já aprovado** continua abrindo com *Aprovado* no campo para todo o Compras: dá para editar e salvar sem mudar o status.
+- O pedido **rejeitado** abre com o aviso *"Pedido rejeitado — corrija o que for preciso e volte o status para Pendente para pedir nova
+  aprovação."*
+- No **Histórico de alterações** do pedido, a aprovação aparece como *Pedido aprovado* e a recusa como *Pedido rejeitado*, com quem fez e
+  quando; o motivo da recusa vai em *Observações* e aparece no mesmo registro.
+
+### Por baixo do capô
+- As três formas de gravar o status (criar, salvar o pedido e a troca só do status) recusam a mudança para *Aprovado* ou *Rejeitado* de
+  quem não aprova, com a mensagem *"Só quem aprova pedidos de compra (administrador do Compras) pode aprovar ou recusar."* — nada é
+  gravado.
+- Quem aprova: o administrador do módulo Compras (marcado no cadastro do usuário) e os administradores do sistema — a mesma regra de quem
+  cadastra material no Compras (B127).
+- Continuam como antes: o pedido gerado da cotação e o importado da planilha (nascem *Pendente*), o fechamento automático em *Recebido*
+  pelo recebimento do almoxarifado e os status depois da aprovação (*Enviado*, *Recebido*).
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Qualquer pessoa do Compras marcava o pedido como *Aprovado* | Só o administrador do Compras (ou do sistema) aprova ou rejeita |
+| O pedido rejeitado não dizia o que fazer | Abre com o aviso: corrigir e voltar para *Pendente* |
+| A aprovação aparecia como *Status alterado* / *Pedido alterado* | Aparece como *Pedido aprovado* / *Pedido rejeitado* |
+
+### As regras, com o cenário exato
+- **Comprador sem a autorização escolhe Aprovado (pela tela antiga ou por fora) e salva** → recusa com a mensagem acima; o pedido fica como
+  estava.
+- **Administrador do Compras aprova** → *Aprovado*; o histórico mostra *Pedido aprovado* com o nome dele.
+- **Comprador edita a observação de um pedido aprovado** → salva; o pedido continua *Aprovado*.
+- **Administrador rejeita** → *Rejeitado*; o comprador abre, corrige, põe *Pendente* e salva → volta para a fila de aprovação; só o
+  administrador aprova de novo.
+- **Pedido aprovado recebido pelo almoxarifado** → fecha em *Recebido*, como antes.
+
+### Roteiro de teste manual (clicável)
+1. Entre com um usuário do Compras **sem** a marca de administrador do Compras → **Compras → Pedidos → Novo Pedido** → o **Status** não tem
+   *Aprovado* nem *Rejeitado*, e a frase de quem aprova aparece embaixo.
+2. Salve o pedido em *Pendente*.
+3. Entre como administrador do Compras (ou do sistema) → abra o pedido pelo **lápis** → **Status** *Rejeitado*, escreva o motivo em
+   **Observações** → **Salvar pedido**.
+4. Volte ao usuário do passo 1 → abra o pedido → aviso de pedido rejeitado → corrija, ponha *Pendente* → **Salvar pedido**.
+5. Como administrador, abra e ponha *Aprovado* → **Salvar pedido** → **Histórico de alterações**: *Pedido aprovado*, *Pedido alterado*,
+   *Pedido rejeitado*, *Pedido criado*.
+
+### O que a etapa NÃO cobre
+- Quem aprova é a regra provisória (administrador do Compras ou do sistema) — a empresa ainda não disse quem é (D-320).
+- Editar um pedido já aprovado **não** pede nova aprovação, nem quando muda preço ou quantidade (D-320).
+- Não há botões próprios *Aprovar*/*Recusar* nem motivo obrigatório na recusa: o motivo vai em *Observações*.
+- O documento do pedido (prévia e PDF) continua mostrando a **Situação** como já mostrava; não ganhou marca d'água de "não aprovado".
+- Um pedido pode ir de *Pendente* direto para *Enviado* sem passar pela aprovação (a ordem do fluxo não é obrigatória).
+- Os pedidos aprovados antes desta versão continuam aprovados.
 
 
 ## Etapa 319 — Histórico de alterações do pedido de compra (2026-12-10)

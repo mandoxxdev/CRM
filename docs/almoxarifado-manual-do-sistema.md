@@ -5046,6 +5046,7 @@ encontrado"*.
 | Valor unitário **negativo** | *"valor unitário do item não pode ser negativo"* |
 | **Status** fora dos sete valores | *"status do pedido inválido (use pendente, aprovado, rejeitado, em_analise, enviado, recebido ou cancelado)"* |
 | **Status** *Cancelado* escolhido por outro caminho que não o botão **Cancelar** (integração, ou o formulário aberto antes desta mudança) | *"Para cancelar, use o botão Cancelar e informe o motivo."* — e **nada** é gravado. Salvar um pedido que **já estava** cancelado, com o mesmo status, continua valendo |
+| **Status** *Aprovado* ou *Rejeitado* escolhido por quem não aprova pedidos de compra (por outro caminho, ou o formulário aberto antes desta mudança) | *"Só quem aprova pedidos de compra (administrador do Compras) pode aprovar ou recusar."* — e **nada** é gravado. Salvar um pedido que **já estava** aprovado (ou rejeitado), com o mesmo status, continua valendo (14b.4d) |
 | Cancelar **sem motivo**, ou com menos de 5 letras | *"Informe o motivo do cancelamento (pelo menos 5 caracteres)."* — na janela, que fica aberta |
 | Cancelar um pedido **já cancelado** (lista desatualizada, ou duas pessoas ao mesmo tempo) | *"Pedido de compra ⟨número⟩ já está cancelado"* — o motivo de quem cancelou primeiro fica |
 | **Data do pedido** que não seja uma data | *"data do pedido inválida (use AAAA-MM-DD)"* |
@@ -5178,6 +5179,7 @@ quem fez, e embaixo a lista do que mudou, no formato *"campo: antes → depois"*
 |---|---|---|
 | *Pedido criado* | ao salvar um pedido novo (pela tela, pela cotação ou pela importação de planilha) | número, fornecedor, quantidade de itens, valor total e status |
 | *Pedido alterado* | ao **Salvar pedido** depois de mudar alguma coisa | só o que mudou: fornecedor, OS, datas, status, observações, condições de entrega e pagamento, frete, desconto, ICMS ST; e, por item (pelo código do material), quantidade, preço unitário, IPI, OS do item, observação e NCM — *"Item ALM-0907 — quantidade: 2 → 5"*. Item novo: *"Item ⟨código⟩: incluído — quantidade …, preço unitário …"*; item tirado: *"… → retirado do pedido"* |
+| *Pedido aprovado* e *Pedido rejeitado* | ao salvar o pedido com o status *Aprovado* ou *Rejeitado* (14b.4d) | *"Status: antes → depois"* e o que mais mudou junto (o motivo da recusa, escrito em **Observações**) |
 | *Status alterado* | ao mudar o status de um pedido que já teve recebimento (14b.4b) | *"Status: antes → depois"* |
 | *Pedido cancelado* | ao cancelar pelo botão **Cancelar** (14b.4) | o status e o **Motivo** |
 | *Pedido fechado pelo recebimento* | quando a entrada da nota completa o pedido (14b.1b) | *"Status: … → Recebido"* |
@@ -5195,6 +5197,32 @@ Detalhes:
   vista na tela de **Auditoria** do almoxarifado (entidade *Pedido de compra*, ação *Exclusão*), onde também aparecem a criação
   (*Criação*) e as alterações (*Edição*).
 - Quem pode ver: quem abre o pedido (14b.8).
+
+### 14b.4d Aprovar ou rejeitar o pedido
+
+O pedido segue o caminho: o comprador cria e confere (status *Pendente* ou *Em Análise*), **quem aprova** põe *Aprovado* — ou
+*Rejeitado*, e o pedido volta para o comprador corrigir —, e depois vêm *Enviado* (mandado ao fornecedor) e *Recebido*.
+
+**Quem aprova:** o **administrador do Compras** (a marca "administrador" do módulo Compras no cadastro do usuário) e os administradores
+do sistema. Para os demais:
+
+- o campo **Status** do pedido não oferece *Aprovado* nem *Rejeitado*, e embaixo dele aparece *"Aprovar ou rejeitar é só para quem aprova
+  pedidos de compra (administrador do Compras)."*;
+- o pedido **já aprovado** continua mostrando *Aprovado*: dá para mudar outros campos e salvar, e ele continua aprovado; dá também para
+  passá-lo a *Enviado*;
+- se, por outro caminho, alguém que não aprova tentar pôr *Aprovado* ou *Rejeitado*, a recusa é *"Só quem aprova pedidos de compra
+  (administrador do Compras) pode aprovar ou recusar."* e nada é gravado.
+
+**Para aprovar:** abra o pedido pelo **lápis** → **Status** *Aprovado* → **Salvar pedido**. **Para rejeitar:** **Status** *Rejeitado*,
+escreva o motivo em **Observações** → **Salvar pedido**. O histórico (14b.4c) mostra *Pedido aprovado* ou *Pedido rejeitado*, com quem fez
+e quando.
+
+**Pedido rejeitado:** ao abrir, aparece *"Pedido rejeitado — corrija o que for preciso e volte o status para Pendente para pedir nova
+aprovação."* O comprador corrige, põe *Pendente* e salva; quem aprova abre e aprova de novo.
+
+O que **não** passa pela aprovação: o pedido gerado de uma cotação (14c.9) e o importado de planilha (14b.6) nascem *Pendente*; o
+fechamento em *Recebido* pelo recebimento do almoxarifado (14b.1b) acontece sozinho, aprovado ou não. Os pedidos aprovados antes desta
+regra continuam aprovados. O documento do pedido (14b.2c) mostra a **Situação** do jeito que está gravada.
 
 ### 14b.5 Fornecedor com pedido, cotação ou itens de preço não pode ser excluído
 
@@ -5314,12 +5342,15 @@ porque é coluna de leitura humana e a importação não a lê.
 
 ### 14b.8 Quem pode trabalhar com pedido de compra
 
-**Quem tem acesso ao módulo Compras faz tudo dentro dele**: criar, editar e excluir pedido,
+**Quem tem acesso ao módulo Compras faz quase tudo dentro dele**: criar, editar e cancelar pedido,
 fornecedor e cotação. O módulo Compras **não tem perfis** como o Almoxarifado (seção 5) e **não tem
-alçada por valor** — um pedido de qualquer valor é criado com um clique, e não existe fluxo de
-aprovação de pedido.
+alçada por valor** — um pedido de qualquer valor é criado com um clique.
 
-**A única exceção** é o pedido criado **a partir de uma solicitação da Reposição** (seção 21b.3d):
+**Aprovar ou rejeitar o pedido** é só do **administrador do Compras** e dos administradores do sistema (14b.4d). Os demais não veem
+*Aprovado*/*Rejeitado* no campo **Status**, e a recusa por outro caminho é *"Só quem aprova pedidos de compra (administrador do Compras)
+pode aprovar ou recusar."*
+
+**A outra exceção** é o pedido criado **a partir de uma solicitação da Reposição** (seção 21b.3d):
 esse exige, além do acesso ao módulo, a permissão de **gerenciar reposição e compras**. Sem ela, a
 recusa é:
 

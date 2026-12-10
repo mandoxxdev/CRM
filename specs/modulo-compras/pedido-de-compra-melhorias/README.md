@@ -7,8 +7,8 @@
 > "+ Novo material" no pedido** (RN-PC.03c, `a93f1c65`, B122). Na Etapa 316 (10/12/2026): **item 9, avisos de preço e
 > quantidade** (RN-PC.09, `8bbf7a17`, B123; "destino" sem aviso, ver a RN). Na Etapa 317 (10/12/2026): **item 10, cancelamento com motivo** (RN-PC.10,
 > `65650363`, B124). Na Etapa 318 (10/12/2026): **item 11, numeração só com números** (RN-PC.11 **corrigida**, `e5420329`, B125). Na Etapa 319 (10/12/2026): **item 12, histórico de alterações do
-> pedido** (RN-PC.12, `257df5cd`, B126).
-> Falta: itens 13 a 19 da estimativa, na ordem dela. Estimativa:
+> pedido** (RN-PC.12, `257df5cd`, B126). Na Etapa 320 (10/12/2026): **item 13, aprovação só por quem aprova** (RN-PC.13, `3519425d`, B127, D-320).
+> Falta: itens 14 a 19 da estimativa, na ordem dela. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -28,7 +28,7 @@
 | 04 "+ Novo material" | Só na tela Compras → Materiais; o form (`MaterialAlmoxarifadoForm.js`) navega ao salvar e não devolve o registro | **Feito — Etapa 315** (`a93f1c65`): janela curta `NovoMaterialModal` no pedido, o material novo vira item. Era: `onSalvo`/`onCancelar` e janela — **o `MaterialAlmoxarifadoForm` não foi usado** (B122) |
 | 07 Numeração | `PC-` + base36 aleatório (`numeroDoc.js:100`), `numero TEXT UNIQUE` | **Feito — Etapa 318** (`e5420329`): o pedido novo tem `numero` sequencial de 6 dígitos (contador `numeracao_sequencial`, que não volta), continuando depois dos existentes; os existentes **mantêm** o `PC-…` (B125, D-318). Era: "migrando os existentes pela ordem de criação" |
 | Rascunho | Não existe | Rascunho automático |
-| Aprovação | Qualquer usuário do módulo põe qualquer status (`routes/compras.js:420`, sem `requirePermission`) | Ação "aprovar pedido" e quem pode |
+| Aprovação | Qualquer usuário do módulo põe qualquer status (`routes/compras.js:420`, sem `requirePermission`) | **Feito — Etapa 320** (`3519425d`): `aprovado`/`rejeitado` só pelo administrador do Compras ou do sistema nas três portas; select e faixa do rejeitado na tela (B127). Era: ação "aprovar pedido" e quem pode |
 | Cancelamento | Status sem motivo; excluir é `DELETE` definitivo (`pedidoCompraService.js:985`) | **Feito — Etapa 317** (`65650363`): `POST /:id/cancelar` com motivo, quem e quando; as outras portas não põem `cancelado`; a lixeira saiu da tela (o `DELETE` ficou no servidor, sem botão — B124). Era: motivo/usuário/data; sem exclusão |
 | Unidades peça + kg | Uma unidade por item; `unidade_compra`/`fator_conversao_compra` no material, sem uso no pedido | Segunda quantidade |
 | Entrega por item | Não existe (deliberado, `schema.js:2161`) | **Fora**: o André pediu entrega geral |
@@ -104,6 +104,13 @@
   criado_em, mudancas: [{ campo, de, para }] }`, incluindo troca de status, cancelamento e as trilhas automáticas do recebimento. Tela:
   bloco recolhível **Histórico de alterações (n)** no formulário de edição, hora de Brasília. Sem histórico de antes da etapa (B126). Plano:
   `docs/superpowers/plans/2026-12-10-compras-etapa319-historico-do-pedido.md`.
+- **RN-PC.13 (aprovação) — feito na Etapa 320 (`3519425d`):** mudar o status para `aprovado` ou `rejeitado` só quem passa em
+  `aprovacaoDoPedido.podeAprovarPedido` (`admin_modulos` com `compras`, superadmin ou role admin); `POST`, `PUT` e `PATCH /status` recusam
+  os demais com 403 *"Só quem aprova pedidos de compra (administrador do Compras) pode aprovar ou recusar."* sem gravar nada. Reescrever o
+  status gravado e sair dele passam (o rejeitado volta a `pendente` pelo comprador = "volta para correção"). Cotação, importação e o
+  recebimento automático não passam pela régua. `minhas-permissoes` do Compras devolve `acoes.aprovar_pedido`; o select esconde
+  *Aprovado*/*Rejeitado* de quem não aprova (menos o gravado), falhando aberto; o rejeitado abre com a faixa; o histórico rotula *Pedido
+  aprovado*/*Pedido rejeitado*. Plano: `docs/superpowers/plans/2026-12-10-compras-etapa320-aprovacao-do-pedido.md`.
 
 ## Decisões (reversíveis; vão para a letra B de `docs/compras-novidades-por-etapa.md` quando cada etapa fechar)
 
@@ -113,3 +120,6 @@
 - **Rateio (17/18) e peças+kg (19) por último:** mexem no recebimento do Almoxarifado e dependem de resposta (os destinos "departamento"
   serão os setores já cadastrados; o preço é por peça ou por kg).
 - **Aprovação (13):** sem a resposta de quem aprova, o caminho reversível é uma ação nova dada ao perfil de administrador do Compras.
+  **Executado na Etapa 320 (B127)** sem ação nova no sentido de perfil: o Compras não tem perfis; a régua é a do cadastro de material
+  (administrador do Compras ou do sistema), e as portas são as que já gravam status (sem rotas `/aprovar`/`/rejeitar`). Quem aprova
+  continua pergunta (D-320).
