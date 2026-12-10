@@ -148,7 +148,8 @@ const textoDoHtml = (html) => String(html).replace(/<[^>]+>/g, ' ').replace(/\s+
     };
     const misto = await request(app).post('/api/compras/pedidos').send(payload([item(m1, { os_texto: 'OS 8001' }), item(m2)]));
     const semOs = await request(app).post('/api/compras/pedidos').send(payload([item(m1), item(m2)]));
-    const casos = [['com OS', pid, 11], ['misto', misto.body.id, 11], ['sem OS', semOs.body.id, 10]];
+    // Etapa 310 (RN-PC.01, 10/12/2026): +1 coluna (Vl. IPI) no formato novo do pedido.
+    const casos = [['com OS', pid, 12], ['misto', misto.body.id, 12], ['sem OS', semOs.body.id, 11]];
     for (const [nome, id, esperado] of casos) {
       const d = await request(app).get(`/api/compras/pedidos/${id}/documento`);
       assert.strictEqual(d.status, 200, nome);

@@ -121,11 +121,11 @@ t('datas DD/MM/AAAA e DD/MM/AAAA HH:mm', () => {
 
 /* ── blocos do §3 ──────────────────────────────────────────────────────────────────────────── */
 console.log('\nRN-78.02 — os blocos do design §3.1–3.7 com os dados do 28433');
-t('e uma pagina HTML completa, A4 com margem 12mm, Arial, thead repetido e tr sem quebra', () => {
+t('e uma pagina HTML completa, A4 DEITADA com margem 12mm (formato novo, RN-PC.01), Arial, thead repetido e tr sem quebra', () => {
   const html = gerar();
   assert.ok(/^<!DOCTYPE html>/i.test(html.trim()));
   assert.ok(html.includes('<meta charset="UTF-8"'));
-  assert.ok(/@page\s*\{\s*size:\s*A4;\s*margin:\s*12mm;?\s*\}/.test(html), '@page { size: A4; margin: 12mm }');
+  assert.ok(/@page\s*\{\s*size:\s*A4 landscape;\s*margin:\s*12mm;?\s*\}/.test(html), '@page { size: A4 landscape; margin: 12mm }');
   assert.ok(/font-family:\s*Arial,\s*Helvetica,\s*sans-serif/.test(html));
   assert.ok(/thead\s*\{[^}]*display:\s*table-header-group/.test(html));
   assert.ok(/\btr\s*\{[^}]*break-inside:\s*avoid/.test(html));
@@ -212,9 +212,9 @@ t('§3.5 linha com unitario de 5 casas FECHA no papel: 1000 x 1,23456 = 1.234,56
   assert.ok(html.includes('>1.234,56<'), 'linha = arred2(1000 x 1,23456)');
   assert.ok(!html.includes('>1,2346<'), 'nao corta na 4a casa');
 });
-t('§3.6 totais: produtos, IPI, ICMS-ST, desconto, frete e o total geral em destaque', () => {
+t('§3.6 totais: produtos, IPI, desconto, frete e o total geral em destaque (ICMS-ST so com valor, RN-PC.01)', () => {
   const html = gerar();
-  for (const r of ['Total dos produtos', 'Total do IPI', 'ICMS', 'Desconto', 'Frete', 'Total geral']) {
+  for (const r of ['Total dos produtos', 'Total do IPI', 'Desconto', 'Frete', 'Total geral']) {
     assert.ok(new RegExp(r, 'i').test(html), `rotulo ${r}`);
   }
   assert.ok(html.includes('198,70') && html.includes('12,91') && html.includes('211,61'));
@@ -335,6 +335,40 @@ t('cabecalho: o numero e a emissao nao quebram linha (nowrap)', () => {
 });
 t('e pura: duas chamadas com a mesma entrada dao a mesma string', () => {
   assert.strictEqual(gerar(), gerar());
+});
+
+/* ── formato novo (10/12/2026) ─────────────────────────────────────────────────────────────── */
+console.log('\nRN-PC.01 — o formato novo do pedido, no modelo enviado pelo Compras');
+t('[RN-PC.01] colunas na ordem do modelo: NCM, Qtde., Un, Valor Unitário, Valor Total, % IPI, Vl. IPI, Peso; sem ICMS', () => {
+  const html = gerar();
+  const cab = html.slice(html.indexOf('<thead>'), html.indexOf('</thead>'));
+  const ordem = ['NCM', 'Qtde.', '>Un<', 'Valor Unitário', 'Valor Total', '% IPI', 'Vl. IPI', 'Peso Un (kg)'].map((c) => cab.indexOf(c));
+  assert.ok(ordem.every((p) => p > 0), 'todas as colunas: ' + ordem);
+  assert.deepStrictEqual([...ordem].sort((a, b) => a - b), ordem, 'ordem do modelo: ' + ordem);
+  assert.ok(!/ICMS/i.test(cab), 'sem coluna de ICMS');
+  const linha = html.slice(html.indexOf('MP-936'), html.indexOf('MP-937'));
+  assert.ok(/>6,50<\/td>\s*<td class="r">1,85<\/td>\s*<td class="r">0,012<\/td>/.test(linha), '% IPI, Vl. IPI e peso: ' + linha);
+});
+t('[RN-PC.01] ICMS-ST zerado some dos totais; com valor, aparece (senao o total geral nao fecha)', () => {
+  assert.ok(!/ICMS/i.test(semBase64(gerar())), 'sem ICMS com valor zero');
+  const com = gerar({ totais: { total_produtos: 198.70, total_ipi: 12.91, total_icms_st: 1.5, total_desconto: 0, valor_frete: 0, total_geral: 213.11 } });
+  assert.ok(/<th>Total ICMS-ST<\/th><td class="r">1,50<\/td>/.test(com));
+});
+t('[RN-PC.01] total do pedido em destaque no cabecalho e um local de entrega so, antes dos itens', () => {
+  const html = gerar();
+  const cabecalho = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+  assert.ok(/class="total-pedido"[\s\S]*Total do pedido[\s\S]*R\$ 211,61/.test(cabecalho), 'total no cabecalho');
+  const entrega = html.indexOf('Local de entrega:');
+  assert.ok(entrega > 0 && entrega < html.indexOf('Itens do pedido'), 'entrega antes dos itens');
+  assert.strictEqual((html.match(/Local de entrega/g) || []).length, 1, 'um local de entrega so');
+  assert.ok(html.slice(entrega, entrega + 200).includes('AVENIDA ANGELO DEMARCHI, 130'));
+});
+t('[RN-PC.01] peso nao preenchido sai como travessao, na ultima coluna', () => {
+  const html = gerar({ itens: [{ item_numero: 1, codigo: 'SEM-PESO', descricao: 'ITEM', ncm: null, peso_unitario: null, quantidade: 1,
+    unidade: 'PC', valor_unitario: 10, ipi_percentual: 0, observacao: null }], totais: undefined });
+  const ini = html.indexOf('SEM-PESO');
+  const linha = html.slice(ini, html.indexOf('</tr>', ini));
+  assert.ok(/<td class="r">—<\/td>\s*$/.test(linha), 'ultima celula (peso) = travessao: ' + linha);
 });
 
 /* ── controle positivo ─────────────────────────────────────────────────────────────────────── */

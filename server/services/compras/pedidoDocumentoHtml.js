@@ -271,12 +271,13 @@ function linhaItem(item, indice, comOs = false) {
           <td class="descricao">${descricao}${obs}</td>${comOs ? `
           <td class="c">${texto(osDoItem(item))}</td>` : ''}
           <td class="c">${texto(item.ncm)}</td>
-          <td class="r">${formatarValor(item.peso_unitario, 3)}</td>
           <td class="r">${formatarQuantidade(item.quantidade)}</td>
           <td class="c">${texto(item.unidade)}</td>
           <td class="r">${formatarUnitario(item.valor_unitario)}</td>
-          <td class="r">${formatarValor(item.ipi_percentual == null ? 0 : item.ipi_percentual)}</td>
           <td class="r">${formatarValor(item.valor_linha)}</td>
+          <td class="r">${formatarValor(item.ipi_percentual == null ? 0 : item.ipi_percentual)}</td>
+          <td class="r">${formatarValor(item.ipi_linha == null ? 0 : item.ipi_linha)}</td>
+          <td class="r">${formatarValor(item.peso_unitario, 3)}</td>
         </tr>`;
 }
 
@@ -302,11 +303,12 @@ function blocoItens(itens) {
         <thead>
           <tr>
             <th class="c">It.</th><th>Material</th><th>Descrição / Observação</th>${comOs ? '<th class="c">OS</th>' : ''}<th class="c">NCM</th>
-            <th class="r">Peso Un (kg)</th><th class="r">Qtde.</th><th class="c">Un</th>
-            <th class="r">Valor Unitário</th><th class="r">% IPI</th><th class="r">Valor Total</th>
+            <th class="r">Qtde.</th><th class="c">Un</th>
+            <th class="r">Valor Unitário</th><th class="r">Valor Total</th><th class="r">% IPI</th><th class="r">Vl. IPI</th>
+            <th class="r">Peso Un (kg)</th>
           </tr>
         </thead>
-        <tbody>${linhas || '\n        <tr><td colspan="10" class="c">—</td></tr>'}
+        <tbody>${linhas || '\n        <tr><td colspan="11" class="c">—</td></tr>'}
         </tbody>
       </table>
     </section>`;
@@ -318,8 +320,8 @@ function blocoTotais(t) {
       <table class="totais">
         <tr><th>Total dos produtos</th><td class="r">${formatarValor(t.total_produtos)}</td></tr>
         <tr><th>Total do IPI</th><td class="r">${formatarValor(t.total_ipi)}</td></tr>
-        <tr><th>Total ICMS-ST</th><td class="r">${formatarValor(t.total_icms_st)}</td></tr>
-        <tr><th>Total desconto</th><td class="r">${formatarValor(t.total_desconto)}</td></tr>
+${(numeroOuNulo(t.total_icms_st) || 0) !== 0 ? `        <tr><th>Total ICMS-ST</th><td class="r">${formatarValor(t.total_icms_st)}</td></tr>
+` : ''}        <tr><th>Total desconto</th><td class="r">${formatarValor(t.total_desconto)}</td></tr>
         <tr><th>Frete</th><td class="r">${formatarValor(t.valor_frete)}</td></tr>
         <tr class="total-geral"><th>Total geral</th><td class="r">R$ ${formatarValor(t.total_geral)}</td></tr>
       </table>
@@ -331,7 +333,6 @@ function blocoRodape(p, empresa) {
   return `
     <section class="bloco">
       <table class="dados">
-        <tr><th>Local de entrega</th><td>${textoMultilinha(p.local_entrega)}</td></tr>
         <tr><th>Local de cobrança</th><td>${textoMultilinha(p.local_cobranca)}</td></tr>
       </table>
     </section>${nota ? `
@@ -345,7 +346,7 @@ function blocoRodape(p, empresa) {
 }
 
 const CSS = `
-    @page { size: A4; margin: 12mm; }
+    @page { size: A4 landscape; margin: 12mm; }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body { font-family: Arial, Helvetica, sans-serif; font-size: 9pt; color: #111; background: #fff; }
@@ -367,7 +368,14 @@ const CSS = `
     table.dados th { width: 17%; background: #f4f4f4; font-weight: bold; white-space: nowrap; }
     table.itens th, table.itens td { border: 1px solid #bbb; padding: 2px 4px; vertical-align: top; }
     table.itens th { background: #e8e8e8; font-size: 8pt; white-space: nowrap; }
-    table.itens td.descricao { width: 32%; }
+    table.itens td.descricao { width: 30%; }
+    .lado-a-lado { display: flex; gap: 10px; }
+    .lado-a-lado > .bloco { flex: 1 1 0; }
+    .entregar-em { border: 1px solid #bbb; padding: 3px 6px; margin-bottom: 8px; font-size: 8.5pt; }
+    .total-pedido { flex: 0 0 170px; border: 2px solid #111; padding: 6px 8px; display: flex; flex-direction: column; justify-content: center; text-align: right; }
+    .total-pedido .rotulo { font-size: 7.5pt; letter-spacing: .08em; text-transform: uppercase; }
+    .total-pedido .valor { font-size: 15pt; font-weight: bold; white-space: nowrap; }
+    h1 .numero { font-size: 16pt; }
     .obs-item { font-size: 7.5pt; color: #444; margin-top: 1px; }
     .cod-fornecedor { font-size: 7pt; color: #444; margin-top: 1px; white-space: nowrap; }
     .c { text-align: center; }
@@ -451,9 +459,10 @@ function gerarHTMLPedidoCompra({ pedido, empresa, impressao } = {}) {
 ${linhaOs(p)}      <div class="campo"><b>Emissão:</b> <span class="nowrap">${emissao}</span></div>
       <div class="campo"><b>Usuário:</b> ${usuario}</div>
     </div>
+    <div class="total-pedido"><span class="rotulo">Total do pedido</span><span class="valor">R$ ${formatarValor(totais.total_geral)}</span></div>
   </header>
-${blocoFornecedor(fornecedor)}
-${blocoEmpresa(e, 'Dados para faturamento')}
+<div class="lado-a-lado">${blocoFornecedor(fornecedor)}${blocoEmpresa(e, 'Dados para faturamento')}</div>
+  <div class="entregar-em"><b>Local de entrega:</b> ${textoMultilinha(p.local_entrega)}</div>
 ${blocoComplementares(p, totais.total_desconto)}
 ${blocoItens(itens)}
 ${blocoTotais(totais)}
