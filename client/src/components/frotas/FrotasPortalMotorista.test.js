@@ -207,8 +207,8 @@ describe('Portal do motorista', () => {
       finalidade: 'Entrega',
     });
     expect(toast.success).toHaveBeenCalled();
-    // voltou ao inicio e recarregou
-    expect(api.get.mock.calls.filter(([u]) => u === '/frotas/portal/inicio').length).toBe(2);
+    // voltou ao inicio e recarregou (3: a abertura do painel, a releitura ao abrir a Saida — Etapa 328, RN-328.01 — e a volta)
+    expect(api.get.mock.calls.filter(([u]) => u === '/frotas/portal/inicio').length).toBe(3);
     expect(botao('Saída')).toBeDefined();
   });
 

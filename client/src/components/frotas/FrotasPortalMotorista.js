@@ -82,6 +82,8 @@ const numeroOuNulo = (v) => (v === '' || v == null ? null : Number(v));
 
 /* Frota Etapa 8 (RN-F8.33/34/34b): textos do destino cadastrado na saida. */
 export const MSG_DESTINO_DESATIVADO = 'O destino escolhido foi desativado. Escolha outro.';
+// Etapa 328 (D22, RN-328.02): a lista relida tirou ou pos em manutencao o veiculo ja escolhido na Saida.
+export const MSG_VEICULO_INDISPONIVEL = 'O veículo escolhido ficou indisponível (entrou em manutenção ou já saiu com outro motorista). Escolha outro.';
 export const MSG_FALHA_DESTINO = MSG_FALHA_NOVO_DESTINO;
 const mesmoId = (a, b) => String(a) === String(b);
 // Etapa 9 (A13, RN-F9.16): guarda cidade e UF para a opcao "Nome — Cidade/UF".
@@ -205,6 +207,7 @@ export function RegistroForm({ tipo, inicio, onCancelar, onSalvo, onAtualizar })
   const [destinos, setDestinos] = useState(() => (inicio.destinos || []).map(destinoEnxuto));
   const [destinoId, setDestinoId] = useState('');
   const [avisoDestino, setAvisoDestino] = useState('');
+  const [avisoVeiculo, setAvisoVeiculo] = useState(''); // Etapa 328 (RN-328.02)
   // Etapa 9 (RN-F9.15): o bloco "+ Novo destino" (Nome + endereco com CEP) guarda o proprio estado; aqui so se esta aberto.
   const [novoDestinoAberto, setNovoDestinoAberto] = useState(false);
   const [condutor, setCondutor] = useState('');
@@ -239,6 +242,7 @@ export function RegistroForm({ tipo, inicio, onCancelar, onSalvo, onAtualizar })
     setPodeConfirmar(false);
     const v = veiculos.find((x) => mesmoId(x.id, id));
     if (!v?.uso_funcionarios) setCondutor(''); // trocou para um carro comum: o nome digitado nao vale mais
+    setAvisoVeiculo('');
   };
 
   // Etapa 8 (RN-F8.34b, ajuste T-4 da Fase 2): a lista local acompanha a prop. O 400 "Destino nao encontrado" (gestor desativou o
@@ -260,6 +264,20 @@ export function RegistroForm({ tipo, inicio, onCancelar, onSalvo, onAtualizar })
       setAvisoDestino(MSG_DESTINO_DESATIVADO);
     }
   }, [inicio.destinos, tipo]);
+
+  // Etapa 328 (D22, RN-328.02): a lista de veiculos e relida ao abrir a Saida e ao voltar para a aba (onAtualizar). Se o veiculo ja
+  // escolhido entrou em manutencao ou sumiu (saiu com outro motorista), a escolha zera com o aviso — o servidor recusaria de qualquer jeito.
+  const veiculoIdRef = useRef(veiculoId);
+  veiculoIdRef.current = veiculoId;
+  useEffect(() => {
+    if (tipo !== 'saida' || !veiculoIdRef.current) return;
+    const v = (inicio.veiculos || []).find((x) => mesmoId(x.id, veiculoIdRef.current));
+    if (!v || v.em_uso || v.status === 'manutencao') {
+      setVeiculoId('');
+      setPodeConfirmar(false);
+      setAvisoVeiculo(MSG_VEICULO_INDISPONIVEL);
+    }
+  }, [inicio.veiculos, tipo]);
 
   const incluirDestinoNaLista = (d) => {
     const enxuto = destinoEnxuto(d);
@@ -344,6 +362,7 @@ export function RegistroForm({ tipo, inicio, onCancelar, onSalvo, onAtualizar })
       <BotaoConfirmarMenor visivel={podeConfirmar} desabilitado={!podeSalvar} onClick={() => enviar(true)} />
 
       {escolheVeiculo ? (
+        <>
         <label className="portal-campo">
           <span>Veículo</span>
           <select
@@ -362,6 +381,8 @@ export function RegistroForm({ tipo, inicio, onCancelar, onSalvo, onAtualizar })
             })}
           </select>
         </label>
+        {avisoVeiculo && <div className="portal-aviso" role="status" data-testid="aviso-veiculo">{avisoVeiculo}</div>}
+        </>
       ) : (
         <div className="portal-cartao" data-testid="veiculo-da-viagem">
           Veículo: <strong>{viagem?.placa || '-'}</strong>
@@ -807,6 +828,20 @@ const FrotasPortalMotorista = () => {
     } catch (_) { /* a mensagem do salvar ja esta na tela */ }
   }, []);
 
+  // Etapa 328 (D22, RN-328.01): abrir a Saida rele a lista de veiculos (o painel pode estar aberto ha horas; um carro pode ter entrado
+  // em manutencao). O formulario abre na hora com a lista que havia; a lida troca quando chega; falha de rede deixa a de antes.
+  const abrirSaida = () => {
+    setTela('saida');
+    atualizarInicio();
+  };
+  // RN-328.03: com a Saida aberta, voltar para a aba (o celular desbloqueado, outra aba) rele tambem.
+  useEffect(() => {
+    if (tela !== 'saida') return undefined;
+    const aoVoltar = () => { if (document.visibilityState === 'visible') atualizarInicio(); };
+    document.addEventListener('visibilitychange', aoVoltar);
+    return () => document.removeEventListener('visibilitychange', aoVoltar);
+  }, [tela, atualizarInicio]);
+
   const voltarERecarregar = () => {
     setTela('inicio');
     carregar();
@@ -873,7 +908,7 @@ const FrotasPortalMotorista = () => {
       {podeRegistrar && (
         <div className="portal-botoes">
           {!viagem && (
-            <button type="button" className="portal-botao grande" onClick={() => setTela('saida')}>Saída</button>
+            <button type="button" className="portal-botao grande" onClick={abrirSaida}>Saída</button>
           )}
           {viagem && (
             <button type="button" className="portal-botao grande" onClick={() => setTela('retorno')}>Retorno</button>
