@@ -6,6 +6,6 @@ _10/12/2026_
 3. Almoxarifado: entrega de material com lote e saldo negativo, com a prateleira padrão bloqueada — estimado 1h30 · realizado 30min
 4. Almoxarifado: janela de entrega com série de um lote esvaziado na mesma entrega — estimado 1h · realizado 45min
 5. Frota: status da manutenção conferido ao salvar — estimado 45min · realizado 30min
+6. Frota: portal do motorista com a lista de veículos atualizada — estimado 30min · realizado 30min
 
-*Total: estimado 4h45 · realizado 2h45*
-_O item 6 continua na fila._
+*Total: estimado 5h15 · realizado 3h15*
