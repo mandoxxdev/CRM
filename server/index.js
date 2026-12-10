@@ -19791,7 +19791,11 @@ db.run(`CREATE TABLE IF NOT EXISTS ordens_servico (
   FOREIGN KEY (projeto_id) REFERENCES projetos(id),
   FOREIGN KEY (cliente_id) REFERENCES clientes(id),
   FOREIGN KEY (responsavel_id) REFERENCES usuarios(id)
-)`);
+)`, (errCriarOs) => {
+  // Etapa 314 (correcao): a coluna origem so depois do CREATE — rodando solta, no primeiro boot ela chegava antes da tabela ("no such
+  // table: ordens_servico", pego por coordenadaGuardadaMigracao). Padrao da base: ALTER no callback do CREATE.
+  if (!errCriarOs) garantirOrigemDaOs();
+});
 
 // Adicionar colunas se não existirem (migrations)
 // Primeiro garantir que proposta_id existe (coluna essencial)
@@ -19856,7 +19860,8 @@ osMigrations.forEach((migration) => {
 // Etapa 314 (RN-314.05, B121): a origem da OS (venda | avulsa | interna). O legado so e preenchido onde nao ha duvida: OS com
 // proposta e venda; sem proposta fica NULL ("nao informada") — avulsa e interna nao se adivinham. O UPDATE roda no callback do
 // ALTER (com ou sem 'duplicate column'), para nunca correr antes da coluna existir; e idempotente (so toca origem IS NULL).
-db.run('ALTER TABLE ordens_servico ADD COLUMN origem TEXT', (errOrigem) => {
+function garantirOrigemDaOs() {
+  db.run('ALTER TABLE ordens_servico ADD COLUMN origem TEXT', (errOrigem) => {
   if (errOrigem && !/duplicate column/i.test(errOrigem.message)) {
     console.warn('⚠️ Aviso ao adicionar coluna origem da OS:', errOrigem.message);
     return;
@@ -19864,7 +19869,8 @@ db.run('ALTER TABLE ordens_servico ADD COLUMN origem TEXT', (errOrigem) => {
   db.run("UPDATE ordens_servico SET origem = 'venda' WHERE origem IS NULL AND proposta_id IS NOT NULL", (errLegado) => {
     if (errLegado) console.warn('⚠️ Aviso ao preencher a origem das OS de venda antigas:', errLegado.message);
   });
-});
+  });
+}
 
 // Tabela de Itens da OS
 db.run(`CREATE TABLE IF NOT EXISTS os_itens (

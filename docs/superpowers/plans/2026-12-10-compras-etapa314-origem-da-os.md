@@ -107,3 +107,10 @@ mesmo rascunho (fornecedor, itens, quantidades e valores preservados) e com o ma
   se o `MaterialAlmoxarifadoForm` mudar, rodar as suítes dele (`grep -l MaterialAlmoxarifadoForm client/src -r`).
 - **Pontos de atenção:** regra "cadastro é do Compras" (CLAUDE.md) — a janela só aparece no Compras e grava pela porta do Compras; o
   material criado pelo pedido não pode nascer pelo Almoxarifado.
+
+## Defeito que escapou (achado na suite completa de 10/12/2026)
+
+O `ALTER TABLE ordens_servico ADD COLUMN origem` rodava solto, fora do callback do `CREATE`: no primeiro boot numa pasta vazia chegava
+antes da tabela (aviso "no such table: ordens_servico"), e o `coordenadaGuardadaMigracao.api.test.js` (que exige log limpo no primeiro boot)
+caiu 4/6. Corrigido movendo o ALTER e o preenchimento do legado para `garantirOrigemDaOs()`, chamada no callback do `CREATE` (padrao da base).
+Depois: `coordenadaGuardadaMigracao` 6/6, `osOrigem` 9/9. A suite rodada pelo agente da etapa nao incluia esse teste (so os arquivos tocados).
