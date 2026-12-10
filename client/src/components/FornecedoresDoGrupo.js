@@ -13,7 +13,7 @@ import useAtalhoF2 from './compras/useAtalhoF2';
 import { getFotoUrlFornecedor, uploadFotoFornecedor } from './compras/fotoFornecedor';
 // Etapa 307 (RN-307.01 a 03): os avisos de CNPJ (305) e de e-mail (306) da ficha do fornecedor, com as mesmas funcoes e a mesma classe.
 import {
-  somenteDigitos, validarCNPJ, AVISO_CNPJ_INVALIDO, avisoCnpjDuplicado, cnpjSoComDigitos, fornecedoresComMesmoCnpj, nomeNoAvisoCnpj,
+  somenteDigitos, validarCNPJ, formatarCNPJ, formatarCNPJCompleto, AVISO_CNPJ_INVALIDO, avisoCnpjDuplicado, cnpjSoComDigitos, fornecedoresComMesmoCnpj, nomeNoAvisoCnpj,
 } from '../utils/cnpj';
 import { emailsForaDoFormato, avisoEmailForaDoFormato } from '../utils/email';
 import './compras/FornecedorForm.css';
@@ -92,7 +92,8 @@ const FornecedoresDoGrupo = () => {
   const abrirEdicaoFornecedor = (f) => {
     setEditRazao(f.razao_social || '');
     setEditFantasia(f.nome_fantasia || '');
-    setEditCnpj(f.cnpj || '');
+    // Etapa 309 (RN-309.05): 14 digitos gravados abrem mascarados; texto livre antigo (ISENTO) abre como esta, igual a ficha.
+    setEditCnpj(formatarCNPJCompleto(f.cnpj));
     setEditContato(f.contato || '');
     setEditEmail(f.email || '');
     // Fornecedor cadastrado antes da máscara abre já formatado. mascararTelefoneCompleto
@@ -377,8 +378,8 @@ const FornecedoresDoGrupo = () => {
               </div>
               <div className="modal-grupo-field">
                 <label>CNPJ</label>
-                <input type="text" data-testid="grupo-editar-cnpj" value={editCnpj}
-                  onChange={(e) => { setEditCnpjSaiu(false); setEditCnpj(e.target.value); }}
+                <input type="text" inputMode="numeric" data-testid="grupo-editar-cnpj" value={editCnpj}
+                  onChange={(e) => { setEditCnpjSaiu(false); setEditCnpj(formatarCNPJ(e.target.value)); }}
                   onBlur={() => setEditCnpjSaiu(true)} placeholder="CNPJ" />
                 {/* Etapa 307: role="status" — nao impede salvar (B103). */}
                 {avisoEditCnpjInvalido && (

@@ -162,7 +162,7 @@ describe('FornecedoresDoGrupo — RN-307.01 CNPJ com dígito errado no modal Edi
     confereAviso(aviso('cnpj-invalido'), LITERAL_CNPJ_INVALIDO);
   });
 
-  test('(307c) texto livre com letra ou vazio: nada, nem depois de sair; 14 dígitos sem máscara errados avisam', async () => {
+  test('(307c) texto livre gravado ou vazio: nada, nem depois de sair; digitado, a letra cai (309) e 14 dígitos errados avisam', async () => {
     servidor([forn(11, { cnpj: 'ISENTO' })]);
     await renderizar();
     await abrirEdicao();
@@ -172,12 +172,18 @@ describe('FornecedoresDoGrupo — RN-307.01 CNPJ com dígito errado no modal Edi
     await digitar('cnpj', '');
     await sairDoCampo('cnpj');
     expect(aviso('cnpj-invalido')).toBeNull();
-    // Fase 5 (1): letra MAIS dígitos incompletos (texto livre antigo, "DE 123") também não é conferido, nem depois de sair.
+    // Etapa 309 (RN-309.06, B113): este trecho dizia que "DE 123" (letra MAIS digitos incompletos, Fase 5 (1) da 307) nao era
+    // conferido nem depois de sair. Com a mascara a letra nao entra digitando: sobram os digitos 123, mascarados ("12.3"; o plano
+    // dizia "123" e estava errado: a mascara progressiva poe o ponto depois do 2o digito) e, ao sair, avisa. O texto livre
+    // com letra so existe agora no que ja estava gravado (ISENTO acima, e o (307j)), que continua sem aviso.
     await digitar('cnpj', 'DE 123');
+    expect(campo('cnpj').value).toBe('12.3');
+    expect(aviso('cnpj-invalido')).toBeNull(); // digitando: ainda nao
     await sairDoCampo('cnpj');
-    expect(aviso('cnpj-invalido')).toBeNull();
+    confereAviso(aviso('cnpj-invalido'), LITERAL_CNPJ_INVALIDO);
     // Metade positiva no mesmo cenário: a régua funciona nesta tela.
     await digitar('cnpj', '11222333000182');
+    expect(campo('cnpj').value).toBe('11.222.333/0001-82');
     confereAviso(aviso('cnpj-invalido'), LITERAL_CNPJ_INVALIDO);
   });
 });
@@ -348,5 +354,81 @@ describe('FornecedoresDoGrupo — RN-307.05 cada abertura começa limpa', () => 
     await abrirEdicao(0);
     expect(campo('email').value).toBe('ruim');
     confereAviso(aviso('email-invalido'), literalEmail('ruim'));
+  });
+});
+
+// Etapa 309 (RN-309.04 a 06, B113) — a máscara de CNPJ da ficha do fornecedor também na janela do grupo homologado.
+describe('FornecedoresDoGrupo — RN-309.04 máscara ao digitar', () => {
+  test('(309a) digitar 11222333000181 mostra 11.222.333/0001-81; o campo é numérico no celular', async () => {
+    servidor([forn(11, { cnpj: '' })]);
+    await renderizar();
+    await abrirEdicao();
+    expect(campo('cnpj').getAttribute('inputmode')).toBe('numeric');
+    await digitar('cnpj', '11222');
+    expect(campo('cnpj').value).toBe('11.222');
+    await digitar('cnpj', '11222333000181');
+    expect(campo('cnpj').value).toBe('11.222.333/0001-81');
+    expect(aviso('cnpj-invalido')).toBeNull();
+  });
+
+  test('(309b) colar 15 dígitos fica com os 14 primeiros, mascarados', async () => {
+    servidor([forn(11, { cnpj: '' })]);
+    await renderizar();
+    await abrirEdicao();
+    await digitar('cnpj', '112223330001819');
+    expect(campo('cnpj').value).toBe('11.222.333/0001-81');
+  });
+});
+
+describe('FornecedoresDoGrupo — RN-309.05 ao abrir a janela', () => {
+  test('(309c) gravado com 14 dígitos puros abre mascarado', async () => {
+    servidor([forn(11, { cnpj: '11222333000181' })]);
+    await renderizar();
+    await abrirEdicao();
+    expect(campo('cnpj').value).toBe('11.222.333/0001-81');
+  });
+
+  test('(309d) texto livre gravado (ISENTO, 11 222 333 0001 81) abre como está', async () => {
+    servidor([forn(11, { cnpj: 'ISENTO' }), forn(12, { cnpj: '11 222 333 0001 81' })]);
+    await renderizar();
+    await abrirEdicao(0);
+    expect(campo('cnpj').value).toBe('ISENTO');
+    await clicar(botaoComTexto(/^Cancelar$/));
+    await abrirEdicao(1);
+    expect(campo('cnpj').value).toBe('11 222 333 0001 81');
+  });
+
+  test('(309e) a primeira tecla no ISENTO apaga as letras (B113: igual à ficha)', async () => {
+    servidor([forn(11, { cnpj: 'ISENTO' })]);
+    await renderizar();
+    await abrirEdicao();
+    await digitar('cnpj', 'ISENTO1');
+    expect(campo('cnpj').value).toBe('1');
+  });
+});
+
+describe('FornecedoresDoGrupo — RN-309.06 o Salvar leva o texto mascarado', () => {
+  test('(309f) digitado só com números, o PUT leva 11.222.333/0001-81', async () => {
+    servidor([forn(11, { cnpj: '' })]);
+    await renderizar();
+    await abrirEdicao();
+    await digitar('cnpj', '11222333000181');
+    const form = campo('cnpj').closest('form');
+    await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); await flush(); await flush(); });
+    expect(api.put).toHaveBeenCalledTimes(1);
+    expect(api.put).toHaveBeenCalledWith('/compras/fornecedores/11', {
+      razao_social: 'FORN 11 LTDA', nome_fantasia: '', cnpj: '11.222.333/0001-81', contato: '', email: '',
+      telefone: '', endereco: '', grupo_id: '7',
+    });
+  });
+
+  test('(309g) aberto com 14 dígitos puros e salvo sem mexer, o PUT leva o CNPJ mascarado', async () => {
+    servidor([forn(11, { cnpj: '11222333000181' })]);
+    await renderizar();
+    await abrirEdicao();
+    const form = campo('cnpj').closest('form');
+    await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); await flush(); await flush(); });
+    expect(api.put).toHaveBeenCalledTimes(1);
+    expect(api.put.mock.calls[0][1].cnpj).toBe('11.222.333/0001-81');
   });
 });

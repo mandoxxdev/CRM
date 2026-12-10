@@ -44,4 +44,13 @@ function condicaoDeBusca(colunas, termo, { escapar = false } = {}) {
   return { sql: `(${partes.join(' OR ')})`, params };
 }
 
-module.exports = { formasDoTermo, condicaoDeBusca };
+/**
+ * Etapa 309 (B132) — a coluna sem a pontuacao de documento (`.`, `/`, `-` e espaco), para entrar como mais uma "coluna" da
+ * `condicaoDeBusca`: o termo so com digitos ("11222333000181") acha o CNPJ gravado com mascara ("11.222.333/0001-81"). O termo
+ * mascarado continua achado pela coluna crua, que segue na lista.
+ */
+function semPontuacaoSql(coluna) {
+  return `REPLACE(REPLACE(REPLACE(REPLACE(${coluna}, '.', ''), '/', ''), '-', ''), ' ', '')`;
+}
+
+module.exports = { formasDoTermo, condicaoDeBusca, semPontuacaoSql };

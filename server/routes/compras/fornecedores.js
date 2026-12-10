@@ -26,7 +26,7 @@
  */
 
 const { dbRun, dbGet, dbAll } = require('../../services/compras/db');
-const { condicaoDeBusca } = require('../../services/buscaSemCaixa');
+const { condicaoDeBusca, semPontuacaoSql } = require('../../services/buscaSemCaixa');
 
 // Literal já usada pelas outras rotas de fornecedor do index.js (foto, planilha) — uma só.
 const NAO_ENCONTRADO = 'Fornecedor não encontrado';
@@ -151,7 +151,8 @@ module.exports = function (app, db, authenticateToken, checkModulePermission) {
       // Etapa 192: o CPF entra na busca (mascarado ou só dígitos — RN-192.04). Fase 5 (X2): a regua sem caixa comum
       // (buscaSemCaixa.js) no lugar da feita a mao, que so mandava o termo como veio e em maiusculas — o legado em caixa
       // mista ("Aços Legado") nao era achado por "AÇOS".
-      const cond = condicaoDeBusca(['razao_social', 'nome_fantasia', 'cnpj', 'cpf', "REPLACE(REPLACE(cpf, '.', ''), '-', '')"], search);
+      // Etapa 309 (B132): o CNPJ tambem sem a pontuacao — so os 14 digitos achavam nada, porque a ficha e o grupo gravam com mascara.
+      const cond = condicaoDeBusca(['razao_social', 'nome_fantasia', 'cnpj', semPontuacaoSql('cnpj'), 'cpf', "REPLACE(REPLACE(cpf, '.', ''), '-', '')"], search);
       if (cond.sql) { sql += ` AND ${cond.sql}`; params.push(...cond.params); }
     }
     if (status) {

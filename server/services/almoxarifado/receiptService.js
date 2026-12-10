@@ -18,7 +18,7 @@ const { registrarAuditoria, registrarAuditoriaDoAto } = require('./audit');
 // Etapa 96 (C176): a regra unica de quantidade (namespace — Fase 2, I3).
 const Q = require('./quantidade');
 const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 301 (RN-301.04..07, B1705): a virgula no texto das recusas
-const { condicaoDeBusca } = require('../buscaSemCaixa');
+const { condicaoDeBusca, semPontuacaoSql } = require('../buscaSemCaixa');
 // (Etapa 42, onda de correcao) O epsilon vem de `divergencia.js`, que existe desde a Etapa 10b como
 // dono unico de "isto e zero para efeito pratico" — reescrever o literal aqui seria a segunda
 // definicao, e a divergencia entre as duas apareceria na primeira edicao de uma delas.
@@ -3183,7 +3183,9 @@ async function listarFornecedoresAux(db, { search } = {}) {
   const params = ['ativo'];
   // Etapa 161 (RN-161.09, C399): a tela passa a procurar aqui (antes ficava nos 50 primeiros). O termo aparado e sem caixa, `%`/`_` como
   // texto (a `condicaoDeBusca` com `escapar`); vazio, so espacos ou nao texto = sem filtro. Antes: `LIKE` cru.
-  const busca = condicaoDeBusca(['razao_social', 'nome_fantasia', 'cnpj', 'cpf'], search, { escapar: true });
+  // Etapa 309 (B132): CNPJ e CPF tambem sem a pontuacao — o termo so com digitos acha o documento gravado com mascara.
+  const busca = condicaoDeBusca(['razao_social', 'nome_fantasia', 'cnpj', semPontuacaoSql('cnpj'), 'cpf', semPontuacaoSql('cpf')],
+    search, { escapar: true });
   if (busca.sql) {
     sql += ` AND ${busca.sql}`;
     params.push(...busca.params);
