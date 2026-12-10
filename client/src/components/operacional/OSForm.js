@@ -9,6 +9,7 @@ import { FiX, FiSave, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import './Operacional.css';
 import './OSForm.css';
 import { opcaoQueCasa, precisaOpcaoAMais } from '../../utils/opcaoDoSelect';
+import { ORIGENS_OS, ROTULO_ORIGEM_NAO_INFORMADA } from '../../utils/origemDaOs';
 
 const TIPOS_OS = ['fabricacao', 'manutencao', 'montagem', 'reparo'];
 const PRIORIDADES_OS = ['baixa', 'normal', 'alta', 'urgente'];
@@ -26,6 +27,8 @@ const OSForm = ({ os, onClose }) => {
     cliente_id: '',
     tipo_os: 'fabricacao',
     prioridade: 'normal',
+    // Etapa 314 (RN-314.06): a OS aberta a mao na Fabrica nasce avulsa; venda vem da proposta (Comercial), interna e da empresa
+    origem: 'avulsa',
     status: 'pendente',
     // Etapa 161 (RN-161.05, C397): o dia LOCAL — o toISOString dava o dia UTC (depois das 21h, o de amanha), gravado se ninguem mexe
     data_abertura: hojeLocalISO(),
@@ -169,6 +172,8 @@ const OSForm = ({ os, onClose }) => {
         // sem casar, o select mostrava a primeira opcao ("Fabricação", "Baixa") e quem "corrigia" gravava errado
         tipo_os: opcaoQueCasa(os.tipo_os, TIPOS_OS) || 'fabricacao',
         prioridade: opcaoQueCasa(os.prioridade, PRIORIDADES_OS) || 'normal',
+        // Etapa 314: a OS antiga sem proposta nao tem origem — fica vazia ("Não informada") e o PUT com '' nao a muda
+        origem: os.origem ? String(os.origem).trim().toLowerCase() : '',
         status: os.status || 'pendente',
         data_abertura: os.data_abertura ? os.data_abertura.split('T')[0] : hojeLocalISO(),
         data_prevista: os.data_prevista ? os.data_prevista.split('T')[0] : '',
@@ -389,6 +394,18 @@ const OSForm = ({ os, onClose }) => {
                   <option value="montagem">Montagem</option>
                   <option value="reparo">Reparo</option>
                   {precisaOpcaoAMais(formData.tipo_os, TIPOS_OS) && <option value={formData.tipo_os}>{formData.tipo_os}</option>}
+                </select>
+              </div>
+              <div className="form-group">
+                <label htmlFor="os-origem">Origem *</label>
+                <select
+                  id="os-origem"
+                  data-testid="os-origem"
+                  value={formData.origem}
+                  onChange={(e) => setFormData({ ...formData, origem: e.target.value })}
+                >
+                  {formData.origem === '' && <option value="">{ROTULO_ORIGEM_NAO_INFORMADA}</option>}
+                  {ORIGENS_OS.map(([valor, rotulo]) => <option key={valor} value={valor}>{rotulo}</option>)}
                 </select>
               </div>
               <div className="form-group">

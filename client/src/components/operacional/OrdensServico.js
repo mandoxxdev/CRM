@@ -7,6 +7,7 @@ import { SkeletonTable } from '../SkeletonLoader';
 import OSForm from './OSForm';
 import './Operacional.css';
 import { formatarDataDoBanco } from '../../utils/dataLocal';
+import { rotuloOrigemOs } from '../../utils/origemDaOs';
 
 const OrdensServico = () => {
   const navigate = useNavigate();
@@ -137,6 +138,7 @@ const OrdensServico = () => {
                 <th>Número OS</th>
                 <th>Cliente</th>
                 <th>Proposta</th>
+                <th>Origem</th>
                 <th>Tipo</th>
                 <th>Prioridade</th>
                 <th>Status</th>
@@ -149,7 +151,7 @@ const OrdensServico = () => {
             <tbody>
               {ordensServico.length === 0 ? (
                 <tr>
-                  <td colSpan="10" className="no-data">
+                  <td colSpan="11" className="no-data">
                     Nenhuma ordem de serviço encontrada
                   </td>
                 </tr>
@@ -175,6 +177,8 @@ const OrdensServico = () => {
                         '-'
                       )}
                     </td>
+                    {/* Etapa 314 (RN-314.06): de onde a OS veio; a antiga sem proposta e "Não informada" */}
+                    <td data-testid={`os-origem-${os.id}`}>{rotuloOrigemOs(os.origem)}</td>
                     <td>{os.tipo_os || '-'}</td>
                     <td>
                       {/* Etapa 160 (Fase 2 I1): o gravado e ALTA; o CSS tem .priority-alta */}

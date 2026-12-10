@@ -228,7 +228,9 @@ const OSComercialForm = ({ proposta: propostaProp, onClose }) => {
       // Garantir que proposta_id está no formData
       const formDataCompleto = {
         ...formData,
-        proposta_id: formData.proposta_id || proposta?.id || null
+        proposta_id: formData.proposta_id || proposta?.id || null,
+        // Etapa 314 (RN-314.03): a OS aberta da proposta aprovada e de venda
+        origem: 'venda'
       };
       
       // Criar a OS

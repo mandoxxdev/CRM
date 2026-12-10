@@ -19784,6 +19784,7 @@ db.run(`CREATE TABLE IF NOT EXISTS ordens_servico (
   conferente_nome TEXT,
   data_conferencia DATE,
   responsavel_assinatura TEXT,
+  origem TEXT, -- Etapa 314: venda | avulsa | interna (NULL = nao informada, so legado)
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (proposta_id) REFERENCES propostas(id),
@@ -19849,6 +19850,19 @@ osMigrations.forEach((migration) => {
     if (err && !err.message.includes('duplicate column')) {
       // Ignorar erros de coluna duplicada
     }
+  });
+});
+
+// Etapa 314 (RN-314.05, B121): a origem da OS (venda | avulsa | interna). O legado so e preenchido onde nao ha duvida: OS com
+// proposta e venda; sem proposta fica NULL ("nao informada") — avulsa e interna nao se adivinham. O UPDATE roda no callback do
+// ALTER (com ou sem 'duplicate column'), para nunca correr antes da coluna existir; e idempotente (so toca origem IS NULL).
+db.run('ALTER TABLE ordens_servico ADD COLUMN origem TEXT', (errOrigem) => {
+  if (errOrigem && !/duplicate column/i.test(errOrigem.message)) {
+    console.warn('⚠️ Aviso ao adicionar coluna origem da OS:', errOrigem.message);
+    return;
+  }
+  db.run("UPDATE ordens_servico SET origem = 'venda' WHERE origem IS NULL AND proposta_id IS NOT NULL", (errLegado) => {
+    if (errLegado) console.warn('⚠️ Aviso ao preencher a origem das OS de venda antigas:', errLegado.message);
   });
 });
 
@@ -21080,6 +21094,12 @@ app.post('/api/operacional/ordens-servico', authenticateToken, (req, res, next) 
   // Etapa 280 (C423, RN-280.03): a Nova OS da Fabrica grava as 32 colunas do formulario detalhado que vierem (a do Comercial nao as manda).
   const detalhe = require('./services/osCamposDetalhados').camposDetalhadosDoCorpo(req.body);
   if (detalhe.erro) return res.status(400).json({ error: detalhe.erro });
+  // Etapa 314 (RN-314.01..03, B121): a origem da OS entra no INSERT (os dois, o normal e o retry) como mais uma coluna do detalhe;
+  // sem origem no corpo: venda se veio proposta_id (o Comercial), senao avulsa. Invalida -> 400 antes de gravar.
+  const origem = require('./services/osOrigem').origemDoCorpo(req.body, { criando: true });
+  if (origem.erro) return res.status(400).json({ error: origem.erro });
+  detalhe.colunas.push('origem');
+  detalhe.valores.push(origem.valor);
   const colsDetalhe = detalhe.colunas.map((c) => `, ${c}`).join('');
   const marcasDetalhe = detalhe.colunas.map(() => ', ?').join('');
 
@@ -21144,6 +21164,10 @@ app.put('/api/operacional/ordens-servico/:id', authenticateToken, checkModulePer
   // ausente nao toca a coluna; valor invalido -> 400 antes de ler ou gravar qualquer coisa. Antes o UPDATE as ignorava e a tela dizia "salvo".
   const detalhe = require('./services/osCamposDetalhados').camposDetalhadosDoCorpo(req.body);
   if (detalhe.erro) return res.status(400).json({ error: detalhe.erro });
+  // Etapa 314 (RN-314.02/.04, B121): origem presente e valida entra no UPDATE; ausente (ou vazia) nao toca a coluna.
+  const origem = require('./services/osOrigem').origemDoCorpo(req.body, { criando: false });
+  if (origem.erro) return res.status(400).json({ error: origem.erro });
+  if (!origem.manter) { detalhe.colunas.push('origem'); detalhe.valores.push(origem.valor); }
   const setDetalhe = detalhe.colunas.map((c) => `, ${c} = ?`).join('');
   const statusNovo = status || 'pendente';
   // Etapa 171 (RN-171.09, C2, I7): o status ANTERIOR e lido antes do UPDATE — se a OS entrou agora no conjunto fechado

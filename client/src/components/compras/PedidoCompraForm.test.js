@@ -2122,6 +2122,7 @@ describe('Etapa 313 — + Nova OS no pedido', () => {
     expect(container.contains(naJanela('nova-os-modal'))).toBe(false); // portal: fora do <form> do pedido
     expect(naJanela('nova-os-numero').value).toBe('OS-2026-059');
     expect(naJanela('nova-os-tipo').value).toBe('fabricacao');
+    expect(naJanela('nova-os-origem').value).toBe('avulsa'); // Etapa 314 (RN-314.06)
     expect(naJanela('nova-os-data').value).toBe(hojeLocalISO());
     await selecionar(naJanela('nova-os-tipo'), 'manutencao');
     digitar(naJanela('nova-os-descricao'), 'Reforma da prensa');
@@ -2130,7 +2131,7 @@ describe('Etapa 313 — + Nova OS no pedido', () => {
     expect(chamadasNovaOs()).toHaveLength(1);
     expect(chamadasNovaOs()[0][1]).toEqual({
       numero_os: 'OS-2026-059', tipo_os: 'manutencao', data_abertura: hojeLocalISO(), status: 'pendente',
-      descricao: 'Reforma da prensa',
+      origem: 'avulsa', descricao: 'Reforma da prensa',
     });
     // salvar a janela nao salva o pedido
     expect(chamadasPost()).toHaveLength(0);

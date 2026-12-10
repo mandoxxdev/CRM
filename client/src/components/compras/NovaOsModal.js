@@ -2,13 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import api from '../../services/api';
 import { hojeLocalISO } from '../../utils/dataLocal';
+import { ORIGENS_OS } from '../../utils/origemDaOs';
 import './FornecedorModal.css';
 
 /**
  * Etapa 313 (RN-313.01 a 05) — a janela "Nova OS" que o botão "+ Nova OS" abre por cima do pedido de compra. Cadastra a OS
  * sem sair do pedido; o pedido fica como estava e a OS nova volta por `onSalvo` para o pedido escolhê-la.
  *
- *  - Formulário CURTO (número, tipo, data de abertura e descrição opcional), e não o `OSForm` da Fábrica: aquele tem ~1100
+ *  - Formulário CURTO (número, tipo, origem — Etapa 314 —, data de abertura e descrição opcional), e não o `OSForm` da Fábrica: aquele tem ~1100
  *    linhas, carrega clientes, projetos e usuários do Operacional (portas que o comprador pode não ter), tem 32 campos
  *    detalhados e chama `onClose()` sem devolver o id. O comprador precisa da OS para justificar a compra; o detalhe da OS
  *    continua sendo preenchido na Fábrica, abrindo a OS pelo número.
@@ -38,6 +39,8 @@ const campo = { display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 
 function FormNovaOs({ onSalvo, onCancelar }) {
   const [numero, setNumero] = useState('');
   const [tipo, setTipo] = useState('fabricacao');
+  // Etapa 314 (RN-314.06): a OS aberta pelo comprador nasce avulsa (servico sem proposta); interna para servico da empresa.
+  const [origem, setOrigem] = useState('avulsa');
   const [dataAbertura, setDataAbertura] = useState(hojeLocalISO());
   const [descricao, setDescricao] = useState('');
   const [erro, setErro] = useState('');
@@ -67,7 +70,7 @@ function FormNovaOs({ onSalvo, onCancelar }) {
     setErro('');
     setSalvando(true);
     try {
-      const corpo = { numero_os: numeroOs, tipo_os: tipo, data_abertura: dataAbertura, status: 'pendente' };
+      const corpo = { numero_os: numeroOs, tipo_os: tipo, data_abertura: dataAbertura, status: 'pendente', origem };
       if (descricao.trim()) corpo.descricao = descricao.trim();
       const res = await api.post('/operacional/ordens-servico', corpo);
       const id = res && res.data && res.data.id;
@@ -98,6 +101,12 @@ function FormNovaOs({ onSalvo, onCancelar }) {
         Tipo *
         <select data-testid="nova-os-tipo" className="filter-select" value={tipo} onChange={(ev) => setTipo(ev.target.value)}>
           {TIPOS_OS_NOVA.map(([valor, rotulo]) => <option key={valor} value={valor}>{rotulo}</option>)}
+        </select>
+      </label>
+      <label style={campo}>
+        Origem *
+        <select data-testid="nova-os-origem" className="filter-select" value={origem} onChange={(ev) => setOrigem(ev.target.value)}>
+          {ORIGENS_OS.map(([valor, rotulo]) => <option key={valor} value={valor}>{rotulo}</option>)}
         </select>
       </label>
       <label style={campo}>
