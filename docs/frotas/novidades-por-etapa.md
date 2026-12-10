@@ -4,8 +4,9 @@
 > Para quem **usa** o sistema (sem número de etapa nem histórico), o documento é o
 > [`manual-do-sistema.md`](manual-do-sistema.md). Guia com roteiro de teste: [`README.md`](README.md).
 >
-> **Onde estamos:** **Etapa 327 (o status da manutenção conferido ao salvar — D21) entregue** em 2026-12-10, na `main` (`c3cf0193`
-> servidor e tela, mais o fechamento) — A10, B115–B116; a D21 saiu das limitações. A numeração passou a ser a única do projeto (a etapa
+> **Onde estamos:** **Etapa 328 (o portal do motorista lê a lista de veículos de novo ao abrir a Saída — D22) entregue** em 2026-12-10, na
+> `main` (`7adddbca` tela e testes, mais o fechamento) — B117; a D22 saiu das limitações. Antes: **Etapa 327 (o status da manutenção conferido ao salvar — D21) entregue** em 2026-12-10, na `main` (`c3cf0193`
+> servidor e tela, `4fa6079d` fechamento) — A10, B115–B116; a D21 saiu das limitações. A numeração passou a ser a única do projeto (a etapa
 > seguinte à 14 da Frota é a 327, depois da 326 do Almoxarifado). Antes: **Etapa 14 (concluir a manutenção libera o veículo) entregue** em 2026-12-01, na `main` (`4ae311f8` estimativa,
 > `10ee838d` plano, `75fc4862` servidor, `7f945514` tela, `c36ea96c` Fase 5, mais o fechamento) — A9, B111–B114, C31, D20–D22, E35–E36.
 > Antes: **Etapa 13 (salvar o cadastro do veículo não volta mais o Status — C29) entregue** em 2026-12-01, na `main`
@@ -291,6 +292,7 @@ GROUP BY status;
 | B113 | F14 | **Só a transição mexe no veículo**: editar uma manutenção sem mudar o Status dela (o custo) não o põe nem tira da manutenção | recalcular o Status do veículo a cada gravação | recalcular re-prenderia o veículo que o gestor liberou à mão com a manutenção ainda em andamento |
 | B115 | 327 | **O status da manutenção só aceita `agendada`, `em_andamento` e `concluida`** (aparados) ao criar e ao trocar; outro → 400 *"Status da manutenção inválido. Use agendada (Planejada), em_andamento (Em andamento) ou concluida (Concluída)."*, nada gravado. **O igual ao gravado passa** (uma manutenção antiga com outro texto continua editável sem trocar o status); vazio no criar = Concluída, vazio na edição mantém o gravado | (a) recusar também o igual ao gravado; (b) converter os textos antigos no boot; (c) a mensagem só com os nomes da tela | (a) travaria corrigir o custo de uma manutenção antiga; (b) não se sabe o que cada texto queria dizer (A10 os acha); (c) a recusa só chega a quem chama a API direto, que manda o código — a frase traz o código e o nome. Reversível: uma função só |
 | B116 | 327 | **A tela mostra o status antigo fora da lista** como opção *"(texto) (fora da lista)"* com o aviso *"Status gravado fora da lista: "(texto)". Escolha Planejada, Em andamento ou Concluída; sem mexer, ele fica como está."*; escolher um da lista tira a opção antiga (para voltar, Cancelar) | (a) o select ficar em "Selecione..." (o de antes); (b) recusar abrir a edição | (a) escondia o valor real e parecia vazio; (b) travaria corrigir a linha. É o "aviso quando vier outro valor" da estimativa — a tela nunca manda outro valor, então o aviso é sobre o que **está gravado** |
+| B117 | 328 | **O portal relê a lista de veículos ao tocar em Saída e ao voltar para a aba com a Saída aberta**; o formulário abre na hora com a lista que havia e troca quando a nova chega (falha de rede: fica a de antes). Se o veículo já escolhido entrou em manutenção ou sumiu da lista, a escolha zera com *"O veículo escolhido ficou indisponível (entrou em manutenção ou já saiu com outro motorista). Escolha outro."* | (a) reler a cada X segundos; (b) segurar o formulário até a lista chegar; (c) só reler, sem zerar a escolha | (a) pedidos o dia todo no celular, sem ganho sobre "ao abrir" e "ao voltar"; (b) a rede do pátio é lenta e o servidor confere no Salvar de qualquer jeito; (c) o motorista preencheria os 12 itens para levar a recusa no fim. Reversível: só tela |
 | B44 | F3 (fechamento) | **Próxima etapa = relatórios fechados**: multas no período (A7), a máquina no relatório (horímetro e consumo em litros por hora) e a aba de multas na planilha | foto da avaria/cupom; seção 3 do formulário | deixa a feature 10 (Relatórios) 🟢 sem infraestrutura nova; foto exige anexo (guardar arquivo, tamanho, quem vê), que é etapa própria; a seção 3 depende da folha inteira |
 
 ### C — furos conhecidos em operação
@@ -401,8 +403,10 @@ GROUP BY status;
 - **D21 — RESOLVIDA na Etapa 327 (2026-12-10, `c3cf0193`).** O status da manutenção só aceita os três da lista ao criar e ao trocar
   (B115); o antigo fora da lista aparece na tela com aviso (B116). *Dizia:* "o status da manutenção é texto livre fora da tela: a tela
   oferece Planejada, Em andamento e Concluída; uma chamada direta com outro valor grava, e ele conta como 'não em andamento'."
-- **D22 — o portal não se atualiza sozinho**: o motorista com a Saída aberta antes da conclusão vê o carro indisponível até voltar e
-  abrir de novo. E o painel tem o atraso de até 30 segundos de sempre.
+- **D22 — RESOLVIDA na Etapa 328 (2026-12-10, `7adddbca`).** Abrir a Saída e voltar para a aba com ela aberta releem a lista de
+  veículos (B117). Continua: com a aba aberta e à vista, a lista não muda sozinha (o Salvar recusa e relê); o painel do gestor tem o
+  atraso de até 30 segundos de sempre. *Dizia:* "o portal não se atualiza sozinho: o motorista com a Saída aberta antes da conclusão vê
+  o carro indisponível até voltar e abrir de novo."
   sem o endereço; a origem não é cadastro de endereço (vem de Configurações → Empresa).
 
 - **D1 — sem foto (resolvido na Etapa 5).** *Dizia: "sem foto nem anexo. Nem da avaria, nem do cupom do abastecimento"* — o portal tem
@@ -1549,7 +1553,50 @@ Em andamento ou Concluída; sem mexer, ele fica como está."*. Mude só o **Cust
 
 - Os textos antigos não são convertidos sozinhos: a consulta **A10** os acha; quem arruma é o gestor, abrindo e escolhendo um dos três.
 - Depois de escolher um status da lista na edição, a opção antiga some; para voltar a ela, **Cancelar** e abrir de novo.
-- O portal aberto antes da conclusão continua mostrando o carro indisponível até o motorista voltar e abrir de novo (D22 — a próxima).
+- O portal aberto antes da conclusão continua mostrando o carro indisponível até o motorista voltar e abrir de novo (D22 — resolvida na
+  Etapa 328, logo abaixo).
+
+## Etapa 328 — O portal do motorista com a lista de veículos atualizada (2026-12-10)
+
+O motorista costuma abrir o portal no começo do dia e deixar o celular com a tela aberta. Se, nesse meio-tempo, o gestor punha um carro
+em manutenção, a **Saída** ainda o oferecia como livre: o motorista escolhia, respondia os 12 itens e só no **Salvar** recebia *"Veículo
+em manutenção. Fale com o gestor da frota."*. O contrário também: o carro liberado pelo gestor continuava *"indisponível"* até o motorista
+sair e entrar de novo. Agora a Saída lê a lista de veículos de novo toda vez que é aberta, e também quando o motorista volta para a tela.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| A **Saída** usava a lista de veículos lida quando o painel abriu (podia ser de horas antes) | Tocar em **Saída** lê a lista de novo; o formulário abre na hora e a lista se atualiza assim que chega |
+| Com a Saída aberta, desbloquear o celular ou voltar para a aba não mudava nada | Voltar para a tela com a Saída aberta lê a lista de novo |
+| O carro já escolhido que entrou em manutenção ficava escolhido até o **Salvar** recusar | A escolha zera e aparece *"O veículo escolhido ficou indisponível (entrou em manutenção ou já saiu com outro motorista). Escolha outro."* |
+| O carro liberado pelo gestor continuava *"(em manutenção — indisponível)"* | Aparece disponível na próxima abertura da Saída |
+
+### As regras, com o cenário exato
+
+**Preparação.** Como administrador, o carro *STA0001* **ativo** e um motorista ligado a um usuário; o motorista com o portal aberto no
+celular (ou noutra janela), na tela inicial.
+
+**1. Abrir a Saída lê de novo (RN-328.01).** Com o portal do motorista parado na tela inicial, o gestor lança em **Frota → Manutenções**
+uma manutenção **Em andamento** para o *STA0001* (*"O veículo STA0001 entrou em manutenção."*). O motorista, **sem recarregar a página**,
+toca em **Saída** → o *STA0001* aparece *"(em manutenção — indisponível)"* e não pode ser escolhido. O gestor conclui a manutenção
+(*"voltou para Ativo"*); o motorista toca em **← Voltar** e em **Saída** de novo → o carro está disponível.
+
+**2. O escolhido que ficou indisponível (RN-328.02/03).** O motorista abre a **Saída** e escolhe o *STA0001*. Troca de aba (ou bloqueia
+o celular). O gestor lança uma manutenção **Em andamento** para o *STA0001*. O motorista volta para a aba → o campo **Veículo** volta
+para *"Escolha o veículo…"* e aparece *"O veículo escolhido ficou indisponível (entrou em manutenção ou já saiu com outro motorista).
+Escolha outro."*. Escolher outro carro tira o aviso.
+
+**3. Quem decide continua sendo o servidor (RN-328.05).** Se a lista não chegou a ser lida (sem internet na hora de abrir), o formulário
+abre com a lista de antes; o **Salvar** com o carro em manutenção recusa com *"Veículo em manutenção. Fale com o gestor da frota."* e
+nada é gravado.
+
+### O que esta etapa não cobre
+
+- Com a Saída aberta **e à vista**, a lista não se atualiza sozinha (só ao abrir a Saída, ao voltar para a tela ou depois de uma recusa
+  do Salvar).
+- O **Abastecimento** e a **Inspeção** continuam com a lista do painel (a inspeção pode ser feita com o carro em manutenção; o
+  abastecimento não confere manutenção).
 
 ## Onde estamos e o que vem a seguir
 
@@ -1575,6 +1622,7 @@ Em andamento ou Concluída; sem mexer, ele fica como está."*. Mude só o **Cust
   Etapa 13 (2026-12-01) — salvar o cadastro do veículo não volta mais o Status (C29).
   Etapa 14 (2026-12-01) — concluir ou excluir a manutenção em andamento libera o veículo; coluna Status nas Manutenções.
   Etapa 327 (2026-12-10) — o status da manutenção só aceita Planejada, Em andamento e Concluída; o antigo fora da lista aparece com aviso.
+  Etapa 328 (2026-12-10) — o portal lê a lista de veículos de novo ao abrir a Saída e ao voltar para a tela.
 - **O módulo está pronto para uso** (B72). O ciclo do motorista está fechado: registrar → foto → alerta → tratar → ele vê. Não há etapa
   grande nova planejada.
 - **Depende do André:** as placas, modelos e km dos 4 veículos da planilha (V01, V02, V03, C01) para o cadastro inicial; a folha inteira

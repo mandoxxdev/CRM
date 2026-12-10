@@ -57,5 +57,6 @@ Testes: `server/tests/api/frotasStatusDaManutencao.api.test.js` (5), `client/src
 
 - ~~O status da manutenção continua texto livre no servidor (valor fora da lista conta como "não em andamento") — D21.~~ **Resolvido na
   Etapa 327** (`c3cf0193`): os três da lista ao criar e ao trocar; o antigo continua editável.
-- O portal aberto antes da conclusão mostra o veículo indisponível até o motorista voltar e abrir de novo — D22.
+- ~~O portal aberto antes da conclusão mostra o veículo indisponível até o motorista voltar e abrir de novo — D22.~~ **Resolvido na Etapa
+  328** (`7adddbca`, feature 13): a Saída relê a lista ao abrir e ao voltar para a tela.
 - O `manutencao` posto à mão sai quando o **gestor** conclui a última em andamento — D20.

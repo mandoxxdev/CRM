@@ -1,6 +1,8 @@
 # Módulo Frota — guia do que existe hoje
 
-> **Onde paramos:** **Etapa 327 — o status da manutenção conferido ao salvar — entregue em 2026-12-10** (`c3cf0193`): a manutenção só aceita
+> **Onde paramos:** **Etapa 328 — o portal do motorista com a lista de veículos atualizada — entregue em 2026-12-10** (`7adddbca`): tocar em
+> **Saída** lê a lista de veículos de novo (e voltar para a tela com a Saída aberta também); o carro já escolhido que entrou em manutenção
+> sai da escolha com o aviso *"O veículo escolhido ficou indisponível…"*. Roteiro: "Roteiro de teste manual (Etapa 328…)". Antes: **Etapa 327 — o status da manutenção conferido ao salvar — entregue em 2026-12-10** (`c3cf0193`): a manutenção só aceita
 > **Planejada**, **Em andamento** e **Concluída**; a antiga gravada com outro texto continua abrindo e salvando, com o aviso *"Status gravado
 > fora da lista: …"*. Roteiro: "Roteiro de teste manual (Etapa 327…)". A numeração das etapas passou a ser a única do projeto. Antes: **Etapa 14 — concluir a manutenção libera o veículo — entregue em 2026-12-01** (`75fc4862`, `7f945514`, `c36ea96c`): concluir,
 > voltar para Planejada ou excluir a última manutenção em andamento devolve o veículo a **ativo** (o motorista volta a poder sair com ele);
@@ -541,6 +543,20 @@ Preparação: como administrador, o carro *STA0001* **ativo** e uma manutenção
    agendada (Planejada), em_andamento (Em andamento) ou concluida (Concluída)."*, nada na lista.
 
 **Não cobre:** os textos antigos não são convertidos sozinhos (a consulta A10 das novidades os acha).
+
+## Roteiro de teste manual (Etapa 328: a lista de veículos da Saída)
+
+Preparação: como administrador, o carro *STA0001* **ativo** e um motorista ligado a um usuário. Duas janelas: a do gestor e a do
+motorista (outro navegador ou janela anônima), o motorista parado na tela inicial do portal.
+
+1. Gestor: **Frota → Manutenções** → **Nova Manutenção** *STA0001*, **Em andamento** → *"O veículo STA0001 entrou em manutenção."*.
+2. Motorista, **sem recarregar**: **Saída** → o *STA0001* aparece *"(em manutenção — indisponível)"*.
+3. Gestor: conclui a manutenção → *"O veículo STA0001 voltou para Ativo."*. Motorista: **← Voltar** e **Saída** de novo → disponível.
+4. Motorista: escolha o *STA0001* e troque para outra aba. Gestor: lance outra **Em andamento** para ele. Motorista: volte para a aba →
+   o **Veículo** volta para *"Escolha o veículo…"* com *"O veículo escolhido ficou indisponível (entrou em manutenção ou já saiu com
+   outro motorista). Escolha outro."*.
+
+**Não cobre:** com a Saída aberta e à vista, a lista não muda sozinha; Abastecimento e Inspeção usam a lista do painel.
 
 ## O que as Etapas 1 a 14 **não** cobrem
 

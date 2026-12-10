@@ -172,6 +172,13 @@ O que bloqueia a saída:
 | Condutor com mais de 120 letras | *"Condutor: no máximo 120 caracteres"* |
 | O destino escolhido foi desativado pelo gestor enquanto você preenchia | *"Destino não encontrado"*; a lista se atualiza e a tela avisa *"O destino escolhido foi desativado. Escolha outro."* |
 
+**A lista de veículos da Saída está sempre atualizada.** Tocar em **Saída** lê a lista de veículos de novo: um carro que o gestor pôs em
+manutenção depois que você abriu o portal já aparece *"(em manutenção — indisponível)"*, e um que ele liberou já aparece disponível. O
+formulário abre na hora; se a internet falhar nessa leitura, ele fica com a lista que havia (e o **Salvar** confere de qualquer jeito).
+Com a Saída aberta, voltar para a tela (desbloquear o celular, voltar de outra aba) lê a lista de novo. Se o veículo que você já tinha
+escolhido entrou em manutenção ou saiu com outro motorista, o campo **Veículo** volta para *"Escolha o veículo…"* e aparece *"O veículo
+escolhido ficou indisponível (entrou em manutenção ou já saiu com outro motorista). Escolha outro."*.
+
 **Carro liberado para funcionários.** Alguns veículos são do setor, não de um motorista: qualquer funcionário pega para trabalho
 externo. O gestor marca isso no cadastro do veículo (3.1). Nesses carros, quem registra a saída no portal (você, com o seu login)
 informa **quem vai dirigir** — o nome fica na viagem, aparece no cartão do painel e na planilha, na coluna Condutor, no lugar do seu
@@ -416,8 +423,8 @@ Depois de **Salvar** ou **Excluir**, além de *"Registro atualizado"* / *"Regist
 | O veículo entrou em manutenção | *"O veículo (placa) entrou em manutenção."* |
 | A manutenção saiu de Em andamento, mas outra Em andamento do mesmo veículo o segura | *"O veículo (placa) continua em manutenção: há outra manutenção em andamento dele."* — procure na coluna **Status** a outra **Em andamento** e conclua-a |
 
-Com o veículo de volta a ativo, o motorista já pode registrar a **Saída** no portal (se ele estava com a tela aberta, volte e abra de
-novo para o veículo aparecer disponível). O cartão **Em manutenção** do painel acompanha (o painel se atualiza em até 30 segundos).
+Com o veículo de volta a ativo, o motorista já pode registrar a **Saída** no portal (ao tocar em **Saída**, a lista de veículos é lida de
+novo; quem já estava com a Saída aberta vê a lista nova ao voltar para a tela). O cartão **Em manutenção** do painel acompanha (o painel se atualiza em até 30 segundos).
 
 **Fotos nas listas.** Em **Checklist Diário** e **Abastecimentos**, a coluna **Fotos** mostra a **primeira** foto do lançamento em
 miniatura e, se houver mais, *"+1"* ou *"+2"* (link para a seguinte); sem foto, *"-"*. Clicar abre a foto em outra aba. Quem é

@@ -83,6 +83,22 @@ Servidor: `frotasConsumoViagem` 12, `frotasEscopoMotorista` 12, `frotasEsquema` 
 `vencimentosFrotasFinanceiroNoDiaLocal` **17/17**. Tela (`client/src/components/frotas`): **5 arquivos, 37/37**. A suíte inteira e o
 `build` não foram rodados no fechamento (só documentação mudou).
 
+## Etapa 328 (2026-12-10) — a lista de veículos atualizada na Saída (D22)
+
+Plano: [`2026-12-10-frotas-etapa328-portal-veiculos-atualizados.md`](../../../docs/superpowers/plans/2026-12-10-frotas-etapa328-portal-veiculos-atualizados.md).
+
+- [x] **RN-328.01** tocar em **Saída** abre o formulário e relê `GET /api/frotas/portal/inicio` (`atualizarInicio`); falha de rede deixa a
+  lista de antes — `7adddbca`
+- [x] **RN-328.02** a lista relida sem o veículo escolhido, ou com ele em `manutencao`, zera a escolha com *"O veículo escolhido ficou
+  indisponível (entrou em manutenção ou já saiu com outro motorista). Escolha outro."* (B117) — `7adddbca`
+- [x] **RN-328.03** com a Saída aberta, `visibilitychange` para `visible` relê; aba escondida não — `7adddbca`
+- [x] **RN-328.04** (servidor, só teste) o `/portal/inicio` relido acompanha a manutenção (`manutencao` → `ativo`) — `7adddbca`
+- [x] **RN-328.05** (servidor, só teste) a Saída com a lista velha é recusada com 409 *"Veículo em manutenção. Fale com o gestor da
+  frota."*, nada gravado — a recusa já existia (F2-14); o teste a trava — `7adddbca`
+
+Testes: `server/tests/api/frotasPortalVeiculosAtualizados.api.test.js` (2), `client/src/components/frotas/FrotasPortalVeiculosAtualizados.test.js`
+(4). Fora: a lista não muda sozinha com a Saída aberta e à vista; Abastecimento e Inspeção continuam com a lista do painel.
+
 ## O que ficou de fora, e por quê
 
 - **Seção 3 do formulário** ("Transmissão e itens específicos") — a imagem recebida está cortada no título; não há o que implementar
