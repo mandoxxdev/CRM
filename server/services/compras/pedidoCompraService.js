@@ -1270,7 +1270,8 @@ async function buscarMateriais(db, search) {
   const busca = condicaoDeBusca(['codigo', 'nome', 'descricao'], termo);
   // Etapa 192 (RN-192.09): `ncm` e `peso_unitario` para o item novo do pedido nascer com eles (antes nasciam vazios e
   // so o servidor completava ao salvar — a tela mostrava o placeholder "o do cadastro do material").
-  return dbAll(db, `SELECT id, codigo, COALESCE(nome, descricao) as descricao, unidade, ncm, peso_unitario
+  // Etapa 323 (RN-323.03): `ipi_percentual` do cadastro, para o item novo nascer com ele (NULL = o IPI do pedido).
+  return dbAll(db, `SELECT id, codigo, COALESCE(nome, descricao) as descricao, unidade, ncm, peso_unitario, ipi_percentual
     FROM materiais_almoxarifado
     WHERE COALESCE(ativo, 1) = 1${busca.sql ? ` AND ${busca.sql}` : ''}
     ORDER BY codigo

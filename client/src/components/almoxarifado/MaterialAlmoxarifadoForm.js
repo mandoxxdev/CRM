@@ -59,6 +59,8 @@ export const CAMPOS_LIDOS = [
   'fator_conversao_compra', 'fornecedor_principal', 'codigo_fornecedor',
   // Etapa 178 (I4): o CA do EPI — a mesma lista do servidor (camposLidos.js), para o 409 de edicao concorrente cobrir o CA.
   'ca_numero', 'ca_validade',
+  // Etapa 323 (RN-323.01): o IPI do cadastro — a mesma lista do servidor.
+  'ipi_percentual',
 ];
 
 // Etapa 110 (RN-11): a frase sob o "Saldo Inicial" no cadastro novo quando o material tem um controle que o cadastro não
@@ -192,6 +194,8 @@ const MaterialAlmoxarifadoForm = ({ rotas = ROTAS_ALMOXARIFADO }) => {
     fornecedor_principal: '',
     codigo_fornecedor: '',
     ncm: '',
+    // Etapa 323 (RN-323.01): a aliquota de IPI do cadastro, que o pedido de compra sugere. '' = sem IPI (vai null).
+    ipi_percentual: '',
     especificacoes: '',
     observacoes: '',
 
@@ -464,6 +468,7 @@ const MaterialAlmoxarifadoForm = ({ rotas = ROTAS_ALMOXARIFADO }) => {
         fornecedor_principal: m.fornecedor_principal || '',
         codigo_fornecedor: m.codigo_fornecedor || '',
         ncm: m.ncm || '',
+        ipi_percentual: m.ipi_percentual ?? '',
         especificacoes: m.especificacoes || '',
         observacoes: m.observacoes || '',
 
@@ -623,6 +628,8 @@ const MaterialAlmoxarifadoForm = ({ rotas = ROTAS_ALMOXARIFADO }) => {
         // Etapa 178 (contrato I4): vazio vira null explicito — '' no PUT cairia no "ausente" e preservaria o CA antigo.
         ca_numero: String(form.ca_numero || '').trim() || null,
         ca_validade: form.ca_validade || null,
+        // Etapa 323 (RN-323.01): vazio vira null explicito — '' no PUT cairia no "ausente" e preservaria o IPI antigo.
+        ipi_percentual: form.ipi_percentual === '' || form.ipi_percentual == null ? null : form.ipi_percentual,
       };
       delete payload.localizacao;
       // Etapa 263 (RN-263.08): os campos retirados não viajam — ausentes, o servidor preserva o texto gravado.
@@ -982,6 +989,13 @@ const MaterialAlmoxarifadoForm = ({ rotas = ROTAS_ALMOXARIFADO }) => {
                   <label className="almox-label">NCM</label>
                   <input className="almox-input" value={form.ncm} onChange={e => set('ncm', e.target.value)}
                     placeholder="0000.00.00" maxLength={10} />
+                </div>
+                {/* Etapa 323 (RN-323.01): o IPI do cadastro — o pedido de compra já nasce o item com ele (e continua trocável lá). */}
+                <div className="almox-field">
+                  <label className="almox-label" htmlFor="material-ipi">IPI (%)</label>
+                  <input id="material-ipi" data-testid="material-ipi" className="almox-input" type="number" min="0" max="100"
+                    step="0.01" value={form.ipi_percentual} onChange={e => set('ipi_percentual', e.target.value)}
+                    placeholder="Sem IPI no cadastro" title="Sugerido no pedido de compra ao incluir este material" />
                 </div>
                 {ehEpi && (<>
                   <div className="almox-field">

@@ -248,6 +248,9 @@ function refineUnidadesFator(d, ctx) {
   }
 }
 
+// Etapa 323 (RN-323.02): a literal da recusa do IPI do cadastro do material (fora de 0 a 100, mais de 2 casas ou nao numero).
+const IPI_DO_MATERIAL_INVALIDO = 'IPI deve estar entre 0 e 100, com até 2 casas decimais';
+
 const MaterialShape = z.object({
   codigo: z.string().min(1, 'codigo é obrigatório'),
   // Etapa 8c, decisão 6: quando verdadeiro, `codigo` é SUGESTÃO — colisão UNIQUE faz
@@ -325,6 +328,9 @@ const MaterialShape = z.object({
   // Texto cru: a regua da validade (AAAA-MM-DD ou vazio, 'Validade do CA inválida') mora em materialService, com a literal.
   ca_numero: z.union([z.string(), z.number()]).nullable().optional(),
   ca_validade: z.string().nullable().optional(),
+  // Etapa 323 (RN-323.02): a aliquota de IPI do cadastro (0 a 100, ate 2 casas). Vazio ('') = ausente (preserva no PUT); null limpa.
+  ipi_percentual: numFromForm(z.number({ error: IPI_DO_MATERIAL_INVALIDO }).min(0, IPI_DO_MATERIAL_INVALIDO).max(100, IPI_DO_MATERIAL_INVALIDO)
+    .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, IPI_DO_MATERIAL_INVALIDO).nullable().optional()),
 });
 
 // POST — shape completo (familia_id obrigatório) + invariantes de fator de conversão.
@@ -873,7 +879,7 @@ module.exports = {
   LoteDaMovimentacaoV1Schema, // Etapa 202 (B1351): a v1 o usa; lista fechada — sem esta linha a v1 morre em undefined.safeParse
 
   RegularizacaoSchema, CancelamentoSchema, DevolucaoClienteSchema,
-  MaterialSchema, MaterialUpdateSchema, RequisicaoSchema, ItemRequisicaoSchema,
+  MaterialSchema, MaterialUpdateSchema, IPI_DO_MATERIAL_INVALIDO, RequisicaoSchema, ItemRequisicaoSchema,
   ItemRemessaTerceiroSchema, RemessaTerceiroSchema, RetornoRemessaSchema,
   ResultadoTransformacaoSchema, TransformacaoRemessaSchema,
   EncerramentoRemessaSchema, CancelamentoRemessaSchema,

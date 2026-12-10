@@ -55,6 +55,8 @@ const CAMPOS_LIDOS = [
   // Quem nao manda (a tela antes da T2 da 178) nao e comparado: a conferencia so olha as chaves presentes.
   ['ca_numero', 'Número do CA', 'texto'],
   ['ca_validade', 'Validade do CA', 'texto'],
+  // Etapa 323 (RN-323.01): o IPI do cadastro — o formulario que leu o IPI antigo nao desfaz o que outra pessoa mudou (409).
+  ['ipi_percentual', 'IPI', 'numero'],
 ];
 
 const COLUNAS_CAMPOS_LIDOS = CAMPOS_LIDOS.map(([col]) => col);

@@ -11,7 +11,7 @@ import './FornecedorModal.css';
  * Cadastra o material sem sair do pedido; o pedido fica como estava e o material novo volta por `onSalvo` para o pedido
  * incluí-lo como item.
  *
- *  - Formulário CURTO (família, código, nome, categoria, unidade, NCM e peso), e não o `MaterialAlmoxarifadoForm`: aquele tem
+ *  - Formulário CURTO (família, código, nome, categoria, unidade, NCM, peso e, desde a Etapa 323, IPI), e não o `MaterialAlmoxarifadoForm`: aquele tem
  *    ~1290 linhas, usa `useParams`/`useNavigate`, navega para a lista ao salvar (sairia do pedido e perderia o rascunho), sobe a
  *    foto depois do POST e mostra seções que precisam do material gravado (fornecedores do material, anexos). O resto do
  *    cadastro continua em Compras → Materiais, abrindo o material pelo código.
@@ -30,6 +30,8 @@ export const LITERAL_SEM_FAMILIA = 'Selecione a família do material.';
 export const LITERAL_SEM_CODIGO_NOME = 'Informe o código e o nome do material.';
 export const LITERAL_SEM_CATEGORIA = 'Selecione a categoria do material.';
 export const LITERAL_PESO_INVALIDO = 'Peso unitário inválido.';
+// Etapa 323 (RN-323.02): a mesma regra do servidor (0 a 100, ate 2 casas).
+export const LITERAL_IPI_INVALIDO = 'IPI deve estar entre 0 e 100, com até 2 casas decimais.';
 export const LITERAL_FALHA_MATERIAL = 'Não foi possível cadastrar o material.';
 export const LITERAL_FALHA_FAMILIAS = 'Não foi possível carregar as famílias.';
 
@@ -44,6 +46,8 @@ export function materialParaOPedido(row, enviado) {
     unidade: row.unidade || enviado.unidade || 'UN',
     ncm: row.ncm ?? null,
     peso_unitario: row.peso_unitario ?? null,
+    // Etapa 323 (RN-323.03): o IPI do cadastro, que o item do pedido leva (null = o IPI do pedido).
+    ipi_percentual: row.ipi_percentual ?? null,
   };
 }
 
@@ -57,6 +61,7 @@ function FormNovoMaterial({ onSalvo, onCancelar }) {
   const [unidade, setUnidade] = useState('UN');
   const [ncm, setNcm] = useState('');
   const [peso, setPeso] = useState('');
+  const [ipi, setIpi] = useState('');
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
   const familiaRef = useRef(null);
@@ -103,12 +108,18 @@ function FormNovoMaterial({ onSalvo, onCancelar }) {
     if (!categoria) { setErro(LITERAL_SEM_CATEGORIA); return; }
     const pesoTexto = String(peso).trim().replace(',', '.');
     if (pesoTexto !== '' && !(Number(pesoTexto) >= 0)) { setErro(LITERAL_PESO_INVALIDO); return; }
+    const ipiTexto = String(ipi).trim().replace(',', '.');
+    const ipiNumero = Number(ipiTexto);
+    if (ipiTexto !== '' && !(ipiNumero >= 0 && ipiNumero <= 100 && Math.abs(ipiNumero * 100 - Math.round(ipiNumero * 100)) < 1e-6)) {
+      setErro(LITERAL_IPI_INVALIDO); return;
+    }
     setErro('');
     setSalvando(true);
     const corpo = { codigo: codigoLimpo, nome: nomeLimpo, familia_id: Number(familiaId), categoria, unidade };
     if (codigoSugerido && codigoLimpo === codigoSugerido) corpo.codigo_auto = true;
     if (ncm.trim()) corpo.ncm = ncm.trim();
     if (pesoTexto !== '') corpo.peso_unitario = Number(pesoTexto);
+    if (ipiTexto !== '') corpo.ipi_percentual = ipiNumero;
     try {
       const res = await api.post(ROTAS_COMPRAS.api.criar, corpo);
       const row = res && res.data;
@@ -187,6 +198,16 @@ function FormNovoMaterial({ onSalvo, onCancelar }) {
             inputMode="decimal"
             value={peso}
             onChange={(ev) => setPeso(ev.target.value)}
+          />
+        </label>
+        <label style={{ ...campo, flex: '1 1 100px' }}>
+          IPI (%, opcional)
+          <input
+            data-testid="novo-material-ipi"
+            className="pedido-form-input"
+            inputMode="decimal"
+            value={ipi}
+            onChange={(ev) => setIpi(ev.target.value)}
           />
         </label>
       </div>

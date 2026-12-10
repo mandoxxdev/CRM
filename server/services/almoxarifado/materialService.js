@@ -313,7 +313,7 @@ async function createMaterial(db, user, data, { cadastroACompletar = false } = {
     norma, marca, modelo, aplicacao, ponto_reposicao, lote_economico,
     controle_serie, controle_validade, controle_corrida, requer_inspecao, requer_foto,
     classe_abc, unidade_compra, fator_conversao_compra, unidade_consumo, fator_conversao_consumo,
-    codigo_auto, ca_numero, ca_validade,
+    codigo_auto, ca_numero, ca_validade, ipi_percentual,
   } = data;
 
   // Etapa 178 (I4): a validade do CA antes de tudo (recusa = nada gravado).
@@ -400,6 +400,8 @@ async function createMaterial(db, user, data, { cadastroACompletar = false } = {
     fator_conversao_consumo: fator_conversao_consumo ?? null,
     ca_numero: normalizarCaNumero(ca_numero) ?? null,
     ca_validade: caValidade ?? null,
+    // Etapa 323 (RN-323.01): a aliquota de IPI do cadastro (NULL = sem IPI; o MaterialSchema ja recusou fora de 0 a 100).
+    ipi_percentual: ipi_percentual ?? null,
     cadastro_a_completar: cadastroACompletar ? 1 : 0,
   };
   const insertColumns = Object.keys(insertValues);

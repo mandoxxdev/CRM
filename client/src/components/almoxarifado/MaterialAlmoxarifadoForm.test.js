@@ -23,6 +23,7 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Routes, Route, useNavigate } from 'react-router-dom';
 // Etapa 35: LEGENDA_ABC é a constante exportada que a tela e o manual citam (RN-35.03).
 import MaterialAlmoxarifadoForm, { LEGENDA_ABC, AVISO_SALDO_INICIAL, CAMPOS_LIDOS } from './MaterialAlmoxarifadoForm';
+import { ROTAS_ALMOXARIFADO_CONSULTA } from './rotasCadastroMaterial';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
 // Etapa 156 (RN-156.02): o corpo REAL do 403 de GET /api/clientes (o portao das listas) — conferido pelo listasNotificacoesPortao.
@@ -1155,7 +1156,9 @@ describe('MaterialAlmoxarifadoForm — RN-08 (Etapa 125): o PUT diz os campos qu
     'controle_certificado', 'requer_inspecao', 'requer_foto', 'classe_abc', 'custo_unitario', 'unidade_compra',
     'fator_conversao_compra', 'fornecedor_principal', 'codigo_fornecedor',
     // Etapa 178 (I4): o CA do EPI
-    'ca_numero', 'ca_validade'];
+    'ca_numero', 'ca_validade',
+    // Etapa 323 (RN-323.01): o IPI do cadastro
+    'ipi_percentual'];
   // Material com legado: unidade null, marca null, número 0, custo decimal, caixa 1. `ncm` ausente no GET (vai null — Fase 2, M7).
   const CARREGADO = { ...MATERIAL_DO_CLIENTE, id: 90, unidade: null, marca: null, quantidade_minima: 0, custo_unitario: 12.5,
     material_critico: 1, classe_abc: null, localizacao_padrao_id: null };
@@ -1177,7 +1180,7 @@ describe('MaterialAlmoxarifadoForm — RN-08 (Etapa 125): o PUT diz os campos qu
     expect(CAMPOS_LIDOS).toEqual(CONTRATO);
   });
 
-  test('abre, renomeia e salva: campos_lidos com as 39 chaves, os valores crus do carregado (não o que foi digitado)', async () => {
+  test('abre, renomeia e salva: campos_lidos com as 40 chaves, os valores crus do carregado (não o que foi digitado)', async () => {
     mock();
     await renderizarEdicao(90);
     preencher(inputNome(), 'Nome digitado');
@@ -1343,6 +1346,60 @@ describe('MaterialAlmoxarifadoForm — Etapa 178: Nº do CA e Validade do CA', (
     await submeter();
     expect(api.put.mock.calls[0][1].ca_numero).toBeNull();
     expect(api.put.mock.calls[0][1].ca_validade).toBeNull();
+  });
+});
+
+describe('MaterialAlmoxarifadoForm — Etapa 323: IPI do cadastro', () => {
+  const ipi = () => container.querySelector('[data-testid="material-ipi"]');
+  const comMaterial = (extra) => {
+    api.get.mockImplementation((url) => {
+      if (url === '/almoxarifado/familias') return Promise.resolve({ data: FAMILIAS });
+      if (url === '/almoxarifado/categorias') return Promise.resolve({ data: CATALOGO });
+      if (url.startsWith('/almoxarifado/materiais/')) return Promise.resolve({ data: { ...MATERIAL_DO_CLIENTE, ...extra } });
+      return Promise.resolve({ data: [] });
+    });
+  };
+
+  test('(323g) cadastro novo: o campo IPI (%) existe ao lado do NCM, e o POST leva o digitado; vazio vai null', async () => {
+    await renderizarNovo();
+    await preencherObrigatorios();
+    const rotulo = ipi().closest('.almox-field').querySelector('.almox-label').textContent;
+    expect(rotulo).toBe('IPI (%)');
+    expect(ipi().closest('.almox-field').previousElementSibling.querySelector('.almox-label').textContent).toBe('NCM');
+    preencher(ipi(), '6.5');
+    await submeter();
+    expect(api.post.mock.calls[0][1].ipi_percentual).toBe('6.5');
+  });
+
+  test('(323g2) cadastro novo sem IPI: vai null', async () => {
+    await renderizarNovo();
+    await preencherObrigatorios();
+    await submeter();
+    expect(api.post.mock.calls[0][1].ipi_percentual).toBeNull();
+  });
+
+  test('(323h) edicao: carrega o IPI gravado (0 inclusive) e apagar manda null no PUT (nunca string vazia)', async () => {
+    comMaterial({ ipi_percentual: 0 });
+    await renderizarEdicao(77);
+    expect(ipi().value).toBe('0');
+    preencher(ipi(), '');
+    await submeter();
+    expect(api.put.mock.calls[0][1].ipi_percentual).toBeNull();
+    expect(api.put.mock.calls[0][1].campos_lidos.ipi_percentual).toBe(0);
+  });
+
+  test('(323i) a ficha de consulta do Almoxarifado mostra o IPI, desabilitado', async () => {
+    comMaterial({ ipi_percentual: 6.5 });
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={['/almoxarifado/materiais/77']}>
+          <Routes><Route path="/almoxarifado/materiais/:id" element={<MaterialAlmoxarifadoForm rotas={ROTAS_ALMOXARIFADO_CONSULTA} />} /></Routes>
+        </MemoryRouter>,
+      );
+    });
+    await esperarEfeitos();
+    expect(ipi().value).toBe('6.5');
+    expect(ipi().closest('fieldset').disabled).toBe(true);
   });
 });
 

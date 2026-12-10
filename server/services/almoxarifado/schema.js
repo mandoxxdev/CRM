@@ -1401,6 +1401,9 @@ async function initSchemaUmaExecucao(db) {
   // Etapa 254 (item 27, RN-254.10/.11): o material criado pelo Almoxarifado (sobra e remessa, formato restrito da Etapa 193) nasce
   // marcado (1); salvar o cadastro pelo Compras desmarca. Material antigo: 0 (nao se sabe quais vieram da sobra — B1594).
   await safeAlter(db, 'ALTER TABLE materiais_almoxarifado ADD COLUMN cadastro_a_completar INTEGER DEFAULT 0');
+  // Etapa 323 (item 16, RN-323.01): a aliquota de IPI do cadastro do material, que o pedido de compra sugere ao incluir o item. NULL = sem
+  // IPI no cadastro (o item nasce com o IPI do pedido, como antes). Grava so pela porta do Compras (regra "cadastro e do Compras").
+  await safeAlter(db, 'ALTER TABLE materiais_almoxarifado ADD COLUMN ipi_percentual REAL');
 
   // ── Seed de tipos_material_almoxarifado (só existia no callback do CREATE TABLE da
   // rota — diff de segurança Task 3). Protegido por try/catch: alguns harnesses de teste

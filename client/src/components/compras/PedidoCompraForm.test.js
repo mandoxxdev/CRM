@@ -3069,3 +3069,126 @@ describe('Etapa 322 — copiar um pedido anterior', () => {
     expect(textoDe('aviso-copia')).toBe(LITERAL_COPIA);
   });
 });
+
+// ── Etapa 323 (RN-323.03/04, B130) — o IPI do cadastro do material sugerido no item ──────────────────────────────────────────
+describe('Etapa 323 — IPI sugerido pelo cadastro do material', () => {
+  const itemDoPost = (materialId) => chamadasPost()[0][1].itens.find((it) => it.material_id === materialId);
+  // 907 tem IPI 6,5 no cadastro; 901 nao tem (null); 905 tem 0 (isento no cadastro).
+  const COM_IPI = [
+    { id: 907, codigo: 'ALM-0907', descricao: 'Chapa Aço 3mm', unidade: 'KG', ipi_percentual: 6.5 },
+    { id: 901, codigo: 'ALM-0901', descricao: 'Chapa Aço 2mm', unidade: 'KG', ipi_percentual: null },
+    { id: 905, codigo: 'ALM-0905', descricao: 'Chapa Aço 5mm', unidade: 'KG', ipi_percentual: 0 },
+  ];
+  beforeEach(() => {
+    const getBase = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => (url === '/compras/materiais' ? Promise.resolve({ data: COM_IPI }) : getBase(url, cfg)));
+  });
+  async function incluir(...ids) {
+    digitar(porTestId('busca-material'), 'CHAPA');
+    await clicar(porTestId('botao-buscar-material'));
+    for (const id of ids) await clicar(porTestId(`adicionar-material-${id}`)); // eslint-disable-line no-await-in-loop
+  }
+  async function precos(...ids) {
+    for (const id of ids) {
+      digitar(porTestId(`qtd-item-${id}`), '2');
+      digitar(porTestId(`valor-item-${id}`), '10');
+    }
+    await esperarEfeitos();
+  }
+
+  test('(323a) [RN-323.03] o item nasce com o IPI do cadastro; o sem IPI, com o IPI do pedido; o 0 do cadastro vale 0', async () => {
+    await renderizarEm('/compras/pedidos/novo');
+    await selecionar(porTestId('pedido-fornecedor'), '312');
+    await clicar(porTestId('chip-ipi_padrao-10'));
+    await incluir(907, 901, 905);
+    expect(textoDe('detalhes-item-907')).toContain('IPI 6,5%');
+    expect(textoDe('ipi-do-cadastro-907')).toBe(' do cadastro');
+    expect(textoDe('detalhes-item-901')).toContain('IPI 10%');
+    expect(porTestId('ipi-do-cadastro-901')).toBeNull();
+    expect(textoDe('detalhes-item-905')).toContain('IPI 0%');
+    expect(porTestId('ipi-do-cadastro-905')).not.toBeNull();
+    await precos(907, 901, 905);
+    await submeter();
+    expect([itemDoPost(907).ipi_percentual, itemDoPost(901).ipi_percentual, itemDoPost(905).ipi_percentual]).toEqual([6.5, 10, 0]);
+    expect('ipi_cadastro' in itemDoPost(907)).toBe(false);
+  });
+
+  test('(323b) [RN-323.03] continua trocavel no item: o "do cadastro" some quando o IPI muda, e o POST leva o escolhido', async () => {
+    await renderizarEm('/compras/pedidos/novo');
+    await selecionar(porTestId('pedido-fornecedor'), '312');
+    await incluir(907);
+    await clicar(porTestId('detalhes-item-907'));
+    expect(porTestId('chip-ipi-907-6.5').getAttribute('aria-pressed')).toBe('true');
+    await clicar(porTestId('chip-ipi-907-15'));
+    expect(textoDe('detalhes-item-907')).toContain('IPI 15%');
+    expect(porTestId('ipi-do-cadastro-907')).toBeNull();
+    await precos(907);
+    await submeter();
+    expect(itemDoPost(907).ipi_percentual).toBe(15);
+  });
+
+  test('(323c) [RN-323.04] clicar no IPI do pedido vale para todos, inclusive os que vieram do cadastro', async () => {
+    await renderizarEm('/compras/pedidos/novo');
+    await selecionar(porTestId('pedido-fornecedor'), '312');
+    await incluir(907, 901);
+    await clicar(porTestId('chip-ipi_padrao-5'));
+    expect(textoDe('detalhes-item-907')).toContain('IPI 5%');
+    expect(porTestId('ipi-do-cadastro-907')).toBeNull();
+    await precos(907, 901);
+    await submeter();
+    expect([itemDoPost(907).ipi_percentual, itemDoPost(901).ipi_percentual]).toEqual([5, 5]);
+  });
+
+  test('(323d) [RN-323.03] material cadastrado na janela + Novo material com IPI: o item nasce com ele, e o cadastro leva o IPI', async () => {
+    const ROTA = '/compras/materiais/cadastro';
+    const getBase = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => {
+      if (url === '/compras/materiais/aux/minhas-permissoes') {
+        return Promise.resolve({ data: { perfil: 'COMPRAS', acoes: { criar_material: true, editar_material: true } } });
+      }
+      if (url === '/compras/materiais/aux/familias') return Promise.resolve({ data: [{ id: 3, codigo: 'CHP', nome: 'Chapas', parent_id: null }] });
+      if (url === '/compras/materiais/aux/categorias') return Promise.resolve({ data: [{ nome: 'Aço carbono' }] });
+      if (url === '/compras/materiais/aux/proximo-codigo') return Promise.resolve({ data: { codigo: 'CHP-012' } });
+      return getBase(url, cfg);
+    });
+    const postBase = api.post.getMockImplementation();
+    api.post.mockImplementation((url, corpo) => (url === ROTA
+      ? Promise.resolve({ data: { id: 950, codigo: 'CHP-012', nome: 'CHAPA 5MM', unidade: 'KG', ipi_percentual: corpo.ipi_percentual } })
+      : postBase(url, corpo)));
+    const naJanela = (id) => document.body.querySelector(`[data-testid="${id}"]`);
+    await renderizarEm('/compras/pedidos/novo');
+    await selecionar(porTestId('pedido-fornecedor'), '312');
+    await clicar(porTestId('pedido-novo-material'));
+    await selecionar(naJanela('novo-material-familia'), '3');
+    digitar(naJanela('novo-material-nome'), 'Chapa 5mm');
+    await selecionar(naJanela('novo-material-categoria'), 'Aço carbono');
+    digitar(naJanela('novo-material-ipi'), '200');
+    await act(async () => { naJanela('novo-material-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    await esperarEfeitos();
+    expect(naJanela('novo-material-erro').textContent).toBe('IPI deve estar entre 0 e 100, com até 2 casas decimais.');
+    expect(api.post.mock.calls.filter(([u]) => u === ROTA)).toHaveLength(0);
+    digitar(naJanela('novo-material-ipi'), '3,25');
+    await act(async () => { naJanela('novo-material-form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    await esperarEfeitos();
+    expect(api.post.mock.calls.filter(([u]) => u === ROTA)[0][1].ipi_percentual).toBe(3.25);
+    expect(textoDe('detalhes-item-950')).toContain('IPI 3,25%');
+    expect(porTestId('ipi-do-cadastro-950')).not.toBeNull();
+  });
+
+  test('(323e) [RN-323.03] pre-carga da Reposicao: o item do material de mesmo id leva o IPI do cadastro', async () => {
+    await renderizarEm('/compras/pedidos/novo?solicitacao=77&material=907&quantidade=6&codigo=ALM-0907');
+    await esperarEfeitos();
+    expect(textoDe('detalhes-item-907')).toContain('IPI 6,5%');
+    expect(porTestId('ipi-do-cadastro-907')).not.toBeNull();
+  });
+
+  test('(323f) [RN-323.05] a copia de um pedido leva o IPI que o item tinha, nao o do cadastro', async () => {
+    detalhe418 = { ...PEDIDO_418_DOCUMENTO, itens: [{ ...PEDIDO_418_DOCUMENTO.itens[0], material_ativo: 1 }] };
+    await renderizarEm('/compras/pedidos/novo?copiar=418');
+    await esperarEfeitos();
+    expect(textoDe('detalhes-item-907')).toContain('IPI 10%');
+    expect(porTestId('ipi-do-cadastro-907')).toBeNull();
+    await submeter();
+    expect(itemDoPost(907).ipi_percentual).toBe(10);
+  });
+});

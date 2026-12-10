@@ -681,6 +681,8 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
     'classe_abc', 'unidade_compra', 'fator_conversao_compra', 'unidade_consumo', 'fator_conversao_consumo',
     // Etapa 178 (I4): o CA do EPI — preserve-when-omitted como o resto; normalizados abaixo (validade invalida -> 400).
     'ca_numero', 'ca_validade',
+    // Etapa 323 (RN-323.01): a aliquota de IPI do cadastro — preserve-when-omitted; null limpa.
+    'ipi_percentual',
   ];
 
   // Etapa 113 (R4 da Fase 2): o E1 de inativar diz a quem nao movimenta (Engenharia) que o zerar e do almoxarifado.

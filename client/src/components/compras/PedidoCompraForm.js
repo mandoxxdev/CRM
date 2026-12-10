@@ -257,6 +257,13 @@ const ncmEPesoDoMaterial = (material) => ({
   peso_unitario: material.peso_unitario == null ? '' : String(material.peso_unitario),
 });
 
+// Etapa 323 (RN-323.03): o IPI do cadastro do material (a busca devolve `ipi_percentual` desde a 323). null = sem IPI no cadastro.
+const ipiDoCadastro = (material) => {
+  const v = material && material.ipi_percentual;
+  if (v === null || v === undefined || v === '' || !Number.isFinite(Number(v))) return null;
+  return Number(v);
+};
+
 const novaLinha = (dados) => ({
   chave: `linha-${(sequenciaLinha += 1)}`,
   // O documento por item (RN-39.01). `''` em NCM/peso é "o do material" — a tela não inventa 0.
@@ -571,7 +578,7 @@ const PedidoCompraForm = () => {
   };
 
   // Etapa 315 (RN-315.03): o material novo entra no topo da busca e vira um item, com os mesmos padroes do "+" da busca
-  // (quantidade 1, IPI do pedido, NCM/peso do cadastro, OS do cabecalho). O resto do pedido nao muda.
+  // (quantidade 1, IPI do cadastro ou do pedido, NCM/peso do cadastro, OS do cabecalho). O resto do pedido nao muda.
   const aoSalvarMaterial = (novo) => {
     setMateriais((atual) => colocarNoTopo(atual, novo));
     adicionarMaterial(novo);
@@ -662,8 +669,11 @@ const PedidoCompraForm = () => {
               const unidadeDoCadastro = !params.get('unidade') && achado.unidade ? { unidade: achado.unidade } : {};
               setItens((atuais) => atuais.map((it) => {
                 if (Number(it.material_id) !== Number(materialParam)) return it;
+                // Etapa 323 (RN-323.03): o IPI do cadastro tambem aqui, se o material tem.
+                const ipiCad = ipiDoCadastro(achado);
+                const ipiDoMaterial = ipiCad === null ? {} : { ipi_percentual: ipiCad, ipi_cadastro: ipiCad };
                 const ncmEPeso = it.ncm === '' && it.peso_unitario === '' ? ncmEPesoDoMaterial(achado) : {};
-                return { ...it, ...ncmEPeso, ...unidadeDoCadastro };
+                return { ...it, ...ncmEPeso, ...unidadeDoCadastro, ...ipiDoMaterial };
               }));
             })
             .catch(() => {});
@@ -808,7 +818,10 @@ const PedidoCompraForm = () => {
       unidade: material.unidade || 'UN',
       quantidade: '1',
       valor_unitario: '',
-      ipi_percentual: ipiPadrao,
+      // Etapa 323 (RN-323.03): o IPI do cadastro do material, quando ele tem; senao o IPI do pedido (como antes). `ipi_cadastro` so
+      // mostra "do cadastro" na linha enquanto o item estiver com ele (nao vai para o servidor nem para o rascunho).
+      ipi_percentual: ipiDoCadastro(material) ?? ipiPadrao,
+      ipi_cadastro: ipiDoCadastro(material),
       // NCM/peso: os do cadastro, que a busca devolve desde a Etapa 192 (RN-192.09); sem eles, `''` = o servidor completa.
       // Fase 5 (X4): o cadastro de material nao limita o NCM, e o item do pedido aceita ate 10 caracteres — o NCM mais longo
       // copiado aqui fazia o salvar do pedido responder 400 "itens.0.ncm: ...". Mais longo que 10 fica `''` (o servidor
@@ -848,7 +861,8 @@ const PedidoCompraForm = () => {
   };
   const removerItem = (chave) => setItens((atuais) => atuais.filter((it) => it.chave !== chave));
 
-  /** Aplica o IPI padrão a TODOS os itens — o item pode divergir depois, em "detalhes". */
+  /** Aplica o IPI padrão a TODOS os itens — o item pode divergir depois, em "detalhes". Etapa 323 (RN-323.04): inclusive os que nasceram com o
+   *  IPI do cadastro do material — clicar na ficha é um gesto explícito de "vale para todos". */
   const aplicarIpiPadrao = (v) => {
     const n = v === '' ? 0 : (Number(v) || 0);
     setIpiPadrao(n);
@@ -1640,6 +1654,9 @@ const PedidoCompraForm = () => {
                               {aberto ? <FiChevronUp /> : <FiChevronDown />}
                               <em className={Number(it.ipi_percentual) !== Number(ipiPadrao) ? 'pedido-form-ipi-diverge' : ''}>
                                 IPI {ipiRotulo(it.ipi_percentual)}
+                                {it.ipi_cadastro != null && Number(it.ipi_percentual) === Number(it.ipi_cadastro) && (
+                                  <small data-testid={`ipi-do-cadastro-${it.material_id}`} className="pedido-form-ipi-cadastro"> do cadastro</small>
+                                )}
                               </em>
                             </button>
                           </td>
