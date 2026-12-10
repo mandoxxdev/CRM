@@ -87,6 +87,9 @@ md5 depois do restauro: `pedidoCompraService.js` `b14002a4abdcefac643a1432ab717b
 
 ## Próxima tarefa detalhada — item 6 da estimativa: botão "+ Nova OS" no pedido (RN-PC.03)
 
+> **Feita na Etapa 313** (`88d6194c`, 10/12/2026) — plano `docs/superpowers/plans/2026-12-10-compras-etapa313-nova-os-no-pedido.md`. O `OSForm`
+> **não** foi usado (janela curta nova, B120).
+
 - **Tela de OS existente:** `client/src/components/operacional/OSForm.js` recebe `{ os, onClose }`; salva em ~277 e chama `onClose()` **sem**
   o id novo — para o pedido escolher a OS criada, `onClose` (ou um `onSalvo` novo, opcional) tem de receber o que o servidor devolveu. Não
   mexer no fluxo de Fábrica que já o usa (o parâmetro novo é opcional).

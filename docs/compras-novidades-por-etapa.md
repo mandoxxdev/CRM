@@ -5,9 +5,12 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 312 entregue (item 5 da estimativa):** a OS de cada item do pedido de compra é
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 313 entregue (item 6 da estimativa):** o pedido de compra ganha o botão
+> **+ Nova OS**: cadastra a OS numa janela sem sair do pedido, e ela volta já escolhida no pedido e nos itens que o acompanhavam; fornecedor,
+> itens, quantidades e valores ficam como estavam (B120). Próximo: item 7 (origem da OS: venda, avulsa ou interna). Antes:
+> **2026-12-10 — Etapa 312 entregue (item 5 da estimativa):** a OS de cada item do pedido de compra é
 > uma **lista das OS cadastradas**, já vindo com a OS do pedido e trocável item a item; o item antigo com OS digitada mostra o texto como
-> opção só dele (B119). Próximo: item 6 (botão **+ Nova OS** no pedido). Antes: **2026-12-10 — Etapa 311 entregue (item 4 da estimativa):** o pedido de compra só aceita **OS cadastrada**
+> opção só dele (B119). Antes: **2026-12-10 — Etapa 311 entregue (item 4 da estimativa):** o pedido de compra só aceita **OS cadastrada**
 > ou *Estoque (sem OS)* — a opção de digitar a OS saiu; o pedido antigo com OS digitada continua mostrando o texto, só para leitura (B118).
 > Antes: **2026-12-10 — Etapa 310 entregue (as 3 prioridades do pedido de 10/12):** o documento do pedido de
 > compra sai em **A4 deitada**, no modelo enviado pelo Compras (total em destaque, Vl. IPI, peso no fim, **sem ICMS** quando zerado, um local de
@@ -797,6 +800,24 @@
   por posição do item (reordenar recusaria o texto antigo); reescrever todos os itens ao trocar a OS do cabeçalho (apagaria a troca feita à
   mão). **Reversível:** tirar a conferência é uma chamada no servidor; a tela volta ao campo de texto pelo histórico. `77bcd5cf`.
 
+- **B120 — 10/12/2026 (Etapa 313): "+ Nova OS" no pedido com formulário curto, e o botão para quem edita o pedido.** Item 6 do pedido do
+  Compras de 03/12. Escolhido: janela nova `client/src/components/compras/NovaOsModal.js` (a mesma mecânica do F2 do fornecedor: portal,
+  Tab preso, Esc, foco que volta) com **número** (sugerido pelo próximo número), **tipo**, **data de abertura** (hoje) e **descrição**
+  opcional, gravando na porta de sempre, `POST /api/operacional/ordens-servico` — nenhuma mudança no servidor. Salva, a OS entra no topo da
+  lista, fica escolhida no cabeçalho e os itens que acompanhavam o cabeçalho a recebem (regra da 312, `mudarOsDoCabecalho` com o número
+  dado por quem cadastrou); fornecedor, itens, quantidades e valores não mudam e o pedido não é salvo. A recusa do servidor aparece dentro da
+  janela, que fica aberta. A carga da lista de OS passa a **juntar** em vez de trocar (`juntarListaCarregada`, a do fornecedor), para uma
+  resposta atrasada não apagar a OS recém-cadastrada. **Descartado:** reaproveitar o `OSForm` da Fábrica, como a estimativa previa (≈1100
+  linhas, carrega clientes, projetos e usuários do Operacional, 32 campos detalhados e chama `onClose()` sem o id — mudá-lo mexeria no fluxo
+  da Fábrica para o pedido usar quatro campos); esconder o botão por grupo de permissão na tela (a tela não tem os grupos à mão, e quem
+  decide é o servidor — ver o achado); recarregar a lista com `?incluir=<id>` depois de salvar (uma ida a mais ao servidor para o que a tela
+  já sabe). **Achado, sem mudança (para arbitrar):** a porta de criação de OS deixa passar **qualquer usuário logado** — o portão
+  (`server/index.js`, `app.post('/api/operacional/ordens-servico')`) consulta os grupos `operacional`/`comercial` mas chama `next()` nos dois
+  ramos, com e sem grupo; "respeitar quem pode cadastrar OS" hoje é respeitar todo mundo. Apertar muda quem cria OS no Comercial e na
+  Fábrica e fica fora desta etapa (o botão do pedido seguirá o servidor sem mudança na tela). **Achado 2:** o próximo número
+  (`GET /api/operacional/ordens-servico/proximo-numero`) exige o módulo Operacional; o comprador sem ele vê o campo vazio com *"Não foi
+  possível sugerir o próximo número — digite o número da OS."*. **Reversível:** tirar o botão e a janela (dois arquivos da tela). `88d6194c`.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -983,6 +1004,53 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 313 — "+ Nova OS" no pedido de compra (2026-12-10)
+
+**Em uma frase.** O pedido de compra ganha o botão **+ Nova OS**: quem está montando o pedido cadastra a OS que falta numa janela, sem sair
+do pedido, e volta com tudo preenchido e a OS nova já escolhida — o par do **+ Novo fornecedor**.
+
+### O que há de novo (visível para o usuário)
+- Ao lado do campo **OS** do pedido, o botão **+ Nova OS** abre a janela **Nova OS** por cima do pedido.
+- A janela já vem com o **próximo número de OS**, o tipo *Fabricação* e a **data de hoje**; a descrição é opcional.
+- **Salvar OS** fecha a janela e a OS nova fica **escolhida no pedido** e nos itens que estavam com a OS do pedido; o item adicionado depois
+  também vem com ela.
+- **Fornecedor, datas, itens, quantidades e valores continuam como estavam** — o pedido não é salvo nem limpo.
+- Recusa (número repetido, por exemplo) aparece **dentro da janela**, que fica aberta; Cancelar, × ou Esc fecham sem cadastrar nada.
+
+### Por baixo do capô
+- A OS é gravada pela mesma porta da Fábrica; nada mudou no servidor.
+- A lista de OS do pedido não perde a OS nova se a carga inicial da lista chegar depois do cadastro.
+- Achado registrado (B120): hoje o servidor deixa qualquer usuário logado cadastrar OS; o botão não restringe mais do que o servidor.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| OS que não existia: sair do pedido, cadastrar na Fábrica, voltar e montar o pedido de novo | **+ Nova OS** no próprio pedido |
+| Depois de cadastrar, procurar a OS na lista | A OS nova já vem escolhida no pedido e nos itens |
+| — | Fornecedor, itens, quantidades e valores preservados |
+
+### As regras, com o cenário exato
+- **Salvar sem número** → *"Informe o número da OS."*, nada é cadastrado.
+- **Número que já existe** → *"Número de OS já existe"* dentro da janela; a janela fica aberta e o pedido não muda.
+- **Quem não tem o módulo da Fábrica (Operacional)** → o número vem vazio, com *"Não foi possível sugerir o próximo número — digite o
+  número da OS."*; digitando, salva normalmente.
+- **Item trocado à mão para outra OS** → continua com ela quando a OS nova é escolhida no pedido.
+- **Pedido que já teve recebimento** → sem o botão.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos → Novo** → escolha o fornecedor, as datas e adicione dois materiais com quantidade e valor.
+2. Troque a OS do segundo item para alguma OS da lista.
+3. Clique em **+ Nova OS** → confira o número sugerido e a data de hoje → escolha o tipo → **Salvar OS**.
+4. O campo **OS** do pedido mostra a OS nova; o primeiro item também; o segundo continua com a que você escolheu; fornecedor, quantidades e
+   valores iguais.
+5. Abra **+ Nova OS** de novo e salve com o mesmo número → *"Número de OS já existe"* na janela; aperte **Esc** → o pedido está igual.
+6. Salve o pedido → abra pelo lápis → a OS nova está lá. Em **Fábrica → Ordens de Serviço**, a OS aparece com status pendente.
+
+### O que a etapa NÃO cobre
+- A origem da OS (venda, avulsa ou interna) — é o item 7 da estimativa, o próximo.
+- Cliente, prazos e o detalhe técnico da OS: completados na Fábrica, abrindo a OS pelo número.
+- Restringir quem cadastra OS no servidor (achado de B120, sem mudança).
 
 ## Etapa 312 — OS do item só entre as cadastradas (2026-12-10)
 

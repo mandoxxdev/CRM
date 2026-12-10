@@ -4860,7 +4860,7 @@ descrito na seção 21c-bis.
 | **Data do pedido** | Calendário, já preenchido com a data corrente |
 | **Previsão de entrega** | Calendário, opcional |
 | **Status** | *Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido, Cancelado* — o padrão é *Pendente* |
-| **OS** | Opcional. *Estoque (sem OS)* (o padrão) ou a ordem de serviço para a qual a compra é feita — 14b.2b |
+| **OS** | Opcional. *Estoque (sem OS)* (o padrão) ou a ordem de serviço para a qual a compra é feita; o botão **+ Nova OS** ao lado cadastra uma OS sem sair do pedido — 14b.2b |
 | **Observações** | Texto livre |
 | **Itens do pedido** | Um ou mais materiais, cada um com **Quantidade** e **Valor unitário** |
 
@@ -4965,6 +4965,19 @@ requisição daquela OS o leva —, e se a OS for cancelada ou concluída, o mat
 **Só OS cadastrada.** O campo **OS** aceita apenas *Estoque (sem OS)* ou uma OS cadastrada; não há como digitar o número de uma OS. Se o
 servidor receber uma OS digitada (por outro caminho que não a tela), recusa com *"A OS digitada não é mais aceita: escolha uma OS cadastrada
 ou Estoque (sem OS)."* e não grava nada.
+
+**Cadastrar uma OS sem sair do pedido.** Se a OS ainda não existe, o botão **+ Nova OS**, ao lado do campo **OS**, abre a janela **Nova OS**
+por cima do pedido, com: **Número da OS** (já preenchido com o próximo número da sequência; dá para trocar), **Tipo** (*Fabricação*,
+*Manutenção*, *Montagem* ou *Reparo*; o padrão é *Fabricação*), **Data de abertura** (a de hoje) e **Descrição** (opcional). **Salvar OS**
+cadastra a OS com status *pendente*, fecha a janela e deixa a OS nova **escolhida** no campo **OS** do pedido; os itens que estavam com a OS
+anterior do pedido passam para ela (o item trocado à mão para outra OS fica como está), e o item adicionado depois já vem com ela. O resto
+do pedido — fornecedor, datas, itens, quantidades e valores — fica exatamente como estava, e o pedido **não** é salvo: falta salvá-lo. Sem
+número, a janela avisa *"Informe o número da OS."*; com um número que já existe, *"Número de OS já existe"*. Qualquer recusa aparece dentro
+da janela, que fica aberta, e o pedido não muda. Quem não tem acesso ao módulo da Fábrica recebe o número vazio, com o aviso *"Não foi
+possível sugerir o próximo número — digite o número da OS."* — digitando o número, salva normalmente. **Cancelar**, o **×** e **Esc** fecham
+sem cadastrar nada; clicar fora da janela não fecha. O botão não aparece no pedido que já teve recebimento. Hoje o sistema não restringe
+quem cadastra OS: qualquer usuário que edita o pedido consegue. Cliente, prazos e o detalhe técnico da OS são completados em **Fábrica →
+Ordens de Serviço**, abrindo a OS pelo número.
 
 **Pedido antigo com OS digitada.** Pedidos feitos quando ainda era possível digitar a OS guardam o texto: ele aparece na lista (coluna
 **OS**), é achado pela busca da lista, sai no Exportar Excel e no documento (*OS: ⟨texto⟩*). Ao abrir um desses pedidos, o campo **OS** vem
