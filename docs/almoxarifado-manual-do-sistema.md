@@ -103,6 +103,9 @@ exemplo, `REM-MTHK5F35ABC12345`. A primeira metade vem do relógio, a segunda é
 > filtro, relatório ou PDF depende do formato. Um documento antigo abre, lista e imprime como
 > sempre.
 
+O **pedido de compra** (do Compras, seção 14b) **não** segue esta regra: o número dele é só com dígitos e em sequência (`000001`,
+`000002`…), como descrito em 14b.2.
+
 **Número de série de material é coisa diferente** e não segue esta regra: ele é **digitado pelo
 operador** (ou vem da etiqueta do fornecedor) e identifica a peça física, não o documento — ver
 seção 4.
@@ -4867,8 +4870,14 @@ descrito na seção 21c-bis.
 
 **O número do pedido não é digitado: o sistema o gera.** A tela diz
 *"O número do pedido é gerado pelo sistema."*, e ao abrir um pedido existente para editar diz
-*"o número não é editável."*. O número segue o padrão dos documentos do sistema (seção 1.1) e é
-garantidamente único, mesmo que duas pessoas salvem ao mesmo tempo.
+*"o número não é editável."*. Diferente dos documentos do almoxarifado (seção 1.1), o número tem **só dígitos, seis casas, em sequência**: `000001`, `000002`, `000003`…
+(passando de `999999`, ganha a sétima casa). É garantidamente único, mesmo que duas pessoas salvem ao mesmo tempo: cada uma recebe o seu,
+seguidos.
+
+**Os pedidos antigos continuam com o número que tinham** (no formato `PC-` seguido de letras e números, de antes da numeração
+sequencial): a lista, a busca, o recebimento e o documento impresso os mostram e acham como antes. A sequência **continua depois deles**:
+se já existiam 40 pedidos com número antigo, o primeiro pedido novo é `000041`; daí em diante, cada pedido novo leva o número seguinte ao
+último entregue. **Número entregue não volta:** o número de um pedido excluído não é dado a outro pedido. O mesmo número vale para o pedido criado pela tela, pela cotação (14c.9) e pela importação de planilha (14b.6).
 
 **Os itens entram pela busca de material.** No campo *"Buscar material por código ou descrição..."*,
 digite parte do código ou da descrição e clique em **Buscar material**; a tabela de resultados traz
@@ -4924,11 +4933,11 @@ total para digitar: o valor gravado é sempre o derivado dos itens.
 **O último preço comprado aparece embaixo do valor unitário.** Ao incluir um material, a linha mostra, em letra pequena abaixo do campo
 **Valor unitário**, por quanto ele foi comprado da última vez:
 
-- com o fornecedor do pedido escolhido e já tendo comprado dele: *"Último deste fornecedor: R$ 11,00/KG · PC-… · 02/10/2026"*
+- com o fornecedor do pedido escolhido e já tendo comprado dele: *"Último deste fornecedor: R$ 11,00/KG · 000123 · 02/10/2026"*
   (preço por unidade, número do pedido e data do pedido);
 - se a compra mais recente desse material foi de **outro** fornecedor, uma segunda linha: *"Último de outro fornecedor: R$ 12,50/KG ·
-  Parafusos Sul · PC-… · 10/11/2026"*;
-- sem fornecedor escolhido, ou se esse fornecedor nunca vendeu o material: *"Último: R$ 12,50/KG · Parafusos Sul · PC-… ·
+  Parafusos Sul · 000123 · 10/11/2026"*;
+- sem fornecedor escolhido, ou se esse fornecedor nunca vendeu o material: *"Último: R$ 12,50/KG · Parafusos Sul · 000123 ·
   10/11/2026"* (com o nome do fornecedor);
 - material nunca comprado: nada aparece.
 
@@ -5499,7 +5508,7 @@ e **Cancelado**. Sem nenhuma cotação — ou com um filtro que não deixa nenhu
 *"Nenhuma cotação encontrada"*.
 
 A coluna **Pedido** mostra `-` enquanto a cotação não gerou pedido de compra, e o número do pedido
-(`PC-…`, clicável — abre a edição do pedido) depois que gerou (14c.9).
+(`000123`, clicável — abre a edição do pedido) depois que gerou (14c.9).
 
 Os botões de ação de cada linha são até três: **Gerar pedido** (ícone de carrinho — só aparece na
 cotação que ainda não tem pedido e cujo status é *Em Análise* ou *Aprovado*), **editar** (lápis) e
@@ -5595,7 +5604,7 @@ linha.
 | Fornecedor que **não existe** | *"Fornecedor não encontrado"* — e **nada** é gravado |
 | Fornecedor **inativo**, numa cotação nova ou trocando o fornecedor de uma cotação (pela tela só acontece com a lista aberta antes de ele ser inativado) | *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo na cotação"* — e **nada** é gravado. Salvar a cotação que **já era** dele continua valendo (14c.3) |
 | Cotação que **não existe** (abrir ou editar) | *"Cotação não encontrada"* |
-| Editar uma cotação que **já gerou pedido** | A tela abre travada (14c.9); por outro caminho, *"Cotação ⟨número⟩ já gerou o pedido ⟨PC-…⟩ — não pode mais ser editada"* |
+| Editar uma cotação que **já gerou pedido** | A tela abre travada (14c.9); por outro caminho, *"Cotação ⟨número⟩ já gerou o pedido ⟨número do pedido⟩ — não pode mais ser editada"* |
 
 Os erros do servidor aparecem na **faixa vermelha dentro do formulário**, com a tela aberta e o que
 você digitou preservado; só o sucesso aparece como aviso flutuante. **As duas datas** aceitam apenas
@@ -5607,7 +5616,7 @@ da confirmação:
 
 - cotação **sem pedido gerado** (com ou sem linhas): é apagada **com as linhas dela** — *"Item
   excluído com sucesso"*;
-- cotação **que já gerou pedido**: recusada com *"Cotação ⟨número⟩ já gerou o pedido ⟨PC-…⟩ — não
+- cotação **que já gerou pedido**: recusada com *"Cotação ⟨número⟩ já gerou o pedido ⟨número do pedido⟩ — não
   pode ser excluída"*. Antes, excluir o pedido a liberava (14c.9); a tela não exclui mais pedidos, e o
   pedido cancelado continua preso à cotação.
 
@@ -5625,13 +5634,13 @@ Ele só aparece na cotação que **ainda não tem pedido** e cujo status é **Em
 **O que o pedido gerado recebe da cotação:** o **fornecedor**, **todas as linhas** (material,
 quantidade e valor unitário — e por isso o código, a descrição e a unidade), as **observações** e o
 **valor total** somado. O que ele **não** recebe e nasce com o padrão do pedido: **número** gerado
-pelo sistema (`PC-…`), **Data do pedido = hoje**, **Previsão de entrega vazia** e **Status
+pelo sistema (`000123`), **Data do pedido = hoje**, **Previsão de entrega vazia** e **Status
 Pendente**. A tela de edição abre justamente para você preencher a previsão e conferir o resto; o
 pedido **já está gravado** quando ela abre — fechar sem salvar não o desfaz.
 
 **O que acontece com a cotação:** ela passa a apontar para o pedido — a coluna **Pedido** mostra o
-`PC-…` —, o status vira **Aprovado** (gerar o pedido **é** aprovar a cotação) e o botão **Gerar
-pedido some** da linha. Ao gerar, aparece o aviso *"Pedido ⟨PC-…⟩ gerado da cotação ⟨número⟩"*.
+`000123` —, o status vira **Aprovado** (gerar o pedido **é** aprovar a cotação) e o botão **Gerar
+pedido some** da linha. Ao gerar, aparece o aviso *"Pedido ⟨número do pedido⟩ gerado da cotação ⟨número⟩"*.
 
 **O pedido gerado é um pedido como outro qualquer:** aparece em **Compras → Pedidos de Compra**,
 pode ser editado e exportado, entra no **Recebimento** (14.1c) com o saldo cheio, e o valor unitário
@@ -5640,11 +5649,11 @@ pedido **não guarda** de qual cotação nasceu; é a cotação que sabe qual pe
 
 **Uma cotação gera um pedido só.** Se o botão for acionado de novo por qualquer caminho — inclusive
 dois cliques quase ao mesmo tempo, ou duas janelas abertas —, um deles cria o pedido e o outro é
-recusado com *"Cotação ⟨número⟩ já gerou o pedido ⟨PC-…⟩"*; nenhum pedido a mais sobra. Na tela, o
+recusado com *"Cotação ⟨número⟩ já gerou o pedido ⟨número do pedido⟩"*; nenhum pedido a mais sobra. Na tela, o
 botão fica desabilitado enquanto o primeiro clique está sendo processado.
 
 **A cotação que gerou pedido fica travada.** O lápis abre a tela com a faixa âmbar *"Esta cotação já
-gerou o pedido ⟨PC-…⟩ — não pode mais ser editada"* — o número é um link para a edição do pedido —,
+gerou o pedido ⟨número do pedido⟩ — não pode mais ser editada"* — o número é um link para a edição do pedido —,
 todos os campos e o bloco de itens desabilitados, e sem o botão de salvar. Para corrigir uma
 cotação já convertida, exclua o pedido (abaixo) e edite depois.
 
@@ -5657,7 +5666,7 @@ nada é gravado):
 | Cotação **Rejeitado** ou **Cancelado** (o botão não aparece; só por outro caminho) | *"cotação rejeitado não pode gerar pedido"* / *"cotação cancelado não pode gerar pedido"* |
 | Fornecedor da cotação **Inativo** (14c.3) | *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de gerar o pedido"* — reative o fornecedor e gere de novo |
 | Fornecedor que **não existe mais** | *"Fornecedor não encontrado"* |
-| Cotação que **já gerou pedido** | *"Cotação ⟨número⟩ já gerou o pedido ⟨PC-…⟩"* |
+| Cotação que **já gerou pedido** | *"Cotação ⟨número⟩ já gerou o pedido ⟨número do pedido⟩"* |
 | Cotação que **não existe** | *"Cotação não encontrada"* |
 | Sem resposta do servidor (rede) | *"Não foi possível gerar o pedido"* |
 

@@ -6,7 +6,8 @@
 > `88d6194c`, B120). Na Etapa 314 (10/12/2026): **item 7, origem da OS** (RN-PC.03b, `8b819133`, B121). Na Etapa 315 (10/12/2026): **item 8,
 > "+ Novo material" no pedido** (RN-PC.03c, `a93f1c65`, B122). Na Etapa 316 (10/12/2026): **item 9, avisos de preço e
 > quantidade** (RN-PC.09, `8bbf7a17`, B123; "destino" sem aviso, ver a RN). Na Etapa 317 (10/12/2026): **item 10, cancelamento com motivo** (RN-PC.10,
-> `65650363`, B124). Falta: itens 11 a 19 da estimativa, na ordem dela. Estimativa:
+> `65650363`, B124). Na Etapa 318 (10/12/2026): **item 11, numeração só com números** (RN-PC.11 **corrigida**, `e5420329`, B125).
+> Falta: itens 12 a 19 da estimativa, na ordem dela. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -24,7 +25,7 @@
 | 03 OS por item só cadastrada | Texto livre com sugestões (`PedidoCompraForm.js:1212`), `itens_pedido_compra.os_texto` | **Feito — Etapa 312** (`77bcd5cf`): lista de OS cadastradas, padrão do cabeçalho; servidor recusa texto novo que não é OS cadastrada. Era: lista de OS cadastradas, padrão do cabeçalho |
 | 03 Rateio entre destinos | Não existe | Tabela de destinos do item (OS, setor, estoque geral) e recebimento |
 | 04 "+ Novo material" | Só na tela Compras → Materiais; o form (`MaterialAlmoxarifadoForm.js`) navega ao salvar e não devolve o registro | **Feito — Etapa 315** (`a93f1c65`): janela curta `NovoMaterialModal` no pedido, o material novo vira item. Era: `onSalvo`/`onCancelar` e janela — **o `MaterialAlmoxarifadoForm` não foi usado** (B122) |
-| 07 Numeração | `PC-` + base36 aleatório (`numeroDoc.js:100`), `numero TEXT UNIQUE` | Sequencial numérico, migrando os existentes pela ordem de criação |
+| 07 Numeração | `PC-` + base36 aleatório (`numeroDoc.js:100`), `numero TEXT UNIQUE` | **Feito — Etapa 318** (`e5420329`): o pedido novo tem `numero` sequencial de 6 dígitos (contador `numeracao_sequencial`, que não volta), continuando depois dos existentes; os existentes **mantêm** o `PC-…` (B125, D-318). Era: "migrando os existentes pela ordem de criação" |
 | Rascunho | Não existe | Rascunho automático |
 | Aprovação | Qualquer usuário do módulo põe qualquer status (`routes/compras.js:420`, sem `requirePermission`) | Ação "aprovar pedido" e quem pode |
 | Cancelamento | Status sem motivo; excluir é `DELETE` definitivo (`pedidoCompraService.js:985`) | **Feito — Etapa 317** (`65650363`): `POST /:id/cancelar` com motivo, quem e quando; as outras portas não põem `cancelado`; a lixeira saiu da tela (o `DELETE` ficou no servidor, sem botão — B124). Era: motivo/usuário/data; sem exclusão |
@@ -88,8 +89,12 @@
   continuam ligadas; o `DELETE` ficou no servidor, sem botão. Tela: **Cancelar** no lugar da lixeira, motivo na lista, faixa no formulário,
   *Cancelado* fora do select. Não feito: o motivo no documento impresso (B124). Plano:
   `docs/superpowers/plans/2026-12-10-compras-etapa317-cancelamento-com-motivo.md`.
-- **RN-PC.11 (número):** número sequencial de 6 dígitos, único; os existentes recebem número pela ordem de criação; o código antigo fica
-  guardado e a busca o acha.
+- **RN-PC.11 (número) — feito na Etapa 318 (`e5420329`), regra CORRIGIDA:** o pedido novo tem número sequencial de 6 dígitos, único
+  (`000001`…; o contador `numeracao_sequencial` guarda o último entregue e não volta, nem com pedido excluído), começando depois da
+  quantidade de pedidos existentes. **Esta regra dizia "os existentes recebem número pela ordem de criação; o código antigo fica guardado e
+  a busca o acha" — estava errada para o que foi feito:** os existentes **não** foram renumerados (o recebimento guarda o número como
+  texto e o papel já enviado ao fornecedor cita o `PC-…`); mantêm o `PC-…`, que a busca acha. Renumerá-los é a D-318 (B125). Plano:
+  `docs/superpowers/plans/2026-12-10-compras-etapa318-numeracao-sequencial.md`.
 
 ## Decisões (reversíveis; vão para a letra B de `docs/compras-novidades-por-etapa.md` quando cada etapa fechar)
 

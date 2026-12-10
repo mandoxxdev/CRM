@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 317 entregue (item 10 da estimativa):** o pedido de compra se **cancela com motivo**, sem apagar: o botão
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 318 entregue (item 11 da estimativa):** o pedido de compra novo ganha
+> **número só com dígitos, em sequência** (`000001`, `000002`…), continuando depois dos pedidos que já existiam; os antigos mantêm o número
+> `PC-…` e a busca os acha; número entregue não volta, nem de pedido excluído (B125). Próximo: item 12 (histórico de alterações do
+> pedido). Antes: **2026-12-10 — Etapa 317 entregue (item 10 da estimativa):** o pedido de compra se **cancela com motivo**, sem apagar: o botão
 > **Cancelar** da lista guarda o motivo, quem e quando, e o pedido continua na lista; a lixeira saiu da tela e *Cancelado* saiu do select
 > (B124). Próximo: item 11 (numeração só com números). Antes: **2026-12-10 — Etapa 316 entregue (item 9 da estimativa):** o pedido de compra diz **quais** itens estão sem quantidade ou sem preço,
 > antes de salvar: sem quantidade não salva, sem preço salva e só avisa; "destino" fica sem aviso (item sem OS vai para o estoque, B123).
@@ -903,6 +906,25 @@
   `cancelado` pelo `POST`/`PUT`/`PATCH`; passaram a cancelar pela rota nova (ou a usar `rejeitado` onde o cancelado não era o assunto).
   **Reversível:** tirar a recusa das três portas e voltar a lixeira na lista; as colunas podem ficar sem uso. `65650363`.
 
+- **B125 — 10/12/2026 (Etapa 318): número do pedido sequencial de 6 dígitos só para os pedidos novos; os antigos mantêm o `PC-…`; contador que não volta.**
+  Item 11 do pedido do Compras de 03/12 (*"numeração exclusivamente numérica, automática e sequencial… o identificador técnico poderá
+  permanecer oculto… sequência inicial considerando os pedidos existentes, sem duplicidades"*). Escolhido: o próprio `numero` do pedido
+  novo vira `000001`, `000002`… (um campo só para o resto do sistema — recebimento, avisos, busca, documento, PDF — sem tocar em nenhuma
+  tela), tirado de um contador `numeracao_sequencial` (`chave = 'pedido_compra'`, criado pelo serviço na primeira vez) por um `UPDATE …
+  RETURNING` atômico: `ultimo = MAIOR(ultimo, maior número só de dígitos gravado, quantos pedidos têm número que não é só de dígitos) + 1`.
+  O segundo termo faz a sequência **continuar depois dos pedidos existentes** (com 40 `PC-…`, o primeiro novo é `000041`) e deixa 1 a 40
+  livres para numerar os antigos se o Compras quiser. O contador não volta: o número de pedido excluído não é reaproveitado (medido: sem
+  ele, 3 arquivos de teste que excluem e geram de novo da cotação recebiam o mesmo número). Falha ao gravar devolve o número só se ninguém
+  pegou outro depois. O `UNIQUE` de `numero` continua de cinto, com o retry da Etapa 31. **Descartado:** renumerar os `PC-…` existentes pela
+  ordem de criação, como a RN-PC.11 da spec dizia — `recebimentos_material_almoxarifado.pedido_compra_numero` guarda o número como
+  **texto** e o papel impresso/enviado ao fornecedor ficaria com outro número que o do sistema; coluna nova `numero_seq` só para exibir
+  (exigiria trocar o número em cada tela, aviso, documento e no recebimento); `MAX(numero)+1` sem contador (reaproveitava o número do
+  último pedido excluído); começar do `000001` ignorando os antigos. **Spec corrigida:** a RN-PC.11 dizia que os existentes "recebem número
+  pela ordem de criação" — não recebem; a regra foi reescrita dizendo isso. **Reversível:** voltar `criarPedido` ao `inserirComNumeroUnico`
+  (os números de 6 dígitos ficam válidos); renumerar os antigos depois é um script que também regrava o texto no recebimento.
+  **D-318 (para o Compras):** os pedidos antigos `PC-…` devem ganhar número da sequência (`000001` a `000040`, pela ordem de criação), com
+  o código antigo guardado e buscável? Hoje não ganham; os números estão reservados para isso.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -933,6 +955,9 @@
   `/configuracoes` — foi o que se fez; mover as abas foi descartado.
 - **D-36c** — Quem vê a aba Almoxarifado dentro de Configurações: só admin do sistema ou também o
   administrador do almoxarifado?
+- **D-318** — Para o Compras (Etapa 318, B125): os pedidos antigos `PC-…` devem ganhar número da sequência pela ordem de criação
+  (`000001` em diante — os números estão reservados), com o código antigo guardado e buscável? Hoje mantêm o `PC-…`, porque o recebimento
+  e o papel já enviado ao fornecedor citam esse código.
 
 ### G. Dívidas conhecidas, declaradas
 - **G1 — corrigido na Etapa 100 (`f8033192`).** O `DELETE` genérico de `/api/compras/:tipo/:id`
@@ -1089,6 +1114,48 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 318 — Número do pedido de compra só com dígitos, em sequência (2026-12-10)
+
+**Em uma frase.** O pedido de compra novo deixa de ter o código longo de letras e números e passa a ter um número curto, só com
+dígitos e em sequência: `000001`, `000002`, `000003`…
+
+### O que há de novo (visível para o usuário)
+- **Compras → Pedidos → Novo Pedido:** ao salvar, o aviso, a lista, o formulário e o documento impresso mostram o número novo
+  (ex.: `000041`).
+- O pedido criado a partir de uma **cotação** e os pedidos da **importação de planilha** recebem o número da mesma sequência.
+- **Almoxarifado → Recebimento:** o pedido aparece com o número novo na escolha do pedido e nas mensagens.
+
+### Por baixo do capô
+- A sequência continua **depois** dos pedidos que já existiam: com 40 pedidos antigos, o primeiro novo é `000041`.
+- Os pedidos antigos **mantêm** o número `PC-…` que tinham — inclusive no que já foi recebido e impresso; a busca os acha como antes.
+- Duas pessoas salvando ao mesmo tempo recebem números diferentes e seguidos.
+- O sistema guarda o último número entregue: o número de um pedido excluído não volta para outro pedido.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| `PC-MIK2H7Q0AB12CD34` | `000041` |
+| Não dava para saber qual pedido era mais novo pelo número | O número cresce na ordem em que os pedidos são criados |
+| Ditar o número por telefone era soletrar 18 letras e dígitos | Seis dígitos |
+
+### As regras, com o cenário exato
+- **Primeiro pedido num sistema sem pedidos** → `000001`.
+- **Com pedidos antigos** → o primeiro novo é a quantidade de pedidos antigos mais um.
+- **Pedido excluído** → o número dele não é reaproveitado.
+- **Passando de `999999`** → o número ganha a sétima casa.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos** → anote o número do pedido mais recente da lista.
+2. **Novo Pedido** → fornecedor, um item com quantidade e valor → **Salvar** → o aviso mostra um número de seis dígitos.
+3. Na lista, o pedido novo aparece com esse número; crie outro → o número é o seguinte.
+4. Na busca da lista, digite o número novo → só ele aparece; digite o começo de um número antigo `PC-…` → o antigo aparece.
+5. Abra o **documento** do pedido novo → o número de seis dígitos está no topo.
+6. **Almoxarifado → Recebimento → Nova entrada** contra pedido → o pedido novo aparece com o número de seis dígitos.
+
+### O que a etapa NÃO cobre
+- Renumerar os pedidos antigos (continuam `PC-…`; ver B125).
+- Histórico de alterações do pedido: é o próximo item da fila.
 
 ## Etapa 317 — Cancelar o pedido de compra com motivo, sem apagar (2026-12-10)
 
