@@ -3,8 +3,8 @@
 > **Status:** 🟡 em andamento. Entregues na Etapa 310 (10/12/2026): **formato novo do documento** (RN-PC.01, `54f8dec1`) e **prévia** (RN-PC.02,
 > `c52895ab`); na Etapa 311 (10/12/2026): **item 4, fim da OS digitada** (RN-PC.04 no cabeçalho, `422fd0dc`, B118); na Etapa 312 (10/12/2026):
 > **item 5, OS do item só cadastrada** (RN-PC.05, `77bcd5cf`, B119); na Etapa 313 (10/12/2026): **item 6, "+ Nova OS" no pedido** (RN-PC.03,
-> `88d6194c`, B120). Na Etapa 314 (10/12/2026): **item 7, origem da OS** (RN-PC.03b, `8b819133`, B121). Falta: itens 8 a 19 da
-> estimativa, na ordem dela. Estimativa:
+> `88d6194c`, B120). Na Etapa 314 (10/12/2026): **item 7, origem da OS** (RN-PC.03b, `8b819133`, B121). Na Etapa 315 (10/12/2026): **item 8,
+> "+ Novo material" no pedido** (RN-PC.03c, `a93f1c65`, B122). Falta: itens 9 a 19 da estimativa, na ordem dela. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -21,7 +21,7 @@
 | 02 Sem "OS digitada" | Opção "OS não cadastrada — digitar" grava `pedidos_compra.os_texto` (`PedidoCompraForm.js:1007`) | **Feito — Etapa 311** (`422fd0dc`): sem a opção no pedido novo, servidor recusa texto novo, pedido antigo mostra o texto só para leitura. Era: tirar a opção; legado só leitura |
 | 03 OS por item só cadastrada | Texto livre com sugestões (`PedidoCompraForm.js:1212`), `itens_pedido_compra.os_texto` | **Feito — Etapa 312** (`77bcd5cf`): lista de OS cadastradas, padrão do cabeçalho; servidor recusa texto novo que não é OS cadastrada. Era: lista de OS cadastradas, padrão do cabeçalho |
 | 03 Rateio entre destinos | Não existe | Tabela de destinos do item (OS, setor, estoque geral) e recebimento |
-| 04 "+ Novo material" | Só na tela Compras → Materiais; o form (`MaterialAlmoxarifadoForm.js`) navega ao salvar e não devolve o registro | `onSalvo`/`onCancelar` e janela |
+| 04 "+ Novo material" | Só na tela Compras → Materiais; o form (`MaterialAlmoxarifadoForm.js`) navega ao salvar e não devolve o registro | **Feito — Etapa 315** (`a93f1c65`): janela curta `NovoMaterialModal` no pedido, o material novo vira item. Era: `onSalvo`/`onCancelar` e janela — **o `MaterialAlmoxarifadoForm` não foi usado** (B122) |
 | 07 Numeração | `PC-` + base36 aleatório (`numeroDoc.js:100`), `numero TEXT UNIQUE` | Sequencial numérico, migrando os existentes pela ordem de criação |
 | Rascunho | Não existe | Rascunho automático |
 | Aprovação | Qualquer usuário do módulo põe qualquer status (`routes/compras.js:420`, sem `requirePermission`) | Ação "aprovar pedido" e quem pode |
@@ -65,6 +65,13 @@
   Origem no `OSForm` e no `NovaOsModal` (padrão Avulsa), coluna na lista da Fábrica, `origem: 'venda'` no `OSComercialForm`. Não feito: a
   origem no rótulo do select de OS do pedido (B121, descartado nesta etapa). Plano:
   `docs/superpowers/plans/2026-12-10-compras-etapa314-origem-da-os.md`.
+- [x] **RN-PC.03c ("+ Novo material") — Etapa 315, `a93f1c65`:** botão **+ Novo material** ao lado de **Buscar material** (some no pedido já
+  recebido e para quem `minhas-permissoes` do Compras diz `criar_material: false`; falha da consulta → aparece) abre a janela
+  `NovoMaterialModal` (família raiz, código sugerido por `proximo-codigo` com `codigo_auto` enquanto for o sugerido, nome, categoria
+  obrigatória, unidade, NCM, peso) que grava pelo `POST /api/compras/materiais/cadastro` sem mudança no servidor; salvo, o material entra no
+  topo da busca e vira item com os padrões do **+**; o resto do pedido não muda; a recusa do servidor fica na janela. **O "Esperado" da linha
+  04 da tabela acima (`onSalvo`/`onCancelar` no `MaterialAlmoxarifadoForm`) não foi seguido:** janela curta, como na 313 (B122). Plano:
+  `docs/superpowers/plans/2026-12-10-compras-etapa315-novo-material-no-pedido.md`.
 - **RN-PC.10 (cancelar):** cancelar exige motivo; grava usuário e data; a exclusão definitiva sai da tela.
 - **RN-PC.11 (número):** número sequencial de 6 dígitos, único; os existentes recebem número pela ordem de criação; o código antigo fica
   guardado e a busca o acha.

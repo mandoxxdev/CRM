@@ -4881,6 +4881,20 @@ e o sistema grava o do material ao salvar. Quando o campo está vazio, a dica *"
 **Reposição** (21b.3d) também entra com o NCM e o peso do material; se o material não for achado pelo código, eles ficam vazios e o
 sistema os completa ao salvar.
 
+**Cadastrar um material sem sair do pedido.** Se o material ainda não existe, o botão **+ Novo material**, ao lado de **Buscar material**,
+abre a janela **Novo material** por cima do pedido, com: **Família** (só as famílias principais), **Código** (preenchido com o próximo
+código da família ao escolhê-la; dá para trocar), **Nome do material**, **Categoria**, **Unidade** (o padrão é *UN*), **NCM (opcional)** e
+**Peso unitário (kg, opcional)**. **Salvar material** cadastra o material (o mesmo cadastro de **Compras → Materiais**), fecha a janela, põe
+o material no topo da tabela de resultados da busca e já o inclui como item, como o **+**: quantidade 1, o IPI do pedido, o NCM e o peso
+digitados e a OS do pedido. O resto do pedido — fornecedor, datas, itens, quantidades e valores — fica exatamente como estava, e o pedido
+**não** é salvo: falta salvá-lo. Sem família, a janela avisa *"Selecione a família do material."*; sem código ou nome, *"Informe o código e o
+nome do material."*; sem categoria, *"Selecione a categoria do material."*; peso que não é número, *"Peso unitário inválido."*. Se outra
+pessoa cadastrar um material da mesma família ao mesmo tempo, o código sugerido é trocado pelo próximo livre; o código digitado à mão é
+gravado como está, e se já existir a janela avisa *"Código já existe"*. Qualquer recusa aparece dentro da janela, que fica aberta, e o
+pedido não muda. **Cancelar**, o **×** e **Esc** fecham sem cadastrar nada; clicar fora da janela não fecha. O botão só aparece para quem
+pode cadastrar material no Compras (administrador do Compras ou do sistema) e não aparece no pedido que já teve recebimento. Subfamília,
+fornecedores do material, anexos e foto são completados em **Compras → Materiais**, abrindo o material pelo código.
+
 **A OS de cada item.** Cada item tem a coluna **OS** (opcional): uma lista com *—* (sem OS) e as mesmas OS cadastradas do campo **OS** do
 pedido (14b.2b); não dá para escrever. O item novo já vem com a OS do pedido (pedido em *Estoque (sem OS)*: item *—*), e trocar a OS do pedido
 leva junto os itens que estavam com a OS anterior — o item trocado à mão para outra OS fica como está. Itens do mesmo pedido podem ter OS

@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 314 entregue (item 7 da estimativa):** a OS passa a dizer **de onde veio** —
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 315 entregue (item 8 da estimativa):** o pedido de compra ganha o botão **+ Novo material**:
+> cadastra o material numa janela sem sair do pedido, e ele volta já incluído como item; fornecedor, itens, quantidades e valores ficam como
+> estavam; o botão só aparece para quem cadastra material no Compras (B122). Próximo: item 9 (avisos de preço e quantidade faltando antes de
+> salvar). Antes: **2026-12-10 — Etapa 314 entregue (item 7 da estimativa):** a OS passa a dizer **de onde veio** —
 > **Venda**, **Avulsa** ou **Interna (da empresa)** —, com o campo na Fábrica e na janela **+ Nova OS** do pedido, e a coluna **Origem** na
 > lista de OS; a OS antiga sem proposta aparece como *Não informada* (B121). Próximo: item 8 (**+ Novo material** no pedido). Antes:
 > **2026-12-10 — Etapa 313 entregue (item 6 da estimativa):** o pedido de compra ganha o botão
@@ -838,6 +841,27 @@
   tabela e o rótulo já mostra número e cliente — fica para quando o Compras pedir). **Reversível:** a coluna pode ficar sem uso; tirar o
   campo das três telas e a validação do servidor volta ao comportamento anterior. `8b819133`.
 
+- **B122 — 10/12/2026 (Etapa 315): "+ Novo material" no pedido com formulário curto, botão só para quem cadastra, e o material vira item.**
+  Item 8 do pedido do Compras de 03/12. Escolhido: janela nova `client/src/components/compras/NovoMaterialModal.js` (a mecânica da
+  `NovaOsModal`/F2: portal, Tab preso, Esc, foco que volta) com **família** (só as raiz, `GET /compras/materiais/aux/familias`), **código**
+  (sugerido por `GET /compras/materiais/aux/proximo-codigo?familia_id=`; enquanto igual ao sugerido vai com `codigo_auto: true`, e o
+  servidor regera se a colisão vier de um cadastro simultâneo; digitado à mão vai como está e trocar a família não o apaga), **nome**,
+  **categoria** (obrigatória como no formulário completo, Etapa 26 RN-07: vazia o servidor gravaria `OUTROS`), **unidade**, **NCM** e
+  **peso**, gravando em `POST /api/compras/materiais/cadastro` (porta do Compras, regra "cadastro é do Compras") — nenhuma mudança no
+  servidor. Salvo, o material entra no **topo da busca** e vira **item** pelo mesmo `adicionarMaterial` do **+** (quantidade 1, IPI do
+  pedido, NCM/peso do cadastro, OS do cabeçalho — Etapa 312); o resto do pedido não muda e o pedido não é salvo. A recusa do servidor
+  (400, 403 formatado por `formatarErroPermissao`) aparece dentro da janela, que fica aberta. **Botão:** só com `acoes.criar_material`
+  de `GET /compras/materiais/aux/minhas-permissoes` (hoje: admin do Compras ou do sistema, `cadastroDeMaterial.pode`); resposta sem a
+  chave, atrasada ou com falha → o botão aparece (**falha aberta**, como o `minhas-permissoes` do almoxarifado) e o 403 do servidor é dito
+  na janela. A lista de unidades saiu do `MaterialAlmoxarifadoForm` para `rotasCadastroMaterial.js` (`UNIDADES_MATERIAL`), para não haver
+  segunda cópia. **Descartado:** embutir o `MaterialAlmoxarifadoForm` com `onSalvo/onCancelar` (≈1290 linhas; `useParams`/`useNavigate`,
+  navega para a lista ao salvar e não devolve o registro, sobe a foto depois do POST, e as seções *Fornecedores do material* e *Anexos*
+  exigem o material gravado — tornar tudo isso opcional mexeria na tela mais testada do Compras para o pedido usar sete campos); só pôr o
+  material na busca sem criar o item (o comprador abriu a janela para pôr o material no pedido — um clique a mais sem ganho); esconder o
+  botão enquanto as permissões não respondem (com a consulta falhando, ninguém veria o botão). **Achado (sem mudança):** só quem administra
+  o Compras cadastra material — o comprador comum não verá o botão; se o Compras quiser o atalho para todos os compradores, é mudar quem
+  cadastra material, não esta tela. **Reversível:** tirar o botão e a janela (um arquivo novo e ~40 linhas do pedido). `a93f1c65`.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -1024,6 +1048,54 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 315 — "+ Novo material" no pedido de compra (2026-12-10)
+
+**Em uma frase.** O pedido de compra ganha o botão **+ Novo material**: quem está montando o pedido cadastra o material que falta numa
+janela, sem sair do pedido, e volta com tudo como estava e o material novo já incluído como item.
+
+### O que há de novo (visível para o usuário)
+- **Compras → Pedidos → Novo (ou Editar):** botão **+ Novo material** ao lado de **Buscar material**.
+- A janela **Novo material** pede **Família**, **Código** (sugerido pela família), **Nome do material**, **Categoria**, **Unidade**,
+  **NCM** e **Peso unitário (kg)** — os dois últimos opcionais.
+- **Salvar material** fecha a janela, o material aparece no topo da busca e entra no pedido como item (quantidade 1, com o IPI do pedido,
+  o NCM e o peso digitados e a OS do cabeçalho). Fornecedor, itens, quantidades, valores e datas ficam como estavam.
+- O botão só aparece para quem pode cadastrar material no Compras.
+
+### Por baixo do capô
+- O material é gravado pelo mesmo cadastro de **Compras → Materiais** (o Almoxarifado não cadastra). O resto do cadastro (fornecedores
+  do material, anexos, foto) continua lá.
+- Se outra pessoa cadastrar um material da mesma família ao mesmo tempo, o código sugerido é trocado sozinho pelo próximo livre; código
+  digitado à mão é gravado como está.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Material novo: sair do pedido, cadastrar em Compras → Materiais e recomeçar o pedido | **+ Novo material** cadastra numa janela e volta ao pedido |
+| Depois do cadastro, buscar o material de novo e clicar no **+** | O material já entra no pedido como item |
+| — | Recusa (código repetido, sem permissão) aparece na janela, sem perder o pedido |
+
+### As regras, com o cenário exato
+- **Sem família** → *"Selecione a família do material."*; **sem código ou nome** → *"Informe o código e o nome do material."*; **sem
+  categoria** → *"Selecione a categoria do material."*; **peso que não é número** → *"Peso unitário inválido."* — a janela fica aberta e
+  nada é gravado.
+- **Código que já existe** (digitado à mão) → *"Código já existe"* na janela; o pedido não muda.
+- **Quem não pode cadastrar material** → não vê o botão; se mesmo assim chegar à janela, vê *"Sem permissão para criar material — …"* nela.
+- **Esc**, **×** ou **Cancelar** → fecha sem cadastrar e o pedido fica igual.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos → Novo** → escolha o fornecedor, busque um material, clique no **+**, digite quantidade e valor.
+2. Clique em **+ Novo material** → escolha a **Família** → o **Código** aparece sozinho → digite o **Nome**, escolha a **Categoria** e a
+   **Unidade**, preencha o **NCM** → **Salvar material**.
+3. A janela fecha, aparece *"Material … cadastrado e incluído no pedido"*, o material novo está na lista de itens com quantidade 1 e o
+   primeiro item continua com a quantidade e o valor digitados.
+4. Abra **+ Novo material** de novo, digite à mão um código que já existe → **Salvar material** → a mensagem *"Código já existe"* aparece
+   na janela, que continua aberta → **Esc** → o pedido está igual.
+5. Entre com um usuário que não administra o Compras → o botão **+ Novo material** não aparece.
+
+### O que a etapa NÃO cobre
+- Subfamília, fornecedores do material, anexos e foto: ficam em **Compras → Materiais** (abrir o material pelo código).
+- Avisos de preço e quantidade faltando antes de salvar o pedido: é o próximo item da fila.
 
 ## Etapa 314 — A OS diz de onde veio: venda, avulsa ou interna (2026-12-10)
 

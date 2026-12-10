@@ -89,6 +89,9 @@ md5 depois do restauro (iguais aos de antes das sabotagens): `osOrigem.js` `1aea
 
 ## Próxima tarefa detalhada — item 8 da estimativa: botão "+ Novo material" no pedido (linha 04 da tabela da spec; sem RN própria ainda)
 
+> **Feita na Etapa 315** (`a93f1c65`, 10/12/2026) — plano `docs/superpowers/plans/2026-12-10-compras-etapa315-novo-material-no-pedido.md`. O
+> `MaterialAlmoxarifadoForm` **não** foi embutido: janela curta `NovoMaterialModal`, e o material novo já entra como item (B122).
+
 Pedido do Compras (03/12): cadastrar o material sem sair do pedido de compra, como o "+ Novo fornecedor" e o "+ Nova OS", voltando ao
 mesmo rascunho (fornecedor, itens, quantidades e valores preservados) e com o material novo já no item.
 
