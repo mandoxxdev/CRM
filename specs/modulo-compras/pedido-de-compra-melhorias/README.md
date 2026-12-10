@@ -6,8 +6,9 @@
 > `88d6194c`, B120). Na Etapa 314 (10/12/2026): **item 7, origem da OS** (RN-PC.03b, `8b819133`, B121). Na Etapa 315 (10/12/2026): **item 8,
 > "+ Novo material" no pedido** (RN-PC.03c, `a93f1c65`, B122). Na Etapa 316 (10/12/2026): **item 9, avisos de preço e
 > quantidade** (RN-PC.09, `8bbf7a17`, B123; "destino" sem aviso, ver a RN). Na Etapa 317 (10/12/2026): **item 10, cancelamento com motivo** (RN-PC.10,
-> `65650363`, B124). Na Etapa 318 (10/12/2026): **item 11, numeração só com números** (RN-PC.11 **corrigida**, `e5420329`, B125).
-> Falta: itens 12 a 19 da estimativa, na ordem dela. Estimativa:
+> `65650363`, B124). Na Etapa 318 (10/12/2026): **item 11, numeração só com números** (RN-PC.11 **corrigida**, `e5420329`, B125). Na Etapa 319 (10/12/2026): **item 12, histórico de alterações do
+> pedido** (RN-PC.12, `257df5cd`, B126).
+> Falta: itens 13 a 19 da estimativa, na ordem dela. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -32,7 +33,7 @@
 | Unidades peça + kg | Uma unidade por item; `unidade_compra`/`fator_conversao_compra` no material, sem uso no pedido | Segunda quantidade |
 | Entrega por item | Não existe (deliberado, `schema.js:2161`) | **Fora**: o André pediu entrega geral |
 | IPI sugerido | Fichas fixas 0/3,25/5/6,5/10/15 (`opcoesPedido.js:80`); material sem IPI | IPI no material |
-| Histórico | Só a troca manual de status vai a `auditoria_log_almoxarifado` | Registro de criar/editar/cancelar |
+| Histórico | Só a troca manual de status vai a `auditoria_log_almoxarifado` | **Feito — Etapa 319** (`257df5cd`): criar, editar (só o que mudou) e excluir gravam trilha; `GET /api/compras/pedidos/:id/historico`; bloco **Histórico de alterações** no formulário (B126). Era: registro de criar/editar/cancelar |
 | Duplicação | Não existe | Copiar pedido |
 | Validação | Bloqueia sem item; aviso de item sem preço; quantidade > 0 no servidor | **Feito — Etapa 316** (`8bbf7a17`): avisos que nomeiam os itens sem quantidade (recusa local) e sem preço (só aviso). Era: aviso de quantidade e destino — **destino ficou sem aviso** (B123) |
 
@@ -95,6 +96,14 @@
   a busca o acha" — estava errada para o que foi feito:** os existentes **não** foram renumerados (o recebimento guarda o número como
   texto e o papel já enviado ao fornecedor cita o `PC-…`); mantêm o `PC-…`, que a busca acha. Renumerá-los é a D-318 (B125). Plano:
   `docs/superpowers/plans/2026-12-10-compras-etapa318-numeracao-sequencial.md`.
+- **RN-PC.12 (histórico) — feito na Etapa 319 (`257df5cd`):** criar grava `CRIACAO` (número, fornecedor, itens, valor total, status);
+  editar grava `EDICAO` só com o que mudou no cabeçalho (fornecedor, OS, datas, status, observações, condições, frete, desconto, ICMS ST)
+  e nos itens (por material: quantidade, preço unitário, IPI, OS do item, observação, NCM; incluído; retirado), e nada quando nada mudou;
+  excluir grava `EXCLUSAO` com o resumo; tudo em `auditoria_log_almoxarifado` (`pedido_compra`), depois do ato e sem derrubá-lo.
+  `GET /api/compras/pedidos/:id/historico` (gate do Compras) devolve, da mais nova para a mais antiga, `{ acao, rotulo, usuario_nome,
+  criado_em, mudancas: [{ campo, de, para }] }`, incluindo troca de status, cancelamento e as trilhas automáticas do recebimento. Tela:
+  bloco recolhível **Histórico de alterações (n)** no formulário de edição, hora de Brasília. Sem histórico de antes da etapa (B126). Plano:
+  `docs/superpowers/plans/2026-12-10-compras-etapa319-historico-do-pedido.md`.
 
 ## Decisões (reversíveis; vão para a letra B de `docs/compras-novidades-por-etapa.md` quando cada etapa fechar)
 

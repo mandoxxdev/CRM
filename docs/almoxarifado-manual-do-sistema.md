@@ -5167,6 +5167,35 @@ a aparecer aberto, com o saldo inteiro, e o mesmo material poderia ser recebido 
 > sequência obrigatória de status no módulo Compras (14b.8) — a escolha é do comprador, e o efeito
 > visível é a coluna **Status**, o selo de atraso e os filtros.
 
+### 14b.4c O histórico de alterações do pedido
+
+Cada pedido guarda **o que mudou, quem mudou, a data e a hora**. Para ver, clique no **lápis** do pedido: embaixo do formulário fica o
+bloco **Histórico de alterações** (fechado; clique para abrir). O título mostra quantos registros há, por exemplo *"Histórico de
+alterações (3)"*. Os registros vêm do mais novo para o mais antigo; cada um diz a data e a hora (no horário de Brasília), o que aconteceu e
+quem fez, e embaixo a lista do que mudou, no formato *"campo: antes → depois"*:
+
+| O que aconteceu | Quando aparece | O que a lista mostra |
+|---|---|---|
+| *Pedido criado* | ao salvar um pedido novo (pela tela, pela cotação ou pela importação de planilha) | número, fornecedor, quantidade de itens, valor total e status |
+| *Pedido alterado* | ao **Salvar pedido** depois de mudar alguma coisa | só o que mudou: fornecedor, OS, datas, status, observações, condições de entrega e pagamento, frete, desconto, ICMS ST; e, por item (pelo código do material), quantidade, preço unitário, IPI, OS do item, observação e NCM — *"Item ALM-0907 — quantidade: 2 → 5"*. Item novo: *"Item ⟨código⟩: incluído — quantidade …, preço unitário …"*; item tirado: *"… → retirado do pedido"* |
+| *Status alterado* | ao mudar o status de um pedido que já teve recebimento (14b.4b) | *"Status: antes → depois"* |
+| *Pedido cancelado* | ao cancelar pelo botão **Cancelar** (14b.4) | o status e o **Motivo** |
+| *Pedido fechado pelo recebimento* | quando a entrada da nota completa o pedido (14b.1b) | *"Status: … → Recebido"* |
+| *Pedido reaberto pelo estorno de uma entrada* e *Recebimento estornado* | quando uma entrada do pedido é estornada (6.10) | o status e a quantidade recebida |
+
+Detalhes:
+
+- **Salvar sem mudar nada não cria registro.** Mudar só a ordem dos itens também não.
+- Campo que ficou vazio aparece como *"(vazio)"* (ex.: *"Observações: Entregar na portaria 2 → (vazio)"*).
+- Pedido sem nenhum registro mostra *"Nenhuma alteração registrada. O histórico começa a contar a partir desta versão do sistema."* —
+  **o que foi feito antes desta versão não aparece** (só a troca de status e o cancelamento, que já eram guardados).
+- Se o histórico não carregar, aparece *"Não foi possível carregar o histórico do pedido."*, e o formulário continua funcionando.
+- O registro é guardado **depois** de o pedido ser salvo: se ele falhar, o pedido fica salvo assim mesmo (só aquele registro falta).
+- A exclusão de um pedido (só pela integração, 14b.4) também fica registrada, com o resumo do pedido apagado; como o pedido some, ela é
+  vista na tela de **Auditoria** do almoxarifado (entidade *Pedido de compra*, ação *Exclusão*), onde também aparecem a criação
+  (*Criação*) e as alterações (*Edição*).
+- Quem pode ver: quem abre o pedido (14b.8).
+
 ### 14b.5 Fornecedor com pedido, cotação ou itens de preço não pode ser excluído
 
 Na aba **Fornecedores**, a lixeira pergunta *"Tem certeza que deseja excluir este item?"* e, depois

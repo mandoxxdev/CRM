@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 318 entregue (item 11 da estimativa):** o pedido de compra novo ganha
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 319 entregue (item 12 da estimativa):** cada pedido de compra
+> mostra o **histórico de alterações** no próprio formulário — o que mudou, quem mudou, a data e a hora; criar, editar e excluir passam a
+> deixar registro, e salvar sem mudar nada não deixa (B126). Próximo: item 13 (aprovação só por quem tem autorização). Antes: **2026-12-10 — Etapa 318 entregue (item 11 da estimativa):** o pedido de compra novo ganha
 > **número só com dígitos, em sequência** (`000001`, `000002`…), continuando depois dos pedidos que já existiam; os antigos mantêm o número
 > `PC-…` e a busca os acha; número entregue não volta, nem de pedido excluído (B125). Próximo: item 12 (histórico de alterações do
 > pedido). Antes: **2026-12-10 — Etapa 317 entregue (item 10 da estimativa):** o pedido de compra se **cancela com motivo**, sem apagar: o botão
@@ -925,6 +927,21 @@
   **D-318 (para o Compras):** os pedidos antigos `PC-…` devem ganhar número da sequência (`000001` a `000040`, pela ordem de criação), com
   o código antigo guardado e buscável? Hoje não ganham; os números estão reservados para isso.
 
+- **B126 — 10/12/2026 (Etapa 319): histórico do pedido pelos verbos genéricos `CRIACAO`/`EDICAO`/`EXCLUSAO`, diferença em frase gravada na hora, sem histórico retroativo.**
+  Item 12 do pedido do Compras de 03/12 (*"cada pedido mostra o que mudou, quem mudou, a data e a hora"*). Escolhido: criar, editar e
+  excluir gravam trilha na mesma `auditoria_log_almoxarifado` (entidade `pedido_compra`) com os verbos que o vocabulário da Auditoria já
+  rotula (*Criação*, *Edição*, *Exclusão*); a edição fotografa o pedido antes do `UPDATE` e depois da gravação pela **mesma** leitura
+  (`historicoDoPedido.fotoDoPedido`) e grava só a diferença, com a chave já legível (*"Item ALM-0907 — quantidade"*) e o valor no formato da
+  tela (R$, DD/MM/AAAA, rótulo do status) — a tela de Auditoria e o painel do pedido mostram a mesma frase; item casado pelo material (e
+  pela ordem, se o mesmo material aparece duas vezes). Trilha **depois** do ato, por `registrarAuditoriaDoAto` (falha vira aviso no log, a
+  resposta segue). Rota `GET /api/compras/pedidos/:id/historico` com o gate das outras rotas de pedido, lendo também a troca de status,
+  o cancelamento e as trilhas automáticas do recebimento, em português. **Descartado:** verbos novos `CRIACAO_PEDIDO`/`EDICAO_PEDIDO`/
+  `EXCLUSAO_PEDIDO` (partiriam o filtro *Criação* da Auditoria em dois — RN-06 da Etapa 22: o mesmo ato, o mesmo verbo); gravar a foto
+  inteira e calcular a diferença na leitura (cada leitura refaria a conta e um formato mudado depois reescreveria o passado); diferença
+  calculada na tela (o `PUT` também é chamado por fora); reconstruir o histórico antigo (não há de onde: o pedido guarda só o estado
+  atual). **Não registrado:** ordem dos itens, peso, código do fornecedor e o retrato fiscal do fornecedor. **Reversível:** tirar as três
+  chamadas de `pedidoCompraService` e o bloco do formulário; as linhas gravadas ficam na Auditoria. `257df5cd`.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -1113,6 +1130,53 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+
+## Etapa 319 — Histórico de alterações do pedido de compra (2026-12-10)
+
+**Em uma frase.** Cada pedido de compra mostra, no próprio formulário, o que mudou, quem mudou, a data e a hora.
+
+### O que há de novo (visível para o usuário)
+- **Compras → Pedidos → lápis de um pedido:** embaixo do formulário, o bloco **Histórico de alterações (n)**. Aberto, lista do mais novo
+  para o mais antigo: data e hora (horário de Brasília), o que aconteceu (*Pedido criado*, *Pedido alterado*, *Status alterado*, *Pedido
+  cancelado*, *Pedido fechado pelo recebimento*…), quem fez e, embaixo, o que mudou: *"Fornecedor: Aços Ltda → Parafusos SA"*,
+  *"Item ALM-0907 — quantidade: 2 → 5"*, *"Item ALM-0910: incluído — quantidade 1, preço unitário R$ 100,00"*.
+- Na tela de **Auditoria** do almoxarifado, o pedido de compra passa a aparecer também em *Criação*, *Edição* e *Exclusão*.
+
+### Por baixo do capô
+- Criar, editar e excluir o pedido passam a deixar registro (antes só a troca de status e o cancelamento deixavam).
+- Na edição, o sistema compara o pedido salvo antes com o salvo depois e guarda só o que mudou, já em frase; salvar sem mudar nada não
+  guarda registro.
+- O registro é feito depois de o pedido estar salvo: se falhar, o pedido continua salvo.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Não dava para saber quem trocou o fornecedor ou a quantidade de um pedido | O histórico diz quem, quando e o valor de antes e de depois |
+| Só a troca de status e o cancelamento ficavam guardados, e só na Auditoria do almoxarifado | Criar, editar, mudar status, cancelar e o fechamento pelo recebimento aparecem no próprio pedido |
+
+### As regras, com o cenário exato
+- **Criar um pedido** → um registro *Pedido criado* com número, fornecedor, itens, valor total e status.
+- **Mudar a quantidade de um item de 2 para 5 e salvar** → *Pedido alterado* com *"Item ⟨código⟩ — quantidade: 2 → 5"*, e só isso.
+- **Abrir e salvar sem mudar nada** → nenhum registro novo.
+- **Tirar um item e incluir outro** → *"… → retirado do pedido"* e *"incluído — quantidade …, preço unitário …"*.
+- **Cancelar com motivo** → *Pedido cancelado* com o status e o motivo.
+- **Pedido de antes desta versão** → só aparecem a troca de status e o cancelamento que já eram guardados.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos → Novo Pedido** → fornecedor, dois itens → **Salvar pedido**.
+2. Abra o pedido pelo **lápis** → no fim da página, clique em **Histórico de alterações (1)** → *Pedido criado*, com seu nome, a hora de
+   agora e o resumo.
+3. Troque o fornecedor, mude a quantidade de um item, apague a observação → **Salvar pedido** → abra de novo → **Histórico de alterações
+   (2)**: *Pedido alterado* com as três mudanças.
+4. Abra e **Salvar pedido** sem mexer em nada → o histórico continua com 2.
+5. Na lista, **Cancelar** o pedido com um motivo → abra o pedido → *Pedido cancelado* no topo, com o motivo.
+
+### O que a etapa NÃO cobre
+- O histórico do que foi feito **antes** desta versão (não há como reconstruir; ver B126).
+- Mudar só a ordem dos itens não aparece; o peso do item, o código do fornecedor e os dados fiscais do fornecedor gravados no pedido também
+  não.
+- O pedido excluído não tem tela própria: a exclusão aparece só na Auditoria do almoxarifado.
 
 
 ## Etapa 318 — Número do pedido de compra só com dígitos, em sequência (2026-12-10)
