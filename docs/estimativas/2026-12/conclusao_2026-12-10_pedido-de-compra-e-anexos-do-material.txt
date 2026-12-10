@@ -12,9 +12,11 @@ _10/12/2026_
 9. Avisos de preço, quantidade e destino faltando — estimado 45min · realizado 30min
 10. Cancelamento com motivo, sem apagar o pedido — estimado 1h30 · realizado 30min
 11. Numeração só com números — estimado 2h · realizado 45min
+12. Histórico de alterações do pedido — estimado 2h · realizado 30min
 
-*Total: estimado 15h15 · realizado 5h45*
+*Total: estimado 17h15 · realizado 6h15*
 _O item 9 avisa os itens sem preço e sem quantidade. O aviso de destino fica para quando um item puder ser dividido entre destinos (itens 17 e 18): hoje o item sem OS vai para o estoque._
 _No item 10 o pedido deixa de ser apagado pela tela: ele é cancelado, com motivo, e continua na lista._
 _No item 11 os pedidos novos recebem número só com dígitos, em sequência; os pedidos que já existiam mantêm o número antigo e continuam sendo achados pela busca._
-_Os itens 12 a 19 do planejamento continuam na fila, na mesma ordem._
+_No item 12 cada pedido mostra, no próprio formulário, o que mudou, quem mudou, a data e a hora. O que foi feito antes desta versão não aparece no histórico, a não ser as mudanças de status e os cancelamentos, que já eram guardados._
+_Os itens 13 a 19 do planejamento continuam na fila, na mesma ordem._
