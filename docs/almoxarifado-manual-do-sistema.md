@@ -4962,6 +4962,20 @@ Se o sistema não conseguir ler os preços anteriores, a linha simplesmente fica
 
 Salvo o pedido, a tela volta para a lista e o número gerado aparece na mensagem de sucesso.
 
+**Rascunho salvo sozinho.** Enquanto se preenche o **Novo Pedido**, o que está na tela — fornecedor, OS, datas, observações, itens (com
+quantidade, valor, IPI, NCM, peso, observação e OS do item), condições, frete, desconto e ICMS ST — é guardado sozinho neste navegador, um
+segundo depois de parar de digitar e também ao fechar ou recarregar a aba. O **Status** não é guardado: o pedido que volta do rascunho é
+*Pendente*. Ao abrir o **Novo Pedido** de novo com um pedido não salvo guardado, aparece no alto a faixa *"Há um rascunho de pedido não
+salvo, de ⟨dia/mês⟩ às ⟨hora:minuto⟩."* com *"Ele fica só neste navegador. Enquanto você não escolher, o que for digitado agora não é
+guardado."* e dois botões: **Continuar rascunho** põe tudo de volta no formulário; **Descartar rascunho** apaga o rascunho e deixa o
+formulário vazio. Nada volta sem escolher. Se, até a volta, o fornecedor foi inativado (ou excluído) ou a OS foi fechada, eles ficam de
+fora, com os avisos *"O fornecedor ⟨nome⟩ está inativo ou não está mais cadastrado e ficou de fora — escolha o fornecedor."*, *"A OS
+⟨número⟩ não está mais aberta e ficou de fora — o pedido ficou em Estoque (sem OS)."* e *"Itens que ficaram sem OS (a OS deles não está
+mais aberta): ⟨códigos⟩."* **Salvar pedido** com sucesso apaga o rascunho; se o salvar for recusado, o rascunho continua. O rascunho é
+**de cada usuário** e **deste navegador**: outra pessoa no mesmo computador não o vê, e ele não aparece em outro computador. Há um rascunho
+por usuário; rascunho com mais de 7 dias é esquecido. Num navegador que não deixa guardar dados (janela anônima, por exemplo) o pedido
+funciona normalmente, só sem rascunho. A **edição** de um pedido já salvo e o pedido aberto pela **Reposição** (21b.3d) não têm rascunho.
+
 ### 14b.2b Pedido para uma OS
 
 Quando a compra é para atender uma ordem de serviço, o comprador escolhe a OS no campo **OS** do pedido. **Para a reserva, um pedido é de uma OS

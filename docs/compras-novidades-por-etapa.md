@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 320 entregue (item 13 da estimativa):** só o **administrador do Compras** (ou do sistema) põe o pedido de compra
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 321 entregue (item 14 da estimativa):** o **Novo Pedido** de compra fica
+> guardado neste navegador enquanto se digita; ao reabrir depois de fechar sem querer, uma faixa pergunta se continua ou descarta o
+> rascunho; salvar o pedido apaga o rascunho (B128). Próximo: item 15 (copiar um pedido anterior). Antes: **2026-12-10 — Etapa 320 entregue (item 13 da estimativa):** só o **administrador do Compras** (ou do sistema) põe o pedido de compra
 > em *Aprovado* ou *Rejeitado*; quem não aprova não vê as duas opções e, por fora, leva a recusa; o pedido rejeitado abre com o aviso para
 > corrigir e voltar a *Pendente* (B127; quem aprova ainda é pergunta, D-320). Próximo: item 14 (rascunho salvo sozinho). Antes: **2026-12-10 — Etapa 319 entregue (item 12 da estimativa):** cada pedido de compra
 > mostra o **histórico de alterações** no próprio formulário — o que mudou, quem mudou, a data e a hora; criar, editar e excluir passam a
@@ -962,6 +964,19 @@
   documento já mostra a *Situação*, e o template tem invariantes de paginação). **Reversível:** trocar `podeAprovarPedido` (outra régua) ou
   tirar as três chamadas de `assertSoQuemAprova`. `3519425d`.
 
+- **B128 — 10/12/2026 (Etapa 321): o rascunho do pedido de compra novo fica só no navegador, por usuário, e a volta pergunta.** Item 14
+  do pedido do Compras de 03/12 (*"o pedido em preenchimento fica guardado enquanto se digita e volta se a tela for fechada sem querer"*).
+  Escolhido: `localStorage` (chave `rascunho-pedido-compra:<id do usuário>`, `client/src/components/compras/rascunhoDoPedido.js`), gravado
+  1 s depois da última mudança e no `pagehide`, só no **Novo Pedido** puro; ao abrir com rascunho, a faixa pergunta **Continuar rascunho** /
+  **Descartar rascunho** e, enquanto ela está na tela, nada é gravado por cima; salvar com sucesso e Descartar apagam; rascunho ilegível,
+  de outra versão ou com mais de 7 dias é ignorado e apagado; armazenamento recusado = tela normal sem rascunho. O status **não** é
+  guardado (nasce *Pendente*; *Aprovado* guardado esbarraria na régua da Etapa 320). Fornecedor inativo/fora da lista e OS fechada
+  (cabeçalho e item) ficam de fora com aviso. **Descartado:** rascunho no servidor (tabela e rota para o que é do navegador no fechamento da
+  aba; não seguiria o usuário de máquina só por isso); rascunho na **edição** (o pedido já está gravado; perde-se só a edição em curso — fica
+  para pedido); rascunho no pedido aberto pela **Reposição** (o vínculo da solicitação vem na URL e sumiria ao repor num Novo Pedido puro);
+  repor sem perguntar; vários rascunhos por usuário; gravar ao desmontar a tela. **Reversível:** tirar `rascunhoDoPedido.js` e o bloco do
+  formulário; nada no servidor. `95a0a4d1`.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -1154,6 +1169,55 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 321 — Rascunho do pedido de compra salvo sozinho (2026-12-10)
+
+**Em uma frase.** O pedido de compra novo fica guardado no navegador enquanto se digita e, se a tela for fechada sem querer, volta na
+próxima vez que se abrir o **Novo Pedido** — depois de perguntar.
+
+### O que há de novo (visível para o usuário)
+- **Compras → Pedidos → Novo Pedido:** o que se preenche (fornecedor, OS, datas, observações, itens, condições, frete, desconto) é
+  guardado sozinho, um segundo depois de parar de digitar. Não há botão: acontece por baixo.
+- Ao abrir o **Novo Pedido** de novo com um pedido não salvo guardado, aparece no alto a faixa *"Há um rascunho de pedido não salvo, de
+  10/12 às 14:35."* com *"Ele fica só neste navegador. Enquanto você não escolher, o que for digitado agora não é guardado."* e dois botões:
+  **Continuar rascunho** (o formulário volta como estava) e **Descartar rascunho** (o formulário fica vazio e o rascunho some).
+- Se, até a volta, o fornecedor foi inativado ou a OS foi fechada, eles ficam de fora e a tela avisa, por exemplo: *"A OS OS-2026-040 não
+  está mais aberta e ficou de fora — o pedido ficou em Estoque (sem OS)."*
+
+### Por baixo do capô
+- O rascunho mora no navegador (não vai ao servidor), separado por usuário: quem divide o computador não vê o rascunho do outro.
+- **Salvar pedido** com sucesso apaga o rascunho; se o salvar der erro, o rascunho continua.
+- Rascunho com mais de 7 dias, ou estragado, é ignorado e apagado. Navegador que não deixa guardar (janela anônima, por exemplo): a tela
+  funciona normalmente, só sem rascunho.
+- O status não é guardado: o pedido que volta do rascunho é *Pendente*.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Fechar a aba no meio do pedido perdia tudo | O pedido volta na próxima vez, se você escolher **Continuar rascunho** |
+| — | A faixa diz de quando é o rascunho e deixa descartar |
+
+### As regras, com o cenário exato
+- **Comprador preenche fornecedor e dois itens e fecha a aba** → abre **Novo Pedido** → faixa → **Continuar rascunho** → tudo de volta;
+  **Salvar pedido** → pedido criado e a faixa não aparece mais.
+- **Abre e clica em Descartar rascunho** → formulário vazio; da próxima vez, sem faixa.
+- **Digita com a faixa na tela, sem escolher** → o rascunho antigo continua guardado como estava.
+- **Outro usuário no mesmo computador** abre **Novo Pedido** → sem faixa (o rascunho é de quem digitou).
+- **Editar um pedido já salvo** ou o pedido aberto pela **Reposição** → sem rascunho.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos → Novo Pedido** → escolha um fornecedor, inclua um material com quantidade e valor, escreva uma observação.
+2. Espere um segundo e feche a aba (ou clique em **Voltar para pedidos**).
+3. Abra **Compras → Pedidos → Novo Pedido** de novo → a faixa mostra a data e a hora → **Continuar rascunho** → confira os campos.
+4. **Salvar pedido** → volte a **Novo Pedido** → sem faixa.
+5. Repita 1 e 2, abra de novo e clique em **Descartar rascunho** → formulário vazio; abra de novo → sem faixa.
+
+### O que a etapa NÃO cobre
+- O rascunho fica **só neste navegador**: não aparece em outro computador nem em outro navegador.
+- Um rascunho por usuário: começar outro pedido novo (depois de descartar) substitui o anterior.
+- A **edição** de um pedido já salvo não tem rascunho (o pedido está gravado; perde-se só a mudança em curso), nem o pedido aberto pela
+  **Reposição**.
+- O material que foi desativado depois de entrar no rascunho volta como item; quem decide é o salvar.
 
 ## Etapa 320 — Aprovação do pedido de compra só por quem aprova (2026-12-10)
 

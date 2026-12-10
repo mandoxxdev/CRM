@@ -7,8 +7,9 @@
 > "+ Novo material" no pedido** (RN-PC.03c, `a93f1c65`, B122). Na Etapa 316 (10/12/2026): **item 9, avisos de preço e
 > quantidade** (RN-PC.09, `8bbf7a17`, B123; "destino" sem aviso, ver a RN). Na Etapa 317 (10/12/2026): **item 10, cancelamento com motivo** (RN-PC.10,
 > `65650363`, B124). Na Etapa 318 (10/12/2026): **item 11, numeração só com números** (RN-PC.11 **corrigida**, `e5420329`, B125). Na Etapa 319 (10/12/2026): **item 12, histórico de alterações do
-> pedido** (RN-PC.12, `257df5cd`, B126). Na Etapa 320 (10/12/2026): **item 13, aprovação só por quem aprova** (RN-PC.13, `3519425d`, B127, D-320).
-> Falta: itens 14 a 19 da estimativa, na ordem dela. Estimativa:
+> pedido** (RN-PC.12, `257df5cd`, B126). Na Etapa 320 (10/12/2026): **item 13, aprovação só por quem aprova** (RN-PC.13, `3519425d`, B127, D-320). Na Etapa 321 (10/12/2026): **item 14, rascunho salvo sozinho** (RN-PC.14,
+> `95a0a4d1`, B128).
+> Falta: itens 15 a 19 da estimativa, na ordem dela. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -27,7 +28,7 @@
 | 03 Rateio entre destinos | Não existe | Tabela de destinos do item (OS, setor, estoque geral) e recebimento |
 | 04 "+ Novo material" | Só na tela Compras → Materiais; o form (`MaterialAlmoxarifadoForm.js`) navega ao salvar e não devolve o registro | **Feito — Etapa 315** (`a93f1c65`): janela curta `NovoMaterialModal` no pedido, o material novo vira item. Era: `onSalvo`/`onCancelar` e janela — **o `MaterialAlmoxarifadoForm` não foi usado** (B122) |
 | 07 Numeração | `PC-` + base36 aleatório (`numeroDoc.js:100`), `numero TEXT UNIQUE` | **Feito — Etapa 318** (`e5420329`): o pedido novo tem `numero` sequencial de 6 dígitos (contador `numeracao_sequencial`, que não volta), continuando depois dos existentes; os existentes **mantêm** o `PC-…` (B125, D-318). Era: "migrando os existentes pela ordem de criação" |
-| Rascunho | Não existe | Rascunho automático |
+| Rascunho | Não existe | **Feito — Etapa 321** (`95a0a4d1`): o Novo Pedido fica no `localStorage` do navegador, por usuário; a volta pergunta Continuar/Descartar; salvar apaga (B128). Era: rascunho automático |
 | Aprovação | Qualquer usuário do módulo põe qualquer status (`routes/compras.js:420`, sem `requirePermission`) | **Feito — Etapa 320** (`3519425d`): `aprovado`/`rejeitado` só pelo administrador do Compras ou do sistema nas três portas; select e faixa do rejeitado na tela (B127). Era: ação "aprovar pedido" e quem pode |
 | Cancelamento | Status sem motivo; excluir é `DELETE` definitivo (`pedidoCompraService.js:985`) | **Feito — Etapa 317** (`65650363`): `POST /:id/cancelar` com motivo, quem e quando; as outras portas não põem `cancelado`; a lixeira saiu da tela (o `DELETE` ficou no servidor, sem botão — B124). Era: motivo/usuário/data; sem exclusão |
 | Unidades peça + kg | Uma unidade por item; `unidade_compra`/`fator_conversao_compra` no material, sem uso no pedido | Segunda quantidade |
@@ -111,6 +112,14 @@
   recebimento automático não passam pela régua. `minhas-permissoes` do Compras devolve `acoes.aprovar_pedido`; o select esconde
   *Aprovado*/*Rejeitado* de quem não aprova (menos o gravado), falhando aberto; o rejeitado abre com a faixa; o histórico rotula *Pedido
   aprovado*/*Pedido rejeitado*. Plano: `docs/superpowers/plans/2026-12-10-compras-etapa320-aprovacao-do-pedido.md`.
+- **RN-PC.14 (rascunho) — feito na Etapa 321 (`95a0a4d1`):** só no **Novo Pedido** sem `?material=`/`?solicitacao=`, o formulário
+  (fornecedor, OS, datas, observações, condições, encargos, IPI padrão, itens; **sem** o status) vai ao `localStorage` na chave
+  `rascunho-pedido-compra:<id do usuário>`, 1 s depois da última mudança e no `pagehide`; formulário vazio apaga. Ao abrir com rascunho, a
+  faixa *"Há um rascunho de pedido não salvo, de DD/MM às HH:MM."* pergunta **Continuar rascunho** / **Descartar rascunho** (nada volta
+  sozinho, nada é gravado enquanto ela está na tela); fornecedor inativo/fora da lista e OS fechada ficam de fora com aviso. Salvar com
+  sucesso e Descartar apagam; ilegível, de outra versão ou com mais de 7 dias é ignorado e apagado; armazenamento recusado = sem
+  rascunho. Nada no servidor. Edição e Reposição sem rascunho (B128). Plano:
+  `docs/superpowers/plans/2026-12-10-compras-etapa321-rascunho-do-pedido.md`.
 
 ## Decisões (reversíveis; vão para a letra B de `docs/compras-novidades-por-etapa.md` quando cada etapa fechar)
 
