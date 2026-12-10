@@ -69,7 +69,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import * as XLSX from 'xlsx';
 import {
-  FiArrowLeft, FiCheck, FiChevronDown, FiChevronUp, FiEye, FiPlus, FiPrinter, FiSave, FiSearch, FiTrash2, FiUpload,
+  FiArrowLeft, FiCheck, FiChevronDown, FiChevronUp, FiCopy, FiEye, FiPlus, FiPrinter, FiSave, FiSearch, FiTrash2, FiUpload,
 } from 'react-icons/fi';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
@@ -94,6 +94,7 @@ import { useAuth } from '../../context/AuthContext';
 import {
   apagarRascunho, gravarRascunho, lerRascunho, rascunhoTemConteudo, literalRascunho, LITERAL_RASCUNHO_AJUDA, DEBOUNCE_RASCUNHO_MS,
 } from './rascunhoDoPedido';
+import { pedidoParaCopia, literalCopia, LITERAL_FALHA_COPIA } from './copiaDoPedido';
 
 /**
  * Etapa 321 (RN-321.05): o id do usuário logado, para a chave do rascunho. A tela também é montada fora do `AuthProvider` (o
@@ -528,7 +529,18 @@ const PedidoCompraForm = () => {
   const usuarioId = useUsuarioId();
   const reposicao = Boolean(params.get('material') || solicitacaoId);
   const rascunhoAtivo = !edicao && !reposicao && usuarioId != null;
-  const [rascunhoPendente, setRascunhoPendente] = useState(() => (rascunhoAtivo ? lerRascunho(usuarioId) : null));
+  /**
+   * Etapa 322 (RN-322.01/03, B129): `?copiar=<id>` — o pedido novo nasce da origem. Na cópia o rascunho guardado NÃO é oferecido
+   * (quem clicou em Copiar quer a cópia; a faixa ofereceria trocá-la por outro pedido), e nada é guardado enquanto a origem não
+   * chegou (o formulário ainda vazio apagaria o rascunho). Aplicada a cópia, ela passa a ser o rascunho, como qualquer pedido novo.
+   */
+  const copiarId = !edicao && /^\d+$/.test(params.get('copiar') || '') ? params.get('copiar') : null;
+  const [copiaPendente, setCopiaPendente] = useState(Boolean(copiarId));
+  const [pedidoDeOrigem, setPedidoDeOrigem] = useState(null);
+  const [numeroDaOrigem, setNumeroDaOrigem] = useState('');
+  const [fornecedoresProntos, setFornecedoresProntos] = useState(false);
+  const [osProntas, setOsProntas] = useState(false);
+  const [rascunhoPendente, setRascunhoPendente] = useState(() => (rascunhoAtivo && !copiarId ? lerRascunho(usuarioId) : null));
   // Os avisos do que ficou de fora ao repor o rascunho (fornecedor inativo, OS fechada).
   const [avisosPreenchimento, setAvisosPreenchimento] = useState([]);
   // Depois do salvar com sucesso: nenhum timer atrasado regrava o rascunho que acabou de ser apagado.
@@ -597,7 +609,8 @@ const PedidoCompraForm = () => {
   useEffect(() => {
     if (edicao) return undefined;
     let vivo = true;
-    carregarOrdensServico(null, () => vivo);
+    carregarOrdensServico(null, () => vivo)
+      .then(() => { if (vivo) setOsProntas(true); });
     return () => { vivo = false; };
   }, [edicao, carregarOrdensServico]);
 
@@ -605,7 +618,8 @@ const PedidoCompraForm = () => {
     let vivo = true;
     api.get('/compras/fornecedores')
       .then((res) => { if (vivo) setFornecedores((atual) => juntarListaCarregada(atual, res.data)); })
-      .catch(() => { if (vivo) setErro('Não foi possível carregar os fornecedores.'); });
+      .catch(() => { if (vivo) setErro('Não foi possível carregar os fornecedores.'); })
+      .finally(() => { if (vivo) setFornecedoresProntos(true); });
     // As opções do documento (RN-39.06). Falhar aqui NÃO trava a tela: os chips ficam só com
     // "Outro" e o comprador digita — o servidor continua aceitando qualquer valor.
     api.get('/compras/pedidos-aux/opcoes')
@@ -863,7 +877,7 @@ const PedidoCompraForm = () => {
   };
   const assinaturaDoRascunho = JSON.stringify(dadosDoRascunho);
   dadosDoRascunhoRef.current = dadosDoRascunho;
-  podeGuardarRascunhoRef.current = rascunhoAtivo && !rascunhoPendente && !rascunhoEncerradoRef.current;
+  podeGuardarRascunhoRef.current = rascunhoAtivo && !rascunhoPendente && !copiaPendente && !rascunhoEncerradoRef.current;
 
   const guardarRascunhoAgora = useCallback(() => {
     if (!podeGuardarRascunhoRef.current) return;
@@ -874,10 +888,10 @@ const PedidoCompraForm = () => {
 
   // RN-321.01: 1 s depois da última mudança.
   useEffect(() => {
-    if (!rascunhoAtivo || rascunhoPendente) return undefined;
+    if (!rascunhoAtivo || rascunhoPendente || copiaPendente) return undefined;
     const timer = setTimeout(guardarRascunhoAgora, DEBOUNCE_RASCUNHO_MS);
     return () => clearTimeout(timer);
-  }, [assinaturaDoRascunho, rascunhoAtivo, rascunhoPendente, guardarRascunhoAgora]);
+  }, [assinaturaDoRascunho, rascunhoAtivo, rascunhoPendente, copiaPendente, guardarRascunhoAgora]);
 
   // A tela desmontada não grava mais nada (um timer que escapasse do `clearTimeout` gravaria o estado velho por cima de outro).
   useEffect(() => () => { podeGuardarRascunhoRef.current = false; }, []);
@@ -958,6 +972,33 @@ const PedidoCompraForm = () => {
     apagarRascunho(usuarioId);
     setRascunhoPendente(null);
   };
+
+  // ── Etapa 322 (RN-322.01/02): a cópia. A origem chega pelo GET; a reposição espera as listas de fornecedor e de OS (é contra elas
+  // que `aplicarNoFormulario` decide o que fica de fora). `aplicarRef` porque a função muda a cada render e o efeito só deve rodar
+  // quando a origem e as listas chegam.
+  const aplicarRef = useRef(aplicarNoFormulario);
+  aplicarRef.current = aplicarNoFormulario;
+  useEffect(() => {
+    if (!copiarId) return undefined;
+    let vivo = true;
+    api.get(`/compras/pedidos/${copiarId}`)
+      .then((res) => { if (vivo) setPedidoDeOrigem(res.data || {}); })
+      .catch((e) => {
+        if (!vivo) return;
+        setErro(mensagemDeErro(e, LITERAL_FALHA_COPIA));
+        setCopiaPendente(false);
+      });
+    return () => { vivo = false; };
+  }, [copiarId]);
+  useEffect(() => {
+    if (!pedidoDeOrigem || !fornecedoresProntos || !osProntas) return;
+    const { dados, avisos } = pedidoParaCopia(pedidoDeOrigem);
+    const avisosDaReposicao = aplicarRef.current(dados);
+    setAvisosPreenchimento([...avisos, ...avisosDaReposicao]);
+    setNumeroDaOrigem(pedidoDeOrigem.numero || `#${pedidoDeOrigem.id || copiarId}`);
+    setPedidoDeOrigem(null);
+    setCopiaPendente(false);
+  }, [pedidoDeOrigem, fornecedoresProntos, osProntas, copiarId]);
 
   const temItemSemPreco = itens.some(semPreco);
   const itensSemPreco = itens.filter(semPreco);
@@ -1138,6 +1179,11 @@ const PedidoCompraForm = () => {
             <p>Pedido <strong>{numero || `#${id}`}</strong> — o número não é editável.</p>
           ) : (
             <p>O número do pedido é gerado pelo sistema.</p>
+          )}
+          {/* Etapa 322 (RN-322.02): de onde veio a cópia, e que ela ainda não foi gravada. */}
+          {copiarId && copiaPendente && <p data-testid="carregando-copia">Copiando o pedido…</p>}
+          {numeroDaOrigem && (
+            <p data-testid="aviso-copia" role="note" style={{ color: '#1f618d', fontWeight: 600 }}>{literalCopia(numeroDaOrigem)}</p>
           )}
         </div>
         {!edicao && (
@@ -1846,6 +1892,17 @@ const PedidoCompraForm = () => {
           </section>
 
           <div className="header-actions">
+            {/* Etapa 322 (RN-322.01): copiar o pedido gravado para um pedido novo. Link, e não botão de submit: não grava este. */}
+            {edicao && (
+              <Link
+                to={`/compras/pedidos/novo?copiar=${id}`}
+                className="btn-secondary"
+                data-testid="btn-copiar-pedido"
+                title="Criar um pedido novo com o fornecedor, os itens e as condições deste"
+              >
+                <FiCopy /> Copiar pedido
+              </Link>
+            )}
             {edicao && (
               <button
                 type="button"

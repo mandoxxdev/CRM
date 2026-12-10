@@ -402,11 +402,14 @@ export function AppRoutes() {
             propria lista, e com isso a criacao de pedido (e a Etapa 37 inteira, que recebe contra
             pedido) era inalcancavel por clique. `editar/:id` e nao `:id` de proposito: e o caminho
             que o `<Link>` existente ja aponta, e `:id` casaria tambem `/novo`. */}
+        {/* Etapa 322 (B129): `key` diferente nas duas rotas. Sem ela o React Router reaproveita o MESMO formulario ao ir do pedido
+            aberto para `novo?copiar=` (botao Copiar pedido), e o estado do pedido editado (numero, status gravado, cancelamento)
+            vazaria na copia. */}
         <Route path="pedidos/novo" element={
-          <PedidoCompraForm />
+          <PedidoCompraForm key="novo" />
         } />
         <Route path="pedidos/editar/:id" element={
-          <PedidoCompraForm />
+          <PedidoCompraForm key="editar" />
         } />
         {/* Etapa 40 (branch) e Etapa 34 (main) criaram as MESMAS duas rotas — os dois caminhos da
             aba Fornecedores que caiam no `*`. Mantida uma copia so; o FornecedorForm e o da Etapa 34. */}

@@ -2885,3 +2885,187 @@ describe('Etapa 321 — rascunho salvo sozinho', () => {
     expect(lerGuardado().observacoes).toBe('Urgente para a linha 3');
   });
 });
+
+// ── Etapa 322 (RN-322.01 a 06, B129) — copiar um pedido anterior ──────────────────────────────────────────────────────────────
+describe('Etapa 322 — copiar um pedido anterior', () => {
+  // Literais escritas aqui, e nao importadas.
+  const LITERAL_COPIA = 'Cópia do pedido PC-2026-418: confira e clique em Salvar pedido — nada foi gravado ainda. '
+    + 'Não foram copiados o número, as datas, o status e o que já foi recebido.';
+  const CHAVE = 'rascunho-pedido-compra:64';
+  const esperarRascunho = async () => { await act(async () => { await new Promise((r) => setTimeout(r, 1100)); }); };
+  const ORIGEM = {
+    ...PEDIDO_418_DOCUMENTO,
+    status: 'cancelado', cancelado_motivo: 'Fornecedor sem prazo', cancelado_por_nome: 'Compradora Ana', cancelado_em: '2026-12-10 12:30:00',
+    teve_recebimento: 1,
+    itens: [{ ...PEDIDO_418_DOCUMENTO.itens[0], quantidade_recebida: 9, material_ativo: 1, codigo_fornecedor: 'FORN-77' }],
+  };
+  let fornecedoresDoBanco;
+  beforeEach(() => {
+    fornecedoresDoBanco = FORNECEDORES;
+    detalhe418 = ORIGEM;
+    const getBase = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => (url === '/compras/fornecedores'
+      ? Promise.resolve({ data: fornecedoresDoBanco })
+      : getBase(url, cfg)));
+  });
+
+  test('(322a) [RN-322.01/02] Copiar na lista abre o pedido novo com fornecedor, itens, condicoes e encargos da origem', async () => {
+    pedidosDoBanco = [PEDIDO_418_LISTA];
+    await renderizarEm('/compras/pedidos');
+    const link = porTestId('btn-copiar-pedido-418');
+    expect(link.getAttribute('href')).toBe('/compras/pedidos/novo?copiar=418');
+    await clicar(link);
+    await esperarEfeitos();
+    expect(texto()).toContain('Novo pedido de compra');
+    expect(textoDe('aviso-copia')).toBe(LITERAL_COPIA);
+    expect(porTestId('pedido-fornecedor').value).toBe('312');
+    expect(porTestId('pedido-observacoes').value).toBe('Entregar no portão 2');
+    expect(porTestId('qtd-item-907').value).toBe('9');
+    expect(porTestId('valor-item-907').value).toBe('35');
+    expect(porTestId('pedido-contato').value).toBe('Sr. Paulo');
+    expect(porTestId('pedido-frete').value).toBe('80');
+    expect(porTestId('pedido-desconto').value).toBe('36.5');
+    expect(porTestId('chip-condicao_pagamento-Boleto').getAttribute('aria-pressed')).toBe('true');
+    expect(porTestId('chip-ipi_padrao-10').getAttribute('aria-pressed')).toBe('true');
+    // O que NAO vem da origem.
+    expect(porTestId('pedido-data').value).toBe(hojeLocalISO());
+    expect(porTestId('pedido-previsao').value).toBe('');
+    expect(porTestId('pedido-status').value).toBe('pendente');
+    expect(porTestId('aviso-cancelado')).toBeNull();
+    expect(porTestId('aviso-so-status')).toBeNull();
+    expect(porTestId('qtd-item-907').disabled).toBe(false);
+    expect(texto()).not.toContain('o número não é editável');
+    expect(porTestId('avisos-preenchimento')).toBeNull();
+    // Nada gravado ao abrir.
+    expect(chamadasPost()).toHaveLength(0);
+  });
+
+  test('(322b) [RN-322.01/05] Copiar no formulario do pedido aberto: tela nova (nada do pedido editado vaza) e o Salvar e um POST de pedido novo', async () => {
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(textoDe('aviso-cancelado')).toContain('Fornecedor sem prazo');
+    await clicar(porTestId('btn-copiar-pedido'));
+    await esperarEfeitos();
+    expect(texto()).toContain('Novo pedido de compra');
+    expect(textoDe('aviso-copia')).toBe(LITERAL_COPIA);
+    expect(porTestId('aviso-cancelado')).toBeNull();
+    expect(porTestId('aviso-so-status')).toBeNull();
+    expect(porTestId('btn-copiar-pedido')).toBeNull();
+    await submeter();
+    expect(chamadasPut(418)).toHaveLength(0);
+    expect(chamadasPatchStatus(418)).toHaveLength(0);
+    expect(chamadasPost()).toHaveLength(1);
+    const corpo = chamadasPost()[0][1];
+    expect(corpo).toMatchObject({
+      fornecedor_id: 312, os_id: null, os_texto: null, status: 'pendente', data_pedido: hojeLocalISO(), previsao_entrega: '',
+      observacoes: 'Entregar no portão 2', condicao_pagamento: 'Boleto', frete_modalidade: FRETE_FOB, transportadora: 'Transportes Vale',
+      contato: 'Sr. Paulo', local_cobranca: 'Av. Fiscal, 9', total_icms_st: 10, valor_frete: 80, total_desconto: 36.5,
+      itens: [{
+        material_id: 907, quantidade: 9, valor_unitario: 35, ipi_percentual: 10, ncm: '7208.51.00', peso_unitario: 2.5,
+        observacao: 'Pintura epóxi', os_texto: null,
+      }],
+    });
+    for (const chave of ['numero', 'id', 'solicitacao_id', 'cotacao_id', 'cancelado_motivo', 'cancelado_em']) {
+      expect(corpo).not.toHaveProperty(chave);
+    }
+    expect(corpo.itens[0]).not.toHaveProperty('quantidade_recebida');
+    expect(corpo.itens[0]).not.toHaveProperty('codigo_fornecedor');
+    expect(toast.success).toHaveBeenCalledWith('Pedido PC-2026-640 criado');
+  });
+
+  test('(322c) [RN-322.03] fornecedor que ficou inativo: o campo fica vazio, com aviso; o resto e copiado', async () => {
+    fornecedoresDoBanco = [FORNECEDORES[0], { ...FORNECEDORES[1], status: 'inativo' }];
+    await renderizarEm('/compras/pedidos/novo?copiar=418');
+    expect(porTestId('pedido-fornecedor').value).toBe('');
+    expect(textoDe('avisos-preenchimento')).toContain(
+      'O fornecedor Aços Vale Ltda está inativo ou não está mais cadastrado e ficou de fora — escolha o fornecedor.',
+    );
+    expect(porTestId('qtd-item-907').value).toBe('9');
+  });
+
+  test('(322d) [RN-322.03/04] material inativo fica de fora; OS fechada e OS digitada antiga ficam de fora; OS aberta fica — tudo com aviso', async () => {
+    detalhe418 = {
+      ...ORIGEM, os_id: 40, os_numero: 'OS-2026-040',
+      itens: [
+        { ...ORIGEM.itens[0], os_texto: 'OS-2026-058' },
+        { ...ORIGEM.itens[0], id: 4182, material_id: 901, codigo: 'ALM-0901', descricao: 'Chapa Aço 2mm', material_ativo: 0 },
+        { ...ORIGEM.itens[0], id: 4183, material_id: 905, codigo: 'ALM-0905', descricao: 'Perfil', material_ativo: 1, os_texto: 'OS-VELHA' },
+      ],
+    };
+    await renderizarEm('/compras/pedidos/novo?copiar=418');
+    expect(porTestId('qtd-item-901')).toBeNull();
+    expect(porTestId('os-item-907').value).toBe('OS-2026-058');
+    expect(porTestId('os-item-905').value).toBe('');
+    expect(porTestId('pedido-os').value).toBe('');
+    const avisos = textoDe('avisos-preenchimento');
+    expect(avisos).toContain('Materiais inativos que não foram copiados: ALM-0901.');
+    expect(avisos).toContain('A OS OS-2026-040 não está mais aberta e ficou de fora — o pedido ficou em Estoque (sem OS).');
+    expect(avisos).toContain('Itens que ficaram sem OS (a OS deles não está mais aberta): ALM-0905.');
+    act(() => root.unmount());
+    root = createRoot(container);
+
+    detalhe418 = { ...ORIGEM, os_id: null, os_texto: 'OS 123 digitada' };
+    await renderizarEm('/compras/pedidos/novo?copiar=418');
+    expect(porTestId('pedido-os').value).toBe('');
+    expect(porTestId('pedido-os-texto')).toBeNull();
+    expect(textoDe('avisos-preenchimento')).toContain(
+      'A OS digitada (antiga) OS 123 digitada não foi copiada — escolha uma OS cadastrada ou Estoque (sem OS).',
+    );
+    detalhe418 = { ...ORIGEM, os_id: 57, os_numero: 'OS-2026-057' };
+    act(() => root.unmount());
+    root = createRoot(container);
+    await renderizarEm('/compras/pedidos/novo?copiar=418');
+    expect(porTestId('pedido-os').value).toBe('57');
+  });
+
+  test('(322e) [RN-322.06] rascunho guardado: a copia nao o oferece e nao o apaga antes de chegar; chegada, a copia vira o rascunho', async () => {
+    window.localStorage.setItem(CHAVE, JSON.stringify({
+      versao: 1, salvo_em: new Date().toISOString(), fornecedorId: '355', observacoes: 'Rascunho antigo', itens: [],
+      condicoes: {}, encargos: {},
+    }));
+    let liberar;
+    const getBase = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => (url === '/compras/pedidos/418'
+      ? new Promise((resolve) => { liberar = () => resolve({ data: ORIGEM }); })
+      : getBase(url, cfg)));
+    await renderizarEm('/compras/pedidos/novo?copiar=418');
+    expect(porTestId('aviso-rascunho')).toBeNull();
+    expect(porTestId('carregando-copia')).not.toBeNull();
+    await esperarRascunho();
+    expect(JSON.parse(window.localStorage.getItem(CHAVE)).observacoes).toBe('Rascunho antigo');
+    await act(async () => { liberar(); });
+    await esperarEfeitos();
+    expect(porTestId('carregando-copia')).toBeNull();
+    expect(porTestId('aviso-rascunho')).toBeNull();
+    await esperarRascunho();
+    const r = JSON.parse(window.localStorage.getItem(CHAVE));
+    expect(r.observacoes).toBe('Entregar no portão 2');
+    expect(r.fornecedorId).toBe('312');
+  });
+
+  test('(322f) [RN-322.02] origem que nao carrega: a tela diz, e o pedido novo segue vazio e utilizavel', async () => {
+    await renderizarEm('/compras/pedidos/novo?copiar=999');
+    expect(alertas()).toContain('Não foi possível carregar o pedido a copiar.');
+    expect(porTestId('aviso-copia')).toBeNull();
+    expect(porTestId('carregando-copia')).toBeNull();
+    expect(porTestId('pedido-fornecedor').value).toBe('');
+    await preencherPedidoValido();
+    await submeter();
+    expect(chamadasPost()).toHaveLength(1);
+  });
+
+  test('(322g) [RN-322.03] a origem que chega antes da lista de fornecedores espera por ela (senao o fornecedor cairia como inativo)', async () => {
+    let liberar;
+    const getBase = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => (url === '/compras/fornecedores'
+      ? new Promise((resolve) => { liberar = () => resolve({ data: FORNECEDORES }); })
+      : getBase(url, cfg)));
+    await renderizarEm('/compras/pedidos/novo?copiar=418');
+    expect(porTestId('carregando-copia')).not.toBeNull();
+    expect(porTestId('aviso-copia')).toBeNull();
+    await act(async () => { liberar(); });
+    await esperarEfeitos();
+    expect(porTestId('pedido-fornecedor').value).toBe('312');
+    expect(porTestId('avisos-preenchimento')).toBeNull();
+    expect(textoDe('aviso-copia')).toBe(LITERAL_COPIA);
+  });
+});

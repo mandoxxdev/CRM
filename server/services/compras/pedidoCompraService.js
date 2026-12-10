@@ -955,7 +955,22 @@ async function obterPedido(db, pedidoId) {
   // o SQLite nao tem boolean.
   const linhaRecebida = await linhaComRecebimento(db, pedido.id);
   const documentoVinculado = await recebimentoVinculadoAoPedido(db, pedido.id);
-  return { ...pedido, teve_recebimento: (linhaRecebida || documentoVinculado) ? 1 : 0 };
+  // Etapa 322 (RN-322.04, B129): `material_ativo` (0|1) por item — o "Copiar" da tela deixa de fora o material desativado (ou
+  // apagado) desde o pedido de origem. Lido vivo do cadastro (`COALESCE(ativo, 1)`, como a busca de material); material que nao
+  // existe mais = 0. Aditivo: o pedido em si nao muda, e o `criarPedido` continua sem recusar material inativo.
+  const itens = Array.isArray(pedido.itens) ? pedido.itens : [];
+  const idsMateriais = [...new Set(itens.map((it) => Number(it.material_id)).filter((v) => Number.isFinite(v)))];
+  const ativos = new Map();
+  if (idsMateriais.length) {
+    const linhas = await dbAll(db, `SELECT id, COALESCE(ativo, 1) AS ativo FROM materiais_almoxarifado
+      WHERE id IN (${idsMateriais.map(() => '?').join(', ')})`, idsMateriais);
+    linhas.forEach((m) => ativos.set(Number(m.id), Number(m.ativo) === 1 ? 1 : 0));
+  }
+  return {
+    ...pedido,
+    itens: itens.map((it) => ({ ...it, material_ativo: ativos.get(Number(it.material_id)) === 1 ? 1 : 0 })),
+    teve_recebimento: (linhaRecebida || documentoVinculado) ? 1 : 0,
+  };
 }
 
 /**

@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import {
   FiPlus, FiSearch, FiEdit, FiTrash2, FiDownload, FiXCircle,
   FiShoppingCart, FiDollarSign,
-  FiFilter, FiCalendar, FiTrendingUp, FiTrendingDown, FiPrinter, FiEye
+  FiFilter, FiCalendar, FiTrendingUp, FiTrendingDown, FiPrinter, FiEye, FiCopy
 } from 'react-icons/fi';
 import PreviaPedido from './compras/PreviaPedido';
 import CancelarPedidoModal, { textoDoCancelamento } from './compras/CancelarPedidoModal';
@@ -530,6 +530,16 @@ const Compras = () => {
                     <div className="action-buttons">
                       <Link to={`/compras/pedidos/editar/${pedido.id}`} className="btn-icon" title="Editar">
                         <FiEdit />
+                      </Link>
+                      {/* Etapa 322 (RN-322.01, B129): um pedido novo a partir deste — nada e gravado ate o Salvar do formulario. */}
+                      <Link
+                        to={`/compras/pedidos/novo?copiar=${pedido.id}`}
+                        className="btn-icon"
+                        title="Copiar para um pedido novo"
+                        aria-label={`Copiar o pedido ${pedido.numero || pedido.id}`}
+                        data-testid={`btn-copiar-pedido-${pedido.id}`}
+                      >
+                        <FiCopy />
                       </Link>
                       {/* Etapa 78 (RN-78.06): o documento que a GMP emite ao fornecedor. Download
                           por blob + `<a download>` (`utils/baixarDocumentoPedido.js`) — nunca
