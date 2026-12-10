@@ -112,6 +112,10 @@ md5 depois do restauro (iguais aos de antes): `schemas.js` `248ec46a4e6942eb9231
 
 ## Próxima tarefa detalhada — itens 17 e 18 da estimativa: um item dividido entre várias OS, departamento ou estoque geral (2h + 2h)
 
+> **Executada (item 17) na Etapa 324** (`docs/superpowers/plans/2026-12-10-compras-etapa324-item-dividido-entre-destinos.md`), com duas
+> correções a este texto: o departamento é `setores_requisicao_almoxarifado` (não `setores_almoxarifado`, que são áreas físicas) e o
+> impresso **não** lista os destinos (o fornecedor vê um item só, pelo pedido de 03/12).
+
 Pedido do Compras (03/12): *"Rateio de item por destino"* — um item do pedido dividido entre várias OS, um departamento ou o estoque geral
 (item 17: no pedido e no impresso; item 18: no recebimento).
 

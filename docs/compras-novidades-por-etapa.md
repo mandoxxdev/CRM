@@ -5,7 +5,11 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 323 entregue (item 16 da estimativa):** o cadastro do material (Compras →
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 324 entregue (item 17 da estimativa, 1ª parte):** no pedido de compra, um item
+> pode ser **dividido entre destinos** — várias OS, um departamento e o estoque geral —, cada parte com a sua quantidade e o seu custo
+> (em *detalhes* do item, **Dividir entre destinos**; a linha mostra *dividido (n)*); a soma tem de fechar com a quantidade do item, e o
+> fornecedor continua vendo um item só (B131). O recebimento ainda não separa por destino. Próximo: item 18 (a divisão no recebimento;
+> depende de resposta, D-324). Antes: **2026-12-10 — Etapa 323 entregue (item 16 da estimativa):** o cadastro do material (Compras →
 > Materiais e a janela **+ Novo material** do pedido) ganhou o campo **IPI (%)**, e o item novo do pedido de compra já nasce com essa
 > alíquota, marcada *do cadastro*; continua trocável no item, e o material sem IPI segue o IPI do pedido (B130; quem pode trocar é
 > pergunta, D-323). Próximo: itens 17 e 18 (um item dividido entre várias OS, departamento ou estoque geral). Antes: **2026-12-10 — Etapa 322 entregue (item 15 da estimativa):** o botão **Copiar** (na lista de pedidos
@@ -1014,6 +1018,25 @@
   sugerir na importação por planilha e na cotação → pedido (trazem o IPI delas). **Reversível:** a coluna é opcional; tirar o campo das
   duas telas e o `ipiDoCadastro` do formulário do pedido volta ao IPI do pedido. `6f8b377e`.
 
+- **B131 — 10/12/2026 (Etapa 324): um item do pedido dividido entre destinos — só no Compras, sem mexer no recebimento.** Item 17 do pedido
+  do Compras de 03/12 (*"rateio de item por destino"*: 100 kg a R$ 20 → OS 1897 40 kg R$ 800, OS 1898 30 kg R$ 600, estoque geral 30 kg R$
+  600). Escolhido: tabela filha `itens_pedido_compra_destinos` (`tipo` `os`/`setor`/`estoque`, `os_id` + foto do número, `setor` pelo
+  nome, `quantidade`, `ordem`), criada junto de `itens_pedido_compra` no `initSchema` (nada a migrar: item sem linha = como antes). O custo
+  de cada parte é **calculado** na leitura (quantidade × preço do item), não gravado. Regras no serviço, antes de qualquer escrita: soma =
+  quantidade do item, parte > 0, OS aberta (ou a do cabeçalho, ou a já gravada num destino do pedido — a régua da OS do item, Etapa 312),
+  estoque geral uma vez, destino sem repetir, item dividido sem a OS do item. **"Departamento"** = a lista de
+  `setores_requisicao_almoxarifado` (Engenharia, Produção…, a mesma do campo Departamento da requisição), lida pelo Compras numa rota nova
+  `GET /api/compras/aux/setores`; o nome é gravado (como `requisicoes.departamento`). **O plano da 323 e a spec diziam "os setores já
+  cadastrados" apontando `setores_almoxarifado` — estava errado:** aquela tabela são as áreas físicas do almoxarifado (Bancada, Corredor A,
+  Área Externa), não departamentos. O `PUT` substitui linhas e destinos; `PUT` e excluir apagam os destinos antes das linhas (a DDL tem `ON
+  DELETE CASCADE`, e o serviço apaga mesmo assim, para a conexão sem o `PRAGMA`). O documento do fornecedor e a prévia não mudam (uma linha
+  por item); o histórico (B126) cita *Item X — destinos*; cópia (B129) e rascunho (B128) levam a divisão (OS que fechou tira a divisão do
+  item, com aviso — tirar só a parte deixaria a soma errada). Na tela a OS do item some no item dividido (a coluna diz *dividido (n)*), e
+  trocar a OS do cabeçalho não o mexe. **Descartado:** imprimir os destinos no documento (pedido explícito: o fornecedor vê um item só);
+  gravar o custo; `setores_almoxarifado` como departamento; deixar OS do item e destinos juntos; mexer no recebimento nesta etapa (item 18).
+  **Reversível:** a tabela é nova e ninguém do almoxarifado a lê; tirar o `EditorDeDivisao` e a chave `destinos` do payload volta ao item
+  de uma OS. `49a83eef`.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -1055,6 +1078,12 @@
 - **D-323** — Para o Compras (Etapa 323, B130): o pedido diz *"IPI — sugerir alíquota do cadastro fiscal, com ajuste autorizado"*. **Quem**
   pode trocar o IPI sugerido no item? Hoje qualquer comprador que edita o pedido troca, como antes. Se for só um perfil (ou com motivo),
   dá para travar a troca quando ela diverge do cadastro.
+
+- **D-324** — Para o Compras e o Almoxarifado (Etapa 324, B131; decide o item 18): (1) os **departamentos** do destino são os mesmos da
+  requisição de material (Engenharia, Produção, Comercial…)? Ou é outra lista? (2) No **recebimento**, o almoxarifado precisa **separar
+  fisicamente** cada parte (ex.: 40 kg reservados para a OS 1897, 30 kg para a 1898, 30 kg livres)? Hoje só a OS do cabeçalho do pedido
+  reserva. (3) Se a nota vier **parcial** (ex.: 50 dos 100 kg), a quem vai a primeira parte — na ordem dos destinos, proporcional, ou o
+  almoxarife escolhe? (4) O departamento recebe **reserva** ou o material entra livre no estoque?
 ### G. Dívidas conhecidas, declaradas
 - **G1 — corrigido na Etapa 100 (`f8033192`).** O `DELETE` genérico de `/api/compras/:tipo/:id`
   sombreava `grupos` (400 'Tipo inválido'): o botão "Remover grupo" nunca removia. A rota de grupos subiu
@@ -1210,6 +1239,62 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 324 — Um item do pedido dividido entre várias OS, departamento ou estoque geral (2026-12-10)
+
+**Em uma frase.** No pedido de compra, um item pode ser dividido entre destinos — várias OS, um departamento e o estoque geral —, cada
+parte com a sua quantidade e o seu custo; o fornecedor continua recebendo um item só.
+
+### O que há de novo (visível para o usuário)
+- **Pedido de compra → detalhes do item:** botão **Dividir entre destinos**. Cada linha tem o **Destino** (*OS*, *Departamento* ou
+  *Estoque geral*), a **Quantidade** e o **Custo** da parte (quantidade × valor unitário do item). **+ Destino** acrescenta uma linha já
+  com o que falta; a lixeira tira a linha; **Desfazer divisão** volta ao item de um destino só.
+- Embaixo dos destinos, a tela diz quanto falta: *"Falta distribuir 60 KG."*, *"Os destinos passaram 5 KG da quantidade do item."* ou
+  *"Distribuído: 100 KG, igual à quantidade do item."*.
+- Na linha do item, a coluna **OS** mostra **dividido (3)**; passando o mouse aparecem os destinos, e clicando abre os detalhes.
+- Ao salvar com a divisão errada, a tela diz o que está errado e não salva (ex.: *"Os destinos do item ALM-0907 somam 90 e o item tem 100:
+  a soma dos destinos deve ser igual à quantidade do item."*).
+
+### Por baixo do capô
+- Cada destino é gravado junto do item; o custo de cada parte é calculado na hora, pelo preço do item.
+- A OS do destino é escolhida entre as OS abertas (como a OS do item); o departamento, entre os departamentos da requisição de material.
+  O pedido aberto para editar mostra a divisão gravada, inclusive uma OS que foi encerrada depois (marcada *gravada*).
+- O documento do pedido (o que vai para o fornecedor) e a prévia **não** mudam: uma linha por item.
+- Copiar o pedido e o rascunho levam a divisão. Se uma OS da divisão não estiver mais aberta, a divisão daquele item fica de fora, com aviso.
+- O histórico do pedido mostra a mudança dos destinos de cada item.
+- O recebimento ainda **não** separa nada por destino (próxima etapa, item 18).
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Um item tinha uma OS só; para várias OS, uma linha por OS (o fornecedor via itens repetidos) | Um item, dividido entre várias OS, departamento e estoque geral |
+| O custo de cada OS era conta à parte | O custo de cada parte aparece na divisão |
+| Nada dizia se as quantidades fechavam | A tela diz quanto falta distribuir e não salva a soma errada |
+
+### As regras, com o cenário exato
+- **100 kg a R$ 20,00** → OS 1897 40 kg (**R$ 800,00**), OS 1898 30 kg (**R$ 600,00**), Estoque geral 30 kg (**R$ 600,00**) → salva; o
+  pedido continua com um item de 100 kg e R$ 2.000,00.
+- **Destinos somando 90** num item de 100 → não salva: *"Os destinos do item ⟨código⟩ somam 90 e o item tem 100: a soma dos destinos deve
+  ser igual à quantidade do item."*.
+- **Estoque geral duas vezes** → *"O estoque geral só pode aparecer uma vez nos destinos do item."*.
+- **A mesma OS duas vezes** → *"Destino repetido no item: OS 1897. Junte as quantidades numa linha só."*.
+- **Departamento sem escolher** → *"Escolha o departamento do destino."*; **quantidade 0** → *"A quantidade de cada destino deve ser maior
+  que zero."*.
+- **Item sem divisão** → exatamente como antes (a OS do item, se houver).
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos → Novo Pedido** → fornecedor → busque um material e clique em **+** → **Quantidade** 100, **Valor unitário** 20.
+2. Clique em *detalhes* do item → **Dividir entre destinos** → a linha nasce em *Estoque geral* com 100.
+3. Troque a linha para *OS*, escolha uma OS e digite 40 → a tela diz *"Falta distribuir 60 …"*.
+4. **+ Destino** → escolha outra OS, 30 → **+ Destino** → *Estoque geral* (já com 30) → os custos mostram R$ 800,00, R$ 600,00 e R$ 600,00.
+5. A coluna **OS** do item mostra **dividido (3)** → **Salvar pedido** → reabra o pedido: a divisão está lá.
+6. Mude o último destino para 20 → **Salvar pedido** → a tela recusa com a mensagem da soma.
+7. Abra a **prévia** do pedido → o item aparece numa linha só, sem os destinos.
+
+### O que a etapa NÃO cobre
+- O recebimento não separa o material por destino nem reserva para as OS da divisão (item 18; depende de resposta, D-324).
+- O documento do fornecedor não mostra os destinos (de propósito: o fornecedor vê um item só).
+- A importação por planilha e a cotação → pedido não trazem divisão (o item nasce sem divisão).
 
 ## Etapa 323 — IPI sugerido pelo cadastro do material (2026-12-10)
 

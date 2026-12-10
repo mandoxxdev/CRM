@@ -9,8 +9,9 @@
 > `65650363`, B124). Na Etapa 318 (10/12/2026): **item 11, numeração só com números** (RN-PC.11 **corrigida**, `e5420329`, B125). Na Etapa 319 (10/12/2026): **item 12, histórico de alterações do
 > pedido** (RN-PC.12, `257df5cd`, B126). Na Etapa 320 (10/12/2026): **item 13, aprovação só por quem aprova** (RN-PC.13, `3519425d`, B127, D-320). Na Etapa 321 (10/12/2026): **item 14, rascunho salvo sozinho** (RN-PC.14,
 > `95a0a4d1`, B128). Na Etapa 322 (10/12/2026): **item 15, copiar um pedido anterior** (RN-PC.15, `6cd265bd`, B129). Na Etapa 323 (10/12/2026): **item 16, IPI sugerido pelo cadastro do
-> material** (RN-PC.16, `6f8b377e`, B130, D-323).
-> Falta: itens 17 a 19 da estimativa, na ordem dela. Estimativa:
+> material** (RN-PC.16, `6f8b377e`, B130, D-323). Na Etapa 324 (10/12/2026): **item 17, item dividido entre destinos — 1ª parte, no
+> pedido** (RN-PC.17, `49a83eef`, B131, D-324).
+> Falta: itens 18 (a divisão no recebimento; depende de resposta, D-324) e 19 da estimativa, na ordem dela. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -26,7 +27,7 @@
 | 01 OS de venda/avulsa/interna | Não existe; só `proposta_id` preenchido indica venda | **Feito — Etapa 314** (`8b819133`): coluna `ordens_servico.origem` (venda, avulsa, interna), campo na Fábrica e no "+ Nova OS", coluna na lista; legado com proposta vira venda, sem proposta fica "Não informada" (B121). Era: coluna de origem |
 | 02 Sem "OS digitada" | Opção "OS não cadastrada — digitar" grava `pedidos_compra.os_texto` (`PedidoCompraForm.js:1007`) | **Feito — Etapa 311** (`422fd0dc`): sem a opção no pedido novo, servidor recusa texto novo, pedido antigo mostra o texto só para leitura. Era: tirar a opção; legado só leitura |
 | 03 OS por item só cadastrada | Texto livre com sugestões (`PedidoCompraForm.js:1212`), `itens_pedido_compra.os_texto` | **Feito — Etapa 312** (`77bcd5cf`): lista de OS cadastradas, padrão do cabeçalho; servidor recusa texto novo que não é OS cadastrada. Era: lista de OS cadastradas, padrão do cabeçalho |
-| 03 Rateio entre destinos | Não existe | Tabela de destinos do item (OS, setor, estoque geral) e recebimento |
+| 03 Rateio entre destinos | Não existe | **1ª parte feita — Etapa 324** (`49a83eef`): tabela `itens_pedido_compra_destinos` (OS, departamento, estoque geral), editor em *detalhes* do item, custo por parte, soma = quantidade (B131). **Falta:** o recebimento (item 18) |
 | 04 "+ Novo material" | Só na tela Compras → Materiais; o form (`MaterialAlmoxarifadoForm.js`) navega ao salvar e não devolve o registro | **Feito — Etapa 315** (`a93f1c65`): janela curta `NovoMaterialModal` no pedido, o material novo vira item. Era: `onSalvo`/`onCancelar` e janela — **o `MaterialAlmoxarifadoForm` não foi usado** (B122) |
 | 07 Numeração | `PC-` + base36 aleatório (`numeroDoc.js:100`), `numero TEXT UNIQUE` | **Feito — Etapa 318** (`e5420329`): o pedido novo tem `numero` sequencial de 6 dígitos (contador `numeracao_sequencial`, que não volta), continuando depois dos existentes; os existentes **mantêm** o `PC-…` (B125, D-318). Era: "migrando os existentes pela ordem de criação" |
 | Rascunho | Não existe | **Feito — Etapa 321** (`95a0a4d1`): o Novo Pedido fica no `localStorage` do navegador, por usuário; a volta pergunta Continuar/Descartar; salvar apaga (B128). Era: rascunho automático |
@@ -136,6 +137,15 @@
   pedido; a linha mostra *do cadastro* enquanto o item estiver com ele; a ficha **IPI dos itens** continua valendo para todos. Cópia e
   rascunho levam o IPI do item. Sem trava de perfil para trocar (D-323). Plano:
   `docs/superpowers/plans/2026-12-10-compras-etapa323-ipi-do-material.md`.
+- **RN-PC.17 (item dividido entre destinos, 1ª parte) — feito na Etapa 324 (`49a83eef`):** tabela filha `itens_pedido_compra_destinos`
+  (`tipo` `os`/`setor`/`estoque`, `os_id` + `os_numero` foto, `setor` pelo nome, `quantidade`, `ordem`); `itens[].destinos` no `POST`/`PUT`
+  (ausente ou `[]` = item como antes) e no `GET` (com o `custo` calculado = quantidade × preço do item). Soma = quantidade do item (400 *"Os
+  destinos do item ⟨código⟩ somam ⟨soma⟩ e o item tem ⟨quantidade⟩: a soma dos destinos deve ser igual à quantidade do item."*); parte > 0;
+  OS aberta, a do cabeçalho ou a já gravada num destino do pedido; departamento de `setores_requisicao_almoxarifado` (`GET
+  /api/compras/aux/setores`) ou o já gravado; estoque geral uma vez; sem destino repetido; item dividido sem `os_texto`. Tela: **Dividir
+  entre destinos** em *detalhes*, *dividido (n)* na coluna OS; recusa local com as mesmas literais; cópia e rascunho levam (OS fechada tira
+  a divisão do item, com aviso); histórico *Item X — destinos*. Documento do fornecedor sem mudança. O recebimento não lê a tabela (item 18).
+  Plano: `docs/superpowers/plans/2026-12-10-compras-etapa324-item-dividido-entre-destinos.md`.
 
 ## Decisões (reversíveis; vão para a letra B de `docs/compras-novidades-por-etapa.md` quando cada etapa fechar)
 
@@ -143,7 +153,11 @@
   a coluna.
 - **Entrega por item fora**, pela frase do André ("pode deixar no geral"), contra a sugestão do documento.
 - **Rateio (17/18) e peças+kg (19) por último:** mexem no recebimento do Almoxarifado e dependem de resposta (os destinos "departamento"
-  serão os setores já cadastrados; o preço é por peça ou por kg).
+  serão os setores já cadastrados; o preço é por peça ou por kg). **Corrigido na Etapa 324:** "os setores já cadastrados" foi lido pelo
+  plano da 323 como `setores_almoxarifado` — **estava errado**: aquela tabela são as áreas físicas do almoxarifado (Bancada, Corredor A,
+  Área Externa). O departamento do destino é a lista de `setores_requisicao_almoxarifado` (a do campo Departamento da requisição); a
+  confirmação está em D-324. O item 17 saiu só no pedido (o documento do fornecedor **não** lista os destinos — pedido explícito de
+  03/12: "o fornecedor continua recebendo um item só"); o item 18 é o recebimento.
 - **Aprovação (13):** sem a resposta de quem aprova, o caminho reversível é uma ação nova dada ao perfil de administrador do Compras.
   **Executado na Etapa 320 (B127)** sem ação nova no sentido de perfil: o Compras não tem perfis; a régua é a do cadastro de material
   (administrador do Compras ou do sistema), e as portas são as que já gravam status (sem rotas `/aprovar`/`/rejeitar`). Quem aprova

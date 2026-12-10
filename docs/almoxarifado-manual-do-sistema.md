@@ -4926,6 +4926,26 @@ vez. Na importação por planilha, a coluna *OS do item* (ou *OS*, numa planilha
 aberta, a linha entra sem OS com o aviso *"OS do item não cadastrada: ⟨texto⟩ — a linha entrou sem OS"* (mais de 60 caracteres: *"OS do
 item com mais de 60 caracteres — a linha entrou sem OS"*).
 
+**Item dividido entre destinos.** Um item pode ser dividido entre várias OS, departamentos e o estoque geral, cada parte com a sua
+quantidade — por exemplo, 100 kg de chapa: 40 kg para a OS 1897, 30 kg para a OS 1898 e 30 kg para o estoque. Em *detalhes* do item, o
+botão **Dividir entre destinos** abre a lista de destinos com uma primeira linha que já leva a quantidade inteira (na OS do item, se ele tinha
+uma; senão no *Estoque geral*). Cada linha tem o **Destino** — *OS* (as mesmas OS do campo **OS** do pedido), *Departamento* (os mesmos
+departamentos da requisição de material) ou *Estoque geral* —, a **Quantidade** e o **Custo** da parte (quantidade × valor unitário do item;
+no exemplo, R$ 800,00, R$ 600,00 e R$ 600,00 a R$ 20,00 o kg). **+ Destino** acrescenta uma linha já com o que falta distribuir; a lixeira
+tira a linha. Embaixo, a tela diz *"Falta distribuir ⟨quantidade⟩ ⟨unidade⟩."*, *"Os destinos passaram ⟨quantidade⟩ ⟨unidade⟩ da quantidade
+do item."* ou *"Distribuído: ⟨quantidade⟩ ⟨unidade⟩, igual à quantidade do item."*. O item dividido não tem a OS do item: a coluna **OS** da
+linha mostra **dividido (⟨n⟩)** (passando o mouse, os destinos; clicando, abre os detalhes), e trocar a OS do pedido não mexe nele.
+**Desfazer divisão** volta ao item de um destino só, sem OS. Ao salvar, a tela confere a divisão antes de mandar: a soma tem de ser igual à
+quantidade do item (*"Os destinos do item ⟨código⟩ somam ⟨soma⟩ e o item tem ⟨quantidade⟩: a soma dos destinos deve ser igual à quantidade
+do item."*), cada parte com quantidade maior que zero, a OS ou o departamento escolhidos, o *Estoque geral* no máximo uma vez e o mesmo
+destino uma vez só (as mensagens estão em 14b.3). O pedido aberto para editar mostra a divisão gravada; a OS de um destino que foi
+encerrada depois aparece como *OS ⟨número⟩ (gravada)* e continua valendo ao salvar, mas não pode ser escolhida de novo. **Copiar** o pedido
+e o rascunho levam a divisão; se uma OS dela não estiver mais aberta, a divisão daquele item fica de fora, com o aviso *"A divisão do item
+⟨código⟩ ficou de fora: a OS ⟨número⟩ não está mais aberta — divida de novo."*. **O fornecedor continua vendo um item só:** o documento e a
+prévia do pedido não mostram os destinos. O histórico do pedido mostra a mudança como *Item ⟨código⟩ — destinos*, de *"OS 1897: 40; OS
+1898: 30; Estoque geral: 30"* para a divisão nova. **Por enquanto a divisão é só registro do Compras:** o recebimento ainda não separa
+nada por destino (14b.2b).
+
 **O total é do sistema, não seu.** Cada linha mostra o **Subtotal** (`quantidade × valor unitário`) e
 embaixo da tabela aparece **"Total: R$ …"**, que é a soma dos subtotais. Não existe campo de valor
 total para digitar: o valor gravado é sempre o derivado dos itens.
@@ -5005,7 +5025,8 @@ ser lido, a tela avisa *"Não foi possível carregar o pedido a copiar."* e o pe
 Quando a compra é para atender uma ordem de serviço, o comprador escolhe a OS no campo **OS** do pedido. **Para a reserva, um pedido é de uma OS
 ou é de estoque**: é a OS do cabeçalho que separa o material que chega. Itens com OS diferentes só se registram como justificativa, na
 coluna OS de cada item (14b.2), que não reserva nada. Pedido com *Estoque (sem OS)* é o
-pedido comum, sem nenhuma diferença.
+pedido comum, sem nenhuma diferença. O **item dividido entre destinos** (14b.2) também não reserva nada por enquanto: o recebimento
+continua tratando o item como uma linha só, com a OS do cabeçalho.
 
 **Quais OS aparecem.** O campo lista as OS **abertas** — todas menos as de status *cancelado*, *cancelada*, *concluido*, *concluida* ou
 *encerrada* (sem diferença de maiúscula ou espaço) —, as 300 mais recentes, cada uma como *número — cliente*. Ao editar um pedido que já tem
@@ -5096,6 +5117,15 @@ encontrado"*.
 | **OS** cancelada, concluída ou encerrada (pela integração; a tela não as oferece) | *"A OS ⟨número⟩ está ⟨status⟩ — não aceita compra nova"*, com o status como está gravado na OS (ex.: *"A OS OS-171 está cancelado — não aceita compra nova"*) — e **nada** é gravado |
 | **OS** que não é um número inteiro positivo (pela integração) | *"Dados inválidos — os_id: OS inválida"* |
 | Pedido que **não existe** (abrir, editar ou excluir) | *"Pedido de compra não encontrado"* |
+| Item dividido cujos destinos **não somam** a quantidade do item | *"Os destinos do item ⟨código⟩ somam ⟨soma⟩ e o item tem ⟨quantidade⟩: a soma dos destinos deve ser igual à quantidade do item."* — a tela recusa antes de chamar o servidor; nada é gravado |
+| Destino com quantidade **vazia, zero ou negativa** | *"A quantidade de cada destino deve ser maior que zero."* |
+| Destino *OS* sem a OS escolhida / *Departamento* sem o departamento | *"Escolha a OS do destino."* / *"Escolha o departamento do destino."* |
+| *Estoque geral* duas vezes no mesmo item | *"O estoque geral só pode aparecer uma vez nos destinos do item."* |
+| O mesmo destino (a mesma OS ou o mesmo departamento) duas vezes no item | *"Destino repetido no item: ⟨OS número ou departamento⟩. Junte as quantidades numa linha só."* |
+| OS de destino que não existe ou está cancelada, concluída ou encerrada (pela integração; a tela só oferece as abertas) — a OS do pedido e a que já estava num destino deste pedido passam | *"OS do destino não cadastrada ou encerrada: ⟨número⟩. Escolha uma OS da lista."* |
+| Departamento de destino fora da lista (pela integração) | *"Departamento não cadastrado: ⟨nome⟩. Escolha um da lista."* |
+| Item dividido que também leva a OS do item (pela integração; a tela tira a OS do item ao dividir) | *"Item dividido entre destinos não leva a OS do item: a OS vai em cada destino."* |
+| Destinos em formato que não é lista, ou tipo de destino desconhecido (pela integração) | *"Destinos do item inválidos."* / *"Destino do item inválido: escolha OS, departamento ou estoque geral."* |
 
 **As duas datas só aceitam o formato `AAAA-MM-DD` ou nada.** Campo de data em branco é gravado como
 **vazio de verdade** (e não como texto vazio), o que importa para qualquer consulta que procure
