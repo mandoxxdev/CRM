@@ -26,7 +26,7 @@ A "próxima tarefa detalhada" da 308 nomeia os dois candidatos sem resposta de n
   `setEditCnpj(f.cnpj || '')`. A ficha (`compras/FornecedorFicha.js:77,368-369`): `formatarCNPJCompleto` na carga, `formatarCNPJ` ao
   digitar, `inputMode="numeric"`. Funções em `client/src/utils/cnpj.js`.
 - Suíte do modal: `client/src/components/FornecedoresDoGrupoAvisos.test.js` (307, monta pelo `AppRoutes`). O (307c) digita `"DE 123"` e
-  espera **nenhum** aviso — com a máscara o campo vira `"123"` e, ao sair, avisa: o cenário muda (RN-309.06).
+  espera **nenhum** aviso — com a máscara o campo vira `"12.3"` (dizia `"123"`, errado) e, ao sair, avisa: o cenário muda (RN-309.06).
 
 ## Decisões (letra B de `docs/compras-novidades-por-etapa.md`)
 
@@ -57,7 +57,7 @@ A "próxima tarefa detalhada" da 308 nomeia os dois candidatos sem resposta de n
 - **RN-309.05 — ao abrir** a janela: `formatarCNPJCompleto` — 14 dígitos (puros ou só com `.`, `/`, `-`) abrem mascarados; qualquer outra
   coisa (`ISENTO`, `11.222`, `11 222 333 0001 81`, `CNPJ 11.222…`) abre **como está**.
 - **RN-309.06 — os avisos da 307 continuam** sobre o valor mascarado; o `PUT` leva o texto do campo (`trim`). Com a máscara, letra não
-  entra digitando (B113): `"DE 123"` vira `"123"`, e ao sair do campo avisa *"CNPJ inválido. Verifique os dígitos."*. O caso de 15 dígitos
+  entra digitando (B113): `"DE 123"` vira `"12.3"` (esta linha dizia `"123"` e estava errada — corrigida na T2), e ao sair do campo avisa *"CNPJ inválido. Verifique os dígitos."*. O caso de 15 dígitos
   da RN-307.01 deixa de existir.
 
 ## Contrato
@@ -78,8 +78,27 @@ Grupo: Compras → Fornecedores homologados → grupo → lápis → janela (abr
 | # | Task | Tipo | Estado |
 |---|---|---|---|
 | T1 | Servidor: `dataDoDocumentoSql` em `ultimosPrecos.js`; `historicoDePrecos` com a data, o filtro de preço texto e o status sem caixa; testes novos em `historicoDePrecos.api.test.js` (RN-309.01 a 03; integração: pedido e cotação criados pelo `POST` real, data apagada por `UPDATE` como o legado) | tronco | feita (10/12): 8/8 no historico, 12/12 no ultimo preco; controle positivo: 6 sabotagens (data de cotacao e de pedido, preco texto nos dois lados, caixa e espaco do status), cada uma derrubou o cenario da sua RN |
-| T2 | Tela: máscara em `FornecedoresDoGrupo.js`; cenários em `FornecedoresDoGrupoAvisos.test.js` (RN-309.04 a 06; 307c atualizado) | galho | **pausada (10/12)** pela prioridade nova do Andre (formato do pedido, previa e anexos, Etapa 310): a mascara e os campos estao no stash "Compras 309 item 2 (mascara CNPJ no grupo) pela metade"; faltam os testes (o 307c muda de sentido, RN-309.06) e o ponto medio 1 da revisao (a busca de fornecedor por CNPJ so com digitos nao acha o gravado com mascara — fazer a busca ignorar a pontuacao, como a de CPF) |
-| T3 | Fechamento | — | — |
+| T2 | Tela: máscara em `FornecedoresDoGrupo.js`; cenários em `FornecedoresDoGrupoAvisos.test.js` (RN-309.04 a 06; 307c atualizado) | galho | feita (10/12, `b0b35a3a`, retomada do stash depois da Etapa 324): mascara + `inputMode` no `FornecedoresDoGrupo.js`; 7 cenarios novos (309a-g) e o (307c) atualizado — **a RN-309.06 dizia que `"DE 123"` vira `"123"` e estava errada: vira `"12.3"`** (a mascara progressiva poe o ponto depois do 2o digito); 27/27 em `FornecedoresDoGrupo*`. Ponto medio 1 da revisao (B132): `semPontuacaoSql(coluna)` em `buscaSemCaixa.js` (tira `.`, `/`, `-`, espaco) nas duas buscas — `routes/compras/fornecedores.js` (CNPJ) e `receiptService.listarFornecedoresAux` (CNPJ e CPF); `buscaFornecedorCnpjSoDigitos.api.test.js` 11/11; `comprasBuscaFornecedorMaiusculas` 7/7, `comprasFornecedorCpfMaiusculas` 28/28, `buscaSemCaixaNasBuscasRestantes` 9/9; build ok. Controle positivo, 8 sabotagens (backup em pastas separadas, md5 conferido): onChange cru → 307c, 309a, b, e, f; abrir cru → 309c, g; sem `inputMode` → 309a; abrir com a progressiva → 307c, 307j, 309d; Compras sem a coluna sem pontuacao → 309-b1 (3); recebimento sem ela no CNPJ → 309-b2 (3); sem ela no CPF → 309-b2 CPF; a regua sem o espaco → os 4 do legado com espacos |
+| T3 | Fechamento | — | feita (10/12): novidades (Etapa 309 2a parte, B113 entregue, B132), manual 14c.1, 14c.4, 14c.5 e o recebimento, `specs/modulo-compras/README.md` linha 21, conclusao da estimativa de 09/12 |
 
 Integração que cruza: (T1) os documentos nascem pelas rotas reais de cotação e pedido e são lidos pela rota do histórico; o último preço da
 308 (`comprasUltimosPrecos.api.test.js`) continua verde com a expressão compartilhada.
+
+## Proxima tarefa detalhada — item 3 da estimativa de 09/12: D (293) 1 (Almoxarifado: entrega com lote e saldo negativo, padrao bloqueada)
+
+Fila: `docs/estimativas/2026-12/estimativa_2026-12-09_proximos-desenvolvimentos.md`, item 3 (1h30). Os itens 4 a 6 continuam na fila.
+O detalhe completo esta no fim do plano da 293 (`docs/superpowers/plans/2026-12-01-almoxarifado-etapa293-saldo-negativo-e-segundo-automatico-na-padrao-bloqueada.md`)
+e repetido na "Proxima tarefa detalhada" do plano da 302; o essencial:
+
+- **O defeito (Fase 5 da 293):** material com lote e saldo negativo, padrao PP bloqueada; L1 2 em PA, L2 2 em PB; outra requisicao separa 1 de
+  (PA, L1). Item de 3: 1 separado de (PB, L2) + 2 automaticos → 400 *"… PP está bloqueada"* com PB/L2 1 e PA/L1 1 **ja baixadas**. A fila FEFO
+  (`lotesParaOAutomatico`) poe L1 (com guarda → fatia com endereco) e depois L2 (sem guarda → fatia sem endereco → o motor confere a padrao);
+  `autoPelaPadrao` deixa o material de fora quando **algum** lote tem `linhas`.
+- **Caminho provavel:** simular a fila por pedaco automatico (na ordem do laco), com o que as passadas anteriores tiram de cada lote (`tiradoDoLote`
+  da 283 e a conta de `soLoteAteABloqueada`), dividir com `dividirPorLotes` e recusar **antes de baixar** se alguma fatia sai sem `localizacao_id`.
+- **Contrato que consome:** `POST` da entrega da requisicao (sem mudanca de forma); a recusa e a mesma frase (*"⟨material⟩: Localização ⟨PP⟩ está
+  bloqueada"*, 400) — muda so o momento. A entrega ja roda sob `comTravaDaRequisicao` (por material, por dentro da por requisicao): a conferencia
+  nova le dentro da mesma secao, nunca pega a trava por requisicao de dentro dela.
+- **Prova:** a diferencial da 293 — as recusas que ainda movem estoque (sementes 12 e 13) passam a recusar sem mover; 0 aceitos-depois-recusados.
+- **Pontos de atencao:** nao reabrir `autoPelaPadrao`, 278, 289/292/293 nem a virgula (300-302); estimativa ja informada em 09/12 (nao refazer,
+  so medir no fechamento com o grupo `Lote negativo=D \(293\) 1|saldo negativo`).

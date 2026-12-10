@@ -4420,8 +4420,9 @@ recebido em 0,1 e depois 0,2 aceita a segunda nota (o saldo calculado seria 0,19
 ### 14.1d Escolher o fornecedor do recebimento — e o terceiro da remessa
 
 No formulário do recebimento, o campo *"Buscar fornecedor (nome ou CNPJ)..."* procura entre **todos** os fornecedores ativos: depois de
-uma pausa na digitação, o seletor ao lado passa a ter os que casam com o texto na razão social, no nome fantasia ou no CNPJ (até 50,
-em ordem de razão social); com o campo vazio, os 50 primeiros. A busca ignora os espaços das pontas e as maiúsculas e minúsculas (também
+uma pausa na digitação, o seletor ao lado passa a ter os que casam com o texto na razão social, no nome fantasia, no CNPJ ou no CPF (até 50,
+em ordem de razão social); com o campo vazio, os 50 primeiros. CNPJ e CPF são achados com ou sem a pontuação: *11222333000181*
+acha o fornecedor gravado como *11.222.333/0001-81*. A busca ignora os espaços das pontas e as maiúsculas e minúsculas (também
 as acentuadas); o acento conta; *%* e *_* valem como texto. Só a resposta da última busca muda o seletor; se a busca falhar, o seletor
 fica como estava. Escolher o fornecedor copia o nome e o CNPJ para o recebimento, como antes. A **Nova remessa** a terceiro (seção 17) tem
 o mesmo campo — *"Buscar terceiro (nome ou CNPJ)..."* —, e o terceiro já escolhido continua no seletor mesmo que uma busca seguinte não o
@@ -5438,7 +5439,7 @@ grupos de fornecedores homologados têm tela própria, **Compras → Fornecedore
 
 A aba mostra, por fornecedor: **Razão Social** (com o nome fantasia embaixo), **CNPJ / CPF** (o CPF quando não há CNPJ), **Contato**,
 **Email**, **Telefone**, **Status** (o selo *ativo* ou *inativo*) e os botões de **editar** e
-**excluir**. Há busca por razão social, nome fantasia, CNPJ ou CPF (com ou sem pontos; maiúsculas, minúsculas e acentos não atrapalham:
+**excluir**. Há busca por razão social, nome fantasia, CNPJ ou CPF (com ou sem pontos, barra e traço — *11222333000181* acha *11.222.333/0001-81*; maiúsculas, minúsculas e acentos não atrapalham:
 "aços" acha "AÇOS"), e o Exportar traz uma coluna **CPF**. O filtro de status com as opções
 **Todos os status**, **Ativo** e **Inativo**. A lista traz **todos** os fornecedores, inativos
 inclusive — o filtro é que separa.
@@ -5589,7 +5590,7 @@ e aperta **Enter** salva sem sair do campo — nesse caso o aviso não chega a a
 
 **Os outros caminhos que também editam fornecedor** são os modais da tela do grupo homologado (14c.5).
 Todos gravam no mesmo cadastro; a diferença é que só a edição de **Compras → Fornecedores** tem o campo
-**Status**. A janela **Editar fornecedor** do grupo mostra os mesmos três avisos acima (CNPJ com dígito errado, CNPJ já cadastrado, e-mail
+**Status**. A janela **Editar fornecedor** do grupo tem a mesma máscara de CNPJ e mostra os mesmos três avisos acima (CNPJ com dígito errado, CNPJ já cadastrado, e-mail
 fora do formato), com as mesmas regras e frases, também sem impedir o salvar — ver 14c.5.
 
 ### 14c.5 Grupos de fornecedores homologados
@@ -5621,8 +5622,11 @@ recusa da lixeira, 14b.5).
   *"CNPJ já cadastrado em outro fornecedor: ⟨nomes⟩. Confira antes de salvar."* e *"E-mail fora do formato: ⟨endereços⟩. Confira antes de
   salvar."* — nas mesmas condições (14 dígitos errados avisam na hora, inclusive ao abrir; incompleto e e-mail, só depois de sair do campo ou
   ao abrir a edição de um cadastro assim; digitar de novo esconde até sair). Nenhum impede o **Salvar**, e o que é gravado é o que foi
-  digitado; só a razão social vazia é recusada, com *"Razão social é obrigatória"*. O CNPJ desta janela não tem máscara (texto livre): com 15
-  dígitos ou mais, o aviso de dígito errado só aparece ao sair do campo. O aviso de CNPJ repetido compara com a lista de fornecedores que a
+  digitado; só a razão social vazia é recusada, com *"Razão social é obrigatória"*.
+  O **CNPJ** desta janela tem a mesma máscara da ficha: *00.000.000/0000-00* enquanto se digita, só números (no máximo 14; colar 15
+  números fica com os 14 primeiros), e o celular abre o teclado de números. Um cadastro gravado só com os 14 números abre já formatado; um
+  texto antigo (*ISENTO*, *11 222 333 0001 81*) abre como está, e a primeira tecla nele apaga as letras. Digitar *DE 123* deixa *12.3*,
+  que ao sair do campo avisa *"CNPJ inválido. Verifique os dígitos."*. O **Salvar** grava o CNPJ como está no campo, com a máscara. O aviso de CNPJ repetido compara com a lista de fornecedores que a
   tela leu ao abrir e relê a cada salvar, vincular ou remover — um fornecedor cadastrado por outra pessoa enquanto a tela está aberta só
   entra depois de recarregar a página; se essa lista não puder ser lida, o aviso de repetido não aparece. Cada vez que a janela abre, os
   avisos começam do cadastro aberto.

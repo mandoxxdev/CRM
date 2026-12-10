@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 324 entregue (item 17 da estimativa, 1ª parte):** no pedido de compra, um item
+> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 309 concluída (2ª parte, item 2 da estimativa de 09/12):** na tela de um grupo
+> de fornecedores homologados, a janela **Editar fornecedor** formata o CNPJ sozinha enquanto se digita, igual à ficha do fornecedor (B113);
+> e a busca de fornecedor pelo CNPJ (Compras → Fornecedores e o recebimento do almoxarifado) acha o CNPJ digitado só com números (B132).
+> Próximo: item 3 da estimativa de 09/12 (Almoxarifado: entrega com lote, saldo negativo e prateleira padrão bloqueada). Antes: **2026-12-10 — Etapa 324 entregue (item 17 da estimativa, 1ª parte):** no pedido de compra, um item
 > pode ser **dividido entre destinos** — várias OS, um departamento e o estoque geral —, cada parte com a sua quantidade e o seu custo
 > (em *detalhes* do item, **Dividir entre destinos**; a linha mostra *dividido (n)*); a soma tem de fechar com a quantidade do item, e o
 > fornecedor continua vendo um item só (B131). O recebimento ainda não separa por destino. Próximo: item 18 (a divisão no recebimento;
@@ -795,8 +798,11 @@
 - **B112 — 10/12/2026 (Etapa 309): o histórico de preços do material tira a linha com preço gravado como texto que não é número** (`'12,50'`,
   `''` — aparecia "R$ NaN"). **Descartado:** mostrar "-" no lugar (o quadro só existe para mostrar preço). Preço vazio (NULL) e zero continuam
   aparecendo (pedido sem preço fechado é caso real). **Reversível:** uma condição da leitura. `76e3628d`.
-- **B113 — (Etapa 309, pausada em 10/12/2026): a máscara de CNPJ da janela do grupo é a da ficha** — planejada, não entregue; o trabalho
-  está guardado e volta depois das prioridades de 10/12.
+- **B113 — 10/12/2026 (Etapa 309, 2ª parte): a máscara de CNPJ da janela do grupo é a da ficha, sem diferença.** Ao digitar só ficam
+  números (até 14), **inclusive** quando o campo abriu com texto antigo (*ISENTO*): a primeira tecla apaga as letras, como na ficha desde a
+  Etapa 34. Ao abrir, 14 números abrem mascarados e o resto como está. O salvar leva o texto do campo (mascarado). Esta linha dizia
+  "planejada, não entregue" (pausa de 10/12) — entregue depois da Etapa 324. **Descartado:** mascarar só quando o texto não tem letra (as
+  duas telas divergiriam). **Reversível:** três linhas da tela. `b0b35a3a`.
 - **B114 — 10/12/2026 (Etapa 310): o ICMS-ST sai do documento do pedido só quando é zero.** O pedido do Compras foi "não precisamos do campo
   ICMS". **Descartado:** tirar a linha de vez — um pedido antigo com ICMS-ST gravado teria o total geral sem fechar no papel. O campo do
   formulário continua (tirar dele é outra decisão). **Reversível.** `54f8dec1`.
@@ -1036,6 +1042,15 @@
   gravar o custo; `setores_almoxarifado` como departamento; deixar OS do item e destinos juntos; mexer no recebimento nesta etapa (item 18).
   **Reversível:** a tabela é nova e ninguém do almoxarifado a lê; tirar o `EditorDeDivisao` e a chave `destinos` do payload volta ao item
   de uma OS. `49a83eef`.
+- **B132 — 10/12/2026 (Etapa 309, 2ª parte): a busca de fornecedor pelo CNPJ ignora a pontuação.** Achado da revisão do plano da 309
+  (ponto médio 1): a lista do Compras (`GET /api/compras/fornecedores?search`) e a do recebimento
+  (`GET /api/almoxarifado/recebimentos-aux/fornecedores?search`) comparavam o CNPJ cru com `LIKE` — os 14 números não achavam o gravado
+  com máscara, e a máscara do grupo (B113) faz mais cadastros serem gravados assim. Escolhido: a coluna entra também sem `.`, `/`, `-` e
+  espaço (`semPontuacaoSql` em `services/buscaSemCaixa.js`), ao lado da coluna crua (o termo mascarado continua achando); no recebimento
+  o CPF ganhou o mesmo (o Compras já achava o CPF só por números desde a Etapa 192; o recebimento não). **Descartado:** gravar uma coluna
+  só com os números (migração e mais um lugar para divergir); tirar a pontuação também do termo (o termo com letra e ponto, como
+  *"S.A."*, deixaria de casar com a razão social). O manual (14c.1) já dizia que a busca achava "CNPJ ou CPF com ou sem pontos" — estava errado para o CNPJ até
+  aqui; corrigido junto. **Reversível:** uma expressão na lista de colunas de cada busca. `b0b35a3a`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1958,7 +1973,48 @@ documentos que acompanham o material.
 **Em uma frase.** No cadastro do material, o quadro *Histórico de preços* punha no fim, sem data, os pedidos e cotações antigos gravados sem
 data, e mostrava "R$ NaN" para preço gravado de forma ilegível; agora usa a data em que o documento foi lançado (no dia de Brasília) e tira a
 linha ilegível (B112). Pedido ou cotação *Cancelado* / *Rejeitado* escritos com maiúscula ou espaço também ficam fora, como no último preço.
-A segunda parte planejada (máscara de CNPJ na janela do grupo) ficou pausada.
+A segunda parte (máscara de CNPJ na janela do grupo), pausada no mesmo dia pelas prioridades novas, foi concluída depois da Etapa 324.
+
+### 2ª parte — máscara de CNPJ na janela do grupo homologado (2026-12-10)
+
+**Em uma frase.** Na tela de um grupo de fornecedores homologados, a janela **Editar fornecedor** aceitava o CNPJ como texto livre; agora o
+campo se formata sozinho enquanto se digita, igual à ficha do fornecedor. E a busca de fornecedor passa a achar o CNPJ digitado só com
+números, mesmo gravado com pontos, barra e traço.
+
+#### O que há de novo (visível para o usuário)
+- **Compras → Fornecedores homologados → um grupo → lápis do fornecedor:** o campo **CNPJ** põe os pontos, a barra e o traço enquanto se
+  digita (no celular, abre o teclado de números). Só entram números, no máximo 14.
+- O cadastro gravado só com os 14 números abre já formatado; o texto antigo (como *ISENTO*) abre como está.
+- **Compras → Fornecedores** (busca) e a escolha do fornecedor no **recebimento** do almoxarifado: digitar só os números do CNPJ acha o
+  fornecedor gravado com a máscara (no recebimento, o CPF também).
+
+#### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Na janela do grupo, o CNPJ era texto livre (*11222333000181*, *DE 123*) | O CNPJ se formata ao digitar: *11.222.333/0001-81*; letra não entra |
+| A ficha do fornecedor e a janela do grupo gravavam o CNPJ de jeitos diferentes | As duas gravam com a máscara |
+| Buscar *11222333000181* não achava o fornecedor gravado como *11.222.333/0001-81* | Acha (e também o antigo gravado com espaços) |
+
+#### As regras, com o cenário exato
+- Digitar **11222333000181** → o campo mostra **11.222.333/0001-81**. Colar **112223330001819** (15 números) → **11.222.333/0001-81**.
+- Abrir um fornecedor gravado como **11222333000181** → o campo abre **11.222.333/0001-81**; gravado como **ISENTO** → abre **ISENTO**;
+  gravado como **11 222 333 0001 81** → abre como está.
+- No **ISENTO**, a primeira tecla (um número) apaga as letras: fica só o número digitado.
+- Digitar **DE 123** → o campo fica **12.3** e, ao sair dele, avisa *"CNPJ inválido. Verifique os dígitos."* (só aviso: salvar continua).
+- **Salvar** grava o CNPJ como está no campo: **11.222.333/0001-81** — também quando a janela abriu com os 14 números e nada foi mexido.
+- Busca: **11222333000181** ou um pedaço (**3330001**) acha os gravados como **11.222.333/0001-81** e **11 222 333 0001 81**; o termo com a
+  máscara continua achando.
+
+#### Roteiro de teste manual (clicável)
+1. **Compras → Fornecedores homologados** → abra um grupo → lápis de um fornecedor.
+2. Apague o CNPJ e digite **11222333000181** → o campo mostra **11.222.333/0001-81**.
+3. Digite letras → elas não entram. Apague até **12.3** e clique fora → aparece *"CNPJ inválido. Verifique os dígitos."*.
+4. Volte para **11.222.333/0001-81** → **Salvar** → reabra o fornecedor: o CNPJ está com a máscara.
+5. **Compras → Fornecedores** → na busca digite **11222333000181** → o fornecedor aparece.
+
+#### O que esta parte NÃO cobre
+- O CNPJ já gravado sem máscara não é convertido sozinho: só ao abrir e salvar de novo.
+- O aviso de CNPJ inválido continua só aviso (não impede salvar), como na ficha.
 
 ## Etapa 308 — O último preço comprado ao digitar o valor do item (2026-12-01)
 
