@@ -1,0 +1,9 @@
+*Planejamento — item dividido que passa pela inspeção*
+_12/12/2026_
+
+*1. Inspeção e não conformidade seguem a divisão do item*
+Quando um item dividido entre OS, departamentos e estoque passa pela inspeção, o que a inspeção aprova (ou a não conformidade aceita) passa a ser separado do mesmo jeito que na chegada direta: primeiro as OS, depois cada departamento, e o resto fica livre. Hoje esse material vai todo para a OS do pedido ou para o estoque geral.
+Tempo estimado: *1h*
+
+*Total estimado: 1h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
