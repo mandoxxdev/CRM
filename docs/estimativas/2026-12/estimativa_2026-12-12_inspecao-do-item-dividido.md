@@ -9,7 +9,7 @@ e `distribuirDividido` da 332. Estimado em 1h.
 
 | # | Tarefa | Execução estimada | Régua horas.js | Informado | Etapa/plano | Régua usada | Execução medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Liberação da inspeção/NC reparte pelos destinos do item | 1h | Etapas 332/333 (~0,4-0,5 h) | 1h | Etapa 334 | motor reaproveitando plano | — | — | — |
+| 1 | Liberacao da inspecao/NC reparte pelos destinos do item | 1h | Etapas 332/333 (~0,4-0,5 h) | 1h | Etapa 334 | motor reaproveitando plano | ~1,2 h | 1h15 | `50024666`, `72e05bc6` |
 
 Total: 1h.
 
@@ -17,3 +17,6 @@ Medir no fechamento:
 ```
 node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-12 --ate 2026-12-19 --autor "Andre Melo" --grupos "Inspecao dividida=Etapa 334|inspecao.*dividid|dividid.*inspecao"
 ```
+
+Fechamento (12/12/2026): Etapa 334 entregue; o `horas.js` mediu ~1,2 h (17 cenarios novos e 9 sabotagens). Realizado 1h15.
+Conclusao: `conclusao_2026-12-12_inspecao-do-item-dividido.txt`.
