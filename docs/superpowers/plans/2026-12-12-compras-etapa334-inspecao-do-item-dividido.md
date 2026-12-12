@@ -64,12 +64,87 @@
 
 ## Tasks (sort topológico)
 
-- [ ] **T1 (tronco)** — `reservaChegadaService`: extrair a cascata (`repartirNaCascata`, `somarNoPlano`), `partesDaLiberacao`, o desvio em
+- [x] **T1 (tronco)** (`50024666`) — `reservaChegadaService`: extrair a cascata (`repartirNaCascata`, `somarNoPlano`), `partesDaLiberacao`, o desvio em
   `reservarLiberacaoParaQuemEspera`, `semRetomada` em `distribuirDividido`; `inspectionService` e `nonConformityService` passam o item.
-- [ ] **T2 (teste, mesmo arquivo da T1 — não é galho)** — `server/tests/api/inspecaoItemDividido.api.test.js` pelas rotas (pedido com
+- [x] **T2 (teste, mesmo arquivo da T1 — não é galho)** (`50024666`) — `server/tests/api/inspecaoItemDividido.api.test.js` pelas rotas (pedido com
   destinos → nota retida → `/inspecionar` → `/nao-conformidades/:id/decidir` → nota seguinte → estorno → ajuste), RN-334.01 a .11; o
   cenário de integração (T3) cruza inspeção → NC → nota seguinte → ajuste.
-- [ ] **T4** — controles positivos (cópia + md5), revisão adversarial própria, fechamento.
+- [x] **T4** (código `50024666`; fechamento no commit seguinte) — controles positivos (cópia + md5), revisão adversarial própria, fechamento.
 
 Sem galhos: tudo no mesmo serviço, em sequência. Orquestrador pediu execução sem subagentes: a revisão do plano (Fase 2) e a do código
 (Fase 5) são feitas por quem executa, com sondas, e registradas como tal.
+
+## Execução (12/12/2026)
+
+- **Commits:** código e teste `50024666`; fechamento (este plano, novidades do Compras e do Almoxarifado, manual, specs, guia) no commit seguinte.
+- **Fase 2 e Fase 5 sem agente fresco** (o orquestrador pediu execução sem subagentes): revisão do plano e do código feitas por quem executou,
+  traçando cada RN até o último gesto (aprovação que converte a reserva do departamento, Ajustar, estorno, nota seguinte, liberação do lote).
+  Achados da própria revisão:
+  - **(R1, real, entrou no plano antes do código)** o desconto da retomada da chegada (`jaDaNotaPorDestino`) zerava a segunda linha da mesma OS
+    na mesma nota quando a liberação a reaproveitava — virou a RN-334.07 (`semRetomada`) e o teste dela.
+  - **(R2, real, por leitura — limite declarado, B138)** o inverso: a retomada da **chegada** (só pelo serviço) depois que a inspeção de outro
+    item da mesma nota reservou para o mesmo destino desconta também essas reservas. Não feito: a retomada não tem porta na tela; consertar
+    exigiria separar as reservas da liberação das da chegada no desconto.
+  - **(R3, por leitura)** a entrada com reprovado não se estorna (Etapa 71): o estorno só alcança a inspeção aprovada inteira — o teste da
+    integração prova a recusa; a cota do estorno com as partes de duas liberações não é alcançável pela rota.
+  - **(R4, por leitura)** teto menor que o liberado (disponível abaixo): a parte gravada é a do liberado, como na chegada (a parte é do
+    pedido, a reserva é do saldo). Sem cenário.
+- **Divergências do plano:** nenhuma de regra. A cascata da chegada foi extraída em funções (`destinosPorLinha`, `dadoDaLinha`,
+  `repartirNaCascata`, `gravarPartes`, `somarNoPlano`) para a liberação reaproveitar sem copiar.
+
+### Controles positivos (cópia + md5; todos restaurados com o md5 pós-conserto `cd52f0ec…`)
+
+| Sabotagem | Caiu |
+|---|---|
+| S1 sem o desvio da liberação (`plano` sempre nulo) | 14 de 17 |
+| S2 com o desconto da retomada (`semRetomada` ignorado) | RN-334.03 (7/3) e RN-334.07 |
+| S3 o `dado` sem as liberações anteriores do próprio item | RN-334.02 excedente, RN-334.03 (7/3), integração |
+| S4 sem gravar a parte da liberação | 8 (RN-334.02/06/10, excedente, 7/3, .04, .05 reprovado, .09 ×2, integração) |
+| S5 lote impedido ignorado (`livreFora = teto`) | RN-334.08 |
+| S6 a inspeção sem passar o item | 13 de 17 |
+| S7 a NC sem passar o item | os dois RN-334.03 e a integração |
+| S8 sem conferir o material do item | RN-334.02 excedente (depois de acrescentar a asserção pelo serviço; antes, **verde**) |
+| S9 sem a guarda da OS encerrada | **nenhum** — a OS encerrada nunca passa o item (`osEncerradaService`); guarda defensiva, declarada (B138) |
+
+O cenário "departamento desativado e OS encerrada" passava antes do código (a fila geral levava tudo pelo caminho antigo também): é regressão
+da RN-334.06, não prova do desvio — o desvio é provado pelos outros.
+
+### Testes medidos (12/12/2026)
+
+- `inspecaoItemDividido` **17/17**.
+- Vizinhos rodados um a um antes do commit (todos saída 0): inspecaoReservaLiberacao 15, ncReservaLiberacao 10, liberacaoLoteImpedido 17,
+  recebimentoItemDividido 25, ajusteDaSeparacao 27, reservaDoSetorNaAprovacao 17, travaPorMaterial 8, inspecaoReservaLiberacaoAviso 10,
+  osEncerradaLiberaCompra 18, chegadaLoteImpedido 18, recebimentoPedidoOs 23.
+- `npm run test:api` (depois de `50024666`): **744/746 arquivos OK**; os 2 que falham são `propostaBilingueTemplate` e `propostaPdfExigeLogin`,
+  de Propostas, já falhando antes desta etapa (não tocados).
+- `npm run test:almoxarifado` **44/44**.
+- **Não rodados:** validation/safealter/sqlite e o client (Jest e build) — nada do client nem do schema mudou nesta etapa.
+
+### Retro em 4 números
+
+- Rodadas de correção até verde: 1 (o código entrou verde contra o teste escrito antes; o teste teve 2 ajustes de cenário — saldo do pedido e
+  a ordem da requisição antes da entrada).
+- Achados da revisão própria: 2 reais (R1 feito, R2 declarado), 2 por leitura sem cenário; 0 ruído.
+- Paralelismo: 0 galhos (tudo no mesmo serviço).
+- Defeito que escapou: preencher na etapa seguinte.
+
+## Próxima tarefa detalhada — liberar o lote converter a reserva do departamento e a da OS de um destino (pendência B136)
+
+O "Depois" do plano 333: liberar um **lote bloqueado** (os três escritores do status do lote, `lotService` → `reservarLoteLiberadoSobTrava`,
+sob a trava do material) hoje converte só a reserva da **OS do cabeçalho** (`converterReservaDaOsNoLoteLiberado`, `reservaChegadaService`,
+Etapa 230): lê `osAbertaDoRecebimento`, soma a falta da fila da OS e passa a reserva da OS dessa nota à requisição. Com o item dividido
+(332/334) a posse sobre o lote bloqueado pode ser de uma **OS de destino** ou de um **departamento** (`setor_destino`), e a requisição
+deles, já aprovada, continua esperando com o lote liberado.
+
+- **O que fazer:** para cada nota do lote (o lote pode vir de uma nota só — B1467), além da OS do cabeçalho, as reservas ATIVAS MANUAL com a
+  marca da nota e (`os_id` de destino | `setor_destino`) do material: para cada uma, a fila **daquele destino** (`filaDoMaterial` com o filtro
+  da OS — `requisicaoCasaComOs` — ou do departamento — `chaveDoSetor(c.departamento)`, como `distribuirAjusteParaDestinoSobTrava`) soma a falta;
+  solta até `min(livre do lote, falta)` da reserva, distribui pelo miolo (`distribuirSemLock` com o filtro e, na OS, `abonoDaOs`) e recria a
+  sobra **como era** (`recriarReservaDaOs` / `recriarReservaDoSetor`). O `livre` que sobra segue para a fila geral (como hoje).
+- **Pontos de atenção:** a ordem entre destinos (OS antes do departamento, como a cascata); o teto do lote é um só para todos os destinos; a
+  reserva convertida perde a marca da nota (o estorno da nota depois — limite B137, igual à da OS); a parte gravada
+  (`recebimento_itens_destinos_almoxarifado`) **não** muda (o destino continua o mesmo — só a reserva passa à requisição dele); o recálculo do
+  status vai para a pendência.
+- **Já pronto, não reabrir:** a reserva do departamento (332), a conversão na aprovação e o ajuste (333), a inspeção/NC seguindo a divisão
+  (334: a liberação com lote impedido deixa as reservas de OS/departamento como posse — RN-334.08 — e é exatamente o que esta etapa vai
+  converter).

@@ -2999,6 +2999,8 @@ O material crítico entra **retido para inspeção** (14.6) e não é reservado 
 - **A decisão da inspeção** (15.2) — a **Quantidade aprovada** é reservada; o reprovado não.
 - **A decisão da não conformidade** do reprovado como **Aceitar** ou **Aceitar sob desvio** (15b.4-bis) — o que a decisão devolveu ao disponível é reservado. As outras decisões (*Devolver*, *Sucatear*, *Substituição*, *Análise da engenharia*) não liberam nada e não reservam; nem a não conformidade cujo material já tinha saído do bloqueio por fora (*Desbloquear Material*).
 
+Quando o item liberado vem de um item do pedido **dividido entre destinos** (14b.2), o liberado é repartido entre as OS, os departamentos e o estoque geral do item, com as regras de 9.3f; o que cabe ao estoque geral segue as regras abaixo.
+
 **Quanto, no máximo.**
 
 ```
@@ -3218,8 +3220,9 @@ requisição com 5.
 
 **Nota parcial.** Cada nota preenche **o que ainda falta** a cada destino, na ordem acima: o que as notas anteriores do
 mesmo item já deram conta. No exemplo, uma nota de 50 dá OS 1897 40 e *Pintura* 10; a nota seguinte de 50 dá *Pintura* 20 e estoque geral
-30. A nota cuja entrada foi estornada deixa de contar: a reentrega volta a atender o destino que ela tinha atendido. As notas que passaram
-por inspeção não contam (não são divididas — abaixo).
+30. A nota cuja entrada foi estornada deixa de contar: a reentrega volta a atender o destino que ela tinha atendido. Da nota que passou
+por inspeção conta só o que a inspeção aprovou e a não conformidade aceitou (abaixo); o que ainda está em inspeção e o reprovado não
+aceito não contam — a nota seguinte, sem inspeção, atende os destinos antes.
 
 **O destino que não pode receber.** A OS encerrada, cancelada ou que não existe mais, e o departamento desativado em **Compras →
 Departamentos** (ou que não existe mais), não recebem: a parte deles fica livre (passo 3). Material **de cliente** não fica reservado para
@@ -3245,9 +3248,14 @@ departamento (mesmo nome, mesma nota, sem validade). A reserva do departamento s
 as peças boas que estão livres são reservadas para ela. Depois de usada, a reserva é da requisição: **cancelar** a requisição devolve o
 material ao estoque livre, não ao departamento.
 
-**O que não é dividido.** O item que passa por **inspeção** na chegada (ou é liberado por uma não conformidade) não segue a divisão: o que
-a inspeção aprova vai como na compra comum (9.3c — para a OS do pedido, se ele tiver uma aberta, senão para a fila). O item sem divisão na
-mesma nota segue a regra de sempre (9.3b, 9.3e).
+**Item que passa por inspeção.** O item de material crítico fica inteiro em inspeção na chegada e nada dele é repartido. O que a
+**inspeção aprova** — e, depois, o que a **não conformidade aceita** do reprovado — é repartido no momento da liberação, pela mesma ordem e
+pelas mesmas regras acima: cada destino recebe o que ainda lhe falta, contando as outras notas do item e as liberações anteriores do próprio
+item. Exemplo: item de 10 dividido em OS 1897 6 e *Pintura* 4; a inspeção aprova 7 e reprova 3 → OS 1897 6, *Pintura* 1; a não conformidade
+aceita os 3 → *Pintura* mais 3. Com o lote do item bloqueado, reprovado ou vencido, as requisições que esperavam não recebem nada daquela
+liberação, mas as partes de OS e de departamento viram reserva deles; a parte livre fica livre. A reserva do departamento ou da OS criada na
+liberação é igual à da chegada: o estorno da entrada a solta (abaixo) e **Ajustar** (9.5b) vale para ela. O item sem divisão na mesma nota
+segue a regra de sempre (9.3b, 9.3e).
 
 **Estorno da entrada** (6.10). O estorno solta as reservas que aquela nota criou para os destinos **do item estornado** — **primeiro a do
 departamento**, depois a da OS, até a parte do item em cada destino (o outro item do mesmo material na mesma nota não perde a reserva dele) —, com o motivo *"Estorno da entrada do recebimento ⟨REC⟩"*, e só depois, se ainda faltar, as reservas
@@ -5146,8 +5154,8 @@ ser lido, a tela avisa *"Não foi possível carregar o pedido a copiar."* e o pe
 Quando a compra é para atender uma ordem de serviço, o comprador escolhe a OS no campo **OS** do pedido. **Para a reserva, um pedido é de uma OS
 ou é de estoque**: é a OS do cabeçalho que separa o material que chega. Itens com OS diferentes só se registram como justificativa, na
 coluna OS de cada item (14b.2), que não reserva nada. Pedido com *Estoque (sem OS)* é o
-pedido comum, sem nenhuma diferença. O **item dividido entre destinos** (14b.2) também não reserva nada por enquanto: o recebimento
-continua tratando o item como uma linha só, com a OS do cabeçalho.
+pedido comum, sem nenhuma diferença. O **item dividido entre destinos** (14b.2) não usa a OS do cabeçalho: o
+recebimento reparte o que chega entre os destinos do item (9.3f).
 
 **Quais OS aparecem.** O campo lista as OS **abertas** — todas menos as de status *cancelado*, *cancelada*, *concluido*, *concluida* ou
 *encerrada* (sem diferença de maiúscula ou espaço) —, as 300 mais recentes, cada uma como *número — cliente*. Ao editar um pedido que já tem

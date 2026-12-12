@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 333 concluída (item 5 da estimativa de 12/12, o último dela):** a **requisição do
+> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 334 concluída:** a **inspeção** e a **não conformidade** de um item dividido seguem a
+> divisão do pedido — o que a inspeção aprova (e a NC aceita depois) vai à OS, depois ao departamento, o resto livre, como a chegada direta;
+> a nota seguinte conta o que a inspeção liberou (B138). Próximo: liberar o lote bloqueado passar a reserva do departamento e a da OS de um
+> destino à requisição dele (pendência da B136). Antes: **2026-12-12 — Etapa 333 concluída (item 5 da estimativa de 12/12, o último dela):** a **requisição do
 > departamento usa a reserva do departamento** na aprovação, e o Almoxarifado **ajusta a separação** de um item dividido (tela Reservas →
 > **Ajustar**: passa a quantidade de uma OS para um departamento, ou o contrário, ou para o estoque, com motivo) (B137). Próximo: a
 > inspeção e a não conformidade de item dividido seguirem a divisão (pendência da B136; mapa do Compras, linhas 43 e 44). Antes: **2026-12-12 — Etapa 332 concluída (item 4 da estimativa de 12/12):** o **recebimento do item
@@ -1141,7 +1144,7 @@
   mesmo material na nota, o estorno de um soltava a reserva de departamento do outro); o item sem divisão não solta reserva de departamento
   nem a da OS de destino de outro item da nota (se a OS do pedido for também destino de outro item, a reserva dela fica — caso não medido).
   **Fica para depois (pendências registradas):** inspeção e não conformidade de item dividido liberam como hoje (OS do
-  cabeçalho ou fila geral), sem seguir a divisão; a reserva da OS de um destino sobre lote bloqueado não passa sozinha à requisição dessa
+  cabeçalho ou fila geral), sem seguir a divisão (**feito na Etapa 334, B138**); a reserva da OS de um destino sobre lote bloqueado não passa sozinha à requisição dessa
   OS quando o lote é liberado (a 230 faz isso só com a OS do cabeçalho); a saída avulsa pode consumir a reserva do departamento indicando-a
   (como já pode a da OS); o alerta "Reserva parada" vai aparecer para ela depois de 30 dias (como para a da OS). **Reversível:** tirar o
   desvio `divisao.has(materialId)` em `reservarChegadaParaQuemEspera` volta ao comportamento anterior; as reservas criadas se liberam pela
@@ -1177,6 +1180,21 @@
   teste que a derrube** (a conta da nota seguinte dá o mesmo com ou sem ela). **Reversível:** tirar `reservasDoSetorParaRequisicao` de
   `reservasPropriasParaRequisicao` volta a aprovação ao comportamento da 332; tirar a rota `ajustar-destino` e o botão some o ajuste (as
   reservas criadas se liberam pela tela). `c4c10b35`; revisão final `6c27420b` (o ajuste que falha depois de a fila do destino levar algo desfaz também a fila; o item da nota já estornado não recebe o −q/+q da parte).
+- **B138 — 12/12/2026 (Etapa 334): a inspeção e a não conformidade do item dividido seguem a divisão — o que foi escolhido.** (1) O que a
+  inspeção **aprova** e o que a NC **aceita** de um item cuja linha do pedido é dividida vai pela mesma divisão da chegada (OS → departamento
+  → livre, cada destino com o que lhe falta), com a parte de **cada liberação** gravada no item; descartado: repartir o item inteiro na
+  chegada e prender as partes até a inspeção (o reprovado prenderia a OS e o departamento de um material que pode nunca entrar). (2) **O que
+  está em inspeção e o reprovado não aceito não contam** como entregue ao destino: a nota seguinte sem inspeção atende antes, e a liberação
+  depois continua de onde a divisão está — descartado: contar o retido como entregue (a OS ficaria esperando um material que pode ser
+  devolvido ao fornecedor). (3) **Sem o desconto de retomada** da chegada: a decisão da inspeção/NC é tomada uma vez; o desconto (as reservas
+  que a nota já fez para o destino) zerava a segunda linha da mesma OS na mesma nota (medido no teste RN-334.07). **Limite registrado:**
+  retomar a distribuição da **chegada** (só pelo serviço, por dentro — não há botão) depois que a inspeção de outro item da mesma nota
+  reservou para o mesmo destino desconta também essas reservas e pode reservar de menos. (4) Teto, lote impedido e filas: os de hoje (o
+  lote do item impedido → as filas não recebem; as reservas de OS/departamento ficam com a posse, como na chegada). (5) A redistribuição da
+  **OS encerrada** continua sem seguir a divisão (vai à fila geral, RN-332 achado 4). Duas guardas defensivas sem teste que as derrube pela
+  rota (as portas reais não as alcançam): o item de outro material (provada pelo serviço) e a OS encerrada com item (nenhuma porta passa o
+  item). **Reversível:** tirar o desvio `partesDaLiberacao` em `reservarLiberacaoParaQuemEspera` volta ao comportamento da 333; as partes
+  gravadas só são lidas pela chegada, pelo estorno e pelo ajuste. `50024666`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1386,6 +1404,69 @@
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
 
+## Etapa 334 — A inspeção e a não conformidade do item dividido seguem a divisão (2026-12-12)
+
+**Em uma frase.** Quando o material de um item dividido entre OS e departamentos passa pela **inspeção**, o que a inspeção aprova (e o que a
+não conformidade aceita depois) agora vai para os mesmos destinos da chegada direta — **a OS primeiro, depois o departamento, o resto livre** —,
+em vez de ir todo para a fila geral (ou para a OS do pedido).
+
+### O que há de novo (visível para o usuário)
+- **Inspeções** → decidir um item de material crítico cujo pedido foi dividido (ex.: OS 6 / *Pintura* 4): ao aprovar, a tela **Reservas**
+  mostra a reserva da OS e a reserva *"Departamento Pintura"*, como se a nota tivesse entrado sem inspeção. A requisição da OS ou da Pintura
+  que já esperava recebe primeiro.
+- A inspeção que aprova só uma parte e a **não conformidade que aceita o resto depois** continuam a mesma divisão: a NC completa o que
+  faltou (ex.: inspeção 7/3 → OS 6 + Pintura 1; a NC aceita 3 → Pintura 4).
+- A **nota seguinte** do mesmo item do pedido conta o que a inspeção liberou: não manda de novo para a OS o que ela já recebeu.
+
+### Por baixo do capô
+- A parte de cada liberação fica gravada no item do recebimento (como a da chegada desde a Etapa 332): o **estorno** da entrada inspecionada
+  acha a reserva do departamento que a inspeção criou, e o **Ajustar** da Etapa 333 vale para essas reservas sem mudança.
+- Tudo dentro do mesmo bloqueio por material que a inspeção e a NC já usam: uma aprovação de requisição ao mesmo tempo não pega o que está
+  sendo dividido.
+- O que ainda está **em inspeção** (não decidido) e o reprovado que a NC não aceitou **não contam** como entregue ao destino: a nota seguinte,
+  sem inspeção, atende os destinos antes; a inspeção que libera depois continua de onde a divisão está (B138).
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| A inspeção aprovava o item dividido e tudo ia para a OS do pedido ou para a fila geral | Vai para as OS do item, depois para os departamentos, o resto livre — como a chegada direta |
+| O departamento do item inspecionado ficava sem a reserva dele | Ganha a reserva *Departamento ⟨nome⟩* |
+| A NC que aceitava o reprovado do item dividido mandava para a fila geral | Continua a divisão de onde a inspeção parou |
+| A nota seguinte não contava a nota inspecionada e repetia a OS | Conta o que a inspeção e a NC liberaram |
+| O estorno da entrada inspecionada não tinha reserva de departamento para soltar | Solta a reserva do departamento e a da OS que a inspeção criou |
+
+### As regras, com o cenário exato
+- **Pedido: um item de 15 dividido em OS ⟨n⟩ 6 / Pintura 4 / estoque 5; material crítico; requisição da OS (2) e uma sem OS (3) esperando.**
+  Nota de 15 → tudo fica **em inspeção** (nada reservado). **Inspeção: aprovado 15** → a requisição da OS recebe 2, reserva da OS 4, reserva
+  *Departamento Pintura* 4, a requisição sem OS recebe 3 (do estoque).
+- **Item OS 6 / Pintura 4, nota de 10: aprovado 7, reprovado 3** → OS 6, Pintura 1; a NC aberta pela reprovação, decidida **Aceitar sob
+  desvio** → Pintura 4.
+- **Aprovado 0, reprovado 10; a NC aceita os 10** → OS 6, Pintura 4 (a divisão começa do zero).
+- **1ª nota de 5 inspecionada e aprovada (OS 5); 2ª nota de 5 de material que não passa mais por inspeção** → OS 6, Pintura 4.
+- **1ª nota de 5 ainda em inspeção; 2ª nota de 5 sem inspeção** → a 2ª vai para a OS (5); quando a 1ª é aprovada → OS 6, Pintura 4.
+- **Departamento desativado, OS encerrada** → a parte deles vai para a fila geral (como na chegada).
+- **Lote do item bloqueado** (sem certificado) → a parte do departamento e da OS fica reservada para eles; ninguém da fila geral leva peça de
+  outra entrada no lugar; a resposta da inspeção avisa que o lote continua bloqueado, como já avisava.
+- **Estorno da entrada inspecionada (aprovada inteira)** → solta a reserva da OS e a do departamento; se o estorno for recusado (o material já
+  saiu), elas voltam como eram. A entrada com **reprovado** continua sem estorno (*"Esta entrada teve ⟨n⟩ ⟨un⟩ reprovado(s) na inspeção — o
+  reprovado sai pela não conformidade; esta entrada não pode ser estornada"*).
+- Nenhuma mensagem nova: a inspeção e a NC respondem como antes.
+
+### Roteiro de teste manual (clicável)
+1. **Configurações do Almoxarifado**: *Exigir inspeção para materiais críticos no recebimento* ligado. Um material marcado como **Material
+   crítico**.
+2. **Compras → Pedidos → Novo**: um item de 10 desse material, *Dividir entre destinos*: uma OS aberta 6 e *Pintura* 4. Aprove.
+3. **Almoxarifado → Recebimentos**: receba e processe a nota de 10. **Reservas**: nada do material (está em inspeção).
+4. **Inspeções**: decida o item com **aprovado 7, reprovado 3** (encaminhamento *Devolver*). **Reservas**: OS 6 e *Departamento Pintura* 1.
+5. **Não conformidades**: a NC da inspeção → **Aceitar sob desvio**, com justificativa. **Reservas**: *Departamento Pintura* 1 e outra de 3.
+6. **Reservas → Ajustar** numa delas: *Passar para* mostra a OS do item — o ajuste vale como na Etapa 333.
+
+### O que a etapa NÃO cobre
+- Liberar um **lote bloqueado** ainda não passa a reserva do departamento (nem a da OS de um destino) para a requisição dele — próxima etapa.
+- Retomar a distribuição da **chegada** de uma nota (só existe chamando o serviço por dentro) depois que a inspeção de outro item da mesma nota
+  já reservou para a mesma OS/departamento: a retomada desconta também as reservas da inspeção (limite, B138).
+- O estorno da nota depois que a requisição usou a reserva do departamento (limite da Etapa 333, B137).
+
 ## Etapa 333 — A requisição do departamento usa a reserva do departamento, e o Almoxarifado ajusta a separação (2026-12-12)
 
 **Em uma frase.** A reserva que a chegada do item dividido criou para um departamento (Etapa 332) agora **serve** a esse departamento: a
@@ -1460,7 +1541,7 @@ de uma OS para um departamento (ou o contrário, ou para outra OS do mesmo item,
   desde sempre), e o estorno pode ser recusado por falta de disponível — B137 (limite).
 - **Cancelar** a requisição que usou a reserva do departamento devolve o material ao **estoque livre**, não ao departamento (como a da OS).
 - Liberar um **lote bloqueado** não passa sozinha a reserva do departamento (nem a da OS de um destino) para a requisição dele — B136.
-- Inspeção e não conformidade de item dividido continuam sem seguir a divisão — B136.
+- Inspeção e não conformidade de item dividido continuam sem seguir a divisão — B136. **Feito na Etapa 334 (B138).**
 
 ## Etapa 332 — O recebimento do item dividido: OS primeiro, depois departamento, depois estoque (2026-12-12)
 

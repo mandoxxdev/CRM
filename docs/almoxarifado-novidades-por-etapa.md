@@ -11,7 +11,9 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-12):** a Etapa 333 do **Compras** mexeu no Almoxarifado: a **requisição do departamento usa a
+> **Onde o desenvolvimento está (2026-12-12):** a Etapa 334 do **Compras** mexeu no Almoxarifado: a **inspeção** que aprova e a **não
+> conformidade** que aceita um item de pedido dividido seguem a divisão (OS, depois departamento, o resto livre), como a chegada direta
+> (**B1711**; detalhes em `docs/compras-novidades-por-etapa.md`, Etapa 334 e B138; manual 9.3f). Antes, a Etapa 333 do **Compras** mexeu no Almoxarifado: a **requisição do departamento usa a
 > reserva do departamento** na aprovação, e a tela **Reservas** ganhou **Ajustar** (passa a reserva da chegada de uma OS/departamento a outro
 > destino do mesmo item, com motivo; perfil novo *ajustar a separação* — Administrador e Almoxarife) (**B1710**; detalhes, regras e roteiro em
 > `docs/compras-novidades-por-etapa.md`, Etapa 333 e B137; manual 9.3f e 9.5b). Antes, a Etapa 332 do **Compras** (recebimento do item de pedido dividido) mexeu no motor
@@ -16073,6 +16075,13 @@ restrição: ⟨observações⟩. Confira antes de medir."*; o Salvar envia norm
 recusado porque o instrumento não mede (situação, calibração vencida, ou *"Ferramenta não encontrada"* — desativado com a janela aberta), a tela
 busca os instrumentos de novo e devolve para *"— sem instrumento —"* a linha cujo instrumento sumiu ou não mede mais; o valor digitado fica.
 **Descartado:** só o aviso (o instrumento continuaria oferecido sem motivo, e o Salvar seguinte tomaria a mesma recusa). **Reversível.** `3f259dae`.
+
+**B1711 (NOVA, da Etapa 334 do Compras; decisão do agente) — a inspeção e a não conformidade do item dividido seguem a divisão.** Mexe
+na distribuição da liberação (as duas portas: a decisão da inspeção e a NC que aceita): o item liberado cuja linha do pedido é dividida vai às
+OS, depois aos departamentos, depois à fila geral, com o que falta a cada destino, e a parte de cada liberação fica gravada (a NC continua de
+onde a inspeção parou; a nota seguinte a conta; o estorno e o **Ajustar** acham as reservas). O que está em inspeção e o reprovado não aceito
+não contam como entregue ao destino. Sem o desconto de retomada da chegada. Tudo na trava que a inspeção e a NC já seguram. A decisão inteira,
+com o escolhido e o descartado, está na **B138** de `docs/compras-novidades-por-etapa.md`. **Reversível.** `50024666`.
 
 **B1710 (NOVA, da Etapa 333 do Compras; decisão do agente) — a requisição do departamento converte a reserva do departamento, e o ajuste da
 separação entre destinos.** Mexe na aprovação (as três portas: a conversão de reservas próprias passa a incluir a do departamento, depois da da

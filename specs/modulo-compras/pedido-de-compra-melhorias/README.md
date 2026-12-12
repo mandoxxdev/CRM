@@ -17,7 +17,10 @@
 > Na Etapa 332 (12/12/2026): **item 18, 1ª parte — o recebimento do item dividido** (RN-PC.18, `44ae2851`, B136).
 > Na Etapa 333 (12/12/2026): **item 18, 2ª parte — a requisição do departamento usa a reserva do departamento e o ajuste da separação**
 > (RN-PC.18, `c4c10b35`, B137).
-> Falta: a inspeção e a não conformidade de item dividido seguirem a divisão (pendência da RN-PC.18, B136) — a pergunta foi respondida em 12/12/2026 (seção "Respostas de 12/12/2026"); a reaprovação (RN-PC.13b) foi feita na Etapa 329, a unidade de compra (RN-PC.19) na 330 e a tela de departamentos (RN-PC.20) na 331. Estimativa:
+> Na Etapa 334 (12/12/2026): **item 18, 3ª parte — a inspeção e a não conformidade do item dividido seguem a divisão** (RN-PC.18,
+> `50024666`, B138).
+> Falta (RN-PC.18 continua 🟡): liberar o lote bloqueado converter a reserva do departamento e a da OS de um destino (pendência da B136); o
+> estorno da nota depois da conversão (limite, B137). A pergunta foi respondida em 12/12/2026 (seção "Respostas de 12/12/2026"); a reaprovação (RN-PC.13b) foi feita na Etapa 329, a unidade de compra (RN-PC.19) na 330 e a tela de departamentos (RN-PC.20) na 331. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -33,7 +36,7 @@
 | 01 OS de venda/avulsa/interna | Não existe; só `proposta_id` preenchido indica venda | **Feito — Etapa 314** (`8b819133`): coluna `ordens_servico.origem` (venda, avulsa, interna), campo na Fábrica e no "+ Nova OS", coluna na lista; legado com proposta vira venda, sem proposta fica "Não informada" (B121). Era: coluna de origem |
 | 02 Sem "OS digitada" | Opção "OS não cadastrada — digitar" grava `pedidos_compra.os_texto` (`PedidoCompraForm.js:1007`) | **Feito — Etapa 311** (`422fd0dc`): sem a opção no pedido novo, servidor recusa texto novo, pedido antigo mostra o texto só para leitura. Era: tirar a opção; legado só leitura |
 | 03 OS por item só cadastrada | Texto livre com sugestões (`PedidoCompraForm.js:1212`), `itens_pedido_compra.os_texto` | **Feito — Etapa 312** (`77bcd5cf`): lista de OS cadastradas, padrão do cabeçalho; servidor recusa texto novo que não é OS cadastrada. Era: lista de OS cadastradas, padrão do cabeçalho |
-| 03 Rateio entre destinos | Não existe | **1ª parte feita — Etapa 324** (`49a83eef`): tabela `itens_pedido_compra_destinos` (OS, departamento, estoque geral), editor em *detalhes* do item, custo por parte, soma = quantidade (B131). **Recebimento (1ª parte) feito — Etapa 332** (`44ae2851`): OS → departamento (reserva do departamento, nova) → estoque geral (B136). **Falta:** a requisição do departamento usar a reserva e o ajuste entre destinos (item 5) |
+| 03 Rateio entre destinos | Não existe | **1ª parte feita — Etapa 324** (`49a83eef`): tabela `itens_pedido_compra_destinos` (OS, departamento, estoque geral), editor em *detalhes* do item, custo por parte, soma = quantidade (B131). **Recebimento (1ª parte) feito — Etapa 332** (`44ae2851`): OS → departamento (reserva do departamento, nova) → estoque geral (B136). **Consumo e ajuste — Etapa 333** (`c4c10b35`, B137). **Inspeção e NC — Etapa 334** (`50024666`, B138). **Falta:** liberar o lote converter a reserva do departamento e a da OS de um destino |
 | 04 "+ Novo material" | Só na tela Compras → Materiais; o form (`MaterialAlmoxarifadoForm.js`) navega ao salvar e não devolve o registro | **Feito — Etapa 315** (`a93f1c65`): janela curta `NovoMaterialModal` no pedido, o material novo vira item. Era: `onSalvo`/`onCancelar` e janela — **o `MaterialAlmoxarifadoForm` não foi usado** (B122) |
 | 07 Numeração | `PC-` + base36 aleatório (`numeroDoc.js:100`), `numero TEXT UNIQUE` | **Feito — Etapa 318** (`e5420329`): o pedido novo tem `numero` sequencial de 6 dígitos (contador `numeracao_sequencial`, que não volta), continuando depois dos existentes; os existentes **mantêm** o `PC-…` (B125, D-318). Era: "migrando os existentes pela ordem de criação" |
 | Rascunho | Não existe | **Feito — Etapa 321** (`95a0a4d1`): o Novo Pedido fica no `localStorage` do navegador, por usuário; a volta pergunta Continuar/Descartar; salvar apaga (B128). Era: rascunho automático |
@@ -195,7 +198,7 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
   - [x] **1ª parte — Etapa 332 (`44ae2851` + revisão final `a52a84c8`, 12/12/2026, B136):** na chegada da nota (sob a trava da nota), cada item dividido vai às OS
     (fila da OS, depois a reserva da OS), depois aos departamentos (fila das requisições do departamento, depois a **reserva do departamento**:
     MANUAL, `setor_destino` = nome, marca da nota, sem prazo, motivo *"Compra para o departamento ⟨nome⟩"*), depois à fila geral; cada nota
-    preenche o que falta a cada destino (a parte de cada item por destino gravada na chegada; sem as com inspeção e as estornadas); OS fechada, departamento desativado, material de
+    preenche o que falta a cada destino (a parte de cada item por destino gravada na chegada; sem as estornadas — "sem as com inspeção" valeu até a 334, que passou a gravar a parte das liberações); OS fechada, departamento desativado, material de
     cliente para departamento e excedente vão ao livre; estorno solta a reserva do departamento (antes da da OS) e a recria se recusado;
     o estorno solta só a reserva dos destinos do item estornado;
     transferir → 400 *"A reserva ⟨id⟩ é do departamento ⟨nome⟩ e não pode ser transferida para outra OS ou projeto — libere-a para voltar ao
@@ -211,7 +214,14 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
     o alerta *Reserva parada* diz o departamento. Plano: `docs/superpowers/plans/2026-12-12-compras-etapa333-reserva-do-departamento.md`.
     **Não cobre** (B137): o estorno da nota depois da conversão (a reserva da requisição não leva a marca da nota — como a da OS); cancelar a
     requisição devolve ao livre; liberar o lote não converte a reserva do departamento.
-  - [ ] Inspeção e não conformidade de item dividido seguirem a divisão — não feita (B136): liberam como hoje.
+  - [x] **3ª parte — Etapa 334 (`50024666`, 12/12/2026, B138 no Compras, B1711 no Almoxarifado):** a inspeção que aprova e a NC que aceita
+    um item cuja linha do pedido é dividida repartem o liberado na cascata da chegada (OS → departamento → livre, o que falta a cada destino,
+    contando as liberações anteriores do mesmo item), sob a trava que a liberação já segura; a parte de cada liberação fica gravada (a NC
+    continua de onde a inspeção parou; a nota seguinte a conta; o estorno e o Ajustar acham as reservas). O que está em inspeção e o
+    reprovado não aceito não contam; sem o desconto de retomada da chegada. Esta linha dizia "não feita (B136): liberam como hoje" até a 334.
+    Plano: `docs/superpowers/plans/2026-12-12-compras-etapa334-inspecao-do-item-dividido.md`.
+  - [ ] Liberar o lote bloqueado converter a reserva do departamento e a da OS de um destino — não feita (B136; próxima etapa).
+  - [ ] Estorno da nota depois da conversão — limite declarado (B137, como a da OS desde a 171).
 - **RN-PC.19 (unidade de compra):** cada item tem **unidade de compra** (`kg`, `pç` ou `m`), **quantidade** e **preço** nessa unidade, e
   **peso total (kg)** obrigatório. Total do item = quantidade × preço. O documento do fornecedor mostra a unidade de compra e o peso.
   Item comprado em kg tem peso = quantidade. Pedidos antigos continuam como estão (unidade antiga, peso opcional).
