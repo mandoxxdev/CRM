@@ -1,0 +1,9 @@
+*Planejamento — relatório de movimentações por motivo*
+_12/12/2026_
+
+*1. Relatório novo: Movimentações por motivo*
+Hoje o almoxarifado só vê o motivo escolhido nas movimentações linha a linha, no histórico e em dois relatórios que olham só ajustes e só perdas. A tela de Relatórios passa a ter o relatório Movimentações por motivo: para cada motivo do cadastro e cada tipo de movimentação, quantos lançamentos houve, quantos materiais diferentes e a data do último, com filtro por período, por motivo e por material, e exportação para planilha.
+Tempo estimado: *1h*
+
+*Total estimado: 1h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
