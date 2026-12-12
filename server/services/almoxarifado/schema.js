@@ -2205,6 +2205,22 @@ async function initSchemaUmaExecucao(db) {
     FOREIGN KEY (item_id) REFERENCES itens_pedido_compra(id) ON DELETE CASCADE
   )`);
   await dbRun(db, 'CREATE INDEX IF NOT EXISTS idx_itens_pedido_compra_destinos_item ON itens_pedido_compra_destinos(item_id)');
+  // Etapa 332 (Fase 5, achados 1 e 2; B136): o que a CHEGADA deu a cada destino, por item da nota — gravado uma vez, sob a trava da nota,
+  // na primeira distribuicao do item (a retomada le de novo daqui). A nota seguinte da mesma linha preenche o que FALTA a cada destino
+  // (parte - o que as entradas vivas deram); o estorno solta so a reserva dos destinos do item estornado. Sem isto a cascata era pela
+  // posicao (o estorno da 1a nota abria um buraco que a reentrega pulava) e o estorno soltava a reserva de departamento de outro item.
+  // `destino_id` = `itens_pedido_compra_destinos.id` (o pedido com recebimento nao se edita); `tipo` 'excedente' = o que passou dos destinos.
+  await dbRun(db, `CREATE TABLE IF NOT EXISTS recebimento_itens_destinos_almoxarifado (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    recebimento_item_id INTEGER NOT NULL,
+    destino_id INTEGER,
+    tipo TEXT NOT NULL CHECK (tipo IN ('os', 'setor', 'estoque', 'excedente')),
+    os_id INTEGER,
+    setor TEXT,
+    quantidade REAL NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
+  await dbRun(db, 'CREATE INDEX IF NOT EXISTS idx_recebimento_itens_destinos_item ON recebimento_itens_destinos_almoxarifado(recebimento_item_id)');
 
   // ── Itens de cotação (Etapa 41, Task 1) ──
   // Espelho de `itens_pedido_compra` SEM `quantidade_recebida` (cotação não é recebida): `codigo`,

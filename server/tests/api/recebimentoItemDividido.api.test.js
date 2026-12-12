@@ -302,6 +302,17 @@ const SOLDA = 'Solda E332';
     assert.deepStrictEqual(await mat(m), { q: 100, r: 70 });
   });
 
+  await test('[RN-332.08, Fase 5] retomar a 1a nota antes da 2a nao grava a parte dela duas vezes: a 2a nota ainda leva Pintura 20 + estoque 30', async () => {
+    const os = await novaOs();
+    const m = await material();
+    const ped = await pedido(m, 100, [dOs(os, 40), dSetor(PINTURA, 30), dEstoque(30)]);
+    const rec1 = await receber(ped, m, 50);
+    await reservaChegadaService.reservarChegadaParaQuemEspera(db, ADMIN, rec1);
+    await receber(ped, m, 50);
+    assert.deepStrictEqual([await daOs(m, os), await doSetor(m, PINTURA)], [40, 30]);
+    assert.deepStrictEqual(await mat(m), { q: 100, r: 70 });
+  });
+
   // ══════════════ RN-332.04 (Fase 2, achado 1) ══════════════
   await test('[RN-332.04, Fase 2 achado 1] a requisicao do departamento que ja esperava leva primeiro; o resto vira a reserva do departamento', async () => {
     const m = await material();
@@ -394,6 +405,77 @@ const SOLDA = 'Solda E332';
   });
 
   // ══════════════ T3 (integracao) ══════════════
+  // ══════════════ Fase 5 (achados 1 e 2) — a parte de cada item por destino fica gravada ══════════════
+  // pedido de duas linhas do mesmo material e nota com os dois itens (o molde de `pedido`/`receber`, com N linhas)
+  const pedido2 = async (linhas) => {
+    const p = await request(app).post('/api/compras/pedidos').send({
+      fornecedor_id: forn, status: 'pendente',
+      itens: linhas.map((l) => ({ material_id: l.m, quantidade: l.q, valor_unitario: 1, ...(l.destinos ? { destinos: l.destinos } : {}) })),
+    });
+    assert.strictEqual(p.status, 201, JSON.stringify(p.body));
+    return { id: p.body.id, linhas: (await dbAll(db, 'SELECT id FROM itens_pedido_compra WHERE pedido_id = ? ORDER BY id', [p.body.id])).map((r) => r.id) };
+  };
+  const receber2 = async (ped, entradas) => {
+    seq += 1;
+    const itens = entradas.map((e) => ({ material_id: e.m, pedido_item_id: e.linha, quantidade: e.q, quantidade_recebida: e.q }));
+    const c = await request(app).post(`${API}/recebimentos`).send({ tipo_recebimento: 'PEDIDO_COMPRA', pedido_compra_id: ped.id, itens });
+    assert.strictEqual(c.status, 201, JSON.stringify(c.body));
+    const id = c.body.id;
+    assert.strictEqual((await request(app).put(`${API}/recebimentos/${id}/conferir`).send({ itens })).status, 200);
+    for (const acao of ['encaminhar_compras', 'finalizar_compras', 'iniciar_faturamento']) {
+      // eslint-disable-next-line no-await-in-loop
+      assert.strictEqual((await request(app).post(`${API}/recebimentos/${id}/workflow`).send({ acao })).status, 200, acao);
+    }
+    const total = entradas.reduce((s, e) => s + e.q, 0);
+    const f = await request(app).put(`${API}/recebimentos/${id}/fiscal`).send({
+      nota_fiscal: `NF-E332-${seq}`, fornecedor_id: forn, fornecedor_nome: 'Forn E332',
+      data_emissao_nf: '2026-12-10', data_entrada_nf: '2026-12-11', valor_total_nota: total, itens,
+    });
+    assert.strictEqual(f.status, 200, JSON.stringify(f.body));
+    const p = await request(app).post(`${API}/recebimentos/${id}/workflow`).send({ acao: 'processar' });
+    assert.strictEqual(p.status, 200, JSON.stringify(p.body));
+    return id;
+  };
+  const movDaLinha = async (rec, linha) => (await dbGet(db, `SELECT mv.id FROM recebimentos_material_itens_almoxarifado ri
+    JOIN movimentacoes_almoxarifado mv ON mv.id = ri.movimentacao_entrada_id WHERE ri.recebimento_id = ? AND ri.pedido_item_id = ?`, [rec, linha])).id;
+  const estornar = async (movId) => {
+    const e = await request(app).post(`${API}/movimentacoes/${movId}/cancelar`).send({ motivo: 'estorno e332' });
+    assert.strictEqual(e.status, 200, JSON.stringify(e.body));
+  };
+
+  await test('[Fase 5 achado 1] nota com a linha A dividida (Pintura 10) e a linha B sem divisao: estornar so B nao solta a reserva da Pintura', async () => {
+    const m = await material();
+    const ped = await pedido2([{ m, q: 10, destinos: [dSetor(PINTURA, 10)] }, { m, q: 10 }]);
+    const rec = await receber2(ped, [{ m, linha: ped.linhas[0], q: 10 }, { m, linha: ped.linhas[1], q: 10 }]);
+    assert.strictEqual(await doSetor(m, PINTURA), 10, 'premissa');
+    await estornar(await movDaLinha(rec, ped.linhas[1]));
+    assert.strictEqual(await doSetor(m, PINTURA), 10);
+    assert.deepStrictEqual(await mat(m), { q: 10, r: 10 });
+  });
+
+  await test('[Fase 5 achado 1] duas linhas divididas (A Pintura 10, B Solda 10): estornar A solta a Pintura, nao a Solda', async () => {
+    const m = await material();
+    const ped = await pedido2([{ m, q: 10, destinos: [dSetor(PINTURA, 10)] }, { m, q: 10, destinos: [dSetor(SOLDA, 10)] }]);
+    const rec = await receber2(ped, [{ m, linha: ped.linhas[0], q: 10 }, { m, linha: ped.linhas[1], q: 10 }]);
+    await estornar(await movDaLinha(rec, ped.linhas[0]));
+    assert.deepStrictEqual([await doSetor(m, PINTURA), await doSetor(m, SOLDA)], [0, 10]);
+    assert.deepStrictEqual(await mat(m), { q: 10, r: 10 });
+  });
+
+  await test('[Fase 5 achado 2] OS 5 / Pintura 5: nota1 5 (OS), nota2 5 (Pintura), estorno da nota1, reentrega de 5 -> a OS recebe a parte dela', async () => {
+    const os = await novaOs();
+    const m = await material();
+    const ped = await pedido(m, 10, [dOs(os, 5), dSetor(PINTURA, 5)]);
+    const rec1 = await receber(ped, m, 5);
+    await receber(ped, m, 5);
+    assert.deepStrictEqual([await daOs(m, os), await doSetor(m, PINTURA)], [5, 5], 'premissa');
+    await estornar((await movEntrada(rec1)).id);
+    assert.deepStrictEqual([await daOs(m, os), await doSetor(m, PINTURA)], [0, 5], 'premissa: o estorno soltou a da OS');
+    await receber(ped, m, 5);
+    assert.deepStrictEqual([await daOs(m, os), await doSetor(m, PINTURA)], [5, 5]);
+    assert.deepStrictEqual(await mat(m), { q: 10, r: 10 });
+  });
+
   await test('[T3 integracao] pedido OS 40 / Pintura 30 / estoque 30 -> nota 50 -> nota 50 -> liberar o departamento -> estorno da 2a nota', async () => {
     const os = await novaOs();
     const m = await material();

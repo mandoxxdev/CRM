@@ -569,11 +569,10 @@ function chaveDoSetor(nome) {
 const ORDEM_DO_TIPO = { os: 0, setor: 1, estoque: 2 };
 
 /**
- * RN-332.02/06 — a cascata de cada item livre da nota cuja linha do pedido tem destinos. Para o item, o que as entradas ANTERIORES da
- * mesma linha ja levaram (outros itens com `entrada_estoque_em`, sem inspecao — a mesma regua da chegada, so o que a divisao de fato
- * repartiu —, cuja ENTRADA_COMPRA e anterior a deste item e nao teve o estorno CONCLUIDO, `estornoConcluidoSql`) consome os destinos
- * primeiro, na ordem OS (`ordem`) -> departamento (`ordem`) -> estoque geral; este item pega o trecho seguinte. O que passar da soma dos
- * destinos (excedente autorizado) vai para o estoque geral (B136). Item sem `pedido_item_id`, linha sem destinos ou que sumiu: `padrao`
+ * RN-332.02/06 — a cascata de cada item livre da nota cuja linha do pedido tem destinos, na ordem OS (`ordem`) -> departamento
+ * (`ordem`) -> estoque geral: o item preenche o que FALTA a cada destino (a parte menos o que as entradas vivas da mesma linha ja lhe
+ * deram — `recebimento_itens_destinos_almoxarifado`, gravada aqui na primeira vez e relida na retomada; Fase 5). O que passar da soma
+ * dos destinos (excedente autorizado) vai para o estoque geral (B136). Item sem `pedido_item_id`, linha sem destinos ou que sumiu: `padrao`
  * (o caminho de hoje). Lido sob a trava da secao.
  * @returns {Promise<Map<material_id, {os: Map<os_id, q>, setores: Map<nome, q>, livre: number, padrao: number}>>} so os materiais
  *   com pelo menos um item dividido.
@@ -609,25 +608,40 @@ async function partesDaDivisao(db, itens) {
     const lista = it.pedido_item_id != null ? porLinha.get(Number(it.pedido_item_id)) : null;
     if (!lista || !lista.length) { plano.padrao = Q.qtd(plano.padrao + q); continue; } // eslint-disable-line no-continue
     plano.dividido = true;
+    // Fase 5 (achados 1 e 2): a parte do item por destino e gravada na primeira distribuicao e relida na retomada; a primeira conta
+    // preenche o que FALTA a cada destino — a parte dele menos o que as entradas VIVAS da mesma linha ja lhe deram (as com o estorno
+    // CONCLUIDO, `estornoConcluidoSql`, nao contam; as com inspecao nunca gravam, a divisao nao as reparte).
     // eslint-disable-next-line no-await-in-loop
-    const ant = await dbGet(db, `SELECT COALESCE(SUM(${QTD_DO_ITEM_SQL}), 0) AS q
-      FROM recebimentos_material_itens_almoxarifado ri
-      LEFT JOIN movimentacoes_almoxarifado mv ON mv.id = ri.movimentacao_entrada_id
-      WHERE ri.pedido_item_id = ? AND ri.id <> ? AND ri.entrada_estoque_em IS NOT NULL
-        AND COALESCE(ri.quantidade_em_inspecao, 0) <= ${EPS}
-        AND NOT EXISTS (SELECT 1 FROM inspecoes_recebimento_almoxarifado i WHERE i.recebimento_item_id = ri.id)
-        AND (mv.id IS NULL OR NOT ${estornoConcluidoSql('mv')})
-        AND (CASE WHEN ri.movimentacao_entrada_id IS NOT NULL AND ? IS NOT NULL THEN ri.movimentacao_entrada_id < ?
-          ELSE ri.id < ? END)`,
-    [it.pedido_item_id, it.id, it.movimentacao_entrada_id, it.movimentacao_entrada_id, it.id]);
-    const inicio = num(ant && ant.q);
-    const fim = inicio + q;
-    let acum = 0;
-    for (const d of lista) {
-      const de = acum;
-      const ate = acum + num(d.quantidade);
-      acum = ate;
-      const parte = Q.qtd(Math.max(0, Math.min(fim, ate) - Math.max(inicio, de)));
+    let partes = await dbAll(db, `SELECT tipo, os_id, setor, quantidade FROM recebimento_itens_destinos_almoxarifado
+      WHERE recebimento_item_id = ? ORDER BY id`, [it.id]);
+    if (!partes.length) {
+      // eslint-disable-next-line no-await-in-loop
+      const dados = await dbAll(db, `SELECT rd.destino_id, COALESCE(SUM(rd.quantidade), 0) AS q
+        FROM recebimento_itens_destinos_almoxarifado rd
+        JOIN recebimentos_material_itens_almoxarifado ri ON ri.id = rd.recebimento_item_id
+        LEFT JOIN movimentacoes_almoxarifado mv ON mv.id = ri.movimentacao_entrada_id
+        WHERE ri.pedido_item_id = ? AND ri.id <> ? AND rd.destino_id IS NOT NULL
+          AND (mv.id IS NULL OR NOT ${estornoConcluidoSql('mv')})
+        GROUP BY rd.destino_id`, [it.pedido_item_id, it.id]);
+      const dado = new Map(dados.map((d) => [Number(d.destino_id), num(d.q)]));
+      let resta = q;
+      partes = [];
+      for (const d of lista) {
+        if (resta <= EPS) break;
+        const p = Q.qtd(Math.min(resta, Math.max(0, num(d.quantidade) - (dado.get(Number(d.id)) || 0))));
+        if (!(p > EPS)) continue; // eslint-disable-line no-continue
+        partes.push({ destino_id: d.id, tipo: d.tipo, os_id: d.os_id, setor: d.setor, quantidade: p });
+        resta = Q.qtd(resta - p);
+      }
+      if (resta > EPS) partes.push({ destino_id: null, tipo: 'excedente', os_id: null, setor: null, quantidade: resta });
+      for (const p of partes) {
+        // eslint-disable-next-line no-await-in-loop
+        await dbRun(db, `INSERT INTO recebimento_itens_destinos_almoxarifado (recebimento_item_id, destino_id, tipo, os_id, setor, quantidade)
+          VALUES (?, ?, ?, ?, ?, ?)`, [it.id, p.destino_id, p.tipo, p.os_id, p.setor, p.quantidade]);
+      }
+    }
+    for (const d of partes) {
+      const parte = num(d.quantidade);
       if (!(parte > EPS)) continue; // eslint-disable-line no-continue
       if (d.tipo === 'os' && d.os_id != null) {
         plano.os.set(Number(d.os_id), Q.qtd((plano.os.get(Number(d.os_id)) || 0) + parte));
@@ -637,8 +651,6 @@ async function partesDaDivisao(db, itens) {
         plano.livre = Q.qtd(plano.livre + parte);
       }
     }
-    const excedente = Q.qtd(fim - Math.max(inicio, acum));
-    if (excedente > EPS) plano.livre = Q.qtd(plano.livre + excedente);
   }
   for (const [m, p] of planos) if (!p.dividido) planos.delete(m);
   return planos;
@@ -1273,6 +1285,26 @@ async function liberarReservaDaOsParaEstorno(db, user, mov, qtd) {
     WHERE status = 'ATIVA' AND origem = 'MANUAL' AND (os_id IS NOT NULL OR setor_destino IS NOT NULL)
       AND recebimento_id = ? AND material_id = ?
     ORDER BY CASE WHEN setor_destino IS NOT NULL THEN 0 ELSE 1 END, id DESC`, [mov.recebimento_id, mov.material_id]);
+  // Etapa 332 (Fase 5, achado 1): a nota com dois itens do mesmo material — o estorno de um item so solta a reserva dos destinos DELE,
+  // ate a parte dele em cada um (`recebimento_itens_destinos_almoxarifado`); o item sem divisao nao solta reserva de departamento nem a da
+  // OS de destino de outro item da nota. Antes soltava a do departamento de qualquer item (a Pintura perdia a reserva no estorno da linha B).
+  const item = mov.id != null ? await dbGet(db, `SELECT id FROM recebimentos_material_itens_almoxarifado
+    WHERE movimentacao_entrada_id = ? AND recebimento_id = ?`, [mov.id, mov.recebimento_id]) : null;
+  const partes = item ? await dbAll(db, `SELECT tipo, os_id, setor, quantidade FROM recebimento_itens_destinos_almoxarifado
+    WHERE recebimento_item_id = ?`, [item.id]) : [];
+  const cota = new Map();
+  let osDeOutros = new Set();
+  if (partes.length) {
+    for (const p of partes) {
+      const k = p.tipo === 'setor' ? `s:${p.setor}` : (p.tipo === 'os' ? `o:${p.os_id}` : null);
+      if (k) cota.set(k, (cota.get(k) || 0) + num(p.quantidade));
+    }
+  } else {
+    const outros = await dbAll(db, `SELECT DISTINCT rd.os_id FROM recebimento_itens_destinos_almoxarifado rd
+      JOIN recebimentos_material_itens_almoxarifado ri ON ri.id = rd.recebimento_item_id
+      WHERE ri.recebimento_id = ? AND ri.material_id = ? AND rd.tipo = 'os'`, [mov.recebimento_id, mov.material_id]);
+    osDeOutros = new Set(outros.map((o) => Number(o.os_id)));
+  }
   const out = [];
   let resta = qtd;
   let recNumero = null;
@@ -1280,7 +1312,14 @@ async function liberarReservaDaOsParaEstorno(db, user, mov, qtd) {
     if (resta <= EPS) break;
     const saldo = num(l.saldo);
     if (saldo <= EPS) continue; // eslint-disable-line no-continue
-    const q = Math.min(saldo, resta);
+    const k = l.setor_destino != null ? `s:${l.setor_destino}` : `o:${l.os_id}`;
+    let teto = resta;
+    if (partes.length) {
+      if (!cota.has(k)) continue; // eslint-disable-line no-continue
+      teto = Math.min(teto, cota.get(k));
+    } else if (l.setor_destino != null || osDeOutros.has(Number(l.os_id))) continue; // eslint-disable-line no-continue
+    const q = Math.min(saldo, teto);
+    if (!(q > EPS)) continue; // eslint-disable-line no-continue
     if (recNumero == null) {
       // eslint-disable-next-line no-await-in-loop
       const rec = await dbGet(db, 'SELECT numero FROM recebimentos_material_almoxarifado WHERE id = ?', [mov.recebimento_id]);
@@ -1294,6 +1333,7 @@ async function liberarReservaDaOsParaEstorno(db, user, mov, qtd) {
         motivoMovimentacao: 'Liberação por estorno da entrada',
       });
       resta -= q;
+      if (cota.has(k)) cota.set(k, cota.get(k) - q);
       out.push({
         reserva_id: l.id, ...(l.setor_destino != null ? { reserva_do_setor: true, setor_destino: l.setor_destino } : { reserva_da_os: true }),
         requisicao_id: null, item_id: null, material_id: mov.material_id,
