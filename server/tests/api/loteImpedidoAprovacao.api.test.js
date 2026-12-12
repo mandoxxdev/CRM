@@ -199,7 +199,9 @@ process.on('exit', (code) => {
     assert.strictEqual((await aprovar(r.body.id)).body.status, 'PARCIALMENTE_RESERVADA');
     assert.strictEqual((await dbGet(db, 'SELECT status FROM reservas_material_almoxarifado WHERE id = ?', [rid])).status, 'LIBERADA',
       'premissa: a reserva da OS foi convertida');
-    assert.deepStrictEqual(await reservas(r.body.id), [[4, 'ATIVA']]);
+    // Etapa 336 (RN-336.01): a reserva da requisicao nasce repartida por nota — os 3 convertidos com a marca da nota da reserva da OS
+    // (20599), o 1 do livre sem marca. A regra desta etapa (205) e a soma: 4, nao 10. Ate a 335 esta linha esperava [[4, 'ATIVA']].
+    assert.deepStrictEqual(await reservas(r.body.id), [[3, 'ATIVA'], [1, 'ATIVA']]);
   });
 
   // ── Fase 5 (P5, B1381): a conversao da reserva da OS com o liberado NEGATIVO (a reserva da OS passa do que pode sair). O que sobra

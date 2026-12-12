@@ -965,17 +965,61 @@ async function recriarConvertidas(db, user, convertidas, rotuloReq) {
  * Devolve o que FICOU convertido (o `desfazerReservas` recria se a aprovacao perder).
  */
 async function devolverExcessoDaConversao(db, user, convertidas, aReservar, rotuloReq) {
-  const ficou = (convertidas || []).map((c) => ({ ...c }));
-  let excesso = ficou.reduce((s2, c) => s2 + c.quantidade, 0) - aReservar;
-  for (let i = ficou.length - 1; i >= 0 && excesso > 1e-6; i -= 1) {
-    const q = Q.qtd(Math.min(ficou[i].quantidade, excesso));
+  const { ficou, excesso } = ficouDaConversao(convertidas, aReservar);
+  for (const c of excesso) {
     // eslint-disable-next-line no-await-in-loop
-    await recriarPedaco(db, user, { ...ficou[i], quantidade: q }, `excesso da conversão na requisição ${rotuloReq}`);
-    ficou[i].quantidade = Q.qtd(ficou[i].quantidade - q);
-    excesso -= q;
+    await recriarPedaco(db, user, c, `excesso da conversão na requisição ${rotuloReq}`);
   }
-  return ficou.filter((c) => c.quantidade > 1e-9);
+  return ficou;
 }
+
+/**
+ * Etapa 336 (RN-336.05) — a conta de `devolverExcessoDaConversao`, pura: o convertido acima de `aReservar` sai do ultimo pedaco para o
+ * primeiro. Puxada para fora porque a reserva da requisicao agora e repartida pelo que FICA (antes de criar), e o excesso so e devolvido
+ * depois (a ordem de hoje: a reserva da requisicao primeiro, a devolucao depois).
+ * @returns {{ ficou: Array, excesso: Array }} `ficou` = os pedacos com o que ficou (sem os zerados); `excesso` = os pedacos a devolver.
+ */
+function ficouDaConversao(convertidas, aReservar) {
+  const ficou = (convertidas || []).map((c) => ({ ...c }));
+  const excesso = [];
+  let resto = ficou.reduce((s2, c) => s2 + c.quantidade, 0) - aReservar;
+  for (let i = ficou.length - 1; i >= 0 && resto > 1e-6; i -= 1) {
+    const q = Q.qtd(Math.min(ficou[i].quantidade, resto));
+    excesso.push({ ...ficou[i], quantidade: q });
+    ficou[i].quantidade = Q.qtd(ficou[i].quantidade - q);
+    resto -= q;
+  }
+  return { ficou: ficou.filter((c) => c.quantidade > 1e-9), excesso };
+}
+
+/**
+ * Etapa 336 (RN-336.01/.05) — as partes da reserva da requisicao: uma por NOTA dos pedacos convertidos que ficaram (a soma dos pedacos
+ * daquela nota, na ordem do primeiro pedaco de cada nota), com a marca `recebimento_id`; o resto de `aReservar` (o que veio do livre) numa
+ * parte sem marca, por ultimo. Cada parte arredondada a 1e-6 e nunca acima do que resta de `aReservar` (a soma das partes e `aReservar`).
+ * Ate a 335 a reserva era uma so, sem marca: o estorno da nota de onde veio a reserva convertida nao a achava e era recusado (B137).
+ * @returns {Array<{recebimento_id: number|null, quantidade: number}>}
+ */
+function partesPorNota(ficou, aReservar) {
+  const porNota = new Map();
+  for (const c of ficou || []) {
+    if (c.recebimento_id == null) continue; // eslint-disable-line no-continue
+    const k = Number(c.recebimento_id);
+    porNota.set(k, Q.qtd((porNota.get(k) || 0) + c.quantidade));
+  }
+  const partes = [];
+  let resta = Q.qtd(aReservar);
+  for (const [recebimentoId, soma] of porNota) {
+    const q = Q.qtd(Math.min(soma, resta));
+    if (!(q > 1e-9)) continue; // eslint-disable-line no-continue
+    partes.push({ recebimento_id: recebimentoId, quantidade: q });
+    resta = Q.qtd(resta - q);
+  }
+  if (resta > 1e-9) partes.push({ recebimento_id: null, quantidade: resta });
+  return partes;
+}
+
+/** A chave de nota de um pedaco ou de uma parte (`null` = sem marca). */
+const notaDe = (x) => (x && x.recebimento_id != null ? Number(x.recebimento_id) : null);
 
 /**
  * Reserva de material na APROVAÇÃO (Etapa 4, ligação 04→07 — design, decisão 2).
@@ -1121,38 +1165,54 @@ async function reservarItensAprovacao(db, requisicaoId, user, reqRow = {}, { rec
         continue;
       }
 
+      // Etapa 336 (RN-336.01/.05): a reserva da requisicao nasce repartida por nota de origem dos pedacos convertidos (com a marca
+      // `recebimento_id`, como a da chegada); o que veio do livre, sem marca. O estorno da nota (`liberarParaEstorno`) acha a parte dela.
+      const partes = partesPorNota(ficouDaConversao(convertidas, aReservar).ficou, aReservar);
+      const criadas = [];
       try {
-        // eslint-disable-next-line no-await-in-loop
-        const r = await stockService.criarReserva(db, user, {
-          material_id: item.material_id,
-          quantidade: aReservar,
-          projeto_id: reqRow.projeto_id || null,
-          // Etapa 172 (RN-172.05): a OS cadastrada da requisicao (antes `reqRow.os_id` de coluna inexistente, sempre null).
-          os_id: osDaRequisicao.osId,
-          os_referencia: reqRow.os_referencia || null,
-          cliente_id: reqRow.cliente_id || null,
-          observacoes: `Reserva automática da requisição ${reqRow.numero || requisicaoId}`,
-        }, {
-          sistema: true,
-          requisicao_id: Number(requisicaoId),
-          item_requisicao_id: item.id,
-          motivo: `Reserva automática requisição ${reqRow.numero || requisicaoId}`,
-        });
+        for (const p of partes) {
+          // eslint-disable-next-line no-await-in-loop
+          const r = await stockService.criarReserva(db, user, {
+            material_id: item.material_id,
+            quantidade: p.quantidade,
+            projeto_id: reqRow.projeto_id || null,
+            // Etapa 172 (RN-172.05): a OS cadastrada da requisicao (antes `reqRow.os_id` de coluna inexistente, sempre null).
+            os_id: osDaRequisicao.osId,
+            os_referencia: reqRow.os_referencia || null,
+            cliente_id: reqRow.cliente_id || null,
+            observacoes: `Reserva automática da requisição ${reqRow.numero || requisicaoId}`,
+          }, {
+            sistema: true,
+            requisicao_id: Number(requisicaoId),
+            item_requisicao_id: item.id,
+            motivo: `Reserva automática requisição ${reqRow.numero || requisicaoId}`,
+            ...(p.recebimento_id != null ? { recebimento_id: p.recebimento_id } : {}),
+          });
+          criadas.push({ reserva_id: r.id, quantidade: p.quantidade, recebimento_id: p.recebimento_id });
+        }
         // Etapa 171: o que foi convertido e nao coube nesta reserva (arredondamento) volta para a OS.
         // eslint-disable-next-line no-await-in-loop
         const osConvertida = await devolverExcessoDaConversao(db, user, convertidas, aReservar, rotuloReq);
         // Etapa 333 (RN-333.04): o que veio do departamento vai em `setor_convertida` (aditivo; `os_convertida` continua so o da OS).
         const daOsConv = osConvertida.filter((c) => c.setor_destino == null);
         const doSetorConv = osConvertida.filter((c) => c.setor_destino != null);
-        reservas.push({ item_id: item.id, reserva_id: r.id, quantidade: aReservar,
+        // Etapa 336 (RN-336.04): uma entrada por item, como antes — `reserva_id` a primeira parte, `quantidade` a soma; `partes` (aditivo)
+        // so com mais de uma parte. As tres portas e a Auditoria delas respondem igual para quem nao le `partes`.
+        reservas.push({ item_id: item.id, reserva_id: criadas[0].reserva_id, quantidade: aReservar,
+          ...(criadas.length > 1 ? { partes: criadas } : {}),
           ...(daOsConv.length ? { os_convertida: daOsConv } : {}), ...(doSetorConv.length ? { setor_convertida: doSetorConv } : {}) });
         algumSeguro = true;
         if (aReservar < falta) algumFaltou = true;
       } catch (e) {
         console.warn(`[almoxarifado-reservas] Falha ao reservar item ${item.id} da requisição ${requisicaoId}: ${e.message}`);
         algumFaltou = true;
+        // Etapa 336 (RN-336.07): a parte que falhou depois de outra criada — a criada sai antes de recriar os pedacos (senao hold em
+        // dobro: a parte e o pedaco que ela cobria). Soltar nao pega trava (B441); ja estamos dentro da secao da aprovacao.
+        // A parte criada que nao soltou (W1) segura os pedacos da nota dela: esses nao sao recriados.
         // eslint-disable-next-line no-await-in-loop
-        await recriarConvertidas(db, user, convertidas, rotuloReq);
+        const presas = await soltarPartesCriadas(db, user, criadas);
+        // eslint-disable-next-line no-await-in-loop
+        await recriarConvertidas(db, user, convertidas.filter((c) => !presas.has(notaDe(c))), rotuloReq);
       }
     }
   } catch (e) {
@@ -1251,39 +1311,49 @@ const MSG_TRAVA_INCOMPLETA = 'A requisição ganhou itens enquanto era aprovada 
  * `liberarReservasDaRequisicao`: ela soltaria tambem as de uma aprovacao concorrente que venceu
  * (Etapa 47, 9.7/C1). Cada uma no seu try — uma falha nao deixa as outras presas.
  */
-async function desfazerReservas(db, user, reservas = []) {
-  for (const r of reservas) {
-    // Etapa 171 (T2, RN-171.12 b): a reserva desfeita tinha convertido reserva da OS — ela volta para a OS depois de a da
-    // requisicao soltar (ou se ela ja estava solta). Se a da requisicao nao soltar (W1), nao recria: seria hold em dobro.
-    let soltou = false;
-    // Etapa 92 (T3, C148 (1), B438): quem venceu pode ter sido o cancelamento, que ja soltou esta reserva —
-    // `liberarReserva` lancaria "Reserva liberada nao pode ser liberada" e o W1 abaixo parecia incidente
-    // num desfecho certo (sonda: 5/5). Reserva que ja nao esta ATIVA: I1 e segue. A falha REAL (ativa que
-    // nao solta) continua no W1. Residual declarado: soltar entre esta leitura e o liberarReserva ainda da
-    // W1 (fechar exigiria o motor reconhecer "ja solta"). Descartado: reconhecer o erro pelo texto.
-    // Fase 5: a leitura mora DENTRO do try — antes estava fora e uma falha nela abortava o laco, deixando
-    // as reservas seguintes ATIVA. Leitura que falha vale "nao sei": segue para o liberarReserva (solta
-    // se ainda ativa; se ja solta, lanca e cai no W1). Descartado: W1 + continue na falha da leitura —
-    // deixaria ESTA reserva presa por uma leitura, quando o liberarReserva ainda podia solta-la.
+/**
+ * Etapa 336 (RN-336.07) — solta as partes que a aprovacao acabou de criar para um item cuja parte seguinte falhou. Nunca lanca.
+ * @returns {Promise<Set<number|null>>} as notas (`notaDe`) das partes que NAO soltaram — os pedacos delas nao podem ser recriados.
+ */
+async function soltarPartesCriadas(db, user, criadas) {
+  const presas = new Set();
+  for (const c of criadas || []) {
     try {
       // eslint-disable-next-line no-await-in-loop
-      const atual = await dbGet(db, 'SELECT status FROM reservas_material_almoxarifado WHERE id = ?', [r.reserva_id])
-        .catch(() => null);
-      if (atual && atual.status !== 'ATIVA') {
-        console.info(`[almoxarifado-aprovar] Reserva ${r.reserva_id} ja estava ${atual.status} — nada a desfazer`);
-        soltou = true;
-      } else {
-        // eslint-disable-next-line no-await-in-loop
-        await stockService.liberarReserva(db, user, r.reserva_id, null, {
-          statusFinal: 'LIBERADA',
-          motivo: 'Aprovação recusada — reserva desfeita',
-          motivoMovimentacao: 'Liberação por aprovação recusada',
-        });
-        soltou = true;
-      }
-    } catch (relErr) {
-      console.warn('[almoxarifado-aprovar] Falha ao desfazer reserva', r.reserva_id, '—', relErr.message);
+      await stockService.liberarReserva(db, user, c.reserva_id, null, {
+        statusFinal: 'LIBERADA',
+        motivo: 'Falha ao reservar o item — reserva desfeita',
+        motivoMovimentacao: 'Liberação por falha na reserva da aprovação',
+      });
+    } catch (e) {
+      console.warn('[almoxarifado-aprovar] Falha ao desfazer a parte', c.reserva_id, '—', e.message);
+      presas.add(notaDe(c));
     }
+  }
+  return presas;
+}
+
+async function desfazerReservas(db, user, reservas = []) {
+  for (const r of reservas) {
+    // Etapa 336 (RN-336.06): o item com a reserva repartida por nota (`partes`) solta cada parte e recria so os pedacos cuja nota teve
+    // a parte solta (a que nao soltou — W1 — segura os pedacos dela). Sem `partes`, o de hoje (uma reserva so).
+    if (Array.isArray(r.partes) && r.partes.length) {
+      const soltas = new Set();
+      for (const p of r.partes) {
+        // eslint-disable-next-line no-await-in-loop
+        if (await desfazerUmaReserva(db, user, p.reserva_id)) soltas.add(notaDe(p));
+      }
+      for (const c of [...(r.os_convertida || []), ...(r.setor_convertida || [])]) {
+        if (!soltas.has(notaDe(c))) continue; // eslint-disable-line no-continue
+        // eslint-disable-next-line no-await-in-loop
+        await recriarPedaco(db, user, c, 'devolvida: aprovação recusada');
+      }
+      continue; // eslint-disable-line no-continue
+    }
+    // Etapa 171 (T2, RN-171.12 b): a reserva desfeita tinha convertido reserva da OS — ela volta para a OS depois de a da
+    // requisicao soltar (ou se ela ja estava solta). Se a da requisicao nao soltar (W1), nao recria: seria hold em dobro.
+    // eslint-disable-next-line no-await-in-loop
+    const soltou = await desfazerUmaReserva(db, user, r.reserva_id);
     // Etapa 333 (RN-333.04): + o que veio do departamento (`setor_convertida`) volta como reserva do departamento.
     if (soltou && (Array.isArray(r.os_convertida) || Array.isArray(r.setor_convertida))) {
       for (const c of [...(r.os_convertida || []), ...(r.setor_convertida || [])]) {
@@ -1291,6 +1361,39 @@ async function desfazerReservas(db, user, reservas = []) {
         await recriarPedaco(db, user, c, 'devolvida: aprovação recusada');
       }
     }
+  }
+}
+
+/**
+ * Solta UMA reserva que a aprovacao criou (o corpo de `desfazerReservas` ate a 335, puxado para fora na Etapa 336 para valer por parte).
+ * @returns {Promise<boolean>} `true` se soltou ou ja nao estava ATIVA; `false` na falha real (W1).
+ */
+async function desfazerUmaReserva(db, user, reservaId) {
+  // Etapa 92 (T3, C148 (1), B438): quem venceu pode ter sido o cancelamento, que ja soltou esta reserva —
+  // `liberarReserva` lancaria "Reserva liberada nao pode ser liberada" e o W1 abaixo parecia incidente
+  // num desfecho certo (sonda: 5/5). Reserva que ja nao esta ATIVA: I1 e segue. A falha REAL (ativa que
+  // nao solta) continua no W1. Residual declarado: soltar entre esta leitura e o liberarReserva ainda da
+  // W1 (fechar exigiria o motor reconhecer "ja solta"). Descartado: reconhecer o erro pelo texto.
+  // Fase 5: a leitura mora DENTRO do try — antes estava fora e uma falha nela abortava o laco, deixando
+  // as reservas seguintes ATIVA. Leitura que falha vale "nao sei": segue para o liberarReserva (solta
+  // se ainda ativa; se ja solta, lanca e cai no W1). Descartado: W1 + continue na falha da leitura —
+  // deixaria ESTA reserva presa por uma leitura, quando o liberarReserva ainda podia solta-la.
+  try {
+    const atual = await dbGet(db, 'SELECT status FROM reservas_material_almoxarifado WHERE id = ?', [reservaId])
+      .catch(() => null);
+    if (atual && atual.status !== 'ATIVA') {
+      console.info(`[almoxarifado-aprovar] Reserva ${reservaId} ja estava ${atual.status} — nada a desfazer`);
+      return true;
+    }
+    await stockService.liberarReserva(db, user, reservaId, null, {
+      statusFinal: 'LIBERADA',
+      motivo: 'Aprovação recusada — reserva desfeita',
+      motivoMovimentacao: 'Liberação por aprovação recusada',
+    });
+    return true;
+  } catch (relErr) {
+    console.warn('[almoxarifado-aprovar] Falha ao desfazer reserva', reservaId, '—', relErr.message);
+    return false;
   }
 }
 
@@ -5413,6 +5516,8 @@ module.exports = {
   reservarItensAprovacao,
   prepararPosAprovacao, // Etapa 73
   desfazerReservas, // Etapa 73
+  ficouDaConversao, // Etapa 336 (RN-336.05)
+  partesPorNota, // Etapa 336 (RN-336.01/.05)
   comTravaDaRequisicao, // Etapa 91 (T1)
   separarRequisicao,
   entregarRequisicao,
