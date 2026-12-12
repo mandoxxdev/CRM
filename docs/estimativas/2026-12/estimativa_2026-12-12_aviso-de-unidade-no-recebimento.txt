@@ -1,0 +1,10 @@
+*Planejamento — aviso de unidade diferente no recebimento*
+_12/12/2026_
+
+*1. Recebimento avisa quando o item foi comprado numa unidade diferente da do estoque*
+Uma chapa estocada em peças e comprada em 350 kg hoje aparece no recebimento como 350 a receber, e quem confere pode dar entrada de 350 peças. A linha passa a mostrar um aviso com a unidade e o peso da compra, pedindo para conferir a quantidade na unidade do estoque. O aviso não bloqueia e não converte nada.
+Tempo estimado: *1h*
+
+*Total estimado: 1h*
+_A conversão automática entre as unidades depende de definir como converter (pelo peso ou por um fator do cadastro)._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
