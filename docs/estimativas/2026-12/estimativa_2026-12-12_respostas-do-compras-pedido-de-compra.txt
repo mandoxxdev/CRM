@@ -1,0 +1,26 @@
+*Planejamento — pedido de compra: respostas do Compras*
+_12/12/2026_
+
+*1. Pedido aprovado que muda volta para aprovação*
+Se um pedido já aprovado tiver o valor, a quantidade de algum item ou o fornecedor alterado, ele volta para aprovação. O sistema avisa antes de salvar e registra no histórico. Mudanças em observação, entrega ou OS não mexem na aprovação.
+Tempo estimado: *1h15*
+
+*2. Unidade de compra e peso em todo item*
+Cada item passa a dizer como é comprado (kg, peça ou metro), com a quantidade e o preço nessa unidade, e o peso total em kg sempre informado. O pedido impresso mostra a unidade e o peso. Pedidos antigos continuam como estão.
+Tempo estimado: *2h*
+
+*3. Cadastro de departamentos*
+Uma tela no Compras para cadastrar, renomear e desativar departamentos extras (por exemplo, Manutenção). A lista já começa com os setores do sistema.
+Tempo estimado: *1h30*
+
+*4. Item dividido entre destinos no recebimento — 1ª parte*
+Quando o material chega, a parte de cada OS fica reservada para ela, a parte de cada departamento fica reservada só para ele e o que é do estoque geral fica livre. Se chegar só uma parte, as OS são atendidas primeiro.
+Tempo estimado: *2h*
+
+*5. Item dividido entre destinos no recebimento — 2ª parte*
+O departamento retira o material reservado para ele pela requisição, e o Almoxarifado pode ajustar a separação na mão, passando quantidade de um destino para outro do mesmo item.
+Tempo estimado: *2h*
+
+*Total estimado: 8h45*
+_Fica como está: a separação na chegada é registrada no sistema, sem exigir separar fisicamente, e quem aprova continua sendo o administrador do Compras, até haver resposta sobre esses dois pontos._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
