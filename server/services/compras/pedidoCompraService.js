@@ -123,6 +123,8 @@ const destinosDoItem = require('./destinosDoItem');
 const { assertSoQuemAprova } = require('./aprovacaoDoPedido');
 // Etapa 329 (RN-PC.13b): o pedido aprovado que muda valor, quantidade ou fornecedor volta para aprovacao.
 const reaprovacaoDoPedido = require('./reaprovacaoDoPedido');
+// Etapa 330 (RN-PC.19, B134): a unidade de compra (kg, pç, m) e o peso total do item.
+const { aplicarUnidadeDeCompra } = require('./unidadeDeCompra');
 // Etapa 39 (RN-39.02): a conta do documento e a de `pedidoTotais.js` — implementador UNICO da
 // RN-03/04/05 da Etapa 32, restaurado IGUAL de `b3abc723` com os 22 testes. Ninguem soma por fora.
 const { calcularTotaisPedido } = require('./pedidoTotais');
@@ -695,7 +697,8 @@ async function relerPedido(db, pedidoId) {
   if (!pedido) return null;
   const linhas = await dbAll(db, `SELECT id, material_id, codigo, descricao, quantidade,
       valor_unitario, unidade, quantidade_recebida,
-      item_numero, ncm, peso_unitario, ipi_percentual, observacao, os_texto, codigo_fornecedor
+      item_numero, ncm, peso_unitario, ipi_percentual, observacao, os_texto, codigo_fornecedor,
+      unidade_compra, peso_total
     FROM itens_pedido_compra WHERE pedido_id = ? ORDER BY item_numero, id`, [pedidoId]);
   const { itens, totais } = calcularTotaisPedido(linhas, encargosDoPayload({}, pedido));
   // Etapa 324 (RN-324.04): os destinos de cada item, com o custo de cada parte (quantidade x preco unitario do item) calculado aqui.
@@ -808,6 +811,10 @@ async function resolverItens(db, itens, fornecedorId = null) {
       codigo_fornecedor: await codigoDoFornecedor(material.id),
     });
   }
+  // Etapa 330 (RN-330.01 a 03): unidade de compra e peso total, pela posicao do corpo. Item em pç/m sem peso -> 400 que nomeia os itens,
+  // ANTES de qualquer escrita (quem chama resolve os itens antes do primeiro INSERT/UPDATE). A cotacao reusa esta funcao, mas os itens
+  // dela nao tem unidade de compra (regime antigo) e o INSERT dela lista colunas explicitas.
+  aplicarUnidadeDeCompra(itens, resolvidos, erro);
   return resolvidos;
 }
 
@@ -824,10 +831,11 @@ async function inserirLinhasDoPedido(db, pedidoId, itensResolvidos, destinosPorI
     const item = itensResolvidos[i];
     const r = await dbRun(db, `INSERT INTO itens_pedido_compra
       (pedido_id, material_id, codigo, descricao, quantidade, valor_unitario, unidade,
-       item_numero, ncm, peso_unitario, ipi_percentual, observacao, os_texto, codigo_fornecedor)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+       item_numero, ncm, peso_unitario, ipi_percentual, observacao, os_texto, codigo_fornecedor, unidade_compra, peso_total)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [pedidoId, item.material_id, item.codigo, item.descricao, item.quantidade, item.valor_unitario, item.unidade,
-      i + 1, item.ncm, item.peso_unitario, item.ipi_percentual, item.observacao, item.os_texto == null ? null : item.os_texto, item.codigo_fornecedor == null ? null : item.codigo_fornecedor]);
+      i + 1, item.ncm, item.peso_unitario, item.ipi_percentual, item.observacao, item.os_texto == null ? null : item.os_texto, item.codigo_fornecedor == null ? null : item.codigo_fornecedor,
+      item.unidade_compra == null ? null : item.unidade_compra, item.peso_total == null ? null : item.peso_total]);
     // Etapa 324 (RN-324.03): os destinos vao com a linha (o `PUT` substitui as linhas, e os destinos junto).
     if (destinosPorItem[i] && destinosPorItem[i].length) await destinosDoItem.gravarDestinos(db, r.lastID, destinosPorItem[i]);
   }

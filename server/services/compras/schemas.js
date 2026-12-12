@@ -47,6 +47,9 @@
  * nada** — o servico os ignora. Os cenarios (3) e (5) da Task 2 congelam isso.
  */
 const { z } = require('zod');
+const {
+  UNIDADES_DE_COMPRA, UNIDADE_COMPRA_INVALIDA, PESO_TOTAL_INVALIDO, normalizarUnidadeDeCompra,
+} = require('./unidadeDeCompra');
 
 /**
  * O vocabulario de `pedidos_compra.status` — MINUSCULO, o que a tela de Compras pinta e filtra.
@@ -154,6 +157,16 @@ const encargoOpcional = (campo) => z.preprocess(
   z.number({ error: ENCARGO_NEGATIVO(campo) }).min(0, ENCARGO_NEGATIVO(campo)),
 ).optional();
 
+// Etapa 330 (RN-PC.19): `''`/`null` = nao informado. A unidade e normalizada (`PC`, `pç` -> `pc`).
+const unidadeCompraOpcional = z.preprocess(
+  (v) => normalizarUnidadeDeCompra(v) ?? undefined,
+  z.enum(UNIDADES_DE_COMPRA, { error: UNIDADE_COMPRA_INVALIDA }).optional(),
+);
+const pesoTotalOpcional = z.preprocess(
+  vazioParaUndefined,
+  z.number({ error: PESO_TOTAL_INVALIDO }).gt(0, PESO_TOTAL_INVALIDO).optional(),
+);
+
 const PedidoCompraItemSchema = z.looseObject({
   material_id: z.number({ error: MATERIAL_ITEM_OBRIGATORIO }).int(MATERIAL_ITEM_OBRIGATORIO).positive(MATERIAL_ITEM_OBRIGATORIO),
   quantidade: z.number({ error: QTD_ITEM_PEDIDO_INVALIDA }).gt(0, QTD_ITEM_PEDIDO_INVALIDA),
@@ -163,6 +176,10 @@ const PedidoCompraItemSchema = z.looseObject({
   ncm: ncmOpcional,
   peso_unitario: pesoUnitarioOpcional,
   observacao: z.preprocess((v) => (v == null ? null : String(v)), z.string().nullable()).optional(),
+  // Etapa 330 (RN-PC.19, B134): a unidade de compra (kg, pç, m) e o peso total (kg) do item. Opcionais aqui; a regra de "pç/m exige
+  // peso" depende da unidade e mora em `unidadeDeCompra.aplicarUnidadeDeCompra` (literal que nomeia os itens).
+  unidade_compra: unidadeCompraOpcional,
+  peso_total: pesoTotalOpcional,
 });
 
 /** As 9 condicoes comerciais do cabecalho (Etapa 32, de volta na 39). Mesma lista do servico. */

@@ -506,7 +506,7 @@ test('(c) submeter manda UM POST com o payload exato, sem numero e sem valor_tot
     total_desconto: 0,
     itens: [{
       material_id: 907, quantidade: 4, valor_unitario: 25,
-      ipi_percentual: 0, ncm: '', peso_unitario: '', observacao: '', os_texto: null, // Etapa 193 (RN-193.07): sempre presente; null = item sem OS
+      ipi_percentual: 0, ncm: '', peso_unitario: '', observacao: '', os_texto: null, unidade_compra: 'kg', peso_total: 4, // Etapa 193 (RN-193.07): sempre presente; null = item sem OS
     }],
   });
   expect('numero' in payload).toBe(false);
@@ -583,7 +583,7 @@ test('(e) /compras/pedidos/editar/418 carrega o GET /:id, mostra os itens e subm
     total_desconto: 0,
     itens: [{
       material_id: 907, quantidade: 9, valor_unitario: 35,
-      ipi_percentual: 0, ncm: '', peso_unitario: '', observacao: '', os_texto: null, // Etapa 193 (RN-193.07): sempre presente; null = item sem OS
+      ipi_percentual: 0, ncm: '', peso_unitario: '', observacao: '', os_texto: null, unidade_compra: null, peso_total: '', // Etapa 193 (RN-193.07): sempre presente; null = item sem OS
     }],
   });
 });
@@ -804,6 +804,7 @@ test('(l) /novo?solicitacao&material&quantidade pre-carrega o item e manda solic
   await selecionar(porTestId('pedido-fornecedor'), '312');
   digitar(porTestId('pedido-data'), '2026-09-16');
   digitar(porTestId('valor-item-907'), '25');
+  digitar(porTestId('peso-total-item-907'), '3'); // Etapa 330 (RN-330.07): a Reposicao manda UN -> pç, que exige o peso
   await esperarEfeitos();
   await submeter();
 
@@ -812,7 +813,7 @@ test('(l) /novo?solicitacao&material&quantidade pre-carrega o item e manda solic
   expect(typeof chamadasPost()[0][1].solicitacao_id).toBe('number');
   expect(chamadasPost()[0][1].itens).toEqual([{
     material_id: 907, quantidade: 6, valor_unitario: 25,
-    ipi_percentual: 0, ncm: '', peso_unitario: '', observacao: '', os_texto: null, // Etapa 193 (RN-193.07): sempre presente; null = item sem OS
+    ipi_percentual: 0, ncm: '', peso_unitario: '', observacao: '', os_texto: null, unidade_compra: 'pc', peso_total: 3, // Etapa 193 (RN-193.07): sempre presente; null = item sem OS
   }]);
 });
 
@@ -827,6 +828,7 @@ test('(m) o 403 de gerenciar_reposicao vira a frase de permissao no DOM', async 
   await renderizarEm('/compras/pedidos/novo?solicitacao=77&material=907&quantidade=6');
   await selecionar(porTestId('pedido-fornecedor'), '312');
   digitar(porTestId('valor-item-907'), '25');
+  digitar(porTestId('peso-total-item-907'), '3'); // Etapa 330 (RN-330.07): a Reposicao manda UN -> pç, que exige o peso
   await esperarEfeitos();
   await submeter();
 
@@ -865,6 +867,7 @@ test('(o) vinculo_solicitacao "falhou" avisa quem criou o pedido', async () => {
   await renderizarEm('/compras/pedidos/novo?solicitacao=641&material=907&quantidade=16');
   await selecionar(porTestId('pedido-fornecedor'), '312');
   digitar(porTestId('valor-item-907'), '25');
+  digitar(porTestId('peso-total-item-907'), '3'); // Etapa 330 (RN-330.07): a Reposicao manda UN -> pç, que exige o peso
   await esperarEfeitos();
   await submeter();
 
@@ -982,6 +985,7 @@ test('(o2) vinculo_solicitacao "ok" NAO avisa nada (metade positiva do (o))', as
   await renderizarEm('/compras/pedidos/novo?solicitacao=641&material=907&quantidade=16');
   await selecionar(porTestId('pedido-fornecedor'), '312');
   digitar(porTestId('valor-item-907'), '25');
+  digitar(porTestId('peso-total-item-907'), '3'); // Etapa 330 (RN-330.07): a Reposicao manda UN -> pç, que exige o peso
   await esperarEfeitos();
   await submeter();
 
@@ -1375,7 +1379,7 @@ describe('RN-39', () => {
       total_desconto: 36.5,
       itens: [{
         material_id: 907, quantidade: 4, valor_unitario: 25,
-        ipi_percentual: 0, ncm: '', peso_unitario: '', observacao: '', os_texto: null, // Etapa 193 (RN-193.07): sempre presente; null = item sem OS
+        ipi_percentual: 0, ncm: '', peso_unitario: '', observacao: '', os_texto: null, unidade_compra: 'kg', peso_total: 4, // Etapa 193 (RN-193.07): sempre presente; null = item sem OS
       }],
     });
     expect('valor_total' in payload).toBe(false);
@@ -1451,7 +1455,7 @@ describe('RN-39', () => {
       total_desconto: 36.5,
       itens: [{
         material_id: 907, quantidade: 10, valor_unitario: 35,
-        ipi_percentual: 10, ncm: '7208.51.00', peso_unitario: 2.5, observacao: 'Pintura epóxi', os_texto: null, // Etapa 193 (RN-193.07): sempre presente; null = item sem OS
+        ipi_percentual: 10, ncm: '7208.51.00', peso_unitario: 2.5, observacao: 'Pintura epóxi', os_texto: null, unidade_compra: null, peso_total: '', // Etapa 193 (RN-193.07): sempre presente; null = item sem OS
       }],
     });
   });
@@ -1924,6 +1928,7 @@ describe('Etapa 193 — OS por item', () => {
     expect(porTestId('os-item-907').value).toBe('');
     await selecionar(porTestId('pedido-fornecedor'), '312');
     digitar(porTestId('valor-item-907'), '25');
+    digitar(porTestId('peso-total-item-907'), '3'); // Etapa 330 (RN-330.07): a Reposicao manda UN -> pç, que exige o peso
     await esperarEfeitos();
     await submeter();
     expect(chamadasPost()[0][1].itens[0].os_texto).toBeNull();
@@ -3472,5 +3477,93 @@ describe('Etapa 329 — o aprovado que muda valor, quantidade ou fornecedor volt
     await renderizarEm('/compras/pedidos/editar/418');
     await submeter();
     expect(toast.success).toHaveBeenLastCalledWith('Pedido de compra atualizado');
+  });
+});
+
+// ── Etapa 330 (RN-PC.19, RN-330.06 a 08, B134) — unidade de compra (kg, pç, m), preço na unidade e peso total ─────────────────────
+describe('Etapa 330 — unidade de compra e peso total do item', () => {
+  // Literais escritas aqui, e nao importadas: importar afirmaria "a tela concorda consigo mesma".
+  const semPeso = (codigos) => `Itens sem peso: ${codigos} — informe o peso total (kg) de cada item.`;
+  const volta = (lista) => `Ao salvar, este pedido volta para Pendente e precisa ser aprovado de novo (mudou: ${lista}).`;
+  const comMateriais = (lista) => {
+    const anterior = api.get.getMockImplementation();
+    api.get.mockImplementation((url, opcoes) => (url === '/compras/materiais' ? Promise.resolve({ data: lista }) : anterior(url, opcoes)));
+  };
+  const opcoesDe = (id) => [...porTestId(id).querySelectorAll('option')].map((o) => o.textContent);
+
+  test('(330a) [RN-330.07] material em UN nasce em pç; sem peso avisa e recusa sem chamar o servidor; com peso manda unidade e peso', async () => {
+    comMateriais([{ id: 930, codigo: 'PAR-930', descricao: 'Parafuso M10', unidade: 'UN' }]);
+    await renderizarEm('/compras/pedidos/novo');
+    await selecionar(porTestId('pedido-fornecedor'), '312');
+    digitar(porTestId('busca-material'), 'PAR');
+    await clicar(porTestId('botao-buscar-material'));
+    await clicar(porTestId('adicionar-material-930'));
+    expect(porTestId('unidade-compra-item-930').value).toBe('pc');
+    expect(opcoesDe('unidade-compra-item-930')).toEqual(['kg', 'pç', 'm']);
+    expect(textoDe('aviso-itens-sem-peso')).toBe(semPeso('PAR-930'));
+    digitar(porTestId('qtd-item-930'), '40');
+    digitar(porTestId('valor-item-930'), '2');
+    await esperarEfeitos();
+    await submeter();
+    expect(chamadasPost()).toHaveLength(0);
+    expect(alertas()).toContain(semPeso('PAR-930'));
+    digitar(porTestId('peso-total-item-930'), '1.6');
+    await esperarEfeitos();
+    expect(porTestId('aviso-itens-sem-peso')).toBeNull();
+    await submeter();
+    expect(chamadasPost()).toHaveLength(1);
+    expect(chamadasPost()[0][1].itens[0]).toMatchObject({ quantidade: 40, valor_unitario: 2, unidade_compra: 'pc', peso_total: 1.6 });
+  });
+
+  test('(330b) [RN-330.07] kg: o peso é a quantidade, travado; trocar para m exige o peso', async () => {
+    await renderizarEm('/compras/pedidos/novo');
+    await preencherPedidoValido();
+    expect(porTestId('unidade-compra-item-907').value).toBe('kg');
+    expect(porTestId('peso-total-item-907').value).toBe('4');
+    expect(porTestId('peso-total-item-907').disabled).toBe(true);
+    expect(porTestId('aviso-itens-sem-peso')).toBeNull();
+    await selecionar(porTestId('unidade-compra-item-907'), 'm');
+    expect(porTestId('peso-total-item-907').disabled).toBe(false);
+    expect(textoDe('aviso-itens-sem-peso')).toBe(semPeso('ALM-0907'));
+    digitar(porTestId('peso-total-item-907'), '7.5');
+    await esperarEfeitos();
+    await submeter();
+    expect(chamadasPost()[0][1].itens[0]).toMatchObject({ quantidade: 4, unidade_compra: 'm', peso_total: 7.5 });
+  });
+
+  test('(330c) [RN-330.07] pedido antigo: a linha sem unidade de compra mostra a unidade antiga e salva sem peso', async () => {
+    detalhe418 = { ...PEDIDO_418, status: 'pendente' };
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(porTestId('unidade-compra-item-907').value).toBe('');
+    expect(opcoesDe('unidade-compra-item-907')).toEqual(['KG (antiga)', 'kg', 'pç', 'm']);
+    expect(porTestId('peso-total-item-907').placeholder).toBe('opcional');
+    expect(porTestId('aviso-itens-sem-peso')).toBeNull();
+    await submeter();
+    expect(chamadasPut(418)).toHaveLength(1);
+    expect(chamadasPut(418)[0][1].itens[0]).toMatchObject({ unidade_compra: null, peso_total: '' });
+  });
+
+  test('(330d) [RN-330.06] no aprovado, trocar a unidade de compra avisa a volta pela quantidade', async () => {
+    detalhe418 = { ...PEDIDO_418, itens: [{ ...PEDIDO_418.itens[0], unidade_compra: 'pc', peso_total: 30 }] };
+    await renderizarEm('/compras/pedidos/editar/418');
+    await esperarCalculo();
+    expect(porTestId('unidade-compra-item-907').value).toBe('pc');
+    expect(porTestId('peso-total-item-907').value).toBe('30');
+    expect(porTestId('aviso-volta-aprovacao')).toBeNull();
+    await selecionar(porTestId('unidade-compra-item-907'), 'kg');
+    await esperarCalculo();
+    expect(textoDe('aviso-volta-aprovacao')).toBe(volta('a quantidade de um item'));
+  });
+
+  test('(330e) [RN-330.08] a cópia leva unidade e peso; a linha antiga copiada ganha a unidade do material e passa a exigir o peso', async () => {
+    detalhe418 = { ...PEDIDO_418, itens: [
+      { ...PEDIDO_418.itens[0], unidade_compra: 'm', peso_total: 12 },
+      { ...PEDIDO_418.itens[0], id: 4182, material_id: 901, codigo: 'ALM-0901', descricao: 'Chapa Aço 2mm', unidade: 'UN' },
+    ] };
+    await renderizarEm('/compras/pedidos/novo?copiar=418');
+    expect(porTestId('unidade-compra-item-907').value).toBe('m');
+    expect(porTestId('peso-total-item-907').value).toBe('12');
+    expect(porTestId('unidade-compra-item-901').value).toBe('pc');
+    expect(textoDe('aviso-itens-sem-peso')).toBe(semPeso('ALM-0901'));
   });
 });

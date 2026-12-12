@@ -24,6 +24,7 @@ const { dbGet, dbAll } = require('../almoxarifado/db');
 const { registrarAuditoriaDoAto } = require('../almoxarifado/audit');
 const { alteracoesDaLinha } = require('../almoxarifado/auditLabels');
 const { formatarValor, formatarUnitario, formatarQuantidade, formatarData } = require('./pedidoDocumentoHtml');
+const { rotuloDaUnidadeDeCompra } = require('./unidadeDeCompra');
 // Etapa 324 (RN-324.05): a divisao do item entre destinos entra na foto (e na frase "o que mudou").
 const destinosDoItem = require('./destinosDoItem');
 
@@ -44,6 +45,8 @@ const reais = (v) => `R$ ${formatarValor(Number(v) || 0)}`;
 const unitario = (v) => `R$ ${formatarUnitario(Number(v) || 0)}`;
 const quantidade = (v) => formatarQuantidade(Number(v) || 0);
 const percentual = (v) => `${formatarQuantidade(Number(v) || 0)}%`;
+const unidadeDeCompra = (v) => rotuloDaUnidadeDeCompra(v);
+const peso = (v) => { const x = vazioParaNull(v); return x === null ? null : formatarValor(Number(x), 3); };
 
 /**
  * Os campos do cabecalho que o historico compara, NA ORDEM da tela, com o rotulo da tela e o formato do valor.
@@ -79,6 +82,9 @@ const CAMPOS_ITEM = [
   ['destinos', 'destinos', texto],
   ['observacao', 'observação', texto],
   ['ncm', 'NCM', texto],
+  // Etapa 330 (RN-330.05): a unidade de compra pelo rotulo (kg, pç, m) e o peso total do item.
+  ['unidade_compra', 'unidade de compra', unidadeDeCompra],
+  ['peso_total', 'peso total (kg)', peso],
 ];
 
 /**
@@ -100,7 +106,7 @@ async function fotoDoPedido(db, pedidoId) {
     osNumero = osNumero || `OS #${p.os_id}`;
   }
   const linhas = await dbAll(db, `SELECT id, material_id, codigo, descricao, quantidade, valor_unitario, ipi_percentual, os_texto,
-      observacao, ncm
+      observacao, ncm, unidade_compra, peso_total
     FROM itens_pedido_compra WHERE pedido_id = ? ORDER BY item_numero, id`, [pedidoId]);
   const destinos = await destinosDoItem.lerDestinosDoPedido(db, pedidoId);
   const itens = linhas.map((l) => ({ ...l, destinos: destinosDoItem.textoDosDestinos(destinos.get(Number(l.id))) }));

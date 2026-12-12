@@ -21,6 +21,7 @@
 const { dbAll } = require('../almoxarifado/db');
 const { registrarAuditoriaDoAto } = require('../almoxarifado/audit');
 const { calcularTotaisPedido } = require('./pedidoTotais');
+const { normalizarUnidadeDeCompra } = require('./unidadeDeCompra');
 
 const ROTULO_VOLTOU = 'Pedido voltou para aprovação';
 /** "Aprovado ou depois dele": a mudanca de valor nao atravessa a aprovacao. */
@@ -37,6 +38,7 @@ const MOTIVO = {
 const normalizar = (s) => String(s == null ? '' : s).trim().toLowerCase();
 const centavos = (v) => Math.round((Number(v) || 0) * 100);
 const qtd = (v) => Number((Number(v) || 0).toFixed(6));
+const unidadeDaLinha = (l) => normalizarUnidadeDeCompra(l.unidade_compra) || '';
 
 /** `{ fornecedor_id, centavos, itens: Map<material_id, number[] ordenado> }` a partir de linhas e encargos. */
 function retrato(fornecedorId, linhas, encargos) {
@@ -44,9 +46,10 @@ function retrato(fornecedorId, linhas, encargos) {
   for (const l of linhas) {
     const k = String(l.material_id);
     if (!itens.has(k)) itens.set(k, []);
-    itens.get(k).push(qtd(l.quantidade));
+    // Etapa 330 (RN-330.06, B134): a quantidade vai com a unidade de compra — a mesma quantidade em outra unidade e outra quantidade.
+    itens.get(k).push(`${unidadeDaLinha(l)}|${qtd(l.quantidade)}`);
   }
-  for (const lista of itens.values()) lista.sort((a, b) => a - b);
+  for (const lista of itens.values()) lista.sort();
   return {
     fornecedor_id: fornecedorId == null || fornecedorId === '' ? null : Number(fornecedorId),
     centavos: centavos(calcularTotaisPedido(linhas, encargos).totais.total_geral),
@@ -57,7 +60,7 @@ function retrato(fornecedorId, linhas, encargos) {
 /** O retrato do GRAVADO, so quando o status gravado e de "aprovado ou depois" (os outros nao sao afetados). */
 async function retratoDoGravado(db, pedido, encargosGravados) {
   if (!STATUS_APROVADO_OU_DEPOIS.includes(normalizar(pedido.status))) return null;
-  const linhas = await dbAll(db, `SELECT material_id, quantidade, valor_unitario, ipi_percentual
+  const linhas = await dbAll(db, `SELECT material_id, quantidade, valor_unitario, ipi_percentual, unidade_compra
     FROM itens_pedido_compra WHERE pedido_id = ?`, [pedido.id]);
   return retrato(pedido.fornecedor_id, linhas, encargosGravados);
 }

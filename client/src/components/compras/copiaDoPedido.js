@@ -68,6 +68,9 @@ export function pedidoParaCopia(p) {
         ipi_percentual: Number(it.ipi_percentual) || 0,
         ncm: texto(it.ncm),
         peso_unitario: texto(it.peso_unitario),
+        // Etapa 330 (RN-330.08): a unidade de compra e o peso total vão como estão (a linha antiga ganha a do material no formulário).
+        unidade_compra: texto(it.unidade_compra),
+        peso_total: texto(it.peso_total),
         observacao: texto(it.observacao),
         os_texto: texto(it.os_texto),
         // Etapa 324 (RN-324.07): a divisao do item vem junto (a OS que fechou tira a divisao inteira, com aviso, na reposicao).

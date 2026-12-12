@@ -2174,6 +2174,11 @@ async function initSchemaUmaExecucao(db) {
     'os_texto TEXT',
     // Etapa 213 (RN-213.01): o codigo do fornecedor do cabecalho para este material, FOTO do vinculo (Etapa 212) no salvar.
     'codigo_fornecedor TEXT',
+    // Etapa 330 (RN-PC.19, B134): a UNIDADE DE COMPRA do item (kg, pc, m — rotulo pç), em que estao a quantidade e o preco, e o PESO
+    // TOTAL do item em kg. NULL em `unidade_compra` = linha do regime antigo (unidade do material, peso opcional). `unidade` continua
+    // a do estoque (a que o recebimento le); nao ha conversao no recebimento (limitacao declarada, letra D).
+    'unidade_compra TEXT',
+    'peso_total REAL',
   ];
   for (const col of itensPedidoCols) await safeAlter(db, `ALTER TABLE itens_pedido_compra ADD COLUMN ${col}`);
   // Indice em `pedido_id`: a tabela nao tinha NENHUM indice, e a partir desta etapa toda leitura

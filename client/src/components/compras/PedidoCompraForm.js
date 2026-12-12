@@ -159,6 +159,33 @@ const semQuantidade = (it) => !(Number(it.quantidade) > 0);
 const semPreco = (it) => !(Number(it.valor_unitario) > 0);
 
 /**
+ * Etapa 330 (RN-PC.19; RN-330.07, B134) — a UNIDADE DE COMPRA do item (kg, pç, m) e o PESO TOTAL (kg).
+ *
+ * Resposta do Compras (12/12/2026): há fornecedor que cobra por peça e peça comprada por metro, e o peso tem de ser informado mesmo
+ * assim. A quantidade e o preço são na unidade de compra (o subtotal continua quantidade × preço); item em kg tem peso = quantidade (a
+ * tela preenche e trava). A linha NOVA nasce com a unidade do material convertida (KG → kg, M → m, o resto → pç). A linha ANTIGA (do
+ * pedido gravado antes desta etapa, `unidade_compra` vazia) mostra a unidade antiga e o peso fica opcional até o comprador escolher
+ * kg, pç ou m. Item em pç ou m sem peso é RECUSA local, com a mesma literal do servidor (que também recusa).
+ */
+const UNIDADES_DE_COMPRA = [{ valor: 'kg', rotulo: 'kg' }, { valor: 'pc', rotulo: 'pç' }, { valor: 'm', rotulo: 'm' }];
+const LITERAL_ITENS_SEM_PESO = 'Itens sem peso: ';
+const LITERAL_INFORME_O_PESO = ' — informe o peso total (kg) de cada item.';
+const unidadeDeCompraDoMaterial = (unidade) => {
+  const u = String(unidade || '').trim().toLowerCase();
+  if (u === 'kg') return 'kg';
+  if (['m', 'mt', 'mts', 'metro', 'metros'].includes(u)) return 'm';
+  return 'pc';
+};
+const unidadeDeCompraGravada = (v) => {
+  const u = String(v || '').trim().toLowerCase();
+  if (u === 'pç') return 'pc';
+  return UNIDADES_DE_COMPRA.some((x) => x.valor === u) ? u : '';
+};
+const pesoTotalDaLinha = (it) => (it.unidade_compra === 'kg' ? it.quantidade : it.peso_total);
+const semPeso = (it) => it.unidade_compra !== '' && it.unidade_compra !== undefined && it.unidade_compra !== 'kg'
+  && !(Number(it.peso_total) > 0);
+
+/**
  * Etapa 39, onda de correção F4 — a faixa do pedido que JÁ TEVE RECEBIMENTO.
  *
  * O comprador preenchia o formulário inteiro de um pedido já recebido, clicava em "Salvar pedido"
@@ -277,6 +304,8 @@ const novaLinha = (dados) => ({
   chave: `linha-${(sequenciaLinha += 1)}`,
   // O documento por item (RN-39.01). `''` em NCM/peso é "o do material" — a tela não inventa 0.
   ipi_percentual: 0, ncm: '', peso_unitario: '', observacao: '',
+  // Etapa 330 (RN-330.07): `''` em `unidade_compra` = linha antiga (regime de antes); a linha nova recebe a do material.
+  unidade_compra: '', peso_total: '',
   // Etapa 193 (RN-193.07): a OS do item (só justificativa). `''` = sem OS. Etapa 312 (RN-312.03): é o número de uma OS
   // cadastrada, escolhido num `<select>`; `os_texto_gravado` é o que o pedido aberto já tinha no item (a OS digitada antiga
   // continua escolhível nele até salvar com outra).
@@ -670,6 +699,8 @@ const PedidoCompraForm = () => {
           unidade: params.get('unidade') || 'UN',
           quantidade: params.get('quantidade') || '1',
           valor_unitario: '',
+          // Etapa 330 (RN-330.07): a linha nova nasce com a unidade de compra do material.
+          unidade_compra: unidadeDeCompraDoMaterial(params.get('unidade') || 'UN'),
         })]);
         // Compras 30/10: NCM e peso também aqui. Não há porta de material por id no Compras; a Reposição manda o `codigo`, e a busca
         // por texto o encontra — só vale o material de MESMO id. Sem `codigo`, ou sem achar, fica `''` e o servidor completa ao salvar.
@@ -682,7 +713,8 @@ const PedidoCompraForm = () => {
               if (!vivoPre || !achado) return;
               // Etapa 308 (Fase 5): a Reposição não manda a unidade, e a linha nascia em UN — o material em KG perdia o Usar e o
               // aviso do último preço (unidade diferente). Sem `unidade` na URL, vale a do cadastro achado.
-              const unidadeDoCadastro = !params.get('unidade') && achado.unidade ? { unidade: achado.unidade } : {};
+              const unidadeDoCadastro = !params.get('unidade') && achado.unidade
+                ? { unidade: achado.unidade, unidade_compra: unidadeDeCompraDoMaterial(achado.unidade) } : {};
               setItens((atuais) => atuais.map((it) => {
                 if (Number(it.material_id) !== Number(materialParam)) return it;
                 // Etapa 323 (RN-323.03): o IPI do cadastro tambem aqui, se o material tem.
@@ -747,6 +779,9 @@ const PedidoCompraForm = () => {
           ncm: item.ncm == null ? '' : String(item.ncm),
           peso_unitario: item.peso_unitario == null ? '' : String(item.peso_unitario),
           observacao: item.observacao || '',
+          // Etapa 330 (RN-330.07): a linha antiga (sem unidade de compra gravada) fica `''` — regime de antes.
+          unidade_compra: unidadeDeCompraGravada(item.unidade_compra),
+          peso_total: item.peso_total == null ? '' : String(item.peso_total),
           os_texto: item.os_texto == null ? '' : String(item.os_texto),
           os_texto_gravado: item.os_texto == null ? '' : String(item.os_texto),
           codigo_fornecedor: item.codigo_fornecedor || '',
@@ -837,6 +872,8 @@ const PedidoCompraForm = () => {
       unidade: material.unidade || 'UN',
       quantidade: '1',
       valor_unitario: '',
+      // Etapa 330 (RN-330.07): a unidade de compra nasce da unidade do material (KG → kg, M → m, o resto → pç).
+      unidade_compra: unidadeDeCompraDoMaterial(material.unidade),
       // Etapa 323 (RN-323.03): o IPI do cadastro do material, quando ele tem; senao o IPI do pedido (como antes). `ipi_cadastro` so
       // mostra "do cadastro" na linha enquanto o item estiver com ele (nao vai para o servidor nem para o rascunho).
       ipi_percentual: ipiDoCadastro(material) ?? ipiPadrao,
@@ -920,6 +957,7 @@ const PedidoCompraForm = () => {
       material_id: it.material_id, codigo: it.codigo, descricao: it.descricao, unidade: it.unidade,
       quantidade: it.quantidade, valor_unitario: it.valor_unitario, ipi_percentual: it.ipi_percentual,
       ncm: it.ncm, peso_unitario: it.peso_unitario, observacao: it.observacao, os_texto: it.os_texto,
+      unidade_compra: it.unidade_compra, peso_total: it.peso_total, // Etapa 330 (RN-330.08)
       ...(estaDividido(it) ? { destinos: destinosParaGuardar(it.destinos) } : {}),
     })),
   };
@@ -1004,6 +1042,10 @@ const PedidoCompraForm = () => {
           ncm: textoOuVazio(it.ncm),
           peso_unitario: textoOuVazio(it.peso_unitario),
           observacao: textoOuVazio(it.observacao),
+          // Etapa 330 (RN-330.08): a cópia e o rascunho são pedido NOVO — a linha sem unidade de compra (de um pedido antigo) ganha a
+          // do material e passa a exigir o peso.
+          unidade_compra: unidadeDeCompraGravada(it.unidade_compra) || unidadeDeCompraDoMaterial(it.unidade),
+          peso_total: textoOuVazio(it.peso_total),
           os_texto: osOk && destinos.length === 0 ? os : '',
           destinos,
         });
@@ -1064,6 +1106,8 @@ const PedidoCompraForm = () => {
   const temItemSemPreco = itens.some(semPreco);
   const itensSemPreco = itens.filter(semPreco);
   const itensSemQuantidade = itens.filter(semQuantidade);
+  // Etapa 330 (RN-330.07): pç ou m sem peso total.
+  const itensSemPeso = itens.filter(semPeso);
   const fornecedorSel = fornecedores.find((f) => String(f.id) === String(fornecedorId)) || null;
   const ipiOpcoes = (opcoes.ipi_sugerido || []).map((v) => ({ valor: v, curto: ipiRotulo(v) }));
 
@@ -1129,6 +1173,11 @@ const PedidoCompraForm = () => {
       setErro(`${LITERAL_ITENS_SEM_QTD}${listaDeItens(itensSemQuantidade)}${LITERAL_QTD_MAIOR_QUE_ZERO}`);
       return;
     }
+    // Etapa 330 (RN-330.07): item em pç ou m sem peso total é recusado AQUI, com a literal do servidor (que nomeia os itens).
+    if (itensSemPeso.length > 0) {
+      setErro(`${LITERAL_ITENS_SEM_PESO}${listaDeItens(itensSemPeso)}${LITERAL_INFORME_O_PESO}`);
+      return;
+    }
     // Etapa 324 (RN-324.02/07): a divisão errada é recusada AQUI, com a literal do servidor (que diz qual item). Não chama o servidor.
     const problemaDivisao = itens.map((it) => problemaDaDivisao(it, rotuloDoItem(it))).find(Boolean);
     if (problemaDivisao) {
@@ -1154,6 +1203,9 @@ const PedidoCompraForm = () => {
         ipi_percentual: numeroOuZero(it.ipi_percentual),
         ncm: String(it.ncm || '').trim(),
         peso_unitario: pesoParaPayload(it.peso_unitario),
+        // Etapa 330 (RN-330.07): a unidade de compra (`null` = linha antiga) e o peso total; em kg o peso é a quantidade.
+        unidade_compra: it.unidade_compra || null,
+        peso_total: it.unidade_compra === 'kg' ? Number(it.quantidade) : pesoParaPayload(it.peso_total),
         observacao: it.observacao || '',
         // Etapa 193 (RN-193.07): sempre presente — o `PUT` substitui as linhas, entao a OS do item vai e volta com elas.
         os_texto: estaDividido(it) ? null : osDoItemParaPayload(it.os_texto),
@@ -1640,13 +1692,13 @@ const PedidoCompraForm = () => {
               <table className="data-table pedido-form-itens">
                 <thead>
                   <tr>
-                    <th>Código</th><th>Descrição</th><th>Unidade</th>
-                    <th>Quantidade</th><th>Valor unitário</th><th>Subtotal</th><th title="OS que justifica a compra deste item (opcional)">OS</th><th>Detalhes</th><th>Ações</th>
+                    <th>Código</th><th>Descrição</th><th title="Unidade em que se compra: a quantidade e o preço são nela">Unidade de compra</th>
+                    <th>Quantidade</th><th>Valor unitário</th><th title="Peso do item inteiro, em kg (em kg é a própria quantidade)">Peso total (kg)</th><th>Subtotal</th><th title="OS que justifica a compra deste item (opcional)">OS</th><th>Detalhes</th><th>Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {itens.length === 0 ? (
-                    <tr><td colSpan="9" className="no-data">Nenhum item adicionado</td></tr>
+                    <tr><td colSpan="10" className="no-data">Nenhum item adicionado</td></tr>
                   ) : itens.map((it, idx) => {
                     const aberto = Boolean(detalhesAbertos[it.chave]);
                     const linha = linhas[idx];
@@ -1655,7 +1707,19 @@ const PedidoCompraForm = () => {
                         <tr>
                           <CelulaCodigo item={it} codigos={codigosDoFornecedor} />
                           <td>{it.descricao || '-'}</td>
-                          <td>{it.unidade}</td>
+                          <td>
+                            {/* Etapa 330 (RN-330.07): kg, pç ou m; a linha antiga (sem unidade de compra) mostra a unidade de antes. */}
+                            <select
+                              data-testid={`unidade-compra-item-${it.material_id}`}
+                              className="pedido-form-input"
+                              disabled={soStatus}
+                              value={it.unidade_compra}
+                              onChange={(ev) => alterarItem(it.chave, 'unidade_compra', ev.target.value)}
+                            >
+                              {it.unidade_compra === '' && <option value="">{`${it.unidade} (antiga)`}</option>}
+                              {UNIDADES_DE_COMPRA.map((u) => <option key={u.valor} value={u.valor}>{u.rotulo}</option>)}
+                            </select>
+                          </td>
                           <td>
                             <input
                               data-testid={`qtd-item-${it.material_id}`}
@@ -1687,6 +1751,24 @@ const PedidoCompraForm = () => {
                               precos={ultimosPrecos}
                               travado={soStatus}
                               onUsar={(v) => alterarItem(it.chave, 'valor_unitario', v)}
+                            />
+                          </td>
+                          <td>
+                            {/* Etapa 330 (RN-330.07): em kg o peso é a quantidade (preenchido e travado); em pç ou m é obrigatório; na linha
+                                antiga, opcional. */}
+                            <input
+                              data-testid={`peso-total-item-${it.material_id}`}
+                              type="number"
+                              aria-invalid={!soStatus && semPeso(it)}
+                              className={!soStatus && semPeso(it) ? 'pedido-form-falta' : undefined}
+                              disabled={soStatus || it.unidade_compra === 'kg'}
+                              min="0"
+                              step="any"
+                              placeholder={it.unidade_compra === '' ? 'opcional' : 'kg'}
+                              title={it.unidade_compra === 'kg' ? 'Em kg o peso é a própria quantidade' : undefined}
+                              value={pesoTotalDaLinha(it)}
+                              onChange={(ev) => alterarItem(it.chave, 'peso_total', ev.target.value)}
+                              style={{ width: 90 }}
                             />
                           </td>
                           {/* O subtotal é o `valor_linha` do SERVIDOR; antes da primeira resposta
@@ -1766,7 +1848,7 @@ const PedidoCompraForm = () => {
                         </tr>
                         {aberto && (
                           <tr className="pedido-form-item-extra">
-                            <td colSpan="9">
+                            <td colSpan="10">
                               <Chips
                                 campo={`ipi-${it.material_id}`}
                                 label="IPI deste item"
@@ -1846,6 +1928,12 @@ const PedidoCompraForm = () => {
             {!soStatus && itensSemQuantidade.length > 0 && (
               <p data-testid="aviso-itens-sem-quantidade" style={{ color: '#c0392b' }}>
                 {`${LITERAL_ITENS_SEM_QTD}${listaDeItens(itensSemQuantidade)}${LITERAL_QTD_MAIOR_QUE_ZERO}`}
+              </p>
+            )}
+            {/* Etapa 330 (RN-330.07): pç ou m sem peso total — recusa no salvar, avisada antes. */}
+            {!soStatus && itensSemPeso.length > 0 && (
+              <p data-testid="aviso-itens-sem-peso" style={{ color: '#c0392b' }}>
+                {`${LITERAL_ITENS_SEM_PESO}${listaDeItens(itensSemPeso)}${LITERAL_INFORME_O_PESO}`}
               </p>
             )}
             {!soStatus && itensSemPreco.length > 0 && (

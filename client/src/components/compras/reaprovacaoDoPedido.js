@@ -18,6 +18,7 @@ const MOTIVO = {
 };
 
 const qtd = (v) => Number((Number(v) || 0).toFixed(6));
+const unidadeDaLinha = (it) => { const u = String(it.unidade_compra || '').trim().toLowerCase(); return u === 'pç' ? 'pc' : u; };
 const centavos = (v) => Math.round((Number(v) || 0) * 100);
 
 /** `{ fornecedor, centavos (null = desconhecido), itens: Map<material, quantidades ordenadas> }`. */
@@ -26,9 +27,10 @@ export function retratoDoPedido(fornecedorId, itens, totalGeral) {
   (itens || []).forEach((it) => {
     const k = String(it.material_id);
     if (!mapa.has(k)) mapa.set(k, []);
-    mapa.get(k).push(qtd(it.quantidade));
+    // Etapa 330 (RN-330.06): a quantidade vai com a unidade de compra (a mesma conta do servidor; `pç` gravado como `pc`).
+    mapa.get(k).push(`${unidadeDaLinha(it)}|${qtd(it.quantidade)}`);
   });
-  mapa.forEach((lista) => lista.sort((a, b) => a - b));
+  mapa.forEach((lista) => lista.sort());
   return {
     fornecedor: fornecedorId == null ? '' : String(fornecedorId),
     centavos: totalGeral == null ? null : centavos(totalGeral),

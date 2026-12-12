@@ -45,6 +45,7 @@
 const fs = require('fs');
 const path = require('path');
 const { calcularTotaisPedido } = require('./pedidoTotais');
+const { rotuloDaUnidadeDeCompra } = require('./unidadeDeCompra');
 
 const VAZIO = '—';
 
@@ -258,7 +259,10 @@ const codigoDoFornecedor = (item) => (item.codigo_fornecedor == null || String(i
   ? ''
   : `<div class="cod-fornecedor">Cód. fornecedor: ${texto(String(item.codigo_fornecedor).trim())}</div>`);
 
-function linhaItem(item, indice, comOs = false) {
+// Etapa 330 (RN-330.04, B134): a coluna Un mostra a unidade de compra (kg, pç, m); a linha antiga, sem ela, a unidade de antes.
+const unidadeDaLinha = (item) => rotuloDaUnidadeDeCompra(item.unidade_compra) || item.unidade;
+
+function linhaItem(item, indice, comOs = false, comPesoTotal = false) {
   const numero = numeroOuNulo(item.item_numero);
   const descricao = texto(item.descricao);
   const obs = item.observacao == null || String(item.observacao).trim() === ''
@@ -272,12 +276,12 @@ function linhaItem(item, indice, comOs = false) {
           <td class="c">${texto(osDoItem(item))}</td>` : ''}
           <td class="c">${texto(item.ncm)}</td>
           <td class="r">${formatarQuantidade(item.quantidade)}</td>
-          <td class="c">${texto(item.unidade)}</td>
+          <td class="c">${texto(unidadeDaLinha(item))}</td>
           <td class="r">${formatarUnitario(item.valor_unitario)}</td>
           <td class="r">${formatarValor(item.valor_linha)}</td>
           <td class="r">${formatarValor(item.ipi_percentual == null ? 0 : item.ipi_percentual)}</td>
           <td class="r">${formatarValor(item.ipi_linha == null ? 0 : item.ipi_linha)}</td>
-          <td class="r">${formatarValor(item.peso_unitario, 3)}</td>
+          <td class="r">${formatarValor(comPesoTotal ? item.peso_total : item.peso_unitario, 3)}</td>
         </tr>`;
 }
 
@@ -295,7 +299,10 @@ function ordenarItens(itens) {
 
 function blocoItens(itens) {
   const comOs = itens.some((i) => osDoItem(i) !== '');
-  const linhas = itens.map((item, indice) => linhaItem(item, indice, comOs)).join('');
+  // Etapa 330 (RN-330.04, B134): o pedido com alguma linha em unidade de compra mostra o PESO TOTAL do item; o pedido todo antigo
+  // continua com o peso unitario (reimprimir o documento ja emitido nao muda o que ele dizia).
+  const comPesoTotal = itens.some((i) => rotuloDaUnidadeDeCompra(i.unidade_compra) !== null);
+  const linhas = itens.map((item, indice) => linhaItem(item, indice, comOs, comPesoTotal)).join('');
   return `
     <section class="bloco">
       <h2>Itens do pedido</h2>
@@ -305,7 +312,7 @@ function blocoItens(itens) {
             <th class="c">It.</th><th>Material</th><th>Descrição / Observação</th>${comOs ? '<th class="c">OS</th>' : ''}<th class="c">NCM</th>
             <th class="r">Qtde.</th><th class="c">Un</th>
             <th class="r">Valor Unitário</th><th class="r">Valor Total</th><th class="r">% IPI</th><th class="r">Vl. IPI</th>
-            <th class="r">Peso Un (kg)</th>
+            <th class="r">${comPesoTotal ? 'Peso (kg)' : 'Peso Un (kg)'}</th>
           </tr>
         </thead>
         <tbody>${linhas || '\n        <tr><td colspan="11" class="c">—</td></tr>'}
