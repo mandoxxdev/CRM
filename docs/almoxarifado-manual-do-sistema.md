@@ -2162,6 +2162,10 @@ Só a **Nova Movimentação** (e, pela API, a transferência) escolhe da lista. 
 **Materiais**, o bloqueio e o desbloqueio, o inventário, o estorno, a não conformidade e a devolução continuam com o
 motivo digitado — ou com o texto que o próprio processo grava.
 
+**Onde contar.** O relatório **Movimentações por motivo** (21d) conta, por motivo da lista e por tipo, quantas
+movimentações houve; **Ajustes por motivo** e **Perdas por motivo** abrem os ajustes e as perdas (estas com valor), e o
+**Histórico de movimentações** filtra pelo motivo, linha a linha.
+
 ### 6.5 Movimentação vinculada — quando o sistema exige que o movimento cite um documento
 
 "Vínculo" é a amarração da movimentação a **Ordem de Serviço**, **Projeto** ou **Centro de Custo** — três campos de seleção na seção **Vínculo** do formulário (não é texto livre; existe também um campo "Referência (OS / NF)" que é livre e serve para anotação).
@@ -9190,6 +9194,32 @@ recorte** — os indicadores contam uma janela móvel até agora, e o histórico
 mais recentes e inclui materiais de clientes. Material inválido no filtro (pela API) é recusado com
 *"Parâmetro "material_id" deve ser um número inteiro positivo"*.
 
+### Movimentações por motivo
+
+No grupo **Movimentações**, visível para todo perfil com acesso ao módulo, com filtros opcionais **Data início**,
+**Data fim**, **Motivo (cadastro)** (uma lista com *"Todos"* e os motivos da lista 6.4b, inclusive os desativados) e
+**Material**. Responde "por que o material se mexeu": uma linha por **motivo** e **tipo** de movimentação, para todos os
+tipos que aceitam um motivo da lista (entradas, saídas, transferências, ajustes, perdas, retrabalho…):
+
+| Coluna | O que conta |
+|---|---|
+| **Motivo (id)** / **Motivo** | o motivo da lista, pelo **nome atual** — renomear junta as linhas antigas (o livro continua com o nome da época); desativado aparece com *"(desativado)"* |
+| **Tipo** / **Código do tipo** | o nome do tipo (*Saída para produção*, *Transferência*, *Perda*…, os mesmos nomes da tela Movimentações) e o código gravado |
+| **Lançamentos** | quantas movimentações |
+| **Materiais** | quantos materiais diferentes |
+| **Último em** | a movimentação mais recente da linha |
+
+Do maior número de lançamentos para o menor; empate, pelo nome do motivo e depois pelo código do tipo. **Só entram as
+movimentações em que se escolheu um motivo da lista**: as de motivo digitado e as que nascem de outros processos
+(requisições, recebimentos, inventário) ficam fora — mesmo quando o texto digitado é igual ao nome de um motivo — e
+continuam no **Histórico de movimentações**. Também ficam fora as movimentações estornadas, a linha do próprio estorno e os
+materiais de **clientes**; material inativado conta. A quantidade não é somada (cada material tem sua unidade). Com o mesmo
+filtro, a soma das linhas de ajuste de um motivo é o número **Ajustes** da linha *Cadastro* desse motivo em **Ajustes por
+motivo**, e a linha de *Perda* é o número **Lançamentos** de **Perdas por motivo**. As datas comparam o dia no horário de
+Brasília. Motivo ou material inválidos no filtro (pela API) são recusados com *"Parâmetro "motivo_id" deve ser um número
+inteiro positivo"* / *"Parâmetro "material_id" deve ser um número inteiro positivo"*. Exporta para planilha com as mesmas
+colunas.
+
 ### Perdas por motivo
 
 No grupo **Gestão**, visível só para os perfis **Administrador**, **Gestor** e **Compras** (para os outros
@@ -9444,7 +9474,7 @@ O sistema guarda o instante de cada registro no horário universal (três horas 
 - **O dia** de um registro é o de Brasília no filtro *De*/*Até* da lista de **Movimentações** e em toda a **Fábrica** (seção da Fábrica,
   acima): uma movimentação ou um apontamento às 22h30 de 19/10 entra no dia 19.
 - Um registro que guarda **só a data** (a presença, o prazo de uma ordem de produção) é comparado com o *hoje* de Brasília.
-- **Os relatórios do Almoxarifado** (seção 21d: *Consumo por O.S.*, *Histórico de movimentações*, *Ajustes por motivo*, *Perdas por
+- **Os relatórios do Almoxarifado** (seção 21d: *Consumo por O.S.*, *Histórico de movimentações*, *Movimentações por motivo*, *Ajustes por motivo*, *Perdas por
   motivo*, *Materiais mais consumidos*, *Consumo por período*, *Sucata (financeiro)* — o lançamento e a venda —, *Custo por projeto*,
   *Qualidade de fornecedores*), a planilha exportada, o indicador *Requisições no prazo* e o **Dashboard** (*Movimentações Hoje*, o gráfico
   dos últimos 7 dias e o período dos quadros de consumo) também contam o dia de **Brasília**: a lista das Movimentações e o *Histórico de

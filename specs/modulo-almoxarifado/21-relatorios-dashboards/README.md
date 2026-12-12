@@ -1,5 +1,6 @@
 # 21 — Relatórios, Dashboards e Indicadores
 
+> **+ Etapa 340 (2026-12-12, `03e35692`): a chave `movimentacoes-por-motivo` — por motivo do cadastro e tipo, todos os tipos (o item da feature 01; B1716, B1717); o registro passa a 27 chaves** — seção "Etapa 340", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 300 (2026-12-01, `58ae0492`): o estorno de um Ajuste que não mudou o total mostra **0** (não o total copiado) no *Histórico de movimentações* (tela e planilha) e no cartão *Últimas movimentações* (D (298) 2; B1704)** — seção "Etapa 300", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 297 (2026-12-01, `d83f3884`, Fase 5 `7249adca`): o *Histórico de movimentações* (tela e planilha) com o nome do tipo na coluna *Tipo*, o código na coluna nova *Código do tipo* e o filtro *Tipo de movimento (nome ou código)* (D (296) 1; B1701; C573)** — seção "Etapa 297", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 296 (2026-12-01, `e72b6649`, `98b0140d`): o *Histórico de movimentações* (tela e planilha) com a *Quantidade* pela régua das telas (no Ajuste, quanto mudou) e a coluna *Saldo antes*; o cartão *Últimas movimentações* com o selo ESTORNADA, o nome dos tipos e a vírgula (D (295) 1 e 2; B1700)** — seção "Etapa 296", no fim; o status não muda (🟡: previsto × realizado).
@@ -387,3 +388,18 @@ Fase 5). Fecha o **D (225)**. Só leitura: nenhuma rota, banco, trava ou perfil 
 - [x] **RN-300.04** — a paridade das duas réguas com os casos de ESTORNO, e do `numeroPtBr`/`numeroPtBrFixo` — `58ae0492`.
 - Esta seção corrige a da Etapa 296, que dizia *"o estorno de um Ajuste, o que o estorno mudou"*: **estava incompleta** — valia para o Ajuste que mudou o total; o do Ajuste parado saía com o total copiado até aqui (era a D (296) 5).
 - Testes: `estornoDoAjusteParado.api.test.js` (8), `AlmoxarifadoDashboardEstornadaETipos.test.js` (Jest, +1).
+
+## Etapa 340 (2026-12-12) — Movimentações por motivo
+
+- Plano: `docs/superpowers/plans/2026-12-12-almoxarifado-etapa340-movimentacoes-por-motivo.md` (B1716, B1717; D (340)). O status não muda (🟡: falta só previsto × realizado).
+- [x] **RN-340.01** — `movimentacoes-por-motivo`: lançamentos com `motivo_id`, `cancelado = 0`, sem `ESTORNO`; uma linha por motivo × tipo com `lancamentos`, `materiais`, `ultimo_em` — `03e35692`.
+- [x] **RN-340.02** — o motivo pelo nome atual, *" (desativado)"*, *"Motivo #id"* (a régua dos irmãos) — `03e35692`.
+- [x] **RN-340.03** — sem motivo do cadastro não entra (B1716) — `03e35692`.
+- [x] **RN-340.04** — material de cliente fora, inativado conta (B1717) — `03e35692`.
+- [x] **RN-340.05** — filtros `data_inicio`/`data_fim` (dia de Brasília), `motivo_id` (select do cadastro com os desativados), `material_id`; 400 *"Parâmetro "motivo_id" deve ser um número inteiro positivo"* / idem `material_id` — `03e35692`.
+- [x] **RN-340.06** — sem gate (`acao: null`), exportável; a planilha com as colunas do registro — `03e35692`.
+- [x] **RN-340.07** — colunas *Motivo (id)*, *Motivo*, *Tipo* (`tipo_nome`, montada em JS pela lista única), *Código do tipo*, *Lançamentos*, *Materiais*, *Último em*; ordem lançamentos desc, motivo, tipo — `03e35692`.
+- [x] **RN-340.08** — paridade com `ajustes-por-motivo` (linha *Cadastro*) e `perdas-por-motivo`, provada pela rota (v2 + `/cancelar`) — `03e35692`.
+- [ ] **Fora (D (340)):** gráfico (a tela não desenha gráfico em relatório nenhum); soma de quantidade e valor; motivo digitado e movimentos de outros processos.
+- A tela não mudou: `RelatoriosAlmoxarifado` monta a chave nova pela lista. O registro tem **27** chaves (`relatoriosRegistro` 26 → 27; `tipo_nome` em `COLUNAS_MONTADAS_EM_JS`).
+- Testes: `relatorioMovimentacoesPorMotivo.api.test.js` (8), `relatoriosRegistro.api.test.js` (20).

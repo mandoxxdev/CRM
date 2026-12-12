@@ -5,7 +5,12 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-12 (Etapa 339 do Compras · antes, Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-12 (Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+>
+> **12/12/2026: Etapa 340 — relatório novo *Movimentações por motivo*.** Em **Relatórios → Movimentações**, para cada motivo da lista e cada
+> tipo de movimentação: quantas movimentações, quantos materiais diferentes e a última, com filtros de período, motivo e material, e planilha. Só
+> entram as movimentações com motivo **da lista** (a de motivo digitado fica no *Histórico*). Roteiro na seção "Etapa 340" abaixo; regras no
+> documento de novidades (Etapa 340, B1716, B1717); manual 21d e 6.4b. **Próxima:** fim do plano da 340.
 >
 > **12/12/2026: Etapa 339 (Compras) — quase nada muda no Almoxarifado.** O pedido **gerado da cotação** e o **importado de planilha** passam
 > a nascer com a **unidade de compra** sugerida pela unidade do material (KG → kg, M/MT → m, o resto → pç). Para quem recebe: a unidade
@@ -7816,6 +7821,34 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 340 — Relatório novo: Movimentações por motivo (ENTREGUE — 2026-12-12)
+
+**Em uma frase:** a tela de **Relatórios** ganha **Movimentações por motivo** — para cada motivo da lista e cada tipo de movimentação, quantas
+movimentações houve, quantos materiais diferentes e a data da última, com filtros e planilha.
+
+| Antes | Agora |
+|---|---|
+| Por motivo, só *Ajustes por motivo* e *Perdas por motivo* (esta só para perfis de gestão) | **Movimentações por motivo**, no grupo **Movimentações**, para todo perfil, com todos os tipos que aceitam motivo da lista |
+| Saída, transferência ou entrada com motivo: contar à mão no *Histórico de movimentações* | Uma linha por motivo e tipo, com *Lançamentos*, *Materiais* e *Último em* |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Entre como **administrador**. **Almoxarifado → Configurações → aba "Motivos de Movimentação" → Novo Motivo**: *Avaria*, valendo para **PERDA**,
+   **SAIDA** e **TRANSFERENCIA**.
+2. Num material com saldo, em **Movimentações → Nova Movimentação**: duas **Perdas** de 1 com o motivo *Avaria* da lista; uma **Saída** de 1 com
+   *Avaria*; uma **Saída** de 1 com *"Outro (digitar)"* e o texto *Avaria*.
+3. **Relatórios → Movimentações → Movimentações por motivo → Gerar**. **Confira:** *Avaria* / *Perda* com **Lançamentos 2** em cima e *Avaria* /
+   *Saída* com **1** embaixo; a saída digitada **não** aparece.
+4. **Exportar** → a planilha tem as colunas *Motivo (id)*, *Motivo*, *Tipo*, *Código do tipo*, *Lançamentos*, *Materiais*, *Último em*.
+5. Estorne uma das perdas (tela **Movimentações**) e gere de novo → *Perda* com **1**; a linha do estorno não aparece.
+6. Abra **Perdas por motivo** com o mesmo filtro → *Avaria* com **Lançamentos 1** (o mesmo número).
+7. Escolha *Avaria* em **Motivo (cadastro)** e um período sem movimentação → a tabela vazia; limpe o período → as linhas voltam.
+8. Entre como **almoxarife** → o relatório aparece na lista e abre.
+
+**O que a etapa não cobre:** gráfico (os relatórios são tabela e planilha); soma de quantidades e valor (o valor das perdas está em *Perdas por
+motivo*); movimentações de motivo digitado e as que nascem de requisição, recebimento e inventário — limitação **D (340)** e decisão **B1716** do
+documento de novidades.
 
 ## Etapa 326 — A janela de entrega não sugere a série de um lote que outro item da mesma entrega esvazia (ENTREGUE — 2026-12-10)
 

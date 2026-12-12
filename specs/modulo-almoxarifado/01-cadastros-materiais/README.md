@@ -1,5 +1,7 @@
 # 01 — Cadastros de Materiais
 
+> **+ Etapa 340 (2026-12-12, `03e35692`; B1716, B1717): o relatório *Movimentações por motivo* — o item "movimentações por motivo" do checklist dos motivos (que estava incompleto: ajustes e perdas já tinham relatório).** O status não muda (🟡: falta o de antes — os itens 24 a 26 da estimativa de 18/11 e os abertos da spec).
+
 > **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): inativar com saldo (*"o saldo físico é 2,5 (bloqueado 0,5)"*) e ligar ou desligar o controle por lote e por série (*"há 0,3 sem lote atribuído"*, *"o físico é 0,4"*) com vírgula (D (301) 2).** Continua 🟡 pelo que já faltava.
 
 > **⚠️ Regra permanente (12/11/2026, pedido do setor de Compras): cadastro é do Compras; o Almoxarifado só movimenta.**
@@ -134,7 +136,11 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
     estão na rota genérica; DESBLOQUEIO colidiria com o rótulo da liberação por NC);
   - [ ] regra própria por motivo de ajuste (ex.: dupla aprovação por motivo) — feature 06;
   - [ ] migrar o texto livre antigo para o cadastro — não, como nas categorias (consulta A6);
-  - [ ] indicador/gráfico "movimentações por motivo" — o mínimo foi a coluna e o filtro.
+  - [x] indicador "movimentações por motivo" — **feito na Etapa 340 (2026-12-12, `03e35692`)**: a chave `movimentacoes-por-motivo`
+    do registro de relatórios (grupo Movimentações, sem gate): por motivo **do cadastro** e tipo, lançamentos, materiais e o último, com filtros
+    de período, motivo e material, e planilha (B1716, B1717). Gráfico não (a tela de Relatórios não desenha gráfico — D (340) 1). *Esta linha
+    dizia "o mínimo foi a coluna e o filtro" e **estava incompleta** desde a Etapa 67: os ajustes (`ajustes-por-motivo`, Etapa 67) e as perdas
+    (`perdas-por-motivo`, Etapa 129) já tinham relatório por motivo; faltavam os outros tipos.*
 - [ ] Tipos de documento · transportadoras
 - [ ] Grupos de e-mail (parcial em `configuracoes_almoxarifado`) · regras de aprovação (feature 06)
 

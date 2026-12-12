@@ -11,7 +11,9 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-12):** a Etapa 338 do **Compras** mexeu no Almoxarifado: no **recebimento pelo pedido**, a linha do
+> **Onde o desenvolvimento está (2026-12-12):** **Etapa 340 fechada** (**relatório novo *Movimentações por motivo*: por motivo da lista e tipo,
+> quantas movimentações, quantos materiais e a última, com filtros e planilha** — feature 01, o item dos motivos que faltava; decisões **B1716** e
+> **B1717**; limitação **D (340)**; verificação **F (340)**; sem consulta antes do deploy). **Próxima:** fim do plano da 340. Antes, a Etapa 338 do **Compras** mexeu no Almoxarifado: no **recebimento pelo pedido**, a linha do
 > item comprado numa unidade diferente da do estoque avisa *"Comprado em kg (350 kg) — o estoque conta em PC: confira a quantidade em PC antes
 > de salvar."* — não bloqueia e não converte (**B1715**; detalhes em `docs/compras-novidades-por-etapa.md`, Etapa 338 e B142; manual 14.1).
 > Antes, a Etapa 337 do **Compras** mexeu no Almoxarifado: a **chegada da nota** e o **Ajustar** da
@@ -5081,7 +5083,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16088,6 +16090,19 @@ recusado porque o instrumento não mede (situação, calibração vencida, ou *"
 busca os instrumentos de novo e devolve para *"— sem instrumento —"* a linha cujo instrumento sumiu ou não mede mais; o valor digitado fica.
 **Descartado:** só o aviso (o instrumento continuaria oferecido sem motivo, e o Salvar seguinte tomaria a mesma recusa). **Reversível.** `3f259dae`.
 
+**B1716 (NOVA, da Etapa 340; decisão do agente) — o relatório *Movimentações por motivo* conta só as movimentações com motivo da lista.**
+O relatório novo (grupo **Movimentações**) agrupa por motivo **do cadastro** e tipo; a movimentação de motivo digitado, e as que nascem de
+requisição, recebimento e inventário, **não entram** — nem num balde *"Sem motivo do cadastro"*. **Descartado:** o balde dos irmãos (*Ajustes por
+motivo* e *Perdas por motivo* têm): aqui ele juntaria toda saída de requisição e toda entrada de nota numa linha enorme que afoga os motivos; quem
+quer o texto livre tem o *Histórico de movimentações*. **Reversível** (uma condição no relatório, como nos irmãos). `03e35692`.
+
+**B1717 (NOVA, da Etapa 340; decisão do agente) — no *Movimentações por motivo*, material de cliente fica fora e o inativado conta; sem
+restrição de perfil.** É a régua de *Ajustes por motivo* e *Perdas por motivo*: assim, no mesmo filtro, as linhas de ajuste de um motivo somam o
+**Ajustes** da linha *Cadastro* desse motivo, e a linha de *Perda*, o **Lançamentos** de *Perdas por motivo* (provado pela rota). Aberto a todo
+perfil com acesso ao módulo, como *Ajustes por motivo* e o *Histórico*, que já mostram os mesmos lançamentos; não tem valor em dinheiro.
+**Descartado:** contar o material de cliente (quebraria a paridade com os irmãos; o *Histórico* o inclui) e fechar ao perfil de gestão (as mesmas
+linhas já estão abertas no *Histórico*). **Reversível.** `03e35692`.
+
 **B1715 (NOVA, da Etapa 338 do Compras; decisão do agente) — o recebimento pelo pedido avisa quando o item foi comprado numa unidade
 diferente da do estoque.** Mexe só na leitura: a rota de itens do pedido no recebimento (`GET /recebimentos-aux/pedidos-compra/:id/itens`,
 só `auth`, como antes) passa a devolver `unidade_compra`, `peso_total`, `unidade_estoque` (a do material agora) e `unidade_difere`, e a
@@ -23006,6 +23021,10 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cada peça): recusa a mais, nunca peça presa saindo (revisão do plano). (2) O detalhe da requisição e a Fila só descontam do entregável o lote
   impedido: no caso da prateleira bloqueada com o lote separado para outra requisição, podem mostrar como entregável o que a entrega agora recusa
   (a recusa diz o que fazer; nada sai). *(O item 2 foi resolvido na Etapa 274, **B1654**.)*
+- **(340) O *Movimentações por motivo*, o que ficou de fora.** (1) Não há gráfico: o relatório é a tabela e a planilha (a tela de Relatórios não
+  desenha gráfico em nenhum relatório). (2) A quantidade não é somada (unidades diferentes) e não há valor em dinheiro — o valor das perdas está no
+  *Perdas por motivo*. (3) As movimentações de motivo digitado e as que nascem de outros processos não entram (**B1716**). (4) Nenhum clique foi dado
+  (**F (340)**).
 - **(326) A série de lote esvaziado na mesma entrega, o que ficou de fora.** (1) A janela só conta os itens acima que saem pelo lote das séries no
   automático: o item acima com **Sai de** numa prateleira escolhida, ou com a parte da separação (que sai da prateleira da separação), não apaga a
   série no item de baixo — a entrega continua recusando antes de tirar qualquer peça, como antes. Não medido quantas vezes isso acontece. (2) A
@@ -24990,6 +25009,10 @@ salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consid
   painel, a opção de lote, a sugestão de destino, a janela do estorno e o aviso *"reaberto: faltam"* da tela Movimentações. Suítes medidas: tela
   **285 suítes / 3597 testes**, build sem aviso; o servidor não mudou (o teste que lê a régua da tela no servidor, 8/0). Vale 5 minutos: o roteiro
   da Etapa 298 no guia.
+
+**(340) Nenhum clique foi dado.** O relatório foi provado pela rota (as linhas por motivo e tipo, os filtros, a recusa, a planilha, a lista para
+almoxarife e sem perfil, e a paridade com *Ajustes por motivo* e *Perdas por motivo* depois de uma perda estornada); a tela de Relatórios não mudou
+— monta o relatório novo pela lista do servidor. Vale 5 minutos: o roteiro da Etapa 340 no guia.
 
 **(326) Nenhum clique foi dado.** A janela foi provada pelo teste da tela (as séries apagadas, o motivo, a frase, a trava do Confirmar e o que a janela
 manda), e a lista de séries e a recusa da entrega pela rota. Vale 5 minutos: o roteiro da Etapa 326 no guia.
@@ -48845,6 +48868,53 @@ apagado.
 - A situação das prateleiras é a da hora em que a lista de séries foi carregada (ao abrir a janela, ou ao recarregar depois de uma recusa), como antes.
 - Nenhum clique foi dado — **F (326)**.
 
+## Etapa 340 — Relatório novo: Movimentações por motivo (2026-12-12)
+
+Escolhida pelo mapa do almoxarifado (feature 01, o item dos motivos que faltava: *"indicador 'movimentações por motivo'"*). A lista de motivos
+existe para responder "quanto saiu por avaria este mês?", mas até aqui só os **ajustes** e as **perdas** tinham relatório por motivo; uma saída
+para produção, uma transferência ou uma entrada manual com motivo da lista só apareciam linha a linha, no *Histórico de movimentações*. Agora a tela
+de **Relatórios** tem **Movimentações por motivo**: para cada motivo da lista e cada tipo, quantas movimentações, quantos materiais diferentes e a
+data da última, com filtro de período, motivo e material, e planilha. Decisões do agente: **B1716** e **B1717**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Por motivo, só *Ajustes por motivo* (só ajustes) e *Perdas por motivo* (só perdas, perfis de gestão) | **Movimentações por motivo**, no grupo **Movimentações**, para todo perfil: todos os tipos que aceitam motivo da lista |
+| Saída, transferência ou entrada com motivo: contar à mão no *Histórico* (500 linhas, uma por movimentação) | Uma linha por motivo e tipo, com *Lançamentos*, *Materiais* e *Último em*, da maior para a menor |
+| — | Filtros *Data início*, *Data fim*, *Motivo (cadastro)* (com os desativados) e *Material*; **Exportar** em planilha com as mesmas colunas |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. Em **Almoxarifado → Configurações → aba "Motivos de Movimentação"**, crie o motivo *Avaria* valendo para **PERDA**,
+**SAIDA** e **TRANSFERENCIA**. Num material com saldo, faça em **Movimentações → Nova Movimentação**: duas **Perdas** de 1 com o motivo *Avaria*
+da lista, uma **Saída** de 1 com *Avaria* e uma **Saída** de 1 com *"Outro (digitar)"* e o texto *Avaria*.
+
+**1. Uma linha por motivo e tipo (RN-340.01, RN-340.07).** **Relatórios → Movimentações → Movimentações por motivo → Gerar**. Aparecem *Avaria* /
+*Perda* com **Lançamentos 2** e *Avaria* / *Saída* com **1** (a perda primeiro: mais lançamentos). A coluna *Tipo* traz o nome e *Código do tipo*
+o código. A saída digitada **não** aparece, mesmo com o mesmo texto (RN-340.03, **B1716**).
+
+**2. O estorno sai (RN-340.01).** Em **Movimentações**, estorne uma das perdas → gere de novo: *Avaria* / *Perda* com **1**; a linha do estorno não
+aparece.
+
+**3. Renomear junta, desativar marca (RN-340.02).** Renomeie *Avaria* para *Avaria no manuseio* e desative → gere: as linhas antigas aparecem como
+*"Avaria no manuseio (desativado)"*.
+
+**4. Os filtros e a recusa (RN-340.05).** Escolha o motivo em *Motivo (cadastro)* → só as linhas dele. Um período sem movimentação → a tabela vazia.
+Pela API, `?motivo_id=abc` → *"Parâmetro "motivo_id" deve ser um número inteiro positivo"* (e o mesmo para `material_id`).
+
+**5. Bate com os irmãos (RN-340.08, B1717).** No mesmo filtro, *Perdas por motivo* mostra *Avaria* com **Lançamentos 1** — o mesmo número da linha
+*Perda* aqui. Um material de cliente com movimentação de motivo da lista não entra (como nos dois irmãos).
+
+**6. Todo perfil (RN-340.06).** Com um almoxarife (ou um usuário sem perfil do almoxarifado), o relatório aparece na lista e abre.
+
+### O que esta etapa NÃO cobre
+
+- Gráfico: o relatório é tabela e planilha, como todos os outros — **D (340)** 1.
+- Soma de quantidades (unidades diferentes) e valor em dinheiro (está no *Perdas por motivo*) — **D (340)** 2.
+- Movimentações de motivo digitado e as que nascem de outros processos — **B1716**, **D (340)** 3.
+- Nenhum clique foi dado — **F (340)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -48852,6 +48922,11 @@ apagado.
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 340 entregue (2026-12-12):** **relatório novo *Movimentações por motivo*** (grupo Movimentações, todo perfil): por motivo da lista e
+  tipo, quantas movimentações, quantos materiais diferentes e a última; filtros de período, motivo e material; planilha (feature 01, o item
+  *"movimentações por motivo"* dos motivos da Etapa 66). Commits `066860ec` (estimativa), `03e35692` e o fechamento. **O que é seu:** a
+  **B1716** e a **B1717** (reversíveis); a limitação **(340)** em D e a verificação **(340)** em F. Sem consulta antes do deploy. **Próxima:** fim do
+  plano da 340.
 - **Etapa 326 entregue (2026-12-10):** **a janela de entrega apaga a série de um lote cujas peças em prateleira livre já saem por um item acima
   da mesma entrega, e trava o Confirmar com ela marcada** (item 4 da estimativa de 09/12; **D (289)** 2 resolvida em parte). Commits `f5ec6acf` e o
   fechamento. **O que é seu:** a **B1708** (reversível); a limitação **(326)** em D e a verificação **(326)** em F. Sem consulta antes do deploy.
