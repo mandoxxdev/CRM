@@ -1,0 +1,9 @@
+*Planejamento — desfazer a entrada de um item já pedido pela requisição*
+_12/12/2026_
+
+*1. Desfazer a entrada depois que a requisição aprovada já ficou com o material*
+Quando a requisição de uma OS ou de um departamento é aprovada, ela fica com o material que estava reservado para o destino. Hoje, se a entrada daquela nota precisa ser desfeita depois disso, o sistema recusa e pede para liberar as reservas na mão. Com a mudança, desfazer a entrada solta só a parte daquela nota e a requisição volta a esperar o material.
+Tempo estimado: *1h30*
+
+*Total estimado: 1h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
