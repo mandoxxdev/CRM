@@ -4543,7 +4543,8 @@ material **hoje**.
   outra: UN, PC, PAR, CX, L, G, M²…), e o aviso aparece quando a unidade de compra não é dessa família. Exemplos: estoque PC comprado em kg,
   estoque KG comprado em pç ou m, estoque M comprado em kg, estoque G comprado em kg, estoque M² comprado em m.
 - **Quando não aparece:** a unidade de compra é da mesma família (UN, PC, PAR, CX… comprados em pç; KG em kg; M ou MT em m); o item foi
-  lançado sem unidade de compra (pedido antigo, gerado de cotação ou importado de planilha); ou o recebimento é por nota fiscal, sem pedido.
+  lançado sem unidade de compra (pedido antigo); ou o recebimento é por nota fiscal, sem pedido. O pedido gerado de cotação ou importado de
+  planilha nasce com a unidade sugerida, que é sempre da mesma família da unidade do estoque — só avisa se o comprador trocar a unidade.
 - **É só um aviso:** ele **não bloqueia** o salvar e **não converte** nada. O campo continua sugerindo o saldo do pedido na unidade da linha,
   e quem recebe digita a quantidade que realmente chegou **na unidade do estoque** (ex.: as peças da chapa, não os quilos).
 
@@ -5077,7 +5078,11 @@ entra com a unidade do material (material em KG → kg; em M → m; o resto → 
 abaixo dos itens, *"Itens sem peso: ⟨códigos⟩ — informe o peso total (kg) de cada item."*; salvar assim é recusado com a mesma frase.
 **Pedido antigo** (salvo antes desta mudança): o item mostra a unidade de antes, com *(antiga)* na lista (ex.: *KG (antiga)*), e o peso
 fica **opcional** — salvar sem mexer continua valendo. Escolhendo kg, pç ou m na linha antiga, ela passa a seguir a regra nova. O pedido
-gerado de uma cotação e o importado de planilha também nascem com os itens no jeito antigo. A unidade do **estoque** do material não muda:
+gerado de uma cotação (14c.9) e o importado de planilha (14b.6) nascem com a unidade de compra **sugerida** pela unidade do material (a
+mesma regra do item novo: KG → kg, com o peso igual à quantidade; M, MT, MTS, METRO ou METROS → m; o resto → pç) e, em pç ou m, com o peso
+**vazio** — a cotação e a planilha não trazem peso. Eles são gravados assim mesmo; o peso passa a ser exigido quando o pedido é salvo pela
+tela de edição (*"Itens sem peso: ⟨códigos⟩ — informe o peso total (kg) de cada item."*). Aprovar pela lista não exige o peso, e informar
+o peso depois, sem trocar a unidade, não devolve o pedido aprovado para aprovação. A unidade do **estoque** do material não muda:
 o recebimento (14) continua contando na unidade do material, sem converter (comprado em kg e estocado em peça, a linha do recebimento avisa
 e pede para conferir a quantidade na unidade do estoque — 14.1c). Trocar a unidade de compra de um pedido *Aprovado* conta como mudança de quantidade e o devolve para aprovação (14b.4d).
 
@@ -5543,6 +5548,10 @@ aceitas:
 **Coluna com outro nome não é lida.** Uma planilha cuja coluna de código se chame `Material` ou
 `Item` tem **todas** as linhas recusadas. O caminho seguro é partir do **Exportar Excel** da própria
 aba Pedidos (14b.7), cujo cabeçalho é exatamente o que a importação lê.
+
+**Unidade de compra e peso.** A planilha não tem coluna de unidade de compra nem de peso: cada linha importada nasce com a unidade de compra
+sugerida pela unidade do material (KG → kg, com o peso igual à quantidade; M/MT/METRO → m; o resto → pç) e, em pç ou m, com o peso vazio.
+Nenhuma linha é recusada por falta de peso; o peso passa a ser exigido quando o pedido é salvo pela tela de edição (14b).
 
 **O fornecedor é resolvido linha por linha, e nenhuma linha herda o fornecedor de outra.** Ele é
 reconhecido pelo **CNPJ** (ignorando ponto, barra, traço e espaço), pela **razão social** exata
@@ -6013,6 +6022,11 @@ quantidade e valor unitário — e por isso o código, a descrição e a unidade
 pelo sistema (`000123`), **Data do pedido = hoje**, **Previsão de entrega vazia** e **Status
 Pendente**. A tela de edição abre justamente para você preencher a previsão e conferir o resto; o
 pedido **já está gravado** quando ela abre — fechar sem salvar não o desfaz.
+
+**Unidade de compra e peso do pedido gerado.** A cotação não tem unidade de compra nem peso; cada linha do pedido nasce com a unidade de
+compra sugerida pela unidade do material (KG → kg, com o peso igual à quantidade; M/MT/METRO → m; o resto → pç) e, em pç ou m, com o
+**Peso total (kg)** vazio. Para salvar o pedido pela tela de edição é preciso informar esse peso (14b, *"Itens sem peso: ⟨códigos⟩ —
+informe o peso total (kg) de cada item."*). O documento do pedido sai com a coluna **Peso (kg)**, com *—* onde o peso ainda não foi informado.
 
 **O que acontece com a cotação:** ela passa a apontar para o pedido — a coluna **Pedido** mostra o
 `000123` —, o status vira **Aprovado** (gerar o pedido **é** aprovar a cotação) e o botão **Gerar

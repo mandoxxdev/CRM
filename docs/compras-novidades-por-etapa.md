@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 338 concluída:** no **recebimento pelo pedido**, a linha do item comprado numa unidade
+> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 339 concluída:** o pedido **gerado da cotação** e o **importado de planilha** nascem
+> com a **unidade de compra** sugerida pela unidade do material (KG → kg, M → m, o resto → pç); em pç ou m o peso fica vazio e é pedido ao
+> salvar pela tela (B143). Não resta pendência do Compras fora do que espera resposta (D-330 conversão, D-338, D-339 e o nº de série/controle,
+> linha 9 do mapa). Antes: **2026-12-12 — Etapa 338 concluída:** no **recebimento pelo pedido**, a linha do item comprado numa unidade
 > diferente da do estoque (ex.: chapa estocada em peça comprada em 350 kg) mostra *"Comprado em kg (350 kg) — o estoque conta em PC: confira a
 > quantidade em PC antes de salvar."* — não bloqueia e não converte (B142; a conversão continua na D-330). Próximo: o pedido gerado da
 > cotação e o importado de planilha nascerem com a unidade de compra (a outra metade da D-330). Antes: **2026-12-12 — Etapa 337 concluída:** a **chegada da nota** e o **Ajustar** da separação passam a contar a
@@ -1273,6 +1276,22 @@
   `b7db8a77`, `3a4e0e3b`. **Não verificado:** o build de produção do client (`CI=true npx react-scripts build`) foi interrompido por falta de
   memória na máquina, antes de terminar e sem erro; o Jest completo passou (302/302). Rodar o build antes do deploy. **Atualizado depois do fechamento (`344334b5`):** rodado de novo,
   sozinho na máquina, o build terminou sem erro.
+- **B143 — 12/12/2026 (Etapa 339): o pedido gerado da cotação e o importado de planilha nascem com a unidade de compra — o que foi
+  escolhido.** A segunda pergunta da D-330 ("cotação e planilha devem exigir unidade de compra e peso?") não teve resposta; seguiu-se o
+  caminho reversível sugerido no plano da 338. (1) **Unidade sugerida**, a mesma da tela do pedido e da régua do aviso da 338: KG → kg (peso
+  = quantidade); M, MT, MTS, METRO, METROS → m; qualquer outra (UN, PC, CX, PAR…) → pç. (2) **pç e m nascem sem peso e sem recusa** só
+  nesses dois caminhos — a isenção é passada pelo próprio sistema ao criar o pedido, **nunca** por um campo que alguém possa mandar; o
+  salvar da tela (novo e edição) continua recusando com *"Itens sem peso: ⟨códigos⟩ — informe o peso total (kg) de cada item."*.
+  **Consequência:** o pedido gerado/importado com item em pç ou m **não salva pela tela de edição até alguém informar o peso** (antes
+  salvava, porque nascia no jeito antigo). Aprovar pela lista não exige o peso. (3) **Reaprovação não dispara**: o pedido nasce *Pendente*;
+  aprovado, informar o peso sem trocar a unidade não o devolve para aprovação (testado). (4) O **aviso do recebimento** não aparece nesses
+  pedidos ao nascer (a unidade sugerida é sempre da família da unidade do estoque); aparece se o comprador trocar a unidade. (5) O
+  **documento** do pedido gerado passa a sair com *Peso (kg)* e *—* no peso vazio (antes *Peso Un (kg)* com o peso unitário do material).
+  **Descartado:** (a) dar à **cotação** colunas de unidade de compra e peso — maior (tela da cotação, comparativo e banco mudam), e fica
+  aberto na D-339; (b) **exigir o peso** também nesses caminhos — derrubaria o *Gerar pedido* de toda cotação e mandaria as linhas da planilha
+  para *Linhas ignoradas*; (c) **deixar como estava** — o pedido escapava da regra do peso para sempre; (d) um **campo no envio** do pedido
+  ("sugerir") — qualquer chamador pularia a regra do peso. **Reversível:** tirar o `{ sugerirUnidadeDeCompra: true }` das duas chamadas
+  (`gerarPedidoDaCotacao` e `importarPedidos`) volta ao comportamento da 338. `f00378a6`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1327,10 +1346,15 @@
   cadastro — o material já tem *unidade de compra* e *fator de conversão*, sem uso), ou o almoxarife confere e digita a quantidade em
   estoque? E o pedido gerado de **cotação** ou **importado de planilha** deve exigir unidade de compra e peso (hoje nascem no jeito antigo)?
   **Desde a Etapa 338 (B142)** a linha do recebimento **avisa** quando a unidade de compra é diferente da do estoque, com a unidade e o peso
-  da compra — a pergunta da conversão continua aberta (o aviso não converte).
+  da compra — a pergunta da conversão continua aberta (o aviso não converte). **Desde a Etapa 339 (B143)** o pedido gerado de cotação e o
+  importado de planilha nascem com a unidade de compra **sugerida** e exigem o peso ao salvar pela tela (a segunda pergunta, respondida
+  pelo caminho reversível — se o Compras quiser outra coisa, ver B143).
 - **D-338** — Para o Almoxarifado (Etapa 338, B142): material contado em **par, caixa, litro, rolo** etc. e comprado em **pç** — "1 pç" é
   "1 par/1 caixa"? Hoje o aviso trata pç como "uma unidade do estoque" e não avisa nesses casos; se não for, o aviso precisa de uma régua
   por unidade.
+- **D-339** — Para o Compras (Etapa 339, B143): a **planilha** de importação deve ganhar colunas de **unidade de compra** e **peso**? Hoje
+  ela não tem: cada linha nasce com a unidade sugerida pela unidade do material e, em pç ou m, sem peso (o peso é pedido ao salvar o pedido
+  pela tela). E a **cotação** deve ter unidade de compra e peso próprios (o fornecedor cota por kg e o pedido sairia por peça)? Hoje não tem.
 ### G. Dívidas conhecidas, declaradas
 - **G1 — corrigido na Etapa 100 (`f8033192`).** O `DELETE` genérico de `/api/compras/:tipo/:id`
   sombreava `grupos` (400 'Tipo inválido'): o botão "Remover grupo" nunca removia. A rota de grupos subiu
@@ -1486,6 +1510,62 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 339 — O pedido gerado da cotação e o importado de planilha nascem com a unidade de compra (2026-12-12)
+
+**Em uma frase.** Desde que o pedido passou a ter **unidade de compra** (kg, pç, m) e **peso total**, só o pedido feito pela tela seguia a
+regra; o pedido criado pelo botão **Gerar pedido** da cotação e o que vinha da **planilha** nasciam no jeito antigo — sem unidade de compra,
+com o peso opcional para sempre e o documento com *Peso Un (kg)*. Agora os dois nascem com a unidade de compra sugerida pela unidade do
+material, como o item novo da tela, e o peso passa a ser pedido quando alguém salva o pedido.
+
+### O que há de novo (visível para o usuário)
+- **Compras → Cotações → Gerar pedido** e **Compras → Pedidos → Importar planilha**: cada item do pedido criado já aparece com a
+  *Unidade de compra* preenchida — **kg** para material em KG (com o *Peso total* igual à quantidade, travado), **m** para material em
+  M/MT/METRO, **pç** para os outros (UN, PC, CX, PAR…).
+- Em **pç** ou **m** o *Peso total (kg)* vem **vazio** (a cotação e a planilha não trazem peso): o campo fica vermelho e salvar pede o peso
+  com *"Itens sem peso: ⟨códigos⟩ — informe o peso total (kg) de cada item."*.
+- O **documento** do pedido gerado sai com a coluna **Peso (kg)** e *—* onde o peso ainda não foi informado.
+
+### Por baixo do capô
+- O *Gerar pedido* e a importação deixaram de ser recusados por falta de peso: só esses dois caminhos têm a isenção, passada pelo próprio
+  sistema; o salvar da tela continua exigindo o peso (B143).
+- A unidade sugerida é a mesma régua do aviso de unidade do recebimento: por isso o pedido gerado **não** mostra aquele aviso ao nascer.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Pedido gerado da cotação: itens sem unidade de compra (*UN (antiga)* na lista) e peso opcional | Itens com a unidade sugerida (kg, pç ou m); em pç/m o peso é pedido ao salvar |
+| Pedido importado de planilha: idem | Idem — nenhuma linha é recusada por falta de peso na importação |
+| Documento do pedido gerado com *Peso Un (kg)* (o peso unitário do material) | Documento com *Peso (kg)* (o peso total do item) e *—* no peso vazio |
+| — | Aprovar pela lista continua sem exigir o peso; informar o peso depois, sem trocar a unidade, **não** devolve o aprovado para aprovação |
+
+### As regras, com o cenário exato
+- **Cotação com chapa (KG) 35,5 a R$ 8,00, tubo (PC) 4, cabo (M) 6, parafuso (UN) 2 → Gerar pedido** → o pedido abre com *kg* (peso 35,5
+  travado), *pç*, *m* e *pç*; os três últimos com o peso vazio e vermelhos.
+- **No mesmo pedido, clicar em Salvar sem os pesos** → *"Itens sem peso: ⟨código do tubo⟩, ⟨código do cabo⟩, ⟨código do parafuso⟩ — informe o
+  peso total (kg) de cada item."*; nada é gravado. **Com os pesos** → salva.
+- **Planilha com quatro linhas (KG, PC, M, CX)** → *Importar* cria o pedido com *kg* (peso = quantidade), *pç*, *m* e *pç*; nenhuma linha
+  em *Linhas ignoradas*.
+- **Pedido novo pela tela, item em pç sem peso** → continua recusado com a mesma frase (nada mudou na tela).
+- **Pedido gerado, aprovado pela lista e depois salvo com o peso, sem trocar a unidade** → continua *Aprovado* (não volta para aprovação).
+- **Pedido gerado no Recebimento do almoxarifado** → sem aviso de unidade (a sugerida é da mesma família do estoque).
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Materiais**: tenha um material em **KG** e outro em **PC**.
+2. **Compras → Cotações → Nova**: um fornecedor ativo, os dois materiais (ex.: 10 kg e 4 peças), salve.
+3. Na lista de cotações, clique em **Gerar pedido** (carrinho). A tela *"Editar pedido de compra"* abre.
+4. Confira: o material KG com *Unidade de compra* **kg** e o *Peso total* = 10 (travado); o PC com **pç** e o peso vazio, em vermelho.
+5. Clique em **Salvar pedido**: aparece *"Itens sem peso: ⟨código do PC⟩ — informe o peso total (kg) de cada item."*.
+6. Digite o peso do PC (ex.: 18,5) e salve: grava. Abra o documento (**Imprimir**): coluna *Peso (kg)*.
+7. **Compras → Pedidos → Novo → Importar planilha** com as mesmas colunas do *Exportar Excel* (código, quantidade, fornecedor): o pedido
+   importado mostra as unidades sugeridas do mesmo jeito.
+
+### O que a etapa NÃO cobre
+- A **cotação** continua sem unidade de compra e peso próprios (D-339): se o fornecedor cotou em kg um material contado em peça, o
+  comprador troca a unidade no pedido gerado.
+- A **planilha** não tem coluna de unidade de compra nem de peso (D-339).
+- O **recebimento** continua sem converter kg/m para a unidade do estoque (D-330).
+- Pedidos gerados ou importados **antes** desta etapa continuam no jeito antigo (não foram migrados).
 
 ## Etapa 338 — O recebimento avisa quando o item foi comprado numa unidade diferente da do estoque (2026-12-12)
 
