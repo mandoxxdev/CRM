@@ -1,0 +1,9 @@
+*Planejamento — lote liberado de item dividido*
+_12/12/2026_
+
+*1. Liberar o lote entrega o material a cada destino que espera*
+Quando um item dividido chega num lote bloqueado, a parte de cada OS e de cada departamento fica guardada para eles. Ao liberar o lote, a requisição já aprovada dessa OS ou desse departamento passa a receber o material na hora, como já acontece com a OS principal do pedido. Hoje ela continua esperando mesmo com o lote liberado.
+Tempo estimado: *1h15*
+
+*Total estimado: 1h15*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
