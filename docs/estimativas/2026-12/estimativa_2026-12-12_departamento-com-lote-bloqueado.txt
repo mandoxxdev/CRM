@@ -1,0 +1,9 @@
+*Planejamento — departamento com outro lote bloqueado*
+_12/12/2026_
+
+*1. Requisição do departamento recebe o material bom mesmo com outro lote bloqueado*
+Quando um departamento já tem material guardado num lote bloqueado e chega uma nota nova com material bom, a requisição do departamento que está esperando pode ficar sem nada, porque o sistema conta a reserva antiga duas vezes. Com a correção, ela recebe o que chegou, tanto na chegada quanto no ajuste da separação, como já acontece com a OS.
+Tempo estimado: *1h*
+
+*Total estimado: 1h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
