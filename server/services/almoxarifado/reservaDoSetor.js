@@ -7,12 +7,14 @@
  * requisicao), com `setor_destino` = o NOME do departamento (`setores_requisicao_almoxarifado.nome`, a mesma chave de
  * `requisicoes_almoxarifado.departamento`), `recebimento_id` da nota, sem `expira_em` e com `os_id` nulo.
  *
- * Quem a consome (a requisicao do mesmo departamento) e o ajuste entre destinos sao a etapa seguinte (item 5 da estimativa de
- * 12/12/2026): nesta etapa ela so nasce, aparece na lista de reservas, sai pela liberacao manual, e o estorno da nota a solta.
+ * Quem a consome: desde a Etapa 333 a requisicao do MESMO departamento (pelo `chaveDoSetor`) a converte na aprovacao
+ * (`reservasDoSetorParaRequisicao`, `requisitionService.converterReservasProprias`), e o Almoxarifado a passa a outro destino do item pelo
+ * ajuste da separacao (`ajusteDaSeparacao.js`). Ate a 332 este comentario dizia "a etapa seguinte": ela so nascia, aparecia na lista,
+ * saia pela liberacao manual e o estorno da nota a soltava.
  *
  * Modulo sem ciclo: requer db, stockService, caixaSql, quantidade e ownerRules (lazy).
  */
-const { dbGet } = require('./db');
+const { dbGet, dbAll } = require('./db');
 const stockService = require('./stockService');
 const caixaSql = require('./caixaSql');
 const Q = require('./quantidade');
@@ -22,6 +24,30 @@ const PREDICADO_RESERVA_DO_SETOR_SQL = "status = 'ATIVA' AND origem = 'MANUAL' A
 
 const num = (v) => Number(v) || 0;
 const motivoReservaDoSetor = (nome) => `Compra para o departamento ${nome}`;
+
+/** A chave de comparacao do nome de um departamento: sem caixa, sem acento, espacos colapsados (a regua da Etapa 331). Etapa 333: movida
+ * de `reservaChegadaService` (a chegada da 332 e a aprovacao casam pela mesma). */
+function chaveDoSetor(nome) {
+  return String(nome == null ? '' : nome).normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+/**
+ * Etapa 333 (RN-333.01/02/05) — as reservas do departamento do material que a requisicao do departamento `departamento` (o texto gravado
+ * na requisicao) pode converter, mais antigas primeiro: o predicado congelado, com o `setor_destino` casando pelo `chaveDoSetor`. O
+ * departamento desativado depois da requisicao continua casando (o nome gravado manda). Vazio nunca casa.
+ * @returns {Promise<Array<{id, setor_destino, recebimento_id, material_id, saldo}>>}
+ */
+async function reservasDoSetorParaRequisicao(db, materialId, departamento) {
+  const chave = chaveDoSetor(departamento);
+  if (!chave) return [];
+  const linhas = await dbAll(db, `SELECT id, setor_destino, recebimento_id, material_id,
+      quantidade - COALESCE(quantidade_utilizada, 0) AS saldo
+    FROM reservas_material_almoxarifado
+    WHERE status = 'ATIVA' AND origem = 'MANUAL' AND setor_destino IS NOT NULL AND recebimento_id IS NOT NULL AND material_id = ?
+    ORDER BY id`, [materialId]);
+  return linhas.filter((l) => num(l.saldo) > EPS && chaveDoSetor(l.setor_destino) === chave)
+    .map((l) => ({ ...l, saldo: num(l.saldo) }));
+}
 
 function avisoSeNaoForTabelaAusente(onde, e) {
   if (!/no such (table|column)/i.test(String(e && e.message))) {
@@ -105,6 +131,8 @@ async function recriarReservaDoSetor(db, user, { material_id: materialId, quanti
 module.exports = {
   PREDICADO_RESERVA_DO_SETOR_SQL,
   motivoReservaDoSetor,
+  chaveDoSetor,
+  reservasDoSetorParaRequisicao,
   setorAtivo,
   jaReservadoDaNotaParaSetor,
   reservarParaSetorSobTrava,

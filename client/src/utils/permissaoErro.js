@@ -26,6 +26,7 @@ const ACOES = {
   inspecionar: 'inspecionar material',
   reservar: 'reservar material',
   reservar_outra_os: 'reservar material de outra OS',
+  ajustar_separacao: 'ajustar a separação entre destinos', // Etapa 333
   inventario: 'fazer inventário',
   configurar: 'configurar o módulo',
   // Revisao final da Etapa 11 (achado 7, medido): faltavam no mapa — o botao "Gerar

@@ -18,6 +18,7 @@ const reservationService = require('./reservationService');
 const travaPorMaterial = require('./travaPorMaterial');
 // Etapa 171 (T2, RN-171.12 b): a reserva da OS que a requisicao da OS converte na aprovacao (modulo sem ciclo).
 const reservaDaOs = require('./reservaDaOs');
+const reservaDoSetor = require('./reservaDoSetor'); // Etapa 333 (RN-333.01)
 // Etapa 117 (C236, B759): a devolucao viva (a entrada nao estornada) — a mesma regua do estorno e da tela de Devolucoes.
 const { DEVOLUCAO_VIVA_SQL, MOTIVO_DA_EXCLUSAO } = require('./devolucaoViva');
 // Etapa 205 (B1368): o saldo de lote impedido (modulo so com quantidade e diaLocal — sem ciclo).
@@ -864,41 +865,74 @@ async function saldoDisponivelParaItem(db, item) {
 }
 
 /**
+ * Etapa 333 (RN-333.01/03) — as reservas PROPRIAS do material que a requisicao pode converter: as da OS (se a requisicao e da OS — Etapa
+ * 171/172), depois as do DEPARTAMENTO da requisicao (`departamento`, pelo `chaveDoSetor` — Etapa 333), cada lista mais antigas primeiro.
+ * A ordem e a da chegada (OS -> departamento). Leitura que falha: a lista daquela parte fica vazia (o de antes, com aviso).
+ * @returns {Promise<Array<{id, saldo, recebimento_id, os_id?, numero_os?, setor_destino?}>>}
+ */
+async function reservasPropriasParaRequisicao(db, materialId, osDaRequisicao, departamento, daOs) {
+  const lista = [];
+  if (daOs) {
+    try {
+      lista.push(...(await reservaDaOs.reservasDaOsParaRequisicao(db, materialId, osDaRequisicao)));
+    } catch (e) {
+      console.warn(`[almoxarifado-reserva-os] leitura das reservas da OS falhou (material ${materialId}): ${e.message}`);
+    }
+  }
+  if (reservaDoSetor.chaveDoSetor(departamento)) {
+    try {
+      lista.push(...(await reservaDoSetor.reservasDoSetorParaRequisicao(db, materialId, departamento)));
+    } catch (e) {
+      console.warn(`[almoxarifado-reserva-setor] leitura das reservas do departamento falhou (material ${materialId}): ${e.message}`);
+    }
+  }
+  return lista;
+}
+
+/**
  * Etapa 171 (T2, RN-171.12 b) — libera, das reservas da OS do material que a requisicao (`{ osId, osReferencia }`, Etapa 172) pode usar, ate
  * `falta`, as mais antigas primeiro. Roda SOB A TRAVA da aprovacao (liberar nao pega trava). Nunca lanca: a liberacao
  * que falha vira `console.warn` e para (o que ja foi liberado volta na lista, para a reserva ou a recriacao).
- * @returns {Promise<Array<{reserva_id, material_id, quantidade, os_id, numero_os, recebimento_id}>>}
+ * Etapa 333 (RN-333.01/03): a lista e a das reservas PROPRIAS (`reservasPropriasParaRequisicao`: OS, depois o departamento); o pedaco do
+ * departamento leva `setor_destino` (e volta como reserva do departamento — `recriarPedaco`).
+ * @returns {Promise<Array<{reserva_id, material_id, quantidade, recebimento_id, os_id?, numero_os?, setor_destino?}>>}
  */
-async function converterReservasDaOs(db, user, materialId, osDaRequisicao, falta, rotuloReq) {
+async function converterReservasProprias(db, user, materialId, osDaRequisicao, departamento, daOs, falta, rotuloReq) {
   const out = [];
-  let lista;
-  try {
-    lista = await reservaDaOs.reservasDaOsParaRequisicao(db, materialId, osDaRequisicao);
-  } catch (e) {
-    console.warn(`[almoxarifado-reserva-os] leitura das reservas da OS falhou (material ${materialId}): ${e.message}`);
-    return out;
-  }
+  const lista = await reservasPropriasParaRequisicao(db, materialId, osDaRequisicao, departamento, daOs);
   let resta = falta;
   for (const l of lista) {
     if (resta <= 1e-9) break;
     const q = Q.qtd(Math.min(l.saldo, resta));
     if (!(q > 0)) break;
+    const doSetor = l.setor_destino != null;
     try {
       // eslint-disable-next-line no-await-in-loop
       await stockService.liberarReserva(db, user, l.id, q >= l.saldo - 1e-9 ? null : q, {
         statusFinal: 'LIBERADA',
         motivo: `Convertida na reserva da requisição ${rotuloReq}`,
-        motivoMovimentacao: `Reserva da OS ${l.numero_os} convertida na requisição ${rotuloReq}`,
+        motivoMovimentacao: doSetor
+          ? `Reserva do departamento ${l.setor_destino} convertida na requisição ${rotuloReq}`
+          : `Reserva da OS ${l.numero_os} convertida na requisição ${rotuloReq}`,
       });
     } catch (e) {
-      console.warn(`[almoxarifado-reserva-os] Falha ao converter a reserva da OS ${l.id}: ${e.message}`);
+      console.warn(`[almoxarifado-reserva-${doSetor ? 'setor' : 'os'}] Falha ao converter a reserva ${l.id}: ${e.message}`);
       break;
     }
     resta -= q;
-    out.push({ reserva_id: l.id, material_id: Number(materialId), quantidade: q, os_id: l.os_id, numero_os: l.numero_os,
-      recebimento_id: l.recebimento_id });
+    out.push(doSetor
+      ? { reserva_id: l.id, material_id: Number(materialId), quantidade: q, setor_destino: l.setor_destino, recebimento_id: l.recebimento_id }
+      : { reserva_id: l.id, material_id: Number(materialId), quantidade: q, os_id: l.os_id, numero_os: l.numero_os,
+        recebimento_id: l.recebimento_id });
   }
   return out;
+}
+
+/** Etapa 333 (RN-333.04) — recria UM pedaco convertido como o que era: reserva do departamento (`setor_destino`) ou da OS. Nunca lanca. */
+function recriarPedaco(db, user, c, motivo) {
+  return c && c.setor_destino != null
+    ? reservaDoSetor.recriarReservaDoSetor(db, user, c, motivo)
+    : reservaDaOs.recriarReservaDaOs(db, user, c, motivo);
 }
 
 /**
@@ -921,7 +955,7 @@ async function donoDeixaConverter(db, materialId, req) {
 async function recriarConvertidas(db, user, convertidas, rotuloReq) {
   for (const c of convertidas || []) {
     // eslint-disable-next-line no-await-in-loop
-    await reservaDaOs.recriarReservaDaOs(db, user, c, `devolvida: aprovação da requisição ${rotuloReq} não a usou`);
+    await recriarPedaco(db, user, c, `devolvida: aprovação da requisição ${rotuloReq} não a usou`);
   }
 }
 
@@ -936,7 +970,7 @@ async function devolverExcessoDaConversao(db, user, convertidas, aReservar, rotu
   for (let i = ficou.length - 1; i >= 0 && excesso > 1e-6; i -= 1) {
     const q = Q.qtd(Math.min(ficou[i].quantidade, excesso));
     // eslint-disable-next-line no-await-in-loop
-    await reservaDaOs.recriarReservaDaOs(db, user, { ...ficou[i], quantidade: q }, `excesso da conversão na requisição ${rotuloReq}`);
+    await recriarPedaco(db, user, { ...ficou[i], quantidade: q }, `excesso da conversão na requisição ${rotuloReq}`);
     ficou[i].quantidade = Q.qtd(ficou[i].quantidade - q);
     excesso -= q;
   }
@@ -995,11 +1029,16 @@ async function reservarItensAprovacao(db, requisicaoId, user, reqRow = {}, { rec
   // pelo id; sem ele, pela `os_referencia` como na 171. Os dois lidos do `reqRow` que as tres portas passam (`SELECT *`)
   // ou, se ele nao os trouxer, do banco.
   // Etapa 176 (M1): o `projeto_id` tambem — a conversao confere o dono com o projeto E a OS.
+  // Etapa 333 (RN-333.01): + o `departamento` — a requisicao do departamento converte a reserva do departamento.
   const osDaReq = reqRow && reqRow.os_referencia !== undefined && reqRow.os_id !== undefined && reqRow.projeto_id !== undefined
+    && reqRow.departamento !== undefined
     ? reqRow
-    : ((await dbGet(db, 'SELECT os_id, os_referencia, projeto_id FROM requisicoes_almoxarifado WHERE id = ?', [requisicaoId])) || {});
+    : ((await dbGet(db, 'SELECT os_id, os_referencia, projeto_id, departamento FROM requisicoes_almoxarifado WHERE id = ?', [requisicaoId])) || {});
   const osDaRequisicao = { osId: osDaReq.os_id || null, osReferencia: osDaReq.os_referencia || null };
   const daOs = !!osDaRequisicao.osId || !!reservaDaOs.chaveDaOs(osDaRequisicao.osReferencia);
+  const departamentoDaReq = osDaReq.departamento || null;
+  // Etapa 333: a requisicao tem reservas PROPRIAS a converter (as da OS e/ou as do departamento).
+  const temProprias = daOs || !!reservaDoSetor.chaveDoSetor(departamentoDaReq);
   const rotuloReq = (reqRow && reqRow.numero) || requisicaoId;
 
   try {
@@ -1023,10 +1062,12 @@ async function reservarItensAprovacao(db, requisicaoId, user, reqRow = {}, { rec
       // liberado -4), a conversao nao acontecia e a requisicao da OS esperava para sempre com 4 bons na prateleira (antes da 205 convertia).
       // So soma quando a conversao acontece (`osNoImpedido` volta a 0 sem ela): reservar sem converter seria reservar duas vezes.
       let osTotal = 0;
-      if (daOs && impedido > 1e-9) {
+      if (temProprias && impedido > 1e-9) {
         try {
           // eslint-disable-next-line no-await-in-loop
-          osTotal = (await reservaDaOs.reservasDaOsParaRequisicao(db, item.material_id, osDaRequisicao)).reduce((s2, l) => s2 + l.saldo, 0);
+          // Etapa 333 (RN-333.06): as reservas PROPRIAS (OS + departamento) — a do departamento tambem pode morar no lote impedido.
+          osTotal = (await reservasPropriasParaRequisicao(db, item.material_id, osDaRequisicao, departamentoDaReq, daOs))
+            .reduce((s2, l) => s2 + l.saldo, 0);
         } catch (e) {
           osTotal = 0; // a leitura falhou: o de antes (sem o abono), a conversao le de novo e avisa
         }
@@ -1046,11 +1087,11 @@ async function reservarItensAprovacao(db, requisicaoId, user, reqRow = {}, { rec
       // e converte so o que vai reservar (sem abono: a falta, como na 171) — nada de liberar 8 para devolver 4
       const previsto = livreAntes + Math.min(impedido + Math.min(falta, osTotal), osTotal);
       const aConverter = abono > 1e-9 ? Math.min(falta, Q.qtd(Math.max(0, previsto))) : falta;
-      if (daOs && livreAntes + abono >= -1e-9 && aConverter > 1e-9
+      if (temProprias && livreAntes + abono >= -1e-9 && aConverter > 1e-9
         // eslint-disable-next-line no-await-in-loop
         && await donoDeixaConverter(db, item.material_id, osDaReq)) {
         // eslint-disable-next-line no-await-in-loop
-        convertidas = await converterReservasDaOs(db, user, item.material_id, osDaRequisicao, aConverter, rotuloReq);
+        convertidas = await converterReservasProprias(db, user, item.material_id, osDaRequisicao, departamentoDaReq, daOs, aConverter, rotuloReq);
         if (convertidas.length) {
           try {
             // eslint-disable-next-line no-await-in-loop
@@ -1100,9 +1141,11 @@ async function reservarItensAprovacao(db, requisicaoId, user, reqRow = {}, { rec
         // Etapa 171: o que foi convertido e nao coube nesta reserva (arredondamento) volta para a OS.
         // eslint-disable-next-line no-await-in-loop
         const osConvertida = await devolverExcessoDaConversao(db, user, convertidas, aReservar, rotuloReq);
-        reservas.push(osConvertida.length
-          ? { item_id: item.id, reserva_id: r.id, quantidade: aReservar, os_convertida: osConvertida }
-          : { item_id: item.id, reserva_id: r.id, quantidade: aReservar });
+        // Etapa 333 (RN-333.04): o que veio do departamento vai em `setor_convertida` (aditivo; `os_convertida` continua so o da OS).
+        const daOsConv = osConvertida.filter((c) => c.setor_destino == null);
+        const doSetorConv = osConvertida.filter((c) => c.setor_destino != null);
+        reservas.push({ item_id: item.id, reserva_id: r.id, quantidade: aReservar,
+          ...(daOsConv.length ? { os_convertida: daOsConv } : {}), ...(doSetorConv.length ? { setor_convertida: doSetorConv } : {}) });
         algumSeguro = true;
         if (aReservar < falta) algumFaltou = true;
       } catch (e) {
@@ -1241,10 +1284,11 @@ async function desfazerReservas(db, user, reservas = []) {
     } catch (relErr) {
       console.warn('[almoxarifado-aprovar] Falha ao desfazer reserva', r.reserva_id, '—', relErr.message);
     }
-    if (soltou && Array.isArray(r.os_convertida)) {
-      for (const c of r.os_convertida) {
+    // Etapa 333 (RN-333.04): + o que veio do departamento (`setor_convertida`) volta como reserva do departamento.
+    if (soltou && (Array.isArray(r.os_convertida) || Array.isArray(r.setor_convertida))) {
+      for (const c of [...(r.os_convertida || []), ...(r.setor_convertida || [])]) {
         // eslint-disable-next-line no-await-in-loop
-        await reservaDaOs.recriarReservaDaOs(db, user, c, 'devolvida: aprovação recusada');
+        await recriarPedaco(db, user, c, 'devolvida: aprovação recusada');
       }
     }
   }

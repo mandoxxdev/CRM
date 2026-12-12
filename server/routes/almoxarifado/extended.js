@@ -70,6 +70,7 @@ const Q = require('../../services/almoxarifado/quantidade');
 const lotService = require('../../services/almoxarifado/lotService');
 const seriesService = require('../../services/almoxarifado/seriesService');
 const reservationService = require('../../services/almoxarifado/reservationService');
+const ajusteDaSeparacao = require('../../services/almoxarifado/ajusteDaSeparacao'); // Etapa 333
 // Etapa 76 (T1, C127): o recálculo do status depois de liberar à mão. Pelo OBJETO do módulo (os testes
 // fazem monkeypatch de `recalcularRequisicoesDasReservas`/`recalcularStatusSobTrava`).
 const reservaChegadaService = require('../../services/almoxarifado/reservaChegadaService');
@@ -1059,6 +1060,22 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
   app.put('/api/almoxarifado/reservas/:id/transferir', auth, requirePermission('reservar_outra_os'), async (req, res) => {
     try {
       res.json(await reservationService.transferirReserva(db, req.user, req.params.id, req.body));
+    } catch (e) { handleError(res, e); }
+  });
+
+  // Etapa 333 (RN-PC.18, 2a parte; RN-333.10 a .19) — o AJUSTE DA SEPARACAO: passar quantidade da reserva da chegada (OS ou departamento
+  // de um item de pedido dividido) para outro destino do mesmo item ou para o estoque. A leitura dos destinos e so leitura (sem perfil:
+  // a tela abre a janela; quem decide e o POST). O POST exige `ajustar_separacao` (ADMINISTRADOR, ALMOXARIFE — B1710) e roda sob a trava
+  // do material (`ajusteDaSeparacao.ajustarDestino`).
+  app.get('/api/almoxarifado/reservas/:id/destinos-do-ajuste', auth, async (req, res) => {
+    try {
+      res.json(await ajusteDaSeparacao.destinosDoAjuste(db, req.params.id));
+    } catch (e) { handleError(res, e); }
+  });
+
+  app.post('/api/almoxarifado/reservas/:id/ajustar-destino', auth, requirePermission('ajustar_separacao'), async (req, res) => {
+    try {
+      res.json(await ajusteDaSeparacao.ajustarDestino(db, req.user, req.params.id, req.body || {}));
     } catch (e) { handleError(res, e); }
   });
 

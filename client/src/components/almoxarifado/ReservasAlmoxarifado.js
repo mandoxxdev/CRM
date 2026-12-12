@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
-import { FiPlus, FiRefreshCw, FiUnlock, FiShuffle, FiClock } from 'react-icons/fi';
+import { FiPlus, FiRefreshCw, FiUnlock, FiShuffle, FiClock, FiRepeat } from 'react-icons/fi';
 import { SkeletonTable } from '../SkeletonLoader';
 import ExtratoMaterialModal from './ExtratoMaterialModal';
 import { useAlmoxPermissoes } from '../../hooks/useAlmoxPermissoes';
@@ -112,6 +112,12 @@ const ReservasAlmoxarifado = () => {
 
   const [transferirTarget, setTransferirTarget] = useState(null);
   const [transferirDestino, setTransferirDestino] = useState({ projeto_id: '', os_id: '', os_referencia: '', cliente_id: '', motivo: '' });
+
+  // Etapa 333 (RN-333.19): o ajuste da separacao — a reserva da chegada (OS ou departamento de um item dividido) passa para outro destino
+  // do item ou para o estoque. A janela le os destinos do servidor (GET /reservas/:id/destinos-do-ajuste) e manda o ajuste (POST).
+  const [ajustarTarget, setAjustarTarget] = useState(null);
+  const [ajustarInfo, setAjustarInfo] = useState(null);
+  const [ajustarForm, setAjustarForm] = useState({ destino: '', quantidade: '', motivo: '' });
 
   const [acaoSaving, setAcaoSaving] = useState(false);
   const [extratoMaterialId, setExtratoMaterialId] = useState(null);
@@ -301,6 +307,48 @@ const ReservasAlmoxarifado = () => {
       loadReservas();
     } catch (err) {
       toast.error(err.response?.data?.error || 'Erro ao transferir reserva');
+    } finally {
+      setAcaoSaving(false);
+    }
+  };
+
+  // Etapa 333 (RN-333.11/19): so a reserva que a chegada criou para uma OS ou um departamento (MANUAL, com a nota) se ajusta.
+  const ajustavel = (r) => r.origem === 'MANUAL' && !!r.recebimento_id && (!!r.os_id || !!r.setor_destino);
+  const chaveDoDestino = (d) => (d.tipo === 'os' ? `os:${d.os_id}` : (d.tipo === 'setor' ? `setor:${d.setor}` : 'estoque'));
+  const rotuloDoDestino = (d) => (d.tipo === 'os' ? `OS ${d.numero_os || d.os_id}` : (d.tipo === 'setor' ? `Departamento ${d.setor}` : 'Estoque (livre)'));
+
+  const abrirAjustar = async (r) => {
+    setAjustarTarget(r);
+    setAjustarInfo(null);
+    setAjustarForm({ destino: '', quantidade: String(r.saldo ?? ''), motivo: '' });
+    try {
+      const res = await api.get(`/almoxarifado/reservas/${r.id}/destinos-do-ajuste`);
+      setAjustarInfo(res.data);
+      const primeiro = (res.data?.destinos || []).find((d) => d.disponivel);
+      if (primeiro) setAjustarForm((f) => ({ ...f, destino: chaveDoDestino(primeiro) }));
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Erro ao carregar os destinos do ajuste');
+      setAjustarTarget(null);
+    }
+  };
+
+  const confirmarAjustar = async () => {
+    const destino = (ajustarInfo?.destinos || []).find((d) => chaveDoDestino(d) === ajustarForm.destino);
+    if (!destino) { toast.error('Escolha para onde passar'); return; }
+    setAcaoSaving(true);
+    try {
+      const para = destino.tipo === 'os' ? { tipo: 'os', os_id: destino.os_id }
+        : (destino.tipo === 'setor' ? { tipo: 'setor', setor: destino.setor } : { tipo: 'estoque' });
+      // a quantidade vai como digitada (virgula vira ponto); a recusa (vazia, zero, acima do saldo) e a literal do servidor
+      const res = await api.post(`/almoxarifado/reservas/${ajustarTarget.id}/ajustar-destino`, {
+        quantidade: Number(String(ajustarForm.quantidade).replace(',', '.')), para, motivo: ajustarForm.motivo,
+      });
+      const atendidas = (res.data?.fila || []).length;
+      toast.success(atendidas ? `Separação ajustada! ${atendidas === 1 ? '1 requisição recebeu' : `${atendidas} requisições receberam`} o material.` : 'Separação ajustada!');
+      setAjustarTarget(null);
+      loadReservas();
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Erro ao ajustar a separação');
     } finally {
       setAcaoSaving(false);
     }
@@ -497,6 +545,13 @@ const ReservasAlmoxarifado = () => {
                                 destino dela é a requisição). O botão some em vez de abrir um modal
                                 que morre no servidor. */}
                             {/* Etapa 332 (RN-332.10): a do departamento tambem nao (o servidor recusa com 400). */}
+                            {/* Etapa 333 (RN-333.19): a reserva da chegada para OS/departamento passa para outro destino do item. */}
+                            {ajustavel(r) && (
+                              <button className="almox-btn-icon" title="Ajustar a separação (passar para outro destino do item)"
+                                onClick={(e) => { if (!bloquearSeNaoPode('ajustar_separacao', e)) return; abrirAjustar(r); }}>
+                                <FiRepeat />
+                              </button>
+                            )}
                             {!daRequisicao && !r.setor_destino && (
                               <button className="almox-btn-icon" title="Transferir para outro projeto/OS (não move saldo)"
                                 onClick={(e) => { if (!bloquearSeNaoPode('reservar_outra_os', e)) return; abrirTransferir(r); }}>
@@ -742,6 +797,62 @@ const ReservasAlmoxarifado = () => {
               <button className="btn-almox-secondary" onClick={() => setTransferirTarget(null)}>Cancelar</button>
               <button className="btn-almox-primary" disabled={acaoSaving} onClick={confirmarTransferir}>
                 {acaoSaving ? 'Transferindo...' : 'Transferir'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal — ajustar a separação (Etapa 333, RN-333.19) */}
+      {ajustarTarget && (
+        <div className="almox-modal-overlay" onClick={() => setAjustarTarget(null)}>
+          <div className="almox-modal" style={{ maxWidth: 500 }} onClick={(e) => e.stopPropagation()}>
+            <div className="almox-modal-header">
+              <h2>Ajustar a separação</h2>
+              <button className="almox-modal-close" onClick={() => setAjustarTarget(null)}>✕</button>
+            </div>
+            <div className="almox-modal-body">
+              <p style={{ marginTop: 0 }}>
+                <strong>{ajustarTarget.material_nome}</strong> — {numeroPtBr(ajustarTarget.saldo)} {ajustarTarget.material_unidade}
+                {' '}reservado para <strong>{destinoLabel(ajustarTarget) || 'sem destino'}</strong>
+                {ajustarTarget.recebimento_numero ? <> (recebimento {ajustarTarget.recebimento_numero})</> : null}.
+              </p>
+              <p style={{ fontSize: '0.82rem', color: 'var(--gmp-text-light)', marginTop: 0 }}>
+                Passa parte (ou tudo) para outra OS ou departamento do mesmo item do pedido, ou devolve ao estoque. Se a OS ou o
+                departamento de destino tem requisição esperando, ela recebe primeiro.
+              </p>
+              {!ajustarInfo ? <p>Carregando destinos...</p> : (
+                <div className="almox-form-grid">
+                  <div className="almox-field almox-form-full">
+                    <label className="almox-label">Passar para</label>
+                    <select className="almox-form-select" value={ajustarForm.destino}
+                      onChange={(e) => setAjustarForm((f) => ({ ...f, destino: e.target.value }))}>
+                      <option value="">—</option>
+                      {(ajustarInfo.destinos || []).map((d) => (
+                        <option key={chaveDoDestino(d)} value={chaveDoDestino(d)} disabled={!d.disponivel}>
+                          {rotuloDoDestino(d)}{!d.disponivel && d.motivo ? ` — ${d.motivo}` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="almox-field">
+                    <label className="almox-label">Quantidade</label>
+                    <input className="almox-input" value={ajustarForm.quantidade}
+                      onChange={(e) => setAjustarForm((f) => ({ ...f, quantidade: e.target.value }))} />
+                  </div>
+                  <div className="almox-field almox-form-full">
+                    <label className="almox-label">Motivo</label>
+                    <input className="almox-input" value={ajustarForm.motivo}
+                      onChange={(e) => setAjustarForm((f) => ({ ...f, motivo: e.target.value }))}
+                      placeholder="Fica registrado na auditoria da reserva" />
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="almox-modal-footer">
+              <button className="btn-almox-secondary" onClick={() => setAjustarTarget(null)}>Cancelar</button>
+              <button className="btn-almox-primary" disabled={acaoSaving || !ajustarInfo} onClick={confirmarAjustar}>
+                {acaoSaving ? 'Ajustando...' : 'Ajustar'}
               </button>
             </div>
           </div>

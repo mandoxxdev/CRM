@@ -800,3 +800,88 @@ describe('[RN-332.11] a reserva do departamento', () => {
     expect(titulos(1).some((t) => t.includes('Transferir'))).toBe(true);
   });
 });
+
+// Etapa 333 (RN-333.19): o ajuste da separação — a reserva da chegada para OS/departamento (MANUAL, com a nota) ganha o botão Ajustar;
+// a janela lê os destinos do servidor (o contrato do plano da 333) e manda o ajuste; a recusa do servidor aparece literal.
+describe('[RN-333.19] ajustar a separação', () => {
+  const DO_SETOR = {
+    ...RESERVA_DA_NOTA, id: 77, origem: 'MANUAL', requisicao_id: null, requisicao_numero: null, item_requisicao_id: null,
+    os_id: null, os_referencia: null, projeto_id: null, cliente_id: null, setor_destino: 'Pintura', status: 'ATIVA',
+  };
+  const DESTINOS = {
+    reserva_id: 77, material_id: 9, saldo: 4, origem: { tipo: 'setor', setor: 'Pintura', os_id: null, numero_os: null },
+    destinos: [
+      { tipo: 'os', os_id: 31, numero_os: 'OS-31', setor: null, disponivel: true },
+      { tipo: 'setor', setor: 'Solda', os_id: null, numero_os: null, disponivel: false,
+        motivo: 'O departamento Solda está desativado — não recebe mais reserva.' },
+      { tipo: 'estoque', disponivel: true },
+    ],
+  };
+  const titulos = (i) => [...linhas()[i].querySelectorAll('.almox-btn-icon')].map((b) => b.getAttribute('title') || '');
+  const comDestinos = () => {
+    const anterior = api.get.getMockImplementation();
+    api.get.mockImplementation((url, ...rest) => (url === '/almoxarifado/reservas/77/destinos-do-ajuste'
+      ? Promise.resolve({ data: DESTINOS }) : anterior(url, ...rest)));
+  };
+
+  test('o botão Ajustar aparece só na reserva da chegada para OS ou departamento', async () => {
+    const DA_OS = { ...DO_SETOR, id: 78, setor_destino: null, os_id: 31, os_referencia: 'OS-31' };
+    reservasDoBanco = [DO_SETOR, DA_OS, RESERVA_MANUAL_ATIVA, RESERVA_PARCIAL, RESERVA_DA_NOTA];
+    await renderizar();
+    expect(titulos(0).some((t) => t.includes('Ajustar'))).toBe(true);
+    expect(titulos(1).some((t) => t.includes('Ajustar'))).toBe(true);
+    expect(titulos(2).some((t) => t.includes('Ajustar'))).toBe(false);
+    expect(titulos(3).some((t) => t.includes('Ajustar'))).toBe(false);
+    expect(titulos(4).some((t) => t.includes('Ajustar'))).toBe(false);
+  });
+
+  test('a janela lista os destinos do servidor (o indisponível vem desabilitado com o motivo) e manda o ajuste', async () => {
+    reservasDoBanco = [DO_SETOR];
+    comDestinos();
+    api.post.mockResolvedValue({ data: { success: true, fila: [{ requisicao_id: 5, reserva_id: 9, quantidade: 2 }], reserva_nova: null } });
+    await renderizar();
+    await clicarAcao(0, 'Ajustar');
+    const select = campoPorLabel('Passar para');
+    const opcoes = [...select.querySelectorAll('option')].map((o) => [o.textContent, o.disabled]);
+    expect(opcoes).toEqual([
+      ['—', false], ['OS OS-31', false],
+      ['Departamento Solda — O departamento Solda está desativado — não recebe mais reserva.', true], ['Estoque (livre)', false],
+    ]);
+    expect(select.value).toBe('os:31');
+    expect(campoPorLabel('Quantidade').value).toBe('4');
+    preencher(campoPorLabel('Quantidade'), '2,5');
+    preencher(campoPorLabel('Motivo'), 'a OS precisa antes');
+    await clicarBotaoModal('Ajustar');
+    expect(api.post).toHaveBeenCalledWith('/almoxarifado/reservas/77/ajustar-destino',
+      { quantidade: 2.5, para: { tipo: 'os', os_id: 31 }, motivo: 'a OS precisa antes' });
+    expect(toast.success).toHaveBeenCalledWith('Separação ajustada! 1 requisição recebeu o material.');
+    expect(container.querySelector('.almox-modal')).toBeNull();
+  });
+
+  test('para o estoque e a recusa do servidor aparece literal (a janela fica aberta)', async () => {
+    reservasDoBanco = [DO_SETOR];
+    comDestinos();
+    const literal = 'A quantidade (5) é maior que a reservada nesta reserva (4).';
+    api.post.mockRejectedValue({ response: { status: 400, data: { error: literal } } });
+    await renderizar();
+    await clicarAcao(0, 'Ajustar');
+    preencher(campoPorLabel('Passar para'), 'estoque');
+    preencher(campoPorLabel('Quantidade'), '5');
+    preencher(campoPorLabel('Motivo'), 'sobrou');
+    await clicarBotaoModal('Ajustar');
+    expect(api.post).toHaveBeenCalledWith('/almoxarifado/reservas/77/ajustar-destino',
+      { quantidade: 5, para: { tipo: 'estoque' }, motivo: 'sobrou' });
+    expect(toast.error).toHaveBeenCalledWith(literal);
+    expect(container.querySelector('.almox-modal')).not.toBeNull();
+  });
+
+  test('sem o perfil (ajustar_separacao) a tela barra antes de abrir a janela', async () => {
+    reservasDoBanco = [DO_SETOR];
+    mockPermissoes = permissoes(['ajustar_separacao']);
+    await renderizar();
+    await clicarAcao(0, 'Ajustar');
+    expect(mockPermissoes.bloquearSeNaoPode).toHaveBeenCalledWith('ajustar_separacao', expect.anything());
+    expect(api.get).not.toHaveBeenCalledWith('/almoxarifado/reservas/77/destinos-do-ajuste');
+    expect(container.querySelector('.almox-modal')).toBeNull();
+  });
+});

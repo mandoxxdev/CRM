@@ -607,6 +607,8 @@ const ALERT_REGISTRY = Object.freeze([
       `Reserva: #${linha.id}`,
       `Material: ${linha.material_codigo} — ${linha.material_nome}`,
       `Quantidade: ${numeroPtBr(linha.quantidade)} ${linha.material_unidade || ''}`.trim(),
+      // Etapa 333 (RN-333.20): a reserva do departamento (chegada do item dividido, Etapa 332) diz de quem e; as outras ficam como eram.
+      ...(linha.setor_destino ? [`Departamento: ${linha.setor_destino}`] : []),
       `Criada em: ${linha.created_at}`,
       `Expira em: ${linha.expira_em || '-'}`,
     ].join('\n'),

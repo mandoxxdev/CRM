@@ -83,6 +83,24 @@ async function transferirReserva(db, user, reservaId, data = {}) {
     throw Object.assign(new Error(`A reserva ${reserva.id} é do departamento ${reserva.setor_destino} e não pode ser transferida para `
       + 'outra OS ou projeto — libere-a para voltar ao estoque.'), { status: 400 });
   }
+  // Etapa 333 (Fase 2, achado A6; RN-333.22): a reserva da OS que veio da DIVISAO de um item do pedido (a parte gravada do item tem a
+  // OS) passa a outro destino pelo ajuste da separacao — trocar o `os_id` aqui deixava a parte gravada com a OS antiga e o estorno da nota
+  // nao a achava (recusado por "reservas manuais").
+  if (reserva.origem === 'MANUAL' && reserva.recebimento_id != null && reserva.os_id != null) {
+    let daDivisao = null;
+    try {
+      daDivisao = await dbGet(db, `SELECT 1 AS ok FROM recebimento_itens_destinos_almoxarifado rd
+        JOIN recebimentos_material_itens_almoxarifado ri ON ri.id = rd.recebimento_item_id
+        WHERE ri.recebimento_id = ? AND ri.material_id = ? AND rd.tipo = 'os' AND rd.os_id = ? LIMIT 1`,
+      [reserva.recebimento_id, reserva.material_id, reserva.os_id]);
+    } catch (e) {
+      if (!/no such table/i.test(String(e && e.message))) throw e;
+    }
+    if (daDivisao) {
+      throw Object.assign(new Error(`A reserva ${reserva.id} é da OS ${reserva.os_referencia || `#${reserva.os_id}`} pela divisão do pedido `
+        + 'de compra — use Ajustar para passá-la a outro destino do item.'), { status: 400 });
+    }
+  }
   if (reserva.status !== 'ATIVA') {
     throw Object.assign(
       new Error(`Somente reserva ATIVA pode ser transferida (status atual: ${reserva.status})`),

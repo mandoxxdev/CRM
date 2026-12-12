@@ -561,10 +561,8 @@ async function distribuirParaOs(db, user, materialId, teto, rotulos, acc, os, te
 
 // ── Etapa 332 (RN-PC.18, 1a parte; B136/B1709) — a chegada do item de pedido DIVIDIDO entre destinos (Etapa 324) ────────────────
 
-/** A chave de comparacao do nome de um departamento: sem caixa, sem acento, espacos colapsados (a regua da Etapa 331). */
-function chaveDoSetor(nome) {
-  return String(nome == null ? '' : nome).normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
-}
+/** A chave de comparacao do nome de um departamento (a regua da Etapa 331). Etapa 333: mora em `reservaDoSetor` (a aprovacao tambem casa). */
+const { chaveDoSetor } = reservaDoSetor;
 
 const ORDEM_DO_TIPO = { os: 0, setor: 1, estoque: 2 };
 
@@ -640,7 +638,15 @@ async function partesDaDivisao(db, itens) {
           VALUES (?, ?, ?, ?, ?, ?)`, [it.id, p.destino_id, p.tipo, p.os_id, p.setor, p.quantidade]);
       }
     }
+    // Etapa 333 (RN-333.14): o ajuste da separacao grava -q/+q na parte do item — soma por destino antes de usar (a retomada nao le o -q
+    // como "nada" e o +q como parte nova).
+    const somadas = new Map();
     for (const d of partes) {
+      const k = `${d.tipo}|${d.os_id == null ? '' : Number(d.os_id)}|${d.setor == null ? '' : String(d.setor).trim()}`;
+      if (!somadas.has(k)) somadas.set(k, { ...d, quantidade: 0 });
+      somadas.get(k).quantidade = Q.qtd(somadas.get(k).quantidade + num(d.quantidade));
+    }
+    for (const d of somadas.values()) {
       const parte = num(d.quantidade);
       if (!(parte > EPS)) continue; // eslint-disable-line no-continue
       if (d.tipo === 'os' && d.os_id != null) {
@@ -708,6 +714,44 @@ async function distribuirParaSetor(db, user, { materialId, teto, tetoFila, setor
     acc.resultado.reservas_setor.push(r);
   }
   return { usado, sobra: Q.qtd(resto - (r ? num(r.quantidade) : 0)) };
+}
+
+/**
+ * Etapa 333 (Fase 2, achado A2; RN-333.21) — o AJUSTE DA SEPARACAO passou `teto` a um destino (OS ou departamento) de um item dividido:
+ * a FILA desse destino (as requisicoes dele que ja esperavam) leva primeiro, pelo mesmo miolo da chegada (teto = o que pode sair; abono da
+ * OS); o resto vira a reserva do destino (quem chama). Sem isto a requisicao aprovada antes do ajuste continuava esperando — nenhuma porta
+ * reserva de novo uma requisicao ja aprovada. SOB A TRAVA do material (quem chama segura); o recalculo do status vai para `pendencia`
+ * (`concluirPendencia` depois de soltar). A reserva da fila leva a marca da nota (o estorno da nota a solta como a da chegada).
+ * @returns {Promise<{usado: number, reservas: Array<{requisicao_id, item_id, reserva_id, quantidade}>}>}
+ */
+async function distribuirAjusteParaDestinoSobTrava(db, user, { materialId, teto, destino, recebimentoId, recNumero, pendencia }) {
+  if (!trava.travado(materialId)) throw erroSemTrava(materialId);
+  const para = destino.tipo === 'os' ? `a OS ${destino.numero_os}` : `o departamento ${destino.setor}`;
+  const onde = `no ajuste da separação para ${para}`;
+  const rotulos = {
+    recebimento_id: recebimentoId ? Number(recebimentoId) : null,
+    observacao: (c) => `Reserva ${onde} — recebimento ${recNumero} — requisição ${c.numero}`,
+    motivo: `Reserva ${onde} — recebimento ${recNumero}`,
+    falhaReserva: (c, e) => `[almoxarifado-reservas] Falha ao reservar ${onde} o item ${c.item_id} da requisição ${c.requisicao_id}: ${e.message}`,
+    motivoDesfazer: `Liberação de reserva ${onde} desfeita`,
+    falhaDesfazer: (reservaId, e) => `[almoxarifado-reservas] Falha ao desfazer a reserva ${reservaId} ${onde}: ${e.message}`,
+    saiuDaEspera: `Requisição saiu da espera durante a reserva ${onde}`,
+    excessoDesfeito: `Reserva ${onde} acima do pendente — excesso desfeito`,
+    falhaRecalculo: (id, e) => `[almoxarifado-reservas] recalculo do status apos o ajuste da separacao falhou (requisicao ${id}): ${e.message}`,
+  };
+  const acc = { tocadas: new Set(), resultado: { reservas: [], status: [] } };
+  const chave = chaveDoSetor(destino.setor);
+  const filaOpcoes = destino.tipo === 'os'
+    ? { filtro: (c) => reservaDaOs.requisicaoCasaComOs({ osId: c.os_id, osReferencia: c.os_referencia },
+      { id: destino.os_id, numero_os: destino.numero_os }), abonoDaOs: { id: destino.os_id } }
+    : { filtro: (c) => !!c.departamento && !!chave && chaveDoSetor(c.departamento) === chave };
+  let usado = 0;
+  try {
+    usado = await distribuirSemLock(db, user, materialId, teto, rotulos, acc, filaOpcoes);
+  } finally {
+    if (pendencia) pendencia.distribuicoes.push({ acc, rotulos });
+  }
+  return { usado: Q.qtd(usado), reservas: acc.resultado.reservas };
 }
 
 /**
@@ -1404,6 +1448,7 @@ async function recriarAposEstornoRecusado(db, user, liberadas) {
 
 module.exports = {
   reservarChegadaParaQuemEspera,
+  distribuirAjusteParaDestinoSobTrava, // Etapa 333 (RN-333.21)
   reservarLiberacaoParaQuemEspera,
   aposLiberacaoSemFalhar,
   novaPendencia, // Etapa 91 (T0)

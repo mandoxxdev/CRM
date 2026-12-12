@@ -112,6 +112,10 @@ const ACAO_PERFIS = {
   inspecionar: [PERFIS.ADMINISTRADOR, PERFIS.ALMOXARIFE, PERFIS.QUALIDADE],
   reservar: [PERFIS.ADMINISTRADOR, PERFIS.ENGENHARIA, PERFIS.PRODUCAO, PERFIS.ALMOXARIFE],
   reservar_outra_os: [PERFIS.ADMINISTRADOR, PERFIS.GESTOR],
+  // Etapa 333 (RN-333.10, RN-PC.18): passar a reserva da chegada de um destino a outro do mesmo item (OS, departamento, estoque) —
+  // "o almoxarifado pode ajustar a separacao na mao" (decisao do Andre, 12/12/2026). Gesto do almoxarife (como `separar_emitir`), nao
+  // `reservar_outra_os` (que deixa o ALMOXARIFE de fora e inclui o GESTOR). Ver B1710.
+  ajustar_separacao: [PERFIS.ADMINISTRADOR, PERFIS.ALMOXARIFE],
   // Etapa 77 (T0, C137, D3/B409): liberar a mao (POST /reservas/:id/liberar) uma reserva de origem
   // REQUISICAO. Ate a 76 bastava `reservar` — e o fallback de getPerfilFromUser cai em PRODUCAO, entao
   // qualquer usuario sem perfil soltava o material prometido a requisicao de OUTRA pessoa.
