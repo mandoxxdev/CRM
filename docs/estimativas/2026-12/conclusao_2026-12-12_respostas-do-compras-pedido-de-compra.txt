@@ -1,0 +1,11 @@
+*Concluído — pedido de compra: respostas do Compras*
+_12/12/2026_
+
+1. Pedido aprovado que muda volta para aprovação — estimado 1h15 · realizado 30min
+2. Unidade de compra e peso em todo item — estimado 2h · realizado 30min
+3. Cadastro de departamentos — estimado 1h30 · realizado 30min
+4. Item dividido entre destinos no recebimento — 1ª parte — estimado 2h · realizado 30min
+5. Item dividido entre destinos no recebimento — 2ª parte — estimado 2h · realizado 30min
+
+*Total: estimado 8h45 · realizado 2h30*
+_Com isso, os 19 itens do pedido de melhorias de compras estão entregues._

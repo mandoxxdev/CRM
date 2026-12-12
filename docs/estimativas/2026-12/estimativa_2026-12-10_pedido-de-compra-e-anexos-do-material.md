@@ -43,3 +43,5 @@ node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-10 --ate 
 
 
 Fechamento parcial (10/12/2026): itens 1 a 3 entregues na Etapa 310 (plano `docs/superpowers/plans/2026-12-10-compras-etapa310-formato-do-pedido-previa-e-anexos.md`). O `horas.js` mediu ~12 min de execução para os três (commits às 03:28, 03:31 e 03:37, numa sessão com a Etapa 309 às 03:18); o realizado é o mínimo de 30 min por tarefa da regra. A conclusão `conclusao_2026-12-10_…txt` vai sendo completada a cada item seguinte.
+
+Itens 18 e 19 (12/12/2026): substituídos pela estimativa `estimativa_2026-12-12_respostas-do-compras-pedido-de-compra.md` depois das respostas do Compras (o 18 virou os itens 4 e 5 dela; o 19 virou o 2). Entregues nas Etapas 330, 332 e 333; ver a conclusão `conclusao_2026-12-12_respostas-do-compras-pedido-de-compra.txt`.
