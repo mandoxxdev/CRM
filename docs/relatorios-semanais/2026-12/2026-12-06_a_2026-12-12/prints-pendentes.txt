@@ -1,0 +1,7 @@
+Prints pendentes (o sistema nao estava rodando em localhost:3000 quando o relatorio foi escrito; o PDF sai depois dos prints).
+
+prints/pedido-previa.png       Compras -> Pedidos de Compra -> abrir um pedido com itens -> Previa: o documento em folha deitada, total em destaque.
+prints/pedido-formulario.png   Compras -> Pedidos de Compra -> Novo pedido: OS escolhida da lista, botoes + Nova OS e + Novo material, itens com unidade de compra (kg, pc, m) e peso.
+prints/item-dividido.png       Pedido -> detalhes de um item -> Dividir entre destinos: 60 para uma OS, 30 para Manutencao, 10 para o estoque.
+prints/departamentos.png       Compras -> Departamentos: a lista com os do sistema e um extra cadastrado.
+prints/material-anexos.png     Compras -> Materiais -> editar um material -> secao Anexos com um PDF anexado.

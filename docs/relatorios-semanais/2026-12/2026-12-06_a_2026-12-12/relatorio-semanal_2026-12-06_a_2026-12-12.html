@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório da semana — Semana de 06/12 a 12/12/2026</title>
+<style>
+  :root { --tinta:#1f2a37; --suave:#5b6675; --linha:#e3e7ec; --fundo:#ffffff; --cartao:#f6f8fa; --tela:#2f80ed; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fundo); color:var(--tinta); font:16px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:21px; margin:40px 0 12px; border-bottom:2px solid var(--linha); padding-bottom:6px; }
+  h3 { font-size:17px; margin:24px 0 6px; }
+  .sub { color:var(--suave); margin:0 0 24px; }
+  .resumo { background:var(--cartao); border-left:4px solid var(--tela); padding:16px 20px; border-radius:6px; font-size:17px; }
+  .item { border:1px solid var(--linha); border-radius:8px; padding:16px 20px; margin:16px 0; }
+  .item p { margin:6px 0; } .rotulo { font-weight:600; color:var(--suave); }
+  table { border-collapse:collapse; width:100%; font-size:15px; } td, th { border-bottom:1px solid var(--linha); padding:8px; text-align:left; }
+  td:last-child, th:last-child { white-space:nowrap; }
+  figure { margin:12px 0; } figure img { width:100%; border:1px solid var(--linha); border-radius:6px; }
+  figure.estreita img { width:auto; max-width:100%; }
+  figcaption { color:var(--suave); font-size:14px; }
+  @media print { main { padding:0; } h2, h3 { break-after:avoid; } tr { break-inside:avoid; } .item { break-inside:avoid; } figure { break-inside:avoid; } figure img { width:auto; max-width:100%; max-height:90mm; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>O que foi feito no sistema nesta semana</h1>
+  <p class="sub">Semana de 06/12 a 12/12/2026 · CRM GMP Industriais</p>
+
+  <p class="resumo">O pedido de compra ganhou o formato novo pedido pelo Compras: impresso em folha deitada, com prévia antes de
+  baixar, OS e material cadastrados na hora, cópia, rascunho, histórico, cancelamento com motivo, aprovação e numeração só com
+  números. Um item pode ser dividido entre várias OS, departamentos e o estoque, e na chegada cada parte fica reservada para quem
+  é; o cadastro de materiais passou a aceitar anexos. Foram 14h45 de trabalho, a maior parte no pedido de compra.</p>
+
+  <h2>O que você já pode ver na tela</h2>
+
+  <div class="item">
+    <h3>Pedido de compra no formato novo, com prévia</h3>
+    <p><span class="rotulo">Onde:</span> Compras → Pedidos de Compra → abrir um pedido → <b>Prévia</b></p>
+    <p><span class="rotulo">Antes:</span> o pedido saía em folha em pé, com a coluna de ICMS, e só dava para ver o documento
+    baixando o PDF.</p>
+    <p><span class="rotulo">Agora:</span> o pedido sai em folha deitada, no modelo enviado pelo Compras: número e total em
+    destaque, fornecedor e entrega lado a lado, valor do IPI por item e sem ICMS. O botão <b>Prévia</b> mostra o documento na
+    própria tela antes de baixar.</p>
+    <figure><img src="prints/pedido-previa.png" alt="Prévia do pedido de compra em folha deitada"><figcaption>A prévia do pedido,
+    no formato novo.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Pedido de compra: menos digitação e mais controle</h3>
+    <p><span class="rotulo">Onde:</span> Compras → Pedidos de Compra → Novo pedido</p>
+    <p><span class="rotulo">Antes:</span> a OS podia ser digitada à mão (e sair errada), o material novo tinha de ser cadastrado
+    em outra tela, o pedido ganhava um código com letras, cancelar apagava o pedido e qualquer pessoa podia marcar como
+    aprovado.</p>
+    <p><span class="rotulo">Agora:</span></p>
+    <ul>
+      <li>A OS só pode ser escolhida da lista, e os botões <b>+ Nova OS</b> e <b>+ Novo material</b> cadastram sem sair do
+      pedido.</li>
+      <li>O número do pedido é só com números, em sequência.</li>
+      <li>O que se digita fica guardado sozinho: se a tela fechar, o pedido volta de onde parou.</li>
+      <li><b>Copiar</b> abre um pedido novo igual a um anterior.</li>
+      <li><b>Cancelar pedido</b> pede o motivo e guarda quem cancelou e quando, sem apagar nada.</li>
+      <li>O <b>Histórico de alterações</b> mostra o que mudou, quem mudou e quando.</li>
+      <li>Só quem tem autorização aprova. Se um pedido aprovado mudar de valor, quantidade ou fornecedor, ele volta para
+      aprovação.</li>
+      <li>Cada item diz se é comprado em kg, peça ou metro, com o preço nessa unidade e o peso em kg.</li>
+      <li>O IPI vem preenchido pelo cadastro do material.</li>
+    </ul>
+    <figure><img src="prints/pedido-formulario.png" alt="Formulário do pedido de compra com os botões novos"><figcaption>O pedido
+    com a OS da lista, a unidade de compra e o peso de cada item.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Um item dividido entre OS, departamentos e estoque</h3>
+    <p><span class="rotulo">Onde:</span> Compras → Pedidos de Compra → detalhes do item → <b>Dividir entre destinos</b>; e
+    Almoxarifado → Reservas</p>
+    <p><span class="rotulo">Antes:</span> um item seguia inteiro para uma OS só. Quando 100 parafusos eram para duas OS e a
+    Manutenção, era preciso fazer três linhas ou controlar fora do sistema.</p>
+    <p><span class="rotulo">Agora:</span> o item é dividido no pedido (por exemplo, 60 para a OS 1897, 30 para a Manutenção e
+    10 para o estoque). Quando o material chega, a parte de cada OS e de cada departamento fica reservada para quem é, e o que
+    é do estoque fica livre. Se chegar só uma parte, as OS são atendidas primeiro. O departamento retira o que é seu pela
+    requisição, e o Almoxarifado pode <b>ajustar a separação</b>, passando quantidade de um destino para outro.</p>
+    <figure><img src="prints/item-dividido.png" alt="Item do pedido dividido entre destinos"><figcaption>A divisão de um item
+    entre duas OS, um departamento e o estoque.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Cadastro de departamentos</h3>
+    <p><span class="rotulo">Onde:</span> Compras → Departamentos</p>
+    <p><span class="rotulo">Antes:</span> a lista de departamentos era fixa.</p>
+    <p><span class="rotulo">Agora:</span> a lista já vem com os setores do sistema e da fábrica, e o Compras pode cadastrar,
+    renomear e desativar os que faltarem.</p>
+    <figure><img src="prints/departamentos.png" alt="Tela de departamentos do Compras"><figcaption>A lista de
+    departamentos.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Anexos no cadastro de materiais</h3>
+    <p><span class="rotulo">Onde:</span> Compras → Materiais → editar um material → <b>Anexos</b></p>
+    <p><span class="rotulo">Antes:</span> o manual, o desenho ou o certificado de um material ficavam fora do sistema.</p>
+    <p><span class="rotulo">Agora:</span> o Compras anexa arquivos de até 50 MB (PDF, imagem, planilha ou documento) ao
+    material. O Almoxarifado vê e baixa, sem incluir nem remover.</p>
+    <figure><img src="prints/material-anexos.png" alt="Seção de anexos no cadastro do material"><figcaption>Os anexos de um
+    material.</figcaption></figure>
+  </div>
+
+  <h2>O que foi feito por baixo — e por que importa</h2>
+  <p>Parte do trabalho não muda a aparência das telas: é o “motor” que faz as contas e guarda as informações. Esta semana, no
+  motor:</p>
+
+  <div class="item">
+    <h3>O histórico de preços do material na ordem certa</h3>
+    <p><span class="rotulo">O problema:</span> no histórico de preços, uma compra antiga podia aparecer como a mais recente, e
+    o comprador comparava com o preço errado.</p>
+    <p><span class="rotulo">O que foi feito:</span> o histórico passou a ordenar pela data do documento.</p>
+    <p><span class="rotulo">O que isso evita:</span> fechar uma compra achando que o preço subiu ou caiu quando não mudou.</p>
+  </div>
+
+  <div class="item">
+    <h3>Entrega de material com lote quando a prateleira padrão está bloqueada</h3>
+    <p><span class="rotulo">O problema:</span> numa entrega com lote e saldo negativo, com a prateleira padrão bloqueada, o
+    sistema podia tirar as peças e só depois recusar a entrega. Na janela de entrega, a série de um lote que outro item da mesma
+    entrega já tinha esvaziado continuava disponível para escolher.</p>
+    <p><span class="rotulo">O que foi feito:</span> o sistema passou a recusar antes de tirar as peças em todos os casos que dá para
+    prever. A série do lote já esvaziado passou a aparecer apagada.</p>
+    <p><span class="rotulo">O que isso evita:</span> estoque que não bate depois de uma entrega recusada pela metade.</p>
+  </div>
+
+  <div class="item">
+    <h3>Frota: status da manutenção e lista de veículos do motorista</h3>
+    <p><span class="rotulo">O problema:</span> uma manutenção podia ser gravada com o status escrito de outro jeito (por exemplo, “Concluida” sem acento),
+    que a lista mostrava errado e que podia deixar o veículo fora da manutenção; e o portal do motorista mostrava a lista de veículos desatualizada até recarregar a página.</p>
+    <p><span class="rotulo">O que foi feito:</span> o status é conferido ao salvar, e o portal lê a lista de novo ao abrir a
+    saída do veículo.</p>
+    <p><span class="rotulo">O que isso evita:</span> veículo na situação errada e motorista escolhendo um veículo que já
+    saiu.</p>
+  </div>
+
+  <p>Também: o CNPJ do fornecedor ganhou máscara na janela do grupo homologado, e a busca por CNPJ passou a achar o fornecedor
+  com ou sem pontos e traços.</p>
+
+  <h2>Tempo gasto</h2>
+  <table>
+    <tr><th>O que foi feito</th><th>Tempo</th></tr>
+    <tr><td>Compras: pedido de compra no formato novo (impresso, prévia, OS, material, cancelamento, numeração, histórico,
+    aprovação, rascunho, cópia, IPI, unidade e peso)</td><td>9h</td></tr>
+    <tr><td>Compras e Almoxarifado: item dividido entre OS, departamentos e estoque, com o cadastro de departamentos</td><td>2h</td></tr>
+    <tr><td>Compras: anexos no material, histórico de preços e CNPJ</td><td>1h30</td></tr>
+    <tr><td>Almoxarifado: entrega com lote e prateleira bloqueada</td><td>1h15</td></tr>
+    <tr><td>Frota: status da manutenção e portal do motorista</td><td>1h</td></tr>
+    <tr><th>Total</th><th>14h45</th></tr>
+  </table>
+  <p>O tempo inclui entender o pedido, fazer, testar e conferir.</p>
+
+  <h2>Quer conferir?</h2>
+  <ol>
+    <li>Abra <b>Compras → Pedidos de Compra</b>, abra um pedido e clique em <b>Prévia</b>: o pedido aparece em folha deitada, com
+    o total em destaque.</li>
+    <li>Clique em <b>Novo pedido</b>, escolha a OS na lista e teste <b>+ Novo material</b>. Em um item, escolha a unidade de
+    compra (kg, pç ou m) e informe o peso.</li>
+    <li>Abra os detalhes de um item, clique em <b>Dividir entre destinos</b> e reparta a quantidade entre uma OS, um departamento e o
+    estoque. A soma tem de bater com a quantidade.</li>
+    <li>Abra <b>Compras → Departamentos</b> e cadastre um departamento novo.</li>
+    <li>Em <b>Compras → Materiais</b>, edite um material e anexe um PDF na seção <b>Anexos</b>.</li>
+  </ol>
+</main>
+</body>
+</html>
