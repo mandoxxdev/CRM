@@ -291,6 +291,8 @@ const Layout = () => {
     // Etapa 215 (RN-215.01): tipos de material e categorias, cadastrados so no Compras.
     { path: '/compras/tipos-material', icon: FiPackage, label: 'Tipos de Material' },
     { path: '/compras/categorias', icon: FiTag, label: 'Categorias' },
+    // Etapa 331 (RN-PC.20): departamentos do pedido e da requisicao (os do sistema e os extras).
+    { path: '/compras/departamentos', icon: FiUsers, label: 'Departamentos' },
     { path: '/compras/requisicoes-material/nova', icon: FiClipboard, label: 'Solicitar Material' },
     { path: '/compras/requisicoes-material', icon: FiList, label: 'Minhas Requisições' },
     { path: '/almoxarifado/recebimentos', icon: FiPackage, label: 'Recebimento NF/Material' },

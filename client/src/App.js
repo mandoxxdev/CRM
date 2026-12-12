@@ -76,6 +76,7 @@ import {
   FamiliasCompras,
   TiposMaterialCompras,
   CategoriasCompras,
+  DepartamentosCompras,
   ItensFornecedor,
   Financeiro,
   Fabrica,
@@ -442,6 +443,8 @@ export function AppRoutes() {
         {/* Etapa 215 (RN-215.01): o cadastro de tipos de material e de categorias saiu do Almoxarifado. */}
         <Route path="tipos-material" element={<TiposMaterialCompras />} />
         <Route path="categorias" element={<CategoriasCompras />} />
+        {/* Etapa 331 (RN-PC.20): os departamentos do pedido e da requisicao, cadastrados so no Compras. */}
+        <Route path="departamentos" element={<DepartamentosCompras />} />
         <Route path="requisicoes-material" element={<RequisicoesMaterialListaPage moduloKey="compras" />} />
         <Route path="requisicoes-material/nova" element={<RequisicoesMaterialNovaPage moduloKey="compras" />} />
       </Route>

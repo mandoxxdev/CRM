@@ -19,7 +19,7 @@
  *
  * NAO mexe no recebimento (item 18): ninguem do almoxarifado le esta tabela ainda — nem reserva, nem trava.
  */
-const { dbRun, dbAll } = require('../almoxarifado/db');
+const { dbRun, dbAll, dbGet } = require('../almoxarifado/db');
 const { formatarQuantidade } = require('./pedidoDocumentoHtml');
 
 const erro = (msg, status = 400) => Object.assign(new Error(msg), { status });
@@ -39,6 +39,9 @@ const somaDosDestinosErrada = (item, soma, qtd) => `Os destinos do item ${item} 
   + `${formatarQuantidade(qtd)}: a soma dos destinos deve ser igual à quantidade do item.`;
 const osDoDestinoRecusada = (rotulo) => `OS do destino não cadastrada ou encerrada: ${rotulo}. Escolha uma OS da lista.`;
 const setorNaoCadastrado = (nome) => `Departamento não cadastrado: ${nome}. Escolha um da lista.`;
+// Etapa 331 (RN-331.05): o departamento existe mas foi desativado em Compras -> Departamentos (o pedido NOVO, copiado ou do rascunho do
+// navegador o mostra como "(gravado)"); dizer "nao cadastrado" enganava.
+const setorDesativado = (nome) => `Departamento desativado: ${nome}. Escolha um da lista.`;
 const destinoRepetido = (rotulo) => `Destino repetido no item: ${rotulo}. Junte as quantidades numa linha só.`;
 
 /** Quantidades comparadas em 4 casas (a quantidade e REAL; 33,3333 + 33,3333 + 33,3334 = 100). */
@@ -140,7 +143,10 @@ async function resolverDestinos(db, itensPayload, itensResolvidos, { osIdDoCabec
     const ativos = new Set((await dbAll(db, 'SELECT nome FROM setores_requisicao_almoxarifado WHERE ativo = 1'))
       .map((l) => String(l.nome).trim()));
     const recusado = setores.find((s) => !ativos.has(s) && !gravados.setores.has(s));
-    if (recusado !== undefined) throw erro(setorNaoCadastrado(recusado));
+    if (recusado !== undefined) {
+      const inativo = await dbGet(db, 'SELECT 1 AS x FROM setores_requisicao_almoxarifado WHERE nome = ? AND ativo = 0', [recusado]);
+      throw erro(inativo ? setorDesativado(recusado) : setorNaoCadastrado(recusado));
+    }
   }
   return porItem;
 }
@@ -197,6 +203,7 @@ module.exports = {
   somaDosDestinosErrada,
   osDoDestinoRecusada,
   setorNaoCadastrado,
+  setorDesativado,
   destinoRepetido,
   custoDaParte,
   normalizarDestinos,

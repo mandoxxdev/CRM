@@ -79,6 +79,8 @@ export const FamiliasCompras = page(() => import('../components/compras/Familias
 // Etapa 215 (RN-215.01): Compras -> Tipos de Material e Compras -> Categorias.
 export const TiposMaterialCompras = page(() => import('../components/compras/TiposMaterialCompras'));
 export const CategoriasCompras = page(() => import('../components/compras/CategoriasCompras'));
+// Etapa 331 (RN-PC.20): Compras -> Departamentos.
+export const DepartamentosCompras = page(() => import('../components/compras/DepartamentosCompras'));
 export const ItensFornecedor = page(() => import('../components/ItensFornecedor'));
 export const Financeiro = page(() => import('../components/Financeiro'));
 export const Fabrica = shell(() => import('../components/Fabrica'), 'operacional');

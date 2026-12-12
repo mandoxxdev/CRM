@@ -101,8 +101,12 @@ async function ensureSetoresRequisicao(db) {
     tipo_setor TEXT DEFAULT 'industrial',
     ativo INTEGER DEFAULT 1,
     ordem INTEGER DEFAULT 0,
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    extra INTEGER DEFAULT 0
   )`);
+  // Etapa 331 (RN-331.02, B135): `extra = 1` marca o departamento cadastrado pelo Compras (Compras -> Departamentos). Logo depois do
+  // CREATE: o banco que ja tinha a tabela ganha a coluna aqui (os 14 do sistema ficam 0).
+  await safeAlter(db, "ALTER TABLE setores_requisicao_almoxarifado ADD COLUMN extra INTEGER DEFAULT 0");
 
   await dbRun(db, `CREATE TABLE IF NOT EXISTS setor_material_permitido (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -133,7 +137,7 @@ async function ensureSetoresRequisicao(db) {
       await dbRun(db,
         `UPDATE setores_requisicao_almoxarifado
          SET tipo_setor = ?, modulo_origem = COALESCE(modulo_origem, ?), ordem = ?
-         WHERE nome = ?`,
+         WHERE nome = ? AND COALESCE(extra, 0) = 0`,
         [tipoSetor, modulo, ordem, nome]);
     }
   }
@@ -302,6 +306,14 @@ async function validateMateriaisParaSetor(db, setorNome, materialIds) {
   const clause = await buildMaterialFilterClause(db, setorNome, { bypassAlmoxarifado: false });
   if (!clause) return { ok: true };
   if (clause === '1=0') {
+    // Etapa 331 (RN-331.05): departamento desativado em Compras -> Departamentos (a copia de uma requisicao antiga o traz). A recusa
+    // continua; so a mensagem deixa de culpar o material. Nome desconhecido segue com a literal de sempre.
+    const desativado = await dbGet(db, 'SELECT 1 AS x FROM setores_requisicao_almoxarifado WHERE nome = ? AND ativo = 0', [setorNome]);
+    if (desativado) {
+      const errDesativado = new Error(`O departamento ${setorNome} está desativado. Escolha outro departamento.`);
+      errDesativado.status = 400;
+      throw errDesativado;
+    }
     const err = new Error('Um ou mais materiais não são permitidos para este setor');
     err.status = 400;
     err.blockedIds = materialIds;

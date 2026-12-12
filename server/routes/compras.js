@@ -71,6 +71,10 @@ const {
 } = require('../services/compras/schemas');
 const pedidoCompraService = require('../services/compras/pedidoCompraService');
 const sectorMaterialService = require('../services/almoxarifado/sectorMaterialService');
+// Etapa 331 (RN-PC.20): Compras -> Departamentos, pela porta do cadastro do Compras.
+const departamentosService = require('../services/compras/departamentosService');
+const { criarPortaCompras } = require('../services/compras/cadastroDeMaterial');
+const { registrarAuditoria } = require('../services/almoxarifado/audit');
 // Etapa 39 (RN-39.02/RN-39.05/RN-39.06): a conta do documento e as opcoes do formulario, ambas da
 // Etapa 32 da main, restauradas apos o merge B18. `calcularTotaisPedido` e o implementador UNICO da
 // conta — a calculadora chama a MESMA funcao que `criarPedido` grava, e o teste afirma previa == gravado.
@@ -243,6 +247,46 @@ app.get('/api/compras/aux/setores', authenticateToken, checkModulePermission('co
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
+});
+
+/**
+ * Etapa 331 (RN-PC.20, RN-331.01 a 07; B135) — Compras -> Departamentos: listar, cadastrar, renomear, desativar/reativar a lista
+ * acima. Pela porta do CADASTRO do Compras (`criarPortaCompras`, a mesma de familias/categorias/tipos): le e grava o administrador do
+ * modulo Compras ou do sistema; o resto -> 403. As regras moram em `services/compras/departamentosService.js`. Sem DELETE (desativar),
+ * entao o generico `DELETE /api/compras/:tipo/:id` la embaixo nao interfere. Auditoria: entidade `departamento`.
+ */
+const portaCadastroCompras = criarPortaCompras({ authenticateToken, checkModulePermission });
+const responderDepartamento = (res, e) => (e && e.status
+  ? res.status(e.status).json({ error: e.message })
+  : res.status(500).json({ error: e && e.message }));
+const auditarDepartamento = (req, acao, id, antes, depois) => registrarAuditoria(db, {
+  entidade: 'departamento', entidade_id: id, acao, usuario_id: req.user && req.user.id,
+  usuario_nome: req.user && (req.user.nome || req.user.email), dados_anteriores: antes || null, dados_novos: depois || null,
+}).catch((errAudit) => console.error('[compras] Falha ao auditar departamento:', errAudit.message));
+
+app.get('/api/compras/departamentos', ...portaCadastroCompras.leitura, async (req, res) => {
+  try { res.json(await departamentosService.listar(db)); } catch (e) { responderDepartamento(res, e); }
+});
+app.post('/api/compras/departamentos', ...portaCadastroCompras.cadastro, async (req, res) => {
+  try {
+    const dep = await departamentosService.criar(db, req.body && req.body.nome);
+    await auditarDepartamento(req, 'CRIACAO', dep.id, null, dep);
+    res.status(201).json(dep);
+  } catch (e) { responderDepartamento(res, e); }
+});
+app.put('/api/compras/departamentos/:id', ...portaCadastroCompras.cadastro, async (req, res) => {
+  try {
+    const { departamento: dep, anterior } = await departamentosService.renomear(db, req.params.id, req.body && req.body.nome);
+    await auditarDepartamento(req, 'EDICAO', dep.id, { nome: anterior.nome }, { nome: dep.nome });
+    res.json(dep);
+  } catch (e) { responderDepartamento(res, e); }
+});
+app.patch('/api/compras/departamentos/:id/ativo', ...portaCadastroCompras.cadastro, async (req, res) => {
+  try {
+    const r = await departamentosService.mudarAtivo(db, req.params.id, req.body && req.body.ativo);
+    if (r.mudou) await auditarDepartamento(req, 'EDICAO', r.departamento.id, { ativo: r.anterior.ativo }, { ativo: r.departamento.ativo });
+    res.json(r.departamento);
+  } catch (e) { responderDepartamento(res, e); }
 });
 
 /**

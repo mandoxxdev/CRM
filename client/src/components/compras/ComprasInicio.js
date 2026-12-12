@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  FiCheckCircle, FiShoppingCart, FiFileText, FiTruck, FiPackage, FiLayers, FiGrid, FiTag, FiClipboard, FiList,
+  FiCheckCircle, FiShoppingCart, FiFileText, FiTruck, FiPackage, FiLayers, FiGrid, FiTag, FiClipboard, FiList, FiUsers,
 } from 'react-icons/fi';
 import api from '../../services/api';
 import InicioModulo from '../InicioModulo';
@@ -36,6 +36,7 @@ const ATALHOS = [
   { path: '/compras/familias', icon: FiGrid, label: 'Famílias', descricao: 'Famílias e subfamílias de material', cor: '#5856D6' },
   { path: '/compras/tipos-material', icon: FiPackage, label: 'Tipos de Material', descricao: 'Tipos e suas regras', cor: '#FF2D55' },
   { path: '/compras/categorias', icon: FiTag, label: 'Categorias', descricao: 'Categorias de material', cor: '#0A84FF' },
+  { path: '/compras/departamentos', icon: FiUsers, label: 'Departamentos', descricao: 'Departamentos do pedido e da requisição', cor: '#5AC8FA' },
   { path: '/compras/requisicoes-material/nova', icon: FiClipboard, label: 'Solicitar Material', descricao: 'Pedir material ao almoxarifado', cor: '#34C759' },
   { path: '/compras/requisicoes-material', icon: FiList, label: 'Minhas Requisições', descricao: 'O que você já pediu', cor: '#FF9500' },
   { path: '/almoxarifado/recebimentos', icon: FiPackage, label: 'Recebimento NF/Material', descricao: 'Dar entrada no que chegou', cor: '#AF52DE' },
