@@ -1,5 +1,5 @@
 /**
- * Etapa 329 (RN-PC.13b; RN-329.01 a 04, B132) — pedido de compra APROVADO que muda valor, quantidade ou fornecedor volta para aprovacao.
+ * Etapa 329 (RN-PC.13b; RN-329.01 a 04, B133) — pedido de compra APROVADO que muda valor, quantidade ou fornecedor volta para aprovacao.
  *
  * Resposta do Compras (12/12/2026, pergunta 7): "Pedido aprovado alterado volta para aprovacao? Sim, quando muda o valor, a quantidade
  * ou o fornecedor." Ate a 328 o PUT mantinha `aprovado` em qualquer edicao (B127 tinha descartado a volta).
@@ -173,7 +173,7 @@ function diasDeHoje(n) {
     await confereMantido(p.id, await como(COMPRADOR, () => put(p.id, corpo)));
   });
 
-  await test('(329i) [RN-329.01, B132] quem aprova editando o valor tambem volta a pendente (mesmo mandando aprovado) e aprova de novo depois', async () => {
+  await test('(329i) [RN-329.01, B133] quem aprova editando o valor tambem volta a pendente (mesmo mandando aprovado) e aprova de novo depois', async () => {
     const p = await pedidoAprovado();
     const r = await como(ADMIN_COMPRAS, () => put(p.id, corpoIgual(p, { itens: [item(p.m1, { valor_unitario: 6 }), item(p.m2, { quantidade: 4, valor_unitario: 2.5 })] })));
     await confereVolta(p.id, r, 'o valor total');

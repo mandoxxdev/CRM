@@ -3401,7 +3401,7 @@ describe('Etapa 324 — item dividido entre destinos', () => {
   });
 });
 
-// ── Etapa 329 (RN-PC.13b, RN-329.05, B132) — o pedido aprovado avisa, antes de salvar, que volta para aprovação ──────────────────
+// ── Etapa 329 (RN-PC.13b, RN-329.05, B133) — o pedido aprovado avisa, antes de salvar, que volta para aprovação ──────────────────
 describe('Etapa 329 — o aprovado que muda valor, quantidade ou fornecedor volta para aprovação', () => {
   // Literais escritas aqui, e nao importadas: importar afirmaria "a tela concorda consigo mesma".
   const LITERAL_APROVADO = 'Este pedido está aprovado. Mudar valor, quantidade ou fornecedor faz ele voltar para aprovação.';

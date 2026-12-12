@@ -1,5 +1,5 @@
 /**
- * Etapa 329 (RN-PC.13b; RN-329.01 a 04, B132) — pedido de compra APROVADO que muda valor, quantidade ou fornecedor volta para aprovacao.
+ * Etapa 329 (RN-PC.13b; RN-329.01 a 04, B133) — pedido de compra APROVADO que muda valor, quantidade ou fornecedor volta para aprovacao.
  *
  * Resposta do Compras (12/12/2026, pergunta 7): "Sim, quando muda o valor, a quantidade ou o fornecedor." A Etapa 320 (B127) tinha
  * descartado a volta; a resposta mudou a decisao.
@@ -11,7 +11,7 @@
  *   nao pode mandar para aprovacao. Mudou algo, o status gravado e de "aprovado ou depois" (`aprovado`, `enviado`, `recebido` — este so
  *   o manual, sem recebimento, porque o PUT de pedido recebido e recusado antes) e o status final tambem -> `pendente`, gravado NO MESMO
  *   `UPDATE` do cabecalho (sem transacao no modulo: um `UPDATE` separado depois das linhas deixaria, se algo falhasse no meio, o pedido
- *   aprovado com os valores novos). Vale para quem aprova tambem (B132).
+ *   aprovado com os valores novos). Vale para quem aprova tambem (B133).
  *   `enviado` gravado entra porque o comprador passa aprovado -> enviado pelo PATCH (a 320 nao barra) e, sem ele, editaria o valor em dois
  *   gestos sem nova aprovacao (achado da revisao do plano).
  * - RN-329.02: status do corpo `pendente`/`em_analise`/`rejeitado` e respeitado (decisao explicita, sem a linha da volta); pedido gravado

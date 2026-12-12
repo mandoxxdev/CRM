@@ -5249,6 +5249,7 @@ quem fez, e embaixo a lista do que mudou, no formato *"campo: antes → depois"*
 | *Pedido criado* | ao salvar um pedido novo (pela tela, pela cotação ou pela importação de planilha) | número, fornecedor, quantidade de itens, valor total e status |
 | *Pedido alterado* | ao **Salvar pedido** depois de mudar alguma coisa | só o que mudou: fornecedor, OS, datas, status, observações, condições de entrega e pagamento, frete, desconto, ICMS ST; e, por item (pelo código do material), quantidade, preço unitário, IPI, OS do item, observação e NCM — *"Item ALM-0907 — quantidade: 2 → 5"*. Item novo: *"Item ⟨código⟩: incluído — quantidade …, preço unitário …"*; item tirado: *"… → retirado do pedido"* |
 | *Pedido aprovado* e *Pedido rejeitado* | ao salvar o pedido com o status *Aprovado* ou *Rejeitado* (14b.4d) | *"Status: antes → depois"* e o que mais mudou junto (o motivo da recusa, escrito em **Observações**) |
+| *Pedido voltou para aprovação* | ao salvar um pedido *Aprovado* (ou *Enviado*) com outro fornecedor, outra quantidade, outros itens ou outro valor total (14b.4d) | *"Status: Aprovado → Pendente"* e o **Motivo** (*"Voltou para aprovação: mudou o fornecedor."*); a linha *Pedido alterado* do mesmo salvar mostra o que mudou |
 | *Status alterado* | ao mudar o status de um pedido que já teve recebimento (14b.4b) | *"Status: antes → depois"* |
 | *Pedido cancelado* | ao cancelar pelo botão **Cancelar** (14b.4) | o status e o **Motivo** |
 | *Pedido fechado pelo recebimento* | quando a entrada da nota completa o pedido (14b.1b) | *"Status: … → Recebido"* |
@@ -5277,8 +5278,8 @@ do sistema. Para os demais:
 
 - o campo **Status** do pedido não oferece *Aprovado* nem *Rejeitado*, e embaixo dele aparece *"Aprovar ou rejeitar é só para quem aprova
   pedidos de compra (administrador do Compras)."*;
-- o pedido **já aprovado** continua mostrando *Aprovado*: dá para mudar outros campos e salvar, e ele continua aprovado; dá também para
-  passá-lo a *Enviado*;
+- o pedido **já aprovado** continua mostrando *Aprovado*: dá para mudar observação, datas, entrega, OS e condições e salvar, e ele
+  continua aprovado; dá também para passá-lo a *Enviado*. Mudar valor, quantidade ou fornecedor o devolve para aprovação (abaixo);
 - se, por outro caminho, alguém que não aprova tentar pôr *Aprovado* ou *Rejeitado*, a recusa é *"Só quem aprova pedidos de compra
   (administrador do Compras) pode aprovar ou recusar."* e nada é gravado.
 
@@ -5288,6 +5289,16 @@ e quando.
 
 **Pedido rejeitado:** ao abrir, aparece *"Pedido rejeitado — corrija o que for preciso e volte o status para Pendente para pedir nova
 aprovação."* O comprador corrige, põe *Pendente* e salva; quem aprova abre e aprova de novo.
+
+**Pedido aprovado que muda valor, quantidade ou fornecedor volta para aprovação.** Ao abrir um pedido *Aprovado* aparece *"Este pedido está
+aprovado. Mudar valor, quantidade ou fornecedor faz ele voltar para aprovação."* Mudando o **fornecedor**, a **quantidade** de um item,
+incluindo, tirando ou trocando um item, ou qualquer coisa que mude o **valor total** (preço, IPI, frete, desconto, ICMS ST), a tela mostra,
+antes de salvar, *"Ao salvar, este pedido volta para Pendente e precisa ser aprovado de novo (mudou: ⟨o que mudou⟩)."* Ao salvar, a
+mensagem é *"Pedido de compra atualizado — voltou para aprovação."*, o pedido fica *Pendente* e o histórico (14b.4c) mostra *Pedido voltou
+para aprovação* com o motivo. Vale para todos, inclusive para quem aprova (que aprova de novo escolhendo *Aprovado* e salvando), e também
+para o pedido *Enviado*. Mudar só observação, datas, entrega, OS ou condições não mexe na aprovação; trocar a ordem dos itens também não.
+Se, ao mudar o valor, a pessoa escolher *Pendente* (ou, quem aprova, *Rejeitado*), fica o status escolhido. Pedido que já teve recebimento
+não é editado (14b.4b).
 
 O que **não** passa pela aprovação: o pedido gerado de uma cotação (14c.9) e o importado de planilha (14b.6) nascem *Pendente*; o
 fechamento em *Recebido* pelo recebimento do almoxarifado (14b.1b) acontece sozinho, aprovado ou não. Os pedidos aprovados antes desta

@@ -1,5 +1,5 @@
 /**
- * Etapa 329 (RN-PC.13b, RN-329.05, B132) — o aviso, ANTES de salvar, de que o pedido aprovado volta para aprovação.
+ * Etapa 329 (RN-PC.13b, RN-329.05, B133) — o aviso, ANTES de salvar, de que o pedido aprovado volta para aprovação.
  *
  * Quem decide é o servidor (`server/services/compras/reaprovacaoDoPedido.js`): o `PUT` do pedido aprovado (ou enviado) que muda o
  * fornecedor, os itens, a quantidade de um item ou o valor total grava `pendente` e devolve `voltou_para_aprovacao`. A tela só repete a

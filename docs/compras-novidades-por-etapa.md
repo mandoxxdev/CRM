@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-10 — Etapa 309 concluída (2ª parte, item 2 da estimativa de 09/12):** na tela de um grupo
+> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 329 concluída (item 1 da estimativa de 12/12):** o pedido de compra **aprovado** que muda o
+> valor, a quantidade ou o fornecedor **volta para Pendente** e precisa ser aprovado de novo; a tela avisa antes de salvar e o histórico diz
+> por que voltou (B133; resposta do Compras de 12/12, que muda a B127). Próximo: item 2 da estimativa de 12/12 (unidade de compra — kg, peça
+> ou metro — e peso obrigatório, RN-PC.19). Antes: **2026-12-10 — Etapa 309 concluída (2ª parte, item 2 da estimativa de 09/12):** na tela de um grupo
 > de fornecedores homologados, a janela **Editar fornecedor** formata o CNPJ sozinha enquanto se digita, igual à ficha do fornecedor (B113);
 > e a busca de fornecedor pelo CNPJ (Compras → Fornecedores e o recebimento do almoxarifado) acha o CNPJ digitado só com números (B132).
 > Próximo: item 3 da estimativa de 09/12 (Almoxarifado: entrega com lote, saldo negativo e prateleira padrão bloqueada). Antes: **2026-12-10 — Etapa 324 entregue (item 17 da estimativa, 1ª parte):** no pedido de compra, um item
@@ -976,7 +979,7 @@
   aprova (menos o status gravado) e falha aberta. O histórico (319) rotula *Pedido aprovado*/*Pedido rejeitado*. **Descartado:** rotas
   próprias `POST /:id/aprovar` e `/rejeitar { motivo }` com botões (o desenho sugerido no plano da 319 — maior, e o select já é o gesto da
   tela; fica para quando a empresa disser quem aprova); motivo obrigatório na recusa (vai em *Observações*, que o histórico já registra);
-  editar o pedido aprovado devolvê-lo a `pendente` (bloquearia correções simples; ver D-320); marca d'água "não aprovado" na prévia/PDF (o
+  editar o pedido aprovado devolvê-lo a `pendente` (bloquearia correções simples; ver D-320) **— isto dizia "descartado"; mudou em 12/12/2026 por resposta do Compras (pergunta 7): desde a Etapa 329 o aprovado que muda valor, quantidade ou fornecedor volta a `pendente` (B133)**; marca d'água "não aprovado" na prévia/PDF (o
   documento já mostra a *Situação*, e o template tem invariantes de paginação). **Reversível:** trocar `podeAprovarPedido` (outra régua) ou
   tirar as três chamadas de `assertSoQuemAprova`. `3519425d`.
 
@@ -1051,6 +1054,21 @@
   só com os números (migração e mais um lugar para divergir); tirar a pontuação também do termo (o termo com letra e ponto, como
   *"S.A."*, deixaria de casar com a razão social). O manual (14c.1) já dizia que a busca achava "CNPJ ou CPF com ou sem pontos" — estava errado para o CNPJ até
   aqui; corrigido junto. **Reversível:** uma expressão na lista de colunas de cada busca. `b0b35a3a`.
+- **B133 — 12/12/2026 (Etapa 329): o pedido aprovado que muda valor, quantidade ou fornecedor volta para *Pendente* — para todos.**
+  Resposta do Compras de 12/12 (pergunta 7), que **muda** a decisão da B127 (lá a volta estava descartada). Escolhido: o servidor compara,
+  antes de gravar, o pedido gravado com o que chegou — fornecedor, itens (incluído, retirado, trocado), quantidade por material (a ordem
+  das linhas não conta) e o valor total **recalculado** dos dois lados, em centavos (o total gravado não é usado: pedido antigo com total
+  desatualizado voltaria só por editar a observação). Mudou → grava *Pendente* no mesmo comando da edição e a linha *Pedido voltou para
+  aprovação* com o motivo; a tela avisa antes (faixa + aviso do que mudou) e no salvar. Decisões além da resposta: (1) **quem aprova também
+  volta** — a tela manda o status gravado de volta em todo salvar e o servidor não distingue "quero manter aprovado" de eco; ele aprova de
+  novo num gesto; (2) o pedido gravado **Enviado** (ou *Recebido* marcado à mão, sem recebimento) também volta: sem isso, passar o aprovado
+  para *Enviado* e depois editar escapava da regra (achado da revisão do plano); (3) status escolhido *Pendente*, *Em análise* ou
+  *Rejeitado* é respeitado, sem a linha da volta; (4) pedido com recebimento continua recusado antes (nada muda no recebimento).
+  **Descartado:** a volta só para o comprador (o aprovador editaria o valor sem rastro de nova aprovação); comparar o `valor_total`
+  gravado; um `UPDATE` de status separado depois das linhas (sem transação, uma falha no meio deixaria aprovado com valores novos);
+  pergunta de confirmação na tela (o aviso já está na tela antes do clique). **Não feito, achados da revisão:** o recebimento não exige
+  pedido aprovado e o comprador passa *Pendente* → *Enviado* sem aprovação — ambos de antes desta etapa e fora do pedido de 12/12.
+  **Reversível:** tirar a chamada de `reaprovacaoDoPedido.motivoDaVolta` em `atualizarPedido` (e as duas faixas da tela). `1632217b`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1088,7 +1106,7 @@
 
 - **D-320** — Para o Compras (Etapa 320, B127): **quem aprova** o pedido de compra? Hoje é o administrador do Compras (a marca no cadastro
   do usuário) ou do sistema. E, depois de aprovado, **editar** o pedido (preço, quantidade, fornecedor) deve devolvê-lo para nova
-  aprovação? Hoje não devolve: o pedido continua aprovado. Também não é obrigatório passar pela aprovação antes de *Enviado*.
+  aprovação? Hoje não devolve: o pedido continua aprovado. **Respondida em 12/12/2026 (Compras, pergunta 7): devolve, quando muda valor, quantidade ou fornecedor — feito na Etapa 329 (B133); "Hoje não devolve" valia até a 328.** Quem aprova segue sem resposta. Também não é obrigatório passar pela aprovação antes de *Enviado*.
 
 - **D-323** — Para o Compras (Etapa 323, B130): o pedido diz *"IPI — sugerir alíquota do cadastro fiscal, com ajuste autorizado"*. **Quem**
   pode trocar o IPI sugerido no item? Hoje qualquer comprador que edita o pedido troca, como antes. Se for só um perfil (ou com motivo),
@@ -1253,6 +1271,63 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+
+## Etapa 329 — Pedido aprovado que muda valor, quantidade ou fornecedor volta para aprovação (2026-12-12)
+
+**Em uma frase.** Se alguém muda o valor, a quantidade ou o fornecedor de um pedido de compra já aprovado, o pedido volta para
+*Pendente* e precisa ser aprovado de novo; a tela avisa antes de salvar, e o histórico diz por que voltou.
+
+### O que há de novo (visível para o usuário)
+- **Pedido aprovado aberto para editar:** faixa no topo — *"Este pedido está aprovado. Mudar valor, quantidade ou fornecedor faz ele
+  voltar para aprovação."*.
+- Assim que a tela tem uma dessas mudanças, aparece o aviso — *"Ao salvar, este pedido volta para Pendente e precisa ser aprovado de novo
+  (mudou: a quantidade de um item e o valor total)."* —, com o que mudou. Desfazendo a mudança, o aviso some.
+- Ao salvar, a mensagem é *"Pedido de compra atualizado — voltou para aprovação."* e o pedido aparece como *Pendente* na lista.
+- No **Histórico de alterações** do pedido aparece a linha **Pedido voltou para aprovação**, com quem salvou, a data e o **Motivo** (ex.:
+  *"Voltou para aprovação: mudou o fornecedor."*), além da linha *Pedido alterado* com o que mudou.
+
+### Por baixo do capô
+- Quem decide é o servidor, comparando o pedido gravado com o que chegou: fornecedor, itens (material incluído, retirado ou trocado), a
+  quantidade de cada material e o valor total recalculado (em centavos; a ordem das linhas não conta).
+- A volta para *Pendente* é gravada junto com a edição, de uma vez só.
+- Vale também para o pedido *Enviado* que muda de valor (senão bastava passar o aprovado para *Enviado* e depois editar).
+- Pedido que já teve recebimento continua sem edição (como antes); a regra nova não mexe no recebimento.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Pedido aprovado editado continuava aprovado, mesmo com outro preço, quantidade ou fornecedor | Volta para *Pendente* e precisa de nova aprovação |
+| Nada avisava na tela | Faixa no pedido aprovado e aviso com o que mudou, antes de salvar |
+| O histórico mostrava só *Pedido alterado* | Mostra também *Pedido voltou para aprovação*, com o motivo |
+
+### As regras, com o cenário exato
+- **Pedido aprovado, trocar o fornecedor e salvar** → *"Pedido de compra atualizado — voltou para aprovação."*; status *Pendente*; histórico
+  *Pedido voltou para aprovação*, motivo *"Voltou para aprovação: mudou o fornecedor."*.
+- **Quantidade 9 → 12** → aviso *"Ao salvar, este pedido volta para Pendente e precisa ser aprovado de novo (mudou: a quantidade de um item
+  e o valor total)."*; motivo gravado *"Voltou para aprovação: mudou a quantidade de um item e o valor total."*.
+- **Quantidade e preço trocados com o mesmo total** (10 × R$ 5,00 → 20 × R$ 2,50) → volta, motivo *"… mudou a quantidade de um item."*.
+- **Só o preço ou o frete** → volta, motivo *"… mudou o valor total."*.
+- **Incluir ou retirar um item, ou trocar o material** → volta, motivo com *"os itens (incluído ou retirado)"*.
+- **Só observação, previsão de entrega, local de entrega, OS ou observação do item** → continua *Aprovado*, sem aviso e sem a linha.
+- **O próprio administrador do Compras muda o valor** → também volta para *Pendente*; ele aprova de novo escolhendo *Aprovado* e salvando.
+- **Escolher *Pendente* (ou, para quem aprova, *Rejeitado*) no status ao mudar o valor** → fica o status escolhido, sem a linha da volta.
+- **Comprador tenta pôr o pedido que voltou em *Aprovado*** → *"Só quem aprova pedidos de compra (administrador do Compras) pode aprovar ou
+  recusar."* (a regra da Etapa 320).
+
+### Roteiro de teste manual (clicável)
+1. Entre como administrador do Compras, abra um pedido *Pendente*, ponha *Aprovado* e salve.
+2. Abra o mesmo pedido: confira a faixa *"Este pedido está aprovado…"*.
+3. Mude só a **Observação**: nenhum aviso novo. Mude a **quantidade** de um item: aparece *"Ao salvar, este pedido volta para Pendente…"*.
+4. Salve: a mensagem diz *"… voltou para aprovação."*; na lista o pedido está *Pendente*.
+5. Abra o pedido de novo e veja o **Histórico**: *Pedido voltou para aprovação* com o motivo.
+6. Ponha *Aprovado* de novo e salve: continua aprovado (nada de valor mudou).
+
+### O que a etapa NÃO cobre
+- **Quem aprova** continua a regra provisória (administrador do Compras ou do sistema) — pergunta 6 sem resposta (D-320).
+- O recebimento do almoxarifado **não** exige pedido aprovado: um pedido que voltou para *Pendente* ainda pode ser recebido (como antes
+  desta etapa; ver B133).
+- O comprador ainda pode passar um pedido de *Pendente* para *Enviado* sem aprovação (a Etapa 320 só barra *Aprovado*/*Rejeitado*; ver B133).
 
 
 ## Etapa 324 — Um item do pedido dividido entre várias OS, departamento ou estoque geral (2026-12-10)
@@ -1507,7 +1582,7 @@ volta para o comprador corrigir e pedir nova aprovação.
 
 ### O que a etapa NÃO cobre
 - Quem aprova é a regra provisória (administrador do Compras ou do sistema) — a empresa ainda não disse quem é (D-320).
-- Editar um pedido já aprovado **não** pede nova aprovação, nem quando muda preço ou quantidade (D-320).
+- Editar um pedido já aprovado **não** pede nova aprovação, nem quando muda preço ou quantidade (D-320). **Mudou na Etapa 329 (12/12/2026, resposta do Compras):** mudar valor, quantidade ou fornecedor devolve o pedido para aprovação.
 - Não há botões próprios *Aprovar*/*Recusar* nem motivo obrigatório na recusa: o motivo vai em *Observações*.
 - O documento do pedido (prévia e PDF) continua mostrando a **Situação** como já mostrava; não ganhou marca d'água de "não aprovado".
 - Um pedido pode ir de *Pendente* direto para *Enviado* sem passar pela aprovação (a ordem do fluxo não é obrigatória).

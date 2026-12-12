@@ -11,7 +11,8 @@
 > `95a0a4d1`, B128). Na Etapa 322 (10/12/2026): **item 15, copiar um pedido anterior** (RN-PC.15, `6cd265bd`, B129). Na Etapa 323 (10/12/2026): **item 16, IPI sugerido pelo cadastro do
 > material** (RN-PC.16, `6f8b377e`, B130, D-323). Na Etapa 324 (10/12/2026): **item 17, item dividido entre destinos — 1ª parte, no
 > pedido** (RN-PC.17, `49a83eef`, B131, D-324).
-> Falta: itens 18 (a divisão no recebimento) e 19 (unidade de compra e peso) — respondidos em 12/12/2026 (seção "Respostas de 12/12/2026"), com a reaprovação (RN-PC.13b) e a tela de departamentos (RN-PC.20). Estimativa:
+> Na Etapa 329 (12/12/2026): **reaprovação do pedido aprovado que muda valor, quantidade ou fornecedor** (RN-PC.13b, `1632217b`, B133).
+> Falta: itens 18 (a divisão no recebimento) e 19 (unidade de compra e peso) — respondidos em 12/12/2026 (seção "Respostas de 12/12/2026"), com a tela de departamentos (RN-PC.20); a reaprovação (RN-PC.13b) foi feita na Etapa 329. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -114,6 +115,8 @@
   recebimento automático não passam pela régua. `minhas-permissoes` do Compras devolve `acoes.aprovar_pedido`; o select esconde
   *Aprovado*/*Rejeitado* de quem não aprova (menos o gravado), falhando aberto; o rejeitado abre com a faixa; o histórico rotula *Pedido
   aprovado*/*Pedido rejeitado*. Plano: `docs/superpowers/plans/2026-12-10-compras-etapa320-aprovacao-do-pedido.md`.
+  **Desde a Etapa 329 (12/12/2026):** "reescrever o status gravado passa" continua, mas o `PUT` do aprovado que muda valor, quantidade ou
+  fornecedor grava `pendente` (RN-PC.13b, abaixo). Até a 328 o aprovado editado continuava aprovado em qualquer edição.
 - **RN-PC.14 (rascunho) — feito na Etapa 321 (`95a0a4d1`):** só no **Novo Pedido** sem `?material=`/`?solicitacao=`, o formulário
   (fornecedor, OS, datas, observações, condições, encargos, IPI padrão, itens; **sem** o status) vai ao `localStorage` na chave
   `rascunho-pedido-compra:<id do usuário>`, 1 s depois da última mudança e no `pagehide`; formulário vazio apaga. Ao abrir com rascunho, a
@@ -173,6 +176,12 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
 - **RN-PC.13b (reaprovação):** pedido `aprovado` que é salvo com mudança de **valor total**, **quantidade** de algum item (ou item
   incluído/removido) ou **fornecedor** volta a `pendente`, com registro no histórico (*"voltou para aprovação"*) e aviso na tela antes de
   salvar. Outras mudanças (observação, entrega, OS) não mexem na aprovação. Quem aprova continua a régua da Etapa 320.
+  **Feito — Etapa 329 (`1632217b`, 12/12/2026, B133):** o servidor compara, antes de gravar, fornecedor, itens, quantidade por material e
+  o valor total **recalculado** dos dois lados (centavos); grava `pendente` no mesmo `UPDATE` e a linha `PEDIDO_VOLTOU_PARA_APROVACAO`
+  (*"Pedido voltou para aprovação"*, motivo *"Voltou para aprovação: mudou ⟨…⟩."*); `PUT` devolve `voltou_para_aprovacao`. Decidido além
+  desta RN (B133): vale para quem aprova também; o gravado `enviado` (ou `recebido` manual) também volta; status do corpo `pendente`,
+  `em_analise` ou `rejeitado` é respeitado. Tela: faixa no aprovado, aviso do que mudou antes de salvar, toast. Plano:
+  `docs/superpowers/plans/2026-12-12-compras-etapa329-reaprovacao-do-pedido.md`.
 - **RN-PC.18 (divisão no recebimento):** na entrada de um item dividido entre destinos, o que chega é repartido **primeiro para as OS**
   (na ordem gravada), depois **departamentos**, depois **estoque geral**. A parte da OS vira a reserva da OS (como hoje); a parte do
   **departamento** vira uma **reserva do departamento** (só uma requisição daquele departamento a consome); o estoque geral fica livre.
@@ -199,4 +208,5 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
 - **Aprovação (13):** sem a resposta de quem aprova, o caminho reversível é uma ação nova dada ao perfil de administrador do Compras.
   **Executado na Etapa 320 (B127)** sem ação nova no sentido de perfil: o Compras não tem perfis; a régua é a do cadastro de material
   (administrador do Compras ou do sistema), e as portas são as que já gravam status (sem rotas `/aprovar`/`/rejeitar`). Quem aprova
-  continua pergunta (D-320).
+  continua pergunta (D-320). A segunda pergunta da D-320 (editar o aprovado pede nova aprovação?) foi respondida em 12/12/2026 —
+  **sim**, por valor, quantidade ou fornecedor — e feita na Etapa 329 (RN-PC.13b, B133).
