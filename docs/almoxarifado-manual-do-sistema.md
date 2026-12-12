@@ -3280,6 +3280,16 @@ partes de OS e de departamento viram reserva deles (a parte do estoque geral fic
 para as requisições da OS e do departamento que esperavam — primeiro as OS, depois os departamentos —, e o resto do lote vai para as outras
 (9.3c-bis).
 
+**Outro lote do material bloqueado.** Na conta do que pode sair (o disponível menos o que está em lote bloqueado, reprovado ou vencido), as
+reservas do **próprio** departamento (de todas as notas) contam como se estivessem no lote bloqueado, até o tamanho dele — a mesma conta que a
+fila da OS faz (9.3e). Vale na chegada da nota, no **Ajustar** (9.5b) e na liberação do lote. Assim, a requisição do departamento que espera
+recebe as peças boas que a nota nova trouxe, mesmo com a reserva do departamento de uma nota anterior presa num lote bloqueado, e a reserva
+do departamento fica só com o resto. Exemplo: item de 8 dividido para *Pintura* 8; a requisição da *Pintura* de 4 espera; a nota 1 de 4 no
+lote *L1* (bloqueado, sem certificado) vira reserva *Departamento Pintura* 4; a nota 2 de 4 no lote *L2* (bom) → a requisição fica com 4
+(**Totalmente Reservada**) e a *Departamento Pintura* continua 4. Na chegada, a requisição recebe no máximo o que **a nota** trouxe fora de
+lote bloqueado — nunca peça de outra entrada: com 10 de uma Entrada avulsa no estoque e a nota 2 trazendo 2 no *L2* e 2 no *L1*, a
+requisição fica com 2 e a *Pintura* com 4 + 2. A reserva de **outro** departamento ou de uma OS sobre o lote bloqueado não entra nesta conta.
+
 **Item que passa por inspeção.** O item de material crítico fica inteiro em inspeção na chegada e nada dele é repartido. O que a
 **inspeção aprova** — e, depois, o que a **não conformidade aceita** do reprovado — é repartido no momento da liberação, pela mesma ordem e
 pelas mesmas regras acima: cada destino recebe o que ainda lhe falta, contando as outras notas do item e as liberações anteriores do próprio
@@ -3367,7 +3377,8 @@ A janela mostra o material, o saldo e o destino atual, e pede:
 *"Ajuste da separação: ⟨quantidade⟩ para ⟨destino⟩ — ⟨motivo⟩"*) e:
 
 - **para uma OS ou um departamento** — se há requisição **desse destino** esperando o material (aprovada e ainda sem tudo reservado), ela
-  recebe primeiro, na ordem da fila (9.3b), só com o que pode sair; o resto vira a reserva do destino (*"Compra para a OS ⟨número⟩"* ou
+  recebe primeiro, na ordem da fila (9.3b), só com o que pode sair (as reservas do próprio destino sobre outro lote bloqueado contam como
+  se estivessem nele — 9.3e, 9.3f); o resto vira a reserva do destino (*"Compra para a OS ⟨número⟩"* ou
   *"Compra para o departamento ⟨nome⟩"*, com a observação *"ajuste da separação (reserva ⟨id⟩): ⟨motivo⟩"*), **sem validade** e com a
   **mesma nota** — o estorno dessa nota solta também a reserva nova. A divisão do item acompanha: a próxima nota do mesmo item do pedido
   **repõe** o destino que cedeu (o pedido continua mandando). A mensagem de sucesso diz quantas requisições receberam;

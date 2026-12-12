@@ -24,9 +24,11 @@
 > requisição deles** (RN-PC.18, `5383fc3e`, B139).
 > Na Etapa 336 (12/12/2026): **item 18, 5ª parte — o estorno da nota depois que a requisição usou a reserva da OS ou do departamento na
 > aprovação** (RN-PC.18, `bb627d0d`, B140): a reserva da aprovação nasce repartida por nota e o estorno solta a parte da nota. **A RN-PC.18
-> fechou (🟢).** Restam limites declarados, não pendências da RN: a chegada e o *Ajustar* sem o abono do departamento quando outro lote do
-> material está bloqueado (B139 (4) — próxima etapa); as reservas de aprovação feitas antes da 336 sem a marca (B140 (7)); a redistribuição
+> fechou (🟢).** Restam limites declarados, não pendências da RN: as reservas de aprovação feitas antes da 336 sem a marca (B140 (7)); a redistribuição
 > da OS encerrada sem seguir a divisão (B138 (5)); a separação física (pergunta 2 sem resposta).
+> Na Etapa 337 (12/12/2026): **o abono do departamento na chegada e no *Ajustar*** (RN-PC.18, limite B139 (4), `5533cb6c`, B141): medido
+> pela rota antes do conserto (o defeito, deduzido pela leitura no plano da 336, se reproduziu) e corrigido. Esta linha dizia, até a 337,
+> que restava "a chegada e o *Ajustar* sem o abono do departamento quando outro lote do material está bloqueado (B139 (4) — próxima etapa)".
 > Antes (até a 335) esta linha dizia: "Falta (RN-PC.18 continua 🟡): o estorno da nota depois da conversão na aprovação (limite, B137)". A pergunta foi respondida em 12/12/2026 (seção "Respostas de 12/12/2026"); a reaprovação (RN-PC.13b) foi feita na Etapa 329, a unidade de compra (RN-PC.19) na 330 e a tela de departamentos (RN-PC.20) na 331. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
@@ -245,6 +247,14 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
     dizia "[ ] Estorno da nota depois da conversão — limite declarado (B137, como a da OS desde a 171)" até a 336. **Não cobre** (B140): as
     reservas de aprovação feitas antes da 336 (sem a marca — libere à mão para estornar). Plano:
     `docs/superpowers/plans/2026-12-12-compras-etapa336-estorno-apos-conversao.md`.
+  - [x] **Limite da 4ª parte — Etapa 337 (`5533cb6c`, 12/12/2026, B141 no Compras, B1714 no Almoxarifado):** a fila do departamento na
+    **chegada** e no ***Ajustar*** tem o abono do lote impedido que a liberação do lote já tinha (as reservas do próprio departamento, de
+    todas as notas, contam como se estivessem no lote ainda bloqueado, até o bloqueado). **Medido antes:** pela rota, a nota boa depois da
+    nota no lote bloqueado deixava a requisição da Pintura com 0 e a reserva da Pintura com 8; o *Ajustar* OS → Pintura respondia `fila: []`
+    e criava reserva nova. Depois: 4 para a requisição nos dois. O teto da fila na chegada continua o que a nota trouxe fora de lote
+    impedido (B1454 — provado com 10 de entrada avulsa no estoque: a requisição leva 2, não 4). **Não cobre:** a reserva de outro dono
+    (outro departamento, OS) sobre o lote bloqueado continua contando duas vezes (o limite geral do abono). Plano:
+    `docs/superpowers/plans/2026-12-12-compras-etapa337-abono-do-departamento.md`.
 - **RN-PC.19 (unidade de compra):** cada item tem **unidade de compra** (`kg`, `pç` ou `m`), **quantidade** e **preço** nessa unidade, e
   **peso total (kg)** obrigatório. Total do item = quantidade × preço. O documento do fornecedor mostra a unidade de compra e o peso.
   Item comprado em kg tem peso = quantidade. Pedidos antigos continuam como estão (unidade antiga, peso opcional).

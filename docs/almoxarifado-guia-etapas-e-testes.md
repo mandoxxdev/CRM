@@ -5,7 +5,25 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-12 (Etapa 336 do Compras · antes, Etapas 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-12 (Etapa 337 do Compras · antes, Etapas 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+>
+> **12/12/2026: Etapa 337 (Compras) mexeu no Almoxarifado** — a **chegada da nota** e o **Ajustar** da separação passam a contar a reserva
+> do departamento que está sobre **outro lote bloqueado**: a requisição do departamento que esperava recebe o material bom que a nota nova
+> trouxe (no máximo o que a nota trouxe fora do lote bloqueado), em vez de continuar esperando com a peça virando mais reserva do
+> departamento. Nada muda na tela além das reservas e do status da requisição. Teste manual (clicável):
+> 1. Compras → Materiais: um material com **Controle por lote** e **Requer certificado** (sem *Material crítico*).
+> 2. **Requisições → Nova**: departamento *Pintura*, o material, 4; aprove → fica esperando.
+> 3. Compras → Pedidos → Novo: um item de 8 dividido para *Pintura* 8. Aprove.
+> 4. **Recebimentos**: receba e processe 4 no lote *L1* → **Reservas**: *Departamento Pintura* 4 (o lote nasce bloqueado); a requisição
+>    continua esperando.
+> 5. Compras → Materiais: desmarque **Requer certificado** (o próximo lote nasce liberado).
+> 6. **Recebimentos**: receba e processe mais 4 no lote *L2* → **Requisições**: a da *Pintura* **Totalmente Reservada**; **Reservas**:
+>    *Departamento Pintura* continua 4.
+> 7. (Variação, *Ajustar*) Pedido OS 4 / *Pintura* 4, requisição da *Pintura* de 4 esperando, uma nota com 4 no *L1* (bloqueado) e 4 no
+>    *L2* (bom) → **Reservas → Ajustar** a da OS: 4 para a *Pintura* → a requisição fica **Totalmente Reservada**, sem reserva nova.
+> **Não cobre:** a reserva de **outro** departamento ou de uma OS sobre o lote bloqueado continua tirando da fila (o abono é só do próprio
+> dono). Regras e mensagens em `docs/compras-novidades-por-etapa.md` (Etapa 337, B141); manual 9.3f.
+> **Próxima:** o recebimento avisar quando o item do pedido foi comprado numa unidade diferente da do estoque (D-330, sem converter).
 >
 > **12/12/2026: Etapa 336 (Compras) mexeu no Almoxarifado** — a nota cujo material a requisição da **OS** ou do **departamento** já
 > reservou na **aprovação** pode ser **estornada**: a reserva da requisição passa a guardar de que nota veio cada parte (uma linha por origem
@@ -21,9 +39,10 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > 6. (Variação) Antes do passo 3, faça uma **Entrada** avulsa de 2 e peça 6: **Reservas** mostra 4 e 2 para a requisição; o estorno solta só
 >    os 4 e ela fica **Parcialmente Reservada**.
 > **Não cobre:** a requisição que já separou (o estorno continua recusado, de propósito); as reservas de aprovação feitas antes desta etapa
-> (sem a nota — libere à mão para estornar); a chegada e o *Ajustar* sem o abono do departamento com outro lote bloqueado (B139 (4)). Regras e
+> (sem a nota — libere à mão para estornar); a chegada e o *Ajustar* sem o abono do departamento com outro lote bloqueado (B139 (4); feito
+> na Etapa 337). Regras e
 > mensagens em `docs/compras-novidades-por-etapa.md` (Etapa 336); manual 6.10, 9.3e e 9.3f.
-> **Próxima:** a chegada e o *Ajustar* contarem a reserva do departamento sobre outro lote bloqueado (o abono, B139 (4)).
+> **Próxima:** a chegada e o *Ajustar* contarem a reserva do departamento sobre outro lote bloqueado (o abono, B139 (4)) — feita na 337.
 >
 > **12/12/2026: Etapa 335 (Compras) mexeu no Almoxarifado** — **liberar um lote bloqueado** passa a reserva da **OS de um destino** de item
 > dividido e a do **departamento** à requisição desse destino que esperava (antes só a OS do pedido): primeiro as OS, depois os departamentos,

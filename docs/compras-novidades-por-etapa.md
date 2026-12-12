@@ -5,7 +5,11 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 336 concluída (a RN-PC.18 fechou):** a nota de um item que a requisição da OS ou do
+> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 337 concluída:** a **chegada da nota** e o **Ajustar** da separação passam a contar a
+> reserva do departamento que está sobre **outro lote bloqueado** — a requisição do departamento que esperava recebe o material bom que a nota
+> nova trouxe (antes ficava esperando e a peça virava mais reserva do departamento). O defeito tinha sido deduzido pela leitura; foi medido
+> pela rota antes do conserto e se reproduziu (B141). Próximo: o recebimento avisar quando o item do pedido foi comprado numa unidade
+> diferente da do estoque (D-330, sem converter). Antes: **2026-12-12 — Etapa 336 concluída (a RN-PC.18 fechou):** a nota de um item que a requisição da OS ou do
 > departamento já usou na **aprovação** pode ser **estornada**: a reserva da requisição passa a guardar de que nota veio cada parte, e o estorno
 > solta só a parte daquela nota, só o necessário (antes era recusado com *"…reservado para requisições… — libere as reservas antes de
 > estornar"*) (B140). Próximo: a chegada e o *Ajustar* contarem a reserva do departamento sobre outro lote bloqueado (o abono do lote impedido, B139 (4)). Antes: **2026-12-12 — Etapa 335 concluída:** **liberar um lote bloqueado** passa a reserva da **OS de um
@@ -1213,7 +1217,7 @@
   departamento conta as reservas do departamento como se estivessem no lote ainda bloqueado (até o bloqueado), como a da OS desde a Etapa
   230 — sem isso, com outro lote do material ainda bloqueado e outra reserva do mesmo departamento, a requisição não recebia nem o que o lote
   liberado trouxe. **Só na liberação do lote:** a chegada e o *Ajustar* continuam sem o abono do departamento (limite; o mesmo caso com a
-  chegada de uma nota quando outro lote já está bloqueado). (5) A reserva que a requisição recebe **leva a marca da nota** (o estorno da
+  chegada de uma nota quando outro lote já está bloqueado; **feito na Etapa 337, B141**). (5) A reserva que a requisição recebe **leva a marca da nota** (o estorno da
   nota a acha) — o plano da 334 dizia que ela perdia a marca: estava errado para a liberação do lote (quem perde a marca é a conversão na
   **aprovação**, B137). (6) A parte gravada do item não muda (o destino é o mesmo). **Reversível:** trocar
   `converterReservasDosDestinosNoLoteLiberado` pelo laço antigo da 230 volta ao comportamento da 334; tirar `abonoDoSetor` tira o abono.
@@ -1237,6 +1241,19 @@
   livro da conversão (a reserva única de antes pode misturar duas notas e o livre, e repartir uma reserva viva exigiria soltar e recriar fora
   de qualquer gesto do usuário). **Reversível:** trocar `partesPorNota(…)` por uma parte
   só sem marca em `reservarItensAprovacao` volta ao comportamento da 335 (as reservas já criadas com a marca continuam válidas). `bb627d0d`.
+- **B141 — 12/12/2026 (Etapa 337): a chegada da nota e o *Ajustar* contam a reserva do departamento sobre outro lote bloqueado — o que foi
+  escolhido.** O defeito tinha sido **deduzido** pela leitura no plano da 336; a etapa **mediu antes** e ele se reproduziu: com a reserva da
+  *Pintura* de uma nota sobre o lote *L1* bloqueado, a nota seguinte de 4 no lote *L2* bom virava mais reserva da Pintura (8) e a requisição
+  da Pintura que esperava ficava com 0; o *Ajustar* da reserva da OS para a Pintura fazia o mesmo. (1) **O mesmo abono da liberação do lote
+  (B139 (4)):** as reservas do departamento (de todas as notas, pelo nome sem caixa/acento) contam como se estivessem no lote ainda
+  bloqueado, até o bloqueado — agora também na chegada e no *Ajustar*. (2) **O teto da fila continua o da nota** (o que ela trouxe fora de
+  lote bloqueado): o abono não deixa a requisição levar peça de outra entrada (provado: com 10 de uma Entrada avulsa no estoque e a nota
+  trazendo 2 bons e 2 bloqueados, a requisição leva 2). (3) **Só o próprio departamento abona** (como a OS e a aprovação): a reserva da
+  *Solda* sobre o lote bloqueado continua tirando da fila da Pintura — limite geral do abono, mantido; descartado: abonar a reserva de
+  qualquer dono (a fila de um departamento passaria a contar a posse de outro como se fosse dela). (4) O abono pode **superestimar** quando a
+  reserva do departamento está sobre o lote bom e o bloqueado é de outro: o pior caso é a fila levar o que a nota trouxe, que ela levaria sem
+  o abono (o teto do item 2); a conta é a mesma aceita para a OS desde a Etapa 230. **Reversível:** tirar `abonoDoSetor` dos dois pontos
+  (`distribuirParaSetor` e o ramo do departamento de `distribuirAjusteParaDestinoSobTrava`) volta ao comportamento da 336. `5533cb6c`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1446,6 +1463,64 @@
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
 
+## Etapa 337 — A requisição do departamento recebe a nota nova mesmo com outro lote bloqueado (2026-12-12)
+
+**Em uma frase.** Quando uma nota de um item dividido chegava num **lote bloqueado** (por exemplo, sem o certificado), as peças ficavam
+reservadas para o departamento; se depois chegasse outra nota do mesmo material num lote **bom**, a requisição do departamento que esperava
+continuava esperando e as peças boas viravam mais reserva do departamento — agora a requisição recebe o que a nota nova trouxe, e o mesmo vale
+para o **Ajustar** da separação.
+
+### O que há de novo (visível para o usuário)
+- **Almoxarifado → Recebimentos → processar** a nota de um item dividido com um departamento, quando outra nota do mesmo material está num
+  lote bloqueado: a requisição do departamento que esperava passa a **Totalmente** (ou **Parcialmente**) **Reservada** com as peças da nota
+  nova; a reserva *"Departamento ⟨nome⟩"* da nota bloqueada continua.
+- **Reservas → Ajustar** (de uma OS para o departamento), com outro lote do material bloqueado: a quantidade passada vai primeiro à
+  requisição do departamento que esperava (a janela mostra que passou para a requisição), em vez de virar uma reserva nova do departamento.
+
+### Por baixo do capô
+- Na conta do que pode sair, as reservas do próprio departamento passam a contar como se estivessem no lote bloqueado (até o tamanho dele) —
+  antes eram contadas duas vezes (uma como reserva e outra como lote bloqueado). Liberar o lote já fazia essa conta desde a etapa anterior;
+  a fila da OS, desde novembro.
+- A requisição continua recebendo no máximo o que **a nota** trouxe fora de lote bloqueado — nunca peça de outra entrada.
+- A reserva da requisição leva a nota de origem: o estorno da nota a solta e a requisição volta a esperar (B141).
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Nota nova boa + reserva do departamento em lote bloqueado → a requisição do departamento continuava esperando | A requisição recebe o que a nota nova trouxe |
+| As peças boas viravam mais reserva do departamento (8 em vez de 4) | A reserva do departamento fica só com o que está no lote bloqueado |
+| **Ajustar** da OS para o departamento virava reserva nova, com a requisição esperando | A requisição do departamento leva primeiro |
+
+### As regras, com o cenário exato
+- **Pedido dividido: *Pintura* 8, material com controle de lote e de certificado. Requisição da *Pintura* de 4 aprovada (espera). Nota 1 de
+  4 no lote *L1* (nasce bloqueado, sem certificado) → *Departamento Pintura* 4; a requisição continua esperando. Nota 2 de 4 no lote *L2*
+  (bom)** → a requisição fica **Totalmente Reservada** com 4 (reserva *"Reserva na chegada do recebimento ⟨REC⟩ — requisição ⟨REQ⟩"*); a
+  *Departamento Pintura* continua 4 (a da nota 1). Antes: requisição 0 e *Departamento Pintura* 8.
+- **O mesmo, com 10 de uma Entrada avulsa no estoque e a nota 2 trazendo 2 no *L2* (bom) e 2 no *L1* (bloqueado)** → a requisição fica com
+  **2** (*Parcialmente Reservada*): só o que a nota trouxe fora do lote bloqueado; a *Pintura* fica com 4 + 2.
+- **Pedido dividido OS 4 / *Pintura* 4; a requisição da *Pintura* de 4 aprovada antes; uma nota com 4 no *L1* (bloqueado) e 4 no *L2* (bom)**
+  → a OS fica com 4 e a *Pintura* com 4; a requisição espera. **Reservas → Ajustar** a reserva da OS: 4 para a *Pintura*, motivo → a
+  requisição fica **Totalmente Reservada**; nenhuma reserva nova da *Pintura* (ela continua 4); a da OS sai.
+- **A reserva da *Solda* sobre o lote bloqueado não conta para a *Pintura*** (pedido *Solda* 4 / *Pintura* 4, nota 1 no *L1* vai para a
+  Solda, nota 2 no *L2* bom) → a requisição da Pintura continua esperando e a *Departamento Pintura* fica com 4 (limite, B141 (3)).
+- **Estornar a entrada da nota 2** do primeiro cenário → feito; a requisição volta a esperar; a *Departamento Pintura* da nota 1 continua.
+- Nenhuma mensagem nova.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Materiais**: um material com *Controle de lote* e *Requer certificado*.
+2. **Requisições → Nova**: departamento *Pintura*, o material, 4; aprove → *Aguard. Estoque* (ou *Aguard. Compra*).
+3. **Compras → Pedidos → Novo**: um item de 8 desse material, *Dividir entre destinos*: *Pintura* 8. Aprove.
+4. **Almoxarifado → Recebimentos**: receba e processe 4 no lote *L1*. **Reservas**: *Departamento Pintura* 4; o lote *L1* está bloqueado.
+5. **Compras → Materiais**: desmarque *Requer certificado* (o próximo lote nasce liberado).
+6. **Recebimentos**: receba e processe mais 4 no lote *L2*. **Requisições**: a da *Pintura* está **Totalmente Reservada**; **Reservas**:
+   *Departamento Pintura* continua 4.
+
+### O que a etapa NÃO cobre
+- A reserva de **outro** departamento ou de uma OS sobre o lote bloqueado continua tirando da fila do departamento (o abono é só do próprio
+  dono, como na aprovação e na OS) — B141 (3).
+- A conta é por material, não por lote: com a reserva do departamento sobre o lote **bom** e o bloqueado sendo de outro, a fila pode levar
+  o que a nota trouxe (o mesmo que levaria sem a regra) — B141 (4).
+
 ## Etapa 336 — A nota cujo material a requisição já reservou na aprovação pode ser estornada (2026-12-12)
 
 **Em uma frase.** Quando a requisição de uma OS ou de um departamento era aprovada usando as peças que uma nota tinha trazido para essa OS ou
@@ -1500,7 +1575,8 @@ requisição sozinho — só a parte que veio daquela nota e só o que for preci
 - A requisição que **já separou** continua segurando a reserva: o estorno dela é recusado (regra antiga, de propósito).
 - As requisições aprovadas **antes** desta etapa com a reserva da OS/do departamento continuam com a reserva sem nota — o estorno daquelas
   notas segue recusado; libere a reserva à mão (tela **Reservas**) e estorne.
-- A **chegada** e o **Ajustar** ainda não contam a reserva do departamento sobre outro lote bloqueado (B139 (4)) — próxima etapa.
+- A **chegada** e o **Ajustar** ainda não contam a reserva do departamento sobre outro lote bloqueado (B139 (4)) — próxima etapa
+  (**feito na Etapa 337, B141**).
 
 ## Etapa 335 — Liberar o lote bloqueado entrega a reserva da OS e a do departamento à requisição deles (2026-12-12)
 
@@ -1563,7 +1639,8 @@ esperando com o material liberado na prateleira.
 - O **estorno da nota** depois que a requisição usou a reserva da OS ou do departamento **na aprovação** (a reserva da requisição feita na
   aprovação não leva a marca da nota) — limite da B137, próxima etapa. A reserva feita **na liberação do lote** leva a marca e o estorno a
   acha.
-- A **chegada** e o **Ajustar** continuam sem o abono do departamento quando outro lote do material está bloqueado (B139 (4)).
+- A **chegada** e o **Ajustar** continuam sem o abono do departamento quando outro lote do material está bloqueado (B139 (4)) (**feito
+  na Etapa 337, B141**).
 - A reserva de OS ou de departamento de **outra nota** (que não pôs peças no lote liberado) não é tocada.
 
 ## Etapa 334 — A inspeção e a não conformidade do item dividido seguem a divisão (2026-12-12)
