@@ -231,8 +231,11 @@ async function colunas(db, tabela) {
       // Etapa 39: +5 colunas de linha (item_numero, ncm, peso_unitario, ipi_percentual, observacao) via safeAlter.
       // Etapa 193 (RN-193.07): +1, a OS do item (`os_texto`) — o banco ja existente tambem a ganha pelo safeAlter.
       // Etapa 213 (RN-213.01): +1, o codigo do fornecedor da linha (`codigo_fornecedor`), pelo mesmo safeAlter.
+      // Etapa 330 (RN-PC.19, B134): +2, a unidade de compra e o peso total do item (`unidade_compra`, `peso_total`), pelo mesmo safeAlter.
       assert.ok(depois.includes('os_texto'), `banco migrado nao ganhou os_texto — colunas: ${depois.join(', ')}`);
-      assert.strictEqual(depois.length, 16, `8 + 1 + 5 + 1 + 1 = 16 colunas, achei ${depois.length}`);
+      assert.ok(depois.includes('unidade_compra') && depois.includes('peso_total'),
+        `banco migrado nao ganhou unidade_compra/peso_total — colunas: ${depois.join(', ')}`);
+      assert.strictEqual(depois.length, 18, `8 + 1 + 5 + 1 + 1 + 2 = 18 colunas, achei ${depois.length}`);
       const idx = (await dbAll(dbMigrado, 'PRAGMA index_list(itens_pedido_compra)')).map((i) => i.name);
       assert.ok(idx.includes('idx_itens_pedido_compra_pedido'), 'banco migrado nao ganhou o indice');
     } finally {

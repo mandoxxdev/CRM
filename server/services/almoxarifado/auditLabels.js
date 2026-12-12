@@ -96,6 +96,8 @@ const ROTULOS_ENTIDADE = Object.freeze({
   // rotulo. Sem esta linha, `auditLabels.api.test.js` ("os 26 literais tem rotulo") fica vermelho
   // de proposito e a entidade nova apareceria crua no filtro da tela.
   recebimento_item: 'Item do recebimento',
+  // Etapa 331 (RN-PC.20): o cadastro de departamentos do Compras audita com a entidade 'departamento' (routes/compras.js).
+  departamento: 'Departamento',
   regra_aprovacao: 'Regra de aprovação', // Etapa 47 (T3)
   remessa_terceiro: 'Remessa a terceiro',
   requisicao: 'Requisição',
@@ -295,6 +297,8 @@ const GRUPOS_ACAO = congelarGrupos([
   // movementTypes (entrada, saida, devolucao) e deixava a retencao de fora. Agora o cenario le os tres vetores do schema.js.
   { rotulo: 'Reserva', verbos: ['RESERVA'] },
   { rotulo: 'Liberação de reserva', verbos: ['LIBERACAO_RESERVA'] },
+  // Etapa 333 (B1710): o ajuste da separacao do item dividido grava AJUSTE_DESTINO (ajusteDaSeparacao.js); sem a linha a tela mostrava o verbo cru.
+  { rotulo: 'Ajuste da separação', verbos: ['AJUSTE_DESTINO'] },
   { rotulo: 'Retrabalho', verbos: ['RETRABALHO'] },
   { rotulo: 'Quarentena', verbos: ['QUARENTENA'] },
   { rotulo: 'Liberação da inspeção', verbos: ['LIBERACAO_INSPECAO'] },
