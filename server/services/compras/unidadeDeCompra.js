@@ -59,7 +59,34 @@ function aplicarUnidadeDeCompra(itensDoCorpo, resolvidos, erro) {
   return resolvidos;
 }
 
+/**
+ * Etapa 338 (RN-338.02, B142/B1715, D-330) — a CLASSE da unidade do estoque, na mesma regua da sugestao da tela do pedido
+ * (`unidadeDeCompraDoMaterial` em `client/src/components/compras/PedidoCompraForm.js`): KG -> kg; M/MT/MTS/METRO/METROS -> m; qualquer
+ * outra -> pc. Vazia/nula -> null (sem unidade nao ha o que comparar).
+ *
+ * Por classe e nao por texto: comparar `pc` com `UN` avisaria quase todo item novo (a tela sugere pç para UN), e o aviso que aparece em
+ * tudo ensina a ignora-lo. Descartado tambem uma tabela de equivalencias (PAR = pç? CX = pç?): e a pergunta da conversao, sem resposta.
+ */
+function classeDaUnidadeDoEstoque(unidade) {
+  if (unidade === undefined || unidade === null) return null;
+  const u = String(unidade).trim().toLowerCase();
+  if (u === '') return null;
+  if (u === 'kg') return 'kg';
+  if (['m', 'mt', 'mts', 'metro', 'metros'].includes(u)) return 'm';
+  return 'pc';
+}
+
+/** RN-338.02 — a linha tem unidade de compra valida E ela nao e a classe da unidade do estoque. Sem uma das duas: `false` (nao avisa). */
+function unidadeDeCompraDifereDoEstoque(unidadeCompra, unidadeEstoque) {
+  const compra = normalizarUnidadeDeCompra(unidadeCompra);
+  if (!UNIDADES_DE_COMPRA.includes(compra)) return false;
+  const classe = classeDaUnidadeDoEstoque(unidadeEstoque);
+  if (!classe) return false;
+  return compra !== classe;
+}
+
 module.exports = {
   UNIDADES_DE_COMPRA, ROTULO_UNIDADE_DE_COMPRA, UNIDADE_COMPRA_INVALIDA, PESO_TOTAL_INVALIDO,
   mensagemItensSemPeso, normalizarUnidadeDeCompra, rotuloDaUnidadeDeCompra, aplicarUnidadeDeCompra,
+  classeDaUnidadeDoEstoque, unidadeDeCompraDifereDoEstoque,
 };

@@ -224,7 +224,9 @@ const STATUS_ETAPA = {
 // com carimbo base36 INTEIRO (nao da a volta) e 8 caracteres de entropia.
 
 async function carregarItensPedidoCompra(db, pedidoCompraId) {
-  const itens = await dbAll(db, `SELECT ipc.*, m.nome as material_nome, m.codigo as material_codigo
+  // Etapa 338 (RN-338.03): `material_unidade` e a unidade do material AGORA (a `ipc.unidade` e a copia do dia do pedido). Alias novo,
+  // aditivo: quem le esta query usa campos nomeados.
+  const itens = await dbAll(db, `SELECT ipc.*, m.nome as material_nome, m.codigo as material_codigo, m.unidade as material_unidade
     FROM itens_pedido_compra ipc
     LEFT JOIN materiais_almoxarifado m ON ipc.material_id = m.id
     WHERE ipc.pedido_id = ?`, [pedidoCompraId]);
@@ -3103,6 +3105,20 @@ async function situacaoDosPedidosCompra(db, { situacao } = {}) {
  * nao tem o que dar entrada no estoque), que e o mesmo do resto do modulo, e a ordem por `id` vem
  * de la tambem — a mesma ordem que resolve a linha no `POST`.
  */
+/** Etapa 338 (RN-338.01 a 03) — os quatro campos de unidade da linha do pedido para a rota -aux. Nunca o preco. */
+function unidadesDaLinha(linha) {
+  const { normalizarUnidadeDeCompra, UNIDADES_DE_COMPRA, unidadeDeCompraDifereDoEstoque } = require('../compras/unidadeDeCompra');
+  const compra = normalizarUnidadeDeCompra(linha.unidade_compra);
+  const peso = linha.peso_total === null || linha.peso_total === undefined || linha.peso_total === '' ? null : Number(linha.peso_total);
+  const estoque = (linha.material_unidade && String(linha.material_unidade).trim()) || linha.unidade || null;
+  return {
+    unidade_compra: UNIDADES_DE_COMPRA.includes(compra) ? compra : null,
+    peso_total: Number.isFinite(peso) ? peso : null,
+    unidade_estoque: estoque,
+    unidade_difere: unidadeDeCompraDifereDoEstoque(compra, estoque),
+  };
+}
+
 async function listarItensPedidoCompraAux(db, pedidoId) {
   const tableExists = await dbGet(db,
     "SELECT name FROM sqlite_master WHERE type='table' AND name='pedidos_compra'");
@@ -3152,6 +3168,10 @@ async function listarItensPedidoCompraAux(db, pedidoId) {
         // payload por material e mede a recebida TOTAL). `saldo_pendente` segue sendo exibido como
         // informacao do que falta naquela linha.
         saldo_pendente_material: Math.max(0, saldoPorMaterial.get(String(linha.material_id))),
+        // Etapa 338 (RN-338.01 a 03, B142/B1715, D-330): a unidade de COMPRA e o peso total da linha (Etapa 330), a unidade do ESTOQUE (a
+        // do material agora; a da linha so se o material nao tiver) e se as duas diferem — pela classe de `unidadeDeCompra.js`. Quem decide
+        // e AQUI; a tela so mostra o aviso. Nao converte nada: a quantidade e o saldo acima continuam na unidade da linha. Sem preco.
+        ...unidadesDaLinha(linha),
         // ⚠️ `valor_unitario` SAIU daqui na onda de correcao da Etapa 42, e a remocao e a correcao de
         // uma EXPOSICAO medida, nao limpeza de campo sobrando. Esta rota tem `auth` e NENHUM
         // `requirePermission` (`routes/almoxarifado/extended.js:1137`), entao qualquer usuario
