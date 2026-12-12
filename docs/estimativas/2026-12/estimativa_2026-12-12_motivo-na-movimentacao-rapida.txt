@@ -1,0 +1,9 @@
+*Planejamento — motivo da lista na entrada e saída rápida de Materiais*
+_12/12/2026_
+
+*1. Motivo da lista na entrada e saída rápida da tela de Materiais*
+Hoje a janela de entrada e saída rápida da tela de Materiais só aceita o motivo digitado, e por isso essas movimentações não aparecem no relatório de movimentações por motivo. A janela passa a oferecer a mesma lista de motivos da Nova Movimentação, com a opção de digitar outro e um complemento opcional, e o motivo escolhido passa a contar no relatório.
+Tempo estimado: *1h*
+
+*Total estimado: 1h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
