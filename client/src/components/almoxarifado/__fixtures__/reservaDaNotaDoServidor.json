@@ -24,6 +24,7 @@
   "item_requisicao_id": 10,
   "origem": "REQUISICAO",
   "recebimento_id": 17,
+  "setor_destino": null,
   "material_codigo": "E247-33",
   "material_nome": "Mat E247-33",
   "material_unidade": "PC",

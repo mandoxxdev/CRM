@@ -1706,6 +1706,10 @@ async function initSchemaUmaExecucao(db) {
   // entrega consome igual); a coluna existe para o estorno da entrada (Etapa 71) achar e desfazer só
   // as reservas que aquela nota criou. Gravada só pelo 4º argumento de criarReserva — nunca do body.
   await safeAlter(db, 'ALTER TABLE reservas_material_almoxarifado ADD COLUMN recebimento_id INTEGER');
+  // Etapa 332 (RN-PC.18, RN-332.04) — a RESERVA DO DEPARTAMENTO: a parte de um item de pedido dividido (Etapa 324) que e de um
+  // departamento vira, na chegada da nota, uma reserva MANUAL com o NOME do departamento (como `itens_pedido_compra_destinos.setor` e
+  // `requisicoes_almoxarifado.departamento` gravam). Gravada so pelo 4o argumento de criarReserva — nunca do body (reservaDoSetor.js).
+  await safeAlter(db, 'ALTER TABLE reservas_material_almoxarifado ADD COLUMN setor_destino TEXT');
   // Etapa 95 (T0, B478): a caixa sem reserva (requisitionService.caixaSemReservaSql) le a reserva de cada item por
   // `item_requisicao_id` numa subconsulta correlacionada; sem indice a fila de separacao ficava ~40x mais lenta com o
   // historico (Fase 2, I3). Depois do ALTER que cria a coluna (primeiro boot).

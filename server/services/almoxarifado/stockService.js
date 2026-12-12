@@ -4873,8 +4873,8 @@ async function criarReservaSemTrava(db, user, data, opcoes = {}) {
     const r = await dbRun(db, `INSERT INTO reservas_material_almoxarifado
       (material_id, quantidade, projeto_id, os_id, os_referencia, cliente_id, equipamento, submontagem,
        solicitante_id, solicitante_nome, observacoes, requisicao_id, item_requisicao_id, origem,
-       data_necessidade, expira_em, recebimento_id)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [
+       data_necessidade, expira_em, recebimento_id, setor_destino)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [
       material_id, qtd, projeto_id || null, os_id || null, os_referencia || null,
       cliente_id || null, equipamento || null, submontagem || null,
       user.id, user.nome || user.email, observacoes || null,
@@ -4884,6 +4884,8 @@ async function criarReservaSemTrava(db, user, data, opcoes = {}) {
       // Etapa 74 (B372): a nota cuja chegada criou a reserva — só pelo 4º argumento, pelo mesmo motivo
       // de requisicao_id (a rota POST /reservas repassa o body inteiro como `data`).
       opcoes.recebimento_id || null,
+      // Etapa 332 (RN-332.04): a reserva do departamento (reservaDoSetor) — so pelo 4o argumento, como `recebimento_id`.
+      opcoes.setor_destino || null,
     ]);
     reservaId = r.lastID;
 

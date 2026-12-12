@@ -43,6 +43,8 @@ const receiptNotificationService = require('./receiptNotificationService');
 const trava = require('./travaPorMaterial');
 // Etapa 171 (T2): a reserva da OS (pedido de compra com OS). Pelo objeto do modulo.
 const reservaDaOs = require('./reservaDaOs');
+// Etapa 332 (RN-PC.18): a reserva do departamento (item de pedido dividido). Pelo objeto do modulo.
+const reservaDoSetor = require('./reservaDoSetor');
 const retidoDoLote = require('./retidoDoLote'); // Etapa 220 (B1462): o livre do lote liberado
 const { estornoConcluidoSql } = require('./devolucaoViva'); // Etapa 247 (Fase 2, achado 3): a nota viva do lote liberado
 
@@ -241,7 +243,7 @@ async function reservarChegadaParaQuemEspera(db, user, recebimentoId, opcoes = {
   // `quantidade_em_inspecao` dele é 0 e, sem este filtro, a retomada da nota contava o item inteiro como
   // livre (inclusive o reprovado) e completava com saldo alheio (Fase 0, Surpresa 2: aprovou 1, reservou
   // 4). O que a inspeção liberou é distribuído pela porta da inspeção (`reservarLiberacaoParaQuemEspera`).
-  const itensNota = await dbAll(db, `SELECT ri.material_id, ri.lote_id, ${QTD_DO_ITEM_SQL} AS quantidade,
+  const itensNota = await dbAll(db, `SELECT ri.id, ri.material_id, ri.lote_id, ri.pedido_item_id, ri.movimentacao_entrada_id, ${QTD_DO_ITEM_SQL} AS quantidade,
       COALESCE(ri.quantidade_em_inspecao, 0) AS em_inspecao
     FROM recebimentos_material_itens_almoxarifado ri
     WHERE ri.recebimento_id = ? AND ri.entrada_estoque_em IS NOT NULL AND ${QTD_DO_ITEM_SQL} > 0
@@ -272,9 +274,18 @@ async function reservarChegadaParaQuemEspera(db, user, recebimentoId, opcoes = {
     // Etapa 230 (C520, B1513): a OS aberta tambem — a fila da OS so com o que saiu fora de lote impedido; o `livreTotal` (B1455) segue
     // como o teto da reserva da OS.
     const livreForaDeImpedido = await livreForaDeLoteImpedido(db, itensLivres);
+    // Etapa 332 (RN-PC.18): os materiais com item de pedido DIVIDIDO entre destinos (Etapa 324) vao pela cascata OS -> departamento ->
+    // livre (`distribuirDividido`); os outros, pelo caminho de hoje (RN-332.01). Lida dentro da secao, como a OS.
+    const divisao = livrePorMaterial.size ? await partesDaDivisao(db, itensLivres) : new Map();
     for (const [materialId, livreTotal] of livrePorMaterial) {
       const livre = livreForaDeImpedido.get(materialId) || 0;
       if (sobTrava && !trava.travado(materialId)) throw erroSemTrava(materialId);
+      if (divisao.has(materialId)) {
+        // eslint-disable-next-line no-await-in-loop
+        await distribuirDividido(db, user, { materialId, livreTotal, livreFora: livre, plano: divisao.get(materialId), osCabecalho: os,
+          recebimentoId, rotulos, acc });
+        continue; // eslint-disable-line no-continue
+      }
       if (os) {
         // eslint-disable-next-line no-await-in-loop
         const ja = await reservaDaOs.jaReservadoDaNotaParaOs(db, recebimentoId, materialId, os.id);
@@ -406,7 +417,7 @@ async function filaDoMaterial(db, materialId, filtroOpcional) {
   const candidatos = await dbAll(db, `SELECT ir.id AS item_id, ir.requisicao_id, ir.quantidade_solicitada,
       ir.quantidade_entregue, ir.quantidade_atendida, ${HOLD_DO_ITEM_SQL} AS hold,
       r.id, r.numero, r.status, r.urgencia, r.data_necessidade, r.created_at, r.projeto_id,
-      r.os_referencia, r.os_id, r.cliente_id, r.data_aprovacao_valor
+      r.os_referencia, r.os_id, r.cliente_id, r.data_aprovacao_valor, r.departamento
     FROM itens_requisicao_almoxarifado ir
     JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
     WHERE COALESCE(r.ativo, 1) = 1 AND r.status IN (${marcasSt}) AND ir.material_id = ?`,
@@ -526,7 +537,7 @@ async function distribuirSemLock(db, user, materialId, teto, rotulos, acc, filaO
  * da OS (caixa) fica livre.
  */
 async function distribuirParaOs(db, user, materialId, teto, rotulos, acc, os, tetoFila = teto) {
-  if (!(teto > EPS)) return;
+  if (!(teto > EPS)) return 0;
   // Etapa 230 (C520, B1513): a fila da OS recebe so o que pode sair — `tetoFila` (o que esta entrada trouxe fora de lote impedido) e o
   // desconto do lote do material, como a fila geral; o resto do teto vira a reserva da OS (a posse da OS sobre o lote bloqueado). Liberar o
   // lote passa a reserva da OS para a fila da OS (`converterReservaDaOsNoLoteLiberado`). Ate a 229 a fila levava o teto inteiro sem desconto.
@@ -539,12 +550,207 @@ async function distribuirParaOs(db, user, materialId, teto, rotulos, acc, os, te
   // geral, como a nota faria com a OS fechada desde o comeco (ainda sob a trava de quem chama).
   if (r && r.solta_os_fechada) {
     await distribuirSemLock(db, user, materialId, r.quantidade, rotulos, acc);
-    return;
+    return usado;
   }
   if (r) {
     if (!acc.resultado.reservas_os) acc.resultado.reservas_os = [];
     acc.resultado.reservas_os.push(r);
   }
+  return usado;
+}
+
+// ── Etapa 332 (RN-PC.18, 1a parte; B136/B1709) — a chegada do item de pedido DIVIDIDO entre destinos (Etapa 324) ────────────────
+
+/** A chave de comparacao do nome de um departamento: sem caixa, sem acento, espacos colapsados (a regua da Etapa 331). */
+function chaveDoSetor(nome) {
+  return String(nome == null ? '' : nome).normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+const ORDEM_DO_TIPO = { os: 0, setor: 1, estoque: 2 };
+
+/**
+ * RN-332.02/06 — a cascata de cada item livre da nota cuja linha do pedido tem destinos. Para o item, o que as entradas ANTERIORES da
+ * mesma linha ja levaram (outros itens com `entrada_estoque_em`, sem inspecao — a mesma regua da chegada, so o que a divisao de fato
+ * repartiu —, cuja ENTRADA_COMPRA e anterior a deste item e nao teve o estorno CONCLUIDO, `estornoConcluidoSql`) consome os destinos
+ * primeiro, na ordem OS (`ordem`) -> departamento (`ordem`) -> estoque geral; este item pega o trecho seguinte. O que passar da soma dos
+ * destinos (excedente autorizado) vai para o estoque geral (B136). Item sem `pedido_item_id`, linha sem destinos ou que sumiu: `padrao`
+ * (o caminho de hoje). Lido sob a trava da secao.
+ * @returns {Promise<Map<material_id, {os: Map<os_id, q>, setores: Map<nome, q>, livre: number, padrao: number}>>} so os materiais
+ *   com pelo menos um item dividido.
+ */
+async function partesDaDivisao(db, itens) {
+  const linhas = [...new Set(itens.map((it) => it.pedido_item_id).filter((x) => x != null))];
+  if (!linhas.length) return new Map();
+  let destinos;
+  try {
+    destinos = await dbAll(db, `SELECT item_id, tipo, os_id, setor, quantidade, ordem, id FROM itens_pedido_compra_destinos
+      WHERE item_id IN (${linhas.map(() => '?').join(',')})`, linhas);
+  } catch (e) {
+    if (!/no such table/i.test(String(e && e.message))) throw e;
+    return new Map();
+  }
+  const porLinha = new Map();
+  for (const d of destinos) {
+    const k = Number(d.item_id);
+    if (!porLinha.has(k)) porLinha.set(k, []);
+    porLinha.get(k).push(d);
+  }
+  for (const lista of porLinha.values()) {
+    lista.sort((a, b) => (ORDEM_DO_TIPO[a.tipo] - ORDEM_DO_TIPO[b.tipo]) || (num(a.ordem) - num(b.ordem)) || (a.id - b.id));
+  }
+  const planos = new Map();
+  const planoDe = (m) => {
+    if (!planos.has(m)) planos.set(m, { os: new Map(), setores: new Map(), livre: 0, padrao: 0, dividido: false });
+    return planos.get(m);
+  };
+  for (const it of itens) {
+    const plano = planoDe(it.material_id);
+    const q = num(it.quantidade);
+    const lista = it.pedido_item_id != null ? porLinha.get(Number(it.pedido_item_id)) : null;
+    if (!lista || !lista.length) { plano.padrao = Q.qtd(plano.padrao + q); continue; } // eslint-disable-line no-continue
+    plano.dividido = true;
+    // eslint-disable-next-line no-await-in-loop
+    const ant = await dbGet(db, `SELECT COALESCE(SUM(${QTD_DO_ITEM_SQL}), 0) AS q
+      FROM recebimentos_material_itens_almoxarifado ri
+      LEFT JOIN movimentacoes_almoxarifado mv ON mv.id = ri.movimentacao_entrada_id
+      WHERE ri.pedido_item_id = ? AND ri.id <> ? AND ri.entrada_estoque_em IS NOT NULL
+        AND COALESCE(ri.quantidade_em_inspecao, 0) <= ${EPS}
+        AND NOT EXISTS (SELECT 1 FROM inspecoes_recebimento_almoxarifado i WHERE i.recebimento_item_id = ri.id)
+        AND (mv.id IS NULL OR NOT ${estornoConcluidoSql('mv')})
+        AND (CASE WHEN ri.movimentacao_entrada_id IS NOT NULL AND ? IS NOT NULL THEN ri.movimentacao_entrada_id < ?
+          ELSE ri.id < ? END)`,
+    [it.pedido_item_id, it.id, it.movimentacao_entrada_id, it.movimentacao_entrada_id, it.id]);
+    const inicio = num(ant && ant.q);
+    const fim = inicio + q;
+    let acum = 0;
+    for (const d of lista) {
+      const de = acum;
+      const ate = acum + num(d.quantidade);
+      acum = ate;
+      const parte = Q.qtd(Math.max(0, Math.min(fim, ate) - Math.max(inicio, de)));
+      if (!(parte > EPS)) continue; // eslint-disable-line no-continue
+      if (d.tipo === 'os' && d.os_id != null) {
+        plano.os.set(Number(d.os_id), Q.qtd((plano.os.get(Number(d.os_id)) || 0) + parte));
+      } else if (d.tipo === 'setor' && d.setor) {
+        plano.setores.set(String(d.setor).trim(), Q.qtd((plano.setores.get(String(d.setor).trim()) || 0) + parte));
+      } else {
+        plano.livre = Q.qtd(plano.livre + parte);
+      }
+    }
+    const excedente = Q.qtd(fim - Math.max(inicio, acum));
+    if (excedente > EPS) plano.livre = Q.qtd(plano.livre + excedente);
+  }
+  for (const [m, p] of planos) if (!p.dividido) planos.delete(m);
+  return planos;
+}
+
+/**
+ * RN-332.08 — o que ESTA nota ja reservou deste material para cada destino (retomada), pela quantidade ORIGINAL (a movimentacao
+ * RESERVA): a reserva da OS (MANUAL + `os_id`), a do departamento (MANUAL + `setor_destino`) e as de requisicao da nota, cada uma
+ * para o primeiro destino que a requisicao casa (a OS — `requisicaoCasaComOs` —, senao o departamento — `departamento`). As de
+ * requisicao que nao casam com nenhum ficam com a fila geral (sem desconto, como hoje).
+ */
+async function jaDaNotaPorDestino(db, recebimentoId, materialId, osAbertas, setores) {
+  const linhas = await dbAll(db, `SELECT rs.origem, rs.os_id AS rs_os_id, rs.setor_destino,
+      COALESCE((SELECT SUM(mv.quantidade) FROM movimentacoes_almoxarifado mv WHERE mv.reserva_id = rs.id AND mv.tipo = 'RESERVA'),
+        rs.quantidade) AS q,
+      r.os_id, r.os_referencia, r.departamento
+    FROM reservas_material_almoxarifado rs LEFT JOIN requisicoes_almoxarifado r ON r.id = rs.requisicao_id
+    WHERE rs.recebimento_id = ? AND rs.material_id = ?`, [recebimentoId, materialId]);
+  const porOs = new Map();
+  const porSetor = new Map();
+  const somar = (mapa, k, q) => mapa.set(k, (mapa.get(k) || 0) + num(q));
+  const chaves = new Map([...setores].map((s) => [chaveDoSetor(s), s]));
+  for (const l of linhas) {
+    if (l.origem === 'MANUAL') {
+      if (l.setor_destino != null) somar(porSetor, l.setor_destino, l.q);
+      else if (l.rs_os_id != null) somar(porOs, Number(l.rs_os_id), l.q);
+      continue; // eslint-disable-line no-continue
+    }
+    const os = osAbertas.find((o) => reservaDaOs.requisicaoCasaComOs({ osId: l.os_id, osReferencia: l.os_referencia }, o));
+    if (os) { somar(porOs, os.id, l.q); continue; } // eslint-disable-line no-continue
+    const setor = chaves.get(chaveDoSetor(l.departamento));
+    if (l.departamento && setor) somar(porSetor, setor, l.q);
+  }
+  return { porOs, porSetor };
+}
+
+/**
+ * RN-332.04 (+ Fase 2, achado 1) — a parte de um departamento ATIVO, sob a trava de quem chama: (1) a fila das requisicoes DESSE
+ * departamento (`requisicoes_almoxarifado.departamento`, sem caixa/acento) pelo mesmo miolo, com o teto do que pode sair; (2) o resto vira
+ * a reserva do departamento (`reservaDoSetor.reservarParaSetorSobTrava`: teto livre de caixa, sem expiracao). Sem a fila primeiro, a
+ * requisicao do departamento que ja esperava ficava sem o material que hoje a fila geral lhe daria.
+ * @returns {Promise<{usado: number, sobra: number}>} `usado` = o que a fila levou; `sobra` = o que nao virou reserva (vai ao livre).
+ */
+async function distribuirParaSetor(db, user, { materialId, teto, tetoFila, setor, recebimentoId, rotulos, acc }) {
+  if (!(teto > EPS)) return { usado: 0, sobra: 0 };
+  const chave = chaveDoSetor(setor);
+  const usado = await distribuirSemLock(db, user, materialId, Math.min(teto, Math.max(0, tetoFila)), rotulos, acc,
+    { filtro: (c) => !!c.departamento && chaveDoSetor(c.departamento) === chave });
+  const resto = Q.qtd(teto - usado);
+  const r = resto > EPS
+    ? await reservaDoSetor.reservarParaSetorSobTrava(db, user, { materialId, quantidade: resto, setor, recebimentoId })
+    : null;
+  if (r) {
+    if (!acc.resultado.reservas_setor) acc.resultado.reservas_setor = [];
+    acc.resultado.reservas_setor.push(r);
+  }
+  return { usado, sobra: Q.qtd(resto - (r ? num(r.quantidade) : 0)) };
+}
+
+/**
+ * RN-332.02 a .08 — um material da nota com item dividido, SOB A TRAVA de quem chama. As OS (a de cada destino e, com o que nao e
+ * dividido — `padrao` —, a OS aberta do cabecalho, como hoje), depois os departamentos, depois a fila geral com o livre. Cada destino
+ * desconta o que esta nota ja reservou para ele (RN-332.08). OS fechada e departamento desativado/inexistente mandam a parte para o
+ * livre (RN-332.07). O que pode sair fora de lote impedido (`livreFora`) e o teto das FILAS, repartido na mesma ordem (B1454: a fila
+ * nao leva saldo de outra entrada); as reservas de OS/departamento podem ficar sobre o lote impedido (a posse, B1513).
+ */
+async function distribuirDividido(db, user, { materialId, livreTotal, livreFora, plano, osCabecalho, recebimentoId, rotulos, acc }) {
+  let livre = plano.livre;
+  const partesOs = new Map(plano.os);
+  if (plano.padrao > EPS) {
+    if (osCabecalho) partesOs.set(osCabecalho.id, Q.qtd((partesOs.get(osCabecalho.id) || 0) + plano.padrao));
+    else livre = Q.qtd(livre + plano.padrao);
+  }
+  const osAbertas = [];
+  for (const [osId, q] of partesOs) {
+    // eslint-disable-next-line no-await-in-loop
+    const os = osCabecalho && osCabecalho.id === osId ? osCabecalho : await reservaDaOs.osAbertaPorId(db, osId);
+    if (os) osAbertas.push({ ...os, parte: q });
+    else livre = Q.qtd(livre + q);
+  }
+  const setoresAtivos = [];
+  for (const [setor, q] of plano.setores) {
+    // eslint-disable-next-line no-await-in-loop
+    if (await reservaDoSetor.setorAtivo(db, setor)) setoresAtivos.push({ setor, parte: q });
+    else livre = Q.qtd(livre + q);
+  }
+  const ja = await jaDaNotaPorDestino(db, recebimentoId, materialId, osAbertas, setoresAtivos.map((s) => s.setor));
+  // O teto geral: o que a nota trouxe livre deste material (a cascata nunca passa disso).
+  let resta = Q.qtd(livreTotal);
+  let foraRestante = Q.qtd(livreFora);
+  for (const os of osAbertas) {
+    const teto = Q.qtd(Math.min(resta, Math.max(0, os.parte - (ja.porOs.get(os.id) || 0))));
+    resta = Q.qtd(resta - Math.max(0, Math.min(resta, os.parte)));
+    if (!(teto > EPS)) continue; // eslint-disable-line no-continue
+    // eslint-disable-next-line no-await-in-loop
+    const usado = await distribuirParaOs(db, user, materialId, teto, rotulos, acc, { id: os.id, numero_os: os.numero_os },
+      Math.min(teto, foraRestante));
+    foraRestante = Q.qtd(Math.max(0, foraRestante - usado));
+  }
+  for (const s of setoresAtivos) {
+    const teto = Q.qtd(Math.min(resta, Math.max(0, s.parte - (ja.porSetor.get(s.setor) || 0))));
+    resta = Q.qtd(resta - Math.max(0, Math.min(resta, s.parte)));
+    if (!(teto > EPS)) continue; // eslint-disable-line no-continue
+    // eslint-disable-next-line no-await-in-loop
+    const { usado, sobra } = await distribuirParaSetor(db, user, {
+      materialId, teto, tetoFila: Math.min(teto, foraRestante), setor: s.setor, recebimentoId, rotulos, acc,
+    });
+    foraRestante = Q.qtd(Math.max(0, foraRestante - usado));
+    livre = Q.qtd(livre + sobra);
+  }
+  const tetoLivre = Q.qtd(Math.min(livre, foraRestante));
+  if (tetoLivre > EPS) await distribuirSemLock(db, user, materialId, tetoLivre, rotulos, acc);
 }
 
 /**
@@ -629,7 +835,11 @@ async function reservarLiberacaoParaQuemEspera(db, user, ctx, resultado = { rese
     // Etapa 171 (T2, RN-171.08, I4): a inspecao que aprova e a NC que aceita, de nota de pedido com OS ABERTA, servem a
     // fila da OS e reservam o resto para ela. Sem desconto da I3: a decisao e reivindicada uma vez (nao ha retomada), e
     // a NC que aceita depois de uma inspecao do mesmo recebimento/material libera quantidade NOVA.
-    const os = rotulos.recebimento_id ? await reservaDaOs.osAbertaDoRecebimento(db, rotulos.recebimento_id) : null;
+    // Etapa 332 (Fase 2, achado 4): a OS que fechou soltou a compra dela — a de um DESTINO de item dividido (Etapa 324) nao e a do
+    // cabecalho, e o que ela soltou ia virar reserva da OS do cabecalho. A OS encerrada redistribui sempre para a fila geral (a do
+    // cabecalho fechada ja dava `null` aqui).
+    const os = rotulos.recebimento_id && ctx.origem !== 'OS_ENCERRADA'
+      ? await reservaDaOs.osAbertaDoRecebimento(db, rotulos.recebimento_id) : null;
     // Etapa 229 (C519, B1509): o que foi liberado esta no lote do item (`ctx.lote_id`). Com esse lote impedido AGORA (bloqueado,
     // reprovado ou vencido sem liberacao; so com controle de lote — B1371), lido aqui, sob a trava (mudar o status do lote pega a
     // mesma trava desde a 220), a liberacao nao distribui nada: o livre que o miolo veria e de OUTRA entrada (D4 da 74). As pecas vao
@@ -1055,10 +1265,14 @@ async function liberarParaEstorno(db, user, mov) {
  */
 async function liberarReservaDaOsParaEstorno(db, user, mov, qtd) {
   if (!mov.recebimento_id || !(qtd > EPS)) return [];
-  const linhas = await dbAll(db, `SELECT id, os_id, os_referencia, quantidade - COALESCE(quantidade_utilizada, 0) AS saldo
+  // Etapa 332 (RN-332.09): + a reserva do DEPARTAMENTO da nota (`setor_destino`), antes da da OS — o ultimo da cascata da chegada e o
+  // primeiro a sair (RN-PC.18: OS -> departamento -> livre). Sem isto o estorno da nota de um item dividido era recusado ("reservas
+  // manuais") ou deixava a reserva do departamento presa sobre um fisico que saiu.
+  const linhas = await dbAll(db, `SELECT id, os_id, os_referencia, setor_destino, quantidade - COALESCE(quantidade_utilizada, 0) AS saldo
     FROM reservas_material_almoxarifado
-    WHERE status = 'ATIVA' AND origem = 'MANUAL' AND os_id IS NOT NULL AND recebimento_id = ? AND material_id = ?
-    ORDER BY id DESC`, [mov.recebimento_id, mov.material_id]);
+    WHERE status = 'ATIVA' AND origem = 'MANUAL' AND (os_id IS NOT NULL OR setor_destino IS NOT NULL)
+      AND recebimento_id = ? AND material_id = ?
+    ORDER BY CASE WHEN setor_destino IS NOT NULL THEN 0 ELSE 1 END, id DESC`, [mov.recebimento_id, mov.material_id]);
   const out = [];
   let resta = qtd;
   let recNumero = null;
@@ -1081,7 +1295,8 @@ async function liberarReservaDaOsParaEstorno(db, user, mov, qtd) {
       });
       resta -= q;
       out.push({
-        reserva_id: l.id, reserva_da_os: true, requisicao_id: null, item_id: null, material_id: mov.material_id,
+        reserva_id: l.id, ...(l.setor_destino != null ? { reserva_do_setor: true, setor_destino: l.setor_destino } : { reserva_da_os: true }),
+        requisicao_id: null, item_id: null, material_id: mov.material_id,
         quantidade: q, recebimento_id: Number(mov.recebimento_id), recebimento_numero: recNumero,
         os_id: l.os_id, numero_os: l.os_referencia,
       });
@@ -1107,6 +1322,13 @@ async function liberarReservaDaOsParaEstorno(db, user, mov, qtd) {
 async function recriarAposEstornoRecusado(db, user, liberadas) {
   const recriadas = [];
   for (const l of liberadas || []) {
+    // Etapa 332 (RN-332.09): a reserva do departamento volta como reserva do departamento (setor_destino, nota, sem expiracao).
+    if (l.reserva_do_setor) {
+      // eslint-disable-next-line no-await-in-loop
+      const id = await reservaDoSetor.recriarReservaDoSetor(db, user, l, `recriada após estorno recusado — recebimento ${l.recebimento_numero}`);
+      if (id) recriadas.push(id);
+      continue; // eslint-disable-line no-continue
+    }
     // Etapa 171 (T2, I5): a reserva da OS volta como reserva da OS (os_id, motivo, sem expiracao), nao de requisicao.
     if (l.reserva_da_os) {
       // eslint-disable-next-line no-await-in-loop

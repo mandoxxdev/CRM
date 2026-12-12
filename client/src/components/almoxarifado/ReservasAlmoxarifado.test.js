@@ -774,3 +774,29 @@ describe('[RN-247.07] a reserva da nota', () => {
     expect(linhas()[0].textContent).not.toContain('Recebimento');
   });
 });
+
+// Etapa 332 (RN-332.10/11): a reserva do departamento (chegada de item de pedido dividido) mostra o departamento na coluna Origem /
+// Destino e não oferece Transferir (o servidor recusa com 400); Liberar continua. A metade positiva: a manual comum mantém Transferir.
+describe('[RN-332.11] a reserva do departamento', () => {
+  const DO_SETOR = {
+    ...RESERVA_DA_NOTA, id: 77, origem: 'MANUAL', requisicao_id: null, requisicao_numero: null, item_requisicao_id: null,
+    os_id: null, os_referencia: null, projeto_id: null, cliente_id: null, setor_destino: 'Pintura', status: 'ATIVA',
+  };
+
+  test('mostra "Departamento <nome>" e a linha do recebimento', async () => {
+    reservasDoBanco = [DO_SETOR];
+    await renderizar();
+    const linha = linhas()[0];
+    expect(linha.textContent).toContain('Departamento Pintura');
+    expect(linha.querySelector('.reserva-da-nota').textContent).toContain(`Recebimento ${RESERVA_DA_NOTA.recebimento_numero}`);
+  });
+
+  test('sem Transferir; com Liberar — e a manual comum continua com Transferir', async () => {
+    reservasDoBanco = [DO_SETOR, RESERVA_MANUAL_ATIVA];
+    await renderizar();
+    const titulos = (i) => [...linhas()[i].querySelectorAll('.almox-btn-icon')].map((b) => b.getAttribute('title') || '');
+    expect(titulos(0).some((t) => t.includes('Liberar'))).toBe(true);
+    expect(titulos(0).some((t) => t.includes('Transferir'))).toBe(false);
+    expect(titulos(1).some((t) => t.includes('Transferir'))).toBe(true);
+  });
+});

@@ -104,6 +104,14 @@ async function osAbertaDoRecebimento(db, recebimentoId) {
     avisoSeNaoForTabelaAusente('leitura do pedido do recebimento', e);
     return null;
   }
+  return module.exports.osAbertaPorId(db, osId);
+}
+
+/**
+ * Etapa 332 (RN-332.03/07) — a OS ABERTA de id `osId`: `{ id, numero_os }`, ou `null` (sem id, sumida, fechada — `osFechada`). A regua
+ * que `osAbertaDoRecebimento` usava por dentro, agora tambem para a OS de cada destino de um item dividido (Etapa 324).
+ */
+async function osAbertaPorId(db, osId) {
   if (!osId) return null;
   try {
     const os = await dbGet(db, 'SELECT id, numero_os, status FROM ordens_servico WHERE id = ?', [osId]);
@@ -284,6 +292,7 @@ module.exports = {
   osIdDoPedido,
   osDoRecebimento,
   osAbertaDoRecebimento,
+  osAbertaPorId,
   jaReservadoDaNotaParaOs,
   reservarParaOsSobTrava,
   reservasDaOsParaRequisicao,

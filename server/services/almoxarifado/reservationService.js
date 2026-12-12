@@ -77,6 +77,12 @@ async function transferirReserva(db, user, reservaId, data = {}) {
       { status: 400 },
     );
   }
+  // Etapa 332 (RN-332.10, B1709): a reserva do DEPARTAMENTO (chegada de item de pedido dividido) e do departamento; passar parte dela a
+  // outro destino e o ajuste da separacao (a etapa seguinte), nao a troca de dono. Antes do status, como a de requisicao.
+  if (reserva.setor_destino != null && String(reserva.setor_destino).trim() !== '') {
+    throw Object.assign(new Error(`A reserva ${reserva.id} é do departamento ${reserva.setor_destino} e não pode ser transferida para `
+      + 'outra OS ou projeto — libere-a para voltar ao estoque.'), { status: 400 });
+  }
   if (reserva.status !== 'ATIVA') {
     throw Object.assign(
       new Error(`Somente reserva ATIVA pode ser transferida (status atual: ${reserva.status})`),
@@ -99,7 +105,7 @@ async function transferirReserva(db, user, reservaId, data = {}) {
 
   const claim = await dbGet(db, `UPDATE reservas_material_almoxarifado
     SET projeto_id = ?, os_id = ?, os_referencia = ?, cliente_id = ?, updated_at = CURRENT_TIMESTAMP
-    WHERE id = ? AND status = 'ATIVA'
+    WHERE id = ? AND status = 'ATIVA' AND setor_destino IS NULL
     RETURNING id`,
     [destino.projeto_id, destino.os_id, destino.os_referencia, destino.cliente_id, reservaId]);
   if (!claim) throw Object.assign(new Error('Reserva não está mais ATIVA'), { status: 400 });

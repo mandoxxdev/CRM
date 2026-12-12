@@ -179,6 +179,8 @@ const ReservasAlmoxarifado = () => {
   // Destino da reserva na ordem OS > projeto > cliente, a mesma prioridade que o resto do
   // módulo usa para vínculo (ver vinculoLabel em MovimentacoesAlmoxarifado).
   const destinoLabel = (r) => {
+    // Etapa 332 (RN-332.11): a reserva do departamento (chegada de item de pedido dividido) diz de qual departamento e.
+    if (r.setor_destino) return `Departamento ${r.setor_destino}`;
     if (r.os_id) return numeroDaOS(r.os_id);
     if (r.os_referencia) return `OS ${r.os_referencia}`;
     if (r.projeto_id) return nomeProjeto(r.projeto_id);
@@ -494,7 +496,8 @@ const ReservasAlmoxarifado = () => {
                             {/* Reserva de requisição não se transfere: o servidor recusa com 400 (o
                                 destino dela é a requisição). O botão some em vez de abrir um modal
                                 que morre no servidor. */}
-                            {!daRequisicao && (
+                            {/* Etapa 332 (RN-332.10): a do departamento tambem nao (o servidor recusa com 400). */}
+                            {!daRequisicao && !r.setor_destino && (
                               <button className="almox-btn-icon" title="Transferir para outro projeto/OS (não move saldo)"
                                 onClick={(e) => { if (!bloquearSeNaoPode('reservar_outra_os', e)) return; abrirTransferir(r); }}>
                                 <FiShuffle />
