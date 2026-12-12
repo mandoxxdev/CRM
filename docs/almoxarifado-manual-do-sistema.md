@@ -3198,6 +3198,54 @@ solta. Se o estorno for recusado (*"Não é possível estornar: saldo disponíve
 reserva da OS é refeita, com a observação *"Compra para a OS ⟨número⟩ — recriada após estorno recusado — recebimento ⟨REC⟩"* (e solta na hora,
 se a OS tiver sido fechada nesse meio-tempo).
 
+### 9.3f Item do pedido dividido entre destinos — OS, departamento e estoque geral
+
+Quando um item do pedido de compra foi **dividido entre destinos** (14b.2), o que chega dele na nota é repartido na chegada, sempre nesta
+ordem, qualquer que seja a ordem em que os destinos foram digitados no pedido:
+
+1. **as OS** do item, na ordem do pedido — a parte de cada OS **aberta** segue exatamente a regra da compra para uma OS (9.3e): as
+   requisições da OS que esperavam o material levam primeiro, e o resto vira a **reserva da OS** (*"Compra para a OS ⟨número⟩"*);
+2. **os departamentos** do item, na ordem do pedido — a parte de cada departamento **ativo** vai primeiro para as requisições **daquele
+   departamento** que esperavam o material (o campo **Departamento** da requisição, sem diferença de maiúscula, acento e espaços), na ordem
+   da fila (9.3b); o resto vira a **reserva do departamento**;
+3. **o estoque geral** — a parte do estoque geral, e a de qualquer destino que não pôde receber (abaixo), fica livre e vai para quem
+   esperava o material, como numa compra para estoque (9.3b).
+
+Exemplo: item de 100 dividido em OS 1897 40, *Pintura* 30 e estoque geral 30; a requisição da OS 1897 espera 10 e outra requisição espera
+5. Na nota de 100, a requisição da OS fica com 10 reservados, a reserva da OS 1897 com 30, a reserva da *Pintura* com 30, e a outra
+requisição com 5.
+
+**Nota parcial.** Cada nota preenche **o que ainda falta** a cada destino, na ordem acima: o que as notas anteriores do
+mesmo item já deram conta. No exemplo, uma nota de 50 dá OS 1897 40 e *Pintura* 10; a nota seguinte de 50 dá *Pintura* 20 e estoque geral
+30. A nota cuja entrada foi estornada deixa de contar: a reentrega volta a atender o destino que ela tinha atendido. As notas que passaram
+por inspeção não contam (não são divididas — abaixo).
+
+**O destino que não pode receber.** A OS encerrada, cancelada ou que não existe mais, e o departamento desativado em **Compras →
+Departamentos** (ou que não existe mais), não recebem: a parte deles fica livre (passo 3). Material **de cliente** não fica reservado para
+departamento (a entrega para uma requisição sem OS nem projeto seria recusada pela regra do dono): a parte fica livre.
+
+**O que passa da divisão.** Se a nota trouxe mais do que a soma dos destinos (excedente autorizado — 14.2), o que passou fica livre
+(passo 3); não vai para a OS do pedido.
+
+**A reserva do departamento** aparece na tela **Reservas** com origem *MANUAL* e destino *"Departamento ⟨nome⟩"*, com o recebimento
+embaixo (9.5), **sem validade** (não vence, mesmo com a validade padrão ligada — 9.7), no nome de quem processou a nota; no extrato do
+material, com o motivo *"Compra para o departamento ⟨nome⟩"*. Como toda reserva, tira o material do **disponível** (9.1). Ela sai por
+**Liberar** (9.6 — quem tem **Reservar** libera), e não pode ter o destino trocado (9.5). Por enquanto a requisição do departamento **não
+converte** a reserva do departamento na aprovação: ela leva o que chega enquanto espera (passo 2), e a reserva do departamento que já existe
+conta, para ela, como material preso — libere-a em **Reservas** para que a requisição a use.
+
+**O que não é dividido.** O item que passa por **inspeção** na chegada (ou é liberado por uma não conformidade) não segue a divisão: o que
+a inspeção aprova vai como na compra comum (9.3c — para a OS do pedido, se ele tiver uma aberta, senão para a fila). O item sem divisão na
+mesma nota segue a regra de sempre (9.3b, 9.3e).
+
+**Estorno da entrada** (6.10). O estorno solta as reservas que aquela nota criou para os destinos **do item estornado** — **primeiro a do
+departamento**, depois a da OS, até a parte do item em cada destino (o outro item do mesmo material na mesma nota não perde a reserva dele) —, com o motivo *"Estorno da entrada do recebimento ⟨REC⟩"*, e só depois, se ainda faltar, as reservas
+de requisição. Se o estorno for recusado, a reserva do departamento é refeita com a observação *"Compra para o departamento ⟨nome⟩ —
+recriada após estorno recusado — recebimento ⟨REC⟩"*.
+
+**A OS de um destino que é encerrada** solta a reserva dela (9.3e) e o material vai para quem esperava na fila comum — não para a OS do
+pedido.
+
 ### 9.4 Consumo contra reserva
 
 Esta é a regra que faz a reserva ser útil em vez de virar armadilha. Uma saída pode **citar a reserva**; nesse caso ela consome o que já estava separado para ela e **não é barrada pelo disponível** — o disponível justamente exclui o reservado.
@@ -3233,7 +3281,8 @@ O ícone de setas troca o **destino** da reserva (projeto, OS, referência de OS
 **razão social** (o nome fantasia quando a razão social está vazia); a OS pelo **número da OS** — nos seletores seguido do cliente dela
 (*"OS-042 — ACME INDUSTRIA LTDA"*; sem cliente, só o número). Os seletores de OS trazem as 300 ordens de serviço mais recentes; a reserva de
 uma OS mais antiga aparece na coluna como *"OS #⟨número interno⟩"*, e a de um cliente fora da lista, *"Cliente #⟨número interno⟩"*. Quando
-uma reserva tem mais de um destino, a coluna mostra o primeiro na ordem OS, referência de OS, projeto, cliente.
+uma reserva tem mais de um destino, a coluna mostra o primeiro na ordem OS, referência de OS, projeto, cliente. A reserva do departamento
+(9.3f) mostra *"Departamento ⟨nome⟩"*.
 
 **A nota da reserva.** A reserva feita pelo sistema a partir de uma nota — na chegada (9.3b), na liberação da inspeção ou da não
 conformidade (9.3c) e na liberação do lote (9.3c-bis) — mostra, abaixo do destino, *"Recebimento ⟨REC⟩ · NF ⟨número da nota⟩"* (sem número
@@ -3242,6 +3291,7 @@ de nota, só *"Recebimento ⟨REC⟩"*). É a nota cujo estorno solta essa reser
 **Nenhum saldo é tocado — de propósito.** A quantidade continua no estoque e continua reservada; muda só para quem o hold aponta. Liberar e reservar de novo seria pior: abriria uma janela em que outra saída poderia levar o material no meio do caminho.
 
 - **Reserva de requisição não se transfere** → *"A reserva ⟨id⟩ é da requisição ⟨número⟩ e não pode ser transferida para outra OS ou projeto"*. Ela pertence à requisição e é consumida pela entrega dela; mudar o destino do material é mudar a requisição. Na tela, o ícone de setas nem aparece nessas linhas. Esta recusa vem antes da de status.
+- **Reserva do departamento não se transfere** → *"A reserva ⟨id⟩ é do departamento ⟨nome⟩ e não pode ser transferida para outra OS ou projeto — libere-a para voltar ao estoque."* (9.3f). Na tela, o ícone de setas nem aparece nessas linhas. Também vem antes da de status.
 - **Só reserva ATIVA** pode ser transferida → *"Somente reserva ATIVA pode ser transferida (status atual: CONSUMIDA)"*. Liberada e Expirada já devolveram o saldo (transferir daria a impressão de que o novo projeto tem material separado); Consumida é fato passado — reescrever o dono falsificaria o consumo já registrado.
 - É preciso informar ao menos um destino → *"Informe ao menos um destino: projeto_id, os_id, os_referencia ou cliente_id"*.
 - Exige o perfil **reservar para outra OS** (Administrador e Gestor), mais restrito que o de reservar.
@@ -4957,8 +5007,8 @@ mesmo vale para o departamento desativado depois: aparece como *"⟨nome⟩ (gra
 e o rascunho levam a divisão; se uma OS dela não estiver mais aberta, a divisão daquele item fica de fora, com o aviso *"A divisão do item
 ⟨código⟩ ficou de fora: a OS ⟨número⟩ não está mais aberta — divida de novo."*. **O fornecedor continua vendo um item só:** o documento e a
 prévia do pedido não mostram os destinos. O histórico do pedido mostra a mudança como *Item ⟨código⟩ — destinos*, de *"OS 1897: 40; OS
-1898: 30; Estoque geral: 30"* para a divisão nova. **Por enquanto a divisão é só registro do Compras:** o recebimento ainda não separa
-nada por destino (14b.2b).
+1898: 30; Estoque geral: 30"* para a divisão nova. **Na chegada da nota, a divisão vale:** a parte de cada OS fica reservada para a OS, a de cada departamento para o
+departamento, e a do estoque geral fica livre (9.3f).
 
 **O total é do sistema, não seu.** Cada linha mostra o **Subtotal** (`quantidade × valor unitário`) e
 embaixo da tabela aparece **"Total: R$ …"**, que é a soma dos subtotais. Não existe campo de valor

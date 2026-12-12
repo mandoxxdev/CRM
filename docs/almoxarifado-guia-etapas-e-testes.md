@@ -7,6 +7,12 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 
 > ## Onde o desenvolvimento está — 2026-12-10 (Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
 >
+> **12/12/2026: Etapa 332 (Compras) mexeu no Almoxarifado** — o recebimento de um item de pedido **dividido entre destinos** reparte o
+> que chega: a parte de cada OS fica reservada para a OS, a de cada departamento vira a **reserva do departamento** (tela **Reservas**:
+> *"Departamento ⟨nome⟩"*, sem prazo, **Liberar** sim, **Transferir** não) e o resto fica livre para a fila. Roteiro de teste e regras em
+> `docs/compras-novidades-por-etapa.md` (Etapa 332); manual 9.3f. **Próxima:** item 5 da estimativa de 12/12 (a requisição do departamento usa
+> a reserva do departamento; ajuste manual entre destinos).
+>
 > **10/12/2026: Etapa 326 (Almoxarifado) fechada** — na janela de entrega, a série de um lote cujas peças em prateleira livre já saem por um item
 > acima da mesma entrega vem apagada, com o motivo ao lado, e o **Confirmar** não libera com ela marcada (seção "Etapa 326" abaixo). **Próxima:** o
 > status da manutenção conferido ao salvar, na Frota (item 5 da estimativa de 09/12).
