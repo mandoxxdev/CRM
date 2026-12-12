@@ -18,6 +18,7 @@ const { registrarAuditoriaDoAto } = require('./audit');
 const { numeroPtBr } = require('./quantidadeDoMovimento');
 const Q = require('./quantidade');
 const caixaSql = require('./caixaSql');
+const { estornoConcluidoSql } = require('./devolucaoViva'); // Fase 5 (achado 2): o item da nota com a entrada estornada nao conta
 
 const EPS = 1e-9;
 const num = (v) => Number(v) || 0;
@@ -61,8 +62,12 @@ const rotuloPara = (d) => (d.tipo === 'setor' ? `o departamento ${d.setor}` : (d
 async function itensDaOrigem(db, reserva) {
   const origem = origemDa(reserva);
   const kOrigem = chaveDaParte(origem.tipo, origem.os_id, origem.setor);
-  const itens = await dbAll(db, `SELECT id, pedido_item_id FROM recebimentos_material_itens_almoxarifado
-    WHERE recebimento_id = ? AND material_id = ? ORDER BY id`, [reserva.recebimento_id, reserva.material_id]);
+  // Fase 5 (achado 2): o item cuja entrada ja foi estornada nao conta — a parte dele nao vale mais (a nota seguinte e o estorno do
+  // outro item a ignoram), e mover -q/+q nele deixava o estorno do item vivo recusado.
+  const itens = await dbAll(db, `SELECT ri.id, ri.pedido_item_id FROM recebimentos_material_itens_almoxarifado ri
+    LEFT JOIN movimentacoes_almoxarifado mv ON mv.id = ri.movimentacao_entrada_id
+    WHERE ri.recebimento_id = ? AND ri.material_id = ? AND (mv.id IS NULL OR NOT ${estornoConcluidoSql('mv')})
+    ORDER BY ri.id`, [reserva.recebimento_id, reserva.material_id]);
   const out = [];
   for (const it of itens) {
     // eslint-disable-next-line no-await-in-loop
@@ -167,6 +172,29 @@ function recriarOrigem(db, user, r, origem, q) {
     ? reservaDoSetor.recriarReservaDoSetor(db, user, { ...base, setor_destino: origem.setor }, 'devolvida: o ajuste da separação não aconteceu')
     : reservaDaOs.recriarReservaDaOs(db, user, { ...base, os_id: origem.os_id, numero_os: origem.numero_os },
       'devolvida: o ajuste da separação não aconteceu');
+}
+
+/**
+ * Fase 5 (achado 1): o ajuste que falha depois de a fila do destino levar algo desfaz tambem o que a fila levou — senao a tela
+ * dizia "nada mudou" e a origem perdia o que foi para a requisicao (de uma OS que acabou de encerrar), sem auditoria e sem a parte
+ * acompanhar. Devolve quanto foi desfeito (o que voltou ao livre e pode voltar para a origem). Nunca lanca.
+ */
+async function desfazerFila(db, user, fila) {
+  let desfeito = 0;
+  for (const x of fila) {
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      await stockService.liberarReserva(db, user, x.reserva_id, null, {
+        statusFinal: 'LIBERADA',
+        motivo: 'Desfeita: o ajuste da separação não aconteceu',
+        motivoMovimentacao: 'Ajuste da separação desfeito',
+      });
+      desfeito += num(x.quantidade);
+    } catch (e) {
+      console.warn(`[almoxarifado-ajuste-separacao] nao desfez a reserva ${x.reserva_id} da fila do destino: ${e.message}`);
+    }
+  }
+  return Q.qtd(desfeito);
 }
 
 /** RN-333.14 — a parte gravada acompanha: -q na chave da origem, +q na do destino, nos itens que tem a origem (pela cota de cada um). */
@@ -287,6 +315,12 @@ async function ajustarSobTrava(db, user, reservaId, { motivo, q, tipo, paraCorpo
     } catch (e) {
       console.warn(`[almoxarifado-ajuste-separacao] a fila do destino falhou no ajuste da reserva ${r.id}: ${e.message}`);
     }
+    // Fase 5 (achado 1): a OS do destino encerrou depois da conferencia — a fila dela nao fica com nada; tudo volta para a origem.
+    if (para.tipo === 'os' && usado > EPS && !(await estadoDaOs(db, para.os_id, para.numero_os)).ok) {
+      await recriarOrigem(db, user, r, origem, Q.qtd(q - usado + await desfazerFila(db, user, fila)));
+      const est = await estadoDaOs(db, para.os_id, para.numero_os);
+      throw erro(400, MSG.osEncerrada(est.numero_os, est.status));
+    }
     const resto = Q.qtd(q - usado);
     if (resto > EPS) {
       const obs = `ajuste da separação (reserva ${r.id}): ${motivo}`;
@@ -300,13 +334,13 @@ async function ajustarSobTrava(db, user, reservaId, { motivo, q, tipo, paraCorpo
         nova = { id: Number(criada.id), quantidade: resto, tipo: para.tipo,
           ...(para.tipo === 'os' ? { os_id: para.os_id, numero_os: para.numero_os } : { setor_destino: para.setor }) };
       } catch (e) {
-        // RN-333.16: so o que nao foi para a fila volta para a origem.
-        await recriarOrigem(db, user, r, origem, resto);
+        // RN-333.16 (+ Fase 5, achado 1): o que a fila levou tambem e desfeito, e tudo volta para a origem.
+        await recriarOrigem(db, user, r, origem, Q.qtd(resto + await desfazerFila(db, user, fila)));
         throw e;
       }
       // RN-333.16: a OS fechou entre a conferencia e a criacao (o encerramento nao pega a trava) -> a nova sai solta; o resto volta.
       if (para.tipo === 'os' && await reservaDaOs.soltarSeOsFechou(db, user, nova.id, para.os_id, para.numero_os)) {
-        await recriarOrigem(db, user, r, origem, resto);
+        await recriarOrigem(db, user, r, origem, Q.qtd(resto + await desfazerFila(db, user, fila)));
         const est = await estadoDaOs(db, para.os_id, para.numero_os);
         throw erro(400, MSG.osEncerrada(est.numero_os, est.status));
       }
@@ -333,7 +367,8 @@ async function ajustarSobTrava(db, user, reservaId, { motivo, q, tipo, paraCorpo
   const depois = await dbGet(db, 'SELECT * FROM reservas_material_almoxarifado WHERE id = ?', [r.id]);
   return {
     success: true,
-    reserva_origem: { id: Number(r.id), saldo: saldoDa(depois), status: depois.status },
+    // Fase 5 (achado 3): a reserva que saiu inteira responde saldo 0 (a coluna guarda o ultimo saldo).
+    reserva_origem: { id: Number(r.id), saldo: depois.status === 'ATIVA' ? saldoDa(depois) : 0, status: depois.status },
     reserva_nova: nova,
     fila,
     quantidade: q,

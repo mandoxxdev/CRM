@@ -460,6 +460,71 @@ const CALDEIRARIA = 'Caldeiraria E333b';
     assert.strictEqual(await daOs(m, os), 6);
   });
 
+  // ══════════════ Fase 5 (revisao adversarial) ══════════════
+  await test('[Fase 5, achado 1] a OS do destino encerra no meio e a requisicao dela esperava: a fila nao fica com nada, a Pintura volta inteira, 400', async () => {
+    const { os, m } = await base();
+    const RO = await criar(m, 9, { os: os.numero });
+    await aprovar(RO);
+    assert.strictEqual(await holdReq(RO), 6, 'premissa: converteu 6, espera 3');
+    const rs = await reservaDoSetor(m);
+    const original = ajuste.depoisDeLiberarAOrigem;
+    ajuste.depoisDeLiberarAOrigem = async () => { await dbRun(db, "UPDATE ordens_servico SET status = 'concluido' WHERE id = ?", [os.id]); };
+    let r;
+    try { r = await ajustar(rs.id, { quantidade: 4, para: { tipo: 'os', os_id: os.id }, motivo: 'm' }); } finally { ajuste.depoisDeLiberarAOrigem = original; }
+    assert.deepStrictEqual([r.status, r.body.error], [400, `A OS ${os.numero} está encerrada (concluido) — não recebe mais reserva.`]);
+    assert.deepStrictEqual([await holdReq(RO), await doSetor(m, PINTURA)], [6, 4], 'nada mudou');
+    assert.strictEqual(await statusReq(RO), 'PARCIALMENTE_RESERVADA');
+    const aud = await dbGet(db, "SELECT COUNT(*) n FROM auditoria_log_almoxarifado WHERE acao = 'AJUSTE_DESTINO' AND entidade_id = ?", [rs.id]);
+    assert.strictEqual(aud.n, 0);
+    await coerente(m);
+    // a fila leva TUDO (3 = o que a requisicao espera; nao sobra reserva nova): a OS que encerrou no meio tambem nao fica com nada
+    await dbRun(db, "UPDATE ordens_servico SET status = 'em_andamento' WHERE id = ?", [os.id]);
+    ajuste.depoisDeLiberarAOrigem = async () => { await dbRun(db, "UPDATE ordens_servico SET status = 'concluido' WHERE id = ?", [os.id]); };
+    let r2;
+    try { r2 = await ajustar((await reservaDoSetor(m)).id, { quantidade: 3, para: { tipo: 'os', os_id: os.id }, motivo: 'm' }); } finally { ajuste.depoisDeLiberarAOrigem = original; }
+    assert.deepStrictEqual([r2.status, r2.body.error], [400, `A OS ${os.numero} está encerrada (concluido) — não recebe mais reserva.`]);
+    assert.deepStrictEqual([await holdReq(RO), await doSetor(m, PINTURA)], [6, 4], 'nada mudou (fila levaria tudo)');
+    await coerente(m);
+  });
+
+  await test('[Fase 5, achado 1] a reserva do destino falha depois de a fila levar 3: a fila e desfeita e a Pintura volta com os 4', async () => {
+    const { os, m } = await base();
+    const RO = await criar(m, 9, { os: os.numero });
+    await aprovar(RO);
+    const rs = await reservaDoSetor(m);
+    const original = stockService.criarReservaSemTrava;
+    stockService.criarReservaSemTrava = async (dbx, u, data, op = {}) => {
+      if (/^Ajuste da separação/.test(String(op.motivo))) throw new Error('falha simulada e333b f5');
+      return original(dbx, u, data, op);
+    };
+    let r;
+    try { r = await ajustar(rs.id, { quantidade: 4, para: { tipo: 'os', os_id: os.id }, motivo: 'm' }); } finally { stockService.criarReservaSemTrava = original; }
+    assert.strictEqual(r.status, 500, JSON.stringify(r.body));
+    assert.deepStrictEqual([await holdReq(RO), await doSetor(m, PINTURA)], [6, 4]);
+    await coerente(m);
+  });
+
+  await test('[Fase 5, achado 2] dois itens na nota, o A estornado: o ajuste mexe so na parte do B, e o estorno do B solta tudo', async () => {
+    const os = await novaOs();
+    const m = await material();
+    const ped = await pedidoLinhas(m, [{ q: 6, destinos: [dOs(os, 3), dSetor(PINTURA, 3)] }, { q: 6, destinos: [dOs(os, 3), dSetor(PINTURA, 3)] }]);
+    const rec = await receber(ped, m, 12, [{ linha: ped.linhas[0], q: 6 }, { linha: ped.linhas[1], q: 6 }]);
+    const [mvA, mvB] = await movEntrada(rec);
+    const eA = await request(app).post(`${API}/movimentacoes/${mvA.id}/cancelar`).send({ motivo: 'estorno A' });
+    assert.strictEqual(eA.status, 200, JSON.stringify(eA.body));
+    assert.deepStrictEqual([await daOs(m, os), await doSetor(m, PINTURA)], [3, 3], 'premissa');
+    const rs = await reservaDoSetor(m);
+    const r = await ajustar(rs.id, { quantidade: 3, para: { tipo: 'os', os_id: os.id }, motivo: 'm' });
+    assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+    assert.deepStrictEqual(r.body.reserva_origem, { id: rs.id, saldo: 0, status: 'LIBERADA' }, 'achado 3: saldo 0 quando sai inteira');
+    const ajustes = await dbAll(db, `SELECT ri.pedido_item_id linha, rd.quantidade FROM recebimento_itens_destinos_almoxarifado rd
+      JOIN recebimentos_material_itens_almoxarifado ri ON ri.id = rd.recebimento_item_id WHERE ri.recebimento_id = ? AND rd.quantidade < 0`, [rec]);
+    assert.deepStrictEqual(ajustes.map((x) => [x.linha, Number(x.quantidade)]), [[ped.linhas[1], -3]], 'o -3 no item vivo');
+    const eB = await request(app).post(`${API}/movimentacoes/${mvB.id}/cancelar`).send({ motivo: 'estorno B' });
+    assert.strictEqual(eB.status, 200, JSON.stringify(eB.body));
+    assert.deepStrictEqual(await mat(m), { q: 0, r: 0 });
+  });
+
   // ══════════════ RN-333.22 ══════════════
   await test('[RN-333.22] Transferir a reserva da OS que veio da divisao: recusado com a literal (use Ajustar); a da OS do cabecalho continua transferivel', async () => {
     const { os, m } = await base();

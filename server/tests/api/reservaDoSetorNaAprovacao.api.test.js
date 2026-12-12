@@ -191,6 +191,35 @@ const SOLDA = 'Solda E333';
     assert.deepStrictEqual([await holdReq(R), await doSetor(m, PINTURA)], [3, 7]);
   });
 
+  // Fase 5 (achado 4): as outras duas portas de aprovacao (o plano prometia; so /aprovar e o servico estavam cobertos)
+  await test('[RN-333.01, Fase 5] a aprovacao AUTOMATICA converte a reserva da Pintura (hold 4, a da Pintura fica 6)', async () => {
+    const m = await material();
+    await doDepartamento(m, 10);
+    await cfg('aprovacao_automatica', '1');
+    let R;
+    try { R = await criar(m, 4, { departamento: PINTURA }); } finally { await cfg('aprovacao_automatica', '0'); }
+    assert.strictEqual((await dbGet(db, 'SELECT status FROM requisicoes_almoxarifado WHERE id = ?', [R])).status, 'TOTALMENTE_RESERVADA');
+    assert.deepStrictEqual([await holdReq(R), await doSetor(m, PINTURA)], [4, 6]);
+    assert.deepStrictEqual(await mat(m), { q: 10, r: 10 });
+  });
+
+  await test('[RN-333.01, Fase 5] /aprovar-valor (alcada de valor) converte a reserva da Pintura', async () => {
+    const m = await material();
+    await doDepartamento(m, 10);
+    await cfg('liberacao_valor_ativo', '1'); await cfg('liberacao_valor_limite', '1');
+    await cfg('liberacao_valor_aprovadores', JSON.stringify([ADMIN.id]));
+    try {
+      const R = await criar(m, 3, { departamento: PINTURA }); // 3 x o custo (a nota entrou a 1) > 1
+      await request(app).put(`${API}/requisicoes/${R}/aprovar`).send({});
+      assert.strictEqual((await dbGet(db, 'SELECT status FROM requisicoes_almoxarifado WHERE id = ?', [R])).status, 'AGUARDANDO_APROVACAO_VALOR', 'premissa');
+      assert.strictEqual(await holdReq(R), 0, 'premissa: sem hold antes do valor');
+      const v = await request(app).put(`${API}/requisicoes/${R}/aprovar-valor`).send({});
+      assert.strictEqual(v.status, 200, JSON.stringify(v.body));
+      assert.deepStrictEqual([await holdReq(R), await doSetor(m, PINTURA)], [3, 7]);
+      assert.deepStrictEqual(await mat(m), { q: 10, r: 10 });
+    } finally { await cfg('liberacao_valor_ativo', '0'); }
+  });
+
   // ══════════════ RN-333.02 ══════════════
   await test('[RN-333.02] requisicao da Solda e requisicao sem departamento nao tocam a reserva da Pintura (sem livre: esperam)', async () => {
     const m = await material();
