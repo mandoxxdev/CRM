@@ -126,8 +126,9 @@ const SETE = { razao_social: 'Integração E41', nome_fantasia: '', cnpj: '', co
     const rp = await request(app).get(`/api/compras/pedidos/${p.id}`);
     assert.strictEqual(rp.status, 200, JSON.stringify(rp.body));
     assert.deepStrictEqual(rp.body, JSON.parse(JSON.stringify(p)), 'GET /pedidos/:id e o pedido devolvido por gerarPedidoDaCotacao');
-    assert.deepStrictEqual(rp.body.itens.map((i) => [i.material_id, i.quantidade, i.valor_unitario, i.codigo]),
-      [[mA, 4, 2.5, 'MAT-E41-INT-A'], [mB, 3, 1, 'MAT-E41-INT-B']]);
+    // Etapa 339 (RN-339.01): a linha gerada nasce com a unidade de compra sugerida pela unidade do material (KG -> kg com peso = qtd; PC -> pc sem peso).
+    assert.deepStrictEqual(rp.body.itens.map((i) => [i.material_id, i.quantidade, i.valor_unitario, i.codigo, i.unidade_compra, i.peso_total]),
+      [[mA, 4, 2.5, 'MAT-E41-INT-A', 'kg', 4], [mB, 3, 1, 'MAT-E41-INT-B', 'pc', null]]);
     // e a cotacao pela rota aponta para ele, aprovada
     const rc = await getCotacao(c.id);
     assert.strictEqual(rc.status, 200);

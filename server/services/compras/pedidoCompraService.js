@@ -773,7 +773,7 @@ async function lerPedidoParaRecebimento(db, pedidoId) {
  * coluna `NOT NULL`), com fallback para `descricao` — nunca o contrario: `descricao` e quase sempre
  * nula no cadastro e a linha do pedido sairia em branco.
  */
-async function resolverItens(db, itens, fornecedorId = null) {
+async function resolverItens(db, itens, fornecedorId = null, { sugerirUnidadeDeCompra = false } = {}) {
   const resolvidos = [];
   // Etapa 213 (RN-213.01): o codigo do fornecedor do cabecalho, pelo vinculo material x fornecedor da Etapa 212. Foto no
   // salvar: o pedido impresso diz o codigo com que foi emitido; editar e salvar refaz. Sem vinculo (ou sem codigo), NULL.
@@ -814,7 +814,8 @@ async function resolverItens(db, itens, fornecedorId = null) {
   // Etapa 330 (RN-330.01 a 03): unidade de compra e peso total, pela posicao do corpo. Item em pç/m sem peso -> 400 que nomeia os itens,
   // ANTES de qualquer escrita (quem chama resolve os itens antes do primeiro INSERT/UPDATE). A cotacao reusa esta funcao, mas os itens
   // dela nao tem unidade de compra (regime antigo) e o INSERT dela lista colunas explicitas.
-  aplicarUnidadeDeCompra(itens, resolvidos, erro);
+  // Etapa 339 (RN-339.01/02, B143): a cotacao e a planilha pedem a unidade SUGERIDA (pç/m sem exigir o peso) — por argumento, nunca pelo corpo.
+  aplicarUnidadeDeCompra(itens, resolvidos, erro, { sugerida: sugerirUnidadeDeCompra });
   return resolvidos;
 }
 
@@ -868,7 +869,7 @@ async function gravarTotais(db, pedidoId, itensResolvidos, encargos) {
  * @returns {Promise<object>} o pedido relido, com `itens` e — se veio `solicitacao_id` —
  *                            `vinculo_solicitacao: 'ok' | 'falhou'`
  */
-async function criarPedido(db, dados, user) {
+async function criarPedido(db, dados, user, { sugerirUnidadeDeCompra = false } = {}) {
   // ⚠️ ANTES DE QUALQUER ESCRITA, cabecalho incluido (decisao 5 do cabecalho deste arquivo). Nao e
   // detalhe de ordem: recusar o vinculo depois do INSERT deixaria um pedido gravado por uma
   // chamada que foi NEGADA, e o cenario (11) afirma `COUNT(pedidos_compra)` inalterado.
@@ -888,7 +889,7 @@ async function criarPedido(db, dados, user) {
   assertOsExclusiva(osId, osTexto);
   await assertOsAceitaCompra(db, osId);
 
-  const itensResolvidos = await resolverItens(db, dados.itens, dados.fornecedor_id);
+  const itensResolvidos = await resolverItens(db, dados.itens, dados.fornecedor_id, { sugerirUnidadeDeCompra });
   // Etapa 312 (RN-312.01): a OS de cada item tem de ser uma OS cadastrada — ANTES de qualquer escrita.
   await assertOsDosItensCadastradas(db, itensResolvidos, osId);
   // Etapa 324 (RN-324.02): os destinos de cada item, conferidos ANTES de qualquer escrita.
@@ -1866,7 +1867,7 @@ async function importarPedidos(db, corpo, user) {
           ...(previsao ? { previsao_entrega: previsao } : {}),
           // Etapa 100 (RN-100.10): ausente = 0 (`encargosDoPayload`), o mesmo de antes desta etapa.
           ...encargosDoGrupo,
-        }, user);
+        }, user, { sugerirUnidadeDeCompra: true }); // Etapa 339 (RN-339.02, B143): unidade de compra sugerida, peso nao exigido (a planilha nao traz peso)
         pedidos.push({ id: pedido.id, numero: pedido.numero, itens: (pedido.itens || []).length });
         itensImportados += (pedido.itens || []).length;
       } catch (e) {

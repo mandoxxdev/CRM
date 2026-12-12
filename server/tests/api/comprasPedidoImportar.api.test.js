@@ -133,7 +133,7 @@ const AVISO_DATA_PEDIDO = 'data do pedido não reconhecida (use AAAA-MM-DD ou DD
   const importar = (corpo) => request(app).post('/api/compras/pedidos/importar').send(corpo);
   const buscar = (qs) => request(app).get(`/api/compras/materiais${qs}`);
   const linhasDoPedido = (pedidoId) => dbAll(db, `SELECT material_id, codigo, descricao, quantidade,
-      valor_unitario, unidade, quantidade_recebida FROM itens_pedido_compra WHERE pedido_id = ? ORDER BY id`,
+      valor_unitario, unidade, quantidade_recebida, unidade_compra, peso_total FROM itens_pedido_compra WHERE pedido_id = ? ORDER BY id`,
   [pedidoId]);
   const cabecalho = (pedidoId) => dbGet(db, 'SELECT * FROM pedidos_compra WHERE id = ?', [pedidoId]);
   /**
@@ -244,6 +244,10 @@ const AVISO_DATA_PEDIDO = 'data do pedido não reconhecida (use AAAA-MM-DD ou DD
     assert.strictEqual(itensA[0].quantidade, 3, 'quantidade da planilha');
     assert.strictEqual(itensA[0].valor_unitario, 10, 'valor unitario da planilha');
     assert.strictEqual(itensA[0].quantidade_recebida, 0, 'quantidade_recebida nasce 0 pelo DEFAULT');
+    // Etapa 339 (RN-339.02): a linha importada nasce com a unidade de compra sugerida (PC -> pc, sem peso; CX -> pc).
+    assert.strictEqual(itensA[0].unidade_compra, 'pc', 'unidade de compra sugerida pela unidade PC do material');
+    assert.strictEqual(itensA[0].peso_total, null, 'a planilha nao traz peso: pç nasce sem peso');
+    assert.strictEqual(itensA[1].unidade_compra, 'pc', 'CX vira pç (a classe da 338)');
     assert.strictEqual(itensA[1].material_id, materialIdB, 'segunda linha e o outro material');
     const itensB = await linhasDoPedido(b.id);
     assert.strictEqual(itensB.length, 2, `esperava 2 linhas em OC-B, veio ${itensB.length}`);

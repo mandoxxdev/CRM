@@ -38,13 +38,21 @@ const pesoInformado = (v) => v !== undefined && v !== null && v !== '' && Number
 /**
  * Completa cada item resolvido com `unidade_compra` e `peso_total`, pelo item do corpo na mesma posicao. Lanca `erro(...)` (400) com
  * os codigos dos itens em `pc`/`m` sem peso. `erro` vem de quem chama (o molde do servico).
+ *
+ * Etapa 339 (RN-339.01/02, B143, D-330): `{ sugerida: true }` e o modo do pedido GERADO DA COTACAO e do IMPORTADO DE PLANILHA — o item
+ * sem unidade de compra no corpo nasce com a SUGERIDA (`classeDaUnidadeDoEstoque` da unidade da linha, a mesma da tela do pedido) e, se
+ * pç/m, SEM peso e sem o 400 (so a linha sugerida e isenta; a que trouxe unidade no corpo continua exigindo). Chega por ARGUMENTO de
+ * servico, nunca pelo corpo HTTP: a rota `POST /pedidos` chama `criarPedido` sem opcoes e o `POST`/`PUT` da tela seguem a RN-330.01.
+ * Descartado: exigir o peso tambem aqui (derrubava o "Gerar pedido" e mandava a planilha inteira para `ignorados`).
  */
-function aplicarUnidadeDeCompra(itensDoCorpo, resolvidos, erro) {
+function aplicarUnidadeDeCompra(itensDoCorpo, resolvidos, erro, { sugerida = false } = {}) {
   const semPeso = [];
   resolvidos.forEach((r, i) => {
     const doCorpo = itensDoCorpo[i] || {};
     const unidade = normalizarUnidadeDeCompra(doCorpo.unidade_compra);
-    const unidadeValida = UNIDADES_DE_COMPRA.includes(unidade) ? unidade : null;
+    let unidadeValida = UNIDADES_DE_COMPRA.includes(unidade) ? unidade : null;
+    const foiSugerida = sugerida && !unidadeValida;
+    if (foiSugerida) unidadeValida = classeDaUnidadeDoEstoque(r.unidade);
     r.unidade_compra = unidadeValida;
     if (unidadeValida === 'kg') {
       r.peso_total = Number(r.quantidade);
@@ -52,7 +60,7 @@ function aplicarUnidadeDeCompra(itensDoCorpo, resolvidos, erro) {
       r.peso_total = Number(doCorpo.peso_total);
     } else {
       r.peso_total = null;
-      if (unidadeValida) semPeso.push(r.codigo || r.descricao || `material ${r.material_id}`);
+      if (unidadeValida && !foiSugerida) semPeso.push(r.codigo || r.descricao || `material ${r.material_id}`);
     }
   });
   if (semPeso.length) throw erro(mensagemItensSemPeso(semPeso));

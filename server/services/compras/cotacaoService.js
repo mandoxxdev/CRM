@@ -207,7 +207,9 @@ async function gerarPedidoDaCotacao(db, id, user) {
     data_pedido: pedidoCompraService.hojeLocalISO(),
     observacoes: c.observacoes,
     itens: c.itens.map((i) => ({ material_id: i.material_id, quantidade: i.quantidade, valor_unitario: i.valor_unitario })),
-  }, user);
+  }, user, { sugerirUnidadeDeCompra: true });
+  // ^ Etapa 339 (RN-339.01, B143, D-330): as linhas nascem com a unidade de compra SUGERIDA (KG -> kg, M -> m, o resto -> pç), sem exigir
+  // o peso aqui — `itens_cotacao` nao tem unidade de compra nem peso. A tela do pedido exige o peso ao salvar (RN-330.01).
   // ⚠️ O UPDATE E A GUARDA (onda de correcao da 41, F1 = RN I1/M3 = UX C1). O 409 la em cima e o
   // caminho RAPIDO, nao a protecao: entre ele e este ponto ha uma dezena de `await`, e sem transacao
   // (como o resto ate o Postgres) N chamadas concorrentes leem `pedido_id NULL` e criam N pedidos —
