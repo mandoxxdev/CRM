@@ -3056,21 +3056,38 @@ o livre do lote = saldo do lote − o que está em inspeção nele − o que est
 *O que pode sair* é a conta de 9.3b. Uma reserva feita **antes** de o lote ser bloqueado continua valendo e entra na conta: se ela já cobre
 as peças do lote, liberar o lote não reserva nada para mais ninguém.
 
-**O lote comprado para uma OS vai primeiro para a requisição da OS.** Para cada nota que pôs peças no lote e cujo pedido é de uma OS
-**aberta**, a reserva da OS que essa nota criou (9.3e) passa para as requisições **da OS** que esperavam o material, antes de qualquer
-outra — também quando o lote recebeu peças de mais de uma nota:
+**O lote comprado para uma OS ou para um departamento vai primeiro para a requisição dela ou dele.** Para cada nota que pôs peças no lote,
+as reservas que essa nota deixou para uma **OS aberta** — a OS do pedido (9.3e) ou a OS de um destino de item dividido (9.3f) — e para um
+**departamento** (9.3f) passam para as requisições **daquele destino** que esperavam o material, antes de qualquer outra — também quando o
+lote recebeu peças de mais de uma nota. Primeiro todas as OS, depois todos os departamentos (a ordem da divisão do pedido); entre destinos do
+mesmo tipo, nota a nota (a que entrou por último primeiro) e, na mesma nota, pela ordem em que as reservas foram criadas. O livre do lote é um
+teto só para todos eles:
 
 ```
-passa para a requisição da OS = mínimo(o livre do lote que ainda não passou, o que as requisições da OS ainda esperam, o saldo da reserva da OS dessa nota)
+passa para a requisição do destino = mínimo(o livre do lote que ainda não passou para os destinos anteriores, o que as requisições do destino ainda esperam, o saldo da reserva do destino dessa nota)
 ```
 
-A reserva da OS fica **Liberada** (ou diminui, se passou só uma parte) com o motivo *"Reserva da OS ⟨número⟩ passada à requisição da OS na
-liberação do lote ⟨L⟩"*, e a requisição da OS ganha a reserva com a observação *"Reserva na liberação do lote ⟨L⟩ — requisição ⟨REQ⟩"* e a
-marca da nota (o estorno dessa nota a solta, 6.10). O
-que a requisição da OS não puder levar (a regra do dono do material ou a liberação por valor a pulam) volta a ser reserva da OS, com a
-observação *"Compra para a OS ⟨número⟩ — não coube na requisição da OS na liberação do lote ⟨L⟩"*. Sem requisição da OS esperando, a reserva
-da OS não é tocada. Depois, o resto do livre do lote — já sem o que passou para a requisição da OS — vai para as outras requisições, pela
-conta acima; as peças que continuam na reserva da OS não vão para elas.
+A requisição **da OS** é a que tem aquela OS (9.3e); a **do departamento** é a que tem o campo **Departamento** com o nome da reserva (sem
+diferença de maiúscula, acento e espaços) — também se o departamento foi desativado depois em **Compras → Departamentos** (vale o nome
+gravado). Exemplo: uma nota com o mesmo item em dois lotes, OS 1897 6 no *L1* e *Pintura* 4 no *L2*, os dois bloqueados; a requisição da OS
+espera 4 e a da *Pintura* espera 4; o *L2* já está ativo e o *L1* (6 peças) é liberado → a requisição da OS fica com 4 e a da *Pintura* com 2;
+a reserva da OS fica com 2 e a da *Pintura* com 2.
+
+A reserva do destino fica **Liberada** (ou diminui, se passou só uma parte) com o motivo *"Reserva da OS ⟨número⟩ passada à requisição da OS
+na liberação do lote ⟨L⟩"* ou *"Reserva do departamento ⟨nome⟩ passada à requisição do departamento na liberação do lote ⟨L⟩"*, e a
+requisição ganha a reserva com a observação *"Reserva na liberação do lote ⟨L⟩ — requisição ⟨REQ⟩"* e a marca da nota (o estorno dessa nota
+a solta, 6.10). O que a requisição não puder levar (a regra do dono do material ou a liberação por valor a pulam) volta a ser reserva do
+mesmo destino, com a marca da mesma nota e a observação *"Compra para a OS ⟨número⟩ — não coube na requisição da OS na liberação do lote
+⟨L⟩"* ou *"Compra para o departamento ⟨nome⟩ — não coube na requisição do departamento na liberação do lote ⟨L⟩"* (a do departamento sem
+validade). Sem requisição do destino esperando, a reserva dele não é tocada. A divisão do item no pedido não muda: o destino continua o
+mesmo, só a reserva passou à requisição dele. Depois, o resto do livre do lote — já sem o que passou para as requisições dos destinos — vai
+para as outras requisições, pela conta acima; as peças que continuam nas reservas de OS e de departamento não vão para elas.
+
+**Outro lote ainda impedido.** Quando o material tem peças em **outro** lote ainda bloqueado, reprovado ou vencido, *o que pode sair* (9.3b)
+desconta essas peças; para a requisição da OS e para a do departamento, as reservas daquele mesmo destino (de qualquer nota) contam como se
+estivessem nesse lote impedido, até o tamanho dele — a mesma conta que a aprovação faz (9.3). Exemplo: duas notas de 4 da *Pintura*, uma no
+*L1* e outra no *L2*, os dois bloqueados (reserva da *Pintura* 4 + 4); a requisição da *Pintura* espera 4; liberar o *L1* → ela fica com 4 e
+a reserva da *Pintura* da nota do *L2* continua.
 
 **A reserva criada.** Na tela **Reservas**, no nome de quem liberou, com a observação *"Reserva na liberação do lote ⟨L⟩ — requisição ⟨REQ⟩"*.
 A reserva leva a marca da nota de onde vieram as peças: estornar a entrada da nota depois solta a reserva como solta a da chegada
@@ -3247,6 +3264,11 @@ criada não impede: vale o nome gravado na requisição. Se a aprovação não s
 departamento (mesmo nome, mesma nota, sem validade). A reserva do departamento sobre lote bloqueado é contada como da própria requisição:
 as peças boas que estão livres são reservadas para ela. Depois de usada, a reserva é da requisição: **cancelar** a requisição devolve o
 material ao estoque livre, não ao departamento.
+
+**Lote bloqueado.** Com o lote da nota bloqueado, reprovado ou vencido, as requisições que esperavam não recebem nada na chegada, mas as
+partes de OS e de departamento viram reserva deles (a parte do estoque geral fica livre). Quando o lote é **liberado**, essas reservas passam
+para as requisições da OS e do departamento que esperavam — primeiro as OS, depois os departamentos —, e o resto do lote vai para as outras
+(9.3c-bis).
 
 **Item que passa por inspeção.** O item de material crítico fica inteiro em inspeção na chegada e nada dele é repartido. O que a
 **inspeção aprova** — e, depois, o que a **não conformidade aceita** do reprovado — é repartido no momento da liberação, pela mesma ordem e

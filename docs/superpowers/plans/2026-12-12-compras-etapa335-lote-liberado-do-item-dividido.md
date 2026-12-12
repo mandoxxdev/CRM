@@ -71,18 +71,18 @@
 
 ## Tasks (sort topológico)
 
-- [x] **T1 (teste, antes do código)** (`HASH335`) — `server/tests/api/loteLiberadoItemDividido.api.test.js`, pelas rotas (pedido com destinos → nota
+- [x] **T1 (teste, antes do código)** (`5383fc3e`) — `server/tests/api/loteLiberadoItemDividido.api.test.js`, pelas rotas (pedido com destinos → nota
   pelas seis portas com lote que nasce bloqueado → requisições esperando → `PUT /lotes/:id/status`), RN-335.01 a .11. Vermelho antes da T2.
-- [x] **T2 (tronco)** (`HASH335`) — `reservaChegadaService`: `converterReservasDosDestinosNoLoteLiberado` + `converterUmDestino`, `abonoDoSetor` no
+- [x] **T2 (tronco)** (`5383fc3e`) — `reservaChegadaService`: `converterReservasDosDestinosNoLoteLiberado` + `converterUmDestino`, `abonoDoSetor` no
   miolo, `reservarLoteLiberadoSobTrava` chama a nova.
-- [x] **T3** (código `HASH335`; fechamento no commit seguinte) — controles positivos (cópia + md5), revisão própria, suítes, fechamento.
+- [x] **T3** (código `5383fc3e`; fechamento no commit seguinte) — controles positivos (cópia + md5), revisão própria, suítes, fechamento.
 
 Sem galhos: tudo no mesmo serviço, em sequência. Execução sem subagentes (pedido do orquestrador): a revisão do plano (Fase 2) e a do código
 (Fase 5) são feitas por quem executa e registradas como tal.
 
 ## Execução (12/12/2026)
 
-- **Commits:** código e teste `HASH335`; fechamento (este plano, novidades do Compras e do Almoxarifado, manual, specs, guia) no commit seguinte.
+- **Commits:** código e teste `5383fc3e`; fechamento (este plano, novidades do Compras e do Almoxarifado, manual, specs, guia) no commit seguinte.
 - **T1** — o teste foi escrito antes do código e rodou **2/9** (vermelho nas sete regras novas; verdes só as duas de regressão, RN-335.01 e
   RN-335.08, que valem antes e depois). As premissas da chegada passaram todas (inclusive a nota com dois itens da mesma linha em dois lotes,
   RN-335.04): a falha caiu nas asserções da conversão.
@@ -126,8 +126,8 @@ Sem galhos: tudo no mesmo serviço, em sequência. Execução sem subagentes (pe
 - Vizinhos rodados um a um antes do commit (todos saída 0): osAbertaLoteImpedido 21, liberarLoteDeDuasNotas 16, liberarLoteReserva 25,
   inspecaoItemDividido 17, recebimentoItemDividido 25, ajusteDaSeparacao 27, chegadaLoteImpedido 18, liberacaoLoteImpedido 17,
   loteImpedidoAprovacao 12, estornoLoteImpedido 19, reservaDoSetorNaAprovacao 17, loteRotas 9, travaPorMaterial 8.
-- `npm run test:api`: NUMEROS_API.
-- `npm run test:almoxarifado`: NUMEROS_ALMOX.
+- `npm run test:api`: **745/747 arquivos OK**; os 2 que falham são `propostaBilingueTemplate` (7 passed, 1 failed) e `propostaPdfExigeLogin` (3 passed, 1 failed), de Propostas, já falhando antes desta etapa (não tocados).
+- `npm run test:almoxarifado`: **44/44**.
 - **Não rodados:** validation/safealter/sqlite e o client (Jest e build) — nada do client nem do schema mudou nesta etapa.
 
 ### Retro em 4 números

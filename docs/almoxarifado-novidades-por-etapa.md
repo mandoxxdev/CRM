@@ -11,7 +11,10 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-12):** a Etapa 334 do **Compras** mexeu no Almoxarifado: a **inspeção** que aprova e a **não
+> **Onde o desenvolvimento está (2026-12-12):** a Etapa 335 do **Compras** mexeu no Almoxarifado: **liberar um lote bloqueado** passa a
+> reserva da **OS de um destino** de item dividido e a do **departamento** à requisição desse destino que esperava (antes só a OS do pedido),
+> primeiro as OS, depois os departamentos, o livre do lote como teto de todos (**B1712**; detalhes em `docs/compras-novidades-por-etapa.md`,
+> Etapa 335 e B139; manual 9.3c-bis). Antes, a Etapa 334 do **Compras** mexeu no Almoxarifado: a **inspeção** que aprova e a **não
 > conformidade** que aceita um item de pedido dividido seguem a divisão (OS, depois departamento, o resto livre), como a chegada direta
 > (**B1711**; detalhes em `docs/compras-novidades-por-etapa.md`, Etapa 334 e B138; manual 9.3f). Antes, a Etapa 333 do **Compras** mexeu no Almoxarifado: a **requisição do departamento usa a
 > reserva do departamento** na aprovação, e a tela **Reservas** ganhou **Ajustar** (passa a reserva da chegada de uma OS/departamento a outro
@@ -5069,7 +5072,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16075,6 +16078,14 @@ restrição: ⟨observações⟩. Confira antes de medir."*; o Salvar envia norm
 recusado porque o instrumento não mede (situação, calibração vencida, ou *"Ferramenta não encontrada"* — desativado com a janela aberta), a tela
 busca os instrumentos de novo e devolve para *"— sem instrumento —"* a linha cujo instrumento sumiu ou não mede mais; o valor digitado fica.
 **Descartado:** só o aviso (o instrumento continuaria oferecido sem motivo, e o Salvar seguinte tomaria a mesma recusa). **Reversível.** `3f259dae`.
+
+**B1712 (NOVA, da Etapa 335 do Compras; decisão do agente) — liberar o lote passa a reserva da OS de um destino e a do departamento à
+requisição deles.** Mexe na distribuição da liberação do lote (os quatro gestos de **Lotes e Séries**, sob a trava do material que eles já
+seguram): além da reserva da OS do pedido (Etapa 230), as reservas com a marca de uma nota do lote da OS de cada destino de item dividido e
+do departamento passam às requisições desse destino que esperavam — primeiro todas as OS, depois todos os departamentos, o livre do lote como
+teto de todos; a sobra volta como era; a parte gravada do item não muda; o resto vai à fila geral. O departamento desativado depois continua
+casando (vale o nome gravado). A fila do departamento ganhou, só na liberação do lote, o abono do lote impedido que a da OS tem desde a 230
+(B1516). A decisão inteira, com o escolhido e o descartado, está na **B139** de `docs/compras-novidades-por-etapa.md`. **Reversível.** `5383fc3e`.
 
 **B1711 (NOVA, da Etapa 334 do Compras; decisão do agente) — a inspeção e a não conformidade do item dividido seguem a divisão.** Mexe
 na distribuição da liberação (as duas portas: a decisão da inspeção e a NC que aceita): o item liberado cuja linha do pedido é dividida vai às

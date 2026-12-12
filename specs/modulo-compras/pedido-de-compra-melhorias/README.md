@@ -19,8 +19,9 @@
 > (RN-PC.18, `c4c10b35`, B137).
 > Na Etapa 334 (12/12/2026): **item 18, 3ª parte — a inspeção e a não conformidade do item dividido seguem a divisão** (RN-PC.18,
 > `50024666`, B138).
-> Falta (RN-PC.18 continua 🟡): liberar o lote bloqueado converter a reserva do departamento e a da OS de um destino (pendência da B136); o
-> estorno da nota depois da conversão (limite, B137). A pergunta foi respondida em 12/12/2026 (seção "Respostas de 12/12/2026"); a reaprovação (RN-PC.13b) foi feita na Etapa 329, a unidade de compra (RN-PC.19) na 330 e a tela de departamentos (RN-PC.20) na 331. Estimativa:
+> Na Etapa 335 (12/12/2026): **item 18, 4ª parte — liberar o lote bloqueado passa a reserva da OS de um destino e a do departamento à
+> requisição deles** (RN-PC.18, `5383fc3e`, B139).
+> Falta (RN-PC.18 continua 🟡): o estorno da nota depois da conversão na aprovação (limite, B137). A pergunta foi respondida em 12/12/2026 (seção "Respostas de 12/12/2026"); a reaprovação (RN-PC.13b) foi feita na Etapa 329, a unidade de compra (RN-PC.19) na 330 e a tela de departamentos (RN-PC.20) na 331. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -213,14 +214,21 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
     primeiro; a parte gravada do item acompanha (estorno e nota seguinte). Além da RN (B137): Transferir recusa a reserva da OS da divisão;
     o alerta *Reserva parada* diz o departamento. Plano: `docs/superpowers/plans/2026-12-12-compras-etapa333-reserva-do-departamento.md`.
     **Não cobre** (B137): o estorno da nota depois da conversão (a reserva da requisição não leva a marca da nota — como a da OS); cancelar a
-    requisição devolve ao livre; liberar o lote não converte a reserva do departamento.
+    requisição devolve ao livre; liberar o lote não converte a reserva do departamento (**feito na Etapa 335**, 4ª parte).
   - [x] **3ª parte — Etapa 334 (`50024666`, 12/12/2026, B138 no Compras, B1711 no Almoxarifado):** a inspeção que aprova e a NC que aceita
     um item cuja linha do pedido é dividida repartem o liberado na cascata da chegada (OS → departamento → livre, o que falta a cada destino,
     contando as liberações anteriores do mesmo item), sob a trava que a liberação já segura; a parte de cada liberação fica gravada (a NC
     continua de onde a inspeção parou; a nota seguinte a conta; o estorno e o Ajustar acham as reservas). O que está em inspeção e o
     reprovado não aceito não contam; sem o desconto de retomada da chegada. Esta linha dizia "não feita (B136): liberam como hoje" até a 334.
     Plano: `docs/superpowers/plans/2026-12-12-compras-etapa334-inspecao-do-item-dividido.md`.
-  - [ ] Liberar o lote bloqueado converter a reserva do departamento e a da OS de um destino — não feita (B136; próxima etapa).
+  - [x] **4ª parte — Etapa 335 (`5383fc3e`, 12/12/2026, B139 no Compras, B1712 no Almoxarifado):** liberar um lote bloqueado (os quatro gestos
+    de Lotes e Séries) passa as reservas com a marca de uma nota do lote — da OS de cada destino (não só a do cabeçalho, Etapa 230) e do
+    departamento — à requisição desse destino que esperava: todas as OS antes dos departamentos, nota a nota, o livre do lote como teto de
+    todos; a sobra volta como era (mesmo destino, mesma nota); sem ninguém do destino esperando, nada é solto; a parte gravada do item não
+    muda; a reserva da requisição leva a marca da nota; o resto vai à fila geral. Além da RN (B139): o departamento desativado depois continua
+    casando; a fila do departamento tem o abono do lote impedido (só na liberação do lote). **O plano da 334 dizia que a reserva convertida
+    na liberação do lote "perde a marca da nota" — estava errado:** ela leva a marca (quem perde é a conversão na aprovação). Esta linha
+    dizia "não feita (B136; próxima etapa)" até a 335. Plano: `docs/superpowers/plans/2026-12-12-compras-etapa335-lote-liberado-do-item-dividido.md`.
   - [ ] Estorno da nota depois da conversão — limite declarado (B137, como a da OS desde a 171).
 - **RN-PC.19 (unidade de compra):** cada item tem **unidade de compra** (`kg`, `pç` ou `m`), **quantidade** e **preço** nessa unidade, e
   **peso total (kg)** obrigatório. Total do item = quantidade × preço. O documento do fornecedor mostra a unidade de compra e o peso.

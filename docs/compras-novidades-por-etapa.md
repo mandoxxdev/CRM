@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 334 concluída:** a **inspeção** e a **não conformidade** de um item dividido seguem a
+> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 335 concluída:** **liberar um lote bloqueado** passa a reserva da **OS de um
+> destino** e a reserva do **departamento** de um item dividido à requisição desse destino que já esperava (antes só a OS do pedido) — as OS
+> antes dos departamentos, o lote como teto de todos, o que ninguém pediu continua reservado para o destino (B139). Próximo: o estorno da nota
+> depois que a requisição usou a reserva da OS ou do departamento na aprovação (limite da B137, o último da RN-PC.18). Antes: **2026-12-12 — Etapa 334 concluída:** a **inspeção** e a **não conformidade** de um item dividido seguem a
 > divisão do pedido — o que a inspeção aprova (e a NC aceita depois) vai à OS, depois ao departamento, o resto livre, como a chegada direta;
 > a nota seguinte conta o que a inspeção liberou (B138). Próximo: liberar o lote bloqueado passar a reserva do departamento e a da OS de um
 > destino à requisição dele (pendência da B136). Antes: **2026-12-12 — Etapa 333 concluída (item 5 da estimativa de 12/12, o último dela):** a **requisição do
@@ -1145,7 +1148,7 @@
   nem a da OS de destino de outro item da nota (se a OS do pedido for também destino de outro item, a reserva dela fica — caso não medido).
   **Fica para depois (pendências registradas):** inspeção e não conformidade de item dividido liberam como hoje (OS do
   cabeçalho ou fila geral), sem seguir a divisão (**feito na Etapa 334, B138**); a reserva da OS de um destino sobre lote bloqueado não passa sozinha à requisição dessa
-  OS quando o lote é liberado (a 230 faz isso só com a OS do cabeçalho); a saída avulsa pode consumir a reserva do departamento indicando-a
+  OS quando o lote é liberado (a 230 faz isso só com a OS do cabeçalho) (**feito na Etapa 335, B139**, também a do departamento); a saída avulsa pode consumir a reserva do departamento indicando-a
   (como já pode a da OS); o alerta "Reserva parada" vai aparecer para ela depois de 30 dias (como para a da OS). **Reversível:** tirar o
   desvio `divisao.has(materialId)` em `reservarChegadaParaQuemEspera` volta ao comportamento anterior; as reservas criadas se liberam pela
   tela; a tabela nova só é lida pela chegada e pelo estorno. `44ae2851`, revisão final `a52a84c8`.
@@ -1195,6 +1198,23 @@
   rota (as portas reais não as alcançam): o item de outro material (provada pelo serviço) e a OS encerrada com item (nenhuma porta passa o
   item). **Reversível:** tirar o desvio `partesDaLiberacao` em `reservarLiberacaoParaQuemEspera` volta ao comportamento da 333; as partes
   gravadas só são lidas pela chegada, pelo estorno e pelo ajuste. `50024666`.
+- **B139 — 12/12/2026 (Etapa 335): liberar o lote passa a reserva da OS de um destino e a do departamento à requisição deles — o que foi
+  escolhido.** (1) **Quais reservas:** as de OS (de qualquer destino, não só a do pedido) e as de departamento que estão **com a marca de uma
+  nota do lote** liberado — como a Etapa 230 já fazia com a OS do pedido; descartado: converter qualquer reserva de OS/departamento do
+  material (a reserva de outra nota pode estar sobre outro lote ainda bloqueado). (2) **Ordem e teto:** todas as OS antes de todos os
+  departamentos (a ordem da divisão), nota a nota, cada destino pela ordem da primeira reserva; o livre do lote é um teto só para todos.
+  Descartado: a ordem de prioridade das requisições misturando destinos (a requisição do departamento mais antiga passaria à frente da OS,
+  contra a regra da divisão). (3) **Departamento desativado depois** continua passando a reserva à requisição dele (o nome gravado manda,
+  como a aprovação da Etapa 333); descartado: soltar para a fila geral (a chegada faz isso, mas ali a reserva ainda não existia — aqui ela
+  é do departamento e a requisição dele já espera). (4) **Abono do lote impedido para o departamento:** na liberação do lote, a fila do
+  departamento conta as reservas do departamento como se estivessem no lote ainda bloqueado (até o bloqueado), como a da OS desde a Etapa
+  230 — sem isso, com outro lote do material ainda bloqueado e outra reserva do mesmo departamento, a requisição não recebia nem o que o lote
+  liberado trouxe. **Só na liberação do lote:** a chegada e o *Ajustar* continuam sem o abono do departamento (limite; o mesmo caso com a
+  chegada de uma nota quando outro lote já está bloqueado). (5) A reserva que a requisição recebe **leva a marca da nota** (o estorno da
+  nota a acha) — o plano da 334 dizia que ela perdia a marca: estava errado para a liberação do lote (quem perde a marca é a conversão na
+  **aprovação**, B137). (6) A parte gravada do item não muda (o destino é o mesmo). **Reversível:** trocar
+  `converterReservasDosDestinosNoLoteLiberado` pelo laço antigo da 230 volta ao comportamento da 334; tirar `abonoDoSetor` tira o abono.
+  `5383fc3e`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1404,6 +1424,70 @@
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
 
+## Etapa 335 — Liberar o lote bloqueado entrega a reserva da OS e a do departamento à requisição deles (2026-12-12)
+
+**Em uma frase.** Quando o material de um item dividido entre OS e departamentos chega num **lote bloqueado** (por exemplo, sem o
+certificado do fornecedor), ele fica reservado para a OS e para o departamento; agora, ao **liberar o lote**, a requisição da OS e a do
+departamento que já esperavam recebem essas peças na hora — antes só a OS do pedido recebia, e a requisição do departamento ficava
+esperando com o material liberado na prateleira.
+
+### O que há de novo (visível para o usuário)
+- **Lotes e Séries** → liberar um lote (anexar o certificado, *Mudar status* para *Ativo*, liberar o vencimento ou corrigir a validade): a
+  requisição da OS de um destino do item e a requisição do departamento passam a **Totalmente** (ou **Parcialmente**) **Reservada** com as peças
+  do lote; a mensagem *"⟨q⟩ ⟨un⟩ reservado(s) para quem esperava este material (⟨n⟩ requisição(ões))."* conta também essas.
+- **Reservas** → a reserva *"Departamento ⟨nome⟩"* (e a da OS) diminui ou sai da lista de ativas com o motivo *"Reserva do departamento ⟨nome⟩
+  passada à requisição do departamento na liberação do lote ⟨L⟩"* (*"Reserva da OS ⟨número⟩ passada à requisição da OS na liberação do lote
+  ⟨L⟩"*); a requisição ganha a reserva *"Reserva na liberação do lote ⟨L⟩ — requisição ⟨REQ⟩"*.
+
+### Por baixo do capô
+- As **OS** vêm antes dos **departamentos** (a ordem da divisão do pedido), e o livre do lote é um teto só para todos: o departamento recebe
+  o que as OS deixaram.
+- O que a requisição não puder levar volta a ser reserva do mesmo destino, com a mesma nota; sem ninguém do destino esperando, a reserva não
+  é tocada; a divisão gravada do item não muda.
+- O resto do lote vai para as outras requisições, como antes; as peças que continuam reservadas para a OS ou o departamento não vão.
+- Com **outro** lote do material ainda bloqueado, as reservas do departamento contam como se estivessem nele (como as da OS já contavam):
+  a requisição do departamento recebe o que o lote liberado trouxe (B139).
+- Tudo dentro do mesmo bloqueio por material que a liberação do lote já usa.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Liberar o lote passava à requisição só a reserva da OS do pedido | Passa também a da OS de cada destino do item dividido e a do departamento |
+| A requisição do departamento continuava *Aguard. Estoque* com o lote liberado | Fica reservada com as peças do lote |
+| Com outro lote ainda bloqueado, a requisição do departamento não recebia nada | Recebe o que o lote liberado trouxe |
+
+### As regras, com o cenário exato
+- **Item de 10 dividido em OS ⟨n⟩ 6 / *Pintura* 4; material com controle de lote e de certificado; requisição da OS (4) e da *Pintura* (3)
+  esperando.** Nota de 10 no lote *L1* → o lote nasce **Bloqueado**; reserva da OS 6, reserva *Departamento Pintura* 4, as requisições sem
+  nada. **Lotes e Séries → L1 → Mudar status → Ativo** → a requisição da OS fica com 4 e a da *Pintura* com 3 (*Totalmente Reservada*); a
+  reserva da OS fica 2 e a da *Pintura* 1; a tela diz *"7 PC reservado(s) para quem esperava este material (2 requisição(ões))."*.
+- **A requisição da *Solda* espera, a reserva é da *Pintura*** → a da *Solda* não recebe nada.
+- **A *Pintura* foi desativada em Compras → Departamentos depois** → a requisição da *Pintura* recebe assim mesmo (vale o nome gravado).
+- **OS 6 no *L1* e *Pintura* 4 no *L2* (mesma nota); as duas requisições esperam 4; o *L2* já está ativo; liberar o *L1* (6)** → OS 4,
+  *Pintura* 2 (a OS primeiro; o lote é o teto).
+- **OS 4 / *Pintura* 3 / estoque 3; a OS espera 2, a *Pintura* 1, uma requisição sem OS 5** → liberar o lote: 2, 1 e **3** para a sem OS (as
+  reservas que ficaram — OS 2 e *Pintura* 2 — não vão para ela).
+- **Ninguém da *Pintura* esperando** → a reserva da *Pintura* fica como estava (a requisição sem OS não a leva).
+- **Duas notas da *Pintura* (4 no *L1*, 4 no *L2*, os dois bloqueados); a *Pintura* espera 4; liberar o *L1*** → a requisição fica com 4; a
+  reserva da nota do *L2* continua.
+- Nenhuma mensagem nova.
+
+### Roteiro de teste manual (clicável)
+1. Um material com **Controle por lote** e **Requer certificado** marcados (o lote nasce bloqueado sem o certificado), sem *Material crítico*.
+2. **Requisições → Nova**: departamento *Pintura*, o material, 3; aprove → *Aguard. Estoque* (ou *Aguard. Compra*).
+3. **Compras → Pedidos → Novo**: um item de 10 desse material, *Dividir entre destinos*: uma OS aberta 6 e *Pintura* 4. Aprove.
+4. **Almoxarifado → Recebimentos**: receba e processe a nota de 10 no lote *L1*. **Reservas**: reserva da OS 6 e *Departamento Pintura* 4; a
+   requisição continua esperando.
+5. **Lotes e Séries** → o material → *L1* → **Anexar certificado** (ou *Mudar status* → *Ativo*) → a mensagem de quanto foi reservado.
+6. **Requisições**: a da *Pintura* está **Totalmente Reservada**; **Reservas**: a *Departamento Pintura* ficou com 1.
+
+### O que a etapa NÃO cobre
+- O **estorno da nota** depois que a requisição usou a reserva da OS ou do departamento **na aprovação** (a reserva da requisição feita na
+  aprovação não leva a marca da nota) — limite da B137, próxima etapa. A reserva feita **na liberação do lote** leva a marca e o estorno a
+  acha.
+- A **chegada** e o **Ajustar** continuam sem o abono do departamento quando outro lote do material está bloqueado (B139 (4)).
+- A reserva de OS ou de departamento de **outra nota** (que não pôs peças no lote liberado) não é tocada.
+
 ## Etapa 334 — A inspeção e a não conformidade do item dividido seguem a divisão (2026-12-12)
 
 **Em uma frase.** Quando o material de um item dividido entre OS e departamentos passa pela **inspeção**, o que a inspeção aprova (e o que a
@@ -1463,6 +1547,7 @@ em vez de ir todo para a fila geral (ou para a OS do pedido).
 
 ### O que a etapa NÃO cobre
 - Liberar um **lote bloqueado** ainda não passa a reserva do departamento (nem a da OS de um destino) para a requisição dele — próxima etapa.
+  **Feito na Etapa 335 (B139).**
 - Retomar a distribuição da **chegada** de uma nota (só existe chamando o serviço por dentro) depois que a inspeção de outro item da mesma nota
   já reservou para a mesma OS/departamento: a retomada desconta também as reservas da inspeção (limite, B138).
 - O estorno da nota depois que a requisição usou a reserva do departamento (limite da Etapa 333, B137).
@@ -1541,6 +1626,7 @@ de uma OS para um departamento (ou o contrário, ou para outra OS do mesmo item,
   desde sempre), e o estorno pode ser recusado por falta de disponível — B137 (limite).
 - **Cancelar** a requisição que usou a reserva do departamento devolve o material ao **estoque livre**, não ao departamento (como a da OS).
 - Liberar um **lote bloqueado** não passa sozinha a reserva do departamento (nem a da OS de um destino) para a requisição dele — B136.
+  **Feito na Etapa 335 (B139).**
 - Inspeção e não conformidade de item dividido continuam sem seguir a divisão — B136. **Feito na Etapa 334 (B138).**
 
 ## Etapa 332 — O recebimento do item dividido: OS primeiro, depois departamento, depois estoque (2026-12-12)
