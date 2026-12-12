@@ -4943,7 +4943,7 @@ item com mais de 60 caracteres — a linha entrou sem OS"*).
 quantidade — por exemplo, 100 kg de chapa: 40 kg para a OS 1897, 30 kg para a OS 1898 e 30 kg para o estoque. Em *detalhes* do item, o
 botão **Dividir entre destinos** abre a lista de destinos com uma primeira linha que já leva a quantidade inteira (na OS do item, se ele tinha
 uma; senão no *Estoque geral*). Cada linha tem o **Destino** — *OS* (as mesmas OS do campo **OS** do pedido), *Departamento* (os mesmos
-departamentos da requisição de material) ou *Estoque geral* —, a **Quantidade** e o **Custo** da parte (quantidade × valor unitário do item;
+departamentos da requisição de material, os ativos de **Compras → Departamentos**, 14b.9) ou *Estoque geral* —, a **Quantidade** e o **Custo** da parte (quantidade × valor unitário do item;
 no exemplo, R$ 800,00, R$ 600,00 e R$ 600,00 a R$ 20,00 o kg). **+ Destino** acrescenta uma linha já com o que falta distribuir; a lixeira
 tira a linha. Embaixo, a tela diz *"Falta distribuir ⟨quantidade⟩ ⟨unidade⟩."*, *"Os destinos passaram ⟨quantidade⟩ ⟨unidade⟩ da quantidade
 do item."* ou *"Distribuído: ⟨quantidade⟩ ⟨unidade⟩, igual à quantidade do item."*. O item dividido não tem a OS do item: a coluna **OS** da
@@ -4952,7 +4952,8 @@ linha mostra **dividido (⟨n⟩)** (passando o mouse, os destinos; clicando, ab
 quantidade do item (*"Os destinos do item ⟨código⟩ somam ⟨soma⟩ e o item tem ⟨quantidade⟩: a soma dos destinos deve ser igual à quantidade
 do item."*), cada parte com quantidade maior que zero, a OS ou o departamento escolhidos, o *Estoque geral* no máximo uma vez e o mesmo
 destino uma vez só (as mensagens estão em 14b.3). O pedido aberto para editar mostra a divisão gravada; a OS de um destino que foi
-encerrada depois aparece como *OS ⟨número⟩ (gravada)* e continua valendo ao salvar, mas não pode ser escolhida de novo. **Copiar** o pedido
+encerrada depois aparece como *OS ⟨número⟩ (gravada)* e continua valendo ao salvar, mas não pode ser escolhida de novo. O
+mesmo vale para o departamento desativado depois: aparece como *"⟨nome⟩ (gravado)"* e continua valendo no pedido em que já estava. **Copiar** o pedido
 e o rascunho levam a divisão; se uma OS dela não estiver mais aberta, a divisão daquele item fica de fora, com o aviso *"A divisão do item
 ⟨código⟩ ficou de fora: a OS ⟨número⟩ não está mais aberta — divida de novo."*. **O fornecedor continua vendo um item só:** o documento e a
 prévia do pedido não mostram os destinos. O histórico do pedido mostra a mudança como *Item ⟨código⟩ — destinos*, de *"OS 1897: 40; OS
@@ -5140,6 +5141,7 @@ encontrado"*.
 | O mesmo destino (a mesma OS ou o mesmo departamento) duas vezes no item | *"Destino repetido no item: ⟨OS número ou departamento⟩. Junte as quantidades numa linha só."* |
 | OS de destino que não existe ou está cancelada, concluída ou encerrada (pela integração; a tela só oferece as abertas) — a OS do pedido e a que já estava num destino deste pedido passam | *"OS do destino não cadastrada ou encerrada: ⟨número⟩. Escolha uma OS da lista."* |
 | Departamento de destino fora da lista (pela integração) | *"Departamento não cadastrado: ⟨nome⟩. Escolha um da lista."* |
+| Departamento de destino desativado em Compras → Departamentos (pedido novo, cópia ou rascunho; no pedido em que ele já estava, passa) | *"Departamento desativado: ⟨nome⟩. Escolha um da lista."* |
 | Item dividido que também leva a OS do item (pela integração; a tela tira a OS do item ao dividir) | *"Item dividido entre destinos não leva a OS do item: a OS vai em cada destino."* |
 | Destinos em formato que não é lista, ou tipo de destino desconhecido (pela integração) | *"Destinos do item inválidos."* / *"Destino do item inválido: escolha OS, departamento ou estoque geral."* |
 
@@ -5453,6 +5455,46 @@ recusa é:
 > um administrador."*
 
 Quem decide é sempre o servidor (seção 5.2): o botão escondido na tela é conveniência, não barreira.
+
+### 14b.9 Departamentos (Compras → Departamentos)
+
+A lista de departamentos é uma só: a do campo **Departamento** da requisição de material e a do destino *Departamento* de um item dividido
+no pedido de compra (14b.2). Ela começa com os departamentos do sistema e recebe, em **Compras → Departamentos**, os que o Compras
+cadastrar. A tela mostra cada departamento com a **Origem** e a **Situação**:
+
+| Origem | Quais são | Renomear | Desativar / reativar |
+|---|---|---|---|
+| *Módulo do sistema* | Engenharia, Engenharia / Projetos, Produção, Comercial, Compras, Financeiro, Administrativo, Almoxarifado, Manutenção — o departamento padrão da requisição feita em cada módulo | não | não |
+| *Do sistema* | Caldeiraria, Usinagem, Elétrica, Montagem, Qualidade | não | sim |
+| *Cadastrado no Compras* | os criados nesta tela | sim, enquanto não tiver sido usado | sim |
+
+*· já usado* ao lado da origem quer dizer que alguma requisição ou algum destino de pedido de compra já gravou esse departamento. Como os
+registros guardam o **nome**, o departamento usado não é renomeado — para trocar o nome, desative-o e cadastre outro; os registros antigos
+continuam com o nome de antes. Não há exclusão: **Desativar** pede a confirmação *"Desativar o departamento ⟨nome⟩? Ele sai das listas do
+pedido de compra e da requisição; o que já foi gravado com ele continua."*. O desativado sai das listas de escolha do pedido e da
+requisição; o pedido em que ele já estava num destino continua salvando (14b.2), mas requisição nova, cópia de requisição e pedido novo com
+ele são recusados. **Reativar** o devolve às listas.
+
+O nome é gravado sem os espaços das pontas e com os espaços repetidos reduzidos a um; maiúscula/minúscula e acento não fazem dois nomes
+diferentes (*manutencao* é o mesmo que *Manutenção*). O departamento cadastrado no Compras não restringe material na requisição por tipo de
+uso (administrativo/industrial): a permissão de material por setor continua em **Almoxarifado → Configurações**.
+
+| Situação | Mensagem |
+|---|---|
+| Nome em branco | *"Informe o nome do departamento."* |
+| Nome com mais de 60 caracteres (pela integração; o campo para em 60) | *"O nome do departamento pode ter no máximo 60 caracteres."* |
+| Já existe um ativo com o mesmo nome | *"Já existe um departamento com esse nome."* |
+| Já existe um desativado com o mesmo nome | *"Já existe um departamento desativado com esse nome — reative-o na lista."* |
+| Renomear ou desativar um ligado a módulo (pela integração; a tela não mostra os botões) | *"Este departamento é ligado a um módulo do sistema e não pode ser renomeado nem desativado."* |
+| Renomear um do sistema (pela integração) | *"Este departamento vem do sistema e não pode ser renomeado."* |
+| Renomear um já usado (pela integração) | *"Este departamento já foi usado em requisições ou pedidos de compra e não pode ser renomeado. Desative-o e cadastre um novo com o nome certo."* |
+| Departamento inexistente (pela integração) | *"Departamento não encontrado."* |
+| Requisição nova ou cópia com departamento desativado | *"O departamento ⟨nome⟩ está desativado. Escolha outro departamento."* |
+
+**Quem pode:** ver a lista e gravar é do **administrador do módulo Compras** e dos administradores do sistema — a mesma régua do cadastro
+de material. Os outros veem *"Seu acesso não permite cadastrar departamentos. Peça a um administrador do sistema para marcar você como
+administrador do módulo Compras."*, e a gravação por outro caminho responde *"Sem permissão para esta operação"*. Cada cadastro,
+renomeação e mudança de situação fica na trilha de auditoria com quem fez.
 
 ## 14c. Fornecedores e cotações
 

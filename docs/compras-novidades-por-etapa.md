@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 330 concluída (item 2 da estimativa de 12/12):** cada item do pedido de compra tem a
+> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 331 concluída (item 3 da estimativa de 12/12):** tela nova **Compras →
+> Departamentos** — a lista de departamentos do pedido de compra e da requisição começa com os do sistema (os módulos e os setores de
+> fábrica) e o Compras cadastra os extras, renomeia o que cadastrou (se ainda não foi usado) e desativa/reativa (B135). Próximo: item 4 da
+> estimativa de 12/12 (recebimento do item dividido: OS primeiro, depois departamento, depois estoque — RN-PC.18, 1ª parte). Antes: **2026-12-12 — Etapa 330 concluída (item 2 da estimativa de 12/12):** cada item do pedido de compra tem a
 > **unidade de compra** (kg, pç ou m), com quantidade e preço nela, e o **peso total (kg)**, obrigatório em pç e m (em kg é a própria
 > quantidade); o documento do fornecedor mostra a unidade e o peso; pedidos antigos continuam como estavam (B134). Próximo: item 3 da
 > estimativa de 12/12 (tela Compras → Departamentos, RN-PC.20). Antes: **2026-12-12 — Etapa 329 concluída (item 1 da estimativa de 12/12):** o pedido de compra **aprovado** que muda o
@@ -1093,6 +1096,25 @@
   tela já distingue a antiga); calcular o peso em pç a partir do peso unitário do cadastro (sugestão que pode errar o peso real; o
   comprador digita). **Reversível:** tirar a chamada de `aplicarUnidadeDeCompra` em `resolverItens` (e a coluna/aviso da tela); as colunas
   ficam vazias. `3990d6a4`.
+- **B135 — 12/12/2026 (Etapa 331): Compras → Departamentos — quem renomeia e quem desativa; o usado não renomeia.** Resposta do André de
+  12/12 (pergunta 5): a lista começa com os módulos e ganha tela para setores extras. Escolhido: a lista continua a de
+  `setores_requisicao_almoxarifado`, com uma coluna `extra` (1 = cadastrado pelo Compras). **Ligado a módulo** (9): não renomeia nem
+  desativa — é o departamento padrão da requisição feita no módulo. **Do sistema sem módulo** (Caldeiraria, Usinagem, Elétrica, Montagem,
+  Qualidade): desativa e reativa, não renomeia — a rotina de início do servidor e as permissões padrão os acham pelo nome. **Do Compras:**
+  renomeia se **ainda não foi usado** (nenhuma requisição com ele em departamento/setor, nenhum destino de item de pedido), desativa e
+  reativa. Nome repetido comparado **sem maiúscula/minúscula e sem acento**, contra ativos e desativados. O departamento novo nasce com
+  tipo de uso **"ambos"** (a requisição com ele não filtra material por administrativo/industrial). A rotina de início não toca no do
+  Compras (mesmo que uma versão futura do sistema traga um departamento de mesmo nome). Desativado → requisição nova/cópia e pedido novo
+  recusam com mensagem que nomeia o departamento (antes: "materiais não permitidos" / "não cadastrado"). **Descartado:** propagar o nome
+  novo às requisições e pedidos antigos (reescreve o histórico; irreversível); renomear deixando os antigos com o nome velho (o destino e a
+  requisição antigos passariam a apontar para um nome fora da lista, e o filtro de material da requisição o trata como desconhecido);
+  travar por inteiro os cinco de fábrica; comparação exata de nome ("Pintura" e "pintura" lado a lado); tipo de uso pelo nome (cairia em
+  "administrativo" e bloquearia material industrial, sem tela para trocar); quem grava ser o comprador comum (a régua é a do cadastro de
+  material: administrador do Compras ou do sistema). **Furo pequeno conhecido:** renomear no instante exato em que uma requisição com o nome
+  antigo está sendo gravada pode deixar essa requisição com o nome velho (a conferência de uso vai no próprio comando, mas a requisição
+  confere o nome antes e grava depois). **Reversível:** liberar o renomear do usado é tirar a conferência de uso de `renomear`
+  (`services/compras/departamentosService.js`); tirar a tela é tirar as quatro rotas e o item de menu — a coluna `extra` fica.
+  `f63694f1`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1300,6 +1322,75 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+
+## Etapa 331 — Tela Compras → Departamentos (2026-12-12)
+
+**Em uma frase.** A lista de departamentos — a do campo **Departamento** da requisição e a do destino de um item dividido no pedido de
+compra — ganhou uma tela no Compras: ela começa com os departamentos do sistema (os módulos e os setores de fábrica), e o Compras cadastra
+os que faltam (ex.: *Pintura*, *Ferramentaria*), renomeia os que cadastrou e desativa/reativa.
+
+### O que há de novo (visível para o usuário)
+- Item novo no menu do Compras (e atalho no Início): **Departamentos**.
+- A tela mostra todos os departamentos com a **Origem** — *Módulo do sistema* (Engenharia, Produção, Comercial, Compras, Financeiro,
+  Administrativo, Almoxarifado, Manutenção, Engenharia / Projetos), *Do sistema* (Caldeiraria, Usinagem, Elétrica, Montagem, Qualidade) ou
+  *Cadastrado no Compras* —, *· já usado* quando algum pedido ou requisição já o usou, e a **Situação** (Ativo/Desativado).
+- Campo + **Cadastrar** para um departamento novo; **Renomear** só no cadastrado pelo Compras que ainda não foi usado; **Desativar** e
+  **Reativar** em todos, menos nos ligados a um módulo.
+- Departamento **desativado** some da lista do pedido de compra (destino do item dividido) e da requisição; o que já foi gravado com ele
+  continua valendo (o pedido antigo mostra *"⟨nome⟩ (gravado)"* e salva).
+- Quem não administra o Compras vê só o aviso *"Seu acesso não permite cadastrar departamentos. Peça a um administrador do sistema para
+  marcar você como administrador do módulo Compras."*
+
+### Por baixo do capô
+- A lista é a mesma de sempre (a da requisição); o departamento cadastrado pelo Compras fica marcado como tal e a rotina que reaplica os
+  departamentos do sistema a cada início do servidor não mexe nele, nem reativa um do sistema desativado.
+- Requisição nova (ou cópia de uma antiga) e pedido novo com departamento desativado continuam recusados, agora com mensagem que nomeia o
+  departamento (antes culpavam o material ou diziam "não cadastrado").
+- Cada cadastro, renomeação e mudança de situação fica na trilha de auditoria com quem fez.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Os 14 departamentos do sistema, sem tela para mudar | Tela **Compras → Departamentos**: cadastrar, renomear, desativar, reativar |
+| Setor como *Pintura* não existia na lista | O Compras cadastra; aparece no pedido e na requisição na hora |
+| Departamento não saía da lista | Desativado sai das listas; o já gravado continua |
+| Requisição com departamento fora da lista: *"Um ou mais materiais não são permitidos para este setor"* | Desativado: *"O departamento ⟨nome⟩ está desativado. Escolha outro departamento."* |
+
+### As regras, com o cenário exato
+- **Cadastrar "  Pintura   industrial "** → grava *Pintura industrial* (espaços aparados), origem *Cadastrado no Compras*.
+- **Cadastrar vazio** → *"Informe o nome do departamento."*
+- **Cadastrar com 61 caracteres** → *"O nome do departamento pode ter no máximo 60 caracteres."* (o campo da tela já para em 60).
+- **Cadastrar "manutencao"** (já existe *Manutenção*) → *"Já existe um departamento com esse nome."* — maiúscula/minúscula e acento não
+  contam.
+- **Cadastrar o nome de um desativado** → *"Já existe um departamento desativado com esse nome — reative-o na lista."*
+- **Renomear Engenharia** (pela API; a tela não mostra o botão) → *"Este departamento é ligado a um módulo do sistema e não pode ser
+  renomeado nem desativado."* — a mesma frase ao desativar Produção.
+- **Renomear Caldeiraria** (pela API) → *"Este departamento vem do sistema e não pode ser renomeado."* (Desativar Caldeiraria pode.)
+- **Renomear um departamento do Compras já usado** num destino de pedido ou numa requisição → *"Este departamento já foi usado em
+  requisições ou pedidos de compra e não pode ser renomeado. Desative-o e cadastre um novo com o nome certo."*
+- **Desativar** → confirmação *"Desativar o departamento ⟨nome⟩? Ele sai das listas do pedido de compra e da requisição; o que já foi
+  gravado com ele continua."*; toast *Departamento desativado*. **Reativar** → *Departamento reativado*.
+- **Pedido novo (ou copiado) com destino num departamento desativado** → *"Departamento desativado: ⟨nome⟩. Escolha um da lista."*
+- **Requisição nova (ou cópia) com departamento desativado** → *"O departamento ⟨nome⟩ está desativado. Escolha outro departamento."*
+- **Quem não administra o Compras**, pela API → 403 *"Sem permissão para esta operação"*.
+
+### Roteiro de teste manual (clicável)
+1. Entre como administrador do Compras (ou do sistema): **Compras → Departamentos**. Confira as três origens e os botões de cada uma.
+2. Digite *Pintura* e clique em **Cadastrar** → aparece no fim da lista, *Cadastrado no Compras*.
+3. Tente cadastrar *pintura* → *"Já existe um departamento com esse nome."*
+4. **Renomear** *Pintura* para *Pintura a pó* → **Salvar**.
+5. **Compras → Pedidos → Novo pedido**: divida um item e escolha o destino *Departamento* → *Pintura a pó* está na lista. Salve.
+6. Volte a **Departamentos**: *Pintura a pó · já usado*, sem **Renomear**. **Desativar** → confirme.
+7. Reabra o pedido do passo 5: o destino aparece como *"Pintura a pó (gravado)"* e salva. Num pedido novo, a opção não aparece mais.
+8. **Reativar** → volta à lista do pedido.
+
+### O que a etapa NÃO cobre
+- Renomear departamento do sistema ou já usado (B135): desative e cadastre outro.
+- Excluir departamento: só desativar.
+- O **recebimento** do item dividido (reservar para o departamento) é a próxima etapa (RN-PC.18).
+- A permissão de material por setor continua no Almoxarifado (Configurações), como estava; o departamento novo não filtra material na
+  requisição por tipo de uso (B135).
 
 
 ## Etapa 330 — Unidade de compra (kg, pç, m) e peso total em cada item do pedido (2026-12-12)

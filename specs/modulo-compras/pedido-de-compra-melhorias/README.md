@@ -13,7 +13,8 @@
 > pedido** (RN-PC.17, `49a83eef`, B131, D-324).
 > Na Etapa 329 (12/12/2026): **reaprovação do pedido aprovado que muda valor, quantidade ou fornecedor** (RN-PC.13b, `1632217b`, B133).
 > Na Etapa 330 (12/12/2026): **item 19, unidade de compra (kg, pç, m) e peso total** (RN-PC.19, `3990d6a4`, B134, D-330).
-> Falta: item 18 (a divisão no recebimento) — respondido em 12/12/2026 (seção "Respostas de 12/12/2026"), com a tela de departamentos (RN-PC.20); a reaprovação (RN-PC.13b) foi feita na Etapa 329 e a unidade de compra (RN-PC.19) na 330. Estimativa:
+> Na Etapa 331 (12/12/2026): **tela Compras → Departamentos** (RN-PC.20, `f63694f1`, B135).
+> Falta: item 18 (a divisão no recebimento, RN-PC.18) — respondido em 12/12/2026 (seção "Respostas de 12/12/2026"); a reaprovação (RN-PC.13b) foi feita na Etapa 329, a unidade de compra (RN-PC.19) na 330 e a tela de departamentos (RN-PC.20) na 331. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -202,6 +203,11 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
 - **RN-PC.20 (departamentos):** a lista de departamentos é a de `setores_requisicao_almoxarifado` (já nasce com os módulos do sistema e
   setores de fábrica). Uma tela **Compras → Departamentos** cadastra, renomeia e desativa departamentos extras; os ligados a um módulo
   não são apagados nem renomeados. Cadastro no Compras pela regra "cadastro é do Compras".
+  **Feito — Etapa 331** (`f63694f1`, B135): `GET/POST /api/compras/departamentos`, `PUT /:id`, `PATCH /:id/ativo` pela porta do
+  cadastro do Compras (admin do Compras ou do sistema); tela **Compras → Departamentos** (menu e Início). O que a execução decidiu além
+  desta frase: os ligados a módulo também **não desativam**; os cinco de fábrica do sistema desativam mas **não renomeiam**; o do Compras só
+  renomeia **se ainda não foi usado** (requisição ou destino gravam o nome); nome repetido sem caixa e sem acento; o desativado sai das
+  listas e o já gravado continua; sem exclusão. Plano: `docs/superpowers/plans/2026-12-12-compras-etapa331-departamentos.md`.
 
 ## Decisões (reversíveis; vão para a letra B de `docs/compras-novidades-por-etapa.md` quando cada etapa fechar)
 
