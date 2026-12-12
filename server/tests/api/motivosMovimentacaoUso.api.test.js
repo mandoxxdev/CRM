@@ -188,15 +188,17 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
     assert.strictEqual((await ultimo(m)).motivo, avaria.nome);
   });
 
-  await test('(8) RN-07 v1: motivo_id no body NAO chega ao motor (params montados a mao) → livro com motivo_id NULL', async () => {
+  // Etapa 341 (B1718): este cenario provava que a v1 jogava o `motivo_id` fora (201 com o texto e motivo_id NULL). REVOGADO: a v1 passa
+  // o `motivo_id` ao motor com a regua da v2, entao texto + id e "os dois" (400) e nada grava. O resto da v1 esta em
+  // motivoNaMovimentacaoRapida.api.test.js.
+  await test('(8) RN-07 v1 (revisto na Etapa 341, B1718): motivo_id + texto na v1 → 400 "os dois", nada grava; sem os dois → obrigatorio', async () => {
     setUser({ ...ADMIN });
     const { id: m } = await material();
+    const antes = await estado(m);
     const r = await request(app).post('/api/almoxarifado/movimentacoes')
       .send({ material_id: m, tipo: 'AJUSTE', quantidade: 20, motivo: 'texto v1', motivo_id: avaria.id });
-    assert.strictEqual(r.status, 201, JSON.stringify(r.body));
-    const l = await ultimo(m);
-    assert.strictEqual(l.motivo, 'texto v1');
-    assert.strictEqual(l.motivo_id, null);
+    recusa(r, OS_DOIS);
+    assert.deepStrictEqual(await estado(m), antes);
     const sem = await request(app).post('/api/almoxarifado/movimentacoes').send({ material_id: m, tipo: 'AJUSTE', quantidade: 20 });
     recusa(sem, 'Motivo é obrigatório para saída e ajuste');
   });

@@ -1460,11 +1460,16 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
   // movimentar: [ADMINISTRADOR, ALMOXARIFE] para qualquer usuário com acesso ao módulo.
   app.post('/api/almoxarifado/movimentacoes', requirePermission('movimentar'), async (req, res) => {
     const { material_id, tipo, quantidade, motivo, referencia, observacoes } = req.body;
+    // Etapa 341 (B1718, RN-341.01/.02/.03): o motivo do CADASTRO chega ao motor, com a regua da v2 — quem julga e
+    // `resolverMotivoDoCadastro` (formato, "os dois", inexistente, desativado, nao serve ao tipo). Com `motivo_id`, a exigencia de motivo
+    // da SAIDA/AJUSTE e satisfeita pelo cadastro e o complemento vem em `justificativa`. Sem `motivo_id` (ausente ou null), o corpo de
+    // antes passa identico (a `justificativa` do body continua ignorada). Antes da 341 o `motivo_id` era jogado fora aqui.
+    const comCadastro = req.body.motivo_id !== undefined && req.body.motivo_id !== null;
 
     if (!['ENTRADA', 'SAIDA', 'AJUSTE', 'DEVOLUCAO'].includes(tipo)) {
       return res.status(400).json({ error: 'Tipo inválido. Use ENTRADA, SAIDA, AJUSTE ou DEVOLUCAO' });
     }
-    if ((tipo === 'SAIDA' || tipo === 'AJUSTE') && !motivo) {
+    if ((tipo === 'SAIDA' || tipo === 'AJUSTE') && !motivo && !comCadastro) {
       return res.status(400).json({ error: 'Motivo é obrigatório para saída e ajuste' });
     }
 
@@ -1500,13 +1505,21 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
       // para informar as series).
       const result = await stockService.registrarMovimentacao(db, req.user, {
         material_id, tipo, quantidade, motivo, referencia, observacoes,
-        justificativa: motivo || null,
+        ...(comCadastro
+          ? { motivo_id: req.body.motivo_id, justificativa: req.body.justificativa }
+          : { justificativa: motivo || null }),
         ...loteCru,
       }, { exigeLote: true, exigeSerie: true, confereLivreDoLote: true });
+      // Etapa 341 (B1719): com o cadastro, a resposta diz o motivo GRAVADO (o nome do momento), nao o body.
+      const gravado = comCadastro
+        ? await dbGet(db, 'SELECT motivo, motivo_id FROM movimentacoes_almoxarifado WHERE id = ?', [result.id])
+        : null;
       res.status(201).json({
         id: result.id, material_id, tipo, quantidade,
         saldo_anterior: result.saldo_anterior, saldo_posterior: result.saldo_posterior,
-        motivo, referencia, observacoes,
+        motivo: gravado ? gravado.motivo : motivo,
+        motivo_id: gravado ? gravado.motivo_id : null,
+        referencia, observacoes,
         // Etapa 202 (Fase 2, B1356): o aviso de validade do motor (lote preenchido, entrou vencido) — so quando ele avisa
         ...(result.aviso_validade ? { aviso_validade: result.aviso_validade } : {}),
       });
