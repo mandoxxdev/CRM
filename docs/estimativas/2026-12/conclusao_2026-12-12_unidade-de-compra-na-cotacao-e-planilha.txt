@@ -1,0 +1,6 @@
+*Concluído — unidade de compra no pedido gerado da cotação e da planilha*
+_12/12/2026_
+
+1. Pedido gerado da cotação ou importado de planilha já nasce com a unidade de compra — estimado 1h · realizado 45min
+
+*Total: estimado 1h · realizado 45min*
