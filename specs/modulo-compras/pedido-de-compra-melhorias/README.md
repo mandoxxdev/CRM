@@ -11,7 +11,7 @@
 > `95a0a4d1`, B128). Na Etapa 322 (10/12/2026): **item 15, copiar um pedido anterior** (RN-PC.15, `6cd265bd`, B129). Na Etapa 323 (10/12/2026): **item 16, IPI sugerido pelo cadastro do
 > material** (RN-PC.16, `6f8b377e`, B130, D-323). Na Etapa 324 (10/12/2026): **item 17, item dividido entre destinos — 1ª parte, no
 > pedido** (RN-PC.17, `49a83eef`, B131, D-324).
-> Falta: itens 18 (a divisão no recebimento; depende de resposta, D-324) e 19 da estimativa, na ordem dela. Estimativa:
+> Falta: itens 18 (a divisão no recebimento) e 19 (unidade de compra e peso) — respondidos em 12/12/2026 (seção "Respostas de 12/12/2026"), com a reaprovação (RN-PC.13b) e a tela de departamentos (RN-PC.20). Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -146,6 +146,44 @@
   entre destinos** em *detalhes*, *dividido (n)* na coluna OS; recusa local com as mesmas literais; cópia e rascunho levam (OS fechada tira
   a divisão do item, com aviso); histórico *Item X — destinos*. Documento do fornecedor sem mudança. O recebimento não lê a tabela (item 18).
   Plano: `docs/superpowers/plans/2026-12-10-compras-etapa324-item-dividido-entre-destinos.md`.
+
+## Respostas de 12/12/2026 (Compras, Sheila, e decisões do André)
+
+As perguntas que travavam os itens 18 e 19 (e a reaprovação, D-320) foram respondidas em 12/12/2026. Fonte: mensagem do André no chat,
+com as respostas da Sheila (Compras) e duas decisões dele (marcadas). As perguntas 2 (separação física na chegada) e 6 (quem aprova)
+**não** foram respondidas: seguem os caminhos reversíveis abaixo.
+
+| # | Pergunta | Resposta |
+|---|---|---|
+| 1 | Preço por peça ou por kg? | Há fornecedor que cobra **por peça**, mas o peso tem de ser informado mesmo assim; e há peça comprada **por metro** (quantidade e preço em metro) que também tem kg. O item guarda a **unidade de compra** (kg, peça ou metro), o **preço nessa unidade** e o **peso sempre**. |
+| 2 | O Almoxarifado separa na chegada? | Sem resposta. Caminho reversível: a separação é **lógica** (reserva por destino), sem exigir separação física. |
+| 3 | Chegada parcial, quem recebe primeiro? | É rara. **Decisão do André:** as OS primeiro; o Almoxarifado pode **ajustar a separação na mão**. |
+| 4 | O material do departamento fica reservado? | **Sim**, reservado só para o departamento, igual ao da OS. |
+| 5 | Quais departamentos? | A lista não veio. **Decisão do André:** começar com os módulos do sistema (Compras, Almoxarifado, Comercial…) e ter uma **tela para cadastrar setores extras** (ex.: Manutenção). |
+| 6 | Quem aprova? | Sem resposta: continua o administrador do Compras ou do sistema (D-320). |
+| 7 | Pedido aprovado alterado volta para aprovação? | **Sim**, quando muda o **valor**, a **quantidade** ou o **fornecedor**. |
+
+**Correção desta spec:** a linha "Unidades peça + kg" da tabela acima pedia uma **segunda quantidade**. **Estava errada** diante da
+resposta: não são duas quantidades livres; é uma quantidade na unidade de compra (kg, peça ou metro), o preço nessa unidade e o peso
+total do item sempre informado. O "não precisa ser obrigatório" do peso (texto do modelo Tecnopar, RN-PC.01) passa a valer só para o
+documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/12/2026).
+
+### Regras novas
+
+- **RN-PC.13b (reaprovação):** pedido `aprovado` que é salvo com mudança de **valor total**, **quantidade** de algum item (ou item
+  incluído/removido) ou **fornecedor** volta a `pendente`, com registro no histórico (*"voltou para aprovação"*) e aviso na tela antes de
+  salvar. Outras mudanças (observação, entrega, OS) não mexem na aprovação. Quem aprova continua a régua da Etapa 320.
+- **RN-PC.18 (divisão no recebimento):** na entrada de um item dividido entre destinos, o que chega é repartido **primeiro para as OS**
+  (na ordem gravada), depois **departamentos**, depois **estoque geral**. A parte da OS vira a reserva da OS (como hoje); a parte do
+  **departamento** vira uma **reserva do departamento** (só uma requisição daquele departamento a consome); o estoque geral fica livre.
+  O Almoxarifado pode **ajustar** a separação depois (passar quantidade reservada de um destino a outro do mesmo item). Separação física
+  não é exigida (pergunta 2 sem resposta).
+- **RN-PC.19 (unidade de compra):** cada item tem **unidade de compra** (`kg`, `pç` ou `m`), **quantidade** e **preço** nessa unidade, e
+  **peso total (kg)** obrigatório. Total do item = quantidade × preço. O documento do fornecedor mostra a unidade de compra e o peso.
+  Item comprado em kg tem peso = quantidade. Pedidos antigos continuam como estão (unidade antiga, peso opcional).
+- **RN-PC.20 (departamentos):** a lista de departamentos é a de `setores_requisicao_almoxarifado` (já nasce com os módulos do sistema e
+  setores de fábrica). Uma tela **Compras → Departamentos** cadastra, renomeia e desativa departamentos extras; os ligados a um módulo
+  não são apagados nem renomeados. Cadastro no Compras pela regra "cadastro é do Compras".
 
 ## Decisões (reversíveis; vão para a letra B de `docs/compras-novidades-por-etapa.md` quando cada etapa fechar)
 
