@@ -453,8 +453,10 @@ async function distribuirSemLock(db, user, materialId, teto, rotulos, acc, filaO
   }
   // Etapa 335 (RN-335.09): o mesmo abono para a fila DO DEPARTAMENTO na liberacao do lote — as reservas desse departamento (todas as notas,
   // pelo `chaveDoSetor`) contam como se estivessem no lote ainda impedido, ate o impedido. Sem isto a reserva do departamento sobre outro
-  // lote bloqueado era contada duas vezes e a requisicao do departamento nao recebia o que o lote liberado trouxe. So a liberacao do lote
-  // passa a opcao (a chegada e o ajuste continuam sem — D (B139)).
+  // lote bloqueado era contada duas vezes e a requisicao do departamento nao recebia o que o lote liberado trouxe. Desde a Etapa 337
+  // (RN-337.01/.03, B139 (4)) a chegada (`distribuirParaSetor`) e o ajuste da separacao tambem passam a opcao — ate a 336 so a liberacao do
+  // lote passava, e a requisicao do departamento continuava esperando com o material bom da nota nova na prateleira (medido: 0 para ela,
+  // reserva do departamento 8). O teto da fila na chegada continua o que a nota trouxe fora de lote impedido (`tetoFila`, B1454, RN-337.02).
   if (filaOpcoes.abonoDoSetor && num(material.lote_impedido) > EPS) {
     const chave = chaveDoSetor(filaOpcoes.abonoDoSetor);
     const rs = await dbAll(db, `SELECT setor_destino, quantidade - COALESCE(quantidade_utilizada, 0) AS q
@@ -771,8 +773,10 @@ async function jaDaNotaPorDestino(db, recebimentoId, materialId, osAbertas, seto
 async function distribuirParaSetor(db, user, { materialId, teto, tetoFila, setor, recebimentoId, rotulos, acc }) {
   if (!(teto > EPS)) return { usado: 0, sobra: 0 };
   const chave = chaveDoSetor(setor);
+  // Etapa 337 (RN-337.01): com o abono do departamento (a reserva dele sobre outro lote impedido nao conta duas vezes); o teto da fila
+  // continua `tetoFila` (RN-337.02).
   const usado = await distribuirSemLock(db, user, materialId, Math.min(teto, Math.max(0, tetoFila)), rotulos, acc,
-    { filtro: (c) => !!c.departamento && chaveDoSetor(c.departamento) === chave });
+    { filtro: (c) => !!c.departamento && chaveDoSetor(c.departamento) === chave, abonoDoSetor: setor });
   const resto = Q.qtd(teto - usado);
   const r = resto > EPS
     ? await reservaDoSetor.reservarParaSetorSobTrava(db, user, { materialId, quantidade: resto, setor, recebimentoId })
@@ -812,7 +816,8 @@ async function distribuirAjusteParaDestinoSobTrava(db, user, { materialId, teto,
   const filaOpcoes = destino.tipo === 'os'
     ? { filtro: (c) => reservaDaOs.requisicaoCasaComOs({ osId: c.os_id, osReferencia: c.os_referencia },
       { id: destino.os_id, numero_os: destino.numero_os }), abonoDaOs: { id: destino.os_id } }
-    : { filtro: (c) => !!c.departamento && !!chave && chaveDoSetor(c.departamento) === chave };
+    // Etapa 337 (RN-337.03): o abono do departamento, como a OS ja tinha (B1516).
+    : { filtro: (c) => !!c.departamento && !!chave && chaveDoSetor(c.departamento) === chave, abonoDoSetor: destino.setor };
   let usado = 0;
   try {
     usado = await distribuirSemLock(db, user, materialId, teto, rotulos, acc, filaOpcoes);
