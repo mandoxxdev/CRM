@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 335 concluída:** **liberar um lote bloqueado** passa a reserva da **OS de um
+> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 336 concluída (a RN-PC.18 fechou):** a nota de um item que a requisição da OS ou do
+> departamento já usou na **aprovação** pode ser **estornada**: a reserva da requisição passa a guardar de que nota veio cada parte, e o estorno
+> solta só a parte daquela nota, só o necessário (antes era recusado com *"…reservado para requisições… — libere as reservas antes de
+> estornar"*) (B140). Próximo: a chegada e o *Ajustar* contarem a reserva do departamento sobre outro lote bloqueado (o abono do lote impedido, B139 (4)). Antes: **2026-12-12 — Etapa 335 concluída:** **liberar um lote bloqueado** passa a reserva da **OS de um
 > destino** e a reserva do **departamento** de um item dividido à requisição desse destino que já esperava (antes só a OS do pedido) — as OS
 > antes dos departamentos, o lote como teto de todos, o que ninguém pediu continua reservado para o destino (B139). Próximo: o estorno da nota
 > depois que a requisição usou a reserva da OS ou do departamento na aprovação (limite da B137, o último da RN-PC.18). Antes: **2026-12-12 — Etapa 334 concluída:** a **inspeção** e a **não conformidade** de um item dividido seguem a
@@ -1215,6 +1218,25 @@
   **aprovação**, B137). (6) A parte gravada do item não muda (o destino é o mesmo). **Reversível:** trocar
   `converterReservasDosDestinosNoLoteLiberado` pelo laço antigo da 230 volta ao comportamento da 334; tirar `abonoDoSetor` tira o abono.
   `5383fc3e`.
+- **B140 — 12/12/2026 (Etapa 336): a reserva que a aprovação cria ao usar a reserva da OS ou do departamento é repartida por nota — o que
+  foi escolhido.** (1) **Repartir, não reescrever o estorno:** a reserva da requisição nasce **uma por nota** de onde vieram as peças
+  convertidas (com a marca da nota), e o que veio do estoque livre numa reserva sem marca, por último. O estorno da nota já sabia soltar a
+  reserva de requisição com a marca (só o necessário, só de quem não separou, recriada se o estorno for recusado — Etapa 74), então não mudou.
+  Descartado: uma reserva só com a marca da nota mais antiga (o estorno da outra nota continuaria recusado, e o da marcada soltaria até a parte
+  que veio do livre) e ensinar o estorno a achar a reserva da requisição pelo livro da conversão (mais leitura no motor, e as outras contas que
+  já leem a marca — a cota da liberação do lote, a contagem por destino da inspeção — continuariam sem ver a conversão). (2) **A resposta das
+  três portas de aprovação não muda de forma:** continua uma entrada por item (`reserva_id` = a primeira parte, `quantidade` = a soma); quando
+  há mais de uma parte, entra o campo novo `partes` (a lista das reservas com a nota de cada uma). Nenhuma tela lia essa resposta; descartado:
+  uma entrada por parte (quebraria quem conta uma entrada por item). (3) **A aprovação que perde** solta todas as partes; volta a ser reserva da
+  OS/departamento só o que veio da nota cuja parte foi solta (a parte que não soltou segura o dela — senão hold em dobro). (4) **A parte que
+  falha ao ser criada** desfaz as partes já criadas do item e devolve tudo à OS/departamento (o item fica sem reserva, como hoje quando a
+  reserva única falha). (5) **Efeito colateral aceito:** a requisição que usou a reserva de duas notas aparece com **duas linhas** na tela
+  Reservas (uma por nota) — o que a chegada de duas notas já mostrava. (6) A requisição que **já separou** continua não perdendo a reserva no
+  estorno (regra da Etapa 74): o estorno dessa nota é recusado com a mensagem de hoje. (7) **As reservas feitas antes desta etapa não foram
+  migradas:** continuam sem a marca, e o estorno daquelas notas segue recusado até alguém liberar a reserva à mão; descartado: remarcar pelo
+  livro da conversão (a reserva única de antes pode misturar duas notas e o livre, e repartir uma reserva viva exigiria soltar e recriar fora
+  de qualquer gesto do usuário). **Reversível:** trocar `partesPorNota(…)` por uma parte
+  só sem marca em `reservarItensAprovacao` volta ao comportamento da 335 (as reservas já criadas com a marca continuam válidas). `bb627d0d`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1423,6 +1445,62 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 336 — A nota cujo material a requisição já reservou na aprovação pode ser estornada (2026-12-12)
+
+**Em uma frase.** Quando a requisição de uma OS ou de um departamento era aprovada usando as peças que uma nota tinha trazido para essa OS ou
+esse departamento, aquela nota não podia mais ser estornada (o sistema mandava liberar as reservas à mão); agora o estorno solta a reserva da
+requisição sozinho — só a parte que veio daquela nota e só o que for preciso — e a requisição volta a esperar a compra.
+
+### O que há de novo (visível para o usuário)
+- **Movimentações → estornar a entrada da nota** de um item comprado para uma OS ou dividido com um departamento, depois que a requisição da
+  OS/do departamento foi aprovada: o estorno é feito; antes era recusado com *"Não é possível estornar: o material está reservado para
+  requisições (⟨REQ⟩) — libere as reservas antes de estornar"*.
+- **Reservas** → a reserva da requisição sai com o motivo *"Estorno da entrada do recebimento ⟨REC⟩"*; a requisição volta para *Aguard.
+  Compra* (ou *Aguard. Estoque*), ou fica *Parcialmente Reservada* se ainda tiver peças de outra origem.
+- **Reservas** → a requisição aprovada com peças de **duas notas** (ou de uma nota e do estoque livre) aparece com **uma linha por origem**.
+
+### Por baixo do capô
+- Na aprovação, a reserva da requisição guarda de que nota veio cada parte: uma reserva por nota, e a parte do estoque livre sem nota.
+- O estorno solta só a parte daquela nota, só o que falta para o estorno caber, e a refaz se o estorno não acontecer — como já fazia com a
+  reserva feita na chegada da nota.
+- As três formas de aprovar (aprovar, liberar por valor, aprovação automática) fazem igual e respondem como antes (B140).
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Estornar a nota depois da aprovação da requisição da OS/do departamento era recusado | O estorno é feito e a reserva da requisição é solta |
+| A requisição continuava reservada com peças que iam sair | Volta a esperar a compra (ou fica parcialmente reservada) |
+| Uma reserva por item, sem saber de que nota veio | Uma reserva por nota de origem (e uma para o estoque livre) |
+
+### As regras, com o cenário exato
+- **Pedido dividido: *Pintura* 4. Nota de 4 → reserva *Departamento Pintura* 4. Requisição da *Pintura* de 4 aprovada → *Totalmente
+  Reservada*.** Estornar a entrada da nota → feito; a reserva da requisição sai com *"Estorno da entrada do recebimento ⟨REC⟩"*; a requisição
+  volta a *Aguard. Compra*; o material fica 0 / 0 reservado.
+- **Pedido com a OS ⟨n⟩ no cabeçalho, 10. Nota de 10 → reserva da OS 10. Requisição da OS de 6 aprovada (a OS fica com 4).** Estornar → feito;
+  a reserva da OS (4) e a da requisição (6) saem; a requisição volta a esperar.
+- ***Pintura* 4 (nota A) + 2 de uma Entrada avulsa; requisição da *Pintura* de 6 aprovada** → **Reservas** mostra duas linhas da requisição: 4
+  e 2. Estornar a nota A → sai a de 4, a de 2 fica; a requisição fica *Parcialmente Reservada*.
+- ***Pintura* 4 (nota A), requisição de 4 aprovada, depois uma Entrada avulsa de 2** → estornar a nota A solta só 2 (o que falta para o
+  estorno caber); a requisição fica com 2, *Parcialmente Reservada*.
+- **Notas A (3) e B (5) para a *Pintura*; requisição de 6 aprovada** → duas reservas: 3 (A) e 3 (B); a *Pintura* fica com 2 (B).
+- **A requisição da *Pintura* já separou** → o estorno é recusado com *"Não é possível estornar: o material está reservado para requisições
+  (⟨REQ⟩) — libere as reservas antes de estornar"* (quem separou não perde a reserva).
+- Nenhuma mensagem nova.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos → Novo**: um item de 4 de um material sem lote, *Dividir entre destinos*: *Pintura* 4. Aprove.
+2. **Almoxarifado → Recebimentos**: receba e processe a nota de 4. **Reservas**: *Departamento Pintura* 4.
+3. **Requisições → Nova**: departamento *Pintura*, o material, 4; aprove → **Totalmente Reservada**.
+4. **Movimentações** → a entrada de compra da nota → **Estornar** (com motivo) → feito.
+5. **Reservas**: a da requisição está **Liberada** com *"Estorno da entrada do recebimento ⟨REC⟩"*; **Requisições**: a da *Pintura* voltou a
+   *Aguard. Compra*.
+
+### O que a etapa NÃO cobre
+- A requisição que **já separou** continua segurando a reserva: o estorno dela é recusado (regra antiga, de propósito).
+- As requisições aprovadas **antes** desta etapa com a reserva da OS/do departamento continuam com a reserva sem nota — o estorno daquelas
+  notas segue recusado; libere a reserva à mão (tela **Reservas**) e estorne.
+- A **chegada** e o **Ajustar** ainda não contam a reserva do departamento sobre outro lote bloqueado (B139 (4)) — próxima etapa.
 
 ## Etapa 335 — Liberar o lote bloqueado entrega a reserva da OS e a do departamento à requisição deles (2026-12-12)
 

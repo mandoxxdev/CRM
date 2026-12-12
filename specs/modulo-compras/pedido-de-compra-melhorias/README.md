@@ -1,6 +1,7 @@
 # Pedido de compra — melhorias pedidas em 03/12/2026 e formato novo do documento
 
-> **Status:** 🟡 em andamento. Entregues na Etapa 310 (10/12/2026): **formato novo do documento** (RN-PC.01, `54f8dec1`) e **prévia** (RN-PC.02,
+> **Status:** 🟢 entregue (12/12/2026, Etapa 336 fechou a RN-PC.18, a última aberta; o que restou são limites declarados, listados no fim
+> deste cabeçalho). Entregues na Etapa 310 (10/12/2026): **formato novo do documento** (RN-PC.01, `54f8dec1`) e **prévia** (RN-PC.02,
 > `c52895ab`); na Etapa 311 (10/12/2026): **item 4, fim da OS digitada** (RN-PC.04 no cabeçalho, `422fd0dc`, B118); na Etapa 312 (10/12/2026):
 > **item 5, OS do item só cadastrada** (RN-PC.05, `77bcd5cf`, B119); na Etapa 313 (10/12/2026): **item 6, "+ Nova OS" no pedido** (RN-PC.03,
 > `88d6194c`, B120). Na Etapa 314 (10/12/2026): **item 7, origem da OS** (RN-PC.03b, `8b819133`, B121). Na Etapa 315 (10/12/2026): **item 8,
@@ -21,7 +22,12 @@
 > `50024666`, B138).
 > Na Etapa 335 (12/12/2026): **item 18, 4ª parte — liberar o lote bloqueado passa a reserva da OS de um destino e a do departamento à
 > requisição deles** (RN-PC.18, `5383fc3e`, B139).
-> Falta (RN-PC.18 continua 🟡): o estorno da nota depois da conversão na aprovação (limite, B137). A pergunta foi respondida em 12/12/2026 (seção "Respostas de 12/12/2026"); a reaprovação (RN-PC.13b) foi feita na Etapa 329, a unidade de compra (RN-PC.19) na 330 e a tela de departamentos (RN-PC.20) na 331. Estimativa:
+> Na Etapa 336 (12/12/2026): **item 18, 5ª parte — o estorno da nota depois que a requisição usou a reserva da OS ou do departamento na
+> aprovação** (RN-PC.18, `bb627d0d`, B140): a reserva da aprovação nasce repartida por nota e o estorno solta a parte da nota. **A RN-PC.18
+> fechou (🟢).** Restam limites declarados, não pendências da RN: a chegada e o *Ajustar* sem o abono do departamento quando outro lote do
+> material está bloqueado (B139 (4) — próxima etapa); as reservas de aprovação feitas antes da 336 sem a marca (B140 (7)); a redistribuição
+> da OS encerrada sem seguir a divisão (B138 (5)); a separação física (pergunta 2 sem resposta).
+> Antes (até a 335) esta linha dizia: "Falta (RN-PC.18 continua 🟡): o estorno da nota depois da conversão na aprovação (limite, B137)". A pergunta foi respondida em 12/12/2026 (seção "Respostas de 12/12/2026"); a reaprovação (RN-PC.13b) foi feita na Etapa 329, a unidade de compra (RN-PC.19) na 330 e a tela de departamentos (RN-PC.20) na 331. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -37,7 +43,7 @@
 | 01 OS de venda/avulsa/interna | Não existe; só `proposta_id` preenchido indica venda | **Feito — Etapa 314** (`8b819133`): coluna `ordens_servico.origem` (venda, avulsa, interna), campo na Fábrica e no "+ Nova OS", coluna na lista; legado com proposta vira venda, sem proposta fica "Não informada" (B121). Era: coluna de origem |
 | 02 Sem "OS digitada" | Opção "OS não cadastrada — digitar" grava `pedidos_compra.os_texto` (`PedidoCompraForm.js:1007`) | **Feito — Etapa 311** (`422fd0dc`): sem a opção no pedido novo, servidor recusa texto novo, pedido antigo mostra o texto só para leitura. Era: tirar a opção; legado só leitura |
 | 03 OS por item só cadastrada | Texto livre com sugestões (`PedidoCompraForm.js:1212`), `itens_pedido_compra.os_texto` | **Feito — Etapa 312** (`77bcd5cf`): lista de OS cadastradas, padrão do cabeçalho; servidor recusa texto novo que não é OS cadastrada. Era: lista de OS cadastradas, padrão do cabeçalho |
-| 03 Rateio entre destinos | Não existe | **1ª parte feita — Etapa 324** (`49a83eef`): tabela `itens_pedido_compra_destinos` (OS, departamento, estoque geral), editor em *detalhes* do item, custo por parte, soma = quantidade (B131). **Recebimento (1ª parte) feito — Etapa 332** (`44ae2851`): OS → departamento (reserva do departamento, nova) → estoque geral (B136). **Consumo e ajuste — Etapa 333** (`c4c10b35`, B137). **Inspeção e NC — Etapa 334** (`50024666`, B138). **Falta:** liberar o lote converter a reserva do departamento e a da OS de um destino |
+| 03 Rateio entre destinos | Não existe | **1ª parte feita — Etapa 324** (`49a83eef`): tabela `itens_pedido_compra_destinos` (OS, departamento, estoque geral), editor em *detalhes* do item, custo por parte, soma = quantidade (B131). **Recebimento (1ª parte) feito — Etapa 332** (`44ae2851`): OS → departamento (reserva do departamento, nova) → estoque geral (B136). **Consumo e ajuste — Etapa 333** (`c4c10b35`, B137). **Inspeção e NC — Etapa 334** (`50024666`, B138). **Lote liberado — Etapa 335** (`5383fc3e`, B139). **Estorno depois da conversão na aprovação — Etapa 336** (`bb627d0d`, B140). Esta célula dizia "**Falta:** liberar o lote converter a reserva do departamento e a da OS de um destino" — feito na 335. **Falta:** nada da RN-PC.18; limites declarados B139 (4) e B140 (7) |
 | 04 "+ Novo material" | Só na tela Compras → Materiais; o form (`MaterialAlmoxarifadoForm.js`) navega ao salvar e não devolve o registro | **Feito — Etapa 315** (`a93f1c65`): janela curta `NovoMaterialModal` no pedido, o material novo vira item. Era: `onSalvo`/`onCancelar` e janela — **o `MaterialAlmoxarifadoForm` não foi usado** (B122) |
 | 07 Numeração | `PC-` + base36 aleatório (`numeroDoc.js:100`), `numero TEXT UNIQUE` | **Feito — Etapa 318** (`e5420329`): o pedido novo tem `numero` sequencial de 6 dígitos (contador `numeracao_sequencial`, que não volta), continuando depois dos existentes; os existentes **mantêm** o `PC-…` (B125, D-318). Era: "migrando os existentes pela ordem de criação" |
 | Rascunho | Não existe | **Feito — Etapa 321** (`95a0a4d1`): o Novo Pedido fica no `localStorage` do navegador, por usuário; a volta pergunta Continuar/Descartar; salvar apaga (B128). Era: rascunho automático |
@@ -213,7 +219,8 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
     da divisão do mesmo item ou para o estoque, com motivo, auditoria `AJUSTE_DESTINO` e as recusas literais do plano; a fila do destino leva
     primeiro; a parte gravada do item acompanha (estorno e nota seguinte). Além da RN (B137): Transferir recusa a reserva da OS da divisão;
     o alerta *Reserva parada* diz o departamento. Plano: `docs/superpowers/plans/2026-12-12-compras-etapa333-reserva-do-departamento.md`.
-    **Não cobre** (B137): o estorno da nota depois da conversão (a reserva da requisição não leva a marca da nota — como a da OS); cancelar a
+    **Não cobre** (B137): o estorno da nota depois da conversão (a reserva da requisição não leva a marca da nota — como a da OS; **feito na
+    Etapa 336**, 5ª parte); cancelar a
     requisição devolve ao livre; liberar o lote não converte a reserva do departamento (**feito na Etapa 335**, 4ª parte).
   - [x] **3ª parte — Etapa 334 (`50024666`, 12/12/2026, B138 no Compras, B1711 no Almoxarifado):** a inspeção que aprova e a NC que aceita
     um item cuja linha do pedido é dividida repartem o liberado na cascata da chegada (OS → departamento → livre, o que falta a cada destino,
@@ -229,7 +236,15 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
     casando; a fila do departamento tem o abono do lote impedido (só na liberação do lote). **O plano da 334 dizia que a reserva convertida
     na liberação do lote "perde a marca da nota" — estava errado:** ela leva a marca (quem perde é a conversão na aprovação). Esta linha
     dizia "não feita (B136; próxima etapa)" até a 335. Plano: `docs/superpowers/plans/2026-12-12-compras-etapa335-lote-liberado-do-item-dividido.md`.
-  - [ ] Estorno da nota depois da conversão — limite declarado (B137, como a da OS desde a 171).
+  - [x] **5ª parte — Etapa 336 (`bb627d0d`, 12/12/2026, B140 no Compras, B1713 no Almoxarifado):** o estorno da nota depois da conversão na
+    aprovação. A reserva que a aprovação cria ao usar a reserva da OS ou do departamento nasce **uma por nota** de origem dos pedaços
+    convertidos (com a marca `recebimento_id`), e o que veio do livre numa reserva sem marca; o estorno da nota (que já soltava a reserva de
+    requisição com a marca — só o necessário, só de quem não separou, recriada se recusado) passa a achá-la — pela rota, para o departamento e
+    para a OS do cabeçalho (o limite vinha da 171). As três portas de aprovação respondem igual (uma entrada por item; `partes` aditivo com
+    mais de uma parte); a aprovação que perde solta as partes e recria por nota; a parte que falha ao criar desfaz as criadas. Esta linha
+    dizia "[ ] Estorno da nota depois da conversão — limite declarado (B137, como a da OS desde a 171)" até a 336. **Não cobre** (B140): as
+    reservas de aprovação feitas antes da 336 (sem a marca — libere à mão para estornar). Plano:
+    `docs/superpowers/plans/2026-12-12-compras-etapa336-estorno-apos-conversao.md`.
 - **RN-PC.19 (unidade de compra):** cada item tem **unidade de compra** (`kg`, `pç` ou `m`), **quantidade** e **preço** nessa unidade, e
   **peso total (kg)** obrigatório. Total do item = quantidade × preço. O documento do fornecedor mostra a unidade de compra e o peso.
   Item comprado em kg tem peso = quantidade. Pedidos antigos continuam como estão (unidade antiga, peso opcional).

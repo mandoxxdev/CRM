@@ -2358,7 +2358,8 @@ Estornar a entrada de nota **sem** pedido não toca pedido nenhum.
 Inspeção decidida só com aprovado não impede o estorno.
 
 **Estornar a entrada de uma nota que reservou material para requisições (9.3b, 9.3c).** Vale igual para as reservas
-que a **inspeção** ou a **não conformidade** daquela nota criaram ao liberar o material (elas levam a marca da nota).
+que a **inspeção** ou a **não conformidade** daquela nota criaram ao liberar o material (elas levam a marca da nota), e para a
+parte da reserva da aprovação que veio da reserva da OS ou do departamento que a nota criou (abaixo).
 Se o que **pode sair** do material não cobre o estorno porque aquela nota reservou o que trouxe para quem esperava, o
 estorno **solta** dessas reservas só o que falta — da
 **última** requisição na ordem da fila para a primeira, e só de requisições que ainda **esperam sem nada separado** — e
@@ -2372,7 +2373,9 @@ porque depois dele nada do material pode sair — a requisição volta a esperar
 bloqueados explicam: o lote de outra nota, bloqueado ou vencido depois, não tira reserva desta. Quando o lote impedido
 pesou na conta, o motivo da reserva solta, na tela **Reservas**, é *"Estorno da entrada do recebimento ⟨REC⟩ — o que
 sobra do material está em lote bloqueado, reprovado ou vencido"*; senão, *"Estorno da entrada do recebimento ⟨REC⟩"*.
-Reservas feitas na aprovação ou à mão **nunca** são soltas pelo estorno. Se nem assim cobre (alguém já separou ou
+Reservas feitas à mão **nunca** são soltas pelo estorno. As feitas na **aprovação** também não, com uma exceção: a parte que a
+requisição da OS ou do departamento recebeu **da reserva que esta nota criou** para a OS ou o departamento (9.3e, 9.3f) leva a marca da nota
+e é solta como as reservas da chegada, pela mesma conta; a parte que veio do estoque livre, ou de outra nota, fica. Se nem assim cobre (alguém já separou ou
 entregou), o estorno é recusado com a mensagem do material reservado (acima) e nada é solto. Se o estorno for recusado
 **depois** de soltar (por exemplo, pela conferência do lote — *"Não é possível estornar: o lote ⟨L⟩ tem ⟨q⟩ ⟨un⟩ nesta
 localização, menos que os ⟨q⟩ que a entrada creditou"*), as reservas soltas são **recriadas** iguais (observação
@@ -3178,7 +3181,10 @@ a nota está sendo processada, a reserva da OS nasce já **Liberada** (com o mot
 **Na aprovação da requisição da OS** (**Só Aprovar**, **Aprovar Liberação** ou a aprovação automática — 9.3), para cada material, antes de
 reservar do disponível comum, o sistema **converte** a reserva da OS na reserva da requisição: solta da reserva da OS (a mais antiga primeiro)
 até o que falta para o item e reserva para a requisição como sempre. No livro, a conversão aparece como *"Reserva da OS ⟨número⟩ convertida
-na requisição ⟨REQ⟩"*. O que a requisição não usou continua reservado para a OS. Se a aprovação não se confirmar (a requisição foi cancelada no
+na requisição ⟨REQ⟩"*. O que a requisição não usou continua reservado para a OS. A reserva da requisição guarda de que nota veio cada
+parte: uma reserva por nota de onde vieram as peças da OS e, se faltou e o estoque livre completou, mais uma para essa parte (na tela
+**Reservas** a requisição aparece com uma linha por origem). É isso que deixa **estornar** depois a entrada daquela nota: o estorno solta a
+parte dela (6.10). Se a aprovação não se confirmar (a requisição foi cancelada no
 mesmo instante, por exemplo), a reserva da OS é refeita com o que tinha sido convertido. A conversão acontece **na aprovação** e na **liberação
 do lote** que a nota da OS trouxe (9.3c-bis): a requisição da OS que já estava aprovada e sem reserva quando chega à separação ou à entrega não
 converte — ela usa só o disponível comum.
@@ -3214,7 +3220,9 @@ cancelado ou concluído. A OS sem pedido de compra se exclui como sempre.
 **Estorno da entrada de uma nota com OS** (6.10). O estorno solta **primeiro** a reserva da OS que aquela nota criou — até a quantidade
 estornada, mesmo que haja disponível sobrando —, com o motivo *"Estorno da entrada do recebimento ⟨REC⟩"*, e só depois, se ainda faltar, as
 reservas de requisição — pela mesma conta das outras notas (6.10): a reserva da requisição da OS que ficaria coberta só por lote impedido é
-solta. Se o estorno for recusado (*"Não é possível estornar: saldo disponível insuficiente (material já consumido)"*), a
+solta. Entra nessa conta a parte que a requisição da OS recebeu, na aprovação, da reserva da OS desta nota: com a OS no pedido, 10 recebidos
+(reserva da OS 10) e a requisição da OS de 6 aprovada (a OS fica com 4), estornar a entrada solta os 4 da OS e os 6 da requisição, e a
+requisição volta a esperar a compra; se a requisição já separou, ela não perde a reserva: o estorno é recusado e a reserva da OS é refeita (abaixo). Se o estorno for recusado (*"Não é possível estornar: saldo disponível insuficiente (material já consumido)"*), a
 reserva da OS é refeita, com a observação *"Compra para a OS ⟨número⟩ — recriada após estorno recusado — recebimento ⟨REC⟩"* (e solta na hora,
 se a OS tiver sido fechada nesse meio-tempo).
 
@@ -3263,7 +3271,9 @@ convertida na requisição ⟨número⟩"*. A requisição de outro departamento
 criada não impede: vale o nome gravado na requisição. Se a aprovação não se completar, o que foi usado volta a ser reserva do
 departamento (mesmo nome, mesma nota, sem validade). A reserva do departamento sobre lote bloqueado é contada como da própria requisição:
 as peças boas que estão livres são reservadas para ela. Depois de usada, a reserva é da requisição: **cancelar** a requisição devolve o
-material ao estoque livre, não ao departamento.
+material ao estoque livre, não ao departamento. A reserva da requisição fica repartida por nota de origem (uma linha por nota na tela
+**Reservas**, e uma para o que veio do estoque livre): com a *Pintura* 4 de uma nota e 2 do estoque livre, a requisição de 6 fica com 4 e 2;
+estornar depois a entrada daquela nota solta só os 4, e a requisição fica **Parcialmente Reservada** (6.10).
 
 **Lote bloqueado.** Com o lote da nota bloqueado, reprovado ou vencido, as requisições que esperavam não recebem nada na chegada, mas as
 partes de OS e de departamento viram reserva deles (a parte do estoque geral fica livre). Quando o lote é **liberado**, essas reservas passam
