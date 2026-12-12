@@ -104,6 +104,25 @@ const quantidadeInicialDaLinhaDoPedido = (linha) => {
 };
 
 /**
+ * Etapa 338 (RN-338.05, B142/B1715, D-330) — o aviso de unidade de compra diferente da do estoque, na linha do pedido.
+ *
+ * Quem decide se difere é o SERVIDOR (`unidade_difere`, pela classe da unidade do estoque — `unidadeDeCompra.js`); aqui só se monta a
+ * frase. O aviso não bloqueia e não converte: a quantidade sugerida e o payload continuam na unidade do estoque.
+ * Literal congelada no plano da Etapa 338: kg (ou sem peso) → "(350 kg)"; pç/m com peso → "(12 pç, 480,5 kg)".
+ */
+const ROTULO_UNIDADE_DE_COMPRA = { kg: 'kg', pc: 'pç', m: 'm' };
+const avisoDeUnidadeDaLinha = (item) => {
+  if (!item.unidade_difere) return null;
+  const u = ROTULO_UNIDADE_DE_COMPRA[item.unidade_compra];
+  if (!u) return null;
+  const ue = item.unidade_estoque || item.unidade || '';
+  const peso = Number(item.peso_total);
+  const comPeso = item.unidade_compra !== 'kg' && item.peso_total != null && Number.isFinite(peso) && peso > 0;
+  const quanto = `${numeroPtBr(item.quantidade_comprada)} ${u}${comPeso ? `, ${numeroPtBr(peso)} kg` : ''}`;
+  return `Comprado em ${u} (${quanto}) — o estoque conta em ${ue}: confira a quantidade em ${ue} antes de salvar.`;
+};
+
+/**
  * Onda de correção da revisão final (F1) — por que a rota de itens NÃO responde "pedido quitado".
  *
  * `GET /recebimentos-aux/pedidos-compra/:id/itens` devolve `200 []` em dois casos diferentes, e
@@ -769,6 +788,12 @@ const RecebimentosAlmoxarifado = () => {
           unidade: l.unidade,
           saldo_pendente: l.saldo_pendente,
           saldo_pendente_material: l.saldo_pendente_material,
+          // Etapa 338 (RN-338.05): só para o aviso de unidade — nenhum destes vai no `POST` (o payload é montado campo a campo).
+          quantidade_comprada: l.quantidade,
+          unidade_compra: l.unidade_compra ?? null,
+          peso_total: l.peso_total ?? null,
+          unidade_estoque: l.unidade_estoque ?? null,
+          unidade_difere: l.unidade_difere === true,
           // Nasce no que falta na linha, limitado ao teto do material (ver
           // `quantidadeInicialDaLinhaDoPedido`). No caso comum os dois saldos são iguais e isto é
           // o saldo da linha.
@@ -1664,6 +1689,12 @@ const RecebimentosAlmoxarifado = () => {
                           <div style={{ color: 'var(--gmp-text-light)', fontSize: '0.75rem' }}>
                             {item.material_codigo} · Saldo pendente: {numeroPtBr(item.saldo_pendente)}
                           </div>
+                          {avisoDeUnidadeDaLinha(item) && (
+                            <div data-testid={`aviso-unidade-${item.pedido_item_id}`} role="note"
+                              style={{ fontSize: '0.75rem', color: 'var(--gmp-warning, #b45309)', marginTop: 2 }}>
+                              {avisoDeUnidadeDaLinha(item)}
+                            </div>
+                          )}
                           {avisoAcimaDoSaldo(item)}
                         </div>
                         {/* Sem `required`: limpar o campo é "esta linha não chegou", e a linha sai
