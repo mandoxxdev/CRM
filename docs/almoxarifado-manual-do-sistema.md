@@ -1736,6 +1736,7 @@ A separação entre **Almoxarife** e **Gestor** é intencional e é o desenho de
 | Cancelar não conformidade (encerrar a cobrança da execução de um documento decidido) | ● | – | – | – | – | – | ● | – |
 | Reservar | ● | ● | – | ● | ● | – | – | – |
 | Reservar para outra OS | ● | – | – | – | – | ● | – | – |
+| Ajustar a separação (passar a reserva da chegada de uma OS ou departamento para outro destino do mesmo item) | ● | ● | – | – | – | – | – | – |
 | Liberar a reserva de uma requisição que não foi você que pediu | ● | ● | – | – | – | – | – | – |
 | Inventariar | ● | ● | – | – | – | ● | – | – |
 | Gerenciar reposição e compras (sugestões, gerar/vincular/cancelar solicitação, verificar mínimos, contexto do material) | ● | – | ● | – | – | ● | – | – |
@@ -3230,9 +3231,19 @@ departamento (a entrega para uma requisição sem OS nem projeto seria recusada 
 **A reserva do departamento** aparece na tela **Reservas** com origem *MANUAL* e destino *"Departamento ⟨nome⟩"*, com o recebimento
 embaixo (9.5), **sem validade** (não vence, mesmo com a validade padrão ligada — 9.7), no nome de quem processou a nota; no extrato do
 material, com o motivo *"Compra para o departamento ⟨nome⟩"*. Como toda reserva, tira o material do **disponível** (9.1). Ela sai por
-**Liberar** (9.6 — quem tem **Reservar** libera), e não pode ter o destino trocado (9.5). Por enquanto a requisição do departamento **não
-converte** a reserva do departamento na aprovação: ela leva o que chega enquanto espera (passo 2), e a reserva do departamento que já existe
-conta, para ela, como material preso — libere-a em **Reservas** para que a requisição a use.
+**Liberar** (9.6 — quem tem **Reservar** libera), passa para outro destino do item por **Ajustar** (9.5b), e não pode ter o destino trocado por
+**Transferir** (9.5).
+
+**A requisição do departamento usa a reserva do departamento.** Ao ser **aprovada** (qualquer das formas de aprovação), a requisição cujo
+campo **Departamento** é o da reserva (sem diferença de maiúscula, acento e espaços) usa primeiro as reservas desse departamento do
+material, das mais antigas para as mais novas, até o que falta ao item; só o que faltar depois disso sai do estoque livre. A reserva usada
+sai da lista de ativas com o motivo *"Convertida na reserva da requisição ⟨número⟩"*, e o extrato registra *"Reserva do departamento ⟨nome⟩
+convertida na requisição ⟨número⟩"*. A requisição de outro departamento (ou sem departamento) não toca a reserva. A requisição que tem
+**OS e departamento** usa primeiro a reserva da OS (9.3e), depois a do departamento. O departamento desativado depois de a requisição ser
+criada não impede: vale o nome gravado na requisição. Se a aprovação não se completar, o que foi usado volta a ser reserva do
+departamento (mesmo nome, mesma nota, sem validade). A reserva do departamento sobre lote bloqueado é contada como da própria requisição:
+as peças boas que estão livres são reservadas para ela. Depois de usada, a reserva é da requisição: **cancelar** a requisição devolve o
+material ao estoque livre, não ao departamento.
 
 **O que não é dividido.** O item que passa por **inspeção** na chegada (ou é liberado por uma não conformidade) não segue a divisão: o que
 a inspeção aprova vai como na compra comum (9.3c — para a OS do pedido, se ele tiver uma aberta, senão para a fila). O item sem divisão na
@@ -3294,8 +3305,54 @@ de nota, só *"Recebimento ⟨REC⟩"*). É a nota cujo estorno solta essa reser
 - **Reserva do departamento não se transfere** → *"A reserva ⟨id⟩ é do departamento ⟨nome⟩ e não pode ser transferida para outra OS ou projeto — libere-a para voltar ao estoque."* (9.3f). Na tela, o ícone de setas nem aparece nessas linhas. Também vem antes da de status.
 - **Só reserva ATIVA** pode ser transferida → *"Somente reserva ATIVA pode ser transferida (status atual: CONSUMIDA)"*. Liberada e Expirada já devolveram o saldo (transferir daria a impressão de que o novo projeto tem material separado); Consumida é fato passado — reescrever o dono falsificaria o consumo já registrado.
 - É preciso informar ao menos um destino → *"Informe ao menos um destino: projeto_id, os_id, os_referencia ou cliente_id"*.
+- **Reserva da OS que veio da divisão do pedido** (9.3f) não se transfere → *"A reserva ⟨id⟩ é da OS ⟨número⟩ pela divisão do pedido de compra — use Ajustar para passá-la a outro destino do item."* Para mudar o destino dela existe **Ajustar** (9.5b). A reserva da OS de uma compra sem divisão continua se transferindo.
 - Exige o perfil **reservar para outra OS** (Administrador e Gestor), mais restrito que o de reservar.
 - A troca fica na auditoria, com o destino antigo e o novo.
+
+### 9.5b Ajustar a separação de um item dividido
+
+A reserva que a chegada criou para uma **OS** ou para um **departamento** (9.3e, 9.3f) tem, na tela **Reservas**, o ícone de setas em
+círculo (**Ajustar**). Ele passa parte da reserva — ou toda — para **outro destino do mesmo item do pedido**, ou a devolve ao estoque. É o
+caso da chegada parcial que foi toda para a OS, quando a Pintura precisa antes; ou da OS adiada cujo material o departamento pode usar.
+
+A janela mostra o material, o saldo e o destino atual, e pede:
+
+- **Passar para** — as OS e os departamentos da divisão do item do pedido de que a reserva veio (o atual fica de fora) e *Estoque (livre)*.
+  O destino que não pode receber aparece apagado com o motivo ao lado (OS encerrada, departamento desativado, material de cliente para
+  departamento). A reserva da OS de uma compra sem divisão só tem *Estoque (livre)*;
+- **Quantidade** — vem com o saldo inteiro;
+- **Motivo** — obrigatório.
+
+**O que acontece.** A quantidade sai da reserva de origem (que fica com o resto, ou sai da lista de ativas se for tudo, com o motivo
+*"Ajuste da separação: ⟨quantidade⟩ para ⟨destino⟩ — ⟨motivo⟩"*) e:
+
+- **para uma OS ou um departamento** — se há requisição **desse destino** esperando o material (aprovada e ainda sem tudo reservado), ela
+  recebe primeiro, na ordem da fila (9.3b), só com o que pode sair; o resto vira a reserva do destino (*"Compra para a OS ⟨número⟩"* ou
+  *"Compra para o departamento ⟨nome⟩"*, com a observação *"ajuste da separação (reserva ⟨id⟩): ⟨motivo⟩"*), **sem validade** e com a
+  **mesma nota** — o estorno dessa nota solta também a reserva nova. A divisão do item acompanha: a próxima nota do mesmo item do pedido
+  **repõe** o destino que cedeu (o pedido continua mandando). A mensagem de sucesso diz quantas requisições receberam;
+- **para o estoque** — o material volta ao disponível, sem ir para a fila de quem espera (como **Liberar**, 9.6), e a próxima nota não o
+  repõe.
+
+O físico não muda; o reservado do material só cai quando o destino é o estoque. Tudo acontece de uma vez para o material: uma aprovação, uma
+separação ou outra nota ao mesmo tempo esperam o ajuste terminar e não pegam o que estava no meio do caminho.
+
+**Recusas** (nada muda):
+
+- reserva que não veio de uma nota para OS ou departamento (a manual comum, a de requisição) → *"A reserva ⟨id⟩ não veio de uma nota de compra para uma OS ou departamento — use Transferir ou Liberar."*;
+- reserva que já foi usada, liberada ou consumida → *"A reserva ⟨id⟩ não está mais ativa (⟨situação⟩) — atualize a lista."*;
+- sem motivo → *"Informe o motivo do ajuste."*; quantidade vazia, zero ou negativa → *"Informe a quantidade a passar (maior que zero)."*;
+- quantidade acima do saldo → *"A quantidade (⟨q⟩) é maior que a reservada nesta reserva (⟨saldo⟩)."*;
+- o mesmo destino → *"A reserva ⟨id⟩ já é da OS ⟨número⟩ — escolha outro destino."* (ou *"… já é do departamento ⟨nome⟩ …"*);
+- OS ou departamento que não está na divisão do item → *"O destino escolhido não é um dos destinos deste item no pedido de compra — escolha uma OS ou um departamento da divisão, ou o estoque."*;
+- OS de destino encerrada, cancelada ou que não existe mais → *"A OS ⟨número⟩ está encerrada (⟨situação⟩) — não recebe mais reserva."* (vale também se ela encerrar durante o ajuste: a reserva de origem e as requisições da OS ficam como estavam);
+- departamento de destino desativado → *"O departamento ⟨nome⟩ está desativado — não recebe mais reserva."*;
+- material de cliente para departamento → *"O material ⟨código⟩ é de cliente — não pode ficar reservado para um departamento."*; para uma OS de outro cliente, a recusa da regra do dono (16.4);
+- nota com o mesmo material em duas linhas do pedido: passar mais do que veio da linha que tem o destino → *"Só ⟨x⟩ desta reserva veio de itens que têm ⟨a OS n | o departamento X⟩ na divisão do pedido — passe no máximo ⟨x⟩."*;
+- livre do material abaixo de zero (há mais material separado para requisições do que livre) → *"O livre do material ⟨código⟩ está negativo (⟨x⟩): há mais material separado para requisições do que livre — entregue ou devolva o separado antes de ajustar."*
+
+Exige o perfil **ajustar a separação** (Administrador e Almoxarife); os outros perfis são barrados antes de a janela abrir. O ajuste fica na
+auditoria da reserva, com o destino antigo, o novo, a quantidade, a reserva criada, as requisições atendidas e o motivo.
 
 ### 9.6 Liberação
 
@@ -8713,7 +8770,7 @@ A tela **Almoxarifado → Alertas** reúne, num lugar só, as condições que o 
 | Quarentena parada | item de recebimento com quantidade retida em inspeção cujo recebimento é mais velho que a janela configurada. **Atenção:** o relógio é a data do recebimento — uma nota que demorou a ser processada dispara o alerta logo no início da quarentena real |
 | Materiais sem endereço | material ativo sem localização padrão e sem nenhum saldo endereçado — **material de cliente conta**, porque endereçá-lo é trabalho do almoxarife (mesma régua do relatório de mesmo nome) |
 | Requisição atrasada | requisição ativa, em qualquer status em que ainda possa ser atendida, com a data de necessidade **anterior a hoje** (horário de Brasília: a de prazo hoje só aparece no dia seguinte) — só entra quem **preencheu** a data de necessidade |
-| Reserva parada | reserva ativa criada há mais dias que a janela configurada, ou com a data de expiração **anterior a hoje** (horário de Brasília — a mesma régua da expiração, 9.7) |
+| Reserva parada | reserva ativa criada há mais dias que a janela configurada, ou com a data de expiração **anterior a hoje** (horário de Brasília — a mesma régua da expiração, 9.7); a notificação da reserva do departamento (9.3f) diz de qual departamento ela é |
 | Separado aguardando retirada | requisição ativa em *Pronta p/ Retirada* cuja **última liberação para retirada** foi há **mais** dias que a janela configurada (padrão **3**, dias corridos — liberada há 3 dias e 1 hora entra, há 2 dias e 23 horas não). Uma linha por requisição, a mais antiga primeiro, com **Requisição**, **Solicitante**, **Setor**, **OS**, **Itens na caixa** (os itens com material separado e ainda não entregue — a mesma conta do botão **Liberar para Retirada**; item já todo entregue numa rodada anterior não conta), **Liberada em** e **Dias** (dias completos). Sai do cartão quando a requisição deixa de estar pronta: entregue (inteira ou em parte — a entrega parcial a leva a *Parcialmente Atendida*, que não é cobrada por este cartão, mesmo com material ainda na caixa), **Devolver à prateleira** (volta a *Em Separação*) ou excluída. Liberada de novo, o relógio recomeça da nova liberação. As requisições que já estavam prontas quando este alerta passou a existir contam a partir da liberação registrada na trilha de auditoria ou, sem ela, da última alteração da requisição (o alerta pode chegar depois, nunca antes) |
 | Material reprovado | inspeção de recebimento com quantidade reprovada, dentro da janela de eventos, **e cujo material ainda não saiu de fato para o fornecedor**. A inspeção some do cartão quando alguém registra a execução de uma não conformidade decidida *Devolver ao fornecedor* **e a baixa acontece** (15b.4-ter) — o cartão mede material movido, não intenção registrada. Se a execução foi registrada **sem mover saldo** (qualquer uma das frases que terminam em "sem mover saldo"), a linha **continua** aqui, porque o material continua no galpão |
 | Divergência de recebimento | item cuja quantidade recebida difere da esperada, dentro da janela de eventos, **e que ainda não virou não conformidade** (15b.7). **Quem produz esse número é o campo "Qtd. conferida"** do painel do recebimento (14.2b) — digitar uma quantidade diferente da esperada e salvar a conferência é o gesto que cria a divergência; a entrada fiscal, quando altera a quantidade, também. Como a não conformidade nasce no mesmo instante, este cartão tende a ficar **vazio** na operação normal: ver item aqui significa que o documento **não foi aberto** |

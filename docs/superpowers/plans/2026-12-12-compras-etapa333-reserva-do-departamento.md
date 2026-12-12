@@ -146,24 +146,123 @@ As conferências (2), (5), (8), (9), (10) são feitas **dentro** da seção da t
 
 ## Tasks (sort topológico)
 
-- [ ] **T1 (tronco)** — (a) conversão na aprovação. `reservaDoSetor`: `chaveDoSetor` (movida de `reservaChegadaService`, que passa a usar a
+- [x] **T1 (tronco)** (`c4c10b35`) — (a) conversão na aprovação. `reservaDoSetor`: `chaveDoSetor` (movida de `reservaChegadaService`, que passa a usar a
   daqui), `reservasDoSetorParaRequisicao(db, materialId, departamento)`. `requisitionService`: lista própria = OS (se da OS) + departamento
   (se tem departamento); `converterReservasProprias` (pelos dois; `converterReservasDaOs` vira o caso só-OS); `recriarPedaco` despacha por
   `setor_destino`; `setor_convertida` no retorno; abono com o total próprio. Teste novo `reservaDoSetorNaAprovacao.api.test.js`
   (RN-333.01 a .08; pela rota `/aprovar`, pela automática e pelo serviço `desfazerReservas`).
-- [ ] **T2 (tronco)** — (b) ajuste. `permissions.js` (`ajustar_separacao`); `services/almoxarifado/ajusteDaSeparacao.js`
+- [x] **T2 (tronco)** (`c4c10b35`) — (b) ajuste. `permissions.js` (`ajustar_separacao`); `services/almoxarifado/ajusteDaSeparacao.js`
   (`destinosDoAjuste`, `ajustarDestino`, gancho `module.exports.depoisDeLiberarAOrigem` para o teste de corrida); `partesDaDivisao` soma
   por chave; rotas em `extended.js`; `permissaoErro.js` do client (rótulo da ação). Teste novo `ajusteDaSeparacao.api.test.js` (RN-333.10 a
   .18, cada literal; corrida com gancho no molde do CLAUDE.md — o gesto concorrente disparado do contexto do teste).
-- [ ] **T3 (galho, depois da T2)** — tela `ReservasAlmoxarifado.js` (botão Ajustar + janela) + testes no `ReservasAlmoxarifado.test.js`.
-- [ ] **T4 (integração, no arquivo da T2)** — pedido dividido OS 6 / Pintura 4 → nota de 10 → ajuste 2 Pintura→OS → requisição da Pintura
+- [x] **T3 (galho, depois da T2)** (`c4c10b35`) — tela `ReservasAlmoxarifado.js` (botão Ajustar + janela) + testes no `ReservasAlmoxarifado.test.js`.
+- [x] **T4 (integração, no arquivo da T2)** (`c4c10b35`) — pedido dividido OS 6 / Pintura 4 → nota de 10 → ajuste 2 Pintura→OS → requisição da Pintura
   (3) aprovada converte 2 e espera 1 → nota 2 da mesma linha repõe a Pintura → estorno da nota 1 solta o que é dela (inclusive a reserva
   nova da OS) — pela rota de ponta a ponta.
-- [ ] **T5** — alerta *Reserva parada* com a linha *Departamento* (RN-333.20) + teste.
-- [ ] **T6** — controles positivos (cópia + md5), revisão adversarial (Fase 5, agente fresco), fechamento.
+- [x] **T5** (`c4c10b35`) — alerta *Reserva parada* com a linha *Departamento* (RN-333.20) + teste.
+- [x] **T6** (`c4c10b35`, `6c27420b`) — controles positivos (cópia + md5), revisão adversarial (Fase 5, agente fresco), fechamento.
 
 ## Pontos de atenção
 
 - `jaDaNotaPorDestino` (retomada) conta a reserva nova do ajuste pela movimentação RESERVA dela, e a origem pela RESERVA original — com a
   parte somada por chave (RN-333.14) a retomada depois de um ajuste não reserva de novo (limite: a retomada só existe chamando o serviço).
 - A conversão para requisição de OS e departamento: o abono 205 com reservas próprias só muda a conta quando há departamento.
+
+## Execução (12/12/2026)
+
+- **T6** feita: controles positivos abaixo; revisão adversarial da Fase 5 (agente fresco, com sondas executadas); fechamento.
+- **Commits:** código e testes `c4c10b35`; revisão final (Fase 5) `6c27420b`; fechamento (este documento, novidades, manual, specs) no
+  commit seguinte.
+- **Divergências do plano:**
+  - O controle S6 (`temProprias = daOs`) ficou verde de início: a criação de requisição exige OS, então `daOs` era sempre verdadeiro nos
+    cenários. Acrescentado o cenário da requisição **antiga** sem OS (OS apagada no banco) — aí S6 cai.
+  - A soma das partes iguais do mesmo destino em `partesDaDivisao` (RN-333.14, defensiva) **não tem teste que a derrube** (controle A9
+    verde): `jaDaNotaPorDestino` conta as RESERVAs originais, e a retomada dá o mesmo com ou sem a soma. Mantida e declarada (B137).
+  - A Fase 5 achou dois defeitos reais no ajuste (abaixo) que o plano não previa: a fila do destino não era desfeita na falha, e o item
+    já estornado da nota recebia o −q/+q.
+
+### Controles positivos (cópia + md5; todos restaurados com o md5 pós-conserto)
+
+| Sabotagem | Caiu |
+|---|---|
+| S1 sem a lista do departamento na conversão | 11 de reservaDoSetorNaAprovacao |
+| S2 comparação exata do nome | RN-333.01 (caixa/acento) |
+| S3 sem a OS primeiro | RN-333.03 |
+| S4 `recriarPedaco` sempre como OS | os dois RN-333.04 |
+| S5 abono sem a reserva do departamento | RN-333.06 |
+| S6 `temProprias = daOs` | RN-333.01 (requisição antiga sem OS) |
+| S7 `ORDER BY id DESC` | RN-333.01 (mais antigas primeiro) |
+| S8 sem a linha *Departamento* no alerta | RN-333.20 |
+| A1 sem a trava no ajuste | RN-333.21 ×2 + RN-333.18 |
+| A2 sem a fila do destino | RN-333.21 ×2 |
+| A3 sem `moverAParte` | 4 (estorno, nota seguinte, A3, T4) |
+| A4 sem o teto da parte | (12) |
+| A5 sem a conferência do livre | (11) |
+| A6 sem reler a origem | Fase 2 A7 |
+| A7 sem `soltarSeOsFechou` | RN-333.16 |
+| A8 `recriarOrigem` inerte | RN-333.16 ×2 |
+| A9 sem a soma em `partesDaDivisao` | **nenhum** (declarado acima) |
+| A10 sem a recusa no Transferir | RN-333.22 |
+| A11 permissão `reservar` no lugar de `ajustar_separacao` | RN-333.10 |
+| F1 `ajustavel` sempre falso (tela) | os 4 da tela |
+| F2 `os_id` como texto no corpo (tela) | 1 da tela |
+| F3 opção indisponível habilitada (tela) | 1 da tela |
+| C1 `desfazerFila` inerte (Fase 5) | os dois do achado 1 |
+| C2 sem o filtro do item estornado | achado 2 |
+| C3 saldo antigo na resposta | achado 3 |
+| C4 sem a conferência da OS depois da fila | achado 1 (a fila leva tudo) |
+| C5 `reservasDoSetorParaRequisicao` vazia | automática e `/aprovar-valor` (e mais 12) |
+
+### Revisão da Fase 5 (agente fresco, sondas executadas) — real × ruído
+
+- **Real 1 — feito (`6c27420b`):** a OS do destino encerra no meio com a requisição dela esperando: o ajuste respondia 400, mas a fila
+  ficava com 3 da Pintura, sem auditoria e sem a parte acompanhar. Agora a fila é desfeita e tudo volta à origem; a OS é conferida de novo
+  depois da fila (quando a fila leva tudo não há reserva nova para o `soltarSeOsFechou`). O mesmo desfazer na falha da reserva nova.
+- **Real 2 — feito (`6c27420b`):** dois itens do mesmo material na nota, o A estornado: o −q/+q ia ao item morto e o estorno do B era
+  recusado. `itensDaOrigem` ignora o item com a entrada estornada (`estornoConcluidoSql`).
+- **Menor — feito:** `reserva_origem.saldo` respondia o saldo antigo com status LIBERADA; agora 0.
+- **Falta de teste — feita:** a aprovação automática e o `/aprovar-valor` convertem a reserva do departamento (a sonda mostrou que
+  convertiam; faltava o teste).
+- **Sustentou (sondas):** decimais (0,1 ×3 até zerar e estorno, final 0/0), ajustes encadeados ida e volta com estorno, trava sem
+  aninhamento, estorno com a parte somada, abono do lote impedido, a corrida e o (12).
+- **Ruído:** o alerta usa `res.*` (a linha nova aparece); a ordem das recusas (3)/(4)/(7) antes de (2) é a do contrato; o 403 está coberto.
+
+### Testes medidos (por arquivo, máquina com pouca memória)
+
+- `reservaDoSetorNaAprovacao` **17/17**, `ajusteDaSeparacao` **27/27** (depois da Fase 5).
+- Vizinhos (46 arquivos, antes da Fase 5, todos exit 0): recebimentoItemDividido 25, recebimentoPedidoOs 23, recebimentoComOs 31,
+  requisicaoOsIdCasaReservaDaOs 10, loteImpedidoAprovacao 12, recebimentoReservaChegada* (23, 5, 14, 11), estorno* (12, 28, 4, 9, 6, 19),
+  reservaLiberar* (13, 22), reservaTransferenciaExpiracao 15, reservaIdSoEmSaida 11, minhasPermissoes 12, alertaCentral 5,
+  requisicaoAprovacao 14, aprovacaoEsperaTrava 9, pedidoReabreNoEstorno 36, coordenadaGuardadaMigracao 6, saidaAvulsa* (4, 19) e os demais.
+- `npm run test:almoxarifado` **44/44**. Tela: `ReservasAlmoxarifado.test.js` **54/54** (`--maxWorkers=2`).
+- **Não rodados aqui (por ordem do orquestrador):** a suíte inteira `test:api` e o `build` do client.
+- **Estimado × gasto** (Passo 7¼): o item 5 da estimativa de 12/12 estava estimado em 2h; o fechamento com `horas.js` fica com quem
+  orquestra a fila (a estimativa já estava feita e não foi refeita).
+
+### Retro em 4 números
+
+- Regras RN-333.01 a .22 → 44 testes de servidor (17 + 27) + 4 de tela.
+- 27 sabotagens; 1 verde declarada (A9).
+- Fase 2: 3 achados de trava reais + 4 importantes; Fase 5: 2 reais + 1 menor + 1 falta de teste.
+- 0 rodadas de conserto repetidas no mesmo teste.
+
+## Próxima tarefa detalhada
+
+O item 5 era o último da estimativa de 12/12 (respostas do Compras). A RN-PC.18 continua 🟡 por três pendências registradas (B136/B137);
+a de maior valor, e a próxima:
+
+**A inspeção e a não conformidade de item dividido seguirem a divisão.** Hoje, a nota cujo item passa por inspeção não é dividida: o
+que a inspeção aprova (ou a NC aceita) vai pela `reservarLiberacaoParaQuemEspera` (`reservaChegadaService.js`, ~l. 875; rótulos
+`rotulosDaLiberacao`) para a OS do cabeçalho do pedido ou para a fila geral, e `partesDaDivisao` (~l. 578) não grava parte para ela ("as
+com inspeção nunca gravam").
+- **O que fazer:** na liberação da inspeção/NC, se o item do recebimento tem `pedido_item_id` com destinos em
+  `itens_pedido_compra_destinos`, usar o mesmo plano da chegada (`partesDaDivisao` + `distribuirDividido`, ~l. 764) com o `teto` = a
+  quantidade liberada, sob a mesma trava (a liberação já roda sob `naTravaDoMaterial` — 91), gravando a parte em
+  `recebimento_itens_destinos_almoxarifado`; o `dado` da nota seguinte passa a contar as notas inspecionadas (hoje as exclui).
+- **Pontos de atenção:** a liberação pode ser parcial (várias liberações da mesma inspeção — cada uma preenche o que falta, como a nota
+  parcial); a NC que aceita depois de parte já liberada; o estorno da entrada inspecionada (`liberarParaEstorno` ~l. 1218 e a cota por
+  chave da 332) precisa achar a reserva do departamento criada na liberação; o ajuste da separação (esta etapa) passa a valer para essas
+  reservas sem mudança (a marca da nota é a mesma).
+- **Já pronto, não reabrir:** a reserva do departamento (332), a conversão na aprovação e o ajuste (333), a recusa do Transferir.
+- **Depois:** liberar o lote converter a reserva do departamento e a da OS de destino (`converterReservaDaOsNoLoteLiberado`, ~l. 974);
+  o estorno da nota depois da conversão (limite compartilhado com a OS desde a 171).

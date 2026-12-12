@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 332 concluída (item 4 da estimativa de 12/12):** o **recebimento do item
+> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 333 concluída (item 5 da estimativa de 12/12, o último dela):** a **requisição do
+> departamento usa a reserva do departamento** na aprovação, e o Almoxarifado **ajusta a separação** de um item dividido (tela Reservas →
+> **Ajustar**: passa a quantidade de uma OS para um departamento, ou o contrário, ou para o estoque, com motivo) (B137). Próximo: a
+> inspeção e a não conformidade de item dividido seguirem a divisão (pendência da B136; mapa do Compras, linhas 43 e 44). Antes: **2026-12-12 — Etapa 332 concluída (item 4 da estimativa de 12/12):** o **recebimento do item
 > dividido** reparte o que chega: a parte de cada OS fica com a OS, a de cada departamento vira a **reserva do departamento** (nova; a
 > requisição do departamento que já esperava leva primeiro) e o resto fica livre para a fila (B136). Próximo: item 5 da estimativa de 12/12
 > (a requisição do departamento usa a reserva do departamento; o Almoxarifado ajusta a separação entre destinos). Antes: **2026-12-12 — Etapa 331 concluída (item 3 da estimativa de 12/12):** tela nova **Compras →
@@ -1143,6 +1146,37 @@
   (como já pode a da OS); o alerta "Reserva parada" vai aparecer para ela depois de 30 dias (como para a da OS). **Reversível:** tirar o
   desvio `divisao.has(materialId)` em `reservarChegadaParaQuemEspera` volta ao comportamento anterior; as reservas criadas se liberam pela
   tela; a tabela nova só é lida pela chegada e pelo estorno. `44ae2851`, revisão final `a52a84c8`.
+- **B137 — 12/12/2026 (Etapa 333): a requisição do departamento usa a reserva do departamento, e o ajuste da separação — o que foi
+  escolhido.** (a) **Aprovação:** a requisição cujo **Departamento** casa com o da reserva (sem diferença de maiúscula, acento e espaços —
+  a mesma régua da chegada) converte a reserva do departamento, no molde da OS: as mais antigas primeiro, **OS antes do departamento** (a
+  requisição com os dois), o que não foi usado volta como reserva do departamento (mesmo nome, mesma nota, sem prazo); nas três portas de
+  aprovação, dentro da mesma trava. Descartado: converter só por departamento **ativo** (o nome gravado na requisição vale — desativar o
+  departamento depois não deve prender o material da requisição que já existe). (b) **Ajuste da separação** (tela Reservas → **Ajustar**):
+  (1) **perfil novo** *ajustar a separação* = **Administrador e Almoxarife** — descartado reaproveitar *reservar para outra OS*
+  (Administrador e Gestor): deixava de fora o almoxarife, que é quem separa; descartado *reservar* (Requisitante e Engenharia também
+  reservam); (2) só a reserva **que a chegada criou** para uma OS ou um departamento se ajusta (MANUAL com a marca da nota); a manual
+  comum e a de requisição são recusadas com o caminho (Transferir ou Liberar); (3) os destinos possíveis são **os da divisão do mesmo item
+  do pedido** e o estoque — descartado deixar qualquer OS/departamento (aí o ajuste viraria uma transferência sem a regra do pedido, e o
+  estorno da nota não acharia a reserva); (4) **a fila do destino leva primeiro** (achado da revisão do plano: a requisição do destino já
+  aprovada não tem outro caminho para receber — a conversão só acontece na aprovação); (5) **para o estoque só libera** (não distribui à
+  fila, não mexe na parte gravada — como Liberar; descartado: distribuir, que faria o ajuste escolher quem leva sem que o almoxarife veja);
+  (6) **a parte gravada do item acompanha** o ajuste (−q na origem, +q no destino, item a item, até a parte de cada item), para o estorno da
+  nota soltar também a reserva nova e a próxima nota **repor** o destino que cedeu — descartado: não mexer na parte (o estorno não acharia a
+  reserva nova; a próxima nota mandaria de novo para quem já recebeu); por isso a recusa *"Só ⟨x⟩ desta reserva veio de itens que têm ⟨…⟩"*
+  quando a nota tem o mesmo material em duas linhas do pedido; (7) **livre negativo recusa antes de soltar** (achado da revisão do plano: a
+  reserva nova seria recusada e a recriação da origem também — a origem sumia); (8) **Transferir** a reserva da OS que veio da divisão passa
+  a ser recusado (use Ajustar): trocar a OS por fora deixava o estorno sem achá-la — descartado: atualizar a parte gravada na
+  transferência (Transferir não sabe de item nem de divisão); a reserva da OS de compra **sem** divisão continua se transferindo;
+  (9) auditoria `AJUSTE_DESTINO` com de/para, quantidade, reserva criada, requisições atendidas e o motivo. **Pendências tratadas:** o alerta
+  *Reserva parada* da reserva do departamento ganhou a linha *Departamento* (barato, feito); a **saída avulsa** que cita a reserva do
+  departamento continua consumindo-a, como a da OS (a tela Movimentações não oferece citar reserva — é só integração; mexer só no
+  departamento faria as duas regras divergirem). **Fica para depois:** o **estorno da nota depois da conversão** (a reserva da requisição não
+  leva a marca da nota — é assim com a da OS desde a 171; o estorno pode ser recusado por falta de disponível); **cancelar** a requisição
+  devolve ao livre, não ao departamento (como a da OS); liberar o **lote bloqueado** não converte a reserva do departamento nem a da OS de um
+  destino (só a da OS do cabeçalho, 230); a soma das partes iguais do mesmo destino na divisão (`partesDaDivisao`) é defensiva e **não tem
+  teste que a derrube** (a conta da nota seguinte dá o mesmo com ou sem ela). **Reversível:** tirar `reservasDoSetorParaRequisicao` de
+  `reservasPropriasParaRequisicao` volta a aprovação ao comportamento da 332; tirar a rota `ajustar-destino` e o botão some o ajuste (as
+  reservas criadas se liberam pela tela). `c4c10b35`; revisão final `6c27420b` (o ajuste que falha depois de a fila do destino levar algo desfaz também a fila; o item da nota já estornado não recebe o −q/+q da parte).
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1351,6 +1385,82 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 333 — A requisição do departamento usa a reserva do departamento, e o Almoxarifado ajusta a separação (2026-12-12)
+
+**Em uma frase.** A reserva que a chegada do item dividido criou para um departamento (Etapa 332) agora **serve** a esse departamento: a
+requisição dele, ao ser aprovada, usa primeiro essa reserva; e o Almoxarifado pode **ajustar a separação na mão** — passar parte da reserva
+de uma OS para um departamento (ou o contrário, ou para outra OS do mesmo item, ou devolver ao estoque), com motivo e registro.
+
+### O que há de novo (visível para o usuário)
+- **Aprovar** a requisição do departamento *Pintura* usa a reserva *"Departamento Pintura"* do material (as mais antigas primeiro) antes do
+  estoque livre, como a requisição da OS já usava a reserva da OS. A requisição com OS **e** departamento usa primeiro a da OS.
+- **Almoxarifado → Reservas**: nas reservas que a chegada criou para uma OS ou um departamento, um botão novo **Ajustar** (setas em
+  círculo). A janela mostra o saldo, **Passar para** (as OS e os departamentos do mesmo item do pedido, e *Estoque (livre)*; o destino que
+  não pode receber aparece apagado com o motivo), **Quantidade** (vem com o saldo) e **Motivo**.
+- Se a OS ou o departamento de destino tem requisição **esperando** o material, ela recebe primeiro (*"Separação ajustada! 1 requisição
+  recebeu o material."*); o resto vira a reserva do destino.
+- O alerta *Reserva parada* da reserva do departamento diz de qual departamento é.
+
+### Por baixo do capô
+- O ajuste solta a quantidade da reserva de origem e cria a do destino com a **mesma nota** — tudo dentro do mesmo bloqueio por material que
+  a aprovação e a chegada usam, então uma aprovação ao mesmo tempo não pega o que estava "no meio do caminho".
+- A divisão gravada do item acompanha o ajuste: o **estorno da nota** solta também a reserva que o ajuste criou, e a **nota seguinte** do
+  mesmo item repõe o destino que cedeu (o pedido continua mandando).
+- Para o estoque, o ajuste só devolve ao livre (como **Liberar**): não entrega à fila e a nota seguinte não repõe.
+- **Transferir** a reserva da OS que veio da divisão do pedido passa a ser recusado (use **Ajustar**): trocar a OS por fora deixava o estorno
+  da nota sem achá-la.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| A reserva do departamento contava como material preso para a própria requisição do departamento | A requisição do departamento usa a reserva do departamento na aprovação |
+| Mudar a separação de um item dividido: liberar e torcer para a fila acertar | **Ajustar**: passa a quantidade de um destino a outro do mesmo item, com motivo |
+| A requisição da OS aprovada antes não recebia o que o almoxarife soltava para a OS | Recebe primeiro, no ajuste |
+| Transferir a reserva da OS da divisão trocava a OS e o estorno da nota não a achava | Recusado, com o caminho (Ajustar) |
+
+### As regras, com o cenário exato
+- **Reserva *Departamento Pintura* 10; requisição da Pintura (4) aprovada** → a requisição fica com 4 reservados; a da Pintura com 6.
+  Requisição da *Solda* (ou sem departamento) → não toca a da Pintura (espera, se não há livre).
+- **Pedido OS 3 / Pintura 3, nota de 6; requisição da OS e da Pintura (5)** → usa os 3 da OS e 2 da Pintura (fica 1).
+- **Ajustar a reserva da Pintura (4): Passar para a OS do item, 2, motivo "a OS precisa antes"** → Pintura 2, OS +2; na reserva da Pintura
+  fica o motivo *"Ajuste da separação: 2 para a OS ⟨n⟩ — a OS precisa antes"*.
+- **Requisição da Pintura aprovada com 4 de 6 (espera 2); ajustar a da OS, 3 para a Pintura** → a requisição recebe 2 (fica Totalmente
+  Reservada) e 1 vira reserva da Pintura.
+- Recusas (mensagens literais):
+  - quantidade acima do saldo → *"A quantidade (4,5) é maior que a reservada nesta reserva (4)."*
+  - sem motivo → *"Informe o motivo do ajuste."*; quantidade vazia ou zero → *"Informe a quantidade a passar (maior que zero)."*
+  - destino igual → *"A reserva ⟨id⟩ já é do departamento Pintura — escolha outro destino."*
+  - OS ou departamento fora do item → *"O destino escolhido não é um dos destinos deste item no pedido de compra — escolha uma OS ou um
+    departamento da divisão, ou o estoque."*
+  - OS do destino encerrada → *"A OS ⟨n⟩ está encerrada (⟨situação⟩) — não recebe mais reserva."*
+  - departamento desativado → *"O departamento ⟨nome⟩ está desativado — não recebe mais reserva."*
+  - material de cliente para departamento → *"O material ⟨código⟩ é de cliente — não pode ficar reservado para um departamento."*
+  - reserva já usada (convertida, liberada, consumida) → *"A reserva ⟨id⟩ não está mais ativa (⟨status⟩) — atualize a lista."*
+  - reserva que não veio de uma nota para OS/departamento (manual comum, de requisição) → *"A reserva ⟨id⟩ não veio de uma nota de compra
+    para uma OS ou departamento — use Transferir ou Liberar."*
+  - item com duas linhas: passar mais do que veio da linha que tem o destino → *"Só ⟨x⟩ desta reserva veio de itens que têm ⟨destino⟩ na
+    divisão do pedido — passe no máximo ⟨x⟩."*
+  - livre do material negativo (material separado de outras requisições acima do livre) → *"O livre do material ⟨código⟩ está negativo
+    (⟨x⟩): há mais material separado para requisições do que livre — entregue ou devolva o separado antes de ajustar."*
+  - **Transferir** a reserva da OS da divisão → *"A reserva ⟨id⟩ é da OS ⟨n⟩ pela divisão do pedido de compra — use Ajustar para
+    passá-la a outro destino do item."*
+- Quem ajusta: **Administrador** e **Almoxarife** (os outros perfis: a tela barra antes de abrir; o servidor responde 403).
+
+### Roteiro de teste manual (clicável)
+1. Monte o cenário da Etapa 332: pedido com um item de 10 dividido em uma OS aberta 6 e *Pintura* 4; receba e processe a nota de 10.
+2. **Almoxarifado → Reservas**: a reserva *"Departamento Pintura"* (4) tem o botão **Ajustar**. Clique: *Passar para* lista a OS e *Estoque
+   (livre)*. Escolha a OS, quantidade 2, motivo "teste" → **Ajustar** → a da Pintura fica 2 e a OS ganha uma reserva de 2.
+3. Tente de novo com quantidade 5 → a mensagem *"A quantidade (5) é maior que a reservada nesta reserva (2)."*
+4. **Requisições → Nova**: departamento *Pintura*, o material, 2; aprove → ela fica **Totalmente Reservada** e a reserva da Pintura some da
+   lista de ativas (foi usada).
+
+### O que a etapa NÃO cobre
+- O **estorno da nota depois que a requisição usou a reserva** do departamento: a reserva da requisição não leva a marca da nota (como a da OS
+  desde sempre), e o estorno pode ser recusado por falta de disponível — B137 (limite).
+- **Cancelar** a requisição que usou a reserva do departamento devolve o material ao **estoque livre**, não ao departamento (como a da OS).
+- Liberar um **lote bloqueado** não passa sozinha a reserva do departamento (nem a da OS de um destino) para a requisição dele — B136.
+- Inspeção e não conformidade de item dividido continuam sem seguir a divisão — B136.
 
 ## Etapa 332 — O recebimento do item dividido: OS primeiro, depois departamento, depois estoque (2026-12-12)
 

@@ -15,8 +15,9 @@
 > Na Etapa 330 (12/12/2026): **item 19, unidade de compra (kg, pç, m) e peso total** (RN-PC.19, `3990d6a4`, B134, D-330).
 > Na Etapa 331 (12/12/2026): **tela Compras → Departamentos** (RN-PC.20, `f63694f1`, B135).
 > Na Etapa 332 (12/12/2026): **item 18, 1ª parte — o recebimento do item dividido** (RN-PC.18, `44ae2851`, B136).
-> Falta: item 18, 2ª parte (a requisição do departamento usa a reserva do departamento; o ajuste manual entre destinos — item 5 da estimativa
-> de 12/12) — a pergunta foi respondida em 12/12/2026 (seção "Respostas de 12/12/2026"); a reaprovação (RN-PC.13b) foi feita na Etapa 329, a unidade de compra (RN-PC.19) na 330 e a tela de departamentos (RN-PC.20) na 331. Estimativa:
+> Na Etapa 333 (12/12/2026): **item 18, 2ª parte — a requisição do departamento usa a reserva do departamento e o ajuste da separação**
+> (RN-PC.18, `c4c10b35`, B137).
+> Falta: a inspeção e a não conformidade de item dividido seguirem a divisão (pendência da RN-PC.18, B136) — a pergunta foi respondida em 12/12/2026 (seção "Respostas de 12/12/2026"); a reaprovação (RN-PC.13b) foi feita na Etapa 329, a unidade de compra (RN-PC.19) na 330 e a tela de departamentos (RN-PC.20) na 331. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -200,8 +201,16 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
     transferir → 400 *"A reserva ⟨id⟩ é do departamento ⟨nome⟩ e não pode ser transferida para outra OS ou projeto — libere-a para voltar ao
     estoque."*. Além desta RN (B136): a requisição do departamento que já esperava leva antes da reserva; a OS de um destino que encerra devolve
     à fila geral. Plano: `docs/superpowers/plans/2026-12-12-compras-etapa332-recebimento-do-item-dividido.md`.
-  - [ ] **2ª parte (item 5 da estimativa de 12/12):** a requisição do departamento converte a reserva do departamento na aprovação; o
-    Almoxarifado ajusta a separação (passa quantidade reservada de um destino a outro do mesmo item). Não feita: etapa seguinte.
+  - [x] **2ª parte — Etapa 333 (`c4c10b35`, revisão final `6c27420b`, 12/12/2026, B137 no Compras, B1710 no Almoxarifado):** (a) a requisição do departamento
+    converte a reserva do departamento na aprovação (as três portas; casa pelo nome sem caixa/acento; mais antigas primeiro; OS antes do
+    departamento; o que não foi usado volta como reserva do departamento; o abono do lote impedido conta as reservas próprias); (b) o
+    Almoxarifado **ajusta a separação** (`POST /api/almoxarifado/reservas/:id/ajustar-destino`, perfil novo `ajustar_separacao` =
+    Administrador e Almoxarife; tela Reservas → **Ajustar**): passa quantidade da reserva da chegada (OS ou departamento) para outro destino
+    da divisão do mesmo item ou para o estoque, com motivo, auditoria `AJUSTE_DESTINO` e as recusas literais do plano; a fila do destino leva
+    primeiro; a parte gravada do item acompanha (estorno e nota seguinte). Além da RN (B137): Transferir recusa a reserva da OS da divisão;
+    o alerta *Reserva parada* diz o departamento. Plano: `docs/superpowers/plans/2026-12-12-compras-etapa333-reserva-do-departamento.md`.
+    **Não cobre** (B137): o estorno da nota depois da conversão (a reserva da requisição não leva a marca da nota — como a da OS); cancelar a
+    requisição devolve ao livre; liberar o lote não converte a reserva do departamento.
   - [ ] Inspeção e não conformidade de item dividido seguirem a divisão — não feita (B136): liberam como hoje.
 - **RN-PC.19 (unidade de compra):** cada item tem **unidade de compra** (`kg`, `pç` ou `m`), **quantidade** e **preço** nessa unidade, e
   **peso total (kg)** obrigatório. Total do item = quantidade × preço. O documento do fornecedor mostra a unidade de compra e o peso.

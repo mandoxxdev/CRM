@@ -7,6 +7,12 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 
 > ## Onde o desenvolvimento está — 2026-12-10 (Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
 >
+> **12/12/2026: Etapa 333 (Compras) mexeu no Almoxarifado** — a **requisição do departamento** usa, na aprovação, a reserva do departamento
+> (as mais antigas primeiro; a da OS antes, se a requisição tiver as duas); e a tela **Reservas** tem **Ajustar** nas reservas que a chegada
+> criou para uma OS ou um departamento: passa a quantidade para outro destino do mesmo item do pedido, ou para o estoque, com motivo (só
+> Administrador e Almoxarife). Roteiro de teste e mensagens em `docs/compras-novidades-por-etapa.md` (Etapa 333); manual 9.3f e 9.5b.
+> **Próxima:** a inspeção e a não conformidade de item dividido seguirem a divisão (pendência registrada).
+>
 > **12/12/2026: Etapa 332 (Compras) mexeu no Almoxarifado** — o recebimento de um item de pedido **dividido entre destinos** reparte o
 > que chega: a parte de cada OS fica reservada para a OS, a de cada departamento vira a **reserva do departamento** (tela **Reservas**:
 > *"Departamento ⟨nome⟩"*, sem prazo, **Liberar** sim, **Transferir** não) e o resto fica livre para a fila. Roteiro de teste e regras em
