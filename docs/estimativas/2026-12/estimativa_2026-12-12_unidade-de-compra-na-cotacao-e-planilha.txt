@@ -1,0 +1,9 @@
+*Planejamento — unidade de compra no pedido gerado da cotação e da planilha*
+_12/12/2026_
+
+*1. Pedido gerado da cotação ou importado de planilha já nasce com a unidade de compra*
+Hoje o pedido feito a partir de uma cotação ou de uma planilha não diz se cada item é comprado em kg, peça ou metro, e por isso o aviso de unidade diferente no recebimento não aparece para ele. Esses pedidos passam a nascer com a unidade sugerida pelo cadastro do material, e o peso continua sendo pedido ao salvar o pedido na tela.
+Tempo estimado: *1h*
+
+*Total estimado: 1h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
