@@ -135,6 +135,7 @@ negativa); C2 sem o peso → 338-a (literal da barra); C3 saldo no lugar da comp
 - Build (`CI=true`): **NÃO VERIFICADO** — o processo foi interrompido pelo Claude Code por falta de memória na máquina (não é falha do
   build; o log parou antes do fim, sem erro de compilação). Não relançado, por instrução de não reiniciar sob pressão de memória: rodar
   `cd client && CI=true npx react-scripts build` antes do deploy. O Jest completo, que compila os mesmos arquivos, passou.
+  **Atualizado em 12/12/2026, depois do fechamento:** o build foi rodado de novo, sozinho na máquina, e terminou com "Compiled successfully" (HEAD `9f533cee`).
 - **Não rodados:** validation/safealter/sqlite — nada do schema mudou nesta etapa (só um alias num `SELECT`).
 
 ## Retro em 4 números
