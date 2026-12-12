@@ -1027,6 +1027,7 @@ async function decidirEExecutar(db, user, id, atual, insp, previsto, dados, just
         material_id: liberacao.material_id, quantidade: liberacao.quantidade,
         recebimento_id: atual.recebimento_id || insp?.recebimento_id || null,
         lote_id: insp?.lote_id || null, // Etapa 229 (C519, B1509): o lote do item que a NC liberou
+        recebimento_item_id: insp?.recebimento_item_id || null, // Etapa 334 (RN-334.03): a NC que aceita continua a cascata do item
       }, { sobTrava: true, pendencia: reserva.pendencia });
       // Aditivo e SO no caso impedido: as chaves de `liberacao` continuam as de hoje nos outros.
       if (distribuicao && distribuicao.lote_impedido && distribuicao.lote_impedido.codigo) {

@@ -449,6 +449,7 @@ async function decidirInspecaoSobTrava(db, user, itemId, item, calc, reserva) {
       const r = await reservaChegadaService.aposLiberacaoSemFalhar(db, user, {
         origem: 'INSPECAO', documento_id: ins.lastID, documento_numero: null,
         material_id: item.material_id, quantidade: aprovada, recebimento_id: item.recebimento_id,
+        recebimento_item_id: Number(itemId), // Etapa 334 (RN-334.02): o item de pedido dividido segue a divisao
         lote_id: item.lote_id || null,
       }, { sobTrava: true, pendencia: reserva.pendencia });
       if (r && r.lote_impedido) loteImpedido = r.lote_impedido.codigo;

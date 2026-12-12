@@ -578,23 +578,8 @@ const ORDEM_DO_TIPO = { os: 0, setor: 1, estoque: 2 };
 async function partesDaDivisao(db, itens) {
   const linhas = [...new Set(itens.map((it) => it.pedido_item_id).filter((x) => x != null))];
   if (!linhas.length) return new Map();
-  let destinos;
-  try {
-    destinos = await dbAll(db, `SELECT item_id, tipo, os_id, setor, quantidade, ordem, id FROM itens_pedido_compra_destinos
-      WHERE item_id IN (${linhas.map(() => '?').join(',')})`, linhas);
-  } catch (e) {
-    if (!/no such table/i.test(String(e && e.message))) throw e;
-    return new Map();
-  }
-  const porLinha = new Map();
-  for (const d of destinos) {
-    const k = Number(d.item_id);
-    if (!porLinha.has(k)) porLinha.set(k, []);
-    porLinha.get(k).push(d);
-  }
-  for (const lista of porLinha.values()) {
-    lista.sort((a, b) => (ORDEM_DO_TIPO[a.tipo] - ORDEM_DO_TIPO[b.tipo]) || (num(a.ordem) - num(b.ordem)) || (a.id - b.id));
-  }
+  const porLinha = await destinosPorLinha(db, linhas);
+  if (!porLinha) return new Map();
   const planos = new Map();
   const planoDe = (m) => {
     if (!planos.has(m)) planos.set(m, { os: new Map(), setores: new Map(), livre: 0, padrao: 0, dividido: false });
@@ -608,58 +593,129 @@ async function partesDaDivisao(db, itens) {
     plano.dividido = true;
     // Fase 5 (achados 1 e 2): a parte do item por destino e gravada na primeira distribuicao e relida na retomada; a primeira conta
     // preenche o que FALTA a cada destino — a parte dele menos o que as entradas VIVAS da mesma linha ja lhe deram (as com o estorno
-    // CONCLUIDO, `estornoConcluidoSql`, nao contam; as com inspecao nunca gravam, a divisao nao as reparte).
+    // CONCLUIDO, `estornoConcluidoSql`, nao contam). Etapa 334: o item com inspecao grava a parte de cada LIBERACAO (`partesDaLiberacao`)
+    // e passa a contar aqui; ate a 333 dizia "as com inspecao nunca gravam".
     // eslint-disable-next-line no-await-in-loop
     let partes = await dbAll(db, `SELECT tipo, os_id, setor, quantidade FROM recebimento_itens_destinos_almoxarifado
       WHERE recebimento_item_id = ? ORDER BY id`, [it.id]);
     if (!partes.length) {
       // eslint-disable-next-line no-await-in-loop
-      const dados = await dbAll(db, `SELECT rd.destino_id, COALESCE(SUM(rd.quantidade), 0) AS q
-        FROM recebimento_itens_destinos_almoxarifado rd
-        JOIN recebimentos_material_itens_almoxarifado ri ON ri.id = rd.recebimento_item_id
-        LEFT JOIN movimentacoes_almoxarifado mv ON mv.id = ri.movimentacao_entrada_id
-        WHERE ri.pedido_item_id = ? AND ri.id <> ? AND rd.destino_id IS NOT NULL
-          AND (mv.id IS NULL OR NOT ${estornoConcluidoSql('mv')})
-        GROUP BY rd.destino_id`, [it.pedido_item_id, it.id]);
-      const dado = new Map(dados.map((d) => [Number(d.destino_id), num(d.q)]));
-      let resta = q;
-      partes = [];
-      for (const d of lista) {
-        if (resta <= EPS) break;
-        const p = Q.qtd(Math.min(resta, Math.max(0, num(d.quantidade) - (dado.get(Number(d.id)) || 0))));
-        if (!(p > EPS)) continue; // eslint-disable-line no-continue
-        partes.push({ destino_id: d.id, tipo: d.tipo, os_id: d.os_id, setor: d.setor, quantidade: p });
-        resta = Q.qtd(resta - p);
-      }
-      if (resta > EPS) partes.push({ destino_id: null, tipo: 'excedente', os_id: null, setor: null, quantidade: resta });
-      for (const p of partes) {
-        // eslint-disable-next-line no-await-in-loop
-        await dbRun(db, `INSERT INTO recebimento_itens_destinos_almoxarifado (recebimento_item_id, destino_id, tipo, os_id, setor, quantidade)
-          VALUES (?, ?, ?, ?, ?, ?)`, [it.id, p.destino_id, p.tipo, p.os_id, p.setor, p.quantidade]);
-      }
+      const dado = await dadoDaLinha(db, it.pedido_item_id, it.id);
+      partes = repartirNaCascata(lista, dado, q);
+      // eslint-disable-next-line no-await-in-loop
+      await gravarPartes(db, it.id, partes);
     }
-    // Etapa 333 (RN-333.14): o ajuste da separacao grava -q/+q na parte do item — soma por destino antes de usar (a retomada nao le o -q
-    // como "nada" e o +q como parte nova).
-    const somadas = new Map();
-    for (const d of partes) {
-      const k = `${d.tipo}|${d.os_id == null ? '' : Number(d.os_id)}|${d.setor == null ? '' : String(d.setor).trim()}`;
-      if (!somadas.has(k)) somadas.set(k, { ...d, quantidade: 0 });
-      somadas.get(k).quantidade = Q.qtd(somadas.get(k).quantidade + num(d.quantidade));
-    }
-    for (const d of somadas.values()) {
-      const parte = num(d.quantidade);
-      if (!(parte > EPS)) continue; // eslint-disable-line no-continue
-      if (d.tipo === 'os' && d.os_id != null) {
-        plano.os.set(Number(d.os_id), Q.qtd((plano.os.get(Number(d.os_id)) || 0) + parte));
-      } else if (d.tipo === 'setor' && d.setor) {
-        plano.setores.set(String(d.setor).trim(), Q.qtd((plano.setores.get(String(d.setor).trim()) || 0) + parte));
-      } else {
-        plano.livre = Q.qtd(plano.livre + parte);
-      }
-    }
+    somarNoPlano(plano, partes);
   }
   for (const [m, p] of planos) if (!p.dividido) planos.delete(m);
   return planos;
+}
+
+/** Os destinos de cada linha do pedido (`itens_pedido_compra_destinos`), na ordem OS -> departamento -> estoque. null sem a tabela. */
+async function destinosPorLinha(db, linhas) {
+  let destinos;
+  try {
+    destinos = await dbAll(db, `SELECT item_id, tipo, os_id, setor, quantidade, ordem, id FROM itens_pedido_compra_destinos
+      WHERE item_id IN (${linhas.map(() => '?').join(',')})`, linhas);
+  } catch (e) {
+    if (!/no such table/i.test(String(e && e.message))) throw e;
+    return null;
+  }
+  const porLinha = new Map();
+  for (const d of destinos) {
+    const k = Number(d.item_id);
+    if (!porLinha.has(k)) porLinha.set(k, []);
+    porLinha.get(k).push(d);
+  }
+  for (const lista of porLinha.values()) {
+    lista.sort((a, b) => (ORDEM_DO_TIPO[a.tipo] - ORDEM_DO_TIPO[b.tipo]) || (num(a.ordem) - num(b.ordem)) || (a.id - b.id));
+  }
+  return porLinha;
+}
+
+/**
+ * O que as entradas VIVAS da linha do pedido ja deram a cada destino (`destino_id` -> q), pelas partes gravadas. `semItemId`: o item que
+ * esta repartindo agora fica de fora (a chegada — a parte dele ainda nao existe); a liberacao (Etapa 334) passa null — as liberacoes
+ * anteriores do MESMO item contam (RN-334.03).
+ */
+async function dadoDaLinha(db, pedidoItemId, semItemId) {
+  const dados = await dbAll(db, `SELECT rd.destino_id, COALESCE(SUM(rd.quantidade), 0) AS q
+    FROM recebimento_itens_destinos_almoxarifado rd
+    JOIN recebimentos_material_itens_almoxarifado ri ON ri.id = rd.recebimento_item_id
+    LEFT JOIN movimentacoes_almoxarifado mv ON mv.id = ri.movimentacao_entrada_id
+    WHERE ri.pedido_item_id = ? AND ri.id <> ? AND rd.destino_id IS NOT NULL
+      AND (mv.id IS NULL OR NOT ${estornoConcluidoSql('mv')})
+    GROUP BY rd.destino_id`, [pedidoItemId, semItemId == null ? -1 : semItemId]);
+  return new Map(dados.map((d) => [Number(d.destino_id), num(d.q)]));
+}
+
+/** A cascata: `q` preenche o que falta a cada destino da `lista` (parte - dado), na ordem; o que sobrar e excedente (livre). */
+function repartirNaCascata(lista, dado, q) {
+  let resta = q;
+  const partes = [];
+  for (const d of lista) {
+    if (resta <= EPS) break;
+    const p = Q.qtd(Math.min(resta, Math.max(0, num(d.quantidade) - (dado.get(Number(d.id)) || 0))));
+    if (!(p > EPS)) continue; // eslint-disable-line no-continue
+    partes.push({ destino_id: d.id, tipo: d.tipo, os_id: d.os_id, setor: d.setor, quantidade: p });
+    resta = Q.qtd(resta - p);
+  }
+  if (resta > EPS) partes.push({ destino_id: null, tipo: 'excedente', os_id: null, setor: null, quantidade: resta });
+  return partes;
+}
+
+async function gravarPartes(db, itemId, partes) {
+  for (const p of partes) {
+    // eslint-disable-next-line no-await-in-loop
+    await dbRun(db, `INSERT INTO recebimento_itens_destinos_almoxarifado (recebimento_item_id, destino_id, tipo, os_id, setor, quantidade)
+      VALUES (?, ?, ?, ?, ?, ?)`, [itemId, p.destino_id, p.tipo, p.os_id, p.setor, p.quantidade]);
+  }
+}
+
+/**
+ * Etapa 333 (RN-333.14): o ajuste da separacao grava -q/+q na parte do item — soma por destino antes de usar (a retomada nao le o -q
+ * como "nada" e o +q como parte nova). Acumula no `plano` (os/setores/livre).
+ */
+function somarNoPlano(plano, partes) {
+  const somadas = new Map();
+  for (const d of partes) {
+    const k = `${d.tipo}|${d.os_id == null ? '' : Number(d.os_id)}|${d.setor == null ? '' : String(d.setor).trim()}`;
+    if (!somadas.has(k)) somadas.set(k, { ...d, quantidade: 0 });
+    somadas.get(k).quantidade = Q.qtd(somadas.get(k).quantidade + num(d.quantidade));
+  }
+  for (const d of somadas.values()) {
+    const parte = num(d.quantidade);
+    if (!(parte > EPS)) continue; // eslint-disable-line no-continue
+    if (d.tipo === 'os' && d.os_id != null) {
+      plano.os.set(Number(d.os_id), Q.qtd((plano.os.get(Number(d.os_id)) || 0) + parte));
+    } else if (d.tipo === 'setor' && d.setor) {
+      plano.setores.set(String(d.setor).trim(), Q.qtd((plano.setores.get(String(d.setor).trim()) || 0) + parte));
+    } else {
+      plano.livre = Q.qtd(plano.livre + parte);
+    }
+  }
+}
+
+/**
+ * Etapa 334 (RN-334.02 a .05; B136) — a LIBERACAO da inspecao (o aprovado) ou da NC (o reprovado aceito) de um item cuja linha do pedido e
+ * DIVIDIDA: reparte `quantidade` na cascata da chegada (OS -> departamento -> estoque; o que falta a cada destino, contando as entradas
+ * vivas da linha E as liberacoes anteriores deste item), GRAVA a parte desta liberacao (a nota seguinte a conta) e devolve o plano dela
+ * (`{ os, setores, livre, padrao: 0 }`). null quando o item nao existe, nao e deste material, nao tem linha do pedido ou a linha nao tem
+ * destinos (RN-334.01: o caminho de hoje). SOB A TRAVA do material (quem chama segura — a da inspecao/NC).
+ */
+async function partesDaLiberacao(db, recebimentoItemId, materialId, quantidade) {
+  if (!recebimentoItemId || !(num(quantidade) > EPS)) return null;
+  const it = await dbGet(db, 'SELECT id, material_id, pedido_item_id FROM recebimentos_material_itens_almoxarifado WHERE id = ?',
+    [recebimentoItemId]);
+  if (!it || it.pedido_item_id == null || Number(it.material_id) !== Number(materialId)) return null;
+  const porLinha = await destinosPorLinha(db, [it.pedido_item_id]);
+  const lista = porLinha && porLinha.get(Number(it.pedido_item_id));
+  if (!lista || !lista.length) return null;
+  const partes = repartirNaCascata(lista, await dadoDaLinha(db, it.pedido_item_id, null), num(quantidade));
+  await gravarPartes(db, it.id, partes);
+  const plano = { os: new Map(), setores: new Map(), livre: 0, padrao: 0, dividido: true };
+  somarNoPlano(plano, partes);
+  return plano;
 }
 
 /**
@@ -761,7 +817,9 @@ async function distribuirAjusteParaDestinoSobTrava(db, user, { materialId, teto,
  * livre (RN-332.07). O que pode sair fora de lote impedido (`livreFora`) e o teto das FILAS, repartido na mesma ordem (B1454: a fila
  * nao leva saldo de outra entrada); as reservas de OS/departamento podem ficar sobre o lote impedido (a posse, B1513).
  */
-async function distribuirDividido(db, user, { materialId, livreTotal, livreFora, plano, osCabecalho, recebimentoId, rotulos, acc }) {
+async function distribuirDividido(db, user, {
+  materialId, livreTotal, livreFora, plano, osCabecalho, recebimentoId, rotulos, acc, semRetomada = false,
+}) {
   let livre = plano.livre;
   const partesOs = new Map(plano.os);
   if (plano.padrao > EPS) {
@@ -781,7 +839,10 @@ async function distribuirDividido(db, user, { materialId, livreTotal, livreFora,
     if (await reservaDoSetor.setorAtivo(db, setor)) setoresAtivos.push({ setor, parte: q });
     else livre = Q.qtd(livre + q);
   }
-  const ja = await jaDaNotaPorDestino(db, recebimentoId, materialId, osAbertas, setoresAtivos.map((s) => s.setor));
+  // Etapa 334 (RN-334.07): a liberacao da inspecao/NC nao tem retomada (a decisao e reivindicada uma vez) — as reservas que a chegada ou
+  // a liberacao anterior da MESMA nota ja fizeram para o destino nao sao desta liberacao e nao descontam.
+  const ja = semRetomada ? { porOs: new Map(), porSetor: new Map() }
+    : await jaDaNotaPorDestino(db, recebimentoId, materialId, osAbertas, setoresAtivos.map((s) => s.setor));
   // O teto geral: o que a nota trouxe livre deste material (a cascata nunca passa disso).
   let resta = Q.qtd(livreTotal);
   let foraRestante = Q.qtd(livreFora);
@@ -902,6 +963,19 @@ async function reservarLiberacaoParaQuemEspera(db, user, ctx, resultado = { rese
     // para quem espera quando o lote for liberado (Etapa 220). Sem `lote_id`: como hoje.
     const impedido = ctx.lote_id ? await loteDoItemImpedidoAgora(db, ctx.lote_id, material.id) : null;
     if (impedido) resultado.lote_impedido = impedido;
+    // Etapa 334 (RN-334.02 a .08; B136): o item liberado vem de uma linha de pedido DIVIDIDA (Etapa 324) -> a cascata da chegada (332) com a
+    // quantidade LIBERADA: OS -> departamento -> livre, o que falta a cada destino, a parte gravada (a nota seguinte a conta). Teto = o de
+    // hoje; as filas so com o que pode sair (lote impedido: 0 — as reservas de OS/departamento ficam, a posse, como na chegada). Sem
+    // retomada. A OS encerrada nao passa o item (redistribui como hoje). Lido e gravado sob a trava desta secao (RN-334.10).
+    const plano = ctx.recebimento_item_id && rotulos.recebimento_id && ctx.origem !== 'OS_ENCERRADA'
+      ? await partesDaLiberacao(db, ctx.recebimento_item_id, material.id, quantidade) : null;
+    if (plano) {
+      await distribuirDividido(db, user, {
+        materialId: material.id, livreTotal: teto, livreFora: impedido ? 0 : teto, plano, osCabecalho: os,
+        recebimentoId: rotulos.recebimento_id, rotulos, acc, semRetomada: true,
+      });
+      return;
+    }
     if (os) {
       // Etapa 230 (C520, B1513): com o lote do item impedido, a fila da OS nao recebe nada e a liberacao inteira vai para a reserva da OS
       // (antes, B1510, a fila da OS levava o teto sem o desconto). Liberar o lote a passa para a requisicao da OS (B1514).
@@ -1450,6 +1524,7 @@ module.exports = {
   reservarChegadaParaQuemEspera,
   distribuirAjusteParaDestinoSobTrava, // Etapa 333 (RN-333.21)
   reservarLiberacaoParaQuemEspera,
+  partesDaLiberacao, // Etapa 334 (RN-334.02)
   aposLiberacaoSemFalhar,
   novaPendencia, // Etapa 91 (T0)
   concluirPendencia, // Etapa 91 (T0)
