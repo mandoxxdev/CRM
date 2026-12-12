@@ -451,6 +451,18 @@ async function distribuirSemLock(db, user, materialId, teto, rotulos, acc, filaO
       WHERE status = 'ATIVA' AND origem = 'MANUAL' AND os_id = ? AND material_id = ?`, [filaOpcoes.abonoDaOs.id, materialId]);
     abono = Math.min(num(material.lote_impedido), Math.max(0, num(r && r.q)));
   }
+  // Etapa 335 (RN-335.09): o mesmo abono para a fila DO DEPARTAMENTO na liberacao do lote — as reservas desse departamento (todas as notas,
+  // pelo `chaveDoSetor`) contam como se estivessem no lote ainda impedido, ate o impedido. Sem isto a reserva do departamento sobre outro
+  // lote bloqueado era contada duas vezes e a requisicao do departamento nao recebia o que o lote liberado trouxe. So a liberacao do lote
+  // passa a opcao (a chegada e o ajuste continuam sem — D (B139)).
+  if (filaOpcoes.abonoDoSetor && num(material.lote_impedido) > EPS) {
+    const chave = chaveDoSetor(filaOpcoes.abonoDoSetor);
+    const rs = await dbAll(db, `SELECT setor_destino, quantidade - COALESCE(quantidade_utilizada, 0) AS q
+      FROM reservas_material_almoxarifado
+      WHERE status = 'ATIVA' AND origem = 'MANUAL' AND setor_destino IS NOT NULL AND material_id = ?`, [materialId]);
+    const doSetor = rs.filter((x) => chaveDoSetor(x.setor_destino) === chave).reduce((s, x) => s + Math.max(0, num(x.q)), 0);
+    abono = Math.min(num(material.lote_impedido), abono + doSetor);
+  }
   const podeSair = Q.qtd(num(material.disponivel) - num(material.lote_impedido) + abono);
   let distribuivel = Math.min(teto, Math.max(0, podeSair));
   if (distribuivel <= EPS) return 0;
@@ -540,7 +552,7 @@ async function distribuirParaOs(db, user, materialId, teto, rotulos, acc, os, te
   if (!(teto > EPS)) return 0;
   // Etapa 230 (C520, B1513): a fila da OS recebe so o que pode sair — `tetoFila` (o que esta entrada trouxe fora de lote impedido) e o
   // desconto do lote do material, como a fila geral; o resto do teto vira a reserva da OS (a posse da OS sobre o lote bloqueado). Liberar o
-  // lote passa a reserva da OS para a fila da OS (`converterReservaDaOsNoLoteLiberado`). Ate a 229 a fila levava o teto inteiro sem desconto.
+  // lote passa a reserva da OS para a fila da OS (`converterReservasDosDestinosNoLoteLiberado`, desde a 335 tambem a do departamento). Ate a 229 a fila levava o teto inteiro sem desconto.
   const usado = await distribuirSemLock(db, user, materialId, Math.min(teto, Math.max(0, tetoFila)), rotulos, acc,
     { filtro: (c) => reservaDaOs.requisicaoCasaComOs({ osId: c.os_id, osReferencia: c.os_referencia }, os), abonoDaOs: os });
   const r = await reservaDaOs.reservarParaOsSobTrava(db, user, {
@@ -1036,30 +1048,82 @@ function rotulosDoLoteLiberado(lote, recebimentoId) {
 let seqLiberacaoDoLote = 0;
 
 /**
- * Etapa 230 (C520, B1514) — SOB A TRAVA do material (quem chama: `reservarLoteLiberadoSobTrava`). O lote liberado veio de UMA nota
- * (`recebimentoId`) com OS ABERTA: a reserva da OS dessa nota e deste material (`origem = 'MANUAL'`, `os_id` da OS, `recebimento_id` da
- * nota — a que a chegada/inspecao deixou sobre o lote bloqueado, B1513) e solta ate `min(livre do lote, saldo dela, falta da fila da OS)`
- * e o solto vai para a fila da OS pelo miolo (filtro da OS, teto = o solto). O que a fila nao levar (regra do dono, valor, a falta que
- * mudou) volta a ser reserva da OS (`recriarReservaDaOs`). Sem ninguem da OS esperando, nada e solto (RN-230.07). Liberar e recriar nao
- * pegam trava (liberar nao pega; `criarReserva` usa `naTravaDoMaterial`, que dentro da secao roda direto). Lanca so em erro de banco
- * fora dos `try` — quem chama engole (`reservarLoteLiberadoSobTrava` nunca lanca).
- * @returns {Promise<number>} o que foi para a fila da OS.
+ * Etapa 230 (C520, B1514); Etapa 335 (RN-335.02 a .10; B136) — SOB A TRAVA do material (quem chama: `reservarLoteLiberadoSobTrava`). O
+ * lote liberado veio das notas `notas` (ids, a mais nova primeiro). A POSSE que a chegada (232/332) ou a liberacao da inspecao/NC (334,
+ * RN-334.08) deixou sobre o lote bloqueado — as reservas ATIVA MANUAL com a marca de uma dessas notas e deste material, da OS (`os_id`: a
+ * do cabecalho, Etapa 230, e desde a 335 a de cada DESTINO de item dividido) e do DEPARTAMENTO (`setor_destino`, desde a 335) — passa a
+ * requisicao desse destino que espera. Dois passos: todas as OS, depois todos os departamentos (RN-335.04, a ordem da cascata); em cada
+ * passo, nota a nota, cada destino pela ordem da primeira reserva. O teto e UM SO para todos (`livre` do lote; cada destino leva no maximo o
+ * que os anteriores deixaram). Ate a 334 so a OS do cabecalho (`osAbertaDoRecebimento`) era convertida: a requisicao da OS de destino e a
+ * do departamento, ja aprovadas, continuavam esperando com o lote liberado.
+ * @returns {Promise<number>} o que foi para as filas dos destinos.
  */
-async function converterReservaDaOsNoLoteLiberado(db, user, lote, recebimentoId, livre, rotulos, acc) {
-  if (!recebimentoId || !(livre > EPS)) return 0;
-  const os = await reservaDaOs.osAbertaDoRecebimento(db, recebimentoId);
-  if (!os) return 0;
-  const filtro = (c) => reservaDaOs.requisicaoCasaComOs({ osId: c.os_id, osReferencia: c.os_referencia }, os);
-  const falta = (await filaDoMaterial(db, lote.material_id, filtro)).reduce((s, c) => s + faltaDoItem(c, c.hold), 0);
+async function converterReservasDosDestinosNoLoteLiberado(db, user, lote, notas, livre, acc) {
+  if (!(livre > EPS) || !notas.length) return 0;
+  const porNota = [];
+  for (const recebimentoId of notas) {
+    // eslint-disable-next-line no-await-in-loop
+    const linhas = await dbAll(db, `SELECT id, os_id, setor_destino, quantidade - COALESCE(quantidade_utilizada, 0) AS saldo
+      FROM reservas_material_almoxarifado
+      WHERE status = 'ATIVA' AND origem = 'MANUAL' AND recebimento_id = ? AND material_id = ?
+        AND (os_id IS NOT NULL OR setor_destino IS NOT NULL)
+      ORDER BY id`, [recebimentoId, lote.material_id]);
+    const destinos = new Map();
+    for (const l of linhas) {
+      const k = l.setor_destino != null ? `s:${l.setor_destino}` : `o:${Number(l.os_id)}`;
+      if (!destinos.has(k)) {
+        destinos.set(k, l.setor_destino != null
+          ? { tipo: 'setor', setor: l.setor_destino, linhas: [] } : { tipo: 'os', osId: Number(l.os_id), linhas: [] });
+      }
+      destinos.get(k).linhas.push(l);
+    }
+    porNota.push({ recebimentoId, destinos: [...destinos.values()] });
+  }
+  let usado = 0;
+  for (const tipo of ['os', 'setor']) {
+    for (const n of porNota) {
+      for (const d of n.destinos) {
+        if (d.tipo !== tipo) continue; // eslint-disable-line no-continue
+        const resta = Q.qtd(livre - usado);
+        if (resta <= EPS) return usado;
+        // eslint-disable-next-line no-await-in-loop
+        usado = Q.qtd(usado + await converterUmDestino(db, user, lote, n.recebimentoId, resta, d, acc));
+      }
+    }
+  }
+  return usado;
+}
+
+/**
+ * Um destino com posse sobre o lote liberado (RN-335.02/03/05/08): a fila DESSE destino (a OS — `requisicaoCasaComOs`, com o abono da OS,
+ * B1516; o departamento — `chaveDoSetor`, com o abono do departamento, RN-335.09) soma a falta; sem falta nada e solto. Solta ate
+ * `min(teto, falta)` das reservas do destino desta nota, distribui pelo miolo (a reserva da requisicao leva a marca da nota) e recria a sobra
+ * COMO ERA (`recriarReservaDaOs` / `recriarReservaDoSetor`, a marca da nota). A parte gravada do item (`recebimento_itens_destinos_
+ * almoxarifado`) nao muda: o destino e o mesmo (RN-335.06). Liberar e recriar nao pegam trava (dentro da secao rodam direto).
+ */
+async function converterUmDestino(db, user, lote, recebimentoId, teto, d, acc) {
+  let os = null;
+  let filaOpcoes;
+  let nome;
+  if (d.tipo === 'os') {
+    os = await reservaDaOs.osAbertaPorId(db, d.osId);
+    if (!os) return 0; // a OS fechada solta a reserva dela pelo encerramento (Etapa 171)
+    filaOpcoes = { filtro: (c) => reservaDaOs.requisicaoCasaComOs({ osId: c.os_id, osReferencia: c.os_referencia }, os), abonoDaOs: os };
+    nome = `da OS ${os.numero_os}`;
+  } else {
+    const chave = chaveDoSetor(d.setor);
+    if (!chave) return 0;
+    filaOpcoes = { filtro: (c) => !!c.departamento && chaveDoSetor(c.departamento) === chave, abonoDoSetor: d.setor };
+    nome = `do departamento ${d.setor}`;
+  }
+  const falta = (await filaDoMaterial(db, lote.material_id, filaOpcoes.filtro)).reduce((s, c) => s + faltaDoItem(c, c.hold), 0);
   if (!(falta > EPS)) return 0;
-  const linhas = await dbAll(db, `SELECT id, quantidade - COALESCE(quantidade_utilizada, 0) AS saldo
-    FROM reservas_material_almoxarifado
-    WHERE status = 'ATIVA' AND origem = 'MANUAL' AND os_id = ? AND recebimento_id = ? AND material_id = ?
-    ORDER BY id`, [os.id, recebimentoId, lote.material_id]);
-  const motivo = `Reserva da OS ${os.numero_os} passada à requisição da OS na liberação do lote ${lote.codigo}`;
-  let resta = Q.qtd(Math.min(livre, falta));
+  const motivo = d.tipo === 'os'
+    ? `Reserva da OS ${os.numero_os} passada à requisição da OS na liberação do lote ${lote.codigo}`
+    : `Reserva do departamento ${d.setor} passada à requisição do departamento na liberação do lote ${lote.codigo}`;
+  let resta = Q.qtd(Math.min(teto, falta));
   let solto = 0;
-  for (const l of linhas) {
+  for (const l of d.linhas) {
     if (resta <= EPS) break;
     const q = Q.qtd(Math.min(num(l.saldo), resta));
     if (!(q > EPS)) continue; // eslint-disable-line no-continue
@@ -1069,19 +1133,25 @@ async function converterReservaDaOsNoLoteLiberado(db, user, lote, recebimentoId,
         statusFinal: 'LIBERADA', motivo, motivoMovimentacao: motivo,
       });
     } catch (e) {
-      console.warn(`[almoxarifado-reserva-os] Falha ao passar a reserva da OS ${l.id} na liberacao do lote ${lote.codigo}: ${e.message}`);
+      console.warn(`[almoxarifado-reservas] Falha ao passar a reserva ${nome} ${l.id} na liberacao do lote ${lote.codigo}: ${e.message}`);
       break;
     }
     resta = Q.qtd(resta - q);
     solto = Q.qtd(solto + q);
   }
   if (!(solto > EPS)) return 0;
-  const usado = await distribuirSemLock(db, user, lote.material_id, solto, rotulos, acc, { filtro, abonoDaOs: os });
+  const usado = await distribuirSemLock(db, user, lote.material_id, solto, rotulosDoLoteLiberado(lote, recebimentoId), acc, filaOpcoes);
   const sobra = Q.qtd(solto - usado);
   if (sobra > EPS) {
-    await reservaDaOs.recriarReservaDaOs(db, user, {
-      material_id: lote.material_id, quantidade: sobra, os_id: os.id, numero_os: os.numero_os, recebimento_id: recebimentoId,
-    }, `não coube na requisição da OS na liberação do lote ${lote.codigo}`);
+    if (d.tipo === 'os') {
+      await reservaDaOs.recriarReservaDaOs(db, user, {
+        material_id: lote.material_id, quantidade: sobra, os_id: os.id, numero_os: os.numero_os, recebimento_id: recebimentoId,
+      }, `não coube na requisição da OS na liberação do lote ${lote.codigo}`);
+    } else {
+      await reservaDoSetor.recriarReservaDoSetor(db, user, {
+        material_id: lote.material_id, quantidade: sobra, setor_destino: d.setor, recebimento_id: recebimentoId,
+      }, `não coube na requisição do departamento na liberação do lote ${lote.codigo}`);
+    }
   }
   return usado;
 }
@@ -1133,12 +1203,9 @@ async function reservarLoteLiberadoSobTrava(db, user, lote, pendencia) {
     // Etapa 230 (C520, B1514): a reserva da OS de cada nota do lote vai primeiro para a requisicao da OS que espera — nota a nota, mesmo
     // com o lote de varias notas (Fase 5, achado 1: so com nota unica, o lote de duas notas deixava a requisicao da OS sem as pecas, pior
     // que antes da 230). A reserva criada leva a marca da nota de onde veio a reserva da OS (o estorno dela a acha).
-    let convertido = 0;
-    for (const n of notas) {
-      // eslint-disable-next-line no-await-in-loop
-      convertido = Q.qtd(convertido + await converterReservaDaOsNoLoteLiberado(db, user, lote, n.id, Q.qtd(livre - convertido),
-        rotulosDoLoteLiberado(lote, n.id), acc));
-    }
+    // Etapa 335 (RN-335.02 a .04): tambem a reserva da OS de cada DESTINO de item dividido e a do DEPARTAMENTO — todas as OS antes de todos
+    // os departamentos, um teto so (o livre do lote).
+    const convertido = await converterReservasDosDestinosNoLoteLiberado(db, user, lote, notas.map((n) => n.id), livre, acc);
     // Etapa 247 (C524): o resto vai para a fila repartido por nota — a cota de cada nota e o que entrou por ela menos o que ja esta
     // reservado com a marca dela (a reserva da chegada, a da OS ou a que esta acabou de converter, a de uma liberacao anterior do mesmo
     // lote), a mais nova primeiro (a recem-chegada e a que mais se estorna), e a mais antiga leva a sobra (a parte que nao e de nota
