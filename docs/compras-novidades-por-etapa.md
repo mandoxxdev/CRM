@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 337 concluída:** a **chegada da nota** e o **Ajustar** da separação passam a contar a
+> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 338 concluída:** no **recebimento pelo pedido**, a linha do item comprado numa unidade
+> diferente da do estoque (ex.: chapa estocada em peça comprada em 350 kg) mostra *"Comprado em kg (350 kg) — o estoque conta em PC: confira a
+> quantidade em PC antes de salvar."* — não bloqueia e não converte (B142; a conversão continua na D-330). Próximo: o pedido gerado da
+> cotação e o importado de planilha nascerem com a unidade de compra (a outra metade da D-330). Antes: **2026-12-12 — Etapa 337 concluída:** a **chegada da nota** e o **Ajustar** da separação passam a contar a
 > reserva do departamento que está sobre **outro lote bloqueado** — a requisição do departamento que esperava recebe o material bom que a nota
 > nova trouxe (antes ficava esperando e a peça virava mais reserva do departamento). O defeito tinha sido deduzido pela leitura; foi medido
 > pela rota antes do conserto e se reproduziu (B141). Próximo: o recebimento avisar quando o item do pedido foi comprado numa unidade
@@ -1254,6 +1257,21 @@
   reserva do departamento está sobre o lote bom e o bloqueado é de outro: o pior caso é a fila levar o que a nota trouxe, que ela levaria sem
   o abono (o teto do item 2); a conta é a mesma aceita para a OS desde a Etapa 230. **Reversível:** tirar `abonoDoSetor` dos dois pontos
   (`distribuirParaSetor` e o ramo do departamento de `distribuirAjusteParaDestinoSobTrava`) volta ao comportamento da 336. `5533cb6c`.
+- **B142 — 12/12/2026 (Etapa 338): o recebimento avisa quando o item foi comprado numa unidade diferente da do estoque — o que foi
+  escolhido.** A D-330 (converter ou não) continua sem resposta; o aviso é o caminho reversível. (1) **A régua de "unidade diferente" é por
+  classe**, a mesma da sugestão da tela do pedido: a unidade do estoque vira **kg** (KG), **m** (M, MT, MTS, METRO, METROS) ou **pç**
+  (qualquer outra: UN, PC, PAR, CX, L, G, M²…); avisa quando a unidade de compra não é essa classe. Assim o item que o comprador deixou na
+  unidade sugerida nunca avisa (UN em pç, PC em pç, KG em kg, M em m) e avisa a chapa PC comprada em kg, a barra KG comprada em pç ou m, o
+  cabo M comprado em kg, o material G comprado em kg e o M² comprado em m. **Descartado:** comparar o texto (`pc` × `UN` avisaria quase todo
+  item novo — aviso em tudo ensina a ignorar) e uma tabela de equivalências (PAR = pç? CX = pç? — é a pergunta da conversão). **Limite:** um
+  material em L, CX, PAR etc. comprado em pç **não** avisa; se "pç" ali não for "uma unidade do estoque", o aviso não pega (D-338).
+  (2) **A unidade do estoque é a do material agora**, não a gravada na linha no dia do pedido (a unidade ao lado do campo continua a da
+  linha, como antes). (3) **Quem decide é o servidor** (a rota de itens do pedido no recebimento devolve `unidade_difere`); a tela só mostra.
+  (4) **Não bloqueia e não converte:** a quantidade sugerida, o botão e o que entra no estoque não mudam. (5) Linha **sem** unidade de
+  compra (pedido antigo, cotação, planilha) não avisa. (6) **O preço continua fora** da rota (régua da Etapa 42; testado também com usuário
+  sem perfil). **Reversível:** tirar o bloco do aviso da tela (e, se quiser, os quatro campos da rota) volta ao comportamento da 337.
+  `b7db8a77`, `3a4e0e3b`. **Não verificado:** o build de produção do client (`CI=true npx react-scripts build`) foi interrompido por falta de
+  memória na máquina, antes de terminar e sem erro; o Jest completo passou (302/302). Rodar o build antes do deploy.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1307,6 +1325,11 @@
   **kg** (350 kg): a entrada pelo pedido sugere 350 como se fossem peças. Precisa converter na entrada (pelo peso, ou por um fator do
   cadastro — o material já tem *unidade de compra* e *fator de conversão*, sem uso), ou o almoxarife confere e digita a quantidade em
   estoque? E o pedido gerado de **cotação** ou **importado de planilha** deve exigir unidade de compra e peso (hoje nascem no jeito antigo)?
+  **Desde a Etapa 338 (B142)** a linha do recebimento **avisa** quando a unidade de compra é diferente da do estoque, com a unidade e o peso
+  da compra — a pergunta da conversão continua aberta (o aviso não converte).
+- **D-338** — Para o Almoxarifado (Etapa 338, B142): material contado em **par, caixa, litro, rolo** etc. e comprado em **pç** — "1 pç" é
+  "1 par/1 caixa"? Hoje o aviso trata pç como "uma unidade do estoque" e não avisa nesses casos; se não for, o aviso precisa de uma régua
+  por unidade.
 ### G. Dívidas conhecidas, declaradas
 - **G1 — corrigido na Etapa 100 (`f8033192`).** O `DELETE` genérico de `/api/compras/:tipo/:id`
   sombreava `grupos` (400 'Tipo inválido'): o botão "Remover grupo" nunca removia. A rota de grupos subiu
@@ -1462,6 +1485,58 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+
+## Etapa 338 — O recebimento avisa quando o item foi comprado numa unidade diferente da do estoque (2026-12-12)
+
+**Em uma frase.** Desde que o pedido passou a ter **unidade de compra** (kg, pç, m), uma chapa estocada em **peça** e comprada em **350 kg**
+aparecia no recebimento como *350 a receber*, sem nada dizendo que o número era em quilo — quem confere podia dar entrada de 350 peças.
+Agora a linha avisa, em laranja, que foi comprada em outra unidade e pede para conferir a quantidade na unidade do estoque.
+
+### O que há de novo (visível para o usuário)
+- **Almoxarifado → Recebimentos → Novo Recebimento → Forma de recebimento: Por Pedido de Compra → escolher o pedido**: na linha do item
+  comprado em outra unidade aparece, abaixo do código e do saldo, *"Comprado em kg (350 kg) — o estoque conta em PC: confira a quantidade em
+  PC antes de salvar."* (pç ou m com peso: *"Comprado em pç (12 pç, 480,5 kg) — o estoque conta em KG: confira a quantidade em KG antes de
+  salvar."*).
+- O aviso **não bloqueia** (o botão *Registrar Recebimento* continua) e **não converte** (a quantidade sugerida continua a de antes).
+
+### Por baixo do capô
+- A lista de itens do pedido no recebimento passa a trazer a unidade de compra, o peso total, a unidade do estoque do material e se as duas
+  são diferentes. Quem decide é o servidor; a tela só mostra.
+- "Diferente" é pela **família** da unidade: quilo (KG), metro (M, MT, METRO) ou "peça" (todas as outras). Item deixado na unidade que o
+  pedido sugere nunca avisa (B142).
+- O preço continua **fora** dessa lista (quem só recebe material não vê o preço do pedido).
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Chapa PC comprada em 350 kg: a linha dizia só *Saldo pendente: 350* e *PC* ao lado do campo | A linha avisa *"Comprado em kg (350 kg) — o estoque conta em PC: confira a quantidade em PC antes de salvar."* |
+| Nada indicava o peso do item comprado por peça ou metro | O aviso traz a quantidade e o peso da compra (*"12 pç, 480,5 kg"*) |
+| — | Item deixado na unidade sugerida (UN em pç, KG em kg) e pedido antigo continuam sem aviso |
+
+### As regras, com o cenário exato
+- **Material com unidade *PC*, pedido aprovado com 350 em *kg*** → no recebimento, a linha mostra *"Comprado em kg (350 kg) — o estoque conta
+  em PC: confira a quantidade em PC antes de salvar."*; o campo vem com 350 (o saldo) e o botão continua habilitado.
+- **Material *KG*, pedido com 12 em *pç* e peso 480,5** → *"Comprado em pç (12 pç, 480,5 kg) — o estoque conta em KG: confira a quantidade
+  em KG antes de salvar."*
+- **Já recebidos 50 dos 350 kg** → o campo vem com 300 (o que falta); o aviso continua falando de 350 kg (o que foi comprado).
+- **Material *UN* em *pç*, *PC* em *pç*, *KG* em *kg*, *MT* em *m*, *PAR* em *pç*** → sem aviso.
+- **Pedido antigo, de cotação ou importado de planilha (sem unidade de compra)** → sem aviso.
+- **O material mudou de unidade depois do pedido** (era PC, passou a KG; comprado em kg) → sem aviso: vale a unidade do material agora.
+- Nenhuma recusa nova; nenhuma mensagem de erro nova.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Materiais**: um material com unidade **PC** (ex.: uma chapa).
+2. **Compras → Pedidos → Novo**: inclua a chapa, troque a *Unidade de compra* para **kg**, quantidade **350**; salve e aprove.
+3. **Almoxarifado → Recebimentos → Novo Recebimento**; *Forma de recebimento*: **Por Pedido de Compra**; escolha o pedido.
+4. Confira, na linha da chapa: *"Comprado em kg (350 kg) — o estoque conta em PC: confira a quantidade em PC antes de salvar."*
+5. Num item com unidade **UN** comprado em **pç**, no mesmo pedido: nenhum aviso.
+6. Digite a quantidade em peças e clique *Registrar Recebimento*: registra normalmente (o aviso não bloqueia).
+
+### O que a etapa NÃO cobre
+- **Não converte** kg ou metro para a unidade do estoque (D-330, depende de resposta): o almoxarife digita a quantidade na unidade do estoque.
+- Material em **par, caixa, litro, rolo** etc. comprado em **pç** não avisa (pç é tratado como "uma unidade do estoque") — D-338.
+- O recebimento **por nota fiscal** (materiais avulsos, sem pedido) não tem linha de pedido e não avisa.
+- A unidade que aparece **ao lado do campo** continua a gravada na linha do pedido (a do dia do pedido).
 
 ## Etapa 337 — A requisição do departamento recebe a nota nova mesmo com outro lote bloqueado (2026-12-12)
 

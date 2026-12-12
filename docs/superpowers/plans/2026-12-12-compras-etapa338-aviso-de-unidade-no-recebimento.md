@@ -97,3 +97,72 @@ Feita pelo próprio executor (pedido do André: sem subagentes). As quatro pergu
   campo, nada novo) → conferir/fiscal/processar (não leem a -aux). O aviso não entra em nenhum passo posterior; nada que o passo anterior aceitava
   passa a ser recusado. Achado da revisão: **nenhum**. Ponto anotado: o modo "Nota fiscal" (materiais avulsos) não tem linha de pedido — não avisa
   (fora do escopo, D).
+
+## Estado (12/12/2026)
+
+1. [x] (`b7db8a77`) `tronco` — servidor: `classeDaUnidadeDoEstoque`/`unidadeDeCompraDifereDoEstoque` em `services/compras/unidadeDeCompra.js`,
+   `material_unidade` em `carregarItensPedidoCompra`, `unidadesDaLinha` em `listarItensPedidoCompraAux`; teste
+   `recebimentoAvisoDeUnidade.api.test.js` 6/6 (vermelho antes: 0/6, campos `undefined`).
+2. [x] (`3a4e0e3b`) `tronco` — tela: `avisoDeUnidadeDaLinha` + mapeamento em `RecebimentosAlmoxarifado.js`; teste
+   `RecebimentosAvisoUnidade.test.js` 2/2 (vermelho antes: 2 falhas, aviso `null`).
+3. [x] Integração: o teste do servidor entra pela rota real de criação do pedido (`POST /api/compras/pedidos` com `unidade_compra`) e lê a
+   -aux pela rota; a tela é testada contra o contrato congelado acima (mock só na fronteira HTTP). Não há galho para cruzar.
+4. [x] Fechamento (docs) — ver o commit de fechamento.
+
+**Divergências do plano:** nenhuma de regra. Um ajuste de teste: a fixture da tela ganhou 50 já recebidos na chapa (saldo 300) para o aviso
+provar que usa a quantidade **comprada** (350) e não o saldo — sem isso a sabotagem C3 (saldo no lugar da comprada) seria invisível.
+
+## Controles positivos (cópia + md5; restaurados por cópia, md5 conferido)
+
+Servidor (`recebimentoAvisoDeUnidade`), md5 pós-conserto `76ec4d55…` (`unidadeDeCompra.js`) e `e116150a…` (`receiptService.js`) — 7
+sabotagens, **7 caíram**: S1 régua por texto (`return u`) → 338c; S2 a unidade da linha no lugar da do material → 338e (a 1ª tentativa
+sabotou só o primeiro operando do `||` e não fez efeito — md5 mudou, comportamento não; refeita com a expressão inteira); S3 nunca difere →
+338a/b/d/e/f; S4 `valor_unitario` na resposta → 338f; S5 sem MT → 338c; S6 linha sem unidade de compra comparando → 338d; S7 sem peso →
+338a/b.
+Tela (`RecebimentosAvisoUnidade`), md5 pós-conserto `e5fe84e0…` — 7 sabotagens, **7 caíram**: C1 avisa sem `unidade_difere` → 338-a (metade
+negativa); C2 sem o peso → 338-a (literal da barra); C3 saldo no lugar da comprada → 338-a (literal da chapa); C4 mapeamento sem a flag →
+338-a e 338-b; C5 o payload leva `unidade_compra` → 338-b; C6 o aviso desabilita o botão → 338-b; C7 rótulo `pc` em vez de `pç` → 338-a.
+
+## Testes medidos (12/12/2026)
+
+- `recebimentoAvisoDeUnidade` **6/6**; `RecebimentosAvisoUnidade` **2/2**.
+- Vizinhos do servidor, um a um (todos saída 0): pedidosCompraSaldoAux 8, comprasPedidoUnidadeDeCompra 10, recebimentoContraPedidoIntegracao 5,
+  comprasPedidoIntegracao 7, pedidoReabreIntegracao 10. Vizinhos da tela: `Recebimentos*` 7 arquivos, 66/66.
+- `npm run test:api`: **748/750 arquivos OK**; os 2 que falham são `propostaBilingueTemplate` (7 passed, 1 failed — BI-T01) e
+  `propostaPdfExigeLogin` (3 passed, 1 failed), de Propostas, já falhando antes desta etapa (não tocados).
+- `npm run test:almoxarifado`: **44/44**.
+- Jest do client (`--maxWorkers=2`): **302/302 suítes, 3853/3853 testes**.
+- Build (`CI=true`): **NÃO VERIFICADO** — o processo foi interrompido pelo Claude Code por falta de memória na máquina (não é falha do
+  build; o log parou antes do fim, sem erro de compilação). Não relançado, por instrução de não reiniciar sob pressão de memória: rodar
+  `cd client && CI=true npx react-scripts build` antes do deploy. O Jest completo, que compila os mesmos arquivos, passou.
+- **Não rodados:** validation/safealter/sqlite — nada do schema mudou nesta etapa (só um alias num `SELECT`).
+
+## Retro em 4 números
+
+- Rodadas de correção até verde: 1 (o código entrou verde contra os testes escritos antes).
+- Achados da revisão própria: 0 no código. Do controle positivo: 2 sabotagens mal aplicadas (S2 sem efeito, C5 com âncora contada errado
+  pelo `grep -F` multilinha) — refeitas, ambas caíram; nenhuma lacuna de asserção.
+- Paralelismo: 0 galhos.
+- Defeito que escapou: preencher na etapa seguinte. (Da 337: nenhum achado nesta etapa.)
+
+## Próxima tarefa detalhada — o pedido gerado da cotação e o importado de planilha nascem com a unidade de compra (D-330, a outra metade)
+
+Escolhida pela regra "não pare", sem trocar de módulo. O mapa do Compras (`specs/modulo-compras/README.md`, "A fazer") está todo feito, menos
+a linha 9 (nº de série/controle — **esperando** a compradora dizer a tela). O que resta de maior valor é a outra metade da D-330: o pedido que
+nasce da **cotação** (`gerarPedidoDaCotacao`) ou da **importação de planilha** (`importarPedidos`) tem as linhas no regime antigo (sem
+`unidade_compra`, peso opcional) — o documento sai com *Peso Un (kg)* e **o aviso desta etapa não pega** nesses pedidos (linha sem unidade
+de compra não avisa, RN-338.02).
+
+- **Medido (12/12/2026):** a cotação e o pedido passam pelo mesmo `resolverItens` (`pedidoCompraService.js:776`), que chama
+  `aplicarUnidadeDeCompra` (`:817`); sem `unidade_compra` no item do corpo, a linha nasce `null`. `itens_cotacao` (schema do almoxarifado)
+  **não** tem `unidade_compra` nem `peso_total` (`cotacaoService.js:60` e `:108`). `importarPedidos` em `pedidoCompraService.js:1697`.
+- **Caminho reversível sugerido:** a linha criada pela cotação/planilha nasce com a unidade de compra **sugerida** (a mesma classe da 338:
+  KG → kg com peso = quantidade; M/MT → m; o resto → pç) e **sem** exigir o peso no servidor nesses dois caminhos (a RN-330.01 recusaria e
+  quebraria a cotação e a planilha); a tela do pedido, ao abrir, já exige o peso para salvar (recusa local `Itens sem peso: …`).
+  Alternativa a registrar na letra B: dar à cotação a coluna de unidade de compra e peso (maior; muda a tela da cotação e o comparativo).
+- **Pontos de atenção:** (1) `aplicarUnidadeDeCompra` lança 400 para pç/m sem peso — precisa de um modo "sugerida, sem exigir" só para os dois
+  chamadores, sem afrouxar o `POST`/`PUT` da tela; (2) reaprovação (329): a unidade conta como quantidade — o pedido gerado nasce sem aprovação,
+  então não dispara, mas conferir; (3) documento: o pedido gerado passa a sair com *Peso (kg)* (decisão 8 da 330) e "—" no peso vazio;
+  (4) testes que fazem `POST /cotacoes/:id/gerar-pedido` e `POST /pedidos/importar` com `deepStrictEqual` das linhas
+  (`comprasCotacaoPedidoIntegracao`, `comprasPedidoImportar`) vão mudar de expectativa — acrescentar as chaves, sem afrouxar.
+- **Já pronto, não reabrir:** a unidade de compra no pedido (330), o aviso no recebimento (338), a RN-PC.18 inteira (332 a 337).

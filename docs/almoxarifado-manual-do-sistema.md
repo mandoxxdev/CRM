@@ -4529,6 +4529,24 @@ Quando a forma é **Pedido de compra**, o recebimento deixa de ser uma digitaç�
 
 **O que a tela carrega.** Escolhido o pedido, aparece o bloco **"Itens do pedido"** com uma linha para cada item daquele pedido: o nome e o código do material, o texto **"Saldo pendente: N"** e um campo de quantidade ao lado, já editável.
 
+**Item comprado numa unidade diferente da do estoque.** O Compras escolhe, em cada item do pedido, a **unidade de compra** — kg, pç ou m
+(14b) —, mas o recebimento conta sempre na unidade do **estoque** do material, a que aparece ao lado do campo. Quando as duas não são da
+mesma família, a linha mostra, em laranja, abaixo do código e do saldo:
+
+> *"Comprado em kg (350 kg) — o estoque conta em PC: confira a quantidade em PC antes de salvar."*
+
+Item comprado em pç ou m traz também o peso: *"Comprado em pç (12 pç, 480,5 kg) — o estoque conta em KG: confira a quantidade em KG antes de
+salvar."*. O número é a quantidade **comprada** (não o saldo) e o peso total informado no pedido; a unidade do estoque é a do cadastro do
+material **hoje**.
+
+- **Quando aparece:** a unidade do estoque é classificada em **quilo** (KG), **metro** (M, MT, MTS, METRO, METROS) ou **peça** (qualquer
+  outra: UN, PC, PAR, CX, L, G, M²…), e o aviso aparece quando a unidade de compra não é dessa família. Exemplos: estoque PC comprado em kg,
+  estoque KG comprado em pç ou m, estoque M comprado em kg, estoque G comprado em kg, estoque M² comprado em m.
+- **Quando não aparece:** a unidade de compra é da mesma família (UN, PC, PAR, CX… comprados em pç; KG em kg; M ou MT em m); o item foi
+  lançado sem unidade de compra (pedido antigo, gerado de cotação ou importado de planilha); ou o recebimento é por nota fiscal, sem pedido.
+- **É só um aviso:** ele **não bloqueia** o salvar e **não converte** nada. O campo continua sugerindo o saldo do pedido na unidade da linha,
+  e quem recebe digita a quantidade que realmente chegou **na unidade do estoque** (ex.: as peças da chapa, não os quilos).
+
 **Recebimento parcial é o caso normal.** Digite em cada linha **a quantidade que realmente chegou**. Se um material do pedido não veio nesta carga, **deixe o campo vazio** — campo vazio significa *"esta linha não chegou"*, e a linha simplesmente não entra no recebimento. Ela **não** é registrada como zero. O que faltou continua como saldo do pedido e pode ser recebido depois, em outro documento.
 
 **Como o saldo é calculado.** O saldo de um material num pedido é:
@@ -5060,8 +5078,8 @@ abaixo dos itens, *"Itens sem peso: ⟨códigos⟩ — informe o peso total (kg)
 **Pedido antigo** (salvo antes desta mudança): o item mostra a unidade de antes, com *(antiga)* na lista (ex.: *KG (antiga)*), e o peso
 fica **opcional** — salvar sem mexer continua valendo. Escolhendo kg, pç ou m na linha antiga, ela passa a seguir a regra nova. O pedido
 gerado de uma cotação e o importado de planilha também nascem com os itens no jeito antigo. A unidade do **estoque** do material não muda:
-o recebimento (14) continua contando na unidade do material, sem converter (comprado em kg e estocado em peça, confira a quantidade na
-entrada). Trocar a unidade de compra de um pedido *Aprovado* conta como mudança de quantidade e o devolve para aprovação (14b.4d).
+o recebimento (14) continua contando na unidade do material, sem converter (comprado em kg e estocado em peça, a linha do recebimento avisa
+e pede para conferir a quantidade na unidade do estoque — 14.1c). Trocar a unidade de compra de um pedido *Aprovado* conta como mudança de quantidade e o devolve para aprovação (14b.4d).
 
 **O IPI do item vem do cadastro do material.** Se o material tem **IPI (%)** no cadastro (2.4, *Dados Técnicos*), o item entra com essa
 alíquota, e a linha mostra, por exemplo, **IPI 6,5% do cadastro** — inclusive o 0% de material isento. Material sem IPI no cadastro

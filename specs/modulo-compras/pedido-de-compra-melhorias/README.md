@@ -29,6 +29,8 @@
 > Na Etapa 337 (12/12/2026): **o abono do departamento na chegada e no *Ajustar*** (RN-PC.18, limite B139 (4), `5533cb6c`, B141): medido
 > pela rota antes do conserto (o defeito, deduzido pela leitura no plano da 336, se reproduziu) e corrigido. Esta linha dizia, até a 337,
 > que restava "a chegada e o *Ajustar* sem o abono do departamento quando outro lote do material está bloqueado (B139 (4) — próxima etapa)".
+> Na Etapa 338 (12/12/2026): **o recebimento avisa a unidade de compra diferente da do estoque** (RN-PC.19, metade "recebimento" da D-330,
+> sem converter; `b7db8a77` rota, `3a4e0e3b` tela; B142, D-338). A conversão continua na D-330.
 > Antes (até a 335) esta linha dizia: "Falta (RN-PC.18 continua 🟡): o estorno da nota depois da conversão na aprovação (limite, B137)". A pergunta foi respondida em 12/12/2026 (seção "Respostas de 12/12/2026"); a reaprovação (RN-PC.13b) foi feita na Etapa 329, a unidade de compra (RN-PC.19) na 330 e a tela de departamentos (RN-PC.20) na 331. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
@@ -266,6 +268,14 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
   Histórico: *unidade de compra* e *peso total (kg)*. Reaprovação: trocar a unidade conta como quantidade. Não cobre: conversão no
   recebimento, cotação e importação de planilha (nascem no jeito antigo) — D-330. Plano:
   `docs/superpowers/plans/2026-12-12-compras-etapa330-unidade-de-compra-e-peso.md`.
+  **Aviso no recebimento — Etapa 338 (12/12/2026, B142, D-338):**
+  - [x] (`b7db8a77`) RN-338.01 a 04 — a rota de itens do pedido no recebimento devolve `unidade_compra`, `peso_total`, `unidade_estoque` (a
+    do material agora) e `unidade_difere` (régua por classe: KG → kg; M/MT/MTS/METRO/METROS → m; o resto → pç), sem preço.
+  - [x] (`3a4e0e3b`) RN-338.05 — a linha do pedido no recebimento mostra *"Comprado em kg (350 kg) — o estoque conta em PC: confira a
+    quantidade em PC antes de salvar."* (pç/m com peso: *"(12 pç, 480,5 kg)"*); não bloqueia, não converte.
+  - [ ] **Conversão** no recebimento — fora de propósito: depende da resposta da D-330 (pelo peso? por fator do cadastro?).
+  - [ ] Cotação e importação de planilha com unidade de compra — fora: a outra metade da D-330, também sem resposta.
+  Plano: `docs/superpowers/plans/2026-12-12-compras-etapa338-aviso-de-unidade-no-recebimento.md`.
 - **RN-PC.20 (departamentos):** a lista de departamentos é a de `setores_requisicao_almoxarifado` (já nasce com os módulos do sistema e
   setores de fábrica). Uma tela **Compras → Departamentos** cadastra, renomeia e desativa departamentos extras; os ligados a um módulo
   não são apagados nem renomeados. Cadastro no Compras pela regra "cadastro é do Compras".
