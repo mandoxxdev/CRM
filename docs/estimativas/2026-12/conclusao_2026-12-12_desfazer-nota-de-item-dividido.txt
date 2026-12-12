@@ -1,0 +1,7 @@
+*Concluído — desfazer a entrada de um item já pedido pela requisição*
+_12/12/2026_
+
+1. Desfazer a entrada depois que a requisição aprovada já ficou com o material — estimado 1h30 · realizado 45min
+
+*Total: estimado 1h30 · realizado 45min*
+_Com isso, as melhorias do item dividido entre OS, departamentos e estoque estão entregues._
