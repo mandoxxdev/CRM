@@ -1,0 +1,6 @@
+*Concluído — aviso de unidade diferente no recebimento*
+_12/12/2026_
+
+1. Recebimento avisa quando o item foi comprado numa unidade diferente da do estoque — estimado 1h · realizado 1h
+
+*Total: estimado 1h · realizado 1h*

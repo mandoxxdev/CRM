@@ -1271,7 +1271,8 @@
   compra (pedido antigo, cotação, planilha) não avisa. (6) **O preço continua fora** da rota (régua da Etapa 42; testado também com usuário
   sem perfil). **Reversível:** tirar o bloco do aviso da tela (e, se quiser, os quatro campos da rota) volta ao comportamento da 337.
   `b7db8a77`, `3a4e0e3b`. **Não verificado:** o build de produção do client (`CI=true npx react-scripts build`) foi interrompido por falta de
-  memória na máquina, antes de terminar e sem erro; o Jest completo passou (302/302). Rodar o build antes do deploy.
+  memória na máquina, antes de terminar e sem erro; o Jest completo passou (302/302). Rodar o build antes do deploy. **Atualizado depois do fechamento (`344334b5`):** rodado de novo,
+  sozinho na máquina, o build terminou sem erro.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
