@@ -121,6 +121,8 @@ const historicoDoPedido = require('./historicoDoPedido');
 const destinosDoItem = require('./destinosDoItem');
 // Etapa 320 (RN-320.01, B127): aprovar/rejeitar so por quem aprova - a regua e a literal moram em `aprovacaoDoPedido.js`.
 const { assertSoQuemAprova } = require('./aprovacaoDoPedido');
+// Etapa 329 (RN-PC.13b): o pedido aprovado que muda valor, quantidade ou fornecedor volta para aprovacao.
+const reaprovacaoDoPedido = require('./reaprovacaoDoPedido');
 // Etapa 39 (RN-39.02): a conta do documento e a de `pedidoTotais.js` — implementador UNICO da
 // RN-03/04/05 da Etapa 32, restaurado IGUAL de `b3abc723` com os 22 testes. Ninguem soma por fora.
 const { calcularTotaisPedido } = require('./pedidoTotais');
@@ -1169,10 +1171,20 @@ async function atualizarPedido(db, pedidoId, dados, user = null) {
   // Etapa 319 (RN-319.02): a foto de ANTES, depois de todas as guardas e antes da primeira escrita — a diferenca e calculada no
   // servidor contra o que estava gravado. Falha ao fotografar so tira a linha do historico.
   const fotoAntes = await historicoDoPedido.fotografar(db, pedido.id);
+  // Etapa 329 (RN-329.01/02): o pedido aprovado (ou depois) que muda fornecedor, itens, quantidade ou valor total volta a `pendente`.
+  // Decidido ANTES da primeira escrita, contra o total RECALCULADO do gravado, e gravado no MESMO `UPDATE` do cabecalho.
+  const encargos = encargosDoPayload(dados, pedido);
+  const motivoDaVolta = reaprovacaoDoPedido.motivoDaVolta(
+    await reaprovacaoDoPedido.retratoDoGravado(db, pedido, encargosDoPayload({}, pedido)),
+    dados.status === undefined ? pedido.status : dados.status, dados.fornecedor_id, itensResolvidos, encargos);
 
   const sets = ['fornecedor_id = ?'];
   const valores = [dados.fornecedor_id];
   for (const [col, valor] of camposDoCabecalho(dados)) { sets.push(`${col} = ?`); valores.push(valor); }
+  if (motivoDaVolta) {
+    const i = sets.indexOf('status = ?');
+    if (i >= 0) valores[i] = 'pendente'; else { sets.push('status = ?'); valores.push('pendente'); }
+  }
   // Etapa 171 (I6): ausente nao mexe; `null` TIRA a OS (por isso fora de `camposDoCabecalho`).
   if (osId !== undefined) { sets.push('os_id = ?'); valores.push(osId); }
   if (osTexto !== undefined) { sets.push('os_texto = ?'); valores.push(osTexto); }
@@ -1196,11 +1208,14 @@ async function atualizarPedido(db, pedidoId, dados, user = null) {
   await inserirLinhasDoPedido(db, pedido.id, itensResolvidos, destinosPorItem);
   // Etapa 39 (RN-39.02): os totais pela mesma conta do `POST`; encargo AUSENTE no payload mantem o
   // gravado (`encargosDoPayload`), presente sobrescreve.
-  await gravarTotais(db, pedido.id, itensResolvidos, encargosDoPayload(dados, pedido));
+  await gravarTotais(db, pedido.id, itensResolvidos, encargos);
   // Etapa 319 (RN-319.02/04): `EDICAO` so com o que mudou (nada mudou -> nenhuma linha); depois da gravacao, sem derrubar o 200.
   await historicoDoPedido.registrarEdicao(db, fotoAntes, pedido.id, user);
+  // Etapa 329 (RN-329.03): a linha "Pedido voltou para aprovacao" com o motivo (nao-fatal), depois da EDICAO (que leva o de/para).
+  if (motivoDaVolta) await reaprovacaoDoPedido.registrarVolta(db, pedido, motivoDaVolta, user);
 
-  return relerPedido(db, pedido.id);
+  // Etapa 329 (RN-329.04): a tela avisa no toast que o pedido voltou.
+  return { ...(await relerPedido(db, pedido.id)), voltou_para_aprovacao: Boolean(motivoDaVolta) };
 }
 
 /**

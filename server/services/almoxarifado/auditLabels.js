@@ -191,6 +191,8 @@ const GRUPOS_ACAO = congelarGrupos([
   // Etapa 71, Fase 5: a porta manual do Compras (`PATCH /api/compras/pedidos/:id/status`) passou a
   // deixar trilha — e o que o estorno le para nao desfazer o fechamento do comprador (RN-E03).
   { rotulo: 'Mudança manual de status do pedido', verbos: ['STATUS_MANUAL_ALTERADO'] },
+  // Etapa 329 (RN-PC.13b, RN-329.03): o PUT do pedido aprovado que mudou valor, quantidade ou fornecedor o devolve a pendente.
+  { rotulo: 'Pedido voltou para aprovação', verbos: ['PEDIDO_VOLTOU_PARA_APROVACAO'] },
   // Etapa 36 (RN-18): quem autorizou receber ACIMA do pedido, e em que item. Sem esta linha o
   // cenario "TODO verbo gravavel tem rotulo" de `auditLabels.api.test.js` fica vermelho — a
   // varredura le o literal `acao: 'EXCEDENTE_AUTORIZADO'` do receiptService. E o mesmo buraco de

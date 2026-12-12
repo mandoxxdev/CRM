@@ -3400,3 +3400,77 @@ describe('Etapa 324 — item dividido entre destinos', () => {
     expect(itemDoPost().destinos.map((d) => d.quantidade)).toEqual([40, 30, 30]);
   });
 });
+
+// ── Etapa 329 (RN-PC.13b, RN-329.05, B132) — o pedido aprovado avisa, antes de salvar, que volta para aprovação ──────────────────
+describe('Etapa 329 — o aprovado que muda valor, quantidade ou fornecedor volta para aprovação', () => {
+  // Literais escritas aqui, e nao importadas: importar afirmaria "a tela concorda consigo mesma".
+  const LITERAL_APROVADO = 'Este pedido está aprovado. Mudar valor, quantidade ou fornecedor faz ele voltar para aprovação.';
+  const volta = (lista) => `Ao salvar, este pedido volta para Pendente e precisa ser aprovado de novo (mudou: ${lista}).`;
+  const LITERAL_TOAST = 'Pedido de compra atualizado — voltou para aprovação.';
+
+  test('(329a) [RN-329.05] o aprovado abre com a faixa e sem o aviso da volta; o pendente nao tem nenhum dos dois', async () => {
+    await renderizarEm('/compras/pedidos/editar/418');
+    await esperarCalculo();
+    expect(textoDe('aviso-aprovado')).toBe(LITERAL_APROVADO);
+    expect(porTestId('aviso-volta-aprovacao')).toBeNull();
+    act(() => root.unmount());
+    root = createRoot(container);
+    detalhe418 = { ...PEDIDO_418, status: 'pendente' };
+    await renderizarEm('/compras/pedidos/editar/418');
+    digitar(porTestId('qtd-item-907'), '12');
+    await esperarCalculo();
+    expect(porTestId('aviso-aprovado')).toBeNull();
+    expect(porTestId('aviso-volta-aprovacao')).toBeNull();
+  });
+
+  test('(329b) [RN-329.05] mudar a quantidade avisa (quantidade e valor total); voltar ao gravado tira o aviso', async () => {
+    await renderizarEm('/compras/pedidos/editar/418');
+    digitar(porTestId('qtd-item-907'), '12');
+    await esperarCalculo();
+    expect(textoDe('aviso-volta-aprovacao')).toBe(volta('a quantidade de um item e o valor total'));
+    digitar(porTestId('qtd-item-907'), '9');
+    await esperarCalculo();
+    expect(porTestId('aviso-volta-aprovacao')).toBeNull();
+  });
+
+  test('(329c) [RN-329.05] trocar o fornecedor avisa; mudar o preco avisa pelo valor total; observacao nao avisa', async () => {
+    await renderizarEm('/compras/pedidos/editar/418');
+    await esperarCalculo();
+    digitarTextarea(porTestId('pedido-observacoes'), 'Entregar no portão 3');
+    await esperarCalculo();
+    expect(porTestId('aviso-volta-aprovacao')).toBeNull();
+    await selecionar(porTestId('pedido-fornecedor'), '355');
+    expect(textoDe('aviso-volta-aprovacao')).toBe(volta('o fornecedor'));
+    await selecionar(porTestId('pedido-fornecedor'), '312');
+    digitar(porTestId('valor-item-907'), '36');
+    await esperarCalculo();
+    expect(textoDe('aviso-volta-aprovacao')).toBe(volta('o valor total'));
+  });
+
+  test('(329d) [RN-329.05] escolher Pendente no select tira o aviso (decisao explicita)', async () => {
+    await renderizarEm('/compras/pedidos/editar/418');
+    digitar(porTestId('qtd-item-907'), '12');
+    await esperarCalculo();
+    expect(porTestId('aviso-volta-aprovacao')).not.toBeNull();
+    await selecionar(porTestId('pedido-status'), 'pendente');
+    expect(porTestId('aviso-volta-aprovacao')).toBeNull();
+  });
+
+  test('(329e) [RN-329.04/05] o toast diz que voltou quando o servidor responde voltou_para_aprovacao; senao, o de sempre', async () => {
+    api.put.mockImplementation(() => Promise.resolve({ data: { id: 418, numero: 'PC-2026-418', status: 'pendente', voltou_para_aprovacao: true } }));
+    await renderizarEm('/compras/pedidos/editar/418');
+    digitar(porTestId('qtd-item-907'), '12');
+    await esperarCalculo();
+    await submeter();
+    expect(chamadasPut(418)).toHaveLength(1);
+    expect(chamadasPut(418)[0][1].status).toBe('aprovado');
+    expect(toast.success).toHaveBeenLastCalledWith(LITERAL_TOAST);
+
+    api.put.mockImplementation(() => Promise.resolve({ data: { id: 418, numero: 'PC-2026-418', status: 'aprovado', voltou_para_aprovacao: false } }));
+    act(() => root.unmount());
+    root = createRoot(container);
+    await renderizarEm('/compras/pedidos/editar/418');
+    await submeter();
+    expect(toast.success).toHaveBeenLastCalledWith('Pedido de compra atualizado');
+  });
+});

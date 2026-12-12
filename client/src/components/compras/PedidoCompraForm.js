@@ -65,7 +65,7 @@
  * segue nascendo vazia", e isso mudou). Unidade e descrição do item NÃO são editáveis (não estão no contrato do POST/PUT;
  * continuam copiadas do material pelo servidor).
  */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import * as XLSX from 'xlsx';
 import {
@@ -97,6 +97,10 @@ import {
 import { pedidoParaCopia, literalCopia, LITERAL_FALHA_COPIA } from './copiaDoPedido';
 // Etapa 324 (RN-324.07, B131): o item dividido entre destinos (OS, departamento, estoque geral).
 import EditorDeDivisao from './EditorDeDivisao';
+// Etapa 329 (RN-PC.13b): o aviso de que o pedido aprovado volta para aprovação ao mudar valor, quantidade ou fornecedor.
+import {
+  LITERAL_AVISO_APROVADO, LITERAL_VOLTOU_PARA_APROVACAO, STATUS_APROVADO_OU_DEPOIS, retratoDoPedido, motivosDaVolta, textoDaVolta,
+} from './reaprovacaoDoPedido';
 import {
   estaDividido, problemaDaDivisao, destinosParaPayload, destinosDaOrigem, destinosParaGuardar, rotuloDoDestino, formatarQtd,
 } from './regrasDaDivisao';
@@ -476,6 +480,8 @@ const PedidoCompraForm = () => {
   // aberto para edicao: reescreve-lo passa no servidor, entao ele continua no select mesmo para quem nao aprova.
   const [podeAprovar, setPodeAprovar] = useState(null);
   const [statusGravado, setStatusGravado] = useState(null);
+  // Etapa 329 (RN-329.05): o retrato do pedido como abriu (fornecedor, quantidades por material, total do servidor).
+  const [retratoGravado, setRetratoGravado] = useState(null);
   // Etapa 171 (RN-171.01): a OS do cabecalho. `''` = compra para estoque.
   const [osId, setOsId] = useState('');
   const [ordensServico, setOrdensServico] = useState([]);
@@ -723,6 +729,8 @@ const PedidoCompraForm = () => {
         setEncargos(Object.fromEntries(Object.keys(ENCARGOS_VAZIOS)
           .map((k) => [k, p[k] == null ? '' : String(p[k])])));
         const itensDoServidor = p.itens || [];
+        setRetratoGravado(retratoDoPedido(p.fornecedor_id, itensDoServidor,
+          p.totais ? p.totais.total_geral : (p.valor_total == null ? null : p.valor_total)));
         if (p.totais) {
           setTotais({ ...TOTAIS_ZERO, ...p.totais });
           setLinhas(itensDoServidor.map((item) => ({ valor_linha: item.valor_linha, ipi_linha: item.ipi_linha })));
@@ -1075,6 +1083,15 @@ const PedidoCompraForm = () => {
     }
   };
 
+  // Etapa 329 (RN-329.05): o que a tela já mudou que faz o pedido aprovado voltar para aprovação. O total só conta depois que o servidor
+  // o devolveu (`TOTAIS_ZERO` é o "ainda não sei"). Status escolhido fora de "aprovado ou depois" = decisão explícita, sem aviso.
+  const motivosDaVoltaNaTela = useMemo(() => {
+    if (!edicao || soStatus || !retratoGravado) return [];
+    if (!STATUS_APROVADO_OU_DEPOIS.includes(statusGravado) || !STATUS_APROVADO_OU_DEPOIS.includes(status)) return [];
+    return motivosDaVolta(retratoGravado,
+      retratoDoPedido(fornecedorId, itens, totais === TOTAIS_ZERO ? null : totais.total_geral));
+  }, [edicao, soStatus, retratoGravado, statusGravado, status, fornecedorId, itens, totais]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErro('');
@@ -1153,8 +1170,9 @@ const PedidoCompraForm = () => {
     setSalvando(true);
     try {
       if (edicao) {
-        await api.put(`/compras/pedidos/${id}`, payload);
-        toast.success('Pedido de compra atualizado');
+        const res = await api.put(`/compras/pedidos/${id}`, payload);
+        // Etapa 329 (RN-329.04/05): o servidor diz se o pedido voltou para aprovação.
+        toast.success(res?.data?.voltou_para_aprovacao ? LITERAL_VOLTOU_PARA_APROVACAO : 'Pedido de compra atualizado');
       } else {
         const res = await api.post('/compras/pedidos', payload);
         // Etapa 321 (RN-321.04): o pedido foi para o servidor — o rascunho acabou. A trava vem antes do apagar, para o timer do
@@ -1381,6 +1399,17 @@ const PedidoCompraForm = () => {
           {statusGravado === 'rejeitado' && (
             <p data-testid="aviso-rejeitado" role="note" style={{ color: '#c0392b', fontWeight: 600 }}>
               {LITERAL_PEDIDO_REJEITADO}
+            </p>
+          )}
+          {/* Etapa 329 (RN-329.05): avisa ANTES de salvar; quem decide é o servidor. */}
+          {edicao && !soStatus && statusGravado === 'aprovado' && (
+            <p data-testid="aviso-aprovado" role="note" style={{ color: '#1e6b3a', fontWeight: 600 }}>
+              {LITERAL_AVISO_APROVADO}
+            </p>
+          )}
+          {motivosDaVoltaNaTela.length > 0 && (
+            <p data-testid="aviso-volta-aprovacao" role="note" style={{ color: '#b9770e', fontWeight: 600 }}>
+              {textoDaVolta(motivosDaVoltaNaTela)}
             </p>
           )}
           {soStatus && (

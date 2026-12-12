@@ -249,6 +249,8 @@ function rotuloDaLinha(acao, novos) {
   if (acao === 'STATUS_AUTOMATICO_RECEBIDO') return 'Pedido fechado pelo recebimento';
   if (acao === 'STATUS_AUTOMATICO_REABERTO') return 'Pedido reaberto pelo estorno de uma entrada';
   if (acao === 'RECEBIDO_ESTORNADO') return 'Recebimento estornado';
+  // Etapa 329 (RN-329.03): o pedido aprovado que mudou valor, quantidade ou fornecedor e voltou para aprovacao (com o motivo).
+  if (acao === 'PEDIDO_VOLTOU_PARA_APROVACAO') return 'Pedido voltou para aprovação';
   return acao;
 }
 
