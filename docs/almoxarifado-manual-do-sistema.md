@@ -4893,6 +4893,18 @@ e o sistema grava o do material ao salvar. Quando o campo está vazio, a dica *"
 **Reposição** (21b.3d) também entra com o NCM e o peso do material; se o material não for achado pelo código, eles ficam vazios e o
 sistema os completa ao salvar.
 
+**Unidade de compra e peso total (desde a Etapa 330, 12/12/2026).** Cada item tem a **Unidade de compra** — **kg**, **pç** (peça) ou **m**
+(metro) —, e a **Quantidade** e o **Valor unitário** são nessa unidade: 40 pç a R$ 2,00 dão R$ 80,00; 6 m a R$ 3,00 dão R$ 18,00. O item novo
+entra com a unidade do material (material em KG → kg; em M → m; o resto → pç), e dá para trocar na lista da linha. A coluna **Peso total
+(kg)** é o peso do item inteiro e é **obrigatória** em pç e em m (o fornecedor cobra por peça ou por metro, mas o peso tem de constar). Em
+**kg** o peso é a própria quantidade: o campo se preenche sozinho e fica travado. Item em pç ou m sem peso deixa o campo vermelho e mostra,
+abaixo dos itens, *"Itens sem peso: ⟨códigos⟩ — informe o peso total (kg) de cada item."*; salvar assim é recusado com a mesma frase.
+**Pedido antigo** (salvo antes desta mudança): o item mostra a unidade de antes, com *(antiga)* na lista (ex.: *KG (antiga)*), e o peso
+fica **opcional** — salvar sem mexer continua valendo. Escolhendo kg, pç ou m na linha antiga, ela passa a seguir a regra nova. O pedido
+gerado de uma cotação e o importado de planilha também nascem com os itens no jeito antigo. A unidade do **estoque** do material não muda:
+o recebimento (14) continua contando na unidade do material, sem converter (comprado em kg e estocado em peça, confira a quantidade na
+entrada). Trocar a unidade de compra de um pedido *Aprovado* conta como mudança de quantidade e o devolve para aprovação (14b.4d).
+
 **O IPI do item vem do cadastro do material.** Se o material tem **IPI (%)** no cadastro (2.4, *Dados Técnicos*), o item entra com essa
 alíquota, e a linha mostra, por exemplo, **IPI 6,5% do cadastro** — inclusive o 0% de material isento. Material sem IPI no cadastro
 entra com o **IPI dos itens** do pedido, como antes. Vale para o **+** da busca, para a janela **+ Novo material** e para o pedido aberto
@@ -5081,7 +5093,8 @@ número, data do pedido, situação, previsão de entrega, OS (quando há), emis
 lado a lado, os **dados do fornecedor** e os **dados para faturamento**; o **Local de entrega** (um só, do pedido inteiro); os dados
 complementares (condição de pagamento, transportadora, frete, contato, observações); os **itens** — It., Material (com o código do fornecedor
 embaixo, quando há), Descrição / Observação, OS (só quando algum item tem), NCM, Qtde., Un, Valor Unitário, Valor Total, % IPI, **Vl. IPI**
-(o valor do IPI da linha) e **Peso Un (kg)** (com "—" quando o peso não foi preenchido — ele não é obrigatório); e os totais: produtos, IPI,
+(o valor do IPI da linha) e o peso: **Peso (kg)**, o peso total de cada item, no pedido com unidade de compra (14b.2; a coluna **Un** mostra
+kg, pç ou m), ou **Peso Un (kg)**, o peso unitário, no pedido antigo (com "—" quando o peso não foi preenchido — ali ele não era obrigatório); e os totais: produtos, IPI,
 desconto, frete e total geral. A linha **Total ICMS-ST** só aparece quando o pedido tem ICMS-ST diferente de zero. No fim, o local de
 cobrança e as assinaturas *Depto. Compras* e *Diretoria*; o rodapé de cada folha diz *Folha X/Y* e quem imprimiu.
 
@@ -5103,6 +5116,8 @@ encontrado"*.
 | OS digitada que não é texto (idem) | *"OS digitada inválida."* |
 | Quantidade **vazia, zero ou negativa** na tela | A tela recusa antes de chamar o servidor e diz quais itens: *"Itens sem quantidade: ⟨códigos dos materiais⟩ — a quantidade deve ser um número maior que zero."* — o mesmo aviso já aparece abaixo dos itens enquanto o pedido é montado, e o campo fica vermelho |
 | Quantidade **zero, negativa ou não numérica** por outro caminho (integração, planilha) | *"quantidade do item do pedido deve ser um número maior que zero"* |
+| Item em **pç** ou **m** sem **peso total** (14b.2) | A tela recusa antes de chamar o servidor: *"Itens sem peso: ⟨códigos dos materiais⟩ — informe o peso total (kg) de cada item."* — o mesmo aviso aparece abaixo dos itens e o campo fica vermelho; por outro caminho, o servidor recusa com a mesma frase |
+| Unidade de compra fora de kg, pç ou m, ou peso total zero ou negativo (por outro caminho) | *"Dados inválidos — itens.N.unidade_compra: unidade_compra deve ser kg, pç ou m"* ou *"… itens.N.peso_total: peso_total deve ser maior que zero"* |
 | Valor unitário **negativo** | *"valor unitário do item não pode ser negativo"* |
 | **Status** fora dos sete valores | *"status do pedido inválido (use pendente, aprovado, rejeitado, em_analise, enviado, recebido ou cancelado)"* |
 | **Status** *Cancelado* escolhido por outro caminho que não o botão **Cancelar** (integração, ou o formulário aberto antes desta mudança) | *"Para cancelar, use o botão Cancelar e informe o motivo."* — e **nada** é gravado. Salvar um pedido que **já estava** cancelado, com o mesmo status, continua valendo |
@@ -5247,7 +5262,7 @@ quem fez, e embaixo a lista do que mudou, no formato *"campo: antes → depois"*
 | O que aconteceu | Quando aparece | O que a lista mostra |
 |---|---|---|
 | *Pedido criado* | ao salvar um pedido novo (pela tela, pela cotação ou pela importação de planilha) | número, fornecedor, quantidade de itens, valor total e status |
-| *Pedido alterado* | ao **Salvar pedido** depois de mudar alguma coisa | só o que mudou: fornecedor, OS, datas, status, observações, condições de entrega e pagamento, frete, desconto, ICMS ST; e, por item (pelo código do material), quantidade, preço unitário, IPI, OS do item, observação e NCM — *"Item ALM-0907 — quantidade: 2 → 5"*. Item novo: *"Item ⟨código⟩: incluído — quantidade …, preço unitário …"*; item tirado: *"… → retirado do pedido"* |
+| *Pedido alterado* | ao **Salvar pedido** depois de mudar alguma coisa | só o que mudou: fornecedor, OS, datas, status, observações, condições de entrega e pagamento, frete, desconto, ICMS ST; e, por item (pelo código do material), quantidade, preço unitário, IPI, OS do item, observação, NCM, unidade de compra e peso total — *"Item ALM-0907 — quantidade: 2 → 5"*, *"Item ALM-0907 — unidade de compra: pç → kg"*. Item novo: *"Item ⟨código⟩: incluído — quantidade …, preço unitário …"*; item tirado: *"… → retirado do pedido"* |
 | *Pedido aprovado* e *Pedido rejeitado* | ao salvar o pedido com o status *Aprovado* ou *Rejeitado* (14b.4d) | *"Status: antes → depois"* e o que mais mudou junto (o motivo da recusa, escrito em **Observações**) |
 | *Pedido voltou para aprovação* | ao salvar um pedido *Aprovado* (ou *Enviado*) com outro fornecedor, outra quantidade, outros itens ou outro valor total (14b.4d) | *"Status: Aprovado → Pendente"* e o **Motivo** (*"Voltou para aprovação: mudou o fornecedor."*); a linha *Pedido alterado* do mesmo salvar mostra o que mudou |
 | *Status alterado* | ao mudar o status de um pedido que já teve recebimento (14b.4b) | *"Status: antes → depois"* |

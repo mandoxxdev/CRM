@@ -12,7 +12,8 @@
 > material** (RN-PC.16, `6f8b377e`, B130, D-323). Na Etapa 324 (10/12/2026): **item 17, item dividido entre destinos — 1ª parte, no
 > pedido** (RN-PC.17, `49a83eef`, B131, D-324).
 > Na Etapa 329 (12/12/2026): **reaprovação do pedido aprovado que muda valor, quantidade ou fornecedor** (RN-PC.13b, `1632217b`, B133).
-> Falta: itens 18 (a divisão no recebimento) e 19 (unidade de compra e peso) — respondidos em 12/12/2026 (seção "Respostas de 12/12/2026"), com a tela de departamentos (RN-PC.20); a reaprovação (RN-PC.13b) foi feita na Etapa 329. Estimativa:
+> Na Etapa 330 (12/12/2026): **item 19, unidade de compra (kg, pç, m) e peso total** (RN-PC.19, `3990d6a4`, B134, D-330).
+> Falta: item 18 (a divisão no recebimento) — respondido em 12/12/2026 (seção "Respostas de 12/12/2026"), com a tela de departamentos (RN-PC.20); a reaprovação (RN-PC.13b) foi feita na Etapa 329 e a unidade de compra (RN-PC.19) na 330. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
 > `pedido-2026-12-10/formato_criacao_produtos.jpeg` (proposta Tecnopar usada como modelo, com o texto: *"Não precisamos do campo ICMS.
@@ -34,7 +35,7 @@
 | Rascunho | Não existe | **Feito — Etapa 321** (`95a0a4d1`): o Novo Pedido fica no `localStorage` do navegador, por usuário; a volta pergunta Continuar/Descartar; salvar apaga (B128). Era: rascunho automático |
 | Aprovação | Qualquer usuário do módulo põe qualquer status (`routes/compras.js:420`, sem `requirePermission`) | **Feito — Etapa 320** (`3519425d`): `aprovado`/`rejeitado` só pelo administrador do Compras ou do sistema nas três portas; select e faixa do rejeitado na tela (B127). Era: ação "aprovar pedido" e quem pode |
 | Cancelamento | Status sem motivo; excluir é `DELETE` definitivo (`pedidoCompraService.js:985`) | **Feito — Etapa 317** (`65650363`): `POST /:id/cancelar` com motivo, quem e quando; as outras portas não põem `cancelado`; a lixeira saiu da tela (o `DELETE` ficou no servidor, sem botão — B124). Era: motivo/usuário/data; sem exclusão |
-| Unidades peça + kg | Uma unidade por item; `unidade_compra`/`fator_conversao_compra` no material, sem uso no pedido | Segunda quantidade |
+| Unidades peça + kg | Uma unidade por item; `unidade_compra`/`fator_conversao_compra` no material, sem uso no pedido | **Feito — Etapa 330** (`3990d6a4`): unidade de compra (kg, pç, m), quantidade e preço nela, peso total obrigatório no item novo (RN-PC.19). Era: "Segunda quantidade" — **estava errado** (ver "Respostas de 12/12/2026") |
 | Entrega por item | Não existe (deliberado, `schema.js:2161`) | **Fora**: o André pediu entrega geral |
 | IPI sugerido | Fichas fixas 0/3,25/5/6,5/10/15 (`opcoesPedido.js:80`); material sem IPI | **Feito — Etapa 323** (`6f8b377e`): **IPI (%)** no cadastro do material (`materiais_almoxarifado.ipi_percentual`); o item novo do pedido nasce com ele, marcado *do cadastro*, e continua trocável; sem ele, o IPI do pedido (B130). As fichas do pedido não mudaram. Era: IPI no material |
 | Histórico | Só a troca manual de status vai a `auditoria_log_almoxarifado` | **Feito — Etapa 319** (`257df5cd`): criar, editar (só o que mudou) e excluir gravam trilha; `GET /api/compras/pedidos/:id/historico`; bloco **Histórico de alterações** no formulário (B126). Era: registro de criar/editar/cancelar |
@@ -190,6 +191,14 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
 - **RN-PC.19 (unidade de compra):** cada item tem **unidade de compra** (`kg`, `pç` ou `m`), **quantidade** e **preço** nessa unidade, e
   **peso total (kg)** obrigatório. Total do item = quantidade × preço. O documento do fornecedor mostra a unidade de compra e o peso.
   Item comprado em kg tem peso = quantidade. Pedidos antigos continuam como estão (unidade antiga, peso opcional).
+  **Feito — Etapa 330 (`3990d6a4`, 12/12/2026, B134, D-330):** colunas novas `unidade_compra` (`kg`, `pc` — rótulo pç —, `m`) e `peso_total`
+  em `itens_pedido_compra` (a `unidade`, do estoque, não muda). Item em pç/m sem peso → 400 *"Itens sem peso: ⟨códigos⟩ — informe o peso
+  total (kg) de cada item."* (tela e servidor); em kg o servidor grava peso = quantidade. "Pedido antigo" = a **linha** sem unidade de
+  compra: continua aceita sem peso no `PUT`; a linha com unidade de compra exige. A tela dá a unidade do material a todo item novo (e à
+  cópia). Documento: `Un` = kg/pç/m e `Peso (kg)` = peso total no pedido com unidade de compra; o todo antigo continua `Peso Un (kg)`.
+  Histórico: *unidade de compra* e *peso total (kg)*. Reaprovação: trocar a unidade conta como quantidade. Não cobre: conversão no
+  recebimento, cotação e importação de planilha (nascem no jeito antigo) — D-330. Plano:
+  `docs/superpowers/plans/2026-12-12-compras-etapa330-unidade-de-compra-e-peso.md`.
 - **RN-PC.20 (departamentos):** a lista de departamentos é a de `setores_requisicao_almoxarifado` (já nasce com os módulos do sistema e
   setores de fábrica). Uma tela **Compras → Departamentos** cadastra, renomeia e desativa departamentos extras; os ligados a um módulo
   não são apagados nem renomeados. Cadastro no Compras pela regra "cadastro é do Compras".

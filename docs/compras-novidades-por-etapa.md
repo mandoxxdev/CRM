@@ -5,7 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 329 concluída (item 1 da estimativa de 12/12):** o pedido de compra **aprovado** que muda o
+> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 330 concluída (item 2 da estimativa de 12/12):** cada item do pedido de compra tem a
+> **unidade de compra** (kg, pç ou m), com quantidade e preço nela, e o **peso total (kg)**, obrigatório em pç e m (em kg é a própria
+> quantidade); o documento do fornecedor mostra a unidade e o peso; pedidos antigos continuam como estavam (B134). Próximo: item 3 da
+> estimativa de 12/12 (tela Compras → Departamentos, RN-PC.20). Antes: **2026-12-12 — Etapa 329 concluída (item 1 da estimativa de 12/12):** o pedido de compra **aprovado** que muda o
 > valor, a quantidade ou o fornecedor **volta para Pendente** e precisa ser aprovado de novo; a tela avisa antes de salvar e o histórico diz
 > por que voltou (B133; resposta do Compras de 12/12, que muda a B127). Próximo: item 2 da estimativa de 12/12 (unidade de compra — kg, peça
 > ou metro — e peso obrigatório, RN-PC.19). Antes: **2026-12-10 — Etapa 309 concluída (2ª parte, item 2 da estimativa de 09/12):** na tela de um grupo
@@ -1069,6 +1072,27 @@
   pergunta de confirmação na tela (o aviso já está na tela antes do clique). **Não feito, achados da revisão:** o recebimento não exige
   pedido aprovado e o comprador passa *Pendente* → *Enviado* sem aprovação — ambos de antes desta etapa e fora do pedido de 12/12.
   **Reversível:** tirar a chamada de `reaprovacaoDoPedido.motivoDaVolta` em `atualizarPedido` (e as duas faixas da tela). `1632217b`.
+- **B134 — 12/12/2026 (Etapa 330): unidade de compra (kg, pç, m) e peso total do item do pedido — colunas novas; o item antigo fica como
+  estava.** Resposta do Compras de 12/12 (pergunta 1). Escolhido: duas colunas **novas** no item, `unidade_compra` (`kg`, `pc`, `m`; o
+  rótulo é *pç*) e `peso_total` (kg do item inteiro). Quantidade e preço passam a ser na unidade de compra; o total continua quantidade ×
+  preço. Item em **kg**: o peso é a quantidade (a tela preenche e trava; o servidor grava a quantidade, qualquer peso que venha). Item em
+  **pç** ou **m** sem peso: a tela avisa e recusa, e o servidor recusa com *"Itens sem peso: ⟨códigos⟩ — informe o peso total (kg) de cada
+  item."*, antes de gravar. **Como o pedido antigo se comporta:** a linha **sem** unidade de compra é do jeito antigo (unidade do material,
+  peso opcional) — no `PUT` ela continua aceita sem peso; a linha **com** unidade de compra (incluída agora, ou a antiga em que o comprador
+  escolheu kg, pç ou m) exige o peso. A tela mostra a linha antiga com a unidade de antes, *"KG (antiga)"*. Quem garante que todo item
+  **novo** nasce com unidade de compra é a **tela** (o **+** da busca, a janela de material novo, a Reposição, a cópia e o rascunho dão a
+  unidade do material: KG → kg, M/MT/METRO → m, o resto → pç). Decisões além da resposta: (1) trocar a unidade de compra no pedido
+  *Aprovado* conta como mudança de **quantidade** e o devolve para aprovação (B133); mudar só o peso não devolve; (2) o documento do
+  fornecedor mostra **Peso (kg)** = peso total quando o pedido tem alguma linha com unidade de compra, e continua **Peso Un (kg)** no
+  pedido todo antigo (reimprimir um pedido já emitido não muda o que ele dizia); a coluna **Un** mostra kg/pç/m; (3) a cópia de um pedido
+  antigo dá a unidade do material às linhas sem unidade de compra (a cópia é pedido novo) e o peso fica a informar; (4) o peso unitário
+  (`peso_unitario`, do cadastro) continua nos *detalhes* do item, sem mudança. **Descartado:** reaproveitar `unidade` (é a do estoque, a
+  que o recebimento do almoxarifado lê — trocá-la mudaria a conferência); reaproveitar `peso_unitario` (a resposta fala do peso do item);
+  exigir a unidade de compra no servidor em todo `POST`/`PUT` (a cotação, a importação de planilha e os chamadores diretos criam pedido sem
+  ela — quebrariam, e 60 arquivos de teste também); casar a linha antiga por material no `PUT` (o servidor não recebe o id da linha, e a
+  tela já distingue a antiga); calcular o peso em pç a partir do peso unitário do cadastro (sugestão que pode errar o peso real; o
+  comprador digita). **Reversível:** tirar a chamada de `aplicarUnidadeDeCompra` em `resolverItens` (e a coluna/aviso da tela); as colunas
+  ficam vazias. `3990d6a4`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1117,6 +1141,11 @@
   fisicamente** cada parte (ex.: 40 kg reservados para a OS 1897, 30 kg para a 1898, 30 kg livres)? Hoje só a OS do cabeçalho do pedido
   reserva. (3) Se a nota vier **parcial** (ex.: 50 dos 100 kg), a quem vai a primeira parte — na ordem dos destinos, proporcional, ou o
   almoxarife escolhe? (4) O departamento recebe **reserva** ou o material entra livre no estoque?
+- **D-330** — Para o Compras e o Almoxarifado (Etapa 330, B134): o item do pedido agora tem a **unidade de compra** (kg, pç ou m), mas o
+  **recebimento** continua contando na unidade do **estoque** do material, sem converter. Ex.: chapa estocada em **peça** comprada em
+  **kg** (350 kg): a entrada pelo pedido sugere 350 como se fossem peças. Precisa converter na entrada (pelo peso, ou por um fator do
+  cadastro — o material já tem *unidade de compra* e *fator de conversão*, sem uso), ou o almoxarife confere e digita a quantidade em
+  estoque? E o pedido gerado de **cotação** ou **importado de planilha** deve exigir unidade de compra e peso (hoje nascem no jeito antigo)?
 ### G. Dívidas conhecidas, declaradas
 - **G1 — corrigido na Etapa 100 (`f8033192`).** O `DELETE` genérico de `/api/compras/:tipo/:id`
   sombreava `grupos` (400 'Tipo inválido'): o botão "Remover grupo" nunca removia. A rota de grupos subiu
@@ -1271,6 +1300,63 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+
+## Etapa 330 — Unidade de compra (kg, pç, m) e peso total em cada item do pedido (2026-12-12)
+
+**Em uma frase.** Cada item do pedido de compra diz em que unidade se compra — **kg**, **pç** (peça) ou **m** (metro) —, a quantidade e o
+preço são nessa unidade, e o **peso total (kg)** do item passa a ser obrigatório (em kg ele é a própria quantidade).
+
+### O que há de novo (visível para o usuário)
+- Na tabela de itens do pedido, a coluna **Unidade** virou **Unidade de compra**, uma lista com **kg**, **pç** e **m**. O item novo já
+  vem com a unidade do material (material em KG → kg; em M → m; o resto → pç).
+- Coluna nova **Peso total (kg)**. Em **kg** ela se preenche com a quantidade e fica travada; em **pç** e **m** é preciso digitar.
+- Item em pç ou m sem peso: o campo fica vermelho e aparece, abaixo dos itens, *"Itens sem peso: ⟨códigos⟩ — informe o peso total (kg) de
+  cada item."*; o salvar é recusado com a mesma frase.
+- **Pedido antigo:** o item mostra a unidade de antes, com *(antiga)* (ex.: *KG (antiga)*), e o peso fica opcional. Escolhendo kg, pç ou m,
+  a linha passa a seguir a regra nova.
+- **Documento do fornecedor (PDF e prévia):** a coluna **Un** mostra kg, pç ou m, e a coluna de peso vira **Peso (kg)**, com o peso total
+  de cada item. O pedido antigo continua saindo como saía (**Peso Un (kg)**).
+- **Histórico do pedido:** *"Item ⟨código⟩ — unidade de compra: pç → kg"* e *"Item ⟨código⟩ — peso total (kg): 9,200 → 4,000"*.
+
+### Por baixo do capô
+- Duas informações novas em cada item: a unidade de compra e o peso total. A unidade do **estoque** do material não muda, e o recebimento
+  continua contando nela (sem conversão — ver D-330).
+- O servidor também recusa pç/m sem peso (com a mesma frase) e grava, em kg, peso = quantidade.
+- A cópia de pedido e o rascunho guardado levam a unidade de compra e o peso.
+- Pedido **aprovado**: trocar a unidade de compra de um item conta como mudança de quantidade e o devolve para aprovação (Etapa 329); mudar
+  só o peso, não.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| O item tinha só a unidade do material (UN, KG…) | O item tem a unidade de compra: kg, pç ou m — quantidade e preço nela |
+| Peso só o unitário, opcional, escondido em "detalhes" | **Peso total (kg)** na linha, obrigatório em pç e m; em kg, igual à quantidade |
+| Documento: **Un** do material e **Peso Un (kg)** | Documento: **Un** = kg/pç/m e **Peso (kg)** = peso total do item |
+| Faltar o peso não era problema | *"Itens sem peso: ⟨códigos⟩ — informe o peso total (kg) de cada item."* |
+
+### As regras, com o cenário exato
+- **Parafuso (material em UN) incluído** → unidade **pç**, peso vazio, aviso *"Itens sem peso: PAR-930 — informe o peso total (kg) de cada
+  item."*; **Salvar** é recusado com a mesma frase. Digitando 1,6 no peso → salva; 40 pç × R$ 2,00 = R$ 80,00.
+- **Chapa (material em KG), 4 kg a R$ 25,00** → unidade **kg**, peso **4** travado; salva sem pedir peso; total R$ 100,00.
+- **Mesma chapa trocada para m** → o peso destrava e o aviso aparece até digitar o peso.
+- **Pedido antigo aberto e salvo sem mexer** → salva (linha antiga, peso opcional); incluindo um item novo em pç sem peso → recusado.
+- **Pedido aprovado, item trocado de pç para kg** → aviso *"Ao salvar, este pedido volta para Pendente e precisa ser aprovado de novo (mudou:
+  a quantidade de um item)."*; ao salvar, volta para *Pendente* com o motivo *"Voltou para aprovação: mudou a quantidade de um item."*.
+- **Copiar um pedido antigo** → a linha copiada ganha a unidade do material e o aviso de peso aparece.
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Pedidos → Novo pedido**; escolha o fornecedor e busque um material em **UN**; clique em **+**.
+2. Confira **Unidade de compra = pç** e o aviso *"Itens sem peso: …"*. Clique em **Salvar pedido**: recusado com a mesma frase.
+3. Digite o **Peso total (kg)** e salve. Abra a **Prévia**: coluna **Un** = pç e **Peso (kg)** com o peso digitado.
+4. Inclua um material em **KG**: o peso acompanha a quantidade e não deixa digitar.
+5. Abra um pedido **antigo**: a unidade aparece como *⟨UN⟩ (antiga)* e salva sem peso.
+
+### O que a etapa NÃO cobre
+- O **recebimento** não converte da unidade de compra para a do estoque (D-330): comprado em kg e estocado em peça, confira a quantidade na
+  entrada.
+- O pedido gerado de **cotação** e o **importado de planilha** nascem no jeito antigo (sem unidade de compra, peso opcional) — D-330.
+- O peso em pç não é calculado pelo peso unitário do cadastro; o comprador digita.
 
 
 ## Etapa 329 — Pedido aprovado que muda valor, quantidade ou fornecedor volta para aprovação (2026-12-12)
