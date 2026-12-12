@@ -7,6 +7,9 @@ import { disconnectChatSocket } from '../services/chatSocket';
 
 const AuthContext = createContext();
 
+// Sem AuthProvider devolve null em vez de lancar (telas que tambem rodam fora do provider, como o rascunho do pedido de compra).
+export const useAuthOpcional = () => useContext(AuthContext) || null;
+
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {

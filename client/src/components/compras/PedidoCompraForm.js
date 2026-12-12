@@ -90,7 +90,7 @@ import { useUltimosPrecos, UltimoPreco } from './ultimoPreco';
 import {
   fornecedorInativo, fornecedoresParaEscolha, rotuloDoFornecedor, AVISO_FORNECEDOR_INATIVO_PEDIDO,
 } from './fornecedoresParaEscolha';
-import { useAuth } from '../../context/AuthContext';
+import * as AuthDoSistema from '../../context/AuthContext';
 import {
   apagarRascunho, gravarRascunho, lerRascunho, rascunhoTemConteudo, literalRascunho, LITERAL_RASCUNHO_AJUDA, DEBOUNCE_RASCUNHO_MS,
 } from './rascunhoDoPedido';
@@ -109,9 +109,11 @@ import {
  * Etapa 321 (RN-321.05): o id do usuário logado, para a chave do rascunho. A tela também é montada fora do `AuthProvider` (o
  * teste do F2 a monta solta): sem provedor, `useAuth` lança — aqui vira "sem usuário", e sem usuário não há rascunho.
  */
+// O gancho e escolhido uma vez, no carregamento: chamar o useAuth dentro de try quebrava a regra dos hooks (erro de lint, build com CI=true).
+// O useAuthOpcional nao lanca sem AuthProvider; os testes que simulam o modulo so com useAuth caem no fallback.
+const useAuthDoPedido = AuthDoSistema.useAuthOpcional || AuthDoSistema.useAuth || (() => null);
 function useUsuarioId() {
-  let auth = null;
-  try { auth = useAuth(); } catch (e) { auth = null; }
+  const auth = useAuthDoPedido();
   return auth && auth.user && auth.user.id != null ? auth.user.id : null;
 }
 const textoOuVazio = (v) => (v == null ? '' : String(v));
