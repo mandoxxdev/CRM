@@ -31,7 +31,7 @@
   <p class="resumo">O pedido de compra ganhou o formato novo pedido pelo Compras: impresso em folha deitada, com prévia antes de
   baixar, OS e material cadastrados na hora, cópia, rascunho, histórico, cancelamento com motivo, aprovação e numeração só com
   números. Um item pode ser dividido entre várias OS, departamentos e o estoque, e na chegada cada parte fica reservada para quem
-  é; o cadastro de materiais passou a aceitar anexos. Foram 20h de trabalho, a maior parte no pedido de compra.</p>
+  é; o cadastro de materiais passou a aceitar anexos e o almoxarifado ganhou um relatório de movimentações por motivo. Foram 20h45 de trabalho, a maior parte no pedido de compra.</p>
 
   <h2>O que você já pode ver na tela</h2>
 
@@ -105,6 +105,18 @@
     material.</figcaption></figure>
   </div>
 
+  <div class="item">
+    <h3>Relatório de movimentações por motivo</h3>
+    <p><span class="rotulo">Onde:</span> Almoxarifado → Relatórios → <b>Movimentações por motivo</b></p>
+    <p><span class="rotulo">Antes:</span> o motivo escolhido numa movimentação só aparecia lançamento por lançamento, e os
+    relatórios por motivo olhavam só ajustes e só perdas.</p>
+    <p><span class="rotulo">Agora:</span> para cada motivo do cadastro e cada tipo de movimentação, o relatório mostra quantos
+    lançamentos houve, quantos materiais diferentes e a data do último, com filtro por período, motivo e material, e exporta
+    para planilha.</p>
+    <figure><img src="prints/movimentacoes-por-motivo.png" alt="Relatório de movimentações por motivo"><figcaption>As
+    movimentações agrupadas por motivo.</figcaption></figure>
+  </div>
+
   <h2>O que foi feito por baixo — e por que importa</h2>
   <p>Parte do trabalho não muda a aparência das telas: é o “motor” que faz as contas e guarda as informações. Esta semana, no
   motor:</p>
@@ -147,9 +159,10 @@
     aprovação, rascunho, cópia, IPI, unidade e peso)</td><td>10h45</td></tr>
     <tr><td>Compras e Almoxarifado: item dividido entre OS, departamentos e estoque, com o cadastro de departamentos</td><td>5h30</td></tr>
     <tr><td>Compras: anexos no material, histórico de preços e CNPJ</td><td>1h30</td></tr>
+    <tr><td>Almoxarifado: relatório de movimentações por motivo</td><td>45min</td></tr>
     <tr><td>Almoxarifado: entrega com lote e prateleira bloqueada</td><td>1h15</td></tr>
     <tr><td>Frota: status da manutenção e portal do motorista</td><td>1h</td></tr>
-    <tr><th>Total</th><th>20h</th></tr>
+    <tr><th>Total</th><th>20h45</th></tr>
   </table>
   <p>O tempo inclui entender o pedido, fazer, testar e conferir.</p>
 

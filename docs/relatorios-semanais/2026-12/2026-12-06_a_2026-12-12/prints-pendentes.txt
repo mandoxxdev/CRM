@@ -6,3 +6,4 @@ prints/item-dividido.png       Pedido -> detalhes de um item -> Dividir entre de
 prints/departamentos.png       Compras -> Departamentos: a lista com os do sistema e um extra cadastrado.
 prints/material-anexos.png     Compras -> Materiais -> editar um material -> secao Anexos com um PDF anexado.
 prints/recebimento-aviso-unidade.png  Almoxarifado -> Recebimentos -> Novo Recebimento -> Por Pedido de Compra -> pedido com material em PC comprado em kg: o aviso laranja na linha. (Reiniciar o servidor antes: o banco local precisa da coluna unidade_compra.)
+prints/movimentacoes-por-motivo.png  Almoxarifado -> Relatorios -> grupo Movimentacoes -> Movimentacoes por motivo, com alguns motivos cadastrados (Configuracoes -> Motivos de Movimentacao) e lancamentos no periodo.
