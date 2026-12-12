@@ -2764,6 +2764,8 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
     'qualidade-fornecedores': (db, q) => reportService.relatorioQualidadeFornecedores(db, q),
     // Etapa 129 (feature 21): as perdas com valor, por tipo e motivo.
     'perdas-por-motivo': (db, q) => reportService.relatorioPerdasPorMotivo(db, q),
+    // Etapa 340 (feature 01): os lancamentos com motivo do cadastro, por motivo e tipo.
+    'movimentacoes-por-motivo': (db, q) => reportService.relatorioMovimentacoesPorMotivo(db, q),
   };
 
   // Exposto SO para o teste de paridade (relatoriosRegistro.api.test.js) inspecionar o PAR

@@ -233,6 +233,37 @@ const RELATORIOS = {
     ],
     fn: null,
   },
+  // Etapa 340 (feature 01, item aberto dos motivos da Etapa 66; RN-340.01..RN-340.08): todos os tipos com motivo do cadastro. Gate null
+  // como os Ajustes por motivo e o Historico (os mesmos lancamentos ja aparecem la sem gate); sem valor em dinheiro.
+  'movimentacoes-por-motivo': {
+    titulo: 'Movimentações por motivo',
+    categoria: 'Movimentações',
+    acao: null,
+    exportavel: true,
+    nota: 'Conta os lançamentos que receberam um motivo do cadastro (Configurações → Motivos de Movimentação), de qualquer tipo, sem os '
+      + 'estornados e sem a linha do estorno. Lançamentos sem motivo do cadastro (texto livre, requisições, recebimentos, inventário) '
+      + 'não entram — estão no Histórico de movimentações. Uma linha por motivo e tipo. O motivo aparece pelo nome ATUAL: renomear junta '
+      + 'as linhas antigas, e o livro continua com o nome do momento. Quantidades não são somadas (cada material tem sua unidade). '
+      + 'Materiais de clientes ficam fora; material inativado conta — as linhas de ajuste e de perda batem com os relatórios Ajustes por '
+      + 'motivo e Perdas por motivo no mesmo filtro. As datas comparam o DIA de Brasília.',
+    limite: null,
+    params: [
+      { nome: 'data_inicio', rotulo: 'Data início', tipo: 'date', obrigatorio: false },
+      { nome: 'data_fim', rotulo: 'Data fim', tipo: 'date', obrigatorio: false },
+      { nome: 'motivo_id', rotulo: 'Motivo (cadastro)', tipo: 'select', obrigatorio: false, opcoes_url: '/almoxarifado/motivos-movimentacao?todos=1', exemplo: 1 },
+      { nome: 'material_id', rotulo: 'Material', tipo: 'number', obrigatorio: false },
+    ],
+    colunas: [
+      { chave: 'motivo_id', rotulo: 'Motivo (id)' },
+      { chave: 'motivo', rotulo: 'Motivo' },
+      { chave: 'tipo_nome', rotulo: 'Tipo' },
+      { chave: 'tipo', rotulo: 'Código do tipo' },
+      { chave: 'lancamentos', rotulo: 'Lançamentos' },
+      { chave: 'materiais', rotulo: 'Materiais' },
+      { chave: 'ultimo_em', rotulo: 'Último em' },
+    ],
+    fn: null,
+  },
   'reservado-os': {
     titulo: 'Reservas por OS',
     categoria: 'Movimentações',

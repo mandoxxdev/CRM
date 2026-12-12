@@ -426,6 +426,53 @@ async function relatorioPerdasPorMotivo(db, filters = {}) {
     valor: Number(r.valor) || 0 }));
 }
 
+/** Etapa 340: o filtro opcional por id inteiro positivo dos relatorios por motivo (vazio = sem filtro; o resto, 400 com a literal). */
+function idDoFiltro(filters, nome) {
+  const bruto = filters[nome];
+  if (bruto === undefined || bruto === null || String(bruto).trim() === '') return null;
+  if (!/^\d+$/.test(String(bruto).trim()) || Number(bruto) <= 0) {
+    throw Object.assign(new Error(`Parâmetro "${nome}" deve ser um número inteiro positivo`), { status: 400 });
+  }
+  return Number(bruto);
+}
+
+/**
+ * Etapa 340 (feature 01, item aberto dos motivos da Etapa 66; RN-340.01..RN-340.08) — "Movimentacoes por motivo": quantos lancamentos
+ * do livro por motivo DO CADASTRO e tipo. So `motivo_id` preenchido (B1716: sem o balde "Sem motivo do cadastro" dos irmaos, que aqui
+ * juntaria toda saida de requisicao e toda entrada de nota), nao estornados, sem o ESTORNO (que nao herda o motivo, mas a guarda fica);
+ * material de cliente fora e inativado conta (B1717, a regua dos irmaos — a linha de Ajuste bate com `ajustes-por-motivo`, a de PERDA com
+ * `perdas-por-motivo`). Motivo pelo nome ATUAL, como os irmaos. Conta lancamentos e materiais, nunca soma quantidade. A coluna Tipo com o
+ * nome (`nomeDoTipo`, montada em JS); o codigo continua em `tipo`. Datas pelo DIA de Brasilia (Etapa 162).
+ */
+async function relatorioMovimentacoesPorMotivo(db, filters = {}) {
+  const params = [];
+  let filtro = '';
+  const motivoId = idDoFiltro(filters, 'motivo_id');
+  if (motivoId !== null) { filtro += ' AND mv.motivo_id = ?'; params.push(motivoId); }
+  const materialId = idDoFiltro(filters, 'material_id');
+  if (materialId !== null) { filtro += ' AND mv.material_id = ?'; params.push(materialId); }
+  if (filters.data_inicio) { filtro += ' AND DATE(mv.created_at, ?) >= ?'; params.push(diaLocal.modificadorDoFuso(), filters.data_inicio); }
+  if (filters.data_fim) { filtro += ' AND DATE(mv.created_at, ?) <= ?'; params.push(diaLocal.modificadorDoFuso(), filters.data_fim); }
+  const rows = await dbAll(db, `
+    SELECT
+      mv.motivo_id AS motivo_id,
+      COALESCE(mm.nome, 'Motivo #' || mv.motivo_id)
+        || CASE WHEN COALESCE(mm.ativo, 1) = 0 THEN ' (desativado)' ELSE '' END AS motivo,
+      mv.tipo AS tipo,
+      COUNT(*) AS lancamentos,
+      COUNT(DISTINCT mv.material_id) AS materiais,
+      MAX(mv.created_at) AS ultimo_em
+    FROM movimentacoes_almoxarifado mv
+    JOIN materiais_almoxarifado m ON m.id = mv.material_id
+    LEFT JOIN motivos_movimentacao_almoxarifado mm ON mm.id = mv.motivo_id
+    WHERE mv.motivo_id IS NOT NULL AND mv.cancelado = 0 AND mv.tipo <> 'ESTORNO'
+      AND m.proprietario_cliente_id IS NULL${filtro}
+    GROUP BY 1, 2, 3
+    ORDER BY lancamentos DESC, motivo, tipo`, params);
+  return rows.map((r) => ({ motivo_id: r.motivo_id, motivo: r.motivo, tipo_nome: nomeDoTipo(r.tipo), tipo: r.tipo,
+    lancamentos: Number(r.lancamentos) || 0, materiais: Number(r.materiais) || 0, ultimo_em: r.ultimo_em }));
+}
+
 /**
  * Etapa 67 (T3): CNPJ sem pontuacao (ponto, barra, hifen, espaco) e em maiusculas — nao "so
  * digitos": o CNPJ alfanumerico (2026) tem letras, e o SQLite nao tem regex para tirar o resto.
@@ -1101,7 +1148,7 @@ module.exports = {
   // Etapa 67: regua unica dos ajustes (consumida pela chave ajustes-por-motivo)
   ajustesWhereSql, relatorioAjustesPorMotivo, relatorioQualidadeFornecedores,
   // Etapa 129 (feature 21): as perdas com valor.
-  relatorioPerdasPorMotivo,
+  relatorioPerdasPorMotivo, relatorioMovimentacoesPorMotivo,
   // Etapa 49
   relatorioSaldoPorLote, relatorioSeriesEmEstoque, relatorioSaldosComprometidos,
 };
