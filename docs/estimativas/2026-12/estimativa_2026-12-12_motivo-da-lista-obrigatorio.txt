@@ -1,0 +1,9 @@
+*Planejamento — motivo da lista obrigatório por tipo de movimentação*
+_12/12/2026_
+
+*1. Exigir o motivo da lista nas movimentações feitas à mão (1ª parte)*
+Hoje quem registra uma entrada, saída, ajuste ou transferência à mão pode escolher um motivo da lista ou digitar qualquer texto. Na aba Motivos de Movimentação, em Configurações, passa a existir a opção de marcar os tipos de movimentação em que a escolha da lista é obrigatória. Para os tipos marcados, a movimentação feita à mão com o motivo digitado é recusada com uma mensagem clara. Vem desligada: nada muda até alguém marcar um tipo. As movimentações automáticas (requisição, recebimento, inventário, estorno) continuam como estão.
+Tempo estimado: *1h30*
+
+*Total estimado: 1h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
