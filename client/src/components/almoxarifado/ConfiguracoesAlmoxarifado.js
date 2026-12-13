@@ -343,6 +343,96 @@ export const FRASES_CONFIG = {
  *  - editar os tipos de um motivo já usado é permitido e NÃO reescreve o livro: a linha antiga
  *    guarda o texto do motivo da época.
  */
+/*
+ * Etapa 342 (RN-342.08, B1720/B1723): "Escolha da lista obrigatória" — os tipos em que a movimentação feita à mão (Nova Movimentação,
+ * entrada/saída rápida de Materiais, transferência) tem de trazer o motivo do cadastro. Quem recusa é o servidor (as três rotas
+ * manuais); aqui só se lê e grava a lista. Resumo sempre à vista e os checkboxes só no "Alterar" — os do formulário de motivo
+ * continuam os únicos da aba quando ele está fechado. Marcar um tipo sem motivo ativo é permitido (B1723): o resumo avisa.
+ */
+const BlocoMotivosObrigatorios = ({ podeEscrever, tiposDisponiveis, motivos }) => {
+  const [obrig, setObrig] = useState(undefined); // undefined = carregando; null = falhou
+  const [editando, setEditando] = useState(false);
+  const [sel, setSel] = useState([]);
+  const [salvando, setSalvando] = useState(false);
+
+  useEffect(() => {
+    api.get('/almoxarifado/motivos-movimentacao/obrigatorios')
+      .then(res => setObrig(Array.isArray(res.data?.tipos) ? res.data.tipos : []))
+      .catch(() => setObrig(null));
+  }, []);
+
+  const semMotivoAtivo = (tipo) => !motivos.some(m => m.ativo && Array.isArray(m.tipos) && m.tipos.includes(tipo));
+
+  const abrir = () => { setSel(obrig || []); setEditando(true); };
+  const alternar = (tipo) => setSel(s => (s.includes(tipo) ? s.filter(t => t !== tipo) : [...s, tipo]));
+  const salvar = async () => {
+    setSalvando(true);
+    try {
+      const res = await api.put('/almoxarifado/motivos-movimentacao/obrigatorios',
+        { tipos: tiposDisponiveis.filter(t => sel.includes(t)) });
+      setObrig(Array.isArray(res.data?.tipos) ? res.data.tipos : []);
+      setEditando(false);
+      toast.success('Escolha da lista obrigatória salva');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Erro ao salvar');
+    } finally { setSalvando(false); }
+  };
+
+  const semAtivo = Array.isArray(obrig) ? obrig.filter(semMotivoAtivo) : [];
+
+  return (
+    <div data-testid="motivos-obrigatorios"
+      style={{ background: 'var(--gmp-surface)', border: '1px solid rgba(79,172,254,0.25)', borderRadius: 12, padding: 16, marginBottom: 20 }}>
+      <div style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: 6 }}>Escolha da lista obrigatória</div>
+      {obrig === undefined && <div style={{ fontSize: '0.82rem' }}>Carregando...</div>}
+      {obrig === null && (
+        <div style={{ fontSize: '0.82rem', color: '#e67e22' }}>Não foi possível carregar a escolha da lista obrigatória.</div>
+      )}
+      {Array.isArray(obrig) && !editando && (
+        <>
+          <div style={{ fontSize: '0.82rem' }}>
+            {obrig.length
+              ? `Obrigatória nas movimentações feitas à mão de: ${obrig.join(', ')}. Nesses tipos o motivo digitado é recusado.`
+              : 'Desligada: em todos os tipos o motivo pode ser escolhido da lista ou digitado.'}
+          </div>
+          {semAtivo.map(t => (
+            <div key={t} style={{ fontSize: '0.78rem', color: '#e67e22', marginTop: 4 }}>
+              {`${t}: sem motivo ativo — a movimentação feita à mão deste tipo fica recusada até um motivo ser cadastrado.`}
+            </div>
+          ))}
+          {podeEscrever && (
+            <button className="btn-almox-secondary" style={{ marginTop: 10, fontSize: '0.78rem', padding: '4px 12px' }} onClick={abrir}>
+              <FiEdit2 size={12} /> Alterar
+            </button>
+          )}
+        </>
+      )}
+      {Array.isArray(obrig) && editando && (
+        <>
+          <div style={{ fontSize: '0.8rem', color: 'var(--gmp-text-light)', marginBottom: 6 }}>
+            Marque os tipos em que a movimentação feita à mão tem de usar um motivo da lista. As movimentações automáticas (requisição,
+            recebimento, inventário, estorno) não mudam.
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px', marginBottom: 12 }}>
+            {tiposDisponiveis.map(tipo => (
+              <label key={tipo} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', cursor: 'pointer' }}>
+                <input type="checkbox" data-obrigatorio={tipo} checked={sel.includes(tipo)} onChange={() => alternar(tipo)} />
+                {tipo}
+              </label>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button className="btn-almox-primary" onClick={salvar} disabled={salvando}>
+              <FiSave size={14} /> {salvando ? 'Salvando...' : 'Salvar obrigatórios'}
+            </button>
+            <button className="btn-almox-secondary" onClick={() => setEditando(false)}>Cancelar</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
 const TabMotivosMovimentacao = () => {
   const { pode } = useAlmoxPermissoes();
   const podeEscrever = pode('configurar');
@@ -440,6 +530,8 @@ const TabMotivosMovimentacao = () => {
         um valendo para os tipos marcados. Desativar não apaga: o motivo sai da lista da movimentação
         e continua nas movimentações que já o usam.
       </p>
+
+      <BlocoMotivosObrigatorios podeEscrever={podeEscrever} tiposDisponiveis={tiposDisponiveis} motivos={motivos} />
 
       {podeEscrever && !showForm && (
         <button className="btn-almox-primary" style={{ marginBottom: 20 }} onClick={() => setShowForm(true)}>
