@@ -118,7 +118,7 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
     const r = await v1({ material_id: m, tipo: 'SAIDA', quantidade: 2, motivo: 'Uso interno', justificativa: 'ignorada' });
     assert.strictEqual(r.status, 201, JSON.stringify(r.body));
     assert.strictEqual(r.body.motivo, 'Uso interno');
-    assert.strictEqual(r.body.motivo_id, null);
+    assert.ok(!('motivo_id' in r.body), 'sem o cadastro, a resposta fica com as chaves de antes (RN-202.08)');
     const l = await ultimo(m);
     assert.strictEqual(l.motivo_id, null);
     assert.strictEqual(l.motivo, 'Uso interno');

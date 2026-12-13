@@ -1518,7 +1518,8 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
         id: result.id, material_id, tipo, quantidade,
         saldo_anterior: result.saldo_anterior, saldo_posterior: result.saldo_posterior,
         motivo: gravado ? gravado.motivo : motivo,
-        motivo_id: gravado ? gravado.motivo_id : null,
+        // So com o cadastro: sem ele a resposta fica com as chaves de antes (o RN-202.08 congela as 9 chaves).
+        ...(gravado ? { motivo_id: gravado.motivo_id } : {}),
         referencia, observacoes,
         // Etapa 202 (Fase 2, B1356): o aviso de validade do motor (lote preenchido, entrou vencido) — so quando ele avisa
         ...(result.aviso_validade ? { aviso_validade: result.aviso_validade } : {}),
