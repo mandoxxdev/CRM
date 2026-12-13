@@ -53,6 +53,7 @@ const { registrarAuditoria, registrarAuditoriaDoAto } = require('./audit');
 // Etapa 91 (T2, D1/B419): a trava por material (modulo sem nenhum `require` — o cabecalho acima continua
 // valendo: sem ciclo). Pelo OBJETO do modulo: os testes espiam `trava.comLockDoMaterial`.
 const trava = require('./travaPorMaterial');
+const motivoMovimentacao = require('./motivoMovimentacao'); // Etapa 348 (B1747): o motivo da lista na decisao que libera
 const bloqueioPorLote = require('./bloqueioPorLote'); // Etapa 274 (RN-274.06): o bloqueado sem lote na devolucao
 const Q = require('./quantidade');
 const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 301 (RN-301.04..07, B1705): a virgula no texto das recusas
@@ -911,6 +912,9 @@ async function decidirNaoConformidade(db, user, ncId, dados = {}) {
   if (!NC_DECISOES.includes(dados.decisao)) throw erro('Decisão inválida', 400);
   const justificativa = String(dados.justificativa ?? '').trim();
   if (!justificativa) throw erro('Justificativa é obrigatória para decidir a não conformidade', 400);
+  // Etapa 348 (B1746, B1747, RN-348.03): o motivo da lista e julgado aqui — depois dos obrigatorios, antes de ler a NC e da trava.
+  // Sem motivo_id, null (a decisao de antes). O id so chega ao livro pela liberacao (`executarLiberacao`, 4o argumento do motor).
+  const doCadastro = await motivoMovimentacao.resolverMotivoDaLiberacaoNc(db, { ...dados, justificativa }, DECISOES_QUE_LIBERAM);
 
   const atual = await dbGet(db, 'SELECT * FROM nao_conformidades_almoxarifado WHERE id = ?', [id]);
   if (!atual) throw erro('Não conformidade não encontrada', 404);
@@ -943,12 +947,12 @@ async function decidirNaoConformidade(db, user, ncId, dados = {}) {
   if (previsto.efeito === 'LIBERAVEL') {
     try {
       liberacao = await trava.comLockDoMaterial(previsto.material_id,
-        () => decidirEExecutar(db, user, id, atual, insp, previsto, dados, justificativa, reserva));
+        () => decidirEExecutar(db, user, id, atual, insp, previsto, dados, justificativa, reserva, doCadastro));
     } finally {
       if (reserva.rcs && reserva.pendencia) await reserva.rcs.concluirPendencia(db, user, reserva.pendencia);
     }
   } else {
-    liberacao = await decidirEExecutar(db, user, id, atual, insp, previsto, dados, justificativa, reserva);
+    liberacao = await decidirEExecutar(db, user, id, atual, insp, previsto, dados, justificativa, reserva, doCadastro);
   }
 
   const nc = await obterNaoConformidade(db, id);
@@ -961,7 +965,7 @@ async function decidirNaoConformidade(db, user, ncId, dados = {}) {
  * chama segura); a distribuicao vai com `{ sobTrava, pendencia }` e `reserva` devolve o modulo e a
  * pendencia para o `concluirPendencia` depois de soltar. Devolve a `liberacao`.
  */
-async function decidirEExecutar(db, user, id, atual, insp, previsto, dados, justificativa, reserva) {
+async function decidirEExecutar(db, user, id, atual, insp, previsto, dados, justificativa, reserva, doCadastro) {
   // ── Passo 2: o claim da DECISAO. E o serializador, e vem ANTES de qualquer efeito de saldo ──
   // `AND status = 'ABERTA'` no UPDATE, e nao so no SELECT acima: e o claim que faz duas decisoes
   // simultaneas nao se sobrescreverem (mesmo molde do claim de `decidirInspecao`).
@@ -981,7 +985,7 @@ async function decidirEExecutar(db, user, id, atual, insp, previsto, dados, just
 
   let liberacao = previsto;
   if (previsto.efeito === 'LIBERAVEL') {
-    liberacao = await executarLiberacao(db, user, atual, insp, previsto, justificativa, id);
+    liberacao = await executarLiberacao(db, user, atual, insp, previsto, justificativa, id, doCadastro);
   }
 
   // ⚠️ NAO FATAL, e a inversao em relacao ao resto desta funcao e deliberada (achado da revisao
@@ -1048,7 +1052,7 @@ async function decidirEExecutar(db, user, id, atual, insp, previsto, dados, just
  * O rollback desfaz os DOIS claims, e nessa ordem: primeiro o da inspecao (senao uma decisao
  * concorrente poderia ver a NC reaberta com a inspecao ainda travada) e depois o da NC.
  */
-async function executarLiberacao(db, user, nc, insp, previsto, justificativa, id) {
+async function executarLiberacao(db, user, nc, insp, previsto, justificativa, id, doCadastro = null) {
   // Passo 3 — o claim da INSPECAO (RN-03). E por INSPECAO e nao por NC de proposito: ver o
   // comentario da coluna `liberacao_nc_em` em schema.js.
   // Etapa 69 (RN-07): o claim olha os TRES carimbos — a precedencia leu a inspecao antes, e entre a
@@ -1076,11 +1080,13 @@ async function executarLiberacao(db, user, nc, insp, previsto, justificativa, id
       material_id: previsto.material_id,
       tipo: 'DESBLOQUEIO',
       quantidade: previsto.quantidade,
-      justificativa,
+      // Etapa 348 (B1747): com o motivo da lista, "Nome — justificativa" e o id pelo 4o argumento; o `motivo` continua o fixo (a recusa
+      // do estorno casa por ele, B1736). Nunca `motivo_id` nos params: o motor reescreveria o `motivo` com o nome do cadastro.
+      justificativa: doCadastro ? doCadastro.justificativa : justificativa,
       motivo: MOTIVO_LIBERACAO,
       documento_vinculado: nc.numero,
       recebimento_id: nc.recebimento_id || null,
-    });
+    }, doCadastro ? { motivoIdDoCadastro: doCadastro.motivoId } : {});
   } catch (e) {
     // RN-02 — FATAL: a decisao NAO pode ficar gravada se o material nao foi liberado. Documento
     // afirmando "aceito" com o material preso e pior que decisao nao registrada, porque e mudo.

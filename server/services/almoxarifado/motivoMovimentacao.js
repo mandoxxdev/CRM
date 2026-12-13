@@ -197,6 +197,8 @@ const MSG_USO = Object.freeze({
   naoServe: (nome, tipo) => `O motivo "${nome}" não serve para movimentação do tipo ${tipo}`,
   // Fase 5 (M4): a `/transferencias` nao passa pelo Zod — `{a:1}` virava "Nome — [object Object]".
   COMPLEMENTO: 'justificativa deve ser texto',
+  // Etapa 348 (B1746): o motivo da lista na decisao da NC so vale onde ha liberacao.
+  SO_NA_LIBERACAO_NC: 'O motivo da lista só vale para Aceitar ou Aceitar sob desvio',
 });
 
 const textoPreenchido = (v) => v !== undefined && v !== null && String(v).trim() !== '';
@@ -296,6 +298,22 @@ async function resolverMotivoDaDevolucao(db, body) {
   return { justificativa: complemento ? `${motivo.nome} — ${complemento}` : motivo.nome, motivoId: motivo.id };
 }
 
+/**
+ * Etapa 348 (B1746, B1747, RN-348.01/.03): o motivo do cadastro na DECISAO DA NAO CONFORMIDADE que libera (Aceitar, Aceitar sob desvio) —
+ * complemento OPCIONAL da justificativa (que continua obrigatoria e fica na NC como digitada). Chamado por
+ * `nonConformityService.decidirNaoConformidade` ANTES de ler a NC e da trava. Julgado contra DESBLOQUEIO (o tipo do lancamento da liberacao);
+ * o `motivo` do lancamento continua fixo (a recusa do estorno casa por ele, B1736). Devolve `null` sem `motivo_id` (ausente ou null:
+ * a decisao de antes, RN-348.04); com ele, o id e a justificativa do lancamento "Nome — justificativa".
+ */
+async function resolverMotivoDaLiberacaoNc(db, dados, decisoesQueLiberam) {
+  const b = dados || {};
+  if (b.motivo_id === undefined || b.motivo_id === null) return null;
+  if (!decisoesQueLiberam.includes(b.decisao)) throw erro(400, MSG_USO.SO_NA_LIBERACAO_NC);
+  const { motivo } = await validarMotivoDoTipo(db, { motivo_id: b.motivo_id }, 'DESBLOQUEIO');
+  const complemento = textoPreenchido(b.justificativa) ? String(b.justificativa).trim() : '';
+  return { justificativa: complemento ? `${motivo.nome} — ${complemento}` : motivo.nome, motivoId: motivo.id };
+}
+
 /** O miolo comum do bloqueio e do desbloqueio avulsos: null sem motivo_id; senao o id e a justificativa "Nome" ou "Nome — complemento". */
 async function resolverMotivoDaRetencaoAvulsa(db, body, tipo) {
   const b = body || {};
@@ -381,6 +399,7 @@ module.exports = {
   resolverMotivoDoBloqueio,
   resolverMotivoDoDesbloqueio,
   resolverMotivoDaDevolucao,
+  resolverMotivoDaLiberacaoNc,
   MSG,
   MSG_USO,
   MSG_OBRIGATORIO,
