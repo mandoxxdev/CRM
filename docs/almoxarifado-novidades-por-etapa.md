@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-12):** **Etapa 340 fechada** (**relatório novo *Movimentações por motivo*: por motivo da lista e tipo,
+> **Onde o desenvolvimento está (2026-12-12):** **Etapa 341 fechada** (**a entrada e a saída rápidas da tela de Materiais oferecem o motivo da
+> lista, como a Nova Movimentação, e o motivo escolhido passa a contar no *Movimentações por motivo*** — feature 01, um dos itens dos motivos;
+> decisões **B1718** e **B1719**; limitação **D (341)**; verificação **F (341)**; sem consulta antes do deploy. O **C566**, que o plano da 340 dava
+> como candidato, **já estava resolvido** desde a Etapa 285 — o registro da spec 05 é que ficou aberto, corrigido). **Próxima:** fim do plano da 341.
+> Antes: **Etapa 340 fechada** (**relatório novo *Movimentações por motivo*: por motivo da lista e tipo,
 > quantas movimentações, quantos materiais e a última, com filtros e planilha** — feature 01, o item dos motivos que faltava; decisões **B1716** e
 > **B1717**; limitação **D (340)**; verificação **F (340)**; sem consulta antes do deploy). **Próxima:** fim do plano da 340. Antes, a Etapa 338 do **Compras** mexeu no Almoxarifado: no **recebimento pelo pedido**, a linha do
 > item comprado numa unidade diferente da do estoque avisa *"Comprado em kg (350 kg) — o estoque conta em PC: confira a quantidade em PC antes
@@ -16103,6 +16107,21 @@ perfil com acesso ao módulo, como *Ajustes por motivo* e o *Histórico*, que j�
 **Descartado:** contar o material de cliente (quebraria a paridade com os irmãos; o *Histórico* o inclui) e fechar ao perfil de gestão (as mesmas
 linhas já estão abertas no *Histórico*). **Reversível.** `03e35692`.
 
+**B1718 (NOVA, da Etapa 341; decisão do agente) — a entrada e a saída rápidas da tela de Materiais aceitam o motivo da lista, com a mesma régua
+da Nova Movimentação.** Até aqui a rota antiga da movimentação rápida (`POST /movimentacoes`) jogava fora o motivo da lista e só gravava o texto.
+Agora o motivo da lista chega ao estoque e é conferido como na Nova Movimentação (as mesmas recusas: motivo desativado, que não serve ao tipo,
+inexistente, mal formado); com ele, a saída e o ajuste não pedem mais o texto, e o complemento é opcional. Consequência: quem mandar **o texto e o
+motivo da lista juntos** por essa rota recebe *"Informe o motivo do cadastro (motivo_id) ou o motivo digitado (motivo), não os dois"* — antes era
+aceito e o motivo da lista era ignorado (a tela nunca mandava os dois; um teste da Etapa 66 provava o comportamento antigo e foi revisto).
+**Descartado:** ignorar o motivo da lista quando viesse texto (seriam duas regras para o mesmo campo, a rota antiga calando o que a nova recusa).
+**Reversível** (uma linha na rota). `d1db8209`; a janela, `a27173da`.
+
+**B1719 (NOVA, da Etapa 341; decisão do agente) — a resposta da movimentação rápida diz o motivo gravado.** Com o motivo da lista, a resposta traz o
+nome dele (o que ficou no livro) e o número do motivo; sem ele, a resposta é exatamente a de antes (as mesmas chaves). **Descartado:** ecoar o
+que foi mandado (com o motivo da lista, o texto mandado é vazio — a resposta diria "sem motivo" para uma movimentação que tem). **Reversível.**
+`d1db8209`, `69eb8943`. *A primeira versão (`d1db8209`) punha o número do motivo vazio em toda resposta; a suíte completa pegou — um teste da
+Etapa 202 congela as chaves da resposta para quem integra — e a `69eb8943` só o acrescenta quando o motivo da lista foi usado.*
+
 **B1715 (NOVA, da Etapa 338 do Compras; decisão do agente) — o recebimento pelo pedido avisa quando o item foi comprado numa unidade
 diferente da do estoque.** Mexe só na leitura: a rota de itens do pedido no recebimento (`GET /recebimentos-aux/pedidos-compra/:id/itens`,
 só `auth`, como antes) passa a devolver `unidade_compra`, `peso_total`, `unidade_estoque` (a do material agora) e `unidade_difere`, e a
@@ -23024,7 +23043,11 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
 - **(340) O *Movimentações por motivo*, o que ficou de fora.** (1) Não há gráfico: o relatório é a tabela e a planilha (a tela de Relatórios não
   desenha gráfico em nenhum relatório). (2) A quantidade não é somada (unidades diferentes) e não há valor em dinheiro — o valor das perdas está no
   *Perdas por motivo*. (3) As movimentações de motivo digitado e as que nascem de outros processos não entram (**B1716**). (4) Nenhum clique foi dado
-  (**F (340)**).
+  (**F (340)**). *(O item 3 diminuiu na Etapa 341: a entrada e a saída rápidas da tela de Materiais passam a ter o motivo da lista — **B1718**.)*
+- **(341) O motivo da lista na movimentação rápida, o que ficou de fora.** (1) Bloqueio e desbloqueio, inventário, estorno, não conformidade e
+  devolução continuam com motivo de texto (cada um tem tela e regra próprias; não foram tocados nesta etapa). (2) Escolher da lista continua **opcional** em
+  toda tela (o *"Outro (digitar)"* fica). (3) As movimentações rápidas antigas, de texto, não são convertidas para o cadastro. (4) Nenhum clique foi
+  dado (**F (341)**).
 - **(326) A série de lote esvaziado na mesma entrega, o que ficou de fora.** (1) A janela só conta os itens acima que saem pelo lote das séries no
   automático: o item acima com **Sai de** numa prateleira escolhida, ou com a parte da separação (que sai da prateleira da separação), não apaga a
   série no item de baixo — a entrega continua recusando antes de tirar qualquer peça, como antes. Não medido quantas vezes isso acontece. (2) A
@@ -25009,6 +25032,11 @@ salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consid
   painel, a opção de lote, a sugestão de destino, a janela do estorno e o aviso *"reaberto: faltam"* da tela Movimentações. Suítes medidas: tela
   **285 suítes / 3597 testes**, build sem aviso; o servidor não mudou (o teste que lê a régua da tela no servidor, 8/0). Vale 5 minutos: o roteiro
   da Etapa 298 no guia.
+
+**(341) Nenhum clique foi dado, e a suíte inteira da tela não terminou** (a rodada foi interrompida por falta de memória da
+máquina; rodados só os arquivos da tela de Materiais e dos motivos — ver o plano da 341). A janela foi provada pelo teste da tela (a lista do tipo, o *"Outro (digitar)"*, o complemento, a troca de tipo, a
+busca que falha e o texto digitado antes de a lista chegar, e o que a janela manda) e a rota pelo teste da rota (as recusas, o livro, a resposta e a
+movimentação rápida contando no *Movimentações por motivo*). Vale 5 minutos: o roteiro da Etapa 341 no guia.
 
 **(340) Nenhum clique foi dado.** O relatório foi provado pela rota (as linhas por motivo e tipo, os filtros, a recusa, a planilha, a lista para
 almoxarife e sem perfil, e a paridade com *Ajustes por motivo* e *Perdas por motivo* depois de uma perda estornada); a tela de Relatórios não mudou
@@ -48915,6 +48943,61 @@ Pela API, `?motivo_id=abc` → *"Parâmetro "motivo_id" deve ser um número inte
 - Movimentações de motivo digitado e as que nascem de outros processos — **B1716**, **D (340)** 3.
 - Nenhum clique foi dado — **F (340)**.
 
+## Etapa 341 — O motivo da lista na entrada e saída rápidas da tela de Materiais (2026-12-12)
+
+Escolhida pelo fim do plano da Etapa 340. A tela de **Materiais** tem, em cada linha, os botões de **entrada** e **saída rápidas** — a janela
+pequena que o almoxarife usa no dia a dia. Até aqui ela só tinha o campo de texto "Motivo": a lista de motivos (Configurações → Motivos de
+Movimentação) só aparecia na **Nova Movimentação**, e por isso o que entrava e saía pela janela rápida não aparecia no relatório *Movimentações por
+motivo*. Agora a janela rápida oferece a mesma lista, com *"Outro (digitar)"* e um complemento opcional, e o motivo escolhido conta no relatório.
+Decisões do agente: **B1718** e **B1719**.
+
+O plano da 340 dava como outro candidato o aviso **C566** (a janela de entrega com dois itens do mesmo material). Conferido antes de começar:
+**já estava resolvido desde a Etapa 285**; o item da spec 05 que o dizia aberto ficou desmarcado por engano e foi corrigido, dizendo que estava
+errado.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Janela rápida de Materiais: só o campo de texto "Motivo" | Com motivo cadastrado para o tipo, a lista *"Selecionar motivo..."*, os motivos e *"Outro (digitar)"*; sem motivo cadastrado, o campo de texto de antes |
+| — | Motivo da lista escolhido: aparece o *"Complemento (opcional)"*, gravado junto como *"Motivo — complemento"* |
+| Saída ou ajuste rápido sem texto: *"Motivo é obrigatório para saída e ajuste"* | O motivo da lista basta; sem nenhum dos dois, a mesma recusa |
+| O que saía pela janela rápida não entrava no *Movimentações por motivo* | Entra, quando o motivo é da lista |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. Em **Almoxarifado → Configurações → aba "Motivos de Movimentação"**, crie *Consumo na manutenção* valendo para
+**SAIDA**. Tenha um material sem lote e sem série, com saldo.
+
+**1. A lista aparece (RN-341.05).** **Almoxarifado → Materiais**, na linha do material, botão **Saída rápida** (seta para baixo). O campo *Motivo*
+é uma lista: *"Selecionar motivo..."*, *Consumo na manutenção*, *"Outro (digitar)"*. Escolha *Consumo na manutenção* → aparece *"Complemento
+(opcional)"*; digite *troca da bomba*, quantidade 1 → **Registrar** → *"Saída registrada!"*. No extrato do material (ou em **Movimentações**), a
+linha mostra o motivo *Consumo na manutenção* e, abaixo, *"Consumo na manutenção — troca da bomba"*.
+
+**2. Outro (digitar) (RN-341.05).** Mesma janela, *"Outro (digitar)"* → aparece o campo de texto; digite *Uso interno* → **Registrar**: grava como
+antes, com o texto.
+
+**3. Tipo sem motivo cadastrado (RN-341.06).** Botão **Entrada rápida** (seta para cima): sem motivo cadastrado para Entrada, o campo é o texto de
+antes. Se a lista não puder ser carregada, aparece *"Não foi possível carregar os motivos do cadastro — digite o motivo."* e o texto continua
+funcionando.
+
+**4. Trocar o tipo (RN-341.07).** Na saída rápida, escolha *Consumo na manutenção* e troque o *Tipo* para **Ajuste (define saldo)**: a escolha é
+limpa (o motivo não serve para ajuste); voltando para **Saída**, a lista volta em *"Selecionar motivo..."*.
+
+**5. Conta no relatório (RN-341.04).** **Relatórios → Movimentações → Movimentações por motivo → Gerar**: *Consumo na manutenção* / *Saída* com a
+saída do cenário 1. A do cenário 2 (texto) não entra.
+
+**6. As recusas (RN-341.02, B1718).** Desative o motivo em Configurações com a janela aberta e clique **Registrar** → *"O motivo "Consumo na
+manutenção" está desativado"*, nada sai do estoque. Pela API, texto e motivo da lista juntos → *"Informe o motivo do cadastro (motivo_id) ou o
+motivo digitado (motivo), não os dois"*.
+
+### O que esta etapa NÃO cobre
+
+- Bloqueio, inventário, estorno, não conformidade e devolução continuam com motivo de texto — **D (341)** 1.
+- Escolher da lista continua opcional — **D (341)** 2.
+- As movimentações rápidas antigas, de texto, não são convertidas — **D (341)** 3.
+- Nenhum clique foi dado — **F (341)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -48922,6 +49005,11 @@ Pela API, `?motivo_id=abc` → *"Parâmetro "motivo_id" deve ser um número inte
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 341 entregue (2026-12-12):** **a entrada e a saída rápidas da tela de Materiais oferecem o motivo da lista** (com *"Outro (digitar)"* e
+  complemento), e o motivo escolhido conta no *Movimentações por motivo* (feature 01, o item *"motivo do cadastro na v1"* dos motivos da Etapa 66).
+  O **C566**, candidato do plano da 340, já estava resolvido desde a 285 (o registro da spec 05 foi corrigido). Commits `f816b9bb` (estimativa),
+  `d1db8209` (a rota), `69eb8943` (a chave da resposta), `a27173da` (a janela) e o fechamento. **O que é seu:** a **B1718** e a **B1719** (reversíveis); a limitação **(341)** em D e a verificação
+  **(341)** em F. Sem consulta antes do deploy. **Próxima:** fim do plano da 341.
 - **Etapa 340 entregue (2026-12-12):** **relatório novo *Movimentações por motivo*** (grupo Movimentações, todo perfil): por motivo da lista e
   tipo, quantas movimentações, quantos materiais diferentes e a última; filtros de período, motivo e material; planilha (feature 01, o item
   *"movimentações por motivo"* dos motivos da Etapa 66). Commits `066860ec` (estimativa), `03e35692` e o fechamento. **O que é seu:** a

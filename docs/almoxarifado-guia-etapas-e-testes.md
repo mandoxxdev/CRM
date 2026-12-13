@@ -5,7 +5,12 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-12 (Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-12 (Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+>
+> **12/12/2026: Etapa 341 — o motivo da lista na entrada e saída rápidas de Materiais.** Em **Almoxarifado → Materiais**, os botões de entrada e
+> saída rápidas da linha passam a oferecer a lista de motivos do tipo (com *"Outro (digitar)"* e um complemento opcional), como a Nova
+> Movimentação; o motivo escolhido conta no *Movimentações por motivo*. Roteiro na seção "Etapa 341" abaixo; regras no documento de novidades
+> (Etapa 341, B1718, B1719); manual 6.4b. **Próxima:** fim do plano da 341.
 >
 > **12/12/2026: Etapa 340 — relatório novo *Movimentações por motivo*.** Em **Relatórios → Movimentações**, para cada motivo da lista e cada
 > tipo de movimentação: quantas movimentações, quantos materiais diferentes e a última, com filtros de período, motivo e material, e planilha. Só
@@ -7821,6 +7826,36 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 341 — O motivo da lista na entrada e saída rápidas de Materiais (ENTREGUE — 2026-12-12)
+
+**Em uma frase:** a janela de **entrada** e **saída rápidas** da tela de Materiais passa a oferecer a lista de motivos do tipo, como a Nova
+Movimentação — e o motivo escolhido entra no relatório *Movimentações por motivo*.
+
+| Antes | Agora |
+|---|---|
+| Só o campo de texto "Motivo" | Com motivo cadastrado para o tipo: *"Selecionar motivo..."*, os motivos e *"Outro (digitar)"*; sem motivo cadastrado, o texto de antes |
+| — | Escolhido um motivo da lista: *"Complemento (opcional)"*, gravado como *"Motivo — complemento"* |
+| A saída rápida não aparecia no *Movimentações por motivo* | Aparece, quando o motivo é da lista |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Entre como **administrador**. **Almoxarifado → Configurações → aba "Motivos de Movimentação" → Novo Motivo**: *Consumo na manutenção*, valendo
+   para **SAIDA**. Tenha um material sem lote e sem série, com saldo.
+2. **Almoxarifado → Materiais**, na linha do material, botão **Saída rápida** (seta para baixo). **Confira:** o *Motivo* é uma lista com
+   *"Selecionar motivo..."*, *Consumo na manutenção* e *"Outro (digitar)"*.
+3. Escolha *Consumo na manutenção* → aparece *"Complemento (opcional)"*; digite *troca da bomba*, quantidade 1 → **Registrar** → *"Saída
+   registrada!"*.
+4. **Movimentações** → a linha da saída mostra *Consumo na manutenção* e, abaixo, *"Consumo na manutenção — troca da bomba"*.
+5. De novo a **Saída rápida**: *"Outro (digitar)"* → digite *Uso interno*, quantidade 1 → **Registrar** (grava como antes, com o texto).
+6. **Entrada rápida** (seta para cima) → sem motivo cadastrado para Entrada, o campo é o texto de antes.
+7. Na **Saída rápida**, escolha *Consumo na manutenção* e troque o **Tipo** para *Ajuste (define saldo)* → a escolha some; volte para *Saída* → a lista
+   está em *"Selecionar motivo..."*.
+8. **Relatórios → Movimentações → Movimentações por motivo → Gerar** → *Consumo na manutenção* / *Saída* com **Lançamentos 1** (a saída do passo 5,
+   de texto, não entra).
+
+**O que a etapa não cobre:** bloqueio, inventário, estorno, não conformidade e devolução continuam com motivo de texto; escolher da lista continua
+opcional; as movimentações rápidas antigas, de texto, não são convertidas — limitação **D (341)** do documento de novidades.
 
 ## Etapa 340 — Relatório novo: Movimentações por motivo (ENTREGUE — 2026-12-12)
 

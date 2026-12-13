@@ -1,5 +1,7 @@
 # 01 — Cadastros de Materiais
 
+> **+ Etapa 341 (2026-12-12, `d1db8209`, `69eb8943`, `a27173da`; B1718, B1719): a entrada e a saída rápidas da tela de Materiais oferecem o motivo do cadastro, e a rota antiga (`POST /movimentacoes`) passa o `motivo_id` ao motor — a parte "v1/modal rápido" do item dos motivos.** O status não muda (🟡: falta o de antes).
+
 > **+ Etapa 340 (2026-12-12, `03e35692`; B1716, B1717): o relatório *Movimentações por motivo* — o item "movimentações por motivo" do checklist dos motivos (que estava incompleto: ajustes e perdas já tinham relatório).** O status não muda (🟡: falta o de antes — os itens 24 a 26 da estimativa de 18/11 e os abertos da spec).
 
 > **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): inativar com saldo (*"o saldo físico é 2,5 (bloqueado 0,5)"*) e ligar ou desligar o controle por lote e por série (*"há 0,3 sem lote atribuído"*, *"o físico é 0,4"*) com vírgula (D (301) 2).** Continua 🟡 pelo que já faltava.
@@ -131,9 +133,12 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
   Motivo/Justificativa e filtro por motivo `1998227`, integração ponta a ponta `f6c9979`, revisão adversarial
   `40dd180`. **Escopo:** o cadastro **acompanha** o texto livre (B261). **Ficou de fora, de propósito:**
   - [ ] tornar obrigatório escolher do cadastro (por tipo, configurável) — depende de o cadastro estar em uso;
-  - [ ] motivo do cadastro na v1 (`POST /movimentacoes`, movimentação rápida da tela de Materiais), bloqueio/
-    desbloqueio, inventário, estorno, NC e devolução — continuam texto fixo + justificativa livre (os tipos deles não
-    estão na rota genérica; DESBLOQUEIO colidiria com o rótulo da liberação por NC);
+  - [x] motivo do cadastro na v1 (`POST /movimentacoes`, movimentação rápida da tela de Materiais) — **feito na Etapa 341 (2026-12-12,
+    `d1db8209` a rota, `a27173da` a janela)**: a v1 passa o `motivo_id` ao motor com a régua da v2 (texto + id juntos = 400 "os dois", B1718;
+    a resposta diz o motivo gravado, B1719) e a janela rápida oferece a lista do tipo + "Outro (digitar)" + complemento. Os quatro tipos da v1
+    (ENTRADA, SAIDA, AJUSTE, DEVOLUCAO) casam exato com o cadastro (medido; a D8 da 66 não morde aqui).
+  - [ ] bloqueio/desbloqueio, inventário, estorno, NC e devolução — continuam texto fixo + justificativa livre (os tipos deles não
+    estão na rota genérica; DESBLOQUEIO colidiria com o rótulo da liberação por NC) — D (341) 1;
   - [ ] regra própria por motivo de ajuste (ex.: dupla aprovação por motivo) — feature 06;
   - [ ] migrar o texto livre antigo para o cadastro — não, como nas categorias (consulta A6);
   - [x] indicador "movimentações por motivo" — **feito na Etapa 340 (2026-12-12, `03e35692`)**: a chave `movimentacoes-por-motivo`

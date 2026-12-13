@@ -2137,8 +2137,9 @@ como **Inativo**, de onde volta com **Reativar**. **Renomear não reescreve o pa
 do motivo **do momento em que foi feita** (*"Motivo atualizado! As movimentações já registradas mantêm o texto da
 época."*).
 
-**Na movimentação.** Em **Nova Movimentação**, ao escolher o tipo, o campo **Motivo** mostra *"Selecionar motivo..."*,
-os motivos **ativos** que valem para aquele tipo e *"Outro (digitar)"*:
+**Na movimentação.** Em **Nova Movimentação** e na janela de **entrada e saída rápidas** da tela de **Materiais** (os botões
+de seta da linha do material), ao escolher o tipo, o campo **Motivo** mostra *"Selecionar motivo..."*, os motivos **ativos**
+que valem para aquele tipo e *"Outro (digitar)"* — quando nenhum motivo vale para o tipo, é o campo de texto livre:
 
 - escolhido um motivo da lista, aparece **"Complemento (opcional)"**. O livro grava como motivo o nome do motivo e, como
   justificativa, o nome — ou *"⟨nome⟩ — ⟨complemento⟩"* quando há complemento;
@@ -2158,9 +2159,13 @@ Quem integra pela API e manda o motivo do cadastro recebe estas recusas (nenhuma
 | Motivo desativado | *"O motivo "⟨nome⟩" está desativado"* |
 | Motivo que não vale para o tipo | *"O motivo "⟨nome⟩" não serve para movimentação do tipo ⟨tipo⟩"* |
 
-Só a **Nova Movimentação** (e, pela API, a transferência) escolhe da lista. A movimentação rápida da tela de
-**Materiais**, o bloqueio e o desbloqueio, o inventário, o estorno, a não conformidade e a devolução continuam com o
-motivo digitado — ou com o texto que o próprio processo grava.
+Na janela rápida de **Materiais**, Saída e Ajuste exigem o motivo — da lista ou digitado; quem chama essa porta pela
+integração sem nenhum dos dois recebe *"Motivo é obrigatório para saída e ajuste"*, e com os dois juntos, a recusa *"não os
+dois"* da tabela acima.
+
+Escolhem da lista a **Nova Movimentação**, a janela rápida de **Materiais** e, pela API, a transferência. O bloqueio e o
+desbloqueio, o inventário, o estorno, a não conformidade e a devolução continuam com o motivo digitado — ou com o texto
+que o próprio processo grava.
 
 **Onde contar.** O relatório **Movimentações por motivo** (21d) conta, por motivo da lista e por tipo, quantas
 movimentações houve; **Ajustes por motivo** e **Perdas por motivo** abrem os ajustes e as perdas (estas com valor), e o
