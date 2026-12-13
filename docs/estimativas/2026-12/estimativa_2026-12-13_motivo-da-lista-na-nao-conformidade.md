@@ -21,7 +21,7 @@ Regua: Etapas 344 a 347 (mesmo molde) mediram 0,6 a 0,7 h. Esta nao mexe no cada
 
 | # | Tarefa | Execução estimada | Régua horas.js | Informado | Etapa/plano | Régua usada | Execução medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Motivo da lista na decisao da nao conformidade | 1h | Etapas 344-347 | 1h | Etapa 348 | servico + uma tela (molde pronto, sem cadastro) | — | — | — |
+| 1 | Motivo da lista na decisao da nao conformidade | 1h | Etapas 344-347 | 1h | Etapa 348 | servico + uma tela (molde pronto, sem cadastro) | ~0,6 h | 45min | `31b1706a`, `cb97e8aa`, `dc79683b` |
 
 Total: 1h.
 
@@ -29,3 +29,6 @@ Medir no fechamento:
 ```
 node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-13 --ate 2026-12-19 --autor "Andre Melo" --grupos "Motivo da lista na nao conformidade=Etapa 348"
 ```
+
+Fechamento (13/12/2026): Etapa 348 entregue; o `horas.js` mediu ~0,6 h. Realizado 45min.
+Conclusao: `conclusao_2026-12-13_motivo-da-lista-na-nao-conformidade.txt`.

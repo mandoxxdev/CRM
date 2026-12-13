@@ -13,3 +13,4 @@ prints/estorno-motivo.png  Almoxarifado -> Movimentacoes -> botao estornar (seta
 prints/bloqueio-motivo.png  Almoxarifado -> Inspecoes -> botao Bloquear Material: a lista de motivos e o Complemento. Cadastrar antes um motivo BLOQUEIO em Configuracoes -> Motivos de Movimentacao.
 prints/desbloqueio-motivo.png  Almoxarifado -> Inspecoes -> botao Desbloquear Material: o campo Motivo do desbloqueio com a lista. Cadastrar antes um motivo DESBLOQUEIO em Configuracoes -> Motivos de Movimentacao.
 prints/devolucao-motivo.png  Almoxarifado -> Devolucoes -> Nova Devolucao: o campo Motivo da lista (opcional) abaixo do Motivo. Cadastrar antes um motivo DEVOLUCAO em Configuracoes -> Motivos de Movimentacao.
+prints/nc-motivo.png  Almoxarifado -> Nao Conformidades -> numa linha aberta pela inspecao, Decidir a nao conformidade -> Aceitar sob desvio: o campo Motivo da lista (opcional). Cadastrar antes um motivo DESBLOQUEIO.
