@@ -59,6 +59,8 @@ const DESTINOS_COM_SERIE = ['ESTOQUE', 'QUARENTENA'];
 const FORM_VAZIO = {
   material_id: '', movimentacao_saida_id: '', quantidade: '', motivo: '',
   condicao: '', destino: 'ESTOQUE', observacoes: '', lote_id: '', series: [], seriesTexto: '',
+  // Etapa 347 (RN-347.08): o motivo da lista (opcional) — '' = nenhum; senão o id do cadastro.
+  motivo_id: '',
 };
 
 // Etapa 161 (C397, residuo do r1): o `created_at` da devolucao e o da saida de origem (movimentacao) e um CURRENT_TIMESTAMP (UTC, sem fuso) — o `new Date(texto)` o lia como hora local
@@ -97,6 +99,8 @@ const DevolucoesAlmoxarifado = () => {
   const [form, setForm] = useState(FORM_VAZIO);
   // Etapa 34: guarda o OBJETO da devolução — o subtítulo do modal mostra material e data.
   const [anexosDevolucao, setAnexosDevolucao] = useState(null);
+  // Etapa 347 (RN-347.08): os motivos ativos do cadastro que servem a DEVOLUCAO (buscados ao abrir a janela).
+  const [motivosDaLista, setMotivosDaLista] = useState([]);
 
   const materialSelecionado = materiais.find((m) => m.id === parseInt(form.material_id, 10));
   const saidaSelecionada = saidas.find((s) => String(s.id) === String(form.movimentacao_saida_id));
@@ -203,6 +207,12 @@ const DevolucoesAlmoxarifado = () => {
     setBuscaTexto('');
     setBuscaAplicada('');
     setShowModal(true);
+    // Etapa 347 (RN-347.08): os motivos do cadastro que servem a DEVOLUCAO. Lista vazia ou busca que falha → sem o campo (o
+    // formulário de antes). O código fixo (Motivo) continua obrigatório; este é só o complemento.
+    setMotivosDaLista([]);
+    api.get('/almoxarifado/motivos-movimentacao?tipo=DEVOLUCAO')
+      .then((res) => setMotivosDaLista(Array.isArray(res.data) ? res.data : []))
+      .catch(() => setMotivosDaLista([]));
   };
 
   // Condição SUGERE o destino (decisão 6). Trocar a condição repropõe; trocar o destino direto
@@ -249,6 +259,8 @@ const DevolucoesAlmoxarifado = () => {
       };
       if (form.condicao) payload.condicao = form.condicao;
       if (form.observacoes) payload.observacoes = form.observacoes;
+      // Etapa 347 (RN-347.08): só quando escolhido — sem escolher, o envio de antes.
+      if (form.motivo_id) payload.motivo_id = Number(form.motivo_id);
       if (form.movimentacao_saida_id) payload.movimentacao_saida_id = Number(form.movimentacao_saida_id);
       if (precisaSeletorDeLote && form.lote_id) payload.lote_id = Number(form.lote_id);
       if (aceitaSerie) payload.series = seriesFinal;
@@ -459,6 +471,20 @@ const DevolucoesAlmoxarifado = () => {
                       {MOTIVOS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                     </select>
                   </div>
+
+                  {motivosDaLista.length > 0 && (
+                    <div className="almox-field">
+                      <label className="almox-label" htmlFor="dev-motivo-lista">Motivo da lista (opcional)</label>
+                      <select id="dev-motivo-lista" className="almox-form-select" value={form.motivo_id}
+                        onChange={(e) => setForm((f) => ({ ...f, motivo_id: e.target.value }))}>
+                        <option value="">Nenhum</option>
+                        {motivosDaLista.map((m) => <option key={m.id} value={String(m.id)}>{m.nome}</option>)}
+                      </select>
+                      <small style={{ color: 'var(--gmp-text-light)', fontSize: '0.75rem' }}>
+                        Detalha o motivo acima com um dos motivos cadastrados; as Observações entram como complemento.
+                      </small>
+                    </div>
+                  )}
 
                   <div className="almox-field">
                     <label className="almox-label" htmlFor="dev-condicao">Condição</label>
