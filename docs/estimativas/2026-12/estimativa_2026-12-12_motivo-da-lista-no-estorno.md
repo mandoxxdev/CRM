@@ -28,4 +28,4 @@ node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-12 --ate 
 ```
 
 Fechamento (13/12/2026): Etapa 344 entregue; o `horas.js` mediu ~0,6 h. Realizado 45min.
-Conclusao: `conclusao_2026-12-13_motivo-da-lista-no-estorno.txt`.
+Conclusao: `conclusao_2026-12-12_motivo-da-lista-no-estorno.txt`.
