@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-12):** **Etapa 343 fechada** (**as telas de movimentação seguem a escolha da lista obrigatória**: no
+> **Onde o desenvolvimento está (2026-12-12):** **Etapa 344 fechada** (**o estorno aceita o motivo da lista**: o cadastro de motivos passa a
+> aceitar o tipo ESTORNO e a janela **Estornar Movimentação** oferece os motivos cadastrados para estorno, com *"Outro (digitar)"* e complemento; o
+> motivo escolhido fica guardado no lançamento do estorno — feature 01, **D (341) 1, 1ª fatia**; decisões **B1727** a **B1730**; limitação **D (344)**;
+> verificação **F (344)**; sem consulta antes do deploy). **Próxima:** fim do plano da 344.
+> Antes: **Etapa 343 fechada** (**as telas de movimentação seguem a escolha da lista obrigatória**: no
 > tipo marcado, a Nova Movimentação e a entrada/saída rápida de Materiais não oferecem *"Outro (digitar)"*, apagam o texto digitado antes de a lista
 > chegar e avisam no **Registrar**; o tipo marcado sem motivo ativo mostra o aviso e trava o **Registrar** — feature 01, **2ª parte**, que fecha o
 > item *"tornar obrigatório escolher do cadastro"*; decisões **B1724** a **B1726**; limitação **D (343)**; verificação **F (343)**; sem consulta antes
@@ -5097,7 +5101,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16176,6 +16180,29 @@ fica em *"Selecionar motivo..."* (também quando *"Outro"* foi escolhido antes d
 tela mostra *"Movimentação do tipo ⟨TIPO⟩ exige escolher o motivo da lista de motivos cadastrados"* (a mesma frase do sistema) sem enviar nada.
 **Descartado:** levar o texto para o complemento (o complemento só aparece com um motivo escolhido; o texto iria escondido). **Reversível.**
 `5499fa24`, `c38573a4`.
+
+**B1727 (NOVA, da Etapa 344; decisão do agente) — o cadastro de motivos passa a aceitar o tipo ESTORNO.** Na aba **Motivos de Movimentação**, o
+**"Vale para os tipos"** ganha a caixa **ESTORNO**; a janela de estorno oferece os motivos marcados para ele. **Descartado:** uma lista de tipos
+separada só para o estorno (uma terceira lista de tipos para a tela manter). **Reversível.** `8dcfb3ca`, `24a5afbe`.
+
+**B1728 (NOVA, da Etapa 344; decisão do agente) — o estorno fica fora da "Escolha da lista obrigatória".** No estorno a lista é sempre opcional
+(com *"Outro (digitar)"*): a caixa ESTORNO não aparece no bloco *"Escolha da lista obrigatória"*, e o sistema recusa marcá-lo (*"Tipo de
+movimentação inválido para motivo: ESTORNO"*). O estorno é o gesto que corrige um lançamento errado; se ficasse obrigatório e não houvesse motivo
+ativo, o lançamento errado ficaria preso no livro. **Descartado:** deixar marcar (mais uma regra na janela e no sistema, e o risco acima).
+**Reversível:** se a empresa quiser o estorno obrigatório, entra como os outros tipos. `8dcfb3ca`, `24a5afbe`.
+
+**B1729 (NOVA, da Etapa 344; decisão do agente) — o estorno com motivo da lista segue as regras da Nova Movimentação.** Motivo da lista **ou**
+texto digitado, nunca os dois; o complemento vai junto com o motivo; o motivo desativado ou que não vale para ESTORNO é recusado com as mesmas
+frases. O motivo é conferido **antes** de o estorno começar e só é gravado no lançamento do estorno — o estorno em si (a ordem, as travas, as
+recusas) não mudou. Um motivo desativado no mesmo instante em que o estorno está sendo gravado ainda entra (a mesma janela da Nova Movimentação).
+Os estornos que o próprio sistema faz (sucateamento, remessa, entrega de EPI) continuam com o texto deles. **Descartado:** conferir o motivo dentro
+do estorno (todos os processos que estornam passariam a conhecer o cadastro sem usá-lo). **Reversível.** `8dcfb3ca`.
+
+**B1730 (NOVA, da Etapa 344; decisão do agente) — o relatório "Movimentações por motivo" continua sem os estornos.** O estorno com motivo da lista
+aparece no **Histórico de movimentações** filtrado por aquele motivo, mas não vira linha no *Movimentações por motivo*: esse relatório conta as
+movimentações que valem (o estornado sai) e bate com *Ajustes por motivo* e *Perdas por motivo* (RN-340.08), que também não contam estornos.
+**Descartado:** uma linha *Estorno* por motivo no relatório (quebraria essa conferência). **Reversível:** tirar uma condição da consulta.
+`8dcfb3ca`.
 **B1715 (NOVA, da Etapa 338 do Compras; decisão do agente) — o recebimento pelo pedido avisa quando o item foi comprado numa unidade
 diferente da do estoque.** Mexe só na leitura: a rota de itens do pedido no recebimento (`GET /recebimentos-aux/pedidos-compra/:id/itens`,
 só `auth`, como antes) passa a devolver `unidade_compra`, `peso_total`, `unidade_estoque` (a do material agora) e `unidade_difere`, e a
@@ -23099,7 +23126,8 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   *Perdas por motivo*. (3) As movimentações de motivo digitado e as que nascem de outros processos não entram (**B1716**). (4) Nenhum clique foi dado
   (**F (340)**). *(O item 3 diminuiu na Etapa 341: a entrada e a saída rápidas da tela de Materiais passam a ter o motivo da lista — **B1718**.)*
 - **(341) O motivo da lista na movimentação rápida, o que ficou de fora.** (1) Bloqueio e desbloqueio, inventário, estorno, não conformidade e
-  devolução continuam com motivo de texto (cada um tem tela e regra próprias; não foram tocados nesta etapa). (2) Escolher da lista continua **opcional** em
+  devolução continuam com motivo de texto (cada um tem tela e regra próprias; não foram tocados nesta etapa). *(**O estorno foi resolvido na Etapa
+  344** — `8dcfb3ca`, `24a5afbe`: a janela de estorno oferece o motivo da lista, **B1727** a **B1730**; os outros continuam.)* (2) Escolher da lista continua **opcional** em
   toda tela (o *"Outro (digitar)"* fica). *(Desde a Etapa 342 pode ficar obrigatório por tipo, configurável — **B1721**.)* (3) As movimentações rápidas antigas, de texto, não são convertidas para o cadastro. (4) Nenhum clique foi
   dado (**F (341)**).
 - **(342) A escolha da lista obrigatória, o que ficou de fora.** (1) **As telas de movimentação ainda mostram *"Outro (digitar)"* no tipo
@@ -23109,6 +23137,10 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   continuam com motivo de texto e fora da regra (**D (341)** 1, **B1721**). (2) A configuração é lida ao abrir a janela: marcar um tipo na aba com a
   janela de movimentação já aberta em outra aba do navegador só vale ao reabri-la (até lá o sistema recusa ao registrar) (**B1724**). (3) Nenhum
   clique foi dado (**F (343)**).
+- **(344) O motivo da lista no estorno, o que ficou de fora.** (1) Bloqueio e desbloqueio, inventário, não conformidade e devolução continuam
+  com motivo de texto — as outras fatias da **D (341) 1** (desbloqueio colide com o rótulo da liberação por não conformidade). (2) O estorno não
+  entra na *"Escolha da lista obrigatória"* (**B1728**). (3) O *Movimentações por motivo* não conta estornos (**B1730**). (4) Os estornos antigos,
+  de texto, não são convertidos. (5) Nenhum clique foi dado (**F (344)**).
 - **(326) A série de lote esvaziado na mesma entrega, o que ficou de fora.** (1) A janela só conta os itens acima que saem pelo lote das séries no
   automático: o item acima com **Sai de** numa prateleira escolhida, ou com a parte da separação (que sai da prateleira da separação), não apaga a
   série no item de baixo — a entrega continua recusando antes de tirar qualquer peça, como antes. Não medido quantas vezes isso acontece. (2) A
@@ -25099,6 +25131,13 @@ portas manuais recusando o tipo marcado sem motivo da lista, com as duas mensage
 o valor ilegível tratado como desligado) e o bloco da aba pelo teste da tela (resumo, aviso *"sem motivo ativo"*, **Alterar** só com permissão, o que é
 gravado, a mensagem do servidor, a leitura que falha). Suítes medidas: servidor **752/754** arquivos (os 2 de Propostas que já falhavam), almoxarifado
 **44/0**, tela **304 suítes / 3867 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 342 no guia.
+
+**(344) Nenhum clique foi dado.** O estorno com motivo da lista foi provado pela rota (o cadastro com ESTORNO e a obrigatória sem ele; o
+`motivo_id` e o texto *"Nome — complemento"* no livro e na original; as sete recusas sem estornar nada; o estorno de texto como antes; o Histórico
+filtrado traz o estorno e o *Movimentações por motivo* não) e a janela pelo teste da tela (a lista, *"Outro"*, o complemento, o que é enviado, a
+lista vazia e a busca que falha, o texto digitado antes da lista), com 10 sabotagens vermelhas. Suítes medidas: servidor **753/755** arquivos (os 2
+de Propostas que já falhavam), almoxarifado **44/0**, tela **307 suítes / 3889 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 344 no
+guia.
 
 **(343) Nenhum clique foi dado.** As duas telas foram provadas pelo teste da tela (sem *"Outro"* no tipo marcado e com ele no não marcado; o texto
 digitado antes da lista e o *"Outro"* escolhido antes da configuração, apagados; o **Registrar** sem motivo parando na tela; o tipo sem motivo ativo
@@ -49167,6 +49206,70 @@ todos os tipos.
 - Bloqueio, inventário, estorno, não conformidade e devolução continuam com motivo de texto — **D (343)** 1.
 - A configuração é lida ao abrir a janela; mudança feita com a janela já aberta vale ao reabrir — **D (343)** 2.
 - Nenhum clique foi dado — **F (343)**.
+
+## Etapa 344 — O estorno aceita o motivo da lista (2026-12-12)
+
+Escolhida pelo fim do plano da Etapa 343. O estorno é o processo feito à mão em que mais se digita motivo — e era o único dos frequentes em que a
+lista de motivos cadastrados não chegava: o cadastro nem aceitava o tipo ESTORNO. Agora o administrador cadastra motivos de estorno (*"Lançado em
+duplicidade"*, *"Quantidade digitada errada"*…), a janela **Estornar Movimentação** oferece esses motivos (com *"Outro (digitar)"* e um complemento),
+e o estorno guarda qual motivo foi usado — o **Histórico de movimentações** filtrado por motivo passa a encontrá-lo. É a **1ª fatia** da D (341) 1
+(bloqueio, inventário, não conformidade e devolução ficam para as próximas). Decisões do agente: **B1727** a **B1730**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| O cadastro de motivos recusava o tipo ESTORNO (*"Tipo de movimentação inválido para motivo: ESTORNO"*) | **"Vale para os tipos"** tem a caixa **ESTORNO** |
+| A janela de estorno tinha só o campo de texto | Com motivos de estorno cadastrados: *"Selecionar motivo..."*, os motivos e *"Outro (digitar)"*; escolhido um motivo, **"Complemento (opcional)"** |
+| O estorno guardava só o texto | Guarda o nome do motivo (ou *"⟨nome⟩ — ⟨complemento⟩"*) e qual motivo da lista foi usado |
+| O **Histórico de movimentações** filtrado por motivo nunca trazia estorno | Traz o estorno feito com aquele motivo |
+| — | Sem motivo de estorno cadastrado, ou se a lista não carregar, a janela é como antes (só o texto) |
+| — | O ESTORNO não aparece na *"Escolha da lista obrigatória"*: no estorno a lista é sempre opcional (**B1728**) |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. Tenha uma movimentação de **Entrada** de um material comum (sem lote, sem série), que possa ser estornada.
+
+**1. Cadastrar motivo de estorno (RN-344.01).** **Almoxarifado → Configurações → aba "Motivos de Movimentação" → Novo Motivo**: nome *Lançado em
+duplicidade*, marque **ESTORNO** em **"Vale para os tipos"** → salvar → o motivo aparece na lista com o tipo ESTORNO. No bloco *"Escolha da lista
+obrigatória"*, **Alterar**: não há caixa ESTORNO (RN-344.02).
+
+**2. Estornar escolhendo da lista (RN-344.03, RN-344.07).** **Almoxarifado → Movimentações**, na linha da Entrada, botão de estornar (seta curva).
+O campo **Motivo do estorno** mostra *"Selecionar motivo..."*, *Lançado em duplicidade* e *"Outro (digitar)"*, e o **Confirmar Estorno** está
+cinza. Escolha *Lançado em duplicidade*, escreva *nota 123* no **Complemento (opcional)** → **Confirmar Estorno** → *"Movimentação estornada!"*. A
+linha do estorno mostra a justificativa *"Lançado em duplicidade — nota 123"*.
+
+**3. "Outro (digitar)" (RN-344.07).** Em outra movimentação, escolha *"Outro (digitar)"*: aparece o campo de texto; digite e confirme — o estorno
+grava o texto, como antes.
+
+**4. O Histórico encontra o estorno (RN-344.06).** **Relatórios → Histórico de movimentações**, filtro *Motivo (cadastro)* = *Lançado em
+duplicidade* → a linha **Estorno** do passo 2 aparece. Em **Relatórios → Movimentações por motivo** o estorno não aparece (**B1730**).
+
+**5. Sem motivo de estorno (RN-344.07).** Desative *Lançado em duplicidade* e abra a janela de estorno de novo: só o campo de texto, como antes.
+
+**Pela integração (RN-344.04)** — `POST /api/almoxarifado/movimentacoes/:id/cancelar` com `{ motivo_id, justificativa? }` ou `{ motivo }`;
+nenhuma recusa estorna nada:
+
+| Situação | Mensagem |
+|---|---|
+| `motivo_id` não é inteiro positivo | *"motivo_id deve ser um número inteiro positivo"* |
+| `motivo_id` e `motivo` juntos | *"Informe o motivo do cadastro (motivo_id) ou o motivo digitado (motivo), não os dois"* |
+| Motivo inexistente | *"Motivo de movimentação não encontrado"* |
+| Motivo desativado | *"O motivo "⟨nome⟩" está desativado"* |
+| Motivo que não vale para ESTORNO | *"O motivo "⟨nome⟩" não serve para movimentação do tipo ESTORNO"* |
+| Complemento que não é texto | *"justificativa deve ser texto"* |
+| Sem `motivo_id` e sem `motivo` (ou vazio) | *"Dados inválidos — motivo: motivo é obrigatório"* |
+
+*O manual dizia que o estorno sem motivo recebia "Justificativa obrigatória para cancelamento"; pela tela e pela integração a recusa já era a do
+formulário (acima) — aquela frase só sai de chamadas internas. Corrigido no manual (6.10).*
+
+### O que esta etapa NÃO cobre
+
+- Bloqueio e desbloqueio, inventário, não conformidade e devolução continuam com motivo de texto — **D (344)** 1.
+- O estorno não entra na *"Escolha da lista obrigatória"* — **D (344)** 2, **B1728**.
+- O *Movimentações por motivo* não conta estornos — **D (344)** 3, **B1730**.
+- Os estornos antigos, de texto, não são convertidos — **D (344)** 4.
+- Nenhum clique foi dado — **F (344)**.
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -49174,6 +49277,11 @@ todos os tipos.
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 344 entregue (2026-12-12):** **o estorno aceita o motivo da lista** (o cadastro de motivos aceita o tipo ESTORNO; a janela **Estornar
+  Movimentação** oferece os motivos de estorno, *"Outro (digitar)"* e complemento; o motivo fica guardado no lançamento do estorno) — feature 01,
+  D (341) 1, 1ª fatia. Commits `8b4ee931` (estimativa), `8dcfb3ca` (o sistema), `24a5afbe` (a janela e a aba) e o fechamento. **O que é seu:** a
+  **B1727** a **B1730** (reversíveis); a limitação **(344)** em D e a verificação **(344)** em F. Sem consulta antes do deploy. **Próxima:** fim do
+  plano da 344.
 - **Etapa 343 entregue (2026-12-12):** **as telas de movimentação seguem a escolha da lista obrigatória** (no tipo marcado, a Nova Movimentação e a
   entrada/saída rápida de Materiais não oferecem *"Outro (digitar)"*, apagam o texto digitado antes da lista e avisam no **Registrar**; o tipo marcado
   sem motivo ativo mostra o aviso e trava o **Registrar**) — feature 01, 2ª parte, que fecha o item *"tornar obrigatório escolher do cadastro"*.

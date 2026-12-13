@@ -5,7 +5,12 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-12 (Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-12 (Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+>
+> **12/12/2026: Etapa 344 — o estorno aceita o motivo da lista.** Na aba **Motivos de Movimentação** de Configurações, o motivo pode valer para
+> **ESTORNO**; a janela **Estornar Movimentação** (em **Almoxarifado → Movimentações**) oferece esses motivos, com *"Outro (digitar)"* e complemento, e o
+> **Histórico de movimentações** filtrado pelo motivo encontra o estorno. Roteiro na seção "Etapa 344" abaixo; regras no documento de novidades
+> (Etapa 344, B1727 a B1730); manual 6.4b e 6.10. **Próxima:** fim do plano da 344.
 >
 > **12/12/2026: Etapa 343 — as telas seguem a escolha da lista obrigatória.** No tipo marcado em *"Escolha da lista obrigatória"*, a **Nova
 > Movimentação** e a **entrada/saída rápida** de Materiais não oferecem *"Outro (digitar)"*, avisam no **Registrar** sem motivo e travam o
@@ -7837,6 +7842,33 @@ continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total
 de novidades.
 
 
+## Etapa 344 — O estorno aceita o motivo da lista (ENTREGUE — 2026-12-12)
+
+**Em uma frase:** o cadastro de motivos passa a aceitar o tipo **ESTORNO**, e a janela de estornar oferece esses motivos (com *"Outro (digitar)"* e
+complemento) e guarda qual foi usado.
+
+| Antes | Agora |
+|---|---|
+| **"Vale para os tipos"** não tinha ESTORNO | Tem a caixa **ESTORNO** |
+| A janela de estorno tinha só o campo de texto | Com motivos de estorno: *"Selecionar motivo..."*, os motivos e *"Outro (digitar)"*; escolhido um motivo, **"Complemento (opcional)"** |
+| O Histórico filtrado por motivo nunca trazia estorno | Traz o estorno feito com aquele motivo |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Entre como **administrador**. **Almoxarifado → Configurações → aba "Motivos de Movimentação" → Novo Motivo**: nome *Lançado em duplicidade*, marque
+   **ESTORNO** → salvar. **Confira:** no bloco *"Escolha da lista obrigatória"* → **Alterar**, não há caixa ESTORNO. **Cancelar**.
+2. Tenha uma **Entrada** de um material sem lote e sem série (por exemplo, pela **Nova Movimentação**).
+3. **Almoxarifado → Movimentações**, na linha da Entrada, botão de estornar (seta curva). **Confira:** o campo **Motivo do estorno** mostra
+   *"Selecionar motivo..."*, *Lançado em duplicidade* e *"Outro (digitar)"*; o **Confirmar Estorno** está cinza.
+4. Escolha *Lançado em duplicidade* → aparece **Complemento (opcional)**; escreva *nota 123* → **Confirmar Estorno** → *"Movimentação estornada!"*.
+   A linha do estorno mostra *"Lançado em duplicidade — nota 123"*.
+5. Faça outra Entrada e estorne com *"Outro (digitar)"* e um texto → o estorno grava o texto, como antes.
+6. **Relatórios → Histórico de movimentações**, filtro *Motivo (cadastro)* = *Lançado em duplicidade* → a linha **Estorno** do passo 4 aparece.
+7. Desative *Lançado em duplicidade* e abra de novo a janela de estorno de outra movimentação: só o campo de texto.
+
+**O que a etapa não cobre:** bloqueio e desbloqueio, inventário, não conformidade e devolução continuam com motivo de texto; o estorno não entra na
+*"Escolha da lista obrigatória"*; o *Movimentações por motivo* não conta estornos — limitação **D (344)** do documento de novidades. Nenhum clique foi
+dado (**F (344)**).
 ## Etapa 343 — As telas de movimentação seguem a escolha da lista obrigatória (ENTREGUE — 2026-12-12)
 
 **Em uma frase:** no tipo marcado em *"Escolha da lista obrigatória"*, a Nova Movimentação e a entrada/saída rápida de Materiais não oferecem mais

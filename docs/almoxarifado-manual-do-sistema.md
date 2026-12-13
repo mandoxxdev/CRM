@@ -2114,8 +2114,8 @@ lugar —, e o administrador pode torná-la **obrigatória** em tipos escolhidos
 
 **O cadastro.** Em **Almoxarifado → Configurações → aba "Motivos de Movimentação"**, quem tem perfil **Administrador**
 do módulo cria (**Novo Motivo**), edita, desativa e reativa motivos. Cada motivo tem um **nome** e os **tipos de
-movimentação para os quais vale** (**"Vale para os tipos"**, ao menos um, entre os tipos da movimentação comum, mostrados
-pelo código: ENTRADA, SAIDA, AJUSTE, AJUSTE_POSITIVO, AJUSTE_NEGATIVO, PERDA, TRANSFERENCIA…). O tipo é comparado
+movimentação para os quais vale** (**"Vale para os tipos"**, ao menos um, entre os tipos da movimentação comum e o
+estorno, mostrados pelo código: ENTRADA, SAIDA, AJUSTE, AJUSTE_POSITIVO, AJUSTE_NEGATIVO, PERDA, TRANSFERENCIA…, ESTORNO). O tipo é comparado
 exato: um motivo marcado só para AJUSTE não vale para AJUSTE_POSITIVO. Ler a lista é liberado a qualquer usuário do
 módulo — a tela de movimentação precisa dela; quem abre Configurações sem o perfil Administrador vê a aba sem
 **Novo Motivo** e sem a coluna **Ações**, e o servidor recusa a gravação com *"Sem permissão para esta operação"*.
@@ -2124,7 +2124,7 @@ módulo — a tela de movimentação precisa dela; quem abre Configurações sem
 |---|---|
 | Nome vazio (ou só espaços / caracteres invisíveis) | *"Nome é obrigatório"* |
 | Nenhum tipo marcado | *"Informe ao menos um tipo de movimentação"* |
-| Tipo que não é da movimentação comum | *"Tipo de movimentação inválido para motivo: ⟨tipo⟩"* |
+| Tipo que não é da movimentação comum nem ESTORNO | *"Tipo de movimentação inválido para motivo: ⟨tipo⟩"* |
 | Já existe um motivo com o mesmo nome | *"Já existe um motivo com este nome"* |
 | …e o existente está desativado | *"Já existe um motivo desativado com este nome — reative-o"* |
 
@@ -2164,16 +2164,16 @@ Na janela rápida de **Materiais**, Saída e Ajuste exigem o motivo — da lista
 integração sem nenhum dos dois recebe *"Motivo é obrigatório para saída e ajuste"*, e com os dois juntos, a recusa *"não os
 dois"* da tabela acima.
 
-Escolhem da lista a **Nova Movimentação**, a janela rápida de **Materiais** e, pela API, a transferência. O bloqueio e o
-desbloqueio, o inventário, o estorno, a não conformidade e a devolução continuam com o motivo digitado — ou com o texto
-que o próprio processo grava.
+Escolhem da lista a **Nova Movimentação**, a janela rápida de **Materiais**, a janela de **estorno** (6.10) e, pela API, a
+transferência. O bloqueio e o desbloqueio, o inventário, a não conformidade e a devolução continuam com o motivo digitado — ou
+com o texto que o próprio processo grava.
 
 **Escolha da lista obrigatória.** No alto da mesma aba, o bloco **"Escolha da lista obrigatória"** diz em que tipos de
 movimentação o motivo **tem de** vir da lista: *"Desligada: em todos os tipos o motivo pode ser escolhido da lista ou
 digitado."* (como vem) ou *"Obrigatória nas movimentações feitas à mão de: ⟨tipos⟩. Nesses tipos o motivo digitado é
 recusado."*. Quem tem perfil **Administrador** do módulo clica **Alterar**, marca os tipos (os mesmos de **"Vale para os
 tipos"**; desmarcar todos desliga) e **Salvar obrigatórios** (*"Escolha da lista obrigatória salva"*); os demais veem só o
-resumo. Um tipo marcado que não tem nenhum motivo **ativo** valendo para ele aparece com o aviso *"⟨tipo⟩: sem motivo ativo
+resumo. O ESTORNO não aparece entre os tipos que podem ser marcados: no estorno a lista é sempre opcional. Um tipo marcado que não tem nenhum motivo **ativo** valendo para ele aparece com o aviso *"⟨tipo⟩: sem motivo ativo
 — a movimentação feita à mão deste tipo fica recusada até um motivo ser cadastrado."* — marcar é permitido, e a recusa vale
 até alguém cadastrar ou reativar um motivo. A mudança fica na auditoria (configuração).
 
@@ -2314,7 +2314,15 @@ quantidade de cada lançamento, e o relatório *Histórico de movimentações* t
 
 Movimentação errada **não é excluída**. O botão de estornar (seta curva) na coluna Ações cria um **lançamento reverso**: a linha original fica esmaecida com o selo **ESTORNADA** e uma linha nova do tipo Estorno entra no livro.
 
-- **Motivo é obrigatório** → *"Justificativa obrigatória para cancelamento"*.
+- **Motivo é obrigatório.** Na janela **Estornar Movimentação**, o **Confirmar Estorno** só fica ativo com o motivo. Quando há motivos
+  **ativos** cadastrados para o tipo ESTORNO (6.4b), o campo **Motivo do estorno** mostra *"Selecionar motivo..."*, esses motivos e
+  *"Outro (digitar)"*; escolhido um motivo, aparece **"Complemento (opcional)"**, e o estorno grava como justificativa o nome do motivo —
+  ou *"⟨nome⟩ — ⟨complemento⟩"* — e guarda qual motivo da lista foi usado (o **Histórico de movimentações** filtrado por esse motivo
+  traz o estorno; o relatório *Movimentações por motivo* não conta estornos). *"Outro (digitar)"* abre o campo de texto livre. Sem
+  motivo cadastrado para estorno, ou se a lista não carregar, é só o campo de texto, e um texto digitado antes de a lista chegar
+  continua lá, com *"Outro (digitar)"* escolhido. Pela integração, o estorno com o motivo da lista recebe as mesmas recusas da tabela
+  de 6.4b (com o tipo ESTORNO: *"O motivo "⟨nome⟩" não serve para movimentação do tipo ESTORNO"*), sem estornar nada; sem motivo
+  nenhum, a recusa é *"Dados inválidos — motivo: motivo é obrigatório"*.
 - Exige o perfil que pode **ajustar estoque** (mais restrito que o de movimentar). O estorno de um **ajuste de material de cliente** (Ajuste, Ajuste positivo ou Ajuste negativo) exige, além disso, a permissão de ajustar material de cliente — **somente Administrador** (16.8); o Gestor recebe a recusa antes de qualquer alteração.
 - **Estorno de estorno não existe** → *"Estorno não pode ser estornado"*.
 - **A saída de uma entrega de EPI** (21-bis) não se estorna: *"Saída de entrega de EPI não pode ser estornada pelo livro — a ficha do colaborador continuaria dizendo que recebeu"*.
