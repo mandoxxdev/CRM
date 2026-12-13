@@ -2115,7 +2115,7 @@ lugar —, e o administrador pode torná-la **obrigatória** em tipos escolhidos
 **O cadastro.** Em **Almoxarifado → Configurações → aba "Motivos de Movimentação"**, quem tem perfil **Administrador**
 do módulo cria (**Novo Motivo**), edita, desativa e reativa motivos. Cada motivo tem um **nome** e os **tipos de
 movimentação para os quais vale** (**"Vale para os tipos"**, ao menos um, entre os tipos da movimentação comum, o
-estorno e o bloqueio, mostrados pelo código: ENTRADA, SAIDA, AJUSTE, AJUSTE_POSITIVO, AJUSTE_NEGATIVO, PERDA, TRANSFERENCIA…, ESTORNO, BLOQUEIO). O tipo é comparado
+estorno, o bloqueio e o desbloqueio, mostrados pelo código: ENTRADA, SAIDA, AJUSTE, AJUSTE_POSITIVO, AJUSTE_NEGATIVO, PERDA, TRANSFERENCIA…, ESTORNO, BLOQUEIO, DESBLOQUEIO). O tipo é comparado
 exato: um motivo marcado só para AJUSTE não vale para AJUSTE_POSITIVO. Ler a lista é liberado a qualquer usuário do
 módulo — a tela de movimentação precisa dela; quem abre Configurações sem o perfil Administrador vê a aba sem
 **Novo Motivo** e sem a coluna **Ações**, e o servidor recusa a gravação com *"Sem permissão para esta operação"*.
@@ -2124,7 +2124,7 @@ módulo — a tela de movimentação precisa dela; quem abre Configurações sem
 |---|---|
 | Nome vazio (ou só espaços / caracteres invisíveis) | *"Nome é obrigatório"* |
 | Nenhum tipo marcado | *"Informe ao menos um tipo de movimentação"* |
-| Tipo que não é da movimentação comum, nem ESTORNO, nem BLOQUEIO | *"Tipo de movimentação inválido para motivo: ⟨tipo⟩"* |
+| Tipo que não é da movimentação comum, nem ESTORNO, nem BLOQUEIO, nem DESBLOQUEIO | *"Tipo de movimentação inválido para motivo: ⟨tipo⟩"* |
 | Já existe um motivo com o mesmo nome | *"Já existe um motivo com este nome"* |
 | …e o existente está desativado | *"Já existe um motivo desativado com este nome — reative-o"* |
 
@@ -2164,8 +2164,8 @@ Na janela rápida de **Materiais**, Saída e Ajuste exigem o motivo — da lista
 integração sem nenhum dos dois recebe *"Motivo é obrigatório para saída e ajuste"*, e com os dois juntos, a recusa *"não os
 dois"* da tabela acima.
 
-Escolhem da lista a **Nova Movimentação**, a janela rápida de **Materiais**, a janela de **estorno** (6.10), a janela **Bloquear
-Material** da tela de Inspeções (15.3) e, pela API, a transferência. O desbloqueio, o inventário, a não conformidade e a devolução
+Escolhem da lista a **Nova Movimentação**, a janela rápida de **Materiais**, a janela de **estorno** (6.10), as janelas **Bloquear
+Material** e **Desbloquear Material** da tela de Inspeções (15.3) e, pela API, a transferência. O inventário, a não conformidade e a devolução
 continuam com o motivo digitado — ou com o texto que o próprio processo grava.
 
 **Escolha da lista obrigatória.** No alto da mesma aba, o bloco **"Escolha da lista obrigatória"** diz em que tipos de
@@ -2173,7 +2173,7 @@ movimentação o motivo **tem de** vir da lista: *"Desligada: em todos os tipos 
 digitado."* (como vem) ou *"Obrigatória nas movimentações feitas à mão de: ⟨tipos⟩. Nesses tipos o motivo digitado é
 recusado."*. Quem tem perfil **Administrador** do módulo clica **Alterar**, marca os tipos (os mesmos de **"Vale para os
 tipos"**; desmarcar todos desliga) e **Salvar obrigatórios** (*"Escolha da lista obrigatória salva"*); os demais veem só o
-resumo. O ESTORNO e o BLOQUEIO não aparecem entre os tipos que podem ser marcados: no estorno e no **Bloquear Material** a lista é sempre opcional. Um tipo marcado que não tem nenhum motivo **ativo** valendo para ele aparece com o aviso *"⟨tipo⟩: sem motivo ativo
+resumo. O ESTORNO, o BLOQUEIO e o DESBLOQUEIO não aparecem entre os tipos que podem ser marcados: no estorno, no **Bloquear Material** e no **Desbloquear Material** a lista é sempre opcional. Um tipo marcado que não tem nenhum motivo **ativo** valendo para ele aparece com o aviso *"⟨tipo⟩: sem motivo ativo
 — a movimentação feita à mão deste tipo fica recusada até um motivo ser cadastrado."* — marcar é permitido, e a recusa vale
 até alguém cadastrar ou reativar um motivo. A mudança fica na auditoria (configuração).
 
@@ -6402,9 +6402,9 @@ A permissão de **anexar** é larga porque anexar é ato de quem opera: compras 
 
 Nem todo bloqueio nasce da inspeção. Avaria encontrada na prateleira, material suspeito, material segurado por decisão da qualidade: para isso existem, no topo da tela de Inspeções, os botões **Bloquear Material** e **Desbloquear Material**.
 
-Os dois exigem **material**, **quantidade** e **justificativa** (no **Bloquear**, a justificativa pode dar lugar ao motivo da lista, abaixo):
+Os dois exigem **material**, **quantidade** e **justificativa** (a justificativa pode dar lugar ao motivo da lista, abaixo):
 
-**O motivo da lista no Bloquear.** Quando há motivos **ativos** que valem para BLOQUEIO (cadastro em 6.4b), a janela **Bloquear Material**
+**O motivo da lista no Bloquear e no Desbloquear.** Quando há motivos **ativos** que valem para BLOQUEIO (cadastro em 6.4b), a janela **Bloquear Material**
 mostra o campo **Motivo do bloqueio** com *"Selecionar motivo..."*, esses motivos e *"Outro (digitar)"*, e a **Justificativa** só aparece com
 *"Outro (digitar)"*. Escolhido um motivo, aparece **"Complemento (opcional)"** e a justificativa deixa de ser exigida: o bloqueio grava como
 motivo *"Bloqueio avulso"* (como sempre), como justificativa o nome do motivo — ou *"⟨nome⟩ — ⟨complemento⟩"* — e qual motivo da lista foi
@@ -6413,8 +6413,15 @@ sem escolher responde *"Escolha o motivo do bloqueio ou "Outro (digitar)""*. Sem
 janela tem só a **Justificativa**; a justificativa digitada antes de a lista chegar fica, em *"Outro (digitar)"*. O motivo é conferido antes do
 bloqueio, com as recusas da movimentação comum (6.4b): *"motivo_id deve ser um número inteiro positivo"*, *"Informe o motivo do cadastro
 (motivo_id) ou o motivo digitado (motivo), não os dois"*, *"justificativa deve ser texto"*, *"Motivo de movimentação não encontrado"*, *"O motivo
-"⟨nome⟩" está desativado"* e *"O motivo "⟨nome⟩" não serve para movimentação do tipo BLOQUEIO"* — nenhuma bloqueia nada. O **Desbloquear
-Material** não oferece a lista.
+"⟨nome⟩" está desativado"* e *"O motivo "⟨nome⟩" não serve para movimentação do tipo BLOQUEIO"* — nenhuma bloqueia nada.
+
+O **Desbloquear Material** funciona do mesmo jeito com os motivos **ativos** que valem para DESBLOQUEIO: o campo se chama **Motivo do
+desbloqueio**, o lançamento grava como motivo *"Desbloqueio avulso"* (como sempre), a justificativa *"⟨nome⟩"* ou *"⟨nome⟩ — ⟨complemento⟩"* e qual
+motivo foi usado; **Confirmar** sem escolher responde *"Escolha o motivo do desbloqueio ou "Outro (digitar)""*, e um motivo que não vale para
+DESBLOQUEIO, *"O motivo "⟨nome⟩" não serve para movimentação do tipo DESBLOQUEIO"*. Quando o material tem bloqueado em lote, o campo **Lote**
+continua obrigatório e vai junto com o motivo; ao **Confirmar**, o motivo é cobrado antes do lote (*"Selecione o lote"*). Como o motivo do
+lançamento é sempre *"Desbloqueio avulso"*, o desbloqueio feito aqui nunca se confunde com a **liberação por não conformidade** (15b), mesmo que
+exista um motivo cadastrado com esse nome — e continua podendo ser estornado pelo livro (6.10).
 
 As recusas de sempre (a da justificativa, só sem motivo da lista):
 
@@ -9260,8 +9267,8 @@ mais recentes e inclui materiais de clientes. Material inválido no filtro (pela
 No grupo **Movimentações**, visível para todo perfil com acesso ao módulo, com filtros opcionais **Data início**,
 **Data fim**, **Motivo (cadastro)** (uma lista com *"Todos"* e os motivos da lista 6.4b, inclusive os desativados) e
 **Material**. Responde "por que o material se mexeu": uma linha por **motivo** e **tipo** de movimentação, para todos os
-tipos que aceitam um motivo da lista (entradas, saídas, transferências, ajustes, perdas, retrabalho…, e o bloqueio feito em **Bloquear
-Material**, 15.3):
+tipos que aceitam um motivo da lista (entradas, saídas, transferências, ajustes, perdas, retrabalho…, e o bloqueio e o desbloqueio feitos em **Bloquear
+Material** e **Desbloquear Material**, 15.3):
 
 | Coluna | O que conta |
 |---|---|

@@ -1,5 +1,10 @@
 # 01 — Cadastros de Materiais
 
+> **+ Etapa 346 (2026-12-13, `6371efa4`, `93b722a6`; B1735 a B1738): o desbloqueio avulso aceita o motivo da lista — o cadastro de motivos aceita
+> o tipo DESBLOQUEIO (`TIPOS_DE_MOTIVO`, `GET /tipos` com 18), `POST /materiais/:id/desbloquear` aceita `{ quantidade, motivo_id, justificativa?,
+> lote_id? }` e grava o `motivo_id` na linha DESBLOQUEIO (o `motivo` continua *"Desbloqueio avulso"* — nunca o da liberação por NC), e a janela
+> Desbloquear Material oferece a lista.** 3ª fatia da D (341) 1. O status não muda (🟡: o de antes).
+
 > **+ Etapa 345 (2026-12-13, `112737b6`, `3cb6ecda`; B1731 a B1734): o bloqueio avulso aceita o motivo da lista — o cadastro de motivos aceita o
 > tipo BLOQUEIO (`TIPOS_DE_MOTIVO`, `GET /tipos` com 17), `POST /materiais/:id/bloquear` aceita `{ quantidade, motivo_id, justificativa? }` e grava
 > o `motivo_id` na linha BLOQUEIO (o `motivo` continua *"Bloqueio avulso"*), e a janela Bloquear Material oferece a lista.** 2ª fatia da D (341) 1.
@@ -177,8 +182,17 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
     Material com a lista, *"Outro (digitar)"* e complemento — `3cb6ecda`; [x] a aba tira BLOQUEIO da *"Escolha da lista obrigatória"* — `3cb6ecda`
     (B1731). *Esta linha dizia "bloqueio/desbloqueio … continuam texto fixo" junto com os outros; o bloqueio saiu dela.* Ficou de fora, de
     propósito: o bloqueio obrigatório (B1731) e o bloqueio da devolução para Quarentena (texto do processo);
-  - [ ] desbloqueio, inventário, NC e devolução — continuam texto fixo + justificativa livre (os tipos deles não estão na rota genérica;
-    DESBLOQUEIO colidiria com o rótulo da liberação por NC) — D (341) 1, as próximas fatias (B1734);
+  - [x] desbloqueio avulso — **feito na Etapa 346 (2026-12-13)**: [x] o cadastro aceita DESBLOQUEIO (POST/PUT, `?tipo=DESBLOQUEIO`, `GET /tipos`
+    com 18) — `6371efa4` (B1735); [x] `POST /materiais/:id/desbloquear` com `{ quantidade, motivo_id, justificativa?, lote_id? }`, as literais da
+    Etapa 66 julgadas no serviço antes do motor e da trava, o `motivo` fixo *"Desbloqueio avulso"*, a justificativa *"Nome — complemento"* e o id
+    pelo 4º argumento do motor (`motivoIdDoCadastro`) — `6371efa4` (B1736); [x] o desbloqueio com motivo chamado *"Liberação por não conformidade"*
+    continua estornável — `6371efa4` (RN-346.07); [x] o *Movimentações por motivo* conta o desbloqueio — `6371efa4` (B1737); [x] a janela
+    Desbloquear Material com a lista, *"Outro (digitar)"*, complemento e o lote do 209 — `93b722a6` (B1738); [x] a aba tira DESBLOQUEIO da
+    *"Escolha da lista obrigatória"* — `93b722a6` (B1735). *A linha de baixo dizia "desbloqueio … continuam texto fixo" e que "DESBLOQUEIO
+    colidiria com o rótulo da liberação por NC"; a colisão era só pelo `motivo` do livro, que continua fixo — o desbloqueio saiu dela.* Ficou de
+    fora, de propósito: o desbloqueio obrigatório (B1735) e a liberação por NC (texto do processo);
+  - [ ] inventário, NC e devolução — continuam texto fixo + justificativa livre (os tipos deles não estão na rota genérica) — D (341) 1, as
+    próximas fatias;
   - [ ] regra própria por motivo de ajuste (ex.: dupla aprovação por motivo) — feature 06;
   - [ ] migrar o texto livre antigo para o cadastro — não, como nas categorias (consulta A6);
   - [x] indicador "movimentações por motivo" — **feito na Etapa 340 (2026-12-12, `03e35692`)**: a chave `movimentacoes-por-motivo`
@@ -220,6 +234,7 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
 | Movimentação com `motivo_id`: grava nome da época + id; 5 recusas literais nas três portas (v2, `/transferencias`, serviço); v1 ignora (Etapa 66) | `motivosMovimentacaoUso.api.test.js` (11 cenários) |
 | Motivo da lista obrigatório por tipo: desligado por padrão, a configuração (gate, recusas, ordem, auditoria, valor corrompido falha aberto), as três portas manuais recusam o tipo marcado sem `motivo_id`, o motor e o estorno não, o `PUT /configuracoes` recusa a chave (Etapa 342) | `motivoDaListaObrigatorio.api.test.js` (8 cenários) |
 | O motivo da lista no bloqueio avulso: o cadastro aceita BLOQUEIO (e a escolha obrigatória não), o bloqueio com `motivo_id` grava id, *"Bloqueio avulso"* e o texto, as recusas da Etapa 66 sem bloquear, sem `motivo_id` como antes, o Histórico e o *Movimentações por motivo* trazem o BLOQUEIO (Etapa 345) | `motivoDoBloqueio.api.test.js` (8 cenários); a janela em `InspecoesBloqueioMotivo.test.js` (9); a aba em `MotivosObrigatoriosConfig.test.js` |
+| O motivo da lista no desbloqueio avulso: o cadastro aceita DESBLOQUEIO (e a escolha obrigatória não), o desbloqueio com `motivo_id` grava id, *"Desbloqueio avulso"* e o texto (também com lote), as recusas da Etapa 66 sem desbloquear, sem `motivo_id` como antes, o Histórico e o *Movimentações por motivo* trazem o DESBLOQUEIO, o motivo com o nome da liberação por NC continua estornável (Etapa 346) | `motivoDoDesbloqueio.api.test.js` (10 cenários); a janela em `InspecoesDesbloqueioMotivo.test.js` (8); a aba em `MotivosObrigatoriosConfig.test.js` |
 | O motivo da lista no estorno: o cadastro aceita ESTORNO (e a escolha obrigatória não), o estorno com `motivo_id` grava id e texto, as recusas da Etapa 66 sem estornar, sem `motivo_id` como antes, o Histórico traz o ESTORNO e o *Movimentações por motivo* não (Etapa 344) | `motivoDoEstorno.api.test.js` (8 cenários); a janela em `MovimentacoesEstornoMotivo.test.js` (7) |
 | As telas seguem a escolha da lista obrigatória: sem "Outro" no tipo marcado, o texto digitado antes apagado, o aviso no Registrar, o tipo sem motivo ativo com aviso e Registrar travado, a transferência, a leitura e a busca que falham sem travar (Etapa 343) | `MovimentacoesMotivoObrigatorio.test.js` (8 cenários), `MateriaisMovRapidaMotivoObrigatorio.test.js` (6 cenários) |
 | Ponta a ponta pela rota: cadastrar → listar por tipo → movimentar → livro/extrato → relatório filtrado → renomear não reescreve → desativar recusa → estorno fora do filtro (Etapa 66) | `motivosMovimentacaoIntegracao.api.test.js` (8 cenários) |
