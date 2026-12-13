@@ -12,6 +12,8 @@ const trava = require('./travaPorMaterial');
 // Etapa 117 (C236, B759): so a devolucao viva (a entrada nao estornada) conta no que ja voltou da saida.
 // Etapa 121 (C253, B783): e a serie que voltou por outra entrada tambem nao se devolve de novo.
 const { DEVOLUCAO_VIVA_SQL, seriesQueVoltaramSql, exclusaoInterrompidaSql } = require('./devolucaoViva');
+// Etapa 347 (B1741): o motivo do cadastro, julgado antes do INSERT da devolucao. Sem ciclo: motivoMovimentacao nao requer este arquivo.
+const motivoMovimentacao = require('./motivoMovimentacao');
 // Sem ciclo: nem alertService nem notificationQueueService requerem este arquivo (Etapa 12,
 // Task 3, RN-06 — aviso de devolucao em ESTADO_PARCIAL). stockService (acima) ja carregou os
 // dois por completo antes desta linha rodar, entao aqui e so cache-hit.
@@ -123,6 +125,11 @@ async function registrarDevolucao(db, user, data) {
   if (!material_id || !quantidade || !motivo) {
     throw Object.assign(new Error('material_id, quantidade e motivo são obrigatórios'), { status: 400 });
   }
+  // Etapa 347 (B1740, B1741, RN-347.03/.05): o motivo da lista e um complemento OPCIONAL do codigo fixo (`motivo`, que continua
+  // obrigatorio e vai ao livro e a linha da devolucao). Julgado AQUI, antes de qualquer escrita (o INSERT da devolucao e a trava das
+  // pernas vem depois): a recusa nao grava nada. O id vai as pernas so pelo 4o argumento (`motivoIdDoCadastro`), nunca nos params —
+  // nos params o motor reescreveria o `motivo` com o nome do cadastro. `null` sem `motivo_id`: a devolucao de antes.
+  const doCadastro = await motivoMovimentacao.resolverMotivoDaDevolucao(db, data);
 
   const material = await dbGet(db,
     'SELECT id, codigo, controle_lote, controle_serie FROM materiais_almoxarifado WHERE id = ?', [material_id]);
@@ -312,6 +319,10 @@ async function registrarDevolucao(db, user, data) {
   // argumento, nunca no body.
   // `daDevolucao` (Etapa 117, B764): so esta porta grava ENTRADA_DEVOLUCAO com a referencia DEV-<id>.
   const opcoesEntrada = { exigeLote: true, exigeSerie: destinoAceitaSerie, daDevolucao: true };
+  // Etapa 347 (B1741, RN-347.03/.04): as pernas que levam o motivo da devolucao (ENTRADA_DEVOLUCAO, SUCATA, RETRABALHO) gravam o id do
+  // cadastro e a justificativa "Nome" ou "Nome — observacoes". O BLOQUEIO da quarentena nao: e a retencao para inspecao, com motivo fixo.
+  const doMotivo = doCadastro ? { motivoIdDoCadastro: doCadastro.motivoId } : {};
+  const justificativaDaPerna = (deAntes) => (doCadastro ? doCadastro.justificativa : deAntes);
 
   // ── COMPENSACAO DA DEVOLUCAO (conserto da Etapa 7, fora do plano) ───────────────────────────
   //
@@ -395,8 +406,8 @@ async function registrarDevolucao(db, user, data) {
         motivo, os_id: origemOsFinal, projeto_id: origemProjetoFinal,
         localizacao_destino_id: localizacao_id, lote_id: loteFinalId,
         series: seriesInformadas,
-        justificativa: observacoes, referencia,
-      }, opcoesEntrada);
+        justificativa: justificativaDaPerna(observacoes), referencia,
+      }, { ...opcoesEntrada, ...doMotivo });
       if (destinoFinal === 'QUARENTENA') {
         // Etapa 209 (T2, B1416): o BLOQUEIO leva o MESMO lote da ENTRADA_DEVOLUCAO (o informado ou o herdado da saida) — sem
         // ele o sistema sabia "1 bloqueado" mas nao de qual lote (C466); o bloqueado por lote e somado do livro
@@ -419,8 +430,8 @@ async function registrarDevolucao(db, user, data) {
         motivo, os_id: origemOsFinal, projeto_id: origemProjetoFinal,
         localizacao_destino_id: localizacao_id, lote_id: loteFinalId,
         series: seriesInformadas,
-        justificativa: observacoes, referencia,
-      }, opcoesEntrada);
+        justificativa: justificativaDaPerna(observacoes), referencia,
+      }, { ...opcoesEntrada, ...doMotivo });
       await registrarMovimentacao(db, user, {
         // Revisao da Task 3 (I-1): o ramo SUCATA herdava os_id mas NAO projeto_id — uma linha
         // assimetrica com duas consequencias medidas: (a) a sucata saia do encargo do projeto
@@ -434,15 +445,17 @@ async function registrarDevolucao(db, user, data) {
         material_id, tipo: 'SUCATA', quantidade, motivo, os_id: origemOsFinal,
         projeto_id: origemProjetoFinal,
         localizacao_origem_id: localizacao_id, lote_id: loteFinalId,
-        justificativa: observacoes || motivo, referencia,
+        justificativa: justificativaDaPerna(observacoes || motivo), referencia,
         // Etapa 97 (Fase 2, I-4): par da ENTRADA_DEVOLUCAO logo acima (soma zero) — fica na regua de hoje. Na regua das
         // portas avulsas, no legado (caixa > fisico), a entrada gravava e esta perna recusava: devolucao pela metade.
-      }, { ...opcoes, parDaDevolucao: true });
+      }, { ...opcoes, parDaDevolucao: true, ...doMotivo });
     } else if (destinoFinal === 'RETRABALHO') {
       await registrarMovimentacao(db, user, {
         material_id, tipo: 'RETRABALHO', quantidade, motivo, os_id: origemOsFinal,
         lote_id: loteFinalId, referencia,
-      });
+        // Etapa 347 (RN-347.04): sem motivo do cadastro, sem justificativa (como antes).
+        ...(doCadastro ? { justificativa: doCadastro.justificativa } : {}),
+      }, doMotivo);
     }
   };
   try {

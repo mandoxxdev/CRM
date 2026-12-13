@@ -32,6 +32,7 @@ const TABELA = 'motivos_movimentacao_almoxarifado';
 // lista). Etapa 345 (B1731, RN-345.01): e o BLOQUEIO (a janela Bloquear material da tela de Inspecoes). A ESCOLHA DA LISTA
 // OBRIGATORIA continua so com TIPOS_MOVIMENTO_ROTA (B1728, B1731): o estorno e o bloqueio ficam fora dela.
 // Etapa 346 (B1735, RN-346.01): e o DESBLOQUEIO (a mesma janela, no Desbloquear material) — tambem fora da obrigatoria.
+// Etapa 347 (B1739): a DEVOLUCAO NAO entra aqui — ja e um dos 15 da rota (o tipo simples da v2); a tela de Devolucoes julga por ele.
 const TIPOS_DE_MOTIVO = Object.freeze([...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO']);
 
 const MSG = Object.freeze({
@@ -281,6 +282,20 @@ async function resolverMotivoDoDesbloqueio(db, body) {
   return resolverMotivoDaRetencaoAvulsa(db, body, 'DESBLOQUEIO');
 }
 
+/**
+ * Etapa 347 (B1740, B1741, RN-347.03/.05): o motivo do cadastro na DEVOLUCAO — complemento OPCIONAL do codigo fixo (`motivo`, que continua
+ * obrigatorio e vai ao livro). Chamado por `returnService.registrarDevolucao` ANTES do INSERT da devolucao — fora da trava por material.
+ * So o `motivo_id` e julgado: o codigo em `motivo` NAO conta como "os dois" (ele e obrigatorio aqui). O complemento e `observacoes`.
+ * Devolve `null` sem `motivo_id` (ausente ou null: a devolucao de antes, RN-347.06); com ele, o id e a justificativa das pernas.
+ */
+async function resolverMotivoDaDevolucao(db, body) {
+  const b = body || {};
+  if (b.motivo_id === undefined || b.motivo_id === null) return null;
+  const { motivo } = await validarMotivoDoTipo(db, { motivo_id: b.motivo_id }, 'DEVOLUCAO');
+  const complemento = textoPreenchido(b.observacoes) ? String(b.observacoes).trim() : '';
+  return { justificativa: complemento ? `${motivo.nome} — ${complemento}` : motivo.nome, motivoId: motivo.id };
+}
+
 /** O miolo comum do bloqueio e do desbloqueio avulsos: null sem motivo_id; senao o id e a justificativa "Nome" ou "Nome — complemento". */
 async function resolverMotivoDaRetencaoAvulsa(db, body, tipo) {
   const b = body || {};
@@ -365,6 +380,7 @@ module.exports = {
   resolverMotivoDoEstorno,
   resolverMotivoDoBloqueio,
   resolverMotivoDoDesbloqueio,
+  resolverMotivoDaDevolucao,
   MSG,
   MSG_USO,
   MSG_OBRIGATORIO,
