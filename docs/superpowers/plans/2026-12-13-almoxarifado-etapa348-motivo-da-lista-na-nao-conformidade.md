@@ -60,7 +60,81 @@
 
 ## Tasks (todas `tronco`, sequenciais — uma pessoa)
 
-- [ ] **T1** — servidor: `motivoDaNaoConformidade.api.test.js` (vermelho), `resolverMotivoDaLiberacaoNc`, serviço. Controle positivo.
-- [ ] **T2** — tela: `NaoConformidadesMotivoDaLista.test.js` (vermelho), o campo. Controle positivo.
-- [ ] **T3** — suítes, uma por vez.
-- [ ] **T4** — fechamento: novidades, spec 01, mapa, guia, manual, este plano.
+- [x] **T1** — servidor: `motivoDaNaoConformidade.api.test.js` (vermelho), `resolverMotivoDaLiberacaoNc`, serviço. Controle positivo. — `31b1706a`.
+- [x] **T2** — tela: `NaoConformidadesMotivoDaLista.test.js` (vermelho), o campo. Controle positivo. — `cb97e8aa`.
+- [x] **T3** — suítes, uma por vez — ver "Verificação".
+- [x] **T4** — fechamento: novidades (B1744 a B1748, D (348), F (348), topo, "Onde estamos"; D (341) 1 e D (347) 5 com a NC), spec 01 (a linha
+  "inventário e NC — os tipos deles não estão na rota genérica" corrigida para a NC), mapa, guia, manual (6.4b, 15b.4, 15b.4-bis e *Movimentações por
+  motivo*), este plano.
+
+## Execução (13/12/2026)
+
+- **T1** — 7 cenários; vermelho antes do código: **6/7 vermelhos**, 1 verde (RN-348.04, a decisão sem motivo — o comportamento de antes).
+  `resolverMotivoDaLiberacaoNc(db, dados, decisoesQueLiberam)` em `motivoMovimentacao.js` (null sem `motivo_id`; a decisão que não libera → 400
+  `SO_NA_LIBERACAO_NC`; `validarMotivoDoTipo(..., 'DESBLOQUEIO')` só com o id — `dados` não tem `motivo` de texto; *"Nome — justificativa"*);
+  `decidirNaoConformidade` o chama depois de `decisao` e `justificativa`, antes do `SELECT` da NC e da trava; `decidirEExecutar` → `executarLiberacao`
+  recebem `doCadastro`; o motor recebe a justificativa nova e `{ motivoIdDoCadastro }` no 4º argumento, `motivo: MOTIVO_LIBERACAO` intocado. **7/7**.
+  Vizinhos (um por vez, todos com saída 0): 8 `naoConformidade*`, 4 `nc*`, `alertaNaoConformidade`, 10 `motivo*`, 7 `inspecao*`, 20 `estorno*`,
+  `relatorioMovimentacoesPorMotivo`. Controle positivo (cópia no scratchpad, âncora conferida, md5 antes/depois iguais): **5 sabotagens, todas
+  vermelhas no cenário certo** — o id nos params (4 cenários, pela recusa *"…não os dois"* do motor); julgar contra BLOQUEIO (6); sem a regra da decisão
+  que não libera (348.03); a justificativa de antes (4); o serviço sem julgar (6).
+- **T2** — 7 cenários; vermelho (a tela de antes): **3/7 vermelhos**, 4 verdes (sem escolher, NC manual, lista vazia, busca que falha — o
+  comportamento de antes). `abrirDecisao` busca `?tipo=DESBLOQUEIO` só para a NC automática de inspeção; `FORM_DECISAO_VAZIO.motivo_id`;
+  `mostraMotivoDaLista` = lista não vazia + NC de inspeção + decisão que libera; o envio leva `motivo_id: Number(...)` só com o campo visível. **7/7**.
+  Vizinho `NaoConformidadesAlmoxarifado.test.js`: 2 suítes, 64/64. Controle positivo: **5 sabotagens, todas vermelhas no cenário certo** — busca de
+  outro tipo (1); sem `motivo_id` no envio (1); campo sem as condições de NC e decisão (2); id como texto (1); o envio sem olhar se o campo está
+  visível (1, *"trocar para uma decisão que não libera"*).
+- **Divergência do plano:** nenhuma.
+
+Fase 2 (revisão do plano por agente fresco) e Fase 5 (revisão adversarial por agente fresco) **não rodadas** — o pedido desta etapa foi executar sem
+subagentes; as revisões foram minhas: (1) **a trava** — o motivo é julgado antes da `comLockDoMaterial`; dentro da seção só entra como valor (a opção
+do motor, sem leitura nova); (2) **o estorno** — `motivo` continua `MOTIVO_LIBERACAO`; o `motivo_id` nunca vai nos params (lá o motor reescreveria o
+`motivo` com o nome e a recusa do estorno deixaria de casar) — RN-348.02 e a sabotagem do id nos params; (3) **o rollback da liberação** (RN-02 da 44)
+não muda: o desfazer dos dois claims é o mesmo; a recusa do motivo sai antes de qualquer claim; (4) **o teste que troca `stockService.registrarMovimentacao`**
+(`naoConformidadeLiberacao`) continua verde com o 4º argumento; (5) **a ordem das recusas** — id → decisão → justificativa → motivo da lista → NC
+inexistente (404) / encerrada (409): um `motivo_id` ruim numa NC inexistente responde 400, não 404 (aceito: a mesma ordem da 347, obrigatórios do corpo
+primeiro); (6) **a reserva** da liberação (`aposLiberacaoSemFalhar`) não lê a justificativa — não muda; (7) **corrida aceita** — o motivo desativado
+entre a validação e o motor grava, a mesma janela das fatias anteriores.
+
+## Verificação (13/12/2026, uma suíte por vez)
+
+- `cd server && npm run test:api`: **757/759** arquivos — os 2 que falham são os de Propostas que já falhavam (`propostaBilingueTemplate`: BI-T01;
+  `propostaPdfExigeLogin`: a lista de rotas abertas). Um arquivo a mais que na 347 (`motivoDaNaoConformidade`).
+- `cd server && npm run test:almoxarifado`: **44 passou, 0 falhou**.
+- `cd client && CI=true npx react-scripts test --watchAll=false --maxWorkers=2`: **311 suítes, 3922/3922** (uma suíte e 7 testes a mais que na 347).
+- `cd client && CI=true npx react-scripts build`: **Compiled successfully**.
+- `test:validation`, `test:safealter`, `test:sqlite`: **não rodados** (o pedido desta etapa lista só as suítes acima; nenhuma migração nem coluna
+  nova — `motivo_id` já existia no livro desde a Etapa 66).
+
+## Retro (4 números)
+
+- Rodadas de correção até verde: 0 (os dois testes ficaram verdes na primeira implementação, depois do vermelho medido).
+- Achados de revisão: 0 reais, 0 ruído (revisão própria — ver acima).
+- Paralelismo: nenhum (tudo `tronco`, uma pessoa).
+- Defeito que escapou: — (preencher na próxima etapa). Da 347: nenhum achado nesta etapa (`motivoDaDevolucao` 11/11 segue verde).
+
+## Próxima tarefa detalhada
+
+A não conformidade saiu da D (341) 1. O que sobra da feature 01 e não depende de resposta:
+
+1. **Feature 01 — D (341) 1, a última fatia: o motivo da lista no inventário** (**Almoxarifado → Inventário**, a conclusão da contagem). **Medir
+   antes de prometer** (~1h30 — maior que as cinco anteriores). Hoje: `PUT /api/almoxarifado/conferencias/:id/concluir` (`requirePermission('inventario')`
+   + `ajustar_estoque` para `aplicar_ajustes`, `routes/almoxarifado.js` ~1981, **sem serviço**): `justificativa_ajuste` obrigatória (≥ 5 caracteres,
+   *"Justificativa deve ter pelo menos 5 caracteres"*) **uma para a conferência inteira**; o `AJUSTE_INVENTARIO` é gravado por item sob
+   `trava.comLockDosMateriais` com `motivo: "Ajuste de conferência <número>"` e `justificativa: justificativa_ajuste`. Pontos de atenção:
+   (a) `AJUSTE_INVENTARIO` é tipo **dedicado** (`schema.js` `TIPOS_DEDICADOS`) e **não** está em `TIPOS_DE_MOTIVO` — precisa entrar (o `/tipos` dos
+   congelados `motivoDoEstorno` RN-344.01, `motivoDoBloqueio` RN-345.01, `motivoDoDesbloqueio` RN-346.01, `motivoDaDevolucao` RN-347.01 e
+   `motivosMovimentacaoCrud` (14) passa de 18 para 19) e ficar **fora** da *"Escolha da lista obrigatória"* (o `PUT /obrigatorios` valida contra
+   `TIPOS_MOVIMENTO_ROTA`; a aba `ConfiguracoesAlmoxarifado.js` filtra ESTORNO/BLOQUEIO/DESBLOQUEIO dos checkboxes — acrescentar); (b) julgar o
+   `motivo_id` **antes** do `comLockDosMateriais` e do compare-and-set (`fecharSeAberta`), junto da régua da justificativa; (c) o id vai a **cada**
+   `AJUSTE_INVENTARIO` pelo 4º argumento (`motivoIdDoCadastro`), `motivo` fixo (a recusa do estorno de ajuste de inventário não casa por ele — conferir
+   `cancelarMovimentacao`); (d) *Ajustes por motivo* (`reportService`) — conferir se conta `AJUSTE_INVENTARIO` com `motivo_id` (hoje lê ajustes) e
+   decidir; (e) a conferência guarda `justificativa_ajuste` como digitada. Tela: o modal de conclusão do inventário.
+2. **Feature 01 — D (347) 1: o motivo da lista na lista de devoluções** — só se a operação pedir (ver o plano da 347, item 1).
+3. **Feature 05 — D (285) 1 / D (283) 1** — motor, ~1h30, **só se aparecer na operação**.
+4. O resto da feature 01 (tabela de conversões, grupo acima de família, tipos de documento, transportadoras) é **cadastro** — pela regra de
+   12/11/2026 nasce no Compras, não aqui. As demais 🟡 (06, 21, 22, 23, 25) esperam resposta ou a feature 22 — não escolher.
+
+O que já está pronto e a próxima não precisa reabrir: `resolverMotivoDaLiberacaoNc(db, dados, decisoesQueLiberam)` (null sem `motivo_id`; a recusa da
+decisão que não libera; o id e a justificativa); `executarLiberacao` já passa o id ao motor; o campo do modal (`#nc-motivo-lista`, `motivosDaLista`,
+`mostraMotivoDaLista`); o molde dos testes (`motivoDaNaoConformidade.api.test.js`, `NaoConformidadesMotivoDaLista.test.js`).

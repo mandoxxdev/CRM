@@ -11,10 +11,15 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-13):** **Etapa 347 fechada** (**a devolução aceita o motivo da lista**: a janela **Nova Devolução** oferece,
+> **Onde o desenvolvimento está (2026-12-13):** **Etapa 348 fechada** (**a decisão da não conformidade aceita o motivo da lista**: ao decidir
+> **Aceitar** ou **Aceitar sob desvio** uma não conformidade aberta pela inspeção, o formulário **Decidir** oferece, quando há motivos cadastrados
+> para DESBLOQUEIO, um **"Motivo da lista (opcional)"** que fica guardado no lançamento que libera o material — a justificativa continua
+> obrigatória e o lançamento continua *"Liberação por não conformidade"*, sem estorno — feature 01, **D (341) 1, 5ª fatia**; decisões **B1744** a
+> **B1748**; limitação **D (348)**; verificação **F (348)**; sem consulta antes do deploy). **Próxima:** fim do plano da 348.
+> Antes: **Etapa 347 fechada** (**a devolução aceita o motivo da lista**: a janela **Nova Devolução** oferece,
 > quando há motivos cadastrados para DEVOLUCAO, um **"Motivo da lista (opcional)"** que complementa o motivo de sempre — que continua obrigatório —
 > e fica guardado nos lançamentos da devolução — feature 01, **D (341) 1, 4ª fatia**; decisões **B1739** a **B1743**; limitação **D (347)**;
-> verificação **F (347)**; sem consulta antes do deploy). **Próxima:** fim do plano da 347.
+> verificação **F (347)**; sem consulta antes do deploy).
 > Antes: **Etapa 346 fechada** (**o desbloqueio avulso aceita o motivo da lista**: o cadastro de motivos
 > passa a aceitar o tipo DESBLOQUEIO e a janela **Desbloquear Material** da tela de Inspeções oferece os motivos cadastrados para desbloqueio, com
 > *"Outro (digitar)"* e complemento, e o lote de sempre; o motivo escolhido fica guardado no lançamento do desbloqueio — feature 01, **D (341) 1,
@@ -5113,7 +5118,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16298,6 +16303,40 @@ campo **"Motivo da lista (opcional)"** (*"Nenhum"* + os motivos ativos de DEVOLU
 lista vazia ou que não carrega → a janela de antes. Diferente do estorno, do bloqueio e do desbloqueio, aqui a lista não substitui nada: o Motivo
 de sempre continua obrigatório (*"Informe o motivo da devolução"*) e as **Observações** já são o texto livre — que vira o complemento.
 **Descartado:** a escolha obrigatória com *"Outro (digitar)"* das três etapas anteriores. **Reversível.** `834c8947`.
+
+**B1744 (NOVA, da Etapa 348; decisão do agente) — das duas fatias que sobravam (inventário e não conformidade), a não conformidade.** O limite
+da etapa era 1 hora. A não conformidade cabia: o lançamento que ela grava ao aceitar é um *Desbloqueio*, tipo que o cadastro de motivos já tem
+desde a Etapa 346, e a tela é um formulário só. O inventário não cabia: o ajuste que ele grava (*Ajuste de inventário*) não é tipo do cadastro de
+motivos — precisaria entrar no cadastro, sair da *"Escolha da lista obrigatória"*, e a conclusão da contagem, que grava um ajuste por material sob
+a trava de todos eles, ganharia a regra (~1h30). **Descartado nesta etapa:** o inventário (é a próxima fatia, **D (348)** 3). **Reversível.**
+`1e328400`.
+
+**B1745 (NOVA, da Etapa 348; decisão do agente) — o motivo da lista da não conformidade é o do tipo DESBLOQUEIO.** É o tipo do lançamento que
+a aceitação grava; o cadastro não muda (o **"Vale para os tipos"** já tem a caixa **DESBLOQUEIO** desde a Etapa 346), e o mesmo motivo serve ao
+**Desbloquear Material** e à aceitação. **Descartado:** um tipo à parte *"liberação por não conformidade"* (o lançamento é um desbloqueio; o
+Histórico e o *Movimentações por motivo* já o mostram assim). **A sua decisão, se quiser:** se a Qualidade precisa de uma lista separada da do
+almoxarifado. **Reversível.** `31b1706a`.
+
+**B1746 (NOVA, da Etapa 348; decisão do agente) — o motivo da lista é um complemento opcional e só vale nas duas decisões que liberam.** A
+justificativa continua obrigatória e o documento a guarda como foi digitada. Com **Devolver ao fornecedor**, **Substituição**, **Análise da
+Engenharia** ou **Sucatear**, o motivo mandado pela integração é recusado com *"O motivo da lista só vale para Aceitar ou Aceitar sob desvio"* —
+em vez de sumir calado, como sumia na devolução antes da Etapa 347. Na aceitação que **não** libera nada (documento aberto à mão, sem bloqueio,
+já liberado), o motivo é conferido e não fica guardado em lugar nenhum, porque não há lançamento. **Descartado:** ignorar o motivo nas outras
+decisões; guardar o motivo no próprio documento (pediria um campo novo — fica para quando a operação pedir, **D (348)** 1). **Reversível.**
+`31b1706a`.
+
+**B1747 (NOVA, da Etapa 348; decisão do agente) — o motivo é conferido antes de o documento ser lido e de o material ser travado, e o
+lançamento continua *"Liberação por não conformidade"*.** A conferência (as recusas da Etapa 66, com o tipo DESBLOQUEIO) vem logo depois da
+decisão e da justificativa: a recusa não decide o documento nem libera nada. O lançamento guarda qual motivo foi usado, e a justificativa dele
+fica *"⟨nome⟩ — ⟨justificativa⟩"*; o motivo do lançamento **não** muda, porque é por ele que o sistema recusa o estorno da liberação (a mesma
+razão da **B1736**). **Descartado:** gravar o nome do cadastro como motivo do lançamento — o estorno da liberação passaria a ser aceito e o
+documento continuaria dizendo "aceito" com o material bloqueado. **Reversível.** `31b1706a`.
+
+**B1748 (NOVA, da Etapa 348; decisão do agente) — no formulário Decidir, o campo aparece só onde pode ser usado.** **"Motivo da lista
+(opcional)"** (*"Nenhum"* + os motivos ativos de DESBLOQUEIO) aparece abaixo da **Decisão** só com **Aceitar** ou **Aceitar sob desvio**, numa
+não conformidade aberta pela inspeção, e quando há motivo cadastrado; trocar para outra decisão esconde o campo e descarta a escolha; lista vazia
+ou que não carrega → o formulário de antes. Sem *"Outro (digitar)"*: a justificativa já é o texto livre. **Descartado:** mostrar o campo em
+toda decisão (o servidor recusaria) e a escolha obrigatória das Etapas 344 a 346. **Reversível.** `cb97e8aa`.
 **B1715 (NOVA, da Etapa 338 do Compras; decisão do agente) — o recebimento pelo pedido avisa quando o item foi comprado numa unidade
 diferente da do estoque.** Mexe só na leitura: a rota de itens do pedido no recebimento (`GET /recebimentos-aux/pedidos-compra/:id/itens`,
 só `auth`, como antes) passa a devolver `unidade_compra`, `peso_total`, `unidade_estoque` (a do material agora) e `unidade_difere`, e a
@@ -23222,7 +23261,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   (**F (340)**). *(O item 3 diminuiu na Etapa 341: a entrada e a saída rápidas da tela de Materiais passam a ter o motivo da lista — **B1718**.)*
 - **(341) O motivo da lista na movimentação rápida, o que ficou de fora.** (1) Bloqueio e desbloqueio, inventário, estorno, não conformidade e
   devolução continuam com motivo de texto (cada um tem tela e regra próprias; não foram tocados nesta etapa). *(**O estorno foi resolvido na Etapa
-  344** — `8dcfb3ca`, `24a5afbe`: a janela de estorno oferece o motivo da lista, **B1727** a **B1730**; **o bloqueio, na Etapa 345** — `112737b6`, `3cb6ecda`, **B1731** a **B1734**; **o desbloqueio, na Etapa 346** — `6371efa4`, `93b722a6`, **B1735** a **B1738**; **a devolução, na Etapa 347, como complemento opcional do motivo de sempre** — `084060c0`, `834c8947`, **B1739** a **B1743**; os outros continuam.)* (2) Escolher da lista continua **opcional** em
+  344** — `8dcfb3ca`, `24a5afbe`: a janela de estorno oferece o motivo da lista, **B1727** a **B1730**; **o bloqueio, na Etapa 345** — `112737b6`, `3cb6ecda`, **B1731** a **B1734**; **o desbloqueio, na Etapa 346** — `6371efa4`, `93b722a6`, **B1735** a **B1738**; **a devolução, na Etapa 347, como complemento opcional do motivo de sempre** — `084060c0`, `834c8947`, **B1739** a **B1743**; **a não conformidade, na Etapa 348, como complemento da justificativa** — `31b1706a`, `cb97e8aa`, **B1744** a **B1748**; o inventário continua.)* (2) Escolher da lista continua **opcional** em
   toda tela (o *"Outro (digitar)"* fica). *(Desde a Etapa 342 pode ficar obrigatório por tipo, configurável — **B1721**.)* (3) As movimentações rápidas antigas, de texto, não são convertidas para o cadastro. (4) Nenhum clique foi
   dado (**F (341)**).
 - **(342) A escolha da lista obrigatória, o que ficou de fora.** (1) **As telas de movimentação ainda mostram *"Outro (digitar)"* no tipo
@@ -23248,7 +23287,12 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   da lista fica nos lançamentos (**B1742**). (2) A *"Escolha da lista obrigatória"* marcada em DEVOLUCAO não vale para a tela de Devoluções
   (**B1739**, **B1740**). (3) O bloqueio que o destino Quarentena faz não leva o motivo da lista (**B1741**). (4) A **devolução de material de
   cliente** (tela Materiais de Clientes) é outro caminho e não mudou. (5) Inventário e não conformidade continuam com motivo de texto — as próximas
-  fatias da **D (341) 1**. (6) As devoluções antigas não são convertidas. (7) Nenhum clique foi dado (**F (347)**).
+  fatias da **D (341) 1**. (6) As devoluções antigas não são convertidas. (7) Nenhum clique foi dado (**F (347)**). *(O item 5 diminuiu na Etapa
+  348: a **não conformidade** passou a ter o motivo da lista, como complemento — `31b1706a`, `cb97e8aa`, **B1744** a **B1748**.)*
+- **(348) O motivo da lista na não conformidade, o que ficou de fora.** (1) O motivo não fica guardado no **documento** da não conformidade — só
+  no lançamento que libera o material (**B1746**). (2) A aceitação que não libera nada não guarda o motivo (não há lançamento). (3) O
+  **inventário** continua com o texto que o processo grava — a última fatia da **D (341) 1** (**B1744**). (4) A *"Escolha da lista obrigatória"*
+  não vale para a não conformidade. (5) As liberações antigas não são convertidas. (6) Nenhum clique foi dado (**F (348)**).
 - **(326) A série de lote esvaziado na mesma entrega, o que ficou de fora.** (1) A janela só conta os itens acima que saem pelo lote das séries no
   automático: o item acima com **Sai de** numa prateleira escolhida, ou com a parte da separação (que sai da prateleira da separação), não apaga a
   série no item de baixo — a entrega continua recusando antes de tirar qualquer peça, como antes. Não medido quantas vezes isso acontece. (2) A
@@ -25239,6 +25283,15 @@ portas manuais recusando o tipo marcado sem motivo da lista, com as duas mensage
 o valor ilegível tratado como desligado) e o bloco da aba pelo teste da tela (resumo, aviso *"sem motivo ativo"*, **Alterar** só com permissão, o que é
 gravado, a mensagem do servidor, a leitura que falha). Suítes medidas: servidor **752/754** arquivos (os 2 de Propostas que já falhavam), almoxarifado
 **44/0**, tela **304 suítes / 3867 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 342 no guia.
+
+**(348) Nenhum clique foi dado.** A decisão da não conformidade com motivo da lista foi provada pela rota (Aceitar sob desvio e Aceitar gravando o
+id, *"Liberação por não conformidade"* e *"Nome — justificativa"*, com a justificativa do documento como digitada; o estorno da liberação ainda
+recusado; as cinco recusas da Etapa 66 e a da decisão que não libera, sem decidir nem liberar, depois das de sempre; a decisão sem motivo como
+antes; a NC aberta à mão conferindo o motivo sem lançar nada; o Histórico filtrado e o *Movimentações por motivo*) e o formulário pelo teste da
+tela (a busca de DESBLOQUEIO, o campo só com Aceitar / Aceitar sob desvio, o envio com e sem o motivo, a troca de decisão descartando a escolha,
+a NC manual, a lista vazia, a busca que falha), com 10 sabotagens vermelhas. Suítes medidas: servidor **757/759** arquivos (os 2 de Propostas que já falhavam), almoxarifado **44/0**, tela
+**311 suítes / 3922 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 348 no
+guia.
 
 **(347) Nenhum clique foi dado.** A devolução com motivo da lista foi provada pela rota (o cadastro com DEVOLUCAO sem mudar e o `/tipos` com 18; a
 obrigatória em DEVOLUCAO sem efeito na tela de Devoluções e com efeito na movimentação manual; Estoque com o `motivo_id`, o código no motivo e *"Nome
@@ -49622,6 +49675,73 @@ O `motivo` (o código de sempre) junto com o `motivo_id` **não** é recusado aq
 - Inventário e não conformidade continuam com motivo de texto — **D (347)** 5.
 - Nenhum clique foi dado — **F (347)**.
 
+## Etapa 348 — A decisão da não conformidade aceita o motivo da lista (2026-12-13)
+
+Escolhida pelo fim do plano da Etapa 347 (das duas fatias que sobravam, a que cabia no limite de 1 hora — **B1744**). Quando a Qualidade aceita um
+material reprovado na inspeção, o sistema devolve ao disponível o que estava bloqueado, e o porquê ficava só no texto da justificativa — o relatório
+*Movimentações por motivo* nunca encontrava essa liberação. Agora, se o administrador cadastrou motivos de desbloqueio (*"Laudo aprovado"*,
+*"Desvio aceito pela engenharia"*…), o formulário **Decidir** oferece um **"Motivo da lista (opcional)"** nas decisões que liberam, e o lançamento
+da liberação guarda qual motivo foi usado. É a **5ª fatia** da D (341) 1 (o inventário fica para a próxima). Decisões do agente: **B1744** a
+**B1748**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| O formulário **Decidir** tinha só **Decisão** e **Justificativa** | Com **Aceitar** / **Aceitar sob desvio**, numa não conformidade aberta pela inspeção e com motivos de DESBLOQUEIO cadastrados, ganha **"Motivo da lista (opcional)"** (*"Nenhum"* + os motivos) |
+| Um motivo da lista mandado pela integração era ignorado em silêncio | É conferido (as recusas da Etapa 66) antes de o documento ser decidido; nas decisões que não liberam, é recusado |
+| O desbloqueio da liberação guardava a justificativa da decisão | Com o motivo da lista, guarda também qual motivo foi usado, e a justificativa do lançamento fica *"⟨nome⟩ — ⟨justificativa⟩"* |
+| O Histórico filtrado por motivo e o *Movimentações por motivo* nunca traziam a liberação por não conformidade | Trazem a liberação feita com aquele motivo (linha *Desbloqueio*) |
+| — | O lançamento continua *"Liberação por não conformidade"* e continua sem poder ser estornado (**B1747**) |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. Tenha uma não conformidade **aberta pela inspeção** com material bloqueado (uma inspeção que reprova, por exemplo, 3).
+
+**1. Cadastrar motivo de desbloqueio (B1745).** **Almoxarifado → Configurações → aba "Motivos de Movimentação" → Novo Motivo**: nome *Laudo
+aprovado*, marque **DESBLOQUEIO** em **"Vale para os tipos"** (a caixa já existia) → salvar.
+
+**2. O campo novo (RN-348.07, B1748).** **Almoxarifado → Não Conformidades**, botão **Decidir a não conformidade** da linha. Sem decisão, ou com
+**Devolver ao fornecedor**, não há campo novo; com **Aceitar sob desvio**, aparece **"Motivo da lista (opcional)"** com *"Nenhum"* e *Laudo aprovado*.
+
+**3. A justificativa continua obrigatória.** Escolha *Laudo aprovado* e clique **Registrar decisão** sem justificativa: *"Justificativa é
+obrigatória para decidir a não conformidade"* e nada é gravado.
+
+**4. Aceitar com o motivo da lista (RN-348.01).** Escreva *laudo anexo* e registre → *"Não conformidade ⟨número⟩ decidida! 3 liberado(s) do
+bloqueio"*. Em **Movimentações**, o **Desbloqueio** do material tem o motivo *"Liberação por não conformidade"* e a justificativa *"Laudo aprovado —
+laudo anexo"*; o documento mostra a justificativa *laudo anexo*.
+
+**5. O estorno continua recusado (RN-348.02, B1747).** **Estornar** esse Desbloqueio → *"Liberação por não conformidade não pode ser estornada pelo
+livro — o documento continuaria dizendo "aceito" com o material bloqueado"*.
+
+**6. Os relatórios encontram a liberação (RN-348.06).** **Relatórios → Histórico de movimentações**, filtro *Motivo (cadastro)* = *Laudo aprovado* →
+o Desbloqueio aparece. **Relatórios → Movimentações por motivo** → linha *Laudo aprovado* / *Desbloqueio*.
+
+**7. Sem motivo de desbloqueio (RN-348.04, RN-348.07).** Desative *Laudo aprovado* e abra **Decidir** de novo: o campo não aparece e a decisão é
+como sempre.
+
+**Pela integração (RN-348.03, RN-348.05)** — `POST /api/almoxarifado/nao-conformidades/:id/decidir` com o corpo de sempre e `motivo_id` opcional;
+nenhuma recusa decide o documento nem libera material:
+
+| Situação | Mensagem |
+|---|---|
+| Decisão inválida ou sem justificativa (vêm primeiro) | *"Decisão inválida"* / *"Justificativa é obrigatória para decidir a não conformidade"* |
+| `motivo_id` com Devolver, Substituição, Análise da Engenharia ou Sucatear | *"O motivo da lista só vale para Aceitar ou Aceitar sob desvio"* |
+| `motivo_id` não é inteiro positivo | *"motivo_id deve ser um número inteiro positivo"* |
+| Motivo inexistente | *"Motivo de movimentação não encontrado"* |
+| Motivo desativado | *"O motivo "⟨nome⟩" está desativado"* |
+| Motivo que não vale para DESBLOQUEIO | *"O motivo "⟨nome⟩" não serve para movimentação do tipo DESBLOQUEIO"* |
+
+Numa não conformidade aberta à mão, Aceitar com um motivo válido é aceito e não grava lançamento (não há o que liberar).
+
+### O que esta etapa NÃO cobre
+
+- O motivo não fica guardado no documento da não conformidade, só no lançamento — **D (348)** 1, **B1746**.
+- A aceitação que não libera nada não guarda o motivo — **D (348)** 2.
+- O inventário continua com o texto que o processo grava — **D (348)** 3, **B1744**.
+- A *"Escolha da lista obrigatória"* não vale para a não conformidade — **D (348)** 4.
+- Nenhum clique foi dado — **F (348)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -49629,12 +49749,18 @@ O `motivo` (o código de sempre) junto com o `motivo_id` **não** é recusado aq
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 348 entregue (2026-12-13):** **a decisão da não conformidade aceita o motivo da lista** (o formulário **Decidir** oferece um **"Motivo da
+  lista (opcional)"** com os motivos de DESBLOQUEIO, já tipo do cadastro, só em Aceitar / Aceitar sob desvio numa não conformidade aberta pela
+  inspeção; a justificativa continua obrigatória; o motivo fica guardado no lançamento da liberação, que continua *"Liberação por não
+  conformidade"* e sem estorno) — feature 01, D (341) 1, 5ª fatia. Commits `1e328400` (estimativa), `31b1706a` (o sistema), `cb97e8aa` (o
+  formulário) e o fechamento. **O que é seu:** a **B1744** a **B1748** (reversíveis; a **B1745** pergunta se a Qualidade precisa de uma lista
+  separada); a limitação **(348)** em D e a verificação **(348)** em F. Sem consulta antes do deploy. **Próxima:** fim do plano da 348.
 - **Etapa 347 entregue (2026-12-13):** **a devolução aceita o motivo da lista** (a janela **Nova Devolução** oferece um **"Motivo da lista
   (opcional)"** com os motivos de DEVOLUCAO, que já era tipo do cadastro; o motivo de sempre continua obrigatório; o motivo da lista fica guardado na
   entrada, na sucata e no retrabalho da devolução, não no bloqueio da quarentena) — feature 01, D (341) 1, 4ª fatia. Commits `1fb038d6`
   (estimativa), `084060c0` (o sistema), `834c8947` (a janela) e o fechamento. **O que é seu:** a **B1739** a **B1743** (reversíveis; a **B1740**
   pergunta se a lista do cadastro deve um dia substituir a fixa); a limitação **(347)** em D e a verificação **(347)** em F. Sem consulta antes do
-  deploy. **Próxima:** fim do plano da 347.
+  deploy.
 - **Etapa 346 entregue (2026-12-13):** **o desbloqueio avulso aceita o motivo da lista** (o cadastro de motivos aceita o tipo DESBLOQUEIO; a janela
   **Desbloquear Material** da tela de Inspeções oferece os motivos de desbloqueio, *"Outro (digitar)"* e complemento, com o lote de sempre; o motivo
   fica guardado no lançamento, que continua *"Desbloqueio avulso"*) — feature 01, D (341) 1, 3ª fatia. Commits `ea4324eb` (estimativa), `6371efa4`

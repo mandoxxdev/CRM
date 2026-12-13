@@ -5,13 +5,19 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-13 (Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-13 (Etapa 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+>
+> **13/12/2026: Etapa 348 — a decisão da não conformidade aceita o motivo da lista.** Em **Almoxarifado → Não Conformidades**, botão **Decidir a não conformidade**
+> de uma não conformidade aberta pela inspeção: com a decisão **Aceitar** ou **Aceitar sob desvio** e motivos cadastrados para **DESBLOQUEIO**, aparece
+> **"Motivo da lista (opcional)"**; a justificativa continua obrigatória, e o motivo fica guardado no lançamento que libera o material (que continua
+> sem poder ser estornado). O inventário ficou para a próxima. Roteiro na seção "Etapa 348" abaixo; regras no documento de novidades (Etapa 348,
+> B1744 a B1748); manual 6.4b, 15b.4, 15b.4-bis e *Movimentações por motivo*. **Próxima:** fim do plano da 348.
 >
 > **13/12/2026: Etapa 347 — a devolução aceita o motivo da lista.** Em **Almoxarifado → Devoluções → Nova Devolução**, quando há motivos cadastrados
 > para **DEVOLUCAO** (aba **Motivos de Movimentação** de Configurações), aparece o campo **"Motivo da lista (opcional)"** abaixo do Motivo de sempre,
 > que continua obrigatório; o motivo escolhido fica guardado nos lançamentos da devolução e o **Histórico de movimentações** e o **Movimentações por
 > motivo** encontram a devolução. Roteiro na seção "Etapa 347" abaixo; regras no documento de novidades (Etapa 347, B1739 a B1743); manual 6.4b, 12.1
-> e *Movimentações por motivo*. **Próxima:** fim do plano da 347.
+> e *Movimentações por motivo*.
 >
 > **13/12/2026: Etapa 346 — o desbloqueio avulso aceita o motivo da lista.** Na aba **Motivos de Movimentação** de Configurações, o motivo
 > pode valer para **DESBLOQUEIO**; a janela **Desbloquear Material** (em **Almoxarifado → Inspeções**) oferece esses motivos, com *"Outro
@@ -7857,6 +7863,40 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 348 — A decisão da não conformidade aceita o motivo da lista (ENTREGUE — 2026-12-13)
+
+**Em uma frase:** ao decidir **Aceitar** ou **Aceitar sob desvio** uma não conformidade aberta pela inspeção, dá para escolher um **"Motivo da lista
+(opcional)"** entre os motivos de desbloqueio cadastrados; ele fica guardado no lançamento que libera o material, junto com a justificativa.
+
+| Antes | Agora |
+|---|---|
+| O formulário **Decidir** tinha só **Decisão** e **Justificativa** | Com Aceitar / Aceitar sob desvio, numa NC aberta pela inspeção e com motivos de DESBLOQUEIO cadastrados, ganha **"Motivo da lista (opcional)"** (*"Nenhum"* + os motivos) |
+| O desbloqueio da liberação levava só a justificativa | Com o motivo da lista: guarda qual motivo foi usado, e a justificativa do lançamento fica *"⟨nome⟩ — ⟨justificativa⟩"*; o motivo continua *"Liberação por não conformidade"* |
+| O Histórico filtrado por motivo e o *Movimentações por motivo* nunca traziam a liberação por NC | Trazem a liberação feita com aquele motivo (linha *Desbloqueio*) |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Entre como **administrador**. **Almoxarifado → Configurações → aba "Motivos de Movimentação" → Novo Motivo**: nome *Laudo aprovado*, marque
+   **DESBLOQUEIO** → salvar.
+2. Tenha uma não conformidade **aberta pela inspeção**: um recebimento com inspeção que **reprova** parte (por exemplo, reprova 3) — a não
+   conformidade nasce sozinha, e as 3 ficam bloqueadas.
+3. **Almoxarifado → Não Conformidades**, na linha dela clique o botão **Decidir a não conformidade** (ícone de visto). **Confira:** sem decisão escolhida não há campo novo; escolha
+   **Devolver ao fornecedor** → continua sem; escolha **Aceitar sob desvio** → aparece **"Motivo da lista (opcional)"** com *"Nenhum"* e *Laudo
+   aprovado*.
+4. Escolha *Laudo aprovado*, escreva *laudo anexo* na **Justificativa** → **Registrar decisão** → *"Não conformidade ⟨número⟩ decidida! 3 liberado(s)
+   do bloqueio"*. Em **Almoxarifado → Movimentações**, a linha **Desbloqueio** do material mostra o motivo *"Liberação por não conformidade"* e a
+   justificativa *"Laudo aprovado — laudo anexo"*; o documento mostra a justificativa *laudo anexo*.
+5. Na mesma linha **Desbloqueio**, clique **Estornar** → recusado: *"Liberação por não conformidade não pode ser estornada pelo livro — o documento
+   continuaria dizendo "aceito" com o material bloqueado"* (como antes).
+6. **Relatórios → Histórico de movimentações**, filtro *Motivo (cadastro)* = *Laudo aprovado* → a linha aparece; **Relatórios → Movimentações por
+   motivo** → a linha *Laudo aprovado* / *Desbloqueio*.
+7. Desative *Laudo aprovado* e abra **Decidir** de novo numa NC da inspeção: o campo não aparece e a decisão é como sempre. (Numa não conformidade
+   aberta à mão, o campo também não aparece.)
+
+**O que a etapa não cobre:** o motivo não fica guardado no documento da não conformidade (só no lançamento que libera); a aceitação que não libera
+nada não guarda o motivo; o inventário continua com o texto que o processo grava — limitação **D (348)** do documento de novidades. Nenhum clique
+foi dado (**F (348)**).
 
 ## Etapa 347 — A devolução aceita o motivo da lista (ENTREGUE — 2026-12-13)
 

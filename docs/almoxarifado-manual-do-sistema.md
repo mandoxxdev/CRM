@@ -2167,7 +2167,8 @@ dois"* da tabela acima.
 Escolhem da lista a **Nova Movimentação**, a janela rápida de **Materiais**, a janela de **estorno** (6.10), as janelas **Bloquear
 Material** e **Desbloquear Material** da tela de Inspeções (15.3) e, pela API, a transferência. Na tela de **Devoluções** (12.1) o motivo da lista é
 um **complemento opcional** do motivo de sempre (Sobra de projeto, Não utilizado…), que continua obrigatório; ali valem os motivos marcados para
-DEVOLUCAO. O inventário e a não conformidade continuam com o motivo digitado — ou com o texto que o próprio processo grava.
+DEVOLUCAO. Na decisão da **não conformidade** que libera o material (15b.4), o motivo da lista é um **complemento opcional** da justificativa, que
+continua obrigatória; ali valem os motivos marcados para DESBLOQUEIO. O inventário continua com o texto que o próprio processo grava.
 
 **Escolha da lista obrigatória.** No alto da mesma aba, o bloco **"Escolha da lista obrigatória"** diz em que tipos de
 movimentação o motivo **tem de** vir da lista: *"Desligada: em todos os tipos o motivo pode ser escolhido da lista ou
@@ -6641,6 +6642,17 @@ decidir a não conformidade"* — é o único registro de **por quê**, que é a
 existir. Decidir grava também **quem** decidiu e **quando**. A **decisão** é conferida **antes** da
 justificativa: confirmar o formulário em branco mostra primeiro *"Escolha a decisão"*.
 
+**O motivo da lista (opcional).** Quando a decisão escolhida é **Aceitar** ou **Aceitar sob desvio**, o documento foi aberto pela
+reprovação da inspeção e há motivos ativos marcados para **DESBLOQUEIO** na lista de motivos (6.4b), o formulário mostra também
+**"Motivo da lista (opcional)"**, com *"Nenhum"* e esses motivos. Escolher um não dispensa a justificativa: o motivo fica guardado no
+lançamento que libera o material (15b.4-bis), e a justificativa do documento continua como foi digitada. Nas outras quatro decisões, e
+no documento aberto à mão, o campo não aparece; trocar para uma decisão que não libera esconde o campo e descarta a escolha. Se a lista
+não puder ser carregada ou não houver motivo de desbloqueio, o formulário fica como sempre. Quem integra pela API e manda o motivo da
+lista recebe as recusas de 6.4b com o tipo DESBLOQUEIO (*"O motivo "⟨nome⟩" não serve para movimentação do tipo DESBLOQUEIO"*…) e, numa
+decisão que não libera, *"O motivo da lista só vale para Aceitar ou Aceitar sob desvio"* — nenhuma recusa decide o documento nem libera
+material. Na aceitação que não libera nada (documento aberto à mão, sem bloqueio, já liberado), o motivo é conferido e não é guardado em
+lugar nenhum, porque não há lançamento.
+
 Depois de gravada a decisão, a tela **larga o filtro de status** e volta a mostrar *Todos os
 status*, para que a linha recém-decidida **continue à vista** com a decisão e o nome de quem
 decidiu — com o filtro preso em *Abertas* ela sumiria no mesmo instante em que fosse decidida. O
@@ -6662,7 +6674,9 @@ Quando o documento veio de uma **inspeção** e é a aceitação de uma reprova�
 ou **Aceitar sob desvio** faz o sistema devolver ao disponível, sozinho, a quantidade que aquela
 inspeção reprovou — a mesma que estava em **bloqueado** (15.3). A movimentação nasce como um
 **Desbloqueio** no livro, com o motivo *"Liberação por não conformidade"* e o **número do
-documento** no campo de documento vinculado, e leva a justificativa da decisão. Logo em seguida, o
+documento** no campo de documento vinculado, e leva a justificativa da decisão — ou, com um motivo da lista escolhido (15b.4),
+*"⟨nome do motivo⟩ — ⟨justificativa⟩"*, com o motivo guardado no lançamento; o motivo do lançamento continua *"Liberação por não
+conformidade"*, e por isso esse desbloqueio continua sem poder ser estornado. Logo em seguida, o
 liberado é **reservado** para as requisições que esperavam aquele material, na ordem da **Fila de
 separação** (9.3c), e o solicitante recebe *"Material liberado para a sua requisição"* (21c.1) — só o que
 sobrar fica livre. A reserva é consequência da decisão: se ela falhar, a decisão vale do mesmo jeito.
@@ -9294,7 +9308,8 @@ Do maior número de lançamentos para o menor; empate, pelo nome do motivo e dep
 movimentações em que se escolheu um motivo da lista**: as de motivo digitado e as que nascem de outros processos
 (requisições, recebimentos, inventário) ficam fora — mesmo quando o texto digitado é igual ao nome de um motivo — e
 continuam no **Histórico de movimentações**. A devolução feita em **Devoluções** com um motivo da lista (12.1) entra, com
-os lançamentos que levam o motivo (*Entrada por devolução*, *Sucata*, *Retrabalho*). Também ficam fora as movimentações estornadas, a linha do próprio estorno e os
+os lançamentos que levam o motivo (*Entrada por devolução*, *Sucata*, *Retrabalho*); a liberação da **não conformidade** decidida com um
+motivo da lista (15b.4) entra na linha *Desbloqueio*. Também ficam fora as movimentações estornadas, a linha do próprio estorno e os
 materiais de **clientes**; material inativado conta. A quantidade não é somada (cada material tem sua unidade). Com o mesmo
 filtro, a soma das linhas de ajuste de um motivo é o número **Ajustes** da linha *Cadastro* desse motivo em **Ajustes por
 motivo**, e a linha de *Perda* é o número **Lançamentos** de **Perdas por motivo**. As datas comparam o dia no horário de
