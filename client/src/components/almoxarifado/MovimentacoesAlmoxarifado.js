@@ -186,6 +186,14 @@ const MovimentacoesAlmoxarifado = () => {
   const [estornoTarget, setEstornoTarget] = useState(null);
   const [estornoMotivo, setEstornoMotivo] = useState('');
   const [estornoSaving, setEstornoSaving] = useState(false);
+  // Etapa 344 (RN-344.07): o motivo da lista no estorno — os motivos do cadastro que servem a ESTORNO, a escolha ('' / 'OUTRO' / id) e
+  // o complemento. Lista vazia ou busca que falha = só o texto livre de antes. O ref guarda o texto para a resposta que chega depois de
+  // o usuário já ter digitado (vira "Outro", como a RN-341.07), e o contador descarta a resposta de uma janela já fechada/reaberta.
+  const [estornoMotivos, setEstornoMotivos] = useState([]);
+  const [estornoEscolha, setEstornoEscolha] = useState('');
+  const [estornoCompl, setEstornoCompl] = useState('');
+  const estornoTextoRef = useRef('');
+  const estornoBuscaRef = useRef(0);
   const [extratoMaterialId, setExtratoMaterialId] = useState(null);
   const [lotes, setLotes] = useState([]);
   const [retalhosDisponiveis, setRetalhosDisponiveis] = useState([]);
@@ -739,7 +747,25 @@ const MovimentacoesAlmoxarifado = () => {
   const abrirEstorno = (m) => {
     setEstornoTarget(m);
     setEstornoMotivo('');
+    estornoTextoRef.current = '';
+    setEstornoMotivos([]);
+    setEstornoEscolha('');
+    setEstornoCompl('');
+    const busca = ++estornoBuscaRef.current;
+    api.get('/almoxarifado/motivos-movimentacao?tipo=ESTORNO')
+      .then((res) => {
+        if (busca !== estornoBuscaRef.current) return;
+        const lista = Array.isArray(res?.data) ? res.data : [];
+        setEstornoMotivos(lista);
+        if (lista.length && estornoTextoRef.current.trim()) setEstornoEscolha('OUTRO');
+      })
+      .catch(() => { if (busca === estornoBuscaRef.current) setEstornoMotivos([]); });
   };
+
+  const estornoPelaLista = estornoMotivos.length > 0;
+  const estornoIdEscolhido = estornoPelaLista && estornoEscolha !== '' && estornoEscolha !== 'OUTRO' ? Number(estornoEscolha) : null;
+  const estornoComTexto = !estornoPelaLista || estornoEscolha === 'OUTRO';
+  const estornoPronto = estornoIdEscolhido ? true : (estornoComTexto && !!estornoMotivo.trim());
 
   // Etapa 71: o estorno da ENTRADA_COMPRA de uma nota contra pedido desconta a linha do pedido e
   // pode reabri-lo; o servidor devolve `pedido_compra` só quando um pedido foi tocado. Leitura
@@ -761,13 +787,17 @@ const MovimentacoesAlmoxarifado = () => {
   };
 
   const confirmarEstorno = async () => {
-    if (!estornoMotivo.trim()) {
+    if (!estornoPronto) {
       toast.error('Informe o motivo do estorno');
       return;
     }
+    // Etapa 344 (B1729): motivo da lista → { motivo_id, justificativa? } (o servidor recusa os dois juntos); senão o texto de antes.
+    const corpo = estornoIdEscolhido
+      ? { motivo_id: estornoIdEscolhido, ...(estornoCompl.trim() ? { justificativa: estornoCompl.trim() } : {}) }
+      : { motivo: estornoMotivo.trim() };
     setEstornoSaving(true);
     try {
-      const resp = await api.post(`/almoxarifado/movimentacoes/${estornoTarget.id}/cancelar`, { motivo: estornoMotivo.trim() });
+      const resp = await api.post(`/almoxarifado/movimentacoes/${estornoTarget.id}/cancelar`, corpo);
       toast.success('Movimentação estornada!');
       avisarPedidoCompra(resp?.data?.pedido_compra);
       setEstornoTarget(null);
@@ -1562,17 +1592,42 @@ const MovimentacoesAlmoxarifado = () => {
                 </div>
               </div>
               <div className="almox-field">
-                <label className="almox-label">Motivo do estorno<span className="required">*</span></label>
-                <textarea className="almox-textarea" rows={3} value={estornoMotivo}
-                  onChange={e => setEstornoMotivo(e.target.value)}
-                  placeholder="Explique o motivo do cancelamento desta movimentação" />
+                <label className="almox-label" htmlFor={estornoPelaLista ? 'estorno-motivo-cadastro' : undefined}>
+                  Motivo do estorno<span className="required">*</span>
+                </label>
+                {estornoPelaLista && (
+                  <select id="estorno-motivo-cadastro" className="almox-form-select" value={estornoEscolha}
+                    onChange={e => {
+                      // Trocar de escolha limpa o texto e o complemento: o servidor recusa motivo_id e texto juntos.
+                      setEstornoEscolha(e.target.value);
+                      setEstornoMotivo('');
+                      estornoTextoRef.current = '';
+                      setEstornoCompl('');
+                    }}>
+                    <option value="">Selecionar motivo...</option>
+                    {estornoMotivos.map(m => <option key={m.id} value={String(m.id)}>{m.nome}</option>)}
+                    <option value="OUTRO">Outro (digitar)</option>
+                  </select>
+                )}
+                {estornoComTexto && (
+                  <textarea className="almox-textarea" rows={3} value={estornoMotivo} style={estornoPelaLista ? { marginTop: 6 } : undefined}
+                    onChange={e => { setEstornoMotivo(e.target.value); estornoTextoRef.current = e.target.value; }}
+                    placeholder="Explique o motivo do cancelamento desta movimentação" />
+                )}
               </div>
+              {estornoIdEscolhido && (
+                <div className="almox-field">
+                  <label className="almox-label" htmlFor="estorno-motivo-complemento">Complemento (opcional)</label>
+                  <input id="estorno-motivo-complemento" className="almox-input" value={estornoCompl}
+                    onChange={e => setEstornoCompl(e.target.value)} placeholder="Detalhe que acompanha o motivo" />
+                </div>
+              )}
             </div>
             <div className="almox-modal-footer">
               <button type="button" className="btn-almox-secondary" onClick={() => setEstornoTarget(null)} disabled={estornoSaving}>
                 Cancelar
               </button>
-              <button type="button" className="btn-almox-danger" onClick={confirmarEstorno} disabled={estornoSaving || !estornoMotivo.trim()}>
+              <button type="button" className="btn-almox-danger" onClick={confirmarEstorno} disabled={estornoSaving || !estornoPronto}>
                 {estornoSaving ? 'Estornando...' : 'Confirmar Estorno'}
               </button>
             </div>

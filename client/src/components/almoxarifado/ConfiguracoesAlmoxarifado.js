@@ -349,7 +349,10 @@ export const FRASES_CONFIG = {
  * manuais); aqui só se lê e grava a lista. Resumo sempre à vista e os checkboxes só no "Alterar" — os do formulário de motivo
  * continuam os únicos da aba quando ele está fechado. Marcar um tipo sem motivo ativo é permitido (B1723): o resumo avisa.
  */
-const BlocoMotivosObrigatorios = ({ podeEscrever, tiposDisponiveis, motivos }) => {
+const BlocoMotivosObrigatorios = ({ podeEscrever, tiposDisponiveis: tiposDoCadastro, motivos }) => {
+  // Etapa 344 (B1728, RN-344.02): /tipos traz ESTORNO (o cadastro de motivos o aceita), mas a escolha obrigatória não — o servidor o
+  // recusa no PUT. O estorno é gesto de correção; travá-lo sem motivo cadastrado prenderia um lançamento errado no livro.
+  const tiposDisponiveis = tiposDoCadastro.filter(t => t !== 'ESTORNO');
   const [obrig, setObrig] = useState(undefined); // undefined = carregando; null = falhou
   const [editando, setEditando] = useState(false);
   const [sel, setSel] = useState([]);
