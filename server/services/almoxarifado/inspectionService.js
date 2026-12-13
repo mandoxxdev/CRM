@@ -534,8 +534,12 @@ function loteIdDoCorpo(data) {
 }
 
 async function desbloquearMaterial(db, user, materialId, data = {}) {
-  const { justificativa } = data;
   const quantidade = quantidadePositiva(data.quantidade, 'desbloqueio');
+  // Etapa 346 (B1736, RN-346.03/.04): o espelho do bloqueio (B1732) — o motivo do cadastro e julgado aqui, antes do motor e da trava;
+  // o `motivo` do livro continua "Desbloqueio avulso" (nunca o nome do cadastro: a recusa do estorno da liberacao por NC casa pelo
+  // `motivo`, RN-346.07) e o id vai pelo 4o argumento. Sem motivo_id, como antes (RN-346.05).
+  const doCadastro = await motivoMovimentacao.resolverMotivoDoDesbloqueio(db, data);
+  const justificativa = doCadastro ? doCadastro.justificativa : data.justificativa;
   if (!justificativa) {
     throw Object.assign(new Error('Justificativa é obrigatória para desbloqueio'), { status: 400 });
   }
@@ -546,7 +550,7 @@ async function desbloquearMaterial(db, user, materialId, data = {}) {
   await registrarMovimentacao(db, user, {
     material_id: materialId, tipo: 'DESBLOQUEIO', quantidade, justificativa,
     motivo: 'Desbloqueio avulso', lote_id: loteId,
-  });
+  }, doCadastro ? { motivoIdDoCadastro: doCadastro.motivoId } : {});
   return { success: true };
 }
 

@@ -92,11 +92,11 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
 
   // Etapa 344 (B1727, RN-344.01): ESTORNO passou a ser tipo de motivo (a janela de estorno usa a lista) — saiu das recusas daqui; o
   // aceite dele e provado em motivoDoEstorno.api.test.js. Os outros tipos fora da rota continuam recusados.
-  await test('(4) RN-01 tipos: o PRIMEIRO invalido e nomeado; SUCATA, DESBLOQUEIO, RESERVA e AJUSTE_INVENTARIO ficam fora', async () => {
+  await test('(4) RN-01 tipos: o PRIMEIRO invalido e nomeado; SUCATA, RESERVA e AJUSTE_INVENTARIO ficam fora (Etapa 346: DESBLOQUEIO passou a valer)', async () => {
     const r = await criar({ nome: uniq('Tipo ruim'), tipos: ['AJUSTE', 'SUCATA', 'XYZ'] });
     assert.strictEqual(r.status, 400, `veio ${r.status}`);
     assert.strictEqual(r.body.error, 'Tipo de movimentação inválido para motivo: SUCATA');
-    for (const t of ['DESBLOQUEIO', 'RESERVA', 'AJUSTE_INVENTARIO']) {
+    for (const t of ['RESERVA', 'AJUSTE_INVENTARIO']) {
       const x = await criar({ nome: uniq('Tipo fora'), tipos: [t] });
       assert.strictEqual(x.status, 400, `${t} aceito (${x.status}) — o cadastro so serve aos tipos da rota generica e ao ESTORNO`);
       assert.strictEqual(x.body.error, `Tipo de movimentação inválido para motivo: ${t}`);
@@ -165,7 +165,7 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
     const casos = [
       [{ nome: '  ' }, 'Nome é obrigatório'],
       [{ tipos: [] }, 'Informe ao menos um tipo de movimentação'],
-      [{ tipos: ['AJUSTE', 'DESBLOQUEIO'] }, 'Tipo de movimentação inválido para motivo: DESBLOQUEIO'], // Etapa 344: ESTORNO passou a valer
+      [{ tipos: ['AJUSTE', 'RESERVA'] }, 'Tipo de movimentação inválido para motivo: RESERVA'], // Etapa 344: ESTORNO passou a valer; Etapa 346: DESBLOQUEIO tambem
       [{ nome: ocupado.toLowerCase() }, 'Já existe um motivo com este nome'],
       [{ ativo: '0' }, 'ativo deve ser 0 ou 1'],
       [{ ativo: 2 }, 'ativo deve ser 0 ou 1'],
@@ -247,7 +247,7 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
     const pos = await listar({ tipo: 'AJUSTE_POSITIVO' });
     assert.ok(!pos.body.some((m) => m.id === serve.body.id), 'AJUSTE casou com AJUSTE_POSITIVO');
 
-    for (const t of ['SUCATA', 'xyz', 'DESBLOQUEIO']) { // Etapa 344: ?tipo=ESTORNO passou a listar (RN-344.01)
+    for (const t of ['SUCATA', 'xyz', 'RESERVA']) { // Etapa 344: ?tipo=ESTORNO passou a listar (RN-344.01); Etapa 346: ?tipo=DESBLOQUEIO tambem
       const bad = await listar({ tipo: t });
       assert.strictEqual(bad.status, 400, `?tipo=${t} deveria dar 400, veio ${bad.status}`);
       assert.strictEqual(bad.body.error, 'Tipo de movimento inválido');
@@ -263,14 +263,14 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
     assert.deepStrictEqual(nomes, [`ab Ordem${s}`, `Éa Ordem${s}`, `zz Ordem${s}`]);
   });
 
-  // Etapa 344 (B1727, RN-344.01): os 15 da rota generica + ESTORNO (16). Etapa 345 (B1731, RN-345.01): + BLOQUEIO por ultimo (17).
+  // Etapa 344 (B1727, RN-344.01): os 15 da rota generica + ESTORNO (16). Etapa 345 (B1731, RN-345.01): + BLOQUEIO (17). Etapa 346 (B1735, RN-346.01): + DESBLOQUEIO por ultimo (18).
   // SUCATA continua fora.
-  await test('(14) GET /tipos devolve os 15 tipos da rota generica, o ESTORNO e o BLOQUEIO (fonte unica para a tela)', async () => {
+  await test('(14) GET /tipos devolve os 15 tipos da rota generica, o ESTORNO, o BLOQUEIO e o DESBLOQUEIO (fonte unica para a tela)', async () => {
     const r = await request(app).get(`${URL}/tipos`);
     assert.strictEqual(r.status, 200, `${r.status} ${JSON.stringify(r.body)}`);
     const { TIPOS_MOVIMENTO_ROTA } = require('../../services/almoxarifado/schemas');
-    assert.deepStrictEqual(r.body, [...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO']);
-    assert.strictEqual(r.body.length, 17);
+    assert.deepStrictEqual(r.body, [...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO']);
+    assert.strictEqual(r.body.length, 18);
     assert.ok(r.body.includes('ESTORNO') && !r.body.includes('SUCATA'));
   });
 

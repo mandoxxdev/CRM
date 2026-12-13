@@ -31,7 +31,8 @@ const TABELA = 'motivos_movimentacao_almoxarifado';
 // Etapa 344 (B1727, RN-344.01): os tipos a que um motivo pode servir — os da rota generica e o ESTORNO (a janela de estorno usa a
 // lista). Etapa 345 (B1731, RN-345.01): e o BLOQUEIO (a janela Bloquear material da tela de Inspecoes). A ESCOLHA DA LISTA
 // OBRIGATORIA continua so com TIPOS_MOVIMENTO_ROTA (B1728, B1731): o estorno e o bloqueio ficam fora dela.
-const TIPOS_DE_MOTIVO = Object.freeze([...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO']);
+// Etapa 346 (B1735, RN-346.01): e o DESBLOQUEIO (a mesma janela, no Desbloquear material) — tambem fora da obrigatoria.
+const TIPOS_DE_MOTIVO = Object.freeze([...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO']);
 
 const MSG = Object.freeze({
   NOME_OBRIGATORIO: 'Nome é obrigatório',
@@ -268,9 +269,23 @@ async function resolverMotivoDoEstorno(db, body) {
  * com ele, o id e a justificativa "Nome" ou "Nome — complemento". O `motivo` do livro continua "Bloqueio avulso" (o servico o fixa).
  */
 async function resolverMotivoDoBloqueio(db, body) {
+  return resolverMotivoDaRetencaoAvulsa(db, body, 'BLOQUEIO');
+}
+
+/**
+ * Etapa 346 (B1736, RN-346.03/.04): o motivo do cadastro no desbloqueio AVULSO — o espelho do bloqueio, chamado por
+ * `inspectionService.desbloquearMaterial` antes do motor. O `motivo` do livro continua "Desbloqueio avulso" (o servico o fixa): e o
+ * que impede um motivo cadastrado com o nome da liberacao por NC de cair na recusa do estorno (RN-346.07).
+ */
+async function resolverMotivoDoDesbloqueio(db, body) {
+  return resolverMotivoDaRetencaoAvulsa(db, body, 'DESBLOQUEIO');
+}
+
+/** O miolo comum do bloqueio e do desbloqueio avulsos: null sem motivo_id; senao o id e a justificativa "Nome" ou "Nome — complemento". */
+async function resolverMotivoDaRetencaoAvulsa(db, body, tipo) {
   const b = body || {};
   if (b.motivo_id === undefined || b.motivo_id === null) return null;
-  const { motivo, texto } = await validarMotivoDoTipo(db, b, 'BLOQUEIO');
+  const { motivo, texto } = await validarMotivoDoTipo(db, b, tipo);
   return { justificativa: texto, motivoId: motivo.id };
 }
 
@@ -349,6 +364,7 @@ module.exports = {
   TIPOS_DE_MOTIVO,
   resolverMotivoDoEstorno,
   resolverMotivoDoBloqueio,
+  resolverMotivoDoDesbloqueio,
   MSG,
   MSG_USO,
   MSG_OBRIGATORIO,
