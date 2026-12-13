@@ -68,6 +68,9 @@ beforeEach(() => {
     if (url === '/almoxarifado/materiais') {
       return Promise.resolve({ data: [{ id: 10, codigo: 'MAT-1', nome: 'Chapa 3mm', unidade: 'PC', quantidade_atual: 50 }] });
     }
+    // Etapa 343: a leitura dos tipos obrigatorios responde aqui (nenhum marcado) — sem isto o startsWith abaixo a tratava como lista
+    // de motivos e, com a busca segurada, `soltarMotivos` passava a soltar a promessa errada.
+    if (url === '/almoxarifado/motivos-movimentacao/obrigatorios') return Promise.resolve({ data: { tipos: [] } });
     if (ehMotivos(url)) {
       if (falharMotivos) return Promise.reject(new Error('rede'));
       return Promise.resolve({ data: MOTIVOS_POR_TIPO[tipoDaUrl(url)] || [] });

@@ -55,6 +55,9 @@ beforeEach(() => {
   soltarMotivos = null;
   api.get.mockImplementation((url) => {
     if (url === '/almoxarifado/materiais') return Promise.resolve({ data: [MATERIAL] });
+    // Etapa 343: a leitura dos tipos obrigatorios responde aqui (nenhum marcado) — sem isto o startsWith abaixo a tratava como lista
+    // de motivos e, com a busca segurada, `soltarMotivos` passava a soltar a promessa errada.
+    if (url === '/almoxarifado/motivos-movimentacao/obrigatorios') return Promise.resolve({ data: { tipos: [] } });
     if (ehMotivos(url)) {
       if (falharMotivos) return Promise.reject(new Error('rede'));
       const resposta = { data: MOTIVOS_POR_TIPO[tipoDaUrl(url)] || [] };
