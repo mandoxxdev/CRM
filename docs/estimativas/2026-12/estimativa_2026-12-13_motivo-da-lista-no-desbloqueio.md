@@ -18,7 +18,7 @@ motor e o molde da janela: 1h.
 
 | # | Tarefa | Execução estimada | Régua horas.js | Informado | Etapa/plano | Régua usada | Execução medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Motivo da lista no desbloqueio | 1h | Etapas 334-345 | 1h | Etapa 346 | rota + cadastro + uma janela (molde pronto) | — | — | — |
+| 1 | Motivo da lista no desbloqueio | 1h | Etapas 334-345 | 1h | Etapa 346 | rota + cadastro + uma janela (molde pronto) | ~0,6 h | 45min | `6371efa4`, `93b722a6`, `8316eb87` |
 
 Total: 1h.
 
@@ -26,3 +26,6 @@ Medir no fechamento:
 ```
 node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-13 --ate 2026-12-19 --autor "Andre Melo" --grupos "Motivo da lista no desbloqueio=Etapa 346"
 ```
+
+Fechamento (13/12/2026): Etapa 346 entregue; o `horas.js` mediu ~0,6 h. Realizado 45min.
+Conclusao: `conclusao_2026-12-13_motivo-da-lista-no-desbloqueio.txt`.

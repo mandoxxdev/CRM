@@ -11,3 +11,4 @@ prints/movimentacao-rapida-motivo.png  Almoxarifado -> Materiais -> botao Saida 
 prints/motivos-obrigatorios.png  Almoxarifado -> Configuracoes -> aba Motivos de Movimentacao: o bloco Escolha da lista obrigatoria no alto (Alterar, marcar um tipo, Salvar obrigatorios).
 prints/estorno-motivo.png  Almoxarifado -> Movimentacoes -> botao estornar (seta curva) numa linha: janela Estornar Movimentacao com a lista de motivos e o Complemento. Cadastrar antes um motivo ESTORNO em Configuracoes -> Motivos de Movimentacao.
 prints/bloqueio-motivo.png  Almoxarifado -> Inspecoes -> botao Bloquear Material: a lista de motivos e o Complemento. Cadastrar antes um motivo BLOQUEIO em Configuracoes -> Motivos de Movimentacao.
+prints/desbloqueio-motivo.png  Almoxarifado -> Inspecoes -> botao Desbloquear Material: o campo Motivo do desbloqueio com a lista. Cadastrar antes um motivo DESBLOQUEIO em Configuracoes -> Motivos de Movimentacao.
