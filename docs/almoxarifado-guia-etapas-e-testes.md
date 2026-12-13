@@ -5,13 +5,18 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-13 (Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-13 (Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+>
+> **13/12/2026: Etapa 347 — a devolução aceita o motivo da lista.** Em **Almoxarifado → Devoluções → Nova Devolução**, quando há motivos cadastrados
+> para **DEVOLUCAO** (aba **Motivos de Movimentação** de Configurações), aparece o campo **"Motivo da lista (opcional)"** abaixo do Motivo de sempre,
+> que continua obrigatório; o motivo escolhido fica guardado nos lançamentos da devolução e o **Histórico de movimentações** e o **Movimentações por
+> motivo** encontram a devolução. Roteiro na seção "Etapa 347" abaixo; regras no documento de novidades (Etapa 347, B1739 a B1743); manual 6.4b, 12.1
+> e *Movimentações por motivo*. **Próxima:** fim do plano da 347.
 >
 > **13/12/2026: Etapa 346 — o desbloqueio avulso aceita o motivo da lista.** Na aba **Motivos de Movimentação** de Configurações, o motivo
 > pode valer para **DESBLOQUEIO**; a janela **Desbloquear Material** (em **Almoxarifado → Inspeções**) oferece esses motivos, com *"Outro
 > (digitar)"*, complemento e o lote de sempre, e o **Histórico de movimentações** e o **Movimentações por motivo** encontram o desbloqueio.
-> Roteiro na seção "Etapa 346" abaixo; regras no documento de novidades (Etapa 346, B1735 a B1738); manual 6.4b, 15.3 e 21d. **Próxima:** fim
-> do plano da 346.
+> Roteiro na seção "Etapa 346" abaixo; regras no documento de novidades (Etapa 346, B1735 a B1738); manual 6.4b, 15.3 e 21d.
 >
 > **13/12/2026: Etapa 345 — o bloqueio avulso aceita o motivo da lista.** Na aba **Motivos de Movimentação** de Configurações, o motivo pode
 > valer para **BLOQUEIO**; a janela **Bloquear Material** (em **Almoxarifado → Inspeções**) oferece esses motivos, com *"Outro (digitar)"* e
@@ -7852,6 +7857,38 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 347 — A devolução aceita o motivo da lista (ENTREGUE — 2026-12-13)
+
+**Em uma frase:** a janela **Nova Devolução** oferece, quando há motivos cadastrados para **DEVOLUCAO**, um **"Motivo da lista (opcional)"** que
+detalha o motivo de sempre (que continua obrigatório) e fica guardado nos lançamentos da devolução.
+
+| Antes | Agora |
+|---|---|
+| A janela Nova Devolução tinha só o **Motivo** de sempre (Sobra de projeto, Não utilizado…) | Com motivos de devolução cadastrados, ganha **"Motivo da lista (opcional)"** (*"Nenhum"* + os motivos), abaixo do Motivo — que continua obrigatório |
+| Os lançamentos da devolução guardavam só o código e as Observações | Com o motivo da lista: guardam qual motivo foi usado, e a justificativa fica *"⟨nome⟩ — ⟨observações⟩"* |
+| O Histórico filtrado por motivo e o *Movimentações por motivo* nunca traziam devolução | Trazem a devolução feita com aquele motivo (*Entrada por devolução*, *Sucata*, *Retrabalho*) |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Entre como **administrador**. **Almoxarifado → Configurações → aba "Motivos de Movimentação" → Novo Motivo**: nome *Fim de obra*, marque
+   **DEVOLUCAO** → salvar.
+2. Tenha um material comum (sem lote, sem série) com uma saída — por exemplo, uma **Entrada** de 10 e uma **Saída** de 5 pela **Nova Movimentação**.
+3. **Almoxarifado → Devoluções → Nova Devolução**. **Confira:** abaixo do **Motivo** aparece **"Motivo da lista (opcional)"** com *"Nenhum"* e
+   *Fim de obra*.
+4. Escolha o material, quantidade *2*, escolha *Fim de obra* no motivo da lista **sem** escolher o Motivo e clique **Registrar devolução** → *"Informe o
+   motivo da devolução"* (o motivo de sempre continua obrigatório).
+5. Escolha o Motivo *Sobra de projeto*, escreva *sobrou da obra 12* em **Observações** e registre (destino **Estoque**) → *"Devolução
+   registrada!"*. Em **Almoxarifado → Movimentações**, a linha **Entrada por devolução** mostra a justificativa *"Fim de obra — sobrou
+   da obra 12"*. Na lista de devoluções, a linha mostra *Sobra de projeto*.
+6. Devolva mais 1 para **Quarentena** com *Fim de obra*: a entrada leva o motivo da lista; o bloqueio (*"Devolução para quarentena"*) não.
+7. **Relatórios → Histórico de movimentações**, filtro *Motivo (cadastro)* = *Fim de obra* → as entradas por devolução aparecem; **Relatórios →
+   Movimentações por motivo** → a linha *Fim de obra* / *Entrada por devolução*.
+8. Devolva sem escolher o motivo da lista → como antes. Desative *Fim de obra* e abra **Nova Devolução** de novo: o campo não aparece.
+
+**O que a etapa não cobre:** a lista de devoluções continua mostrando só o motivo de sempre; a *"Escolha da lista obrigatória"* marcada em
+DEVOLUCAO não vale para esta tela; inventário e não conformidade continuam com motivo de texto; a devolução de material de cliente não muda —
+limitação **D (347)** do documento de novidades. Nenhum clique foi dado (**F (347)**).
 
 ## Etapa 346 — O desbloqueio avulso aceita o motivo da lista (ENTREGUE — 2026-12-13)
 

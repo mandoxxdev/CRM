@@ -2165,15 +2165,16 @@ integração sem nenhum dos dois recebe *"Motivo é obrigatório para saída e a
 dois"* da tabela acima.
 
 Escolhem da lista a **Nova Movimentação**, a janela rápida de **Materiais**, a janela de **estorno** (6.10), as janelas **Bloquear
-Material** e **Desbloquear Material** da tela de Inspeções (15.3) e, pela API, a transferência. O inventário, a não conformidade e a devolução
-continuam com o motivo digitado — ou com o texto que o próprio processo grava.
+Material** e **Desbloquear Material** da tela de Inspeções (15.3) e, pela API, a transferência. Na tela de **Devoluções** (12.1) o motivo da lista é
+um **complemento opcional** do motivo de sempre (Sobra de projeto, Não utilizado…), que continua obrigatório; ali valem os motivos marcados para
+DEVOLUCAO. O inventário e a não conformidade continuam com o motivo digitado — ou com o texto que o próprio processo grava.
 
 **Escolha da lista obrigatória.** No alto da mesma aba, o bloco **"Escolha da lista obrigatória"** diz em que tipos de
 movimentação o motivo **tem de** vir da lista: *"Desligada: em todos os tipos o motivo pode ser escolhido da lista ou
 digitado."* (como vem) ou *"Obrigatória nas movimentações feitas à mão de: ⟨tipos⟩. Nesses tipos o motivo digitado é
 recusado."*. Quem tem perfil **Administrador** do módulo clica **Alterar**, marca os tipos (os mesmos de **"Vale para os
 tipos"**; desmarcar todos desliga) e **Salvar obrigatórios** (*"Escolha da lista obrigatória salva"*); os demais veem só o
-resumo. O ESTORNO, o BLOQUEIO e o DESBLOQUEIO não aparecem entre os tipos que podem ser marcados: no estorno, no **Bloquear Material** e no **Desbloquear Material** a lista é sempre opcional. Um tipo marcado que não tem nenhum motivo **ativo** valendo para ele aparece com o aviso *"⟨tipo⟩: sem motivo ativo
+resumo. O ESTORNO, o BLOQUEIO e o DESBLOQUEIO não aparecem entre os tipos que podem ser marcados: no estorno, no **Bloquear Material** e no **Desbloquear Material** a lista é sempre opcional. Marcar **DEVOLUCAO** vale para a movimentação feita à mão com o tipo Devolução; a tela de **Devoluções** (12.1) não passa a exigir o motivo da lista. Um tipo marcado que não tem nenhum motivo **ativo** valendo para ele aparece com o aviso *"⟨tipo⟩: sem motivo ativo
 — a movimentação feita à mão deste tipo fica recusada até um motivo ser cadastrado."* — marcar é permitido, e a recusa vale
 até alguém cadastrar ou reativar um motivo. A mudança fica na auditoria (configuração).
 
@@ -4109,6 +4110,17 @@ A tela pede **primeiro o material**, e só depois oferece as entregas. É delibe
 Campos: material, quantidade, **motivo** (obrigatório), condição, destino, entrega de origem (opcional), lote e séries. Sem motivo, a tela barra antes de enviar: *"Informe o motivo da devolução"*; o servidor confere de novo com *"material_id, quantidade e motivo são obrigatórios"*.
 
 **Motivos:** Sobra de projeto, Não utilizado, Item errado, Danificado, Recuperável, Sucata.
+
+**Motivo da lista (opcional).** Quando há motivos **ativos** que valem para DEVOLUCAO (cadastro em 6.4b), aparece logo abaixo do Motivo o campo
+**"Motivo da lista (opcional)"**, com *"Nenhum"* e esses motivos — para detalhar o porquê (*"Fim de obra"*, *"Troca de projeto"*…). Ele **não
+substitui** o Motivo: sem o Motivo, a tela continua respondendo *"Informe o motivo da devolução"*. Escolhido um motivo da lista, cada lançamento
+que a devolução faz no estoque — a entrada da devolução e, conforme o destino, a sucata ou o retrabalho — guarda qual motivo foi usado, e a
+justificativa desses lançamentos fica *"⟨nome⟩"* ou, com Observações, *"⟨nome⟩ — ⟨observações⟩"*; o motivo de sempre continua gravado no lançamento
+e na devolução, e as Observações da devolução ficam como foram digitadas. O bloqueio que o destino Quarentena faz continua com o texto *"Devolução
+para quarentena"* e sem motivo da lista. Assim o **Histórico de movimentações** filtrado por motivo e o relatório **Movimentações por motivo**
+encontram a devolução. Sem motivo da lista cadastrado, ou se a lista não carregar, o campo não aparece e a devolução é como sempre. A lista de
+devoluções continua mostrando o motivo de sempre. Pela integração, um motivo da lista inválido é recusado antes de qualquer gravação, com as
+mensagens da tabela de 6.4b (o tipo, ali, é DEVOLUCAO: *"O motivo "⟨nome⟩" não serve para movimentação do tipo DEVOLUCAO"*).
 
 **Condições:** Boa, Suspeita, Danificada. A condição **sugere** um destino (Boa → Estoque, Suspeita → Quarentena, Danificada → Sucata), mas **não determina**: trocar o destino depois de escolher a condição mantém a sua escolha. Uma regra rígida criaria um caso sem saída — material bom que precisa ir para inspeção por outro motivo.
 
@@ -9281,7 +9293,8 @@ Material** e **Desbloquear Material**, 15.3):
 Do maior número de lançamentos para o menor; empate, pelo nome do motivo e depois pelo código do tipo. **Só entram as
 movimentações em que se escolheu um motivo da lista**: as de motivo digitado e as que nascem de outros processos
 (requisições, recebimentos, inventário) ficam fora — mesmo quando o texto digitado é igual ao nome de um motivo — e
-continuam no **Histórico de movimentações**. Também ficam fora as movimentações estornadas, a linha do próprio estorno e os
+continuam no **Histórico de movimentações**. A devolução feita em **Devoluções** com um motivo da lista (12.1) entra, com
+os lançamentos que levam o motivo (*Entrada por devolução*, *Sucata*, *Retrabalho*). Também ficam fora as movimentações estornadas, a linha do próprio estorno e os
 materiais de **clientes**; material inativado conta. A quantidade não é somada (cada material tem sua unidade). Com o mesmo
 filtro, a soma das linhas de ajuste de um motivo é o número **Ajustes** da linha *Cadastro* desse motivo em **Ajustes por
 motivo**, e a linha de *Perda* é o número **Lançamentos** de **Perdas por motivo**. As datas comparam o dia no horário de
