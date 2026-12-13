@@ -162,8 +162,18 @@ const RegularizacaoSchema = z.object({
   message: 'Informe OS, projeto ou centro de custo para regularizar',
 });
 
+// Etapa 344 (B1729, RN-344.04): o estorno aceita o motivo do cadastro — `{ motivo_id, justificativa? }` ou `{ motivo }`, o contrato da v2
+// (Etapa 66). `motivo_id` e `justificativa` declarados SEM tipo (senao o z.object os descarta): quem julga e
+// motivoMovimentacao.resolverMotivoDoEstorno, com as literais da Etapa 66. Sem `motivo_id`, o texto continua obrigatorio.
 const CancelamentoSchema = z.object({
-  motivo: z.string().min(1, 'motivo é obrigatório'),
+  motivo: z.string().optional(),
+  motivo_id: z.unknown().optional(),
+  justificativa: z.unknown().optional(),
+}).superRefine((d, ctx) => {
+  if (d.motivo_id !== undefined && d.motivo_id !== null) return;
+  if (typeof d.motivo !== 'string' || d.motivo.length < 1) {
+    ctx.addIssue({ code: 'custom', path: ['motivo'], message: 'motivo é obrigatório' });
+  }
 });
 
 /**

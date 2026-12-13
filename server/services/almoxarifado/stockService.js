@@ -3997,14 +3997,17 @@ async function cancelarMovimentacao(db, user, movimentoId, motivo, opcoesEstorno
       const r = await dbRun(db, `INSERT INTO movimentacoes_almoxarifado
         (material_id, tipo, quantidade, saldo_anterior, saldo_posterior, motivo, referencia, observacoes,
          usuario_id, usuario_nome, localizacao_origem_id, localizacao_destino_id, lote, lote_id, unidade,
-         projeto_id, os_id, cliente_id, documento_vinculado, justificativa, centro_custo_id)
-        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [
+         projeto_id, os_id, cliente_id, documento_vinculado, justificativa, centro_custo_id, motivo_id)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [
         mov.material_id, 'ESTORNO', mov.quantidade, Q.qtd(saldoAntes), Q.qtd(saldoDepois),
         `Estorno mov. #${movimentoId}`, mov.referencia, null,
         user.id, user.nome || user.email,
         mov.localizacao_destino_id, mov.localizacao_origem_id, mov.lote, mov.lote_id, mov.unidade,
         mov.projeto_id, mov.os_id, mov.cliente_id, `ESTORNO-${movimentoId}`, motivo,
         mov.centro_custo_id,
+        // Etapa 344 (B1729): o motivo do cadastro do estorno, ja validado pela rota fora da trava — so gravado aqui, dentro da secao.
+        // Nunca o da original (o ESTORNO nao herda, Etapa 66 (8)); os outros chamadores (sucata, remessa, EPI) nao passam.
+        Number.isInteger(opcoesEstorno.motivoId) && opcoesEstorno.motivoId > 0 ? opcoesEstorno.motivoId : null,
       ]);
       // `movimento_estorno_id` e a ULTIMA escrita do estorno que deu certo — a regua da devolucao viva le so o estorno com
       // ele (devolucaoViva.js, Fase 2 R3). Se ele falhar, a linha ESTORNO acabada de gravar sai de novo (Fase 2, R4): sem

@@ -38,7 +38,7 @@ const { loteImpedidoSql } = require('../../services/almoxarifado/loteImpedido');
 // reprovar depois, por comparacao com NaN.
 const { paraNumeroFinito } = require('../../services/almoxarifado/toleranciaInspecao');
 const { validate, formatZodError } = require('../../services/almoxarifado/validation');
-const { CentroCustoSchema, AlmoxarifadoSchema, MovimentacaoSchema, RegularizacaoSchema, CancelamentoSchema, DevolucaoClienteSchema, RemessaTerceiroSchema, RetornoRemessaSchema, TransformacaoRemessaSchema, EncerramentoRemessaSchema, CancelamentoRemessaSchema, SobraUpdateSchema, GerarRetalhoSchema, SucateamentoCreateSchema, SucateamentoDoReprovadoSchema, SucateamentoDestinoFormSchema, FerramentaCreateSchema, FerramentaUpdateSchema, EmprestimoSchema, DevolucaoEmprestimoSchema, CalibracaoSchema, JustificativaSchema, ManutencaoSchema, ManutencaoConcluirSchema, OcorrenciaSchema, AssinaturaEntregaFormSchema, AnexoCreateSchema, RecebimentoCreateSchema, RecebimentoFiscalSchema, TIPOS_MOVIMENTO_ROTA } = require('../../services/almoxarifado/schemas');
+const { CentroCustoSchema, AlmoxarifadoSchema, MovimentacaoSchema, RegularizacaoSchema, CancelamentoSchema, DevolucaoClienteSchema, RemessaTerceiroSchema, RetornoRemessaSchema, TransformacaoRemessaSchema, EncerramentoRemessaSchema, CancelamentoRemessaSchema, SobraUpdateSchema, GerarRetalhoSchema, SucateamentoCreateSchema, SucateamentoDoReprovadoSchema, SucateamentoDestinoFormSchema, FerramentaCreateSchema, FerramentaUpdateSchema, EmprestimoSchema, DevolucaoEmprestimoSchema, CalibracaoSchema, JustificativaSchema, ManutencaoSchema, ManutencaoConcluirSchema, OcorrenciaSchema, AssinaturaEntregaFormSchema, AnexoCreateSchema, RecebimentoCreateSchema, RecebimentoFiscalSchema } = require('../../services/almoxarifado/schemas');
 // Etapa 20 (C1): a limpeza do upload orfao SAIU deste arquivo para um modulo compartilhado —
 // era uma `function` local do closure de `registerExtendedRoutes` e `routes/almoxarifado.js`
 // (rota de foto de material) nao a alcancava. Importada com ALIAS de proposito: o nome
@@ -348,7 +348,8 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
   // Fonte unica dos tipos a que um motivo pode servir (os 15 da rota generica). A aba de
   // Configuracoes desenha os checkboxes daqui, em vez de uma terceira copia da lista na tela.
   app.get('/api/almoxarifado/motivos-movimentacao/tipos', auth, (req, res) => {
-    res.json(TIPOS_MOVIMENTO_ROTA);
+    // Etapa 344 (B1727): os 15 da rota generica + ESTORNO (a janela de estorno). A aba tira ESTORNO da escolha obrigatoria (B1728).
+    res.json(motivoMovimentacaoService.TIPOS_DE_MOTIVO);
   });
 
   // Etapa 342 (B1720, RN-342.06): os tipos em que a movimentacao MANUAL exige o motivo da lista. Registradas ANTES de
@@ -950,7 +951,11 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
 
   app.post('/api/almoxarifado/movimentacoes/:id/cancelar', auth, requirePermission('ajustar_estoque'), validate(CancelamentoSchema), async (req, res) => {
     try {
-      const result = await stockService.cancelarMovimentacao(db, req.user, req.params.id, req.body.motivo);
+      // Etapa 344 (B1729): o motivo do cadastro e julgado AQUI, antes do servico (fora da trava por material); o servico so grava o
+      // id na linha ESTORNO, dentro da secao. Sem motivo_id, o texto digitado de antes.
+      const { motivo, motivoId } = await motivoMovimentacaoService.resolverMotivoDoEstorno(db, req.body);
+      const result = await stockService.cancelarMovimentacao(db, req.user, req.params.id, motivo,
+        motivoId ? { motivoId } : {});
       res.json(result);
     } catch (e) { handleError(res, e); }
   });

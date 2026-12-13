@@ -90,13 +90,15 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
     }
   });
 
-  await test('(4) RN-01 tipos: o PRIMEIRO invalido e nomeado; ESTORNO, SUCATA e DESBLOQUEIO ficam fora', async () => {
+  // Etapa 344 (B1727, RN-344.01): ESTORNO passou a ser tipo de motivo (a janela de estorno usa a lista) — saiu das recusas daqui; o
+  // aceite dele e provado em motivoDoEstorno.api.test.js. Os outros tipos fora da rota continuam recusados.
+  await test('(4) RN-01 tipos: o PRIMEIRO invalido e nomeado; SUCATA, DESBLOQUEIO, RESERVA e AJUSTE_INVENTARIO ficam fora', async () => {
     const r = await criar({ nome: uniq('Tipo ruim'), tipos: ['AJUSTE', 'SUCATA', 'XYZ'] });
     assert.strictEqual(r.status, 400, `veio ${r.status}`);
     assert.strictEqual(r.body.error, 'Tipo de movimentação inválido para motivo: SUCATA');
-    for (const t of ['ESTORNO', 'DESBLOQUEIO', 'RESERVA', 'AJUSTE_INVENTARIO']) {
+    for (const t of ['DESBLOQUEIO', 'RESERVA', 'AJUSTE_INVENTARIO']) {
       const x = await criar({ nome: uniq('Tipo fora'), tipos: [t] });
-      assert.strictEqual(x.status, 400, `${t} aceito (${x.status}) — o cadastro so serve aos tipos da rota generica`);
+      assert.strictEqual(x.status, 400, `${t} aceito (${x.status}) — o cadastro so serve aos tipos da rota generica e ao ESTORNO`);
       assert.strictEqual(x.body.error, `Tipo de movimentação inválido para motivo: ${t}`);
     }
   });
@@ -163,7 +165,7 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
     const casos = [
       [{ nome: '  ' }, 'Nome é obrigatório'],
       [{ tipos: [] }, 'Informe ao menos um tipo de movimentação'],
-      [{ tipos: ['AJUSTE', 'ESTORNO'] }, 'Tipo de movimentação inválido para motivo: ESTORNO'],
+      [{ tipos: ['AJUSTE', 'DESBLOQUEIO'] }, 'Tipo de movimentação inválido para motivo: DESBLOQUEIO'], // Etapa 344: ESTORNO passou a valer
       [{ nome: ocupado.toLowerCase() }, 'Já existe um motivo com este nome'],
       [{ ativo: '0' }, 'ativo deve ser 0 ou 1'],
       [{ ativo: 2 }, 'ativo deve ser 0 ou 1'],
@@ -245,7 +247,7 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
     const pos = await listar({ tipo: 'AJUSTE_POSITIVO' });
     assert.ok(!pos.body.some((m) => m.id === serve.body.id), 'AJUSTE casou com AJUSTE_POSITIVO');
 
-    for (const t of ['SUCATA', 'xyz', 'ESTORNO']) {
+    for (const t of ['SUCATA', 'xyz', 'DESBLOQUEIO']) { // Etapa 344: ?tipo=ESTORNO passou a listar (RN-344.01)
       const bad = await listar({ tipo: t });
       assert.strictEqual(bad.status, 400, `?tipo=${t} deveria dar 400, veio ${bad.status}`);
       assert.strictEqual(bad.body.error, 'Tipo de movimento inválido');
@@ -261,13 +263,14 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
     assert.deepStrictEqual(nomes, [`ab Ordem${s}`, `Éa Ordem${s}`, `zz Ordem${s}`]);
   });
 
-  await test('(14) GET /tipos devolve os 15 tipos da rota generica (fonte unica para a tela)', async () => {
+  // Etapa 344 (B1727, RN-344.01): os 15 da rota generica + ESTORNO por ultimo (16). SUCATA continua fora.
+  await test('(14) GET /tipos devolve os 15 tipos da rota generica e o ESTORNO (fonte unica para a tela)', async () => {
     const r = await request(app).get(`${URL}/tipos`);
     assert.strictEqual(r.status, 200, `${r.status} ${JSON.stringify(r.body)}`);
     const { TIPOS_MOVIMENTO_ROTA } = require('../../services/almoxarifado/schemas');
-    assert.deepStrictEqual(r.body, TIPOS_MOVIMENTO_ROTA);
-    assert.strictEqual(r.body.length, 15);
-    assert.ok(!r.body.includes('ESTORNO') && !r.body.includes('SUCATA'));
+    assert.deepStrictEqual(r.body, [...TIPOS_MOVIMENTO_ROTA, 'ESTORNO']);
+    assert.strictEqual(r.body.length, 16);
+    assert.ok(r.body.includes('ESTORNO') && !r.body.includes('SUCATA'));
   });
 
   // ── RN-04: auditoria ───────────────────────────────────────────────────────────────────────

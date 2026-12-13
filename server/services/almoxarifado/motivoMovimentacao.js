@@ -28,6 +28,10 @@ const { TIPOS_MOVIMENTO } = require('./schema');
 
 const TABELA = 'motivos_movimentacao_almoxarifado';
 
+// Etapa 344 (B1727, RN-344.01): os tipos a que um motivo pode servir — os da rota generica e o ESTORNO (a janela de estorno usa a
+// lista). A ESCOLHA DA LISTA OBRIGATORIA continua so com TIPOS_MOVIMENTO_ROTA (B1728): o estorno fica fora dela nesta fatia.
+const TIPOS_DE_MOTIVO = Object.freeze([...TIPOS_MOVIMENTO_ROTA, 'ESTORNO']);
+
 const MSG = Object.freeze({
   NOME_OBRIGATORIO: 'Nome é obrigatório',
   TIPOS_OBRIGATORIOS: 'Informe ao menos um tipo de movimentação',
@@ -62,7 +66,7 @@ function validarNome(nome) {
 /** Lista nao vazia, cada um da rota generica; repetidos saem em silencio, ordem preservada. */
 function validarTipos(tipos) {
   if (!Array.isArray(tipos) || tipos.length === 0) throw erro(400, MSG.TIPOS_OBRIGATORIOS);
-  const invalido = tipos.find((t) => !TIPOS_MOVIMENTO_ROTA.includes(t));
+  const invalido = tipos.find((t) => !TIPOS_DE_MOTIVO.includes(t));
   if (invalido !== undefined) throw erro(400, MSG.tipoInvalido(invalido));
   return [...new Set(tipos)];
 }
@@ -114,7 +118,7 @@ async function obterMotivo(db, id) {
  * desativado nao pode ser oferecido.
  */
 async function listarMotivos(db, { todos = false, tipo } = {}) {
-  if (tipo !== undefined && !TIPOS_MOVIMENTO_ROTA.includes(tipo)) throw erro(400, MSG.TIPO_FILTRO_INVALIDO);
+  if (tipo !== undefined && !TIPOS_DE_MOTIVO.includes(tipo)) throw erro(400, MSG.TIPO_FILTRO_INVALIDO);
   const incluiInativos = todos && tipo === undefined;
   const rows = await dbAll(db, `SELECT * FROM ${TABELA}${incluiInativos ? '' : ' WHERE ativo = 1'}`);
   return rows.map(paraContrato)
@@ -216,7 +220,17 @@ async function resolverMotivoDoCadastro(db, params) {
   const { motivo_id: bruto, tipo } = params;
   if (bruto === undefined || bruto === null) return { ...params, motivo_id: null };
   if (!TIPOS_MOVIMENTO.includes(tipo) || tipo === 'ESTORNO') return params;
+  const { motivo, texto } = await validarMotivoDoTipo(db, params, tipo);
+  return { ...params, motivo_id: motivo.id, motivo: motivo.nome, justificativa: texto };
+}
 
+/**
+ * A regua do motivo do cadastro para um tipo (Etapa 66), extraida na Etapa 344 para o estorno usar a mesma. `params` traz
+ * `motivo_id` (ja sabido presente), `motivo` (texto digitado — junto com o id e recusado) e `justificativa` (o complemento).
+ * Devolve o motivo e o texto "Nome" ou "Nome — complemento".
+ */
+async function validarMotivoDoTipo(db, params, tipo) {
+  const bruto = params.motivo_id;
   if (typeof bruto !== 'number' || !Number.isInteger(bruto) || bruto <= 0) throw erro(400, MSG_USO.FORMATO);
   // D4: os dois juntos sao recusados em vez de o cadastro "ganhar" calado. So espacos = vazio.
   if (textoPreenchido(params.motivo)) throw erro(400, MSG_USO.OS_DOIS);
@@ -232,12 +246,19 @@ async function resolverMotivoDoCadastro(db, params) {
   // "exige justificativa", a regra 'qualquer' da SAIDA e a do emergencial, como o texto copiado
   // pela tela ja satisfazia. O complemento livre vem em `justificativa`; vazio nao grava "Nome — ".
   const complemento = textoPreenchido(params.justificativa) ? String(params.justificativa).trim() : '';
-  return {
-    ...params,
-    motivo_id: motivo.id,
-    motivo: motivo.nome,
-    justificativa: complemento ? `${motivo.nome} — ${complemento}` : motivo.nome,
-  };
+  return { motivo, texto: complemento ? `${motivo.nome} — ${complemento}` : motivo.nome };
+}
+
+/**
+ * Etapa 344 (B1729, RN-344.03/.04): o motivo do cadastro no estorno. Chamado pela ROTA `/movimentacoes/:id/cancelar`, ANTES do
+ * servico — fora da trava por material; o servico so grava o id pronto no INSERT da linha ESTORNO, dentro da secao, sem mudar a
+ * ordem do claim. Sem `motivo_id` (ausente ou null), devolve o texto digitado e id nulo (o estorno de antes, RN-344.05).
+ */
+async function resolverMotivoDoEstorno(db, body) {
+  const b = body || {};
+  if (b.motivo_id === undefined || b.motivo_id === null) return { motivo: b.motivo, motivoId: null };
+  const { motivo, texto } = await validarMotivoDoTipo(db, b, 'ESTORNO');
+  return { motivo: texto, motivoId: motivo.id };
 }
 
 // ── Motivo da lista obrigatorio por tipo (Etapa 342, B1720 a B1723) ─────────────────────────────
@@ -312,6 +333,8 @@ async function exigirMotivoDaLista(db, tipo, body) {
 }
 
 module.exports = {
+  TIPOS_DE_MOTIVO,
+  resolverMotivoDoEstorno,
   MSG,
   MSG_USO,
   MSG_OBRIGATORIO,
