@@ -1,5 +1,10 @@
 # 01 — Cadastros de Materiais
 
+> **+ Etapa 343 (2026-12-12, `5499fa24`, `c38573a4`; B1724 a B1726): as telas de movimentação seguem a escolha da lista obrigatória — no tipo
+> marcado, a Nova Movimentação e a janela rápida de Materiais não oferecem *"Outro (digitar)"*, apagam o texto digitado antes da lista, param no
+> Registrar sem motivo e travam o Registrar quando o tipo não tem motivo ativo; lê `GET /motivos-movimentacao/obrigatorios` (falha aberta).** 2ª parte:
+> o item *"tornar obrigatório escolher do cadastro"* **fecha**. O status não muda (🟡: o de antes).
+
 > **+ Etapa 342 (2026-12-12, `70e5cd0b`, `a7879f44`; B1720 a B1723): a escolha do motivo da lista pode ficar obrigatória por tipo — configurável na
 > aba Motivos de Movimentação, desligada por padrão, conferida só nas três portas manuais (v1, v2, `/transferencias`) e nunca no motor.** 1ª parte
 > do item *"tornar obrigatório escolher do cadastro"*; o status não muda (🟡: falta esconder o *"Outro (digitar)"* do tipo obrigatório nas telas, e
@@ -137,13 +142,15 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
   tela de movimentação + justificativa no livro/extrato `139dda2`, relatório "Histórico de movimentações" com colunas
   Motivo/Justificativa e filtro por motivo `1998227`, integração ponta a ponta `f6c9979`, revisão adversarial
   `40dd180`. **Escopo:** o cadastro **acompanha** o texto livre (B261). **Ficou de fora, de propósito:**
-  - [ ] tornar obrigatório escolher do cadastro (por tipo, configurável) — **1ª parte feita na Etapa 342 (2026-12-12)**: a regra e a
+  - [x] tornar obrigatório escolher do cadastro (por tipo, configurável) — **feito nas Etapas 342 e 343 (2026-12-12)**. **1ª parte, Etapa 342**: a regra e a
     configuração. [x] chave `motivo_cadastro_obrigatorio_tipos` (JSON, nasce `'[]'`), `GET/PUT /motivos-movimentacao/obrigatorios` (GET `auth`,
     PUT `configurar`, auditoria) e o `PUT /configuracoes` recusando a chave — `70e5cd0b` (B1720); [x] as três portas manuais recusam o tipo
     marcado sem `motivo_id` (duas literais: com e sem motivo ativo para o tipo), o motor não confere — `70e5cd0b` (B1721, B1722); [x] o bloco
-    *"Escolha da lista obrigatória"* na aba Motivos de Movimentação — `a7879f44` (B1723). **[ ] Falta (por isso o item segue aberto):** a Nova
-    Movimentação e a janela rápida de Materiais esconderem o *"Outro (digitar)"* do tipo obrigatório (hoje a recusa vem ao registrar) — a
-    próxima etapa (plano da 342, "Próxima tarefa detalhada");
+    *"Escolha da lista obrigatória"* na aba Motivos de Movimentação — `a7879f44` (B1723). **2ª parte, Etapa 343:** [x] a Nova Movimentação (com a
+    transferência) — `5499fa24` — e a janela rápida de Materiais — `c38573a4` — leem os tipos marcados (gancho `motivoObrigatorio.js`, uma vez por
+    abertura, falha aberta — B1724); no tipo marcado o select não tem *"Outro (digitar)"*, o texto digitado antes da lista é apagado e o Registrar sem
+    motivo para na tela com a literal do servidor (B1726); tipo marcado cuja lista chegou vazia mostra a literal de "sem motivo ativo" no lugar do
+    campo e trava o Registrar — a busca que falha não trava (B1725). *Esta linha dizia "[ ] Falta: … esconderem o Outro"; ficou feito na 343.*;
   - [x] motivo do cadastro na v1 (`POST /movimentacoes`, movimentação rápida da tela de Materiais) — **feito na Etapa 341 (2026-12-12,
     `d1db8209` a rota, `a27173da` a janela)**: a v1 passa o `motivo_id` ao motor com a régua da v2 (texto + id juntos = 400 "os dois", B1718;
     a resposta diz o motivo gravado, B1719) e a janela rápida oferece a lista do tipo + "Outro (digitar)" + complemento. Os quatro tipos da v1
@@ -190,6 +197,7 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
 | Motivo de movimentação: nome único (maiúsculas, acento, espaços e invisíveis), tipos válidos, gate `configurar`, desativar não apaga (Etapa 66) | `motivosMovimentacaoCrud.api.test.js` (18 cenários) |
 | Movimentação com `motivo_id`: grava nome da época + id; 5 recusas literais nas três portas (v2, `/transferencias`, serviço); v1 ignora (Etapa 66) | `motivosMovimentacaoUso.api.test.js` (11 cenários) |
 | Motivo da lista obrigatório por tipo: desligado por padrão, a configuração (gate, recusas, ordem, auditoria, valor corrompido falha aberto), as três portas manuais recusam o tipo marcado sem `motivo_id`, o motor e o estorno não, o `PUT /configuracoes` recusa a chave (Etapa 342) | `motivoDaListaObrigatorio.api.test.js` (8 cenários) |
+| As telas seguem a escolha da lista obrigatória: sem "Outro" no tipo marcado, o texto digitado antes apagado, o aviso no Registrar, o tipo sem motivo ativo com aviso e Registrar travado, a transferência, a leitura e a busca que falham sem travar (Etapa 343) | `MovimentacoesMotivoObrigatorio.test.js` (8 cenários), `MateriaisMovRapidaMotivoObrigatorio.test.js` (6 cenários) |
 | Ponta a ponta pela rota: cadastrar → listar por tipo → movimentar → livro/extrato → relatório filtrado → renomear não reescreve → desativar recusa → estorno fora do filtro (Etapa 66) | `motivosMovimentacaoIntegracao.api.test.js` (8 cenários) |
 | Histórico de movimentações: colunas Motivo/Justificativa e filtro por `motivo_id` (por id, não por texto) (Etapa 66) | `relatorioMotivoMovimentacao.api.test.js` (5 cenários) |
 

@@ -11,7 +11,12 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-12):** **Etapa 342 fechada** (**a escolha do motivo da lista pode ficar obrigatória por tipo de
+> **Onde o desenvolvimento está (2026-12-12):** **Etapa 343 fechada** (**as telas de movimentação seguem a escolha da lista obrigatória**: no
+> tipo marcado, a Nova Movimentação e a entrada/saída rápida de Materiais não oferecem *"Outro (digitar)"*, apagam o texto digitado antes de a lista
+> chegar e avisam no **Registrar**; o tipo marcado sem motivo ativo mostra o aviso e trava o **Registrar** — feature 01, **2ª parte**, que fecha o
+> item *"tornar obrigatório escolher do cadastro"*; decisões **B1724** a **B1726**; limitação **D (343)**; verificação **F (343)**; sem consulta antes
+> do deploy; o servidor não mudou). **Próxima:** fim do plano da 343.
+> Antes: **Etapa 342 fechada** (**a escolha do motivo da lista pode ficar obrigatória por tipo de
 > movimentação**: na aba *Motivos de Movimentação* de Configurações, o bloco *"Escolha da lista obrigatória"* marca os tipos; nesses tipos a
 > movimentação feita à mão com motivo digitado é recusada; vem desligada — feature 01, **1ª parte** do item; decisões **B1720** a **B1723**; limitação
 > **D (342)**; verificação **F (342)**; sem consulta antes do deploy). **Próxima:** fim do plano da 342 (a 2ª parte: as telas de movimentação
@@ -5092,7 +5097,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16152,6 +16157,25 @@ vazia (a regra ligada pelo administrador deixaria de valer sem ninguém ver). **
 (obrigaria a cadastrar antes de marcar, e desativar o último motivo depois cairia no mesmo caso de qualquer jeito). **Reversível.** `70e5cd0b`,
 `a7879f44`.
 
+**B1724 (NOVA, da Etapa 343; decisão do agente) — as telas leem os tipos obrigatórios uma vez a cada abertura da janela, e a leitura que falha
+não muda nada.** A Nova Movimentação e a entrada/saída rápida de Materiais perguntam ao abrir quais tipos estão marcados; se a pergunta falhar
+(rede, permissão), a tela fica como antes — com *"Outro (digitar)"* — e quem recusa é o sistema ao registrar (**B1721**). **Descartado:** perguntar a
+cada troca de tipo (uma consulta a mais por troca, e a configuração não muda com a janela aberta) e guardar a resposta para a sessão inteira (uma
+mudança na aba só valeria depois de recarregar a página). **Reversível.** `5499fa24`, `c38573a4`.
+
+**B1725 (NOVA, da Etapa 343; decisão do agente) — o Registrar só trava quando a lista de motivos do tipo marcado chegou vazia.** Aí a tela mostra,
+no lugar do campo de texto, *"Movimentação do tipo ⟨TIPO⟩ exige escolher o motivo da lista, mas não há motivo ativo para este tipo — cadastre um em
+Configurações → Motivos de Movimentação"* e o **Registrar** fica desabilitado. Se a **busca** dos motivos falhou, fica o campo de texto com o aviso de
+antes (*"Não foi possível carregar os motivos do cadastro — digite o motivo."*) e o **Registrar** solto — o sistema recusa ao registrar. **Descartado:**
+travar também quando a busca falha (uma falha de rede travaria a movimentação, contra a regra da Etapa 66 de que a busca da lista nunca trava).
+**Reversível.** `5499fa24`, `c38573a4`.
+
+**B1726 (NOVA, da Etapa 343; decisão do agente) — no tipo marcado, o texto digitado antes de a lista chegar é apagado, e a tela confere no
+Registrar.** Até a 342 esse texto virava *"Outro (digitar)"* para não sumir; no tipo marcado ele seria recusado de qualquer jeito, então some e o campo
+fica em *"Selecionar motivo..."* (também quando *"Outro"* foi escolhido antes de a configuração chegar). No **Registrar** sem motivo escolhido a
+tela mostra *"Movimentação do tipo ⟨TIPO⟩ exige escolher o motivo da lista de motivos cadastrados"* (a mesma frase do sistema) sem enviar nada.
+**Descartado:** levar o texto para o complemento (o complemento só aparece com um motivo escolhido; o texto iria escondido). **Reversível.**
+`5499fa24`, `c38573a4`.
 **B1715 (NOVA, da Etapa 338 do Compras; decisão do agente) — o recebimento pelo pedido avisa quando o item foi comprado numa unidade
 diferente da do estoque.** Mexe só na leitura: a rota de itens do pedido no recebimento (`GET /recebimentos-aux/pedidos-compra/:id/itens`,
 só `auth`, como antes) passa a devolver `unidade_compra`, `peso_total`, `unidade_estoque` (a do material agora) e `unidade_difere`, e a
@@ -23079,8 +23103,12 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   toda tela (o *"Outro (digitar)"* fica). *(Desde a Etapa 342 pode ficar obrigatório por tipo, configurável — **B1721**.)* (3) As movimentações rápidas antigas, de texto, não são convertidas para o cadastro. (4) Nenhum clique foi
   dado (**F (341)**).
 - **(342) A escolha da lista obrigatória, o que ficou de fora.** (1) **As telas de movimentação ainda mostram *"Outro (digitar)"* no tipo
-  obrigatório**: quem digita recebe a recusa e escolhe da lista; esconder a opção é a 2ª parte (a próxima etapa). (2) Bloqueio, inventário, estorno, não
+  obrigatório**: quem digita recebe a recusa e escolhe da lista; esconder a opção é a 2ª parte (a próxima etapa). *(**Resolvido na Etapa 343** — `5499fa24`, `c38573a4`: no tipo marcado as duas telas não oferecem mais *"Outro (digitar)"* e avisam antes de registrar — **B1724** a **B1726**.)* (2) Bloqueio, inventário, estorno, não
   conformidade, devolução e as movimentações automáticas não entram na regra (**B1721**). (3) Nenhum clique foi dado (**F (342)**).
+- **(343) As telas seguem a escolha da lista obrigatória, o que ficou de fora.** (1) Bloqueio, inventário, estorno, não conformidade e devolução
+  continuam com motivo de texto e fora da regra (**D (341)** 1, **B1721**). (2) A configuração é lida ao abrir a janela: marcar um tipo na aba com a
+  janela de movimentação já aberta em outra aba do navegador só vale ao reabri-la (até lá o sistema recusa ao registrar) (**B1724**). (3) Nenhum
+  clique foi dado (**F (343)**).
 - **(326) A série de lote esvaziado na mesma entrega, o que ficou de fora.** (1) A janela só conta os itens acima que saem pelo lote das séries no
   automático: o item acima com **Sai de** numa prateleira escolhida, ou com a parte da separação (que sai da prateleira da separação), não apaga a
   série no item de baixo — a entrega continua recusando antes de tirar qualquer peça, como antes. Não medido quantas vezes isso acontece. (2) A
@@ -25071,6 +25099,13 @@ portas manuais recusando o tipo marcado sem motivo da lista, com as duas mensage
 o valor ilegível tratado como desligado) e o bloco da aba pelo teste da tela (resumo, aviso *"sem motivo ativo"*, **Alterar** só com permissão, o que é
 gravado, a mensagem do servidor, a leitura que falha). Suítes medidas: servidor **752/754** arquivos (os 2 de Propostas que já falhavam), almoxarifado
 **44/0**, tela **304 suítes / 3867 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 342 no guia.
+
+**(343) Nenhum clique foi dado.** As duas telas foram provadas pelo teste da tela (sem *"Outro"* no tipo marcado e com ele no não marcado; o texto
+digitado antes da lista e o *"Outro"* escolhido antes da configuração, apagados; o **Registrar** sem motivo parando na tela; o tipo sem motivo ativo
+com o aviso e o **Registrar** travado; a transferência; a leitura e a busca que falham sem travar), com 14 sabotagens vermelhas. O servidor não mudou.
+Suítes medidas: servidor **752/754** arquivos (os 2 de Propostas que já falhavam), almoxarifado **44/0**, tela **306 suítes / 3881 testes**, build sem
+aviso. Num lote de 26 suítes, os dois cenários do *Plano de inspeção* da tela de Materiais falharam uma vez e passaram nas duas rodadas seguintes e na
+suíte inteira (intermitente, ver o plano da 343). Vale 10 minutos: o roteiro da Etapa 343 no guia.
 
 **(341) Nenhum clique foi dado, e a suíte inteira da tela não terminou** (a rodada foi interrompida por falta de memória da
 máquina; rodados só os arquivos da tela de Materiais e dos motivos — ver o plano da 341). A janela foi provada pelo teste da tela (a lista do tipo, o *"Outro (digitar)"*, o complemento, a troca de tipo, a
@@ -49080,10 +49115,58 @@ escolher o motivo da lista, mas não há motivo ativo para este tipo — cadastr
 
 ### O que esta etapa NÃO cobre
 
-- As telas ainda mostram *"Outro (digitar)"* no tipo obrigatório (a recusa vem ao registrar) — **D (342)** 1, a próxima etapa.
+- As telas ainda mostram *"Outro (digitar)"* no tipo obrigatório (a recusa vem ao registrar) — **D (342)** 1, a próxima etapa. *(Resolvido na Etapa 343.)*
 - Bloqueio, inventário, estorno, não conformidade, devolução e as movimentações automáticas — **D (342)** 2.
 - Nenhum clique foi dado — **F (342)**.
 
+## Etapa 343 — As telas de movimentação seguem a escolha da lista obrigatória (2026-12-12)
+
+Escolhida pelo fim do plano da Etapa 342. Desde a 342 o administrador pode marcar, na aba **Motivos de Movimentação**, os tipos em que o motivo
+**tem de** vir da lista — mas as telas ainda ofereciam *"Outro (digitar)"* nesses tipos, e quem digitava só descobria a recusa depois de preencher tudo e
+clicar em **Registrar**. Agora a **Nova Movimentação** (inclusive a transferência) e a **entrada/saída rápida** de Materiais seguem a configuração: no
+tipo marcado só aparecem os motivos cadastrados, e o tipo marcado sem nenhum motivo ativo avisa onde cadastrar e trava o **Registrar**. É a **2ª
+parte**, que fecha o item *"tornar obrigatório escolher do cadastro"*. O sistema continua decidindo do mesmo jeito (nada mudou nele). Decisões do
+agente: **B1724** a **B1726**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| No tipo marcado, o campo Motivo oferecia *"Outro (digitar)"* e a recusa vinha no **Registrar** | No tipo marcado só aparecem *"Selecionar motivo..."* e os motivos da lista; o campo ganha o asterisco |
+| Texto digitado antes de a lista chegar virava *"Outro"* | No tipo marcado, o texto é apagado e o campo fica em *"Selecionar motivo..."* |
+| Tipo marcado sem motivo ativo: preenchia tudo e o **Registrar** era recusado | O aviso *"Movimentação do tipo ⟨TIPO⟩ exige escolher o motivo da lista, mas não há motivo ativo para este tipo — cadastre um em Configurações → Motivos de Movimentação"* aparece no lugar do campo e o **Registrar** fica desabilitado |
+| **Registrar** sem motivo no tipo marcado: a recusa vinha do sistema | A tela para antes, com a mesma frase: *"Movimentação do tipo ⟨TIPO⟩ exige escolher o motivo da lista de motivos cadastrados"* |
+| — | Tipos não marcados continuam iguais (com *"Outro (digitar)"*) |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. Em **Almoxarifado → Configurações → aba "Motivos de Movimentação"**, tenha o motivo *Consumo na manutenção* valendo
+para **SAIDA** e nenhum motivo ativo para **ENTRADA**. No bloco *"Escolha da lista obrigatória"*, **Alterar** → marque **SAIDA** e **ENTRADA** →
+**Salvar obrigatórios**. Tenha um material sem lote e sem série, com saldo.
+
+**1. Sem "Outro" no tipo marcado (RN-343.01).** **Almoxarifado → Materiais**, botão de **saída rápida** da linha do material. O campo Motivo tem
+asterisco e a lista mostra só *"Selecionar motivo..."* e *Consumo na manutenção* — sem *"Outro (digitar)"*. Troque o tipo para **Ajuste (define
+saldo)**: com motivo de ajuste cadastrado, o *"Outro (digitar)"* volta (AJUSTE não está marcado).
+
+**2. O aviso no Registrar (RN-343.04).** Na saída rápida, informe a quantidade e clique em **Registrar** sem escolher o motivo → *"Movimentação do
+tipo SAIDA exige escolher o motivo da lista de motivos cadastrados"*; nada sai do estoque. Escolha *Consumo na manutenção* → **Registrar** →
+*"Saída registrada!"*.
+
+**3. Tipo marcado sem motivo (RN-343.03).** Botão de **entrada rápida**. No lugar do campo Motivo aparece *"Movimentação do tipo ENTRADA exige
+escolher o motivo da lista, mas não há motivo ativo para este tipo — cadastre um em Configurações → Motivos de Movimentação"* e o **Registrar** fica
+cinza.
+
+**4. Na Nova Movimentação (RN-343.06).** **Almoxarifado → Movimentações → Nova Movimentação**: material, tipo **Saída** → mesma lista sem *"Outro"*;
+tipo **Entrada** → o aviso e o **Registrar** desabilitado. Marque **TRANSFERENCIA** na aba e a transferência segue a mesma regra.
+
+**5. Desligar volta tudo (RN-343.05).** Na aba, **Alterar** → desmarque tudo → **Salvar obrigatórios**. Reabra a janela: *"Outro (digitar)"* volta em
+todos os tipos.
+
+### O que esta etapa NÃO cobre
+
+- Bloqueio, inventário, estorno, não conformidade e devolução continuam com motivo de texto — **D (343)** 1.
+- A configuração é lida ao abrir a janela; mudança feita com a janela já aberta vale ao reabrir — **D (343)** 2.
+- Nenhum clique foi dado — **F (343)**.
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -49091,6 +49174,11 @@ escolher o motivo da lista, mas não há motivo ativo para este tipo — cadastr
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 343 entregue (2026-12-12):** **as telas de movimentação seguem a escolha da lista obrigatória** (no tipo marcado, a Nova Movimentação e a
+  entrada/saída rápida de Materiais não oferecem *"Outro (digitar)"*, apagam o texto digitado antes da lista e avisam no **Registrar**; o tipo marcado
+  sem motivo ativo mostra o aviso e trava o **Registrar**) — feature 01, 2ª parte, que fecha o item *"tornar obrigatório escolher do cadastro"*.
+  Commits `368a8d96` (estimativa), `5499fa24` (Nova Movimentação), `c38573a4` (janela rápida) e o fechamento. **O que é seu:** a **B1724** a **B1726**
+  (reversíveis); a limitação **(343)** em D e a verificação **(343)** em F. Sem consulta antes do deploy. **Próxima:** fim do plano da 343.
 - **Etapa 342 entregue (2026-12-12):** **a escolha do motivo da lista pode ficar obrigatória por tipo de movimentação** (bloco *"Escolha da lista
   obrigatória"* na aba *Motivos de Movimentação*; desligado por padrão; vale só para as movimentações feitas à mão) — feature 01, 1ª parte do item
   *"tornar obrigatório escolher do cadastro"*. Commits `7fa3dd67` (estimativa), `70e5cd0b` (a regra), `a7879f44` (a aba) e o fechamento. **O que é

@@ -2139,7 +2139,8 @@ do motivo **do momento em que foi feita** (*"Motivo atualizado! As movimentaçõ
 
 **Na movimentação.** Em **Nova Movimentação** e na janela de **entrada e saída rápidas** da tela de **Materiais** (os botões
 de seta da linha do material), ao escolher o tipo, o campo **Motivo** mostra *"Selecionar motivo..."*, os motivos **ativos**
-que valem para aquele tipo e *"Outro (digitar)"* — quando nenhum motivo vale para o tipo, é o campo de texto livre:
+que valem para aquele tipo e *"Outro (digitar)"* (este, só nos tipos em que a escolha da lista não é obrigatória — ver
+*Escolha da lista obrigatória*, abaixo) — quando nenhum motivo vale para o tipo, é o campo de texto livre:
 
 - escolhido um motivo da lista, aparece **"Complemento (opcional)"**. O livro grava como motivo o nome do motivo e, como
   justificativa, o nome — ou *"⟨nome⟩ — ⟨complemento⟩"* quando há complemento;
@@ -2176,9 +2177,18 @@ resumo. Um tipo marcado que não tem nenhum motivo **ativo** valendo para ele ap
 — a movimentação feita à mão deste tipo fica recusada até um motivo ser cadastrado."* — marcar é permitido, e a recusa vale
 até alguém cadastrar ou reativar um motivo. A mudança fica na auditoria (configuração).
 
-A regra vale **só para as movimentações feitas à mão**: a **Nova Movimentação**, a janela de **entrada e saída rápidas** de
-**Materiais** e a transferência. Nelas, com o tipo marcado e sem motivo da lista, o registro é recusado — mesmo com texto
-digitado em *"Outro (digitar)"*, que a tela ainda oferece — e nada muda no estoque:
+A regra vale **só para as movimentações feitas à mão**: a **Nova Movimentação** (inclusive a transferência), a janela de
+**entrada e saída rápidas** de **Materiais** e, pela API, a transferência. Nessas telas, no tipo marcado:
+
+- o campo **Motivo** ganha o asterisco e a lista mostra só *"Selecionar motivo..."* e os motivos — **sem** *"Outro (digitar)"*;
+- o texto digitado antes de a lista chegar é apagado e o campo fica em *"Selecionar motivo..."*;
+- **Registrar** sem motivo escolhido para na tela com a primeira mensagem da tabela abaixo, sem registrar nada;
+- se não há motivo ativo para o tipo, a segunda mensagem aparece no lugar do campo Motivo e o **Registrar** fica desabilitado.
+
+A tela lê os tipos marcados ao abrir a janela (mudança feita na aba com a janela aberta vale ao reabri-la). Se não conseguir
+lê-los, ou se a lista de motivos do tipo não carregar, a tela fica como nos tipos não marcados — com *"Outro (digitar)"* ou o
+campo de texto — e a recusa vem ao registrar. Por qualquer caminho, o registro do tipo marcado sem motivo da lista é recusado
+— mesmo com texto digitado — e nada muda no estoque:
 
 | Situação (tipo marcado) | Mensagem |
 |---|---|

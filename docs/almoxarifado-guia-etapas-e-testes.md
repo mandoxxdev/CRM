@@ -5,7 +5,12 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-12 (Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-12 (Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+>
+> **12/12/2026: Etapa 343 — as telas seguem a escolha da lista obrigatória.** No tipo marcado em *"Escolha da lista obrigatória"*, a **Nova
+> Movimentação** e a **entrada/saída rápida** de Materiais não oferecem *"Outro (digitar)"*, avisam no **Registrar** sem motivo e travam o
+> **Registrar** quando o tipo não tem motivo ativo. Fecha o item do motivo obrigatório. Roteiro na seção "Etapa 343" abaixo; regras no documento de
+> novidades (Etapa 343, B1724 a B1726); manual 6.4b. **Próxima:** fim do plano da 343.
 >
 > **12/12/2026: Etapa 342 — o motivo da lista pode ficar obrigatório, por tipo.** Em **Almoxarifado → Configurações → aba "Motivos de
 > Movimentação"**, o bloco *"Escolha da lista obrigatória"* marca os tipos em que a movimentação feita à mão tem de usar um motivo da lista (vem
@@ -7832,6 +7837,36 @@ continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total
 de novidades.
 
 
+## Etapa 343 — As telas de movimentação seguem a escolha da lista obrigatória (ENTREGUE — 2026-12-12)
+
+**Em uma frase:** no tipo marcado em *"Escolha da lista obrigatória"*, a Nova Movimentação e a entrada/saída rápida de Materiais não oferecem mais
+*"Outro (digitar)"*, avisam antes de registrar sem motivo e travam o **Registrar** quando o tipo não tem motivo ativo.
+
+| Antes | Agora |
+|---|---|
+| No tipo marcado aparecia *"Outro (digitar)"* e a recusa vinha no **Registrar** | Só *"Selecionar motivo..."* e os motivos da lista; o campo ganha o asterisco |
+| Tipo marcado sem motivo ativo: preenchia tudo e era recusado | O aviso *"Movimentação do tipo ENTRADA exige escolher o motivo da lista, mas não há motivo ativo para este tipo — cadastre um em Configurações → Motivos de Movimentação"* no lugar do campo e o **Registrar** desabilitado |
+| **Registrar** sem motivo: a recusa vinha do sistema | A tela para antes: *"Movimentação do tipo SAIDA exige escolher o motivo da lista de motivos cadastrados"* |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Entre como **administrador**. **Almoxarifado → Configurações → aba "Motivos de Movimentação"**. Tenha o motivo *Consumo na manutenção* valendo
+   para **SAIDA**, **nenhum** motivo ativo para **ENTRADA**, e um material sem lote e sem série, com saldo.
+2. No bloco *"Escolha da lista obrigatória"*, **Alterar** → marque **SAIDA** e **ENTRADA** → **Salvar obrigatórios**.
+3. **Almoxarifado → Materiais**, botão de **saída rápida** do material. **Confira:** o campo **Motivo** tem asterisco e a lista mostra só
+   *"Selecionar motivo..."* e *Consumo na manutenção* — **sem** *"Outro (digitar)"*.
+4. Quantidade 1 → **Registrar** sem escolher o motivo → *"Movimentação do tipo SAIDA exige escolher o motivo da lista de motivos cadastrados"*; o saldo
+   não muda. Escolha *Consumo na manutenção* → **Registrar** → *"Saída registrada!"*.
+5. Na mesma janela, troque o tipo para **Ajuste (define saldo)**: com motivo de ajuste cadastrado, o *"Outro (digitar)"* aparece (AJUSTE não está
+   marcado).
+6. Feche e abra a **entrada rápida**. **Confira:** no lugar do campo Motivo, *"Movimentação do tipo ENTRADA exige escolher o motivo da lista, mas não há
+   motivo ativo para este tipo — cadastre um em Configurações → Motivos de Movimentação"*, e o **Registrar** cinza.
+7. **Almoxarifado → Movimentações → Nova Movimentação**: material, tipo **Saída** → a mesma lista sem *"Outro"*; tipo **Entrada** → o mesmo aviso e o
+   **Registrar** desabilitado.
+8. Volte à aba, **Alterar**, desmarque tudo → **Salvar obrigatórios**. Reabra a saída rápida: *"Outro (digitar)"* voltou.
+
+**O que a etapa não cobre:** bloqueio, inventário, estorno, não conformidade e devolução continuam com motivo de texto; a configuração é lida ao
+abrir a janela (mudança com a janela aberta vale ao reabrir) — limitação **D (343)** do documento de novidades. Nenhum clique foi dado (**F (343)**).
 ## Etapa 342 — O motivo da lista pode ficar obrigatório, por tipo (ENTREGUE — 2026-12-12)
 
 **Em uma frase:** na aba **Motivos de Movimentação** de Configurações, o administrador marca os tipos de movimentação em que o motivo **tem de** vir
@@ -7859,7 +7894,8 @@ da lista; nesses tipos, a movimentação feita à mão com motivo digitado é re
 7. **Entrada rápida** com texto → passa (ENTRADA não está marcada).
 8. Volte ao bloco, **Alterar**, desmarque tudo → **Salvar obrigatórios** → *"Desligada: …"*; o passo 3 volta a passar.
 
-**O que a etapa não cobre:** as telas ainda mostram *"Outro (digitar)"* no tipo obrigatório (a recusa vem ao registrar — a próxima etapa);
+**O que a etapa não cobre:** as telas ainda mostram *"Outro (digitar)"* no tipo obrigatório (a recusa vem ao registrar — a próxima etapa; *resolvido
+na Etapa 343*);
 bloqueio, inventário, estorno, não conformidade, devolução e as movimentações automáticas não entram na regra — limitação **D (342)** do documento
 de novidades.
 
