@@ -18,7 +18,7 @@ Regua: Etapas 334 a 341 mediram 0,6 a 1,4 h cada; a 341 (rota + tela) mediu 1,4 
 
 | # | Tarefa | Execução estimada | Régua horas.js | Informado | Etapa/plano | Régua usada | Execução medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Motivo da lista obrigatorio por tipo (1a parte: regra + configuracao) | 1h30 | Etapas 334-341 | 1h30 | Etapa 342 | rota + tela, como a 341 | — | — | — |
+| 1 | Motivo da lista obrigatorio por tipo (1a parte: regra + configuracao) | 1h30 | Etapas 334-341 | 1h30 | Etapa 342 | rota + tela, como a 341 | ~0,7 h | 45min | `70e5cd0b`, `a7879f44`, `142c1623` |
 
 Total: 1h30.
 
@@ -26,3 +26,6 @@ Medir no fechamento:
 ```
 node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-12 --ate 2026-12-19 --autor "Andre Melo" --grupos "Motivo da lista obrigatorio=Etapa 342"
 ```
+
+Fechamento (12/12/2026): Etapa 342 entregue; o `horas.js` mediu ~0,7 h. Realizado 45min.
+Conclusao: `conclusao_2026-12-12_motivo-da-lista-obrigatorio.txt`.
