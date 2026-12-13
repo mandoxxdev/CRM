@@ -16,7 +16,7 @@ telas com o mesmo desenho: 1h.
 
 | # | Tarefa | Execução estimada | Régua horas.js | Informado | Etapa/plano | Régua usada | Execução medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Motivo da lista obrigatorio nas telas (2a parte) | 1h | Etapas 334-342 | 1h | Etapa 343 | tela so, duas telas | — | — | — |
+| 1 | Motivo da lista obrigatorio nas telas (2a parte) | 1h | Etapas 334-342 | 1h | Etapa 343 | tela so, duas telas | ~0,9 h | 1h | `5499fa24`, `c38573a4`, `e1717300` |
 
 Total: 1h.
 
@@ -24,3 +24,6 @@ Medir no fechamento:
 ```
 node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-12 --ate 2026-12-19 --autor "Andre Melo" --grupos "Motivo obrigatorio nas telas=Etapa 343"
 ```
+
+Fechamento (12/12/2026): Etapa 343 entregue; o `horas.js` mediu ~0,9 h. Realizado 1h.
+Conclusao: `conclusao_2026-12-12_motivo-obrigatorio-nas-telas.txt`.
