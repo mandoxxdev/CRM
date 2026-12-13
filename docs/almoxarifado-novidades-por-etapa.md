@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-12):** **Etapa 344 fechada** (**o estorno aceita o motivo da lista**: o cadastro de motivos passa a
+> **Onde o desenvolvimento está (2026-12-13):** **Etapa 345 fechada** (**o bloqueio avulso aceita o motivo da lista**: o cadastro de motivos
+> passa a aceitar o tipo BLOQUEIO e a janela **Bloquear Material** da tela de Inspeções oferece os motivos cadastrados para bloqueio, com *"Outro
+> (digitar)"* e complemento; o motivo escolhido fica guardado no lançamento do bloqueio — feature 01, **D (341) 1, 2ª fatia**; decisões **B1731** a
+> **B1734**; limitação **D (345)**; verificação **F (345)**; sem consulta antes do deploy). **Próxima:** fim do plano da 345.
+> Antes: **Etapa 344 fechada** (**o estorno aceita o motivo da lista**: o cadastro de motivos passa a
 > aceitar o tipo ESTORNO e a janela **Estornar Movimentação** oferece os motivos cadastrados para estorno, com *"Outro (digitar)"* e complemento; o
 > motivo escolhido fica guardado no lançamento do estorno — feature 01, **D (341) 1, 1ª fatia**; decisões **B1727** a **B1730**; limitação **D (344)**;
 > verificação **F (344)**; sem consulta antes do deploy). **Próxima:** fim do plano da 344.
@@ -5101,7 +5105,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16203,6 +16207,31 @@ aparece no **Histórico de movimentações** filtrado por aquele motivo, mas nã
 movimentações que valem (o estornado sai) e bate com *Ajustes por motivo* e *Perdas por motivo* (RN-340.08), que também não contam estornos.
 **Descartado:** uma linha *Estorno* por motivo no relatório (quebraria essa conferência). **Reversível:** tirar uma condição da consulta.
 `8dcfb3ca`.
+
+**B1731 (NOVA, da Etapa 345; decisão do agente) — o cadastro de motivos passa a aceitar o tipo BLOQUEIO, fora da "Escolha da lista obrigatória".**
+Na aba **Motivos de Movimentação**, o **"Vale para os tipos"** ganha a caixa **BLOQUEIO** (depois de ESTORNO); a janela **Bloquear Material** oferece
+os motivos marcados para ele. O bloqueio, como o estorno, não aparece no bloco *"Escolha da lista obrigatória"*, e o sistema recusa marcá-lo
+(*"Tipo de movimentação inválido para motivo: BLOQUEIO"*): o bloqueio é o gesto de urgência da qualidade (avaria na prateleira); se ficasse
+obrigatório e não houvesse motivo ativo, a peça avariada não poderia ser segurada. **Descartado:** deixar marcar. **Reversível:** entra como os
+outros tipos. `112737b6`, `3cb6ecda`.
+
+**B1732 (NOVA, da Etapa 345; decisão do agente) — no bloqueio com motivo da lista, o motivo do lançamento continua "Bloqueio avulso" e o nome
+vai para a justificativa.** O lançamento guarda *"Bloqueio avulso"* como motivo (o que distingue o bloqueio feito à mão do da devolução para
+Quarentena), a justificativa *"⟨nome⟩"* ou *"⟨nome⟩ — ⟨complemento⟩"* e qual motivo da lista foi usado. O motivo é conferido **antes** de o
+bloqueio começar, com as mesmas recusas da Nova Movimentação; a guarda do saldo e a ordem do bloqueio não mudaram. **Descartado:** gravar o nome
+no lugar de *"Bloqueio avulso"*, como faz a Nova Movimentação (o histórico perderia a marca do bloqueio feito à mão, e a conferência passaria a
+rodar dentro do bloqueio). **Reversível.** `112737b6`.
+
+**B1733 (NOVA, da Etapa 345; decisão do agente) — o relatório "Movimentações por motivo" passa a contar o bloqueio com motivo da lista.** Ele
+conta todo lançamento com motivo do cadastro que vale (só o estorno fica fora, **B1730**); o bloqueio com motivo vira a linha *Bloqueio* daquele
+motivo. A conferência com *Ajustes por motivo* e *Perdas por motivo* (RN-340.08) não muda — ela olha só as linhas de Ajuste e de Perda.
+**Descartado:** excluir o bloqueio como o estorno (o bloqueio não desfaz nada; esconder o motivo de uma avaria contrariaria o porquê do relatório).
+**Reversível:** uma condição na consulta. `112737b6`.
+
+**B1734 (NOVA, da Etapa 345; decisão do agente) — o Desbloquear Material fica como está nesta etapa.** A janela é a mesma do Bloquear, mas o
+desbloqueio usa um texto que o sistema compara (o da liberação por não conformidade) e muitos testes do lote; vai numa fatia própria. A janela
+do Desbloquear não busca motivos e continua só com a justificativa. **Descartado:** fazer os dois juntos (a etapa passaria do tempo estimado).
+`3cb6ecda`.
 **B1715 (NOVA, da Etapa 338 do Compras; decisão do agente) — o recebimento pelo pedido avisa quando o item foi comprado numa unidade
 diferente da do estoque.** Mexe só na leitura: a rota de itens do pedido no recebimento (`GET /recebimentos-aux/pedidos-compra/:id/itens`,
 só `auth`, como antes) passa a devolver `unidade_compra`, `peso_total`, `unidade_estoque` (a do material agora) e `unidade_difere`, e a
@@ -23127,7 +23156,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   (**F (340)**). *(O item 3 diminuiu na Etapa 341: a entrada e a saída rápidas da tela de Materiais passam a ter o motivo da lista — **B1718**.)*
 - **(341) O motivo da lista na movimentação rápida, o que ficou de fora.** (1) Bloqueio e desbloqueio, inventário, estorno, não conformidade e
   devolução continuam com motivo de texto (cada um tem tela e regra próprias; não foram tocados nesta etapa). *(**O estorno foi resolvido na Etapa
-  344** — `8dcfb3ca`, `24a5afbe`: a janela de estorno oferece o motivo da lista, **B1727** a **B1730**; os outros continuam.)* (2) Escolher da lista continua **opcional** em
+  344** — `8dcfb3ca`, `24a5afbe`: a janela de estorno oferece o motivo da lista, **B1727** a **B1730**; **o bloqueio, na Etapa 345** — `112737b6`, `3cb6ecda`, **B1731** a **B1734**; os outros continuam.)* (2) Escolher da lista continua **opcional** em
   toda tela (o *"Outro (digitar)"* fica). *(Desde a Etapa 342 pode ficar obrigatório por tipo, configurável — **B1721**.)* (3) As movimentações rápidas antigas, de texto, não são convertidas para o cadastro. (4) Nenhum clique foi
   dado (**F (341)**).
 - **(342) A escolha da lista obrigatória, o que ficou de fora.** (1) **As telas de movimentação ainda mostram *"Outro (digitar)"* no tipo
@@ -23141,6 +23170,10 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   com motivo de texto — as outras fatias da **D (341) 1** (desbloqueio colide com o rótulo da liberação por não conformidade). (2) O estorno não
   entra na *"Escolha da lista obrigatória"* (**B1728**). (3) O *Movimentações por motivo* não conta estornos (**B1730**). (4) Os estornos antigos,
   de texto, não são convertidos. (5) Nenhum clique foi dado (**F (344)**).
+- **(345) O motivo da lista no bloqueio avulso, o que ficou de fora.** (1) **Desbloquear Material**, inventário, não conformidade e devolução
+  continuam com motivo de texto — as próximas fatias da **D (341) 1** (**B1734**). (2) O bloqueio não entra na *"Escolha da lista obrigatória"*
+  (**B1731**). (3) O bloqueio da devolução para Quarentena continua com o texto que o processo grava. (4) Os bloqueios antigos, de texto, não são
+  convertidos. (5) Nenhum clique foi dado (**F (345)**).
 - **(326) A série de lote esvaziado na mesma entrega, o que ficou de fora.** (1) A janela só conta os itens acima que saem pelo lote das séries no
   automático: o item acima com **Sai de** numa prateleira escolhida, ou com a parte da separação (que sai da prateleira da separação), não apaga a
   série no item de baixo — a entrega continua recusando antes de tirar qualquer peça, como antes. Não medido quantas vezes isso acontece. (2) A
@@ -25131,6 +25164,12 @@ portas manuais recusando o tipo marcado sem motivo da lista, com as duas mensage
 o valor ilegível tratado como desligado) e o bloco da aba pelo teste da tela (resumo, aviso *"sem motivo ativo"*, **Alterar** só com permissão, o que é
 gravado, a mensagem do servidor, a leitura que falha). Suítes medidas: servidor **752/754** arquivos (os 2 de Propostas que já falhavam), almoxarifado
 **44/0**, tela **304 suítes / 3867 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 342 no guia.
+
+**(345) Nenhum clique foi dado.** O bloqueio com motivo da lista foi provado pela rota (o cadastro com BLOQUEIO e a obrigatória sem ele; o
+`motivo_id`, *"Bloqueio avulso"* e o texto *"Nome — complemento"* no livro; as oito recusas sem bloquear nada; o bloqueio de texto como antes;
+o Histórico filtrado e o *Movimentações por motivo* trazem o bloqueio) e a janela pelo teste da tela (a lista, *"Outro"*, o complemento, o que é
+enviado, a lista vazia e a busca que falha, a justificativa digitada antes da lista, o Desbloquear sem a lista), com 10 sabotagens vermelhas.
+Suítes medidas: servidor **754/756** arquivos (os 2 de Propostas que já falhavam), almoxarifado **44/0**, tela **308 suítes / 3899 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 345 no guia.
 
 **(344) Nenhum clique foi dado.** O estorno com motivo da lista foi provado pela rota (o cadastro com ESTORNO e a obrigatória sem ele; o
 `motivo_id` e o texto *"Nome — complemento"* no livro e na original; as sete recusas sem estornar nada; o estorno de texto como antes; o Histórico
@@ -49270,6 +49309,76 @@ formulário (acima) — aquela frase só sai de chamadas internas. Corrigido no 
 - O *Movimentações por motivo* não conta estornos — **D (344)** 3, **B1730**.
 - Os estornos antigos, de texto, não são convertidos — **D (344)** 4.
 - Nenhum clique foi dado — **F (344)**.
+
+## Etapa 345 — O bloqueio avulso aceita o motivo da lista (2026-12-13)
+
+Escolhida pelo fim do plano da Etapa 344. O **Bloquear Material** da tela de Inspeções é onde a qualidade segura uma peça avariada ou suspeita —
+e o porquê ficava só no texto digitado: o cadastro de motivos nem aceitava o tipo BLOQUEIO, e nenhum relatório sabia dizer "quanto foi bloqueado
+por avaria". Agora o administrador cadastra motivos de bloqueio (*"Avaria na prateleira"*, *"Suspeita de não conformidade"*…), a janela
+**Bloquear Material** oferece esses motivos (com *"Outro (digitar)"* e um complemento) e o bloqueio guarda qual motivo foi usado — o
+**Histórico de movimentações** filtrado por motivo e o relatório **Movimentações por motivo** passam a encontrá-lo. É a **2ª fatia** da D (341) 1
+(desbloqueio, inventário, não conformidade e devolução ficam para as próximas). Decisões do agente: **B1731** a **B1734**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| O cadastro de motivos recusava o tipo BLOQUEIO (*"Tipo de movimentação inválido para motivo: BLOQUEIO"*) | **"Vale para os tipos"** tem a caixa **BLOQUEIO** |
+| A janela **Bloquear Material** tinha só a **Justificativa** | Com motivos de bloqueio cadastrados: **Motivo do bloqueio** com *"Selecionar motivo..."*, os motivos e *"Outro (digitar)"*; escolhido um motivo, **"Complemento (opcional)"** no lugar da Justificativa |
+| O bloqueio guardava só o texto | Guarda *"Bloqueio avulso"*, o nome do motivo (ou *"⟨nome⟩ — ⟨complemento⟩"*) na justificativa e qual motivo da lista foi usado |
+| O Histórico filtrado por motivo e o *Movimentações por motivo* nunca traziam bloqueio | Trazem o bloqueio feito com aquele motivo (linha *Bloqueio*) |
+| — | Sem motivo de bloqueio cadastrado, ou se a lista não carregar, a janela é como antes (só a Justificativa) |
+| — | O BLOQUEIO não aparece na *"Escolha da lista obrigatória"* (**B1731**); o **Desbloquear Material** não mudou (**B1734**) |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. Tenha um material comum (sem lote, sem série) com saldo livre — por exemplo, uma **Entrada** de 10 pela **Nova
+Movimentação**.
+
+**1. Cadastrar motivo de bloqueio (RN-345.01, RN-345.02).** **Almoxarifado → Configurações → aba "Motivos de Movimentação" → Novo Motivo**: nome
+*Avaria na prateleira*, marque **BLOQUEIO** em **"Vale para os tipos"** → salvar → o motivo aparece na lista com o tipo BLOQUEIO. No bloco
+*"Escolha da lista obrigatória"*, **Alterar**: não há caixa BLOQUEIO (nem ESTORNO).
+
+**2. Bloquear escolhendo da lista (RN-345.03, RN-345.07).** **Almoxarifado → Inspeções**, botão **Bloquear Material** (cadeado) no topo. O campo
+**Motivo do bloqueio** mostra *"Selecionar motivo..."*, *Avaria na prateleira* e *"Outro (digitar)"*, e não há Justificativa. Escolha o material,
+quantidade *2*, o motivo *Avaria na prateleira*, e escreva *caixa amassada* no **Complemento (opcional)** → **Confirmar** → *"Material
+bloqueado!"*. Em **Movimentações**, a linha **Bloqueio** mostra o motivo *"Bloqueio avulso"* e a justificativa *"Avaria na prateleira — caixa
+amassada"*.
+
+**3. Sem escolher (RN-345.07).** Abra de novo, preencha material e quantidade e clique **Confirmar** sem escolher o motivo: *"Escolha o motivo
+do bloqueio ou "Outro (digitar)""* e nada é gravado.
+
+**4. "Outro (digitar)" (RN-345.05, RN-345.07).** Escolha *"Outro (digitar)"*: aparece a **Justificativa**; digite e confirme — o bloqueio grava
+o texto, como antes. Sem texto: *"Justificativa é obrigatória"*.
+
+**5. Os relatórios encontram o bloqueio (RN-345.06).** **Relatórios → Histórico de movimentações**, filtro *Motivo (cadastro)* = *Avaria na
+prateleira* → a linha **Bloqueio** do passo 2 aparece. **Relatórios → Movimentações por motivo** → a linha *Avaria na prateleira* / *Bloqueio*
+(**B1733**).
+
+**6. Sem motivo de bloqueio (RN-345.07).** Desative *Avaria na prateleira* e abra o **Bloquear Material** de novo: só a Justificativa, como
+antes. O **Desbloquear Material** nunca mostra a lista (**B1734**).
+
+**Pela integração (RN-345.04)** — `POST /api/almoxarifado/materiais/:id/bloquear` com `{ quantidade, motivo_id, justificativa?, lote_id? }` ou
+`{ quantidade, justificativa, lote_id? }`; nenhuma recusa bloqueia nada:
+
+| Situação | Mensagem |
+|---|---|
+| Quantidade em branco, zero ou negativa (vem primeiro) | *"Quantidade é obrigatória para bloqueio e tem de ser um número maior que zero"* |
+| `motivo_id` não é inteiro positivo | *"motivo_id deve ser um número inteiro positivo"* |
+| `motivo_id` e `motivo` juntos | *"Informe o motivo do cadastro (motivo_id) ou o motivo digitado (motivo), não os dois"* |
+| Complemento que não é texto | *"justificativa deve ser texto"* |
+| Motivo inexistente | *"Motivo de movimentação não encontrado"* |
+| Motivo desativado | *"O motivo "⟨nome⟩" está desativado"* |
+| Motivo que não vale para BLOQUEIO | *"O motivo "⟨nome⟩" não serve para movimentação do tipo BLOQUEIO"* |
+| Sem `motivo_id` e sem `justificativa` | *"Justificativa é obrigatória para bloqueio"* |
+
+### O que esta etapa NÃO cobre
+
+- Desbloquear Material, inventário, não conformidade e devolução continuam com motivo de texto — **D (345)** 1, **B1734**.
+- O bloqueio não entra na *"Escolha da lista obrigatória"* — **D (345)** 2, **B1731**.
+- O bloqueio da devolução para Quarentena continua com o texto do processo — **D (345)** 3.
+- Os bloqueios antigos, de texto, não são convertidos — **D (345)** 4.
+- Nenhum clique foi dado — **F (345)**.
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -49277,6 +49386,11 @@ formulário (acima) — aquela frase só sai de chamadas internas. Corrigido no 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 345 entregue (2026-12-13):** **o bloqueio avulso aceita o motivo da lista** (o cadastro de motivos aceita o tipo BLOQUEIO; a janela
+  **Bloquear Material** da tela de Inspeções oferece os motivos de bloqueio, *"Outro (digitar)"* e complemento; o motivo fica guardado no
+  lançamento, que continua *"Bloqueio avulso"*) — feature 01, D (341) 1, 2ª fatia. Commits `a1953a7b` (estimativa), `112737b6` (o sistema),
+  `3cb6ecda` (a janela e a aba) e o fechamento. **O que é seu:** a **B1731** a **B1734** (reversíveis); a limitação **(345)** em D e a verificação
+  **(345)** em F. Sem consulta antes do deploy. **Próxima:** fim do plano da 345.
 - **Etapa 344 entregue (2026-12-12):** **o estorno aceita o motivo da lista** (o cadastro de motivos aceita o tipo ESTORNO; a janela **Estornar
   Movimentação** oferece os motivos de estorno, *"Outro (digitar)"* e complemento; o motivo fica guardado no lançamento do estorno) — feature 01,
   D (341) 1, 1ª fatia. Commits `8b4ee931` (estimativa), `8dcfb3ca` (o sistema), `24a5afbe` (a janela e a aba) e o fechamento. **O que é seu:** a

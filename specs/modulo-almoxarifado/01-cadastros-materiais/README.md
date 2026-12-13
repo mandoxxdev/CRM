@@ -1,5 +1,10 @@
 # 01 — Cadastros de Materiais
 
+> **+ Etapa 345 (2026-12-13, `112737b6`, `3cb6ecda`; B1731 a B1734): o bloqueio avulso aceita o motivo da lista — o cadastro de motivos aceita o
+> tipo BLOQUEIO (`TIPOS_DE_MOTIVO`, `GET /tipos` com 17), `POST /materiais/:id/bloquear` aceita `{ quantidade, motivo_id, justificativa? }` e grava
+> o `motivo_id` na linha BLOQUEIO (o `motivo` continua *"Bloqueio avulso"*), e a janela Bloquear Material oferece a lista.** 2ª fatia da D (341) 1.
+> O status não muda (🟡: o de antes).
+
 > **+ Etapa 344 (2026-12-12, `8dcfb3ca`, `24a5afbe`; B1727 a B1730): o estorno aceita o motivo da lista — o cadastro de motivos aceita o tipo
 > ESTORNO (`TIPOS_DE_MOTIVO`), `POST /movimentacoes/:id/cancelar` aceita `{ motivo_id, justificativa? }` e grava o `motivo_id` na linha ESTORNO, e a
 > janela de estorno oferece a lista.** 1ª fatia da D (341) 1. O status não muda (🟡: o de antes).
@@ -165,8 +170,15 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
     *"Outro (digitar)"* e complemento — `24a5afbe`; [x] a aba tira ESTORNO da *"Escolha da lista obrigatória"* — `24a5afbe` (B1728). *Esta linha dizia
     "estorno … continua texto fixo" junto com os outros; o estorno saiu dela.* Ficaram de fora, de propósito: o estorno obrigatório (B1728) e o
     estorno no *Movimentações por motivo* (B1730);
-  - [ ] bloqueio/desbloqueio, inventário, NC e devolução — continuam texto fixo + justificativa livre (os tipos deles não
-    estão na rota genérica; DESBLOQUEIO colidiria com o rótulo da liberação por NC) — D (341) 1, as próximas fatias;
+  - [x] bloqueio avulso — **feito na Etapa 345 (2026-12-13)**: [x] o cadastro aceita BLOQUEIO (POST/PUT, `?tipo=BLOQUEIO`, `GET /tipos` com 17) —
+    `112737b6` (B1731); [x] `POST /materiais/:id/bloquear` com `{ quantidade, motivo_id, justificativa? }`, as literais da Etapa 66 julgadas no
+    serviço antes do motor e da trava, o `motivo` fixo *"Bloqueio avulso"*, a justificativa *"Nome — complemento"* e o id pelo 4º argumento do motor
+    (`motivoIdDoCadastro`) — `112737b6` (B1732); [x] o *Movimentações por motivo* conta o bloqueio — `112737b6` (B1733); [x] a janela Bloquear
+    Material com a lista, *"Outro (digitar)"* e complemento — `3cb6ecda`; [x] a aba tira BLOQUEIO da *"Escolha da lista obrigatória"* — `3cb6ecda`
+    (B1731). *Esta linha dizia "bloqueio/desbloqueio … continuam texto fixo" junto com os outros; o bloqueio saiu dela.* Ficou de fora, de
+    propósito: o bloqueio obrigatório (B1731) e o bloqueio da devolução para Quarentena (texto do processo);
+  - [ ] desbloqueio, inventário, NC e devolução — continuam texto fixo + justificativa livre (os tipos deles não estão na rota genérica;
+    DESBLOQUEIO colidiria com o rótulo da liberação por NC) — D (341) 1, as próximas fatias (B1734);
   - [ ] regra própria por motivo de ajuste (ex.: dupla aprovação por motivo) — feature 06;
   - [ ] migrar o texto livre antigo para o cadastro — não, como nas categorias (consulta A6);
   - [x] indicador "movimentações por motivo" — **feito na Etapa 340 (2026-12-12, `03e35692`)**: a chave `movimentacoes-por-motivo`
@@ -207,6 +219,7 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
 | Motivo de movimentação: nome único (maiúsculas, acento, espaços e invisíveis), tipos válidos, gate `configurar`, desativar não apaga (Etapa 66) | `motivosMovimentacaoCrud.api.test.js` (18 cenários) |
 | Movimentação com `motivo_id`: grava nome da época + id; 5 recusas literais nas três portas (v2, `/transferencias`, serviço); v1 ignora (Etapa 66) | `motivosMovimentacaoUso.api.test.js` (11 cenários) |
 | Motivo da lista obrigatório por tipo: desligado por padrão, a configuração (gate, recusas, ordem, auditoria, valor corrompido falha aberto), as três portas manuais recusam o tipo marcado sem `motivo_id`, o motor e o estorno não, o `PUT /configuracoes` recusa a chave (Etapa 342) | `motivoDaListaObrigatorio.api.test.js` (8 cenários) |
+| O motivo da lista no bloqueio avulso: o cadastro aceita BLOQUEIO (e a escolha obrigatória não), o bloqueio com `motivo_id` grava id, *"Bloqueio avulso"* e o texto, as recusas da Etapa 66 sem bloquear, sem `motivo_id` como antes, o Histórico e o *Movimentações por motivo* trazem o BLOQUEIO (Etapa 345) | `motivoDoBloqueio.api.test.js` (8 cenários); a janela em `InspecoesBloqueioMotivo.test.js` (9); a aba em `MotivosObrigatoriosConfig.test.js` |
 | O motivo da lista no estorno: o cadastro aceita ESTORNO (e a escolha obrigatória não), o estorno com `motivo_id` grava id e texto, as recusas da Etapa 66 sem estornar, sem `motivo_id` como antes, o Histórico traz o ESTORNO e o *Movimentações por motivo* não (Etapa 344) | `motivoDoEstorno.api.test.js` (8 cenários); a janela em `MovimentacoesEstornoMotivo.test.js` (7) |
 | As telas seguem a escolha da lista obrigatória: sem "Outro" no tipo marcado, o texto digitado antes apagado, o aviso no Registrar, o tipo sem motivo ativo com aviso e Registrar travado, a transferência, a leitura e a busca que falham sem travar (Etapa 343) | `MovimentacoesMotivoObrigatorio.test.js` (8 cenários), `MateriaisMovRapidaMotivoObrigatorio.test.js` (6 cenários) |
 | Ponta a ponta pela rota: cadastrar → listar por tipo → movimentar → livro/extrato → relatório filtrado → renomear não reescreve → desativar recusa → estorno fora do filtro (Etapa 66) | `motivosMovimentacaoIntegracao.api.test.js` (8 cenários) |

@@ -5,7 +5,12 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-12 (Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-13 (Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+>
+> **13/12/2026: Etapa 345 — o bloqueio avulso aceita o motivo da lista.** Na aba **Motivos de Movimentação** de Configurações, o motivo pode
+> valer para **BLOQUEIO**; a janela **Bloquear Material** (em **Almoxarifado → Inspeções**) oferece esses motivos, com *"Outro (digitar)"* e
+> complemento, e o **Histórico de movimentações** e o **Movimentações por motivo** encontram o bloqueio. Roteiro na seção "Etapa 345" abaixo; regras
+> no documento de novidades (Etapa 345, B1731 a B1734); manual 6.4b, 15.3 e 21d. **Próxima:** fim do plano da 345.
 >
 > **12/12/2026: Etapa 344 — o estorno aceita o motivo da lista.** Na aba **Motivos de Movimentação** de Configurações, o motivo pode valer para
 > **ESTORNO**; a janela **Estornar Movimentação** (em **Almoxarifado → Movimentações**) oferece esses motivos, com *"Outro (digitar)"* e complemento, e o
@@ -7842,6 +7847,36 @@ continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total
 de novidades.
 
 
+## Etapa 345 — O bloqueio avulso aceita o motivo da lista (ENTREGUE — 2026-12-13)
+
+**Em uma frase:** o cadastro de motivos passa a aceitar o tipo **BLOQUEIO**, e a janela **Bloquear Material** oferece esses motivos (com *"Outro
+(digitar)"* e complemento) e guarda qual foi usado.
+
+| Antes | Agora |
+|---|---|
+| **"Vale para os tipos"** não tinha BLOQUEIO | Tem a caixa **BLOQUEIO** |
+| A janela Bloquear Material tinha só a **Justificativa** | Com motivos de bloqueio: **Motivo do bloqueio** com *"Selecionar motivo..."*, os motivos e *"Outro (digitar)"*; escolhido um motivo, **"Complemento (opcional)"** |
+| O Histórico filtrado por motivo e o *Movimentações por motivo* nunca traziam bloqueio | Trazem o bloqueio feito com aquele motivo |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Entre como **administrador**. **Almoxarifado → Configurações → aba "Motivos de Movimentação" → Novo Motivo**: nome *Avaria na prateleira*,
+   marque **BLOQUEIO** → salvar. **Confira:** no bloco *"Escolha da lista obrigatória"* → **Alterar**, não há caixa BLOQUEIO. **Cancelar**.
+2. Tenha saldo livre de um material sem lote e sem série (por exemplo, uma **Entrada** de 10 pela **Nova Movimentação**).
+3. **Almoxarifado → Inspeções**, botão **Bloquear Material** no topo. **Confira:** o campo **Motivo do bloqueio** mostra *"Selecionar motivo..."*,
+   *Avaria na prateleira* e *"Outro (digitar)"*, e não há Justificativa.
+4. Escolha o material e a quantidade *2* e clique **Confirmar** sem escolher o motivo → *"Escolha o motivo do bloqueio ou "Outro (digitar)""*.
+5. Escolha *Avaria na prateleira* → aparece **Complemento (opcional)**; escreva *caixa amassada* → **Confirmar** → *"Material bloqueado!"*. Em
+   **Almoxarifado → Movimentações**, a linha **Bloqueio** mostra *"Avaria na prateleira — caixa amassada"*.
+6. Bloqueie mais 1 com *"Outro (digitar)"* e uma justificativa → grava o texto, como antes.
+7. **Relatórios → Histórico de movimentações**, filtro *Motivo (cadastro)* = *Avaria na prateleira* → a linha **Bloqueio** do passo 5 aparece;
+   **Relatórios → Movimentações por motivo** → a linha *Avaria na prateleira* / *Bloqueio*.
+8. Abra o **Desbloquear Material**: sem lista, só a Justificativa. Desative *Avaria na prateleira* e abra o **Bloquear Material** de novo: só a
+   Justificativa.
+
+**O que a etapa não cobre:** desbloqueio, inventário, não conformidade e devolução continuam com motivo de texto; o bloqueio não entra na
+*"Escolha da lista obrigatória"*; o bloqueio da devolução para Quarentena continua com o texto do processo — limitação **D (345)** do documento de
+novidades. Nenhum clique foi dado (**F (345)**).
 ## Etapa 344 — O estorno aceita o motivo da lista (ENTREGUE — 2026-12-12)
 
 **Em uma frase:** o cadastro de motivos passa a aceitar o tipo **ESTORNO**, e a janela de estornar oferece esses motivos (com *"Outro (digitar)"* e
