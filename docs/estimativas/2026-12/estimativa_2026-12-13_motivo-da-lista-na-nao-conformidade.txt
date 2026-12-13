@@ -1,0 +1,9 @@
+*Planejamento — motivo da lista na decisão da não conformidade*
+_13/12/2026_
+
+*1. Decisão da não conformidade com o motivo escolhido da lista de motivos cadastrados*
+Na janela de decidir a não conformidade, quando a decisão for Aceitar ou Aceitar sob desvio, aparece uma lista opcional com os motivos de desbloqueio já cadastrados, para escolher o motivo da liberação. A justificativa continua obrigatória e igual. O motivo escolhido fica guardado no lançamento que libera o material, junto com a justificativa, e o histórico de movimentações e o relatório de movimentações por motivo passam a encontrar essa liberação por ele. O estorno dessa liberação continua recusado como hoje.
+Tempo estimado: *1h*
+
+*Total estimado: 1h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
