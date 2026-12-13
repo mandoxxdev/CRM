@@ -168,6 +168,24 @@ describe('RN-342.08 — Escolha da lista obrigatória', () => {
     expect(bloco().querySelectorAll('input[type="checkbox"]').length).toBe(TIPOS.length);
   });
 
+  // Etapa 346 (B1735, RN-346.02): /tipos passou a trazer DESBLOQUEIO depois do BLOQUEIO; a escolha da lista obrigatoria tambem nao o oferece.
+  test('RN-346.02: DESBLOQUEIO vindo de /tipos nao vira caixa da escolha obrigatoria', async () => {
+    const comDesbloqueio = [...TIPOS, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO'];
+    api.get.mockImplementation((url) => {
+      const u = String(url);
+      if (u === '/almoxarifado/motivos-movimentacao/tipos') return Promise.resolve({ data: comDesbloqueio });
+      if (u === '/almoxarifado/motivos-movimentacao/obrigatorios') return mockObrigatorios();
+      if (u.startsWith('/almoxarifado/motivos-movimentacao')) return Promise.resolve({ data: MOTIVOS });
+      return Promise.resolve({ data: [] });
+    });
+    await renderAba();
+    await clicar(botao(/Alterar/));
+    expect(caixa('DESBLOQUEIO')).toBeNull();
+    expect(caixa('BLOQUEIO')).toBeNull();
+    expect(caixa('SAIDA')).not.toBeNull();
+    expect(bloco().querySelectorAll('input[type="checkbox"]').length).toBe(TIPOS.length);
+  });
+
   test('recusa do servidor: o toast mostra a mensagem dele e o editor continua aberto', async () => {
     api.put.mockRejectedValue({ response: { data: { error: 'Tipo de movimentação inválido para motivo: TIPO_SO_DO_FIXTURE' } } });
     await renderAba();

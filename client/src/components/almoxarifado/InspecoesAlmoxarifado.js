@@ -185,6 +185,7 @@ const InspecoesAlmoxarifado = () => {
   // Etapa 345 (RN-345.07): o motivo da lista no Bloquear — os motivos do cadastro que servem a BLOQUEIO, a escolha ('' / 'OUTRO' / id)
   // e o complemento. Lista vazia ou busca que falha = só a Justificativa de antes. O ref guarda a justificativa digitada antes de a lista
   // chegar (vira "Outro", como no estorno da Etapa 344), e o contador descarta a resposta de uma janela já fechada/reaberta.
+  // Etapa 346 (RN-346.08): os mesmos estados servem ao Desbloquear, com os motivos que servem a DESBLOQUEIO.
   const [bloqueioMotivos, setBloqueioMotivos] = useState([]);
   const [bloqueioEscolha, setBloqueioEscolha] = useState('');
   const [bloqueioCompl, setBloqueioCompl] = useState('');
@@ -379,8 +380,9 @@ const InspecoesAlmoxarifado = () => {
     setBloqueioCompl('');
     bloqueioTextoRef.current = '';
     const busca = ++bloqueioBuscaRef.current;
-    if (tipo !== 'BLOQUEAR') return; // o Desbloquear fica como antes (B1734)
-    api.get('/almoxarifado/motivos-movimentacao?tipo=BLOQUEIO')
+    // Etapa 346 (RN-346.08): o Desbloquear busca os motivos do DESBLOQUEIO; o Bloquear, os do BLOQUEIO (345).
+    const tipoDoMotivo = tipo === 'BLOQUEAR' ? 'BLOQUEIO' : 'DESBLOQUEIO';
+    api.get(`/almoxarifado/motivos-movimentacao?tipo=${tipoDoMotivo}`)
       .then((res) => {
         if (busca !== bloqueioBuscaRef.current) return;
         const lista = Array.isArray(res?.data) ? res.data : [];
@@ -427,7 +429,7 @@ const InspecoesAlmoxarifado = () => {
   const exigeLote = lotesBloqueados.length > 0;
   // Etapa 249 (RN-249.10): no Bloquear o lote e OPCIONAL — vazio = "Sem lote (não indicar)", o bloqueio de sempre.
   const lotesDoBloquear = ajusteTarget?.tipo === 'BLOQUEAR' && Array.isArray(lotesParaBloquear) ? lotesParaBloquear : [];
-  const bloqueioPelaLista = ajusteTarget?.tipo === 'BLOQUEAR' && bloqueioMotivos.length > 0;
+  const bloqueioPelaLista = !!ajusteTarget && bloqueioMotivos.length > 0;
   const bloqueioIdEscolhido = bloqueioPelaLista && bloqueioEscolha !== '' && bloqueioEscolha !== 'OUTRO' ? Number(bloqueioEscolha) : null;
   const comJustificativa = !bloqueioPelaLista || bloqueioEscolha === 'OUTRO';
 
@@ -439,7 +441,7 @@ const InspecoesAlmoxarifado = () => {
       return;
     }
     if (bloqueioPelaLista && bloqueioEscolha === '') {
-      toast.error('Escolha o motivo do bloqueio ou "Outro (digitar)"');
+      toast.error(`Escolha o motivo do ${ajusteTarget.tipo === 'BLOQUEAR' ? 'bloqueio' : 'desbloqueio'} ou "Outro (digitar)"`);
       return;
     }
     if (!bloqueioIdEscolhido && !ajusteForm.justificativa.trim()) {
@@ -453,7 +455,7 @@ const InspecoesAlmoxarifado = () => {
     setAjusteSaving(true);
     try {
       const endpoint = ajusteTarget.tipo === 'BLOQUEAR' ? 'bloquear' : 'desbloquear';
-      // Etapa 345 (RN-345.07): motivo da lista → { motivo_id, justificativa? (o complemento) }; senão a justificativa de antes.
+      // Etapa 345 (RN-345.07) / 346 (RN-346.08): motivo da lista → { motivo_id, justificativa? (o complemento) }; senão a justificativa de antes.
       const corpo = bloqueioIdEscolhido
         ? { quantidade, motivo_id: bloqueioIdEscolhido, ...(bloqueioCompl.trim() ? { justificativa: bloqueioCompl.trim() } : {}) }
         : { quantidade, justificativa: ajusteForm.justificativa.trim() };
@@ -785,7 +787,7 @@ const InspecoesAlmoxarifado = () => {
               </div>
               {bloqueioPelaLista && (
                 <div className="almox-field">
-                  <label className="almox-label" htmlFor="bloqueio-motivo-cadastro">Motivo do bloqueio<span className="required">*</span></label>
+                  <label className="almox-label" htmlFor="bloqueio-motivo-cadastro">{ajusteTarget.tipo === 'BLOQUEAR' ? 'Motivo do bloqueio' : 'Motivo do desbloqueio'}<span className="required">*</span></label>
                   <select id="bloqueio-motivo-cadastro" className="almox-form-select" value={bloqueioEscolha}
                     onChange={(e) => {
                       // Trocar de escolha limpa a justificativa e o complemento: o servidor recusa motivo_id e texto juntos.

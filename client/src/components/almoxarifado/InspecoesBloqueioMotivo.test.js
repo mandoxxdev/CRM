@@ -6,7 +6,7 @@
  * Ao abrir o Bloquear, a tela busca `GET /almoxarifado/motivos-movimentacao?tipo=BLOQUEIO`. Com motivos: select "Selecionar motivo..." +
  * os motivos + "Outro (digitar)"; motivo escolhido → complemento opcional e o envio `{ quantidade, motivo_id, justificativa? }`; "Outro" →
  * a Justificativa de antes, envio `{ quantidade, justificativa }`. Lista vazia ou busca que falha → só a Justificativa, como antes.
- * O Desbloquear não busca motivos.
+ * O Desbloquear não busca os motivos do BLOQUEIO (desde a Etapa 346 busca os do DESBLOQUEIO — InspecoesDesbloqueioMotivo.test.js).
  *
  * Executar: cd client && CI=true npx react-scripts test src/components/almoxarifado/InspecoesBloqueioMotivo --watchAll=false
  */
@@ -188,9 +188,12 @@ describe('RN-345.07 — motivo da lista na janela Bloquear material', () => {
     expect(justificativa().value).toBe('digitei antes');
   });
 
-  test('o Desbloquear não busca motivos e continua só com a Justificativa', async () => {
+  // Etapa 346 (RN-346.08): a regra mudou — o Desbloquear passou a buscar os motivos do DESBLOQUEIO. Este mock responde [] a eles, entao
+  // a janela fica so com a Justificativa; o que continua valendo aqui e que ele nao busca os do BLOQUEIO.
+  test('o Desbloquear não busca os motivos do BLOQUEIO (sem motivo do DESBLOQUEIO, só a Justificativa)', async () => {
     await abrir('Desbloquear');
     expect(api.get).not.toHaveBeenCalledWith(URL_BLOQUEIO);
+    expect(api.get).toHaveBeenCalledWith('/almoxarifado/motivos-movimentacao?tipo=DESBLOQUEIO');
     expect(selectMotivo()).toBeNull();
     expect(justificativa()).not.toBeNull();
   });
