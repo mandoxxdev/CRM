@@ -352,7 +352,8 @@ export const FRASES_CONFIG = {
 const BlocoMotivosObrigatorios = ({ podeEscrever, tiposDisponiveis: tiposDoCadastro, motivos }) => {
   // Etapa 344 (B1728, RN-344.02): /tipos traz ESTORNO (o cadastro de motivos o aceita), mas a escolha obrigatória não — o servidor o
   // recusa no PUT. O estorno é gesto de correção; travá-lo sem motivo cadastrado prenderia um lançamento errado no livro.
-  const tiposDisponiveis = tiposDoCadastro.filter(t => t !== 'ESTORNO');
+  // Etapa 345 (B1731, RN-345.02): o BLOQUEIO também — gesto de qualidade; travá-lo sem motivo cadastrado prenderia uma avaria na prateleira.
+  const tiposDisponiveis = tiposDoCadastro.filter(t => t !== 'ESTORNO' && t !== 'BLOQUEIO');
   const [obrig, setObrig] = useState(undefined); // undefined = carregando; null = falhou
   const [editando, setEditando] = useState(false);
   const [sel, setSel] = useState([]);

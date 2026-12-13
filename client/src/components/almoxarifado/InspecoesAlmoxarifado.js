@@ -182,6 +182,14 @@ const InspecoesAlmoxarifado = () => {
   // o bloqueio sai sem lote como antes). Mesmo `novoPedidoBloqueio` do Desbloquear: so a resposta do ultimo material pousa.
   const [lotesParaBloquear, setLotesParaBloquear] = useState(null);
   const novoPedidoBloqueio = useUltimoPedido();
+  // Etapa 345 (RN-345.07): o motivo da lista no Bloquear — os motivos do cadastro que servem a BLOQUEIO, a escolha ('' / 'OUTRO' / id)
+  // e o complemento. Lista vazia ou busca que falha = só a Justificativa de antes. O ref guarda a justificativa digitada antes de a lista
+  // chegar (vira "Outro", como no estorno da Etapa 344), e o contador descarta a resposta de uma janela já fechada/reaberta.
+  const [bloqueioMotivos, setBloqueioMotivos] = useState([]);
+  const [bloqueioEscolha, setBloqueioEscolha] = useState('');
+  const [bloqueioCompl, setBloqueioCompl] = useState('');
+  const bloqueioTextoRef = useRef('');
+  const bloqueioBuscaRef = useRef(0);
 
   // Etapa 161 (RN-161.02, C396): trocar o filtro de material com a lista em voo — so a resposta do ultimo pedido mexe na tela
   const novoPedidoLista = useUltimoPedido();
@@ -366,6 +374,20 @@ const InspecoesAlmoxarifado = () => {
     novoPedidoBloqueio(); // invalida o GET de uma janela anterior ainda em voo
     setBloqueioDoMaterial(null);
     setLotesParaBloquear(null);
+    setBloqueioMotivos([]);
+    setBloqueioEscolha('');
+    setBloqueioCompl('');
+    bloqueioTextoRef.current = '';
+    const busca = ++bloqueioBuscaRef.current;
+    if (tipo !== 'BLOQUEAR') return; // o Desbloquear fica como antes (B1734)
+    api.get('/almoxarifado/motivos-movimentacao?tipo=BLOQUEIO')
+      .then((res) => {
+        if (busca !== bloqueioBuscaRef.current) return;
+        const lista = Array.isArray(res?.data) ? res.data : [];
+        setBloqueioMotivos(lista);
+        if (lista.length && bloqueioTextoRef.current.trim()) setBloqueioEscolha('OUTRO');
+      })
+      .catch(() => { if (busca === bloqueioBuscaRef.current) setBloqueioMotivos([]); });
   };
 
   // Etapa 209 (RN-209.12): no Desbloquear, trocar o material zera o lote e busca o bloqueado por lote dele. So a resposta
@@ -405,6 +427,9 @@ const InspecoesAlmoxarifado = () => {
   const exigeLote = lotesBloqueados.length > 0;
   // Etapa 249 (RN-249.10): no Bloquear o lote e OPCIONAL — vazio = "Sem lote (não indicar)", o bloqueio de sempre.
   const lotesDoBloquear = ajusteTarget?.tipo === 'BLOQUEAR' && Array.isArray(lotesParaBloquear) ? lotesParaBloquear : [];
+  const bloqueioPelaLista = ajusteTarget?.tipo === 'BLOQUEAR' && bloqueioMotivos.length > 0;
+  const bloqueioIdEscolhido = bloqueioPelaLista && bloqueioEscolha !== '' && bloqueioEscolha !== 'OUTRO' ? Number(bloqueioEscolha) : null;
+  const comJustificativa = !bloqueioPelaLista || bloqueioEscolha === 'OUTRO';
 
   const confirmarAjuste = async () => {
     const materialId = ajusteForm.material_id;
@@ -413,7 +438,11 @@ const InspecoesAlmoxarifado = () => {
       toast.error('Selecione o material e informe uma quantidade maior que zero');
       return;
     }
-    if (!ajusteForm.justificativa.trim()) {
+    if (bloqueioPelaLista && bloqueioEscolha === '') {
+      toast.error('Escolha o motivo do bloqueio ou "Outro (digitar)"');
+      return;
+    }
+    if (!bloqueioIdEscolhido && !ajusteForm.justificativa.trim()) {
       toast.error('Justificativa é obrigatória');
       return;
     }
@@ -424,7 +453,10 @@ const InspecoesAlmoxarifado = () => {
     setAjusteSaving(true);
     try {
       const endpoint = ajusteTarget.tipo === 'BLOQUEAR' ? 'bloquear' : 'desbloquear';
-      const corpo = { quantidade, justificativa: ajusteForm.justificativa.trim() };
+      // Etapa 345 (RN-345.07): motivo da lista → { motivo_id, justificativa? (o complemento) }; senão a justificativa de antes.
+      const corpo = bloqueioIdEscolhido
+        ? { quantidade, motivo_id: bloqueioIdEscolhido, ...(bloqueioCompl.trim() ? { justificativa: bloqueioCompl.trim() } : {}) }
+        : { quantidade, justificativa: ajusteForm.justificativa.trim() };
       // "Sem lote" (SEM_LOTE) vai sem `lote_id`: o servidor tira so do "sem lote" (RN-209.05).
       if (exigeLote && ajusteForm.lote_id !== 'SEM_LOTE') corpo.lote_id = Number(ajusteForm.lote_id);
       if (lotesDoBloquear.length > 0 && ajusteForm.lote_id) corpo.lote_id = Number(ajusteForm.lote_id);
@@ -751,12 +783,41 @@ const InspecoesAlmoxarifado = () => {
                   value={ajusteForm.quantidade}
                   onChange={(e) => setAjusteForm((f) => ({ ...f, quantidade: e.target.value }))} />
               </div>
-              <div className="almox-field">
-                <label className="almox-label">Justificativa<span className="required">*</span></label>
-                <textarea className="almox-input" rows={2} value={ajusteForm.justificativa}
-                  placeholder={ajusteTarget.tipo === 'BLOQUEAR' ? 'Por que este material está sendo bloqueado?' : 'Por que este material está sendo desbloqueado?'}
-                  onChange={(e) => setAjusteForm((f) => ({ ...f, justificativa: e.target.value }))} />
-              </div>
+              {bloqueioPelaLista && (
+                <div className="almox-field">
+                  <label className="almox-label" htmlFor="bloqueio-motivo-cadastro">Motivo do bloqueio<span className="required">*</span></label>
+                  <select id="bloqueio-motivo-cadastro" className="almox-form-select" value={bloqueioEscolha}
+                    onChange={(e) => {
+                      // Trocar de escolha limpa a justificativa e o complemento: o servidor recusa motivo_id e texto juntos.
+                      setBloqueioEscolha(e.target.value);
+                      setAjusteForm((f) => ({ ...f, justificativa: '' }));
+                      bloqueioTextoRef.current = '';
+                      setBloqueioCompl('');
+                    }}>
+                    <option value="">Selecionar motivo...</option>
+                    {bloqueioMotivos.map((m) => <option key={m.id} value={String(m.id)}>{m.nome}</option>)}
+                    <option value="OUTRO">Outro (digitar)</option>
+                  </select>
+                </div>
+              )}
+              {bloqueioIdEscolhido && (
+                <div className="almox-field">
+                  <label className="almox-label" htmlFor="bloqueio-motivo-complemento">Complemento (opcional)</label>
+                  <input id="bloqueio-motivo-complemento" className="almox-input" value={bloqueioCompl}
+                    onChange={(e) => setBloqueioCompl(e.target.value)} placeholder="Detalhe que acompanha o motivo" />
+                </div>
+              )}
+              {comJustificativa && (
+                <div className="almox-field">
+                  <label className="almox-label">Justificativa<span className="required">*</span></label>
+                  <textarea className="almox-input" rows={2} value={ajusteForm.justificativa}
+                    placeholder={ajusteTarget.tipo === 'BLOQUEAR' ? 'Por que este material está sendo bloqueado?' : 'Por que este material está sendo desbloqueado?'}
+                    onChange={(e) => {
+                      setAjusteForm((f) => ({ ...f, justificativa: e.target.value }));
+                      bloqueioTextoRef.current = e.target.value;
+                    }} />
+                </div>
+              )}
             </div>
             <div className="almox-modal-footer">
               <button className="btn-almox-secondary" onClick={() => setAjusteTarget(null)}>Cancelar</button>

@@ -150,6 +150,24 @@ describe('RN-342.08 — Escolha da lista obrigatória', () => {
     expect(bloco().querySelectorAll('input[type="checkbox"]').length).toBe(TIPOS.length);
   });
 
+  // Etapa 345 (B1731, RN-345.02): /tipos passou a trazer BLOQUEIO depois do ESTORNO; a escolha da lista obrigatoria tambem nao o oferece.
+  test('RN-345.02: BLOQUEIO vindo de /tipos nao vira caixa da escolha obrigatoria', async () => {
+    const comBloqueio = [...TIPOS, 'ESTORNO', 'BLOQUEIO'];
+    api.get.mockImplementation((url) => {
+      const u = String(url);
+      if (u === '/almoxarifado/motivos-movimentacao/tipos') return Promise.resolve({ data: comBloqueio });
+      if (u === '/almoxarifado/motivos-movimentacao/obrigatorios') return mockObrigatorios();
+      if (u.startsWith('/almoxarifado/motivos-movimentacao')) return Promise.resolve({ data: MOTIVOS });
+      return Promise.resolve({ data: [] });
+    });
+    await renderAba();
+    await clicar(botao(/Alterar/));
+    expect(caixa('BLOQUEIO')).toBeNull();
+    expect(caixa('ESTORNO')).toBeNull();
+    expect(caixa('SAIDA')).not.toBeNull();
+    expect(bloco().querySelectorAll('input[type="checkbox"]').length).toBe(TIPOS.length);
+  });
+
   test('recusa do servidor: o toast mostra a mensagem dele e o editor continua aberto', async () => {
     api.put.mockRejectedValue({ response: { data: { error: 'Tipo de movimentação inválido para motivo: TIPO_SO_DO_FIXTURE' } } });
     await renderAba();
