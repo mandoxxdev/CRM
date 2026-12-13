@@ -1,0 +1,9 @@
+*Planejamento — motivo da lista obrigatório nas telas de movimentação*
+_12/12/2026_
+
+*1. As telas de movimentação seguem a escolha da lista obrigatória (2ª parte)*
+Quando um tipo de movimentação está marcado como "escolha da lista obrigatória", a Nova Movimentação e a entrada e saída rápidas de Materiais deixam de oferecer o "Outro (digitar)" para esse tipo: só aparecem os motivos cadastrados. Se o tipo marcado não tiver nenhum motivo ativo, a tela avisa onde cadastrar e o botão Registrar fica travado, em vez de deixar preencher tudo e só recusar no fim. Tipos não marcados continuam como estão.
+Tempo estimado: *1h*
+
+*Total estimado: 1h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
