@@ -1,0 +1,9 @@
+*Planejamento — motivo da lista no desbloqueio de material*
+_13/12/2026_
+
+*1. Desbloqueio de material com o motivo escolhido da lista de motivos cadastrados*
+O cadastro de motivos de movimentação passa a aceitar o tipo Desbloqueio. Na janela de desbloquear material, na tela de Inspeções, aparece a lista dos motivos cadastrados para desbloqueio, com a opção de digitar outro e um complemento livre; quando não há motivo cadastrado, a janela continua só com o campo de justificativa. A escolha do lote, quando o material tem bloqueio em lote, continua igual. O motivo escolhido fica guardado no lançamento do desbloqueio, e o histórico de movimentações e o relatório de movimentações por motivo passam a encontrar o desbloqueio pelo motivo.
+Tempo estimado: *1h*
+
+*Total estimado: 1h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
