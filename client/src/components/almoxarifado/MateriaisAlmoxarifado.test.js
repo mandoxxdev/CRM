@@ -123,6 +123,12 @@ async function renderizar() {
     root.render(<MemoryRouter><MateriaisAlmoxarifado /></MemoryRouter>);
   });
   await act(async () => { await new Promise((r) => setTimeout(r, 350)); });
+  // Na suite inteira, com a maquina carregada, 350ms nao bastavam: a lista (debounce de 300ms + a
+  // busca) chegava depois e os dois cenarios do Plano de inspecao achavam a tabela vazia. Espera a
+  // linha aparecer, com teto de 3s; o cenario que nao tem linha so fica mais lento, nao muda.
+  for (let i = 0; i < 30 && !container.querySelector('tbody tr'); i += 1) {
+    await act(async () => { await new Promise((r) => setTimeout(r, 100)); });
+  }
 }
 
 const linhaDe = (codigo) => [...container.querySelectorAll('tbody tr')]
