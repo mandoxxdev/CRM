@@ -15,7 +15,7 @@ rota e Jest da tela: 1h.
 
 | # | Tarefa | Execução estimada | Régua horas.js | Informado | Etapa/plano | Régua usada | Execução medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Motivo da lista na movimentacao rapida de Materiais | 1h | Etapas 334-340 | 1h | Etapa 341 | rota + tela no molde da 66 | — | — | — |
+| 1 | Motivo da lista na movimentacao rapida de Materiais | 1h | Etapas 334-340 | 1h | Etapa 341 | rota + tela no molde da 66 | ~1,4 h | 1h30 | `d1db8209`, `69eb8943`, `a27173da`, `66fd8e7e` e o teste do Plano de inspecao |
 
 Total: 1h.
 
@@ -23,3 +23,6 @@ Medir no fechamento:
 ```
 node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-12 --ate 2026-12-19 --autor "Andre Melo" --grupos "Motivo na movimentacao rapida=Etapa 341"
 ```
+
+Fechamento (12/12/2026): Etapa 341 entregue; o `horas.js` mediu ~1,4 h. Realizado 1h30. Estourou 30 min: a resposta da rota mudou as chaves congeladas de `movimentacaoV1Lote` (corrigido em `69eb8943`) e a suite inteira do client derrubou dois cenarios do Plano de inspecao que esperavam a lista por tempo fixo (corrigido no teste, 3861/3861).
+Conclusao: `conclusao_2026-12-12_motivo-na-movimentacao-rapida.txt`.
