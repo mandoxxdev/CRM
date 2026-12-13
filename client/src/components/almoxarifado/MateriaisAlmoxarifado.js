@@ -25,6 +25,9 @@ import './Almoxarifado.css';
 // 'EPI' aqui devolvia zero linhas, porque nenhum material da GMP tem essa categoria — e zero
 // linhas parece estoque vazio, não filtro inútil.
 
+// Etapa 341: o motivo do modal rapido zerado (ver `movMot`).
+const MOTIVO_VAZIO = { escolha: '', texto: '', compl: '' };
+
 const MateriaisAlmoxarifado = () => {
   const { bloquearSeNaoPode } = useAlmoxPermissoes();
   const { categorias } = useCategoriasMaterial();
@@ -39,8 +42,13 @@ const MateriaisAlmoxarifado = () => {
   const [selectedMaterial, setSelectedMaterial] = useState(null);
   const [movTipo, setMovTipo] = useState('ENTRADA');
   const [movQtd, setMovQtd] = useState('');
-  const [movMotivo, setMovMotivo] = useState('');
   const [movRef, setMovRef] = useState('');
+  // Etapa 341 (RN-341.05 a .07): o motivo, no molde da Nova Movimentação (Etapa 66, RN-09), num estado só — a lista que chega mexe nos
+  // três juntos. `escolha`: '' (nada), 'OUTRO' (texto livre em `texto`) ou o id do cadastro como string; `compl` é o complemento opcional
+  // do motivo do cadastro. Sem lista para o tipo, só `texto` aparece (o campo de antes).
+  const [movMot, setMovMot] = useState(MOTIVO_VAZIO);
+  const [movMotivos, setMovMotivos] = useState([]);
+  const [movMotivosErro, setMovMotivosErro] = useState(false);
   const [savingMov, setSavingMov] = useState(false);
   const [extratoMaterialId, setExtratoMaterialId] = useState(null);
   const [etiquetas, setEtiquetas] = useState(null);
@@ -142,10 +150,46 @@ const MateriaisAlmoxarifado = () => {
     setSelectedMaterial(material);
     setMovTipo(tipo);
     setMovQtd('');
-    setMovMotivo('');
+    setMovMot(MOTIVO_VAZIO);
     setMovRef('');
     setShowMovModal(true);
   };
+
+  // Etapa 341 (RN-341.05/.06/.07): os motivos ATIVOS do cadastro que servem ao tipo (`?tipo=`). Lista vazia — nenhum cadastrado, ou a
+  // busca falhou — deixa só o campo de texto de antes: a busca nunca trava a movimentação (quem julga é o servidor).
+  useEffect(() => {
+    setMovMotivos([]);
+    setMovMotivosErro(false);
+    if (!showMovModal || !movTipo) return undefined;
+    let cancelado = false;
+    api.get(`/almoxarifado/motivos-movimentacao?tipo=${encodeURIComponent(movTipo)}`)
+      .then((res) => {
+        if (cancelado) return;
+        const lista = Array.isArray(res?.data) ? res.data : [];
+        setMovMotivos(lista);
+        // A escolha do cadastro que não veio na lista do tipo novo é limpa (o select não pode mostrar uma coisa e o payload mandar
+        // outra); o texto digitado antes de a lista chegar vira "Outro" em vez de sumir atrás do select.
+        setMovMot((m) => {
+          if (m.escolha && m.escolha !== 'OUTRO' && !lista.some((x) => String(x.id) === m.escolha)) return { ...m, escolha: '', compl: '' };
+          if (lista.length > 0 && !m.escolha && m.texto) return { ...m, escolha: 'OUTRO' };
+          return m;
+        });
+      })
+      .catch(() => {
+        if (cancelado) return;
+        setMovMotivos([]);
+        // A escolha do cadastro do tipo anterior ficaria no estado sem select para mostra-la; o aviso diz por que o select sumiu.
+        setMovMotivosErro(true);
+        setMovMot((m) => (m.escolha && m.escolha !== 'OUTRO' ? { ...m, escolha: '', compl: '' } : m));
+      });
+    return () => { cancelado = true; };
+  }, [movTipo, showMovModal]);
+
+  const movMotivoDoCadastro = () => (
+    movMot.escolha && movMot.escolha !== 'OUTRO'
+      ? movMotivos.find((m) => String(m.id) === movMot.escolha) || null
+      : null
+  );
 
   const handleMovimentar = async (e) => {
     e.preventDefault();
@@ -155,11 +199,17 @@ const MateriaisAlmoxarifado = () => {
     }
     setSavingMov(true);
     try {
+      // Etapa 341 (RN-341.05): motivo do cadastro -> `motivo_id` numerico e SEM `motivo` (o servidor recusa os dois juntos), o
+      // complemento em `justificativa`; senao o corpo de antes, com o texto.
+      const doCadastro = movMotivoDoCadastro();
+      const compl = movMot.compl.trim();
       await api.post('/almoxarifado/movimentacoes', {
         material_id: selectedMaterial.id,
         tipo: movTipo,
         quantidade: parseFloat(movQtd),
-        motivo: movMotivo,
+        ...(doCadastro
+          ? { motivo_id: Number(doCadastro.id), ...(compl ? { justificativa: compl } : {}) }
+          : { motivo: movMot.texto }),
         referencia: movRef
       });
       toast.success(`${movTipo === 'ENTRADA' ? 'Entrada' : 'Saída'} registrada!`);
@@ -308,15 +358,61 @@ const MateriaisAlmoxarifado = () => {
                     <input className="almox-input" type="number" min="0" step="1"
                       value={movQtd} onChange={e => setMovQtd(e.target.value)} placeholder="0" required />
                   </div>
-                  <div className="almox-field">
-                    <label className="almox-label">
-                      Motivo
-                      {(movTipo === 'SAIDA' || movTipo === 'AJUSTE') && <span className="required">*</span>}
-                    </label>
-                    <input className="almox-input" value={movMotivo} onChange={e => setMovMotivo(e.target.value)}
-                      placeholder="Ex: Compra, Uso interno..."
-                      required={movTipo === 'SAIDA' || movTipo === 'AJUSTE'} />
-                  </div>
+                  {/* Etapa 341 (RN-341.05/.06): com motivo cadastrado para o tipo, o campo vira select (cadastro + "Outro (digitar)");
+                      sem cadastro — ou se a busca falhou — fica o texto de antes. Saída e ajuste exigem o motivo do cadastro OU o texto. */}
+                  {(() => {
+                    const exige = movTipo === 'SAIDA' || movTipo === 'AJUSTE';
+                    const rotulo = (
+                      <label className="almox-label" htmlFor={movMotivos.length > 0 ? 'movr-motivo-cadastro' : 'movr-motivo'}>
+                        Motivo
+                        {exige && <span className="required">*</span>}
+                      </label>
+                    );
+                    const campoTexto = (
+                      <input id="movr-motivo" className="almox-input" value={movMot.texto}
+                        onChange={e => { const texto = e.target.value; setMovMot(m => ({ ...m, texto })); }}
+                        placeholder="Ex: Compra, Uso interno..."
+                        required={exige} />
+                    );
+                    if (movMotivos.length === 0) {
+                      return (
+                        <div className="almox-field">
+                          {rotulo}{campoTexto}
+                          {movMotivosErro && (
+                            <div data-testid="movr-motivos-erro" style={{ fontSize: '0.75rem', color: 'var(--gmp-text-light)', marginTop: 4 }}>
+                              Não foi possível carregar os motivos do cadastro — digite o motivo.
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }
+                    return (
+                      <>
+                        <div className="almox-field">
+                          {rotulo}
+                          <select id="movr-motivo-cadastro" className="almox-form-select" value={movMot.escolha} required={exige}
+                            onChange={e => {
+                              // Trocar de escolha limpa o texto e o complemento: os dois juntos (id + texto) são recusados pelo servidor.
+                              const escolha = e.target.value;
+                              setMovMot({ escolha, texto: '', compl: '' });
+                            }}>
+                            <option value="">Selecionar motivo...</option>
+                            {movMotivos.map(m => <option key={m.id} value={String(m.id)}>{m.nome}</option>)}
+                            <option value="OUTRO">Outro (digitar)</option>
+                          </select>
+                          {movMot.escolha === 'OUTRO' && <div style={{ marginTop: 6 }}>{campoTexto}</div>}
+                        </div>
+                        {movMotivoDoCadastro() && (
+                          <div className="almox-field">
+                            <label className="almox-label" htmlFor="movr-motivo-complemento">Complemento (opcional)</label>
+                            <input id="movr-motivo-complemento" className="almox-input" value={movMot.compl}
+                              onChange={e => { const compl = e.target.value; setMovMot(m => ({ ...m, compl })); }}
+                              placeholder="Detalhe que acompanha o motivo" />
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
                   <div className="almox-field">
                     <label className="almox-label">Referência (OS/NF)</label>
                     <input className="almox-input" value={movRef} onChange={e => setMovRef(e.target.value)} placeholder="Ex: OS-0042 / NF 1234" />
