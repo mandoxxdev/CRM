@@ -1,0 +1,9 @@
+*Planejamento — motivo da lista na devolução de material*
+_13/12/2026_
+
+*1. Devolução de material com o motivo escolhido da lista de motivos cadastrados*
+O cadastro de motivos de movimentação passa a aceitar o tipo Devolução. Na tela de nova devolução, o motivo de sempre (sobra de projeto, não utilizado, item errado e os demais) continua obrigatório e igual; ao lado dele aparece, quando houver motivos cadastrados para devolução, uma lista opcional para escolher o motivo detalhado. O motivo escolhido fica guardado em cada lançamento da devolução, junto com as observações, e o histórico de movimentações e o relatório de movimentações por motivo passam a encontrar a devolução por ele. A lista de devoluções continua mostrando o motivo de sempre.
+Tempo estimado: *1h15*
+
+*Total estimado: 1h15*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
