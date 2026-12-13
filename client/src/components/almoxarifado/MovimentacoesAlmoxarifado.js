@@ -18,6 +18,7 @@ import { situacaoDoLote } from '../../utils/situacaoDoLote';
 import { fraseDoLoteDasSeries } from '../../utils/loteDasSeries';
 import { quantidadeDoMovimento, numeroPtBr } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05): o Ajuste diz o que tirou, nao o novo total
 import { TIPOS_DO_LIVRO, tipoDoMovimento } from './tiposDeMovimento'; // Etapa 296 (RN-296.01, B1700): a lista dos tipos, uma so com o painel
+import { useTiposObrigatorios, mensagemMotivoObrigatorio } from './motivoObrigatorio'; // Etapa 343 (RN-343.01 a .06): a escolha da lista obrigatoria
 import './Almoxarifado.css';
 
 // SUCATA e PERDA foram isentos da guarda de vencimento na Task 3 (Etapa 6) justamente para que
@@ -480,9 +481,13 @@ const MovimentacoesAlmoxarifado = () => {
   // <select>); o payload converte com Number().
   const [motivosDoTipo, setMotivosDoTipo] = useState([]);
   const [motivosErro, setMotivosErro] = useState(false);
+  // Etapa 343 (B1725): a lista vazia "carregando" e a lista vazia "chegou vazia" eram o mesmo estado; o aviso de tipo obrigatorio sem
+  // motivo ativo so aparece depois da resposta.
+  const [motivosCarregados, setMotivosCarregados] = useState(false);
   useEffect(() => {
     setMotivosDoTipo([]);
     setMotivosErro(false);
+    setMotivosCarregados(false);
     if (!showModal || !form.tipo) return undefined;
     let cancelado = false;
     api.get(`/almoxarifado/motivos-movimentacao?tipo=${encodeURIComponent(form.tipo)}`)
@@ -490,6 +495,7 @@ const MovimentacoesAlmoxarifado = () => {
         if (cancelado) return;
         const lista = Array.isArray(res?.data) ? res.data : [];
         setMotivosDoTipo(lista);
+        setMotivosCarregados(true);
         setForm((f) => {
           // Escolha de cadastro que não veio na lista nova (não serve ao tipo, ou foi desativado
           // entre uma busca e outra) é limpa: o select não pode mostrar uma coisa e o payload
@@ -522,6 +528,18 @@ const MovimentacoesAlmoxarifado = () => {
       ? motivosDoTipo.find((m) => String(m.id) === form.motivo_escolha) || null
       : null
   );
+
+  // Etapa 343 (RN-343.01 a .03): no tipo marcado em "Escolha da lista obrigatoria" o select nao oferece "Outro (digitar)"; o texto digitado
+  // antes de a lista (ou a configuracao) chegar e apagado (B1726) — nao vira "Outro" nem vai escondido no envio. Marcado sem motivo ativo
+  // (a lista CHEGOU vazia) trava o Registrar; a busca que falha nao trava (B1725).
+  const tiposObrigatorios = useTiposObrigatorios(showModal);
+  const motivoObrigatorio = !!form.tipo && tiposObrigatorios.includes(form.tipo);
+  const obrigatorioSemMotivo = motivoObrigatorio && motivosCarregados && motivosDoTipo.length === 0;
+  useEffect(() => {
+    if (!motivoObrigatorio || motivosDoTipo.length === 0) return;
+    setForm((f) => (f.motivo_escolha === 'OUTRO' || (!f.motivo_escolha && f.motivo)
+      ? { ...f, motivo_escolha: '', motivo: '' } : f));
+  }, [motivoObrigatorio, motivosDoTipo]);
 
   const loadMateriais = async () => {
     try {
@@ -589,6 +607,15 @@ const MovimentacoesAlmoxarifado = () => {
       }
     } else if (!form.material_id || !form.quantidade || parseFloat(form.quantidade) <= 0) {
       toast.error('Selecione o material e informe a quantidade');
+      return;
+    }
+    // Etapa 343 (RN-343.03/.04, B1726): o tipo obrigatorio sem motivo da lista para aqui, com a literal que o servidor daria.
+    if (obrigatorioSemMotivo) {
+      toast.error(mensagemMotivoObrigatorio.semMotivo(form.tipo));
+      return;
+    }
+    if (motivoObrigatorio && motivosDoTipo.length > 0 && !motivoEscolhidoDoCadastro()) {
+      toast.error(mensagemMotivoObrigatorio.exige(form.tipo));
       return;
     }
     // Cardinalidade de série: o servidor é a autoridade (esta checagem não a substitui, só
@@ -1033,7 +1060,8 @@ const MovimentacoesAlmoxarifado = () => {
                       texto livre de antes. Obrigatoriedade igual à de antes: SAIDA/AJUSTE/PERDA
                       exigem um motivo do cadastro OU o texto. */}
                   {(() => {
-                    const exige = form.tipo === 'SAIDA' || form.tipo === 'AJUSTE' || form.tipo === 'PERDA';
+                    const exige = form.tipo === 'SAIDA' || form.tipo === 'AJUSTE' || form.tipo === 'PERDA'
+                      || motivoObrigatorio;
                     const rotulo = (
                       <label className="almox-label" htmlFor={motivosDoTipo.length > 0 ? 'mov-motivo-cadastro' : 'mov-motivo'}>
                         Motivo
@@ -1046,6 +1074,18 @@ const MovimentacoesAlmoxarifado = () => {
                         placeholder="Compra, Uso produção, Retorno, etc."
                         required={exige} />
                     );
+                    // Etapa 343 (RN-343.03): tipo obrigatorio sem motivo ativo — o aviso no lugar do campo de texto.
+                    if (obrigatorioSemMotivo) {
+                      return (
+                        <div className="almox-field">
+                          {rotulo}
+                          <div data-testid="mov-motivo-sem-lista" role="alert"
+                            style={{ fontSize: '0.8rem', color: 'var(--gmp-danger, #b42318)', marginTop: 4 }}>
+                            {mensagemMotivoObrigatorio.semMotivo(form.tipo)}
+                          </div>
+                        </div>
+                      );
+                    }
                     if (motivosDoTipo.length === 0) {
                       return (
                         <div className="almox-field">
@@ -1074,7 +1114,7 @@ const MovimentacoesAlmoxarifado = () => {
                             }}>
                             <option value="">Selecionar motivo...</option>
                             {motivosDoTipo.map(m => <option key={m.id} value={String(m.id)}>{m.nome}</option>)}
-                            <option value="OUTRO">Outro (digitar)</option>
+                            {!motivoObrigatorio && <option value="OUTRO">Outro (digitar)</option>}
                           </select>
                           {form.motivo_escolha === 'OUTRO' && <div style={{ marginTop: 6 }}>{campoTexto}</div>}
                         </div>
@@ -1497,7 +1537,7 @@ const MovimentacoesAlmoxarifado = () => {
               </div>
               <div className="almox-modal-footer">
                 <button type="button" className="btn-almox-secondary" onClick={() => setShowModal(false)}>Cancelar</button>
-                <button type="submit" className="btn-almox-primary" disabled={saving || (ajusteSerieInfo ? !ajusteSerieInfo.ok : false)}>
+                <button type="submit" className="btn-almox-primary" disabled={saving || (ajusteSerieInfo ? !ajusteSerieInfo.ok : false) || obrigatorioSemMotivo}>
                   {saving ? 'Registrando...' : 'Confirmar Movimentação'}
                 </button>
               </div>
