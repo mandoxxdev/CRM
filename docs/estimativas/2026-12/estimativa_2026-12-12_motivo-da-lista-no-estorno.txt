@@ -1,0 +1,9 @@
+*Planejamento — motivo da lista no estorno*
+_12/12/2026_
+
+*1. Estorno com o motivo escolhido da lista de motivos cadastrados*
+O cadastro de motivos de movimentação passa a aceitar o tipo Estorno. Na janela de estornar uma movimentação aparece a lista dos motivos cadastrados para estorno, com a opção de digitar outro e um complemento livre; quando não há motivo cadastrado, a janela continua só com o campo de texto. O motivo escolhido fica guardado no lançamento do estorno, e o histórico de movimentações passa a encontrar o estorno pelo filtro de motivo.
+Tempo estimado: *1h15*
+
+*Total estimado: 1h15*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
