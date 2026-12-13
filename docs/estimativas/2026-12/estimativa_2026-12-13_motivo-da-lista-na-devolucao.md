@@ -19,7 +19,7 @@ Cabe no limite de 1h30; nada fica de fora por tamanho alem da coluna na lista de
 
 | # | Tarefa | Execução estimada | Régua horas.js | Informado | Etapa/plano | Régua usada | Execução medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Motivo da lista na devolucao | 1h15 | Etapas 344-346 | 1h15 | Etapa 347 | servico + cadastro + uma tela (molde pronto) | — | — | — |
+| 1 | Motivo da lista na devolucao | 1h15 | Etapas 344-346 | 1h15 | Etapa 347 | servico + cadastro + uma tela (molde pronto) | ~0,7 h | 45min | `084060c0`, `834c8947`, `81756e03` |
 
 Total: 1h15.
 
@@ -27,3 +27,6 @@ Medir no fechamento:
 ```
 node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-13 --ate 2026-12-19 --autor "Andre Melo" --grupos "Motivo da lista na devolucao=Etapa 347"
 ```
+
+Fechamento (13/12/2026): Etapa 347 entregue; o `horas.js` mediu ~0,7 h. Realizado 45min. A estimativa dizia que o cadastro passaria a aceitar Devolucao: ja aceitava (B1739); a conclusao diz isso.
+Conclusao: `conclusao_2026-12-13_motivo-da-lista-na-devolucao.txt`.

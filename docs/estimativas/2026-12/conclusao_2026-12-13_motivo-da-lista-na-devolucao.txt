@@ -1,0 +1,7 @@
+*Concluído — motivo da lista na devolução de material*
+_13/12/2026_
+
+1. Devolução de material com o motivo escolhido da lista de motivos cadastrados — estimado 1h15 · realizado 45min
+
+*Total: estimado 1h15 · realizado 45min*
+_O cadastro de motivos já aceitava o tipo Devolução, então ele não precisou mudar._
