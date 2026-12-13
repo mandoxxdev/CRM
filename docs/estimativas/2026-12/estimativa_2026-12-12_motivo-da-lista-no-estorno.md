@@ -18,7 +18,7 @@ janela: 1h15.
 
 | # | Tarefa | Execução estimada | Régua horas.js | Informado | Etapa/plano | Régua usada | Execução medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Motivo da lista no estorno | 1h15 | Etapas 334-343 | 1h15 | Etapa 344 | rota + cadastro + uma janela | — | — | — |
+| 1 | Motivo da lista no estorno | 1h15 | Etapas 334-343 | 1h15 | Etapa 344 | rota + cadastro + uma janela | ~0,6 h | 45min | `8dcfb3ca`, `24a5afbe`, `d7af87bf` |
 
 Total: 1h15.
 
@@ -26,3 +26,6 @@ Medir no fechamento:
 ```
 node .claude/skills/relatorio-semanal/scripts/horas.js --desde 2026-12-12 --ate 2026-12-19 --autor "Andre Melo" --grupos "Motivo da lista no estorno=Etapa 344"
 ```
+
+Fechamento (13/12/2026): Etapa 344 entregue; o `horas.js` mediu ~0,6 h. Realizado 45min.
+Conclusao: `conclusao_2026-12-13_motivo-da-lista-no-estorno.txt`.
