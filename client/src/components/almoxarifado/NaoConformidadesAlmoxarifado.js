@@ -244,7 +244,12 @@ const PainelErroCarga = ({ mensagem, onTentarNovamente }) => (
   </div>
 );
 
-const FORM_DECISAO_VAZIO = { decisao: '', justificativa: '' };
+const FORM_DECISAO_VAZIO = { decisao: '', justificativa: '', motivo_id: '' };
+
+// Etapa 348 (B1748, RN-348.07): o motivo da lista (tipo DESBLOQUEIO do cadastro) so cabe onde a decisao libera saldo — Aceitar ou Aceitar sob
+// desvio numa NC aberta automaticamente pela inspecao. Nas outras o servidor recusa o motivo_id (RN-348.03), entao o campo nem aparece.
+const DECISOES_QUE_LIBERAM = ['ACEITAR', 'ACEITAR_SOB_DESVIO'];
+const liberaPorInspecao = (nc) => nc?.origem === 'INSPECAO' && Boolean(nc?.aberto_automaticamente);
 
 // Etapa 69 — as mesmas sugestões da tela de Sobras (`SobrasAlmoxarifado.js`), em datalist: a
 // classificação é texto livre no servidor, a lista só poupa digitação.
@@ -280,6 +285,7 @@ const NaoConformidadesAlmoxarifado = () => {
 
   const [decisaoTarget, setDecisaoTarget] = useState(null);
   const [decisaoForm, setDecisaoForm] = useState(FORM_DECISAO_VAZIO);
+  const [motivosDaLista, setMotivosDaLista] = useState([]);
   const [salvando, setSalvando] = useState(false);
 
   const [execucaoTarget, setExecucaoTarget] = useState(null);
@@ -330,7 +336,17 @@ const NaoConformidadesAlmoxarifado = () => {
   const abrirDecisao = (nc) => {
     setDecisaoTarget(nc);
     setDecisaoForm(FORM_DECISAO_VAZIO);
+    // Etapa 348 (RN-348.07): os motivos do cadastro que servem a DESBLOQUEIO, só para a NC que pode liberar. Lista vazia ou busca que
+    // falha → sem o campo (o modal de antes). A justificativa continua obrigatória; este é só o complemento.
+    setMotivosDaLista([]);
+    if (!liberaPorInspecao(nc)) return;
+    api.get('/almoxarifado/motivos-movimentacao?tipo=DESBLOQUEIO')
+      .then((res) => setMotivosDaLista(Array.isArray(res.data) ? res.data : []))
+      .catch(() => setMotivosDaLista([]));
   };
+
+  const mostraMotivoDaLista = motivosDaLista.length > 0 && liberaPorInspecao(decisaoTarget)
+    && DECISOES_QUE_LIBERAM.includes(decisaoForm.decisao);
 
   const submeterDecisao = async () => {
     if (!decisaoForm.decisao) {
@@ -347,10 +363,10 @@ const NaoConformidadesAlmoxarifado = () => {
     }
     setSalvando(true);
     try {
-      const resp = await api.post(`${ROTA}/${decisaoTarget.id}/decidir`, {
-        decisao: decisaoForm.decisao,
-        justificativa: decisaoForm.justificativa.trim(),
-      });
+      const corpo = { decisao: decisaoForm.decisao, justificativa: decisaoForm.justificativa.trim() };
+      // Etapa 348: o id só vai com o campo visível (trocar para uma decisão que não libera esconde o campo e descarta a escolha).
+      if (mostraMotivoDaLista && decisaoForm.motivo_id) corpo.motivo_id = Number(decisaoForm.motivo_id);
+      const resp = await api.post(`${ROTA}/${decisaoTarget.id}/decidir`, corpo);
       // O QUE ACONTECEU COM O SALDO, dito na tela. Sem isto, decidir "aceito sob desvio" e ver a
       // linha virar DECIDIDA parece idêntico a decidir "devolver" — e foi exatamente esse silêncio
       // que criou o furo C57: a decisão que libera material e a que só marca intenção eram
@@ -1002,6 +1018,19 @@ const NaoConformidadesAlmoxarifado = () => {
                   {DECISOES.map((d) => <option key={d.valor} value={d.valor}>{d.rotulo}</option>)}
                 </select>
               </div>
+              {mostraMotivoDaLista && (
+                <div className="almox-field">
+                  <label className="almox-label" htmlFor="nc-motivo-lista">Motivo da lista (opcional)</label>
+                  <select id="nc-motivo-lista" className="almox-form-select" value={decisaoForm.motivo_id}
+                    onChange={(e) => setDecisaoForm((f) => ({ ...f, motivo_id: e.target.value }))}>
+                    <option value="">Nenhum</option>
+                    {motivosDaLista.map((m) => <option key={m.id} value={String(m.id)}>{m.nome}</option>)}
+                  </select>
+                  <small style={{ color: 'var(--gmp-text-light)', fontSize: '0.75rem' }}>
+                    Um dos motivos de desbloqueio cadastrados; fica no lançamento da liberação, com a justificativa como complemento.
+                  </small>
+                </div>
+              )}
               <div className="almox-field">
                 <label className="almox-label">Justificativa<span className="required">*</span></label>
                 <textarea
