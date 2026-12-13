@@ -240,9 +240,86 @@ async function resolverMotivoDoCadastro(db, params) {
   };
 }
 
+// ── Motivo da lista obrigatorio por tipo (Etapa 342, B1720 a B1723) ─────────────────────────────
+//
+// Uma chave so em `configuracoes_almoxarifado` (texto JSON, lista de tipos; nasce '[]' = desligado), gravada pela rota propria do
+// cadastro de motivos (`PUT /motivos-movimentacao/obrigatorios`, gate `configurar`). A conferencia (`exigirMotivoDaLista`) e chamada
+// SO pelas tres portas MANUAIS (v1, v2, /transferencias) e NUNCA pelo motor: requisicao, recebimento, inventario e estorno chamam
+// `registrarMovimentacao` direto e nao podem passar a ser recusados por uma regra de tela.
+
+const CHAVE_OBRIGATORIOS = 'motivo_cadastro_obrigatorio_tipos';
+const DESCRICAO_OBRIGATORIOS = 'Tipos de movimentacao em que a movimentacao manual exige o motivo da lista (JSON; [] = desligado)';
+
+const MSG_OBRIGATORIO = Object.freeze({
+  NAO_LISTA: 'tipos deve ser uma lista de tipos de movimentação',
+  exige: (tipo) => `Movimentação do tipo ${tipo} exige escolher o motivo da lista de motivos cadastrados`,
+  semMotivo: (tipo) => `Movimentação do tipo ${tipo} exige escolher o motivo da lista, mas não há motivo ativo para este tipo — `
+    + 'cadastre um em Configurações → Motivos de Movimentação',
+  pelaAba: `Configuração "${CHAVE_OBRIGATORIOS}" só pode ser alterada em Configurações → Motivos de Movimentação`,
+});
+
+/**
+ * Os tipos marcados. Falha ABERTA: chave ausente ou valor corrompido = nenhum tipo (as portas seguem como antes da 342) — a gravacao
+ * valida, entao so um UPDATE a mao chega aqui. Tipo que saiu de TIPOS_MOVIMENTO_ROTA tambem sai da lista.
+ */
+async function lerTiposObrigatorios(db) {
+  const linha = await dbGet(db, 'SELECT valor FROM configuracoes_almoxarifado WHERE chave = ?', [CHAVE_OBRIGATORIOS]);
+  if (!linha) return [];
+  try {
+    const lista = JSON.parse(linha.valor);
+    if (!Array.isArray(lista)) throw new Error('nao e lista');
+    return TIPOS_MOVIMENTO_ROTA.filter((t) => lista.includes(t));
+  } catch (e) {
+    console.error(`[almoxarifado] ${CHAVE_OBRIGATORIOS} ilegivel (${e.message}) — tratado como desligado`);
+    return [];
+  }
+}
+
+/** B1723: marcar um tipo sem motivo ativo e permitido (a tela avisa). Lista vazia desliga. Audita so quando muda. */
+async function salvarTiposObrigatorios(db, body, autor = {}) {
+  const bruto = body ? body.tipos : undefined;
+  if (!Array.isArray(bruto)) throw erro(400, MSG_OBRIGATORIO.NAO_LISTA);
+  const invalido = bruto.find((t) => !TIPOS_MOVIMENTO_ROTA.includes(t));
+  if (invalido !== undefined) throw erro(400, MSG.tipoInvalido(invalido));
+  const tipos = TIPOS_MOVIMENTO_ROTA.filter((t) => bruto.includes(t));
+  const linha = await dbGet(db, 'SELECT valor FROM configuracoes_almoxarifado WHERE chave = ?', [CHAVE_OBRIGATORIOS]);
+  const novo = JSON.stringify(tipos);
+  await dbRun(db, `INSERT INTO configuracoes_almoxarifado (chave, valor, descricao, updated_at, updated_by)
+    VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?)
+    ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor, updated_at = CURRENT_TIMESTAMP, updated_by = excluded.updated_by`,
+  [CHAVE_OBRIGATORIOS, novo, DESCRICAO_OBRIGATORIOS, autor.usuario_nome || null]);
+  const anterior = linha ? linha.valor : null;
+  if (anterior !== novo) {
+    await auditar(db, {
+      entidade: 'configuracao', entidade_id: null, acao: 'EDICAO', ...autor,
+      dados_anteriores: { [CHAVE_OBRIGATORIOS]: anterior }, dados_novos: { [CHAVE_OBRIGATORIOS]: novo },
+    }, 'motivo da lista obrigatorio');
+  }
+  return { tipos };
+}
+
+/**
+ * B1721: com o tipo marcado, o corpo da porta manual tem de trazer `motivo_id` (ausente ou `null` = sem). Com `motivo_id`, quem julga
+ * e o motor (as literais da Etapa 66). B1722: sem nenhum motivo ATIVO que sirva ao tipo, a literal diz para cadastrar.
+ */
+async function exigirMotivoDaLista(db, tipo, body) {
+  const temId = body && body.motivo_id !== undefined && body.motivo_id !== null;
+  if (temId) return;
+  const marcados = await lerTiposObrigatorios(db);
+  if (!marcados.includes(tipo)) return;
+  const ativos = await listarMotivos(db, { tipo });
+  throw erro(400, ativos.length ? MSG_OBRIGATORIO.exige(tipo) : MSG_OBRIGATORIO.semMotivo(tipo));
+}
+
 module.exports = {
   MSG,
   MSG_USO,
+  MSG_OBRIGATORIO,
+  CHAVE_OBRIGATORIOS,
+  DESCRICAO_OBRIGATORIOS,
+  lerTiposObrigatorios,
+  salvarTiposObrigatorios,
+  exigirMotivoDaLista,
   resolverMotivoDoCadastro,
   normalizarNome,
   listarMotivos,

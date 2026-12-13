@@ -25,6 +25,8 @@ const notificationQueueService = require('../services/almoxarifado/notificationQ
 const alertRegistry = require('../services/almoxarifado/alertRegistry');
 const requisitionReminderService = require('../services/almoxarifado/requisitionReminderService');
 const requisitionService = require('../services/almoxarifado/requisitionService');
+// Etapa 342 (B1721): a conferencia do motivo da lista obrigatorio na v1 (porta manual) e a chave recusada no PUT /configuracoes.
+const motivoMovimentacao = require('../services/almoxarifado/motivoMovimentacao');
 const { anexarPrateleirasDaBaixa } = require('../services/almoxarifado/prateleirasDaBaixa'); // Etapa 294 (B1698)
 const { anexarTipoDoOriginal, numeroPtBr, numeroPtBrFixo } = require('../services/almoxarifado/quantidadeDoMovimento'); // Etapa 300 (D (298) 2, D (299) 3, B1704)
 // Etapa 114 (C229): a requisicao com item de material inativo (envio do rascunho).
@@ -1468,6 +1470,13 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
 
     if (!['ENTRADA', 'SAIDA', 'AJUSTE', 'DEVOLUCAO'].includes(tipo)) {
       return res.status(400).json({ error: 'Tipo inválido. Use ENTRADA, SAIDA, AJUSTE ou DEVOLUCAO' });
+    }
+    // Etapa 342 (B1721, RN-342.02/.03): porta MANUAL — com o tipo marcado em Configuracoes → Motivos, sem `motivo_id` e 400. Antes da
+    // exigencia antiga de texto: a literal nova diz o que fazer (escolher da lista). Na rota, nunca no motor.
+    try {
+      await motivoMovimentacao.exigirMotivoDaLista(db, tipo, req.body);
+    } catch (e) {
+      return res.status(e.status || 500).json({ error: e.message });
     }
     if ((tipo === 'SAIDA' || tipo === 'AJUSTE') && !motivo && !comCadastro) {
       return res.status(400).json({ error: 'Motivo é obrigatório para saída e ajuste' });
@@ -3644,6 +3653,11 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
           return res.status(400).json({
             error: `Configuração "${chave}" só pode ser alterada em Configurações → Alertas de Estoque`,
           });
+        }
+        // Etapa 342 (B1720, RN-342.07): a lista do motivo obrigatorio tem rota propria (validacao de tipos, gate `configurar`).
+        // Aqui ela gravaria qualquer texto — e a regra falha aberta com valor ilegivel, desligando-a calada.
+        if (chave === motivoMovimentacao.CHAVE_OBRIGATORIOS) {
+          return res.status(400).json({ error: motivoMovimentacao.MSG_OBRIGATORIO.pelaAba });
         }
         if (CHAVES_BOOL.includes(chave) && !['0', '1'].includes(String(valor))) {
           return res.status(400).json({ error: `Configuração "${chave}" deve ser 0 ou 1` });

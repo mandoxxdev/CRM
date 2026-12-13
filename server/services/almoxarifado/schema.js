@@ -3213,6 +3213,10 @@ async function initSchemaUmaExecucao(db) {
     // retirada. SEMEADA pelo mesmo motivo das irmas (chave nao semeada e ineditavel pelo PUT /configuracoes); o prefixo
     // 'alerta_' ja a valida nos dois lados. Default 3 e palpite (letra B).
     ['alerta_retirada_parada_dias', '3', 'Dias com a requisicao liberada para retirada (caixa separada parada) para alertar'],
+    // Etapa 342 (B1720, RN-342.01): os tipos em que a movimentacao MANUAL exige o motivo da lista. Nasce '[]' = desligado (nada muda
+    // ate o administrador marcar). Gravada SO por PUT /motivos-movimentacao/obrigatorios (o PUT /configuracoes recusa a chave);
+    // a descricao repete motivoMovimentacao.DESCRICAO_OBRIGATORIOS (sem require: motivoMovimentacao ja requer este arquivo).
+    ['motivo_cadastro_obrigatorio_tipos', '[]', 'Tipos de movimentacao em que a movimentacao manual exige o motivo da lista (JSON; [] = desligado)'],
   ];
   for (const [chave, valor, desc] of configs) {
     await dbRun(db, 'INSERT OR IGNORE INTO configuracoes_almoxarifado (chave, valor, descricao) VALUES (?,?,?)', [chave, valor, desc]);

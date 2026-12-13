@@ -351,6 +351,21 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
     res.json(TIPOS_MOVIMENTO_ROTA);
   });
 
+  // Etapa 342 (B1720, RN-342.06): os tipos em que a movimentacao MANUAL exige o motivo da lista. Registradas ANTES de
+  // `PUT /motivos-movimentacao/:id` — depois dele o Express casava "obrigatorios" como id (medido: 404 "Motivo ... nao encontrado").
+  // GET aberto a quem usa o modulo (as telas de movimentacao precisam ler); PUT com o gate do cadastro de motivos.
+  app.get('/api/almoxarifado/motivos-movimentacao/obrigatorios', auth, async (req, res) => {
+    try {
+      res.json({ tipos: await motivoMovimentacaoService.lerTiposObrigatorios(db) });
+    } catch (e) { handleError(res, e); }
+  });
+
+  app.put('/api/almoxarifado/motivos-movimentacao/obrigatorios', auth, requirePermission('configurar'), async (req, res) => {
+    try {
+      res.json(await motivoMovimentacaoService.salvarTiposObrigatorios(db, req.body || {}, autorDe(req)));
+    } catch (e) { handleError(res, e); }
+  });
+
   app.post('/api/almoxarifado/motivos-movimentacao', auth, requirePermission('configurar'), async (req, res) => {
     try {
       res.status(201).json(await motivoMovimentacaoService.criarMotivo(db, req.body, autorDe(req)));
@@ -902,6 +917,8 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
       // `saidaPelaSerie` (Etapa 265, C545, RN-265.10): sem origem escolhida, a saida de material com serie baixa da prateleira de cada
       // serie quando o registro dela bate com o saldo (senao, como antes). So esta porta (a tela de Movimentacoes); a entrega tem a dela.
       // `avisaLoteVencido` (Etapa 269, B1641): a Entrada num lote existente vencido avisa sem a data digitada — so esta porta.
+      // Etapa 342 (B1721): porta MANUAL — o tipo marcado exige `motivo_id`. Na rota, nunca no motor.
+      await motivoMovimentacaoService.exigirMotivoDaLista(db, req.body.tipo, req.body);
       const result = await stockService.registrarMovimentacao(db, req.user, req.body,
         { exigeLote: true, exigeSerie: true, lotePelasSeries: true, confereLivreDoLote: true, saidaPelaSerie: true,
           avisaLoteVencido: true });
@@ -947,6 +964,8 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
       // valer TAMBEM nesta rota, senao ela vira um bypass da guarda da rota v2.
       // Etapa 265 (C76, RN-265.01): `exigeSerie` tambem — a transferencia de material com serie pede uma serie por unidade e muda a
       // prateleira de cada uma (sem isto esta rota seria o bypass da guarda da v2, a mesma razao do `exigeLote`).
+      // Etapa 342 (B1721): porta MANUAL — TRANSFERENCIA marcado exige `motivo_id` (o tipo e fixo, o do body nao conta).
+      await motivoMovimentacaoService.exigirMotivoDaLista(db, 'TRANSFERENCIA', req.body);
       const result = await stockService.registrarMovimentacao(db, req.user,
         { ...req.body, tipo: 'TRANSFERENCIA' }, { exigeLote: true, exigeSerie: true });
       res.status(201).json(result);
