@@ -1,5 +1,10 @@
 # 01 — Cadastros de Materiais
 
+> **+ Etapa 342 (2026-12-12, `70e5cd0b`, `a7879f44`; B1720 a B1723): a escolha do motivo da lista pode ficar obrigatória por tipo — configurável na
+> aba Motivos de Movimentação, desligada por padrão, conferida só nas três portas manuais (v1, v2, `/transferencias`) e nunca no motor.** 1ª parte
+> do item *"tornar obrigatório escolher do cadastro"*; o status não muda (🟡: falta esconder o *"Outro (digitar)"* do tipo obrigatório nas telas, e
+> o de antes).
+
 > **+ Etapa 341 (2026-12-12, `d1db8209`, `69eb8943`, `a27173da`; B1718, B1719): a entrada e a saída rápidas da tela de Materiais oferecem o motivo do cadastro, e a rota antiga (`POST /movimentacoes`) passa o `motivo_id` ao motor — a parte "v1/modal rápido" do item dos motivos.** O status não muda (🟡: falta o de antes).
 
 > **+ Etapa 340 (2026-12-12, `03e35692`; B1716, B1717): o relatório *Movimentações por motivo* — o item "movimentações por motivo" do checklist dos motivos (que estava incompleto: ajustes e perdas já tinham relatório).** O status não muda (🟡: falta o de antes — os itens 24 a 26 da estimativa de 18/11 e os abertos da spec).
@@ -132,7 +137,13 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
   tela de movimentação + justificativa no livro/extrato `139dda2`, relatório "Histórico de movimentações" com colunas
   Motivo/Justificativa e filtro por motivo `1998227`, integração ponta a ponta `f6c9979`, revisão adversarial
   `40dd180`. **Escopo:** o cadastro **acompanha** o texto livre (B261). **Ficou de fora, de propósito:**
-  - [ ] tornar obrigatório escolher do cadastro (por tipo, configurável) — depende de o cadastro estar em uso;
+  - [ ] tornar obrigatório escolher do cadastro (por tipo, configurável) — **1ª parte feita na Etapa 342 (2026-12-12)**: a regra e a
+    configuração. [x] chave `motivo_cadastro_obrigatorio_tipos` (JSON, nasce `'[]'`), `GET/PUT /motivos-movimentacao/obrigatorios` (GET `auth`,
+    PUT `configurar`, auditoria) e o `PUT /configuracoes` recusando a chave — `70e5cd0b` (B1720); [x] as três portas manuais recusam o tipo
+    marcado sem `motivo_id` (duas literais: com e sem motivo ativo para o tipo), o motor não confere — `70e5cd0b` (B1721, B1722); [x] o bloco
+    *"Escolha da lista obrigatória"* na aba Motivos de Movimentação — `a7879f44` (B1723). **[ ] Falta (por isso o item segue aberto):** a Nova
+    Movimentação e a janela rápida de Materiais esconderem o *"Outro (digitar)"* do tipo obrigatório (hoje a recusa vem ao registrar) — a
+    próxima etapa (plano da 342, "Próxima tarefa detalhada");
   - [x] motivo do cadastro na v1 (`POST /movimentacoes`, movimentação rápida da tela de Materiais) — **feito na Etapa 341 (2026-12-12,
     `d1db8209` a rota, `a27173da` a janela)**: a v1 passa o `motivo_id` ao motor com a régua da v2 (texto + id juntos = 400 "os dois", B1718;
     a resposta diz o motivo gravado, B1719) e a janela rápida oferece a lista do tipo + "Outro (digitar)" + complemento. Os quatro tipos da v1
@@ -178,6 +189,7 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
 | Soft delete não some com histórico de movimentações | regra pré-existente; **sem teste de API dedicado** nesta etapa |
 | Motivo de movimentação: nome único (maiúsculas, acento, espaços e invisíveis), tipos válidos, gate `configurar`, desativar não apaga (Etapa 66) | `motivosMovimentacaoCrud.api.test.js` (18 cenários) |
 | Movimentação com `motivo_id`: grava nome da época + id; 5 recusas literais nas três portas (v2, `/transferencias`, serviço); v1 ignora (Etapa 66) | `motivosMovimentacaoUso.api.test.js` (11 cenários) |
+| Motivo da lista obrigatório por tipo: desligado por padrão, a configuração (gate, recusas, ordem, auditoria, valor corrompido falha aberto), as três portas manuais recusam o tipo marcado sem `motivo_id`, o motor e o estorno não, o `PUT /configuracoes` recusa a chave (Etapa 342) | `motivoDaListaObrigatorio.api.test.js` (8 cenários) |
 | Ponta a ponta pela rota: cadastrar → listar por tipo → movimentar → livro/extrato → relatório filtrado → renomear não reescreve → desativar recusa → estorno fora do filtro (Etapa 66) | `motivosMovimentacaoIntegracao.api.test.js` (8 cenários) |
 | Histórico de movimentações: colunas Motivo/Justificativa e filtro por `motivo_id` (por id, não por texto) (Etapa 66) | `relatorioMotivoMovimentacao.api.test.js` (5 cenários) |
 

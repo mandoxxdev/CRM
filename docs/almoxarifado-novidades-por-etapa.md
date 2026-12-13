@@ -11,7 +11,12 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-12):** **Etapa 341 fechada** (**a entrada e a saída rápidas da tela de Materiais oferecem o motivo da
+> **Onde o desenvolvimento está (2026-12-12):** **Etapa 342 fechada** (**a escolha do motivo da lista pode ficar obrigatória por tipo de
+> movimentação**: na aba *Motivos de Movimentação* de Configurações, o bloco *"Escolha da lista obrigatória"* marca os tipos; nesses tipos a
+> movimentação feita à mão com motivo digitado é recusada; vem desligada — feature 01, **1ª parte** do item; decisões **B1720** a **B1723**; limitação
+> **D (342)**; verificação **F (342)**; sem consulta antes do deploy). **Próxima:** fim do plano da 342 (a 2ª parte: as telas de movimentação
+> escondem o *"Outro (digitar)"* do tipo obrigatório).
+> Antes: **Etapa 341 fechada** (**a entrada e a saída rápidas da tela de Materiais oferecem o motivo da
 > lista, como a Nova Movimentação, e o motivo escolhido passa a contar no *Movimentações por motivo*** — feature 01, um dos itens dos motivos;
 > decisões **B1718** e **B1719**; limitação **D (341)**; verificação **F (341)**; sem consulta antes do deploy. O **C566**, que o plano da 340 dava
 > como candidato, **já estava resolvido** desde a Etapa 285 — o registro da spec 05 é que ficou aberto, corrigido). **Próxima:** fim do plano da 341.
@@ -16122,6 +16127,31 @@ que foi mandado (com o motivo da lista, o texto mandado é vazio — a resposta 
 `d1db8209`, `69eb8943`. *A primeira versão (`d1db8209`) punha o número do motivo vazio em toda resposta; a suíte completa pegou — um teste da
 Etapa 202 congela as chaves da resposta para quem integra — e a `69eb8943` só o acrescenta quando o motivo da lista foi usado.*
 
+**B1720 (NOVA, da Etapa 342; decisão do agente) — a escolha da lista obrigatória é gravada na aba Motivos de Movimentação, por quem cadastra
+motivos.** Os tipos marcados ficam numa configuração só (nasce vazia = desligada), lida por qualquer pessoa do módulo e gravada por quem tem a
+permissão de configurar (a mesma do cadastro de motivos), com registro na auditoria. A tela **Configurações Gerais** não a grava: quem tentar por
+ela (pela API) recebe *"Configuração "motivo_cadastro_obrigatorio_tipos" só pode ser alterada em Configurações → Motivos de Movimentação"*.
+**Descartado:** gravar pelas Configurações Gerais (como o plano da 341 sugeria) — lá só o administrador do almoxarifado lê, e as telas de
+movimentação, que o almoxarife abre, não conseguiriam saber a regra; e seriam duas portas com duas conferências para a mesma lista.
+**Reversível.** `70e5cd0b`; a aba, `a7879f44`.
+
+**B1721 (NOVA, da Etapa 342; decisão do agente) — "obrigatório" vale só para as movimentações feitas à mão.** Com o tipo marcado, a Nova
+Movimentação, a entrada e a saída rápidas de Materiais e a transferência sem motivo da lista são recusadas com *"Movimentação do tipo ⟨TIPO⟩ exige
+escolher o motivo da lista de motivos cadastrados"* (mesmo com texto digitado; na saída e no ajuste rápidos, antes da recusa antiga *"Motivo é
+obrigatório para saída e ajuste"*). Requisição, recebimento, inventário, estorno, devolução e as demais movimentações que o sistema faz sozinho **não
+mudam** — elas não têm onde escolher motivo, e recusá-las pararia o almoxarifado. **Descartado:** conferir no estoque (valeria para todas as
+movimentações). **Reversível.** `70e5cd0b`.
+
+**B1722 (NOVA, da Etapa 342; decisão do agente) — tipo marcado sem nenhum motivo ativo continua obrigatório.** A movimentação feita à mão desse tipo
+fica recusada com *"Movimentação do tipo ⟨TIPO⟩ exige escolher o motivo da lista, mas não há motivo ativo para este tipo — cadastre um em
+Configurações → Motivos de Movimentação"* até alguém cadastrar ou reativar um motivo. **Descartado:** soltar a exigência quando a lista do tipo está
+vazia (a regra ligada pelo administrador deixaria de valer sem ninguém ver). **Reversível** (uma condição). `70e5cd0b`.
+
+**B1723 (NOVA, da Etapa 342; decisão do agente) — dá para marcar um tipo que ainda não tem motivo.** A gravação aceita; o bloco da aba avisa
+*"⟨TIPO⟩: sem motivo ativo — a movimentação feita à mão deste tipo fica recusada até um motivo ser cadastrado."* **Descartado:** recusar a gravação
+(obrigaria a cadastrar antes de marcar, e desativar o último motivo depois cairia no mesmo caso de qualquer jeito). **Reversível.** `70e5cd0b`,
+`a7879f44`.
+
 **B1715 (NOVA, da Etapa 338 do Compras; decisão do agente) — o recebimento pelo pedido avisa quando o item foi comprado numa unidade
 diferente da do estoque.** Mexe só na leitura: a rota de itens do pedido no recebimento (`GET /recebimentos-aux/pedidos-compra/:id/itens`,
 só `auth`, como antes) passa a devolver `unidade_compra`, `peso_total`, `unidade_estoque` (a do material agora) e `unidade_difere`, e a
@@ -23046,8 +23076,11 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   (**F (340)**). *(O item 3 diminuiu na Etapa 341: a entrada e a saída rápidas da tela de Materiais passam a ter o motivo da lista — **B1718**.)*
 - **(341) O motivo da lista na movimentação rápida, o que ficou de fora.** (1) Bloqueio e desbloqueio, inventário, estorno, não conformidade e
   devolução continuam com motivo de texto (cada um tem tela e regra próprias; não foram tocados nesta etapa). (2) Escolher da lista continua **opcional** em
-  toda tela (o *"Outro (digitar)"* fica). (3) As movimentações rápidas antigas, de texto, não são convertidas para o cadastro. (4) Nenhum clique foi
+  toda tela (o *"Outro (digitar)"* fica). *(Desde a Etapa 342 pode ficar obrigatório por tipo, configurável — **B1721**.)* (3) As movimentações rápidas antigas, de texto, não são convertidas para o cadastro. (4) Nenhum clique foi
   dado (**F (341)**).
+- **(342) A escolha da lista obrigatória, o que ficou de fora.** (1) **As telas de movimentação ainda mostram *"Outro (digitar)"* no tipo
+  obrigatório**: quem digita recebe a recusa e escolhe da lista; esconder a opção é a 2ª parte (a próxima etapa). (2) Bloqueio, inventário, estorno, não
+  conformidade, devolução e as movimentações automáticas não entram na regra (**B1721**). (3) Nenhum clique foi dado (**F (342)**).
 - **(326) A série de lote esvaziado na mesma entrega, o que ficou de fora.** (1) A janela só conta os itens acima que saem pelo lote das séries no
   automático: o item acima com **Sai de** numa prateleira escolhida, ou com a parte da separação (que sai da prateleira da separação), não apaga a
   série no item de baixo — a entrega continua recusando antes de tirar qualquer peça, como antes. Não medido quantas vezes isso acontece. (2) A
@@ -25032,6 +25065,12 @@ salvar, recarregar (a nova aparece 5.25, depois da seção de preço, e a consid
   painel, a opção de lote, a sugestão de destino, a janela do estorno e o aviso *"reaberto: faltam"* da tela Movimentações. Suítes medidas: tela
   **285 suítes / 3597 testes**, build sem aviso; o servidor não mudou (o teste que lê a régua da tela no servidor, 8/0). Vale 5 minutos: o roteiro
   da Etapa 298 no guia.
+
+**(342) Nenhum clique foi dado.** A regra foi provada pela rota (desligada por padrão; a gravação com permissão, recusas, ordem e auditoria; as três
+portas manuais recusando o tipo marcado sem motivo da lista, com as duas mensagens; o estoque e o estorno sem a regra; a recusa nas configurações gerais;
+o valor ilegível tratado como desligado) e o bloco da aba pelo teste da tela (resumo, aviso *"sem motivo ativo"*, **Alterar** só com permissão, o que é
+gravado, a mensagem do servidor, a leitura que falha). Suítes medidas: servidor **752/754** arquivos (os 2 de Propostas que já falhavam), almoxarifado
+**44/0**, tela **304 suítes / 3867 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 342 no guia.
 
 **(341) Nenhum clique foi dado, e a suíte inteira da tela não terminou** (a rodada foi interrompida por falta de memória da
 máquina; rodados só os arquivos da tela de Materiais e dos motivos — ver o plano da 341). A janela foi provada pelo teste da tela (a lista do tipo, o *"Outro (digitar)"*, o complemento, a troca de tipo, a
@@ -48998,6 +49037,53 @@ motivo digitado (motivo), não os dois"*.
 - As movimentações rápidas antigas, de texto, não são convertidas — **D (341)** 3.
 - Nenhum clique foi dado — **F (341)**.
 
+## Etapa 342 — A escolha do motivo da lista pode ficar obrigatória, por tipo (2026-12-12)
+
+Escolhida pelo fim do plano da Etapa 341. Desde a 341 as duas telas que movimentam à mão — a **Nova Movimentação** e a **entrada/saída rápida** de
+Materiais — oferecem a lista de motivos, mas escolher dela era sempre opcional: qualquer texto passava, e o que é digitado não entra no relatório
+*Movimentações por motivo*. Agora o administrador pode marcar, na aba **Motivos de Movimentação** de Configurações, os tipos de movimentação em que
+o motivo **tem de** vir da lista. Vem **desligado**: nada muda até alguém marcar. É a **1ª parte**: nesta etapa quem decide é o sistema (recusa o
+digitado); esconder o *"Outro (digitar)"* das telas no tipo obrigatório fica para a próxima. Decisões do agente: **B1720** a **B1723**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Escolher o motivo da lista era sempre opcional | Na aba *Motivos de Movimentação*, o bloco *"Escolha da lista obrigatória"* marca os tipos em que é obrigatório (vem desligado) |
+| Movimentação à mão com motivo digitado: sempre aceita | No tipo marcado: *"Movimentação do tipo SAIDA exige escolher o motivo da lista de motivos cadastrados"*; nada sai do estoque |
+| — | Tipo marcado sem motivo ativo: a recusa diz para cadastrar um, e a aba avisa *"SAIDA: sem motivo ativo — …"* |
+| — | Requisição, recebimento, inventário, estorno e as movimentações automáticas continuam iguais |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. Em **Almoxarifado → Configurações → aba "Motivos de Movimentação"**, tenha o motivo *Consumo na manutenção* valendo
+para **SAIDA**. Tenha um material sem lote e sem série, com saldo.
+
+**1. Vem desligado (RN-342.01).** Na aba, o bloco *"Escolha da lista obrigatória"* diz *"Desligada: em todos os tipos o motivo pode ser escolhido da
+lista ou digitado."*. Uma saída rápida com *"Outro (digitar)"* passa, como antes.
+
+**2. Ligar (RN-342.08).** No bloco, **Alterar** → marque **SAIDA** e **AJUSTE** → **Salvar obrigatórios** → *"Escolha da lista obrigatória salva"*. O
+bloco passa a dizer *"Obrigatória nas movimentações feitas à mão de: SAIDA, AJUSTE. Nesses tipos o motivo digitado é recusado."*. Se não houver
+motivo ativo para AJUSTE, aparece também *"AJUSTE: sem motivo ativo — a movimentação feita à mão deste tipo fica recusada até um motivo ser
+cadastrado."*.
+
+**3. A recusa (RN-342.02).** **Materiais → Saída rápida**, *"Outro (digitar)"*, digite *Uso interno* → **Registrar** → *"Movimentação do tipo SAIDA
+exige escolher o motivo da lista de motivos cadastrados"*; o saldo não muda. Escolha *Consumo na manutenção* → **Registrar** → *"Saída
+registrada!"*. O mesmo vale na **Nova Movimentação** (tipo Saída) e na transferência, se marcada.
+
+**4. Tipo sem motivo (RN-342.03).** Com AJUSTE marcado e nenhum motivo ativo para ajuste, um ajuste rápido → *"Movimentação do tipo AJUSTE exige
+escolher o motivo da lista, mas não há motivo ativo para este tipo — cadastre um em Configurações → Motivos de Movimentação"*.
+
+**5. O que não muda (RN-342.05).** Com SAIDA marcado, entregue uma requisição ou estorne uma saída: passa como antes.
+
+**6. Quem pode (RN-342.06).** Sem a permissão de configurar (por exemplo, o almoxarife), o bloco mostra o resumo e não mostra **Alterar**.
+
+### O que esta etapa NÃO cobre
+
+- As telas ainda mostram *"Outro (digitar)"* no tipo obrigatório (a recusa vem ao registrar) — **D (342)** 1, a próxima etapa.
+- Bloqueio, inventário, estorno, não conformidade, devolução e as movimentações automáticas — **D (342)** 2.
+- Nenhum clique foi dado — **F (342)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -49005,6 +49091,11 @@ motivo digitado (motivo), não os dois"*.
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 342 entregue (2026-12-12):** **a escolha do motivo da lista pode ficar obrigatória por tipo de movimentação** (bloco *"Escolha da lista
+  obrigatória"* na aba *Motivos de Movimentação*; desligado por padrão; vale só para as movimentações feitas à mão) — feature 01, 1ª parte do item
+  *"tornar obrigatório escolher do cadastro"*. Commits `7fa3dd67` (estimativa), `70e5cd0b` (a regra), `a7879f44` (a aba) e o fechamento. **O que é
+  seu:** a **B1720** a **B1723** (reversíveis); a limitação **(342)** em D e a verificação **(342)** em F. Sem consulta antes do deploy. **Próxima:** fim
+  do plano da 342 (as telas escondem o *"Outro (digitar)"* do tipo obrigatório).
 - **Etapa 341 entregue (2026-12-12):** **a entrada e a saída rápidas da tela de Materiais oferecem o motivo da lista** (com *"Outro (digitar)"* e
   complemento), e o motivo escolhido conta no *Movimentações por motivo* (feature 01, o item *"motivo do cadastro na v1"* dos motivos da Etapa 66).
   O **C566**, candidato do plano da 340, já estava resolvido desde a 285 (o registro da spec 05 foi corrigido). Commits `f816b9bb` (estimativa),

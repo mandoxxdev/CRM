@@ -5,7 +5,12 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-12 (Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-12 (Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 09/12 em andamento)
+>
+> **12/12/2026: Etapa 342 — o motivo da lista pode ficar obrigatório, por tipo.** Em **Almoxarifado → Configurações → aba "Motivos de
+> Movimentação"**, o bloco *"Escolha da lista obrigatória"* marca os tipos em que a movimentação feita à mão tem de usar um motivo da lista (vem
+> desligado); nesses tipos o motivo digitado é recusado ao registrar. É a 1ª parte: as telas ainda mostram *"Outro (digitar)"*. Roteiro na seção
+> "Etapa 342" abaixo; regras no documento de novidades (Etapa 342, B1720 a B1723); manual 6.4b. **Próxima:** fim do plano da 342.
 >
 > **12/12/2026: Etapa 341 — o motivo da lista na entrada e saída rápidas de Materiais.** Em **Almoxarifado → Materiais**, os botões de entrada e
 > saída rápidas da linha passam a oferecer a lista de motivos do tipo (com *"Outro (digitar)"* e um complemento opcional), como a Nova
@@ -7826,6 +7831,37 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 342 — O motivo da lista pode ficar obrigatório, por tipo (ENTREGUE — 2026-12-12)
+
+**Em uma frase:** na aba **Motivos de Movimentação** de Configurações, o administrador marca os tipos de movimentação em que o motivo **tem de** vir
+da lista; nesses tipos, a movimentação feita à mão com motivo digitado é recusada. Vem desligado.
+
+| Antes | Agora |
+|---|---|
+| Escolher da lista era sempre opcional | Bloco *"Escolha da lista obrigatória"* na aba Motivos de Movimentação (vem *"Desligada"*) |
+| Motivo digitado sempre aceito | No tipo marcado: *"Movimentação do tipo SAIDA exige escolher o motivo da lista de motivos cadastrados"* |
+| — | Tipo marcado sem motivo ativo: a aba avisa e a recusa manda cadastrar um |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Entre como **administrador**. **Almoxarifado → Configurações → aba "Motivos de Movimentação"**. **Confira:** o bloco *"Escolha da lista
+   obrigatória"* diz *"Desligada: em todos os tipos o motivo pode ser escolhido da lista ou digitado."*. Tenha o motivo *Consumo na manutenção*
+   valendo para **SAIDA** e um material sem lote e sem série, com saldo.
+2. No bloco, **Alterar** → marque **SAIDA** e **AJUSTE** → **Salvar obrigatórios** → *"Escolha da lista obrigatória salva"*. **Confira:** *"Obrigatória
+   nas movimentações feitas à mão de: SAIDA, AJUSTE. …"* e, se não houver motivo ativo para ajuste, *"AJUSTE: sem motivo ativo — …"*.
+3. **Almoxarifado → Materiais**, **Saída rápida** do material → *"Outro (digitar)"*, *Uso interno*, quantidade 1 → **Registrar** → *"Movimentação do tipo
+   SAIDA exige escolher o motivo da lista de motivos cadastrados"*; o saldo não muda.
+4. Na mesma janela, escolha *Consumo na manutenção* → **Registrar** → *"Saída registrada!"*.
+5. **Movimentações → Nova Movimentação**, tipo **Saída**, *"Outro (digitar)"* → **Registrar** → a mesma recusa.
+6. **Ajuste rápido** do material (sem motivo ativo para ajuste) → *"Movimentação do tipo AJUSTE exige escolher o motivo da lista, mas não há motivo ativo
+   para este tipo — cadastre um em Configurações → Motivos de Movimentação"*.
+7. **Entrada rápida** com texto → passa (ENTRADA não está marcada).
+8. Volte ao bloco, **Alterar**, desmarque tudo → **Salvar obrigatórios** → *"Desligada: …"*; o passo 3 volta a passar.
+
+**O que a etapa não cobre:** as telas ainda mostram *"Outro (digitar)"* no tipo obrigatório (a recusa vem ao registrar — a próxima etapa);
+bloqueio, inventário, estorno, não conformidade, devolução e as movimentações automáticas não entram na regra — limitação **D (342)** do documento
+de novidades.
 
 ## Etapa 341 — O motivo da lista na entrada e saída rápidas de Materiais (ENTREGUE — 2026-12-12)
 

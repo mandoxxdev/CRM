@@ -2109,8 +2109,8 @@ O raciocínio é uniforme: **todo movimento que muda a resposta à pergunta "ond
 ### 6.4b Motivos cadastrados — escolher o porquê de uma lista
 
 Para que o porquê de ajustes, perdas e saídas possa ser contado ("quanto saiu por avaria este mês?"), a empresa mantém
-uma **lista de motivos de movimentação**. Escolher da lista **não é obrigatório**: o motivo digitado continua aceito
-em todo lugar.
+uma **lista de motivos de movimentação**. Escolher da lista é **opcional por padrão** — o motivo digitado é aceito em todo
+lugar —, e o administrador pode torná-la **obrigatória** em tipos escolhidos (ver *Escolha da lista obrigatória*, abaixo).
 
 **O cadastro.** Em **Almoxarifado → Configurações → aba "Motivos de Movimentação"**, quem tem perfil **Administrador**
 do módulo cria (**Novo Motivo**), edita, desativa e reativa motivos. Cada motivo tem um **nome** e os **tipos de
@@ -2166,6 +2166,30 @@ dois"* da tabela acima.
 Escolhem da lista a **Nova Movimentação**, a janela rápida de **Materiais** e, pela API, a transferência. O bloqueio e o
 desbloqueio, o inventário, o estorno, a não conformidade e a devolução continuam com o motivo digitado — ou com o texto
 que o próprio processo grava.
+
+**Escolha da lista obrigatória.** No alto da mesma aba, o bloco **"Escolha da lista obrigatória"** diz em que tipos de
+movimentação o motivo **tem de** vir da lista: *"Desligada: em todos os tipos o motivo pode ser escolhido da lista ou
+digitado."* (como vem) ou *"Obrigatória nas movimentações feitas à mão de: ⟨tipos⟩. Nesses tipos o motivo digitado é
+recusado."*. Quem tem perfil **Administrador** do módulo clica **Alterar**, marca os tipos (os mesmos de **"Vale para os
+tipos"**; desmarcar todos desliga) e **Salvar obrigatórios** (*"Escolha da lista obrigatória salva"*); os demais veem só o
+resumo. Um tipo marcado que não tem nenhum motivo **ativo** valendo para ele aparece com o aviso *"⟨tipo⟩: sem motivo ativo
+— a movimentação feita à mão deste tipo fica recusada até um motivo ser cadastrado."* — marcar é permitido, e a recusa vale
+até alguém cadastrar ou reativar um motivo. A mudança fica na auditoria (configuração).
+
+A regra vale **só para as movimentações feitas à mão**: a **Nova Movimentação**, a janela de **entrada e saída rápidas** de
+**Materiais** e a transferência. Nelas, com o tipo marcado e sem motivo da lista, o registro é recusado — mesmo com texto
+digitado em *"Outro (digitar)"*, que a tela ainda oferece — e nada muda no estoque:
+
+| Situação (tipo marcado) | Mensagem |
+|---|---|
+| Sem motivo da lista | *"Movimentação do tipo ⟨tipo⟩ exige escolher o motivo da lista de motivos cadastrados"* |
+| …e não há motivo ativo para o tipo | *"Movimentação do tipo ⟨tipo⟩ exige escolher o motivo da lista, mas não há motivo ativo para este tipo — cadastre um em Configurações → Motivos de Movimentação"* |
+
+Na janela rápida, essa conferência vem **antes** da exigência de motivo da Saída e do Ajuste. Com o motivo da lista, valem as
+recusas da tabela anterior. As movimentações que o próprio sistema faz — entrega de requisição, recebimento, inventário,
+estorno, devolução, não conformidade e as demais — **não** passam por esta regra. A lista é gravada só por esta aba: a
+gravação pelas configurações gerais é recusada com *"Configuração "motivo_cadastro_obrigatorio_tipos" só pode ser alterada em
+Configurações → Motivos de Movimentação"*.
 
 **Onde contar.** O relatório **Movimentações por motivo** (21d) conta, por motivo da lista e por tipo, quantas
 movimentações houve; **Ajustes por motivo** e **Perdas por motivo** abrem os ajustes e as perdas (estas com valor), e o
