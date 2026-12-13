@@ -46,6 +46,7 @@ const nonConformityService = require('./nonConformityService');
 // Etapa 91 (T2, D1/B419): a trava por material (modulo sem nenhum `require` — sem ciclo). Pelo OBJETO
 // do modulo: os testes espiam `trava.comLockDoMaterial`.
 const trava = require('./travaPorMaterial');
+const motivoMovimentacao = require('./motivoMovimentacao'); // Etapa 345: o motivo do cadastro no bloqueio avulso
 // Etapa 134 (C36): a linha da decisao na Auditoria (pelo objeto, como as outras chamadas novas — ver routes/almoxarifado.js).
 const audit = require('./audit');
 
@@ -499,8 +500,12 @@ function quantidadePositiva(valor, acao) {
 }
 
 async function bloquearMaterial(db, user, materialId, data = {}) {
-  const { justificativa } = data;
   const quantidade = quantidadePositiva(data.quantidade, 'bloqueio');
+  // Etapa 345 (B1732, RN-345.03/.04): o motivo do cadastro e julgado AQUI, antes do motor e da trava (as literais da Etapa 66). O
+  // `motivo` do livro continua "Bloqueio avulso"; a justificativa vira "Nome" ou "Nome — complemento" e o id vai ao motor pelo 4o
+  // argumento (nunca nos params: o motor o resolveria de novo e trocaria o `motivo` pelo nome). Sem motivo_id, como antes (RN-345.05).
+  const doCadastro = await motivoMovimentacao.resolverMotivoDoBloqueio(db, data);
+  const justificativa = doCadastro ? doCadastro.justificativa : data.justificativa;
   if (!justificativa) {
     throw Object.assign(new Error('Justificativa é obrigatória para bloqueio'), { status: 400 });
   }
@@ -514,7 +519,7 @@ async function bloquearMaterial(db, user, materialId, data = {}) {
   await registrarMovimentacao(db, user, {
     material_id: materialId, tipo: 'BLOQUEIO', quantidade, justificativa,
     motivo: 'Bloqueio avulso', lote_id: loteId,
-  }, { bloqueioAvulso: true });
+  }, { bloqueioAvulso: true, ...(doCadastro ? { motivoIdDoCadastro: doCadastro.motivoId } : {}) });
   return { success: true };
 }
 

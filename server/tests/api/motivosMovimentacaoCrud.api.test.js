@@ -263,13 +263,14 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
     assert.deepStrictEqual(nomes, [`ab Ordem${s}`, `Éa Ordem${s}`, `zz Ordem${s}`]);
   });
 
-  // Etapa 344 (B1727, RN-344.01): os 15 da rota generica + ESTORNO por ultimo (16). SUCATA continua fora.
-  await test('(14) GET /tipos devolve os 15 tipos da rota generica e o ESTORNO (fonte unica para a tela)', async () => {
+  // Etapa 344 (B1727, RN-344.01): os 15 da rota generica + ESTORNO (16). Etapa 345 (B1731, RN-345.01): + BLOQUEIO por ultimo (17).
+  // SUCATA continua fora.
+  await test('(14) GET /tipos devolve os 15 tipos da rota generica, o ESTORNO e o BLOQUEIO (fonte unica para a tela)', async () => {
     const r = await request(app).get(`${URL}/tipos`);
     assert.strictEqual(r.status, 200, `${r.status} ${JSON.stringify(r.body)}`);
     const { TIPOS_MOVIMENTO_ROTA } = require('../../services/almoxarifado/schemas');
-    assert.deepStrictEqual(r.body, [...TIPOS_MOVIMENTO_ROTA, 'ESTORNO']);
-    assert.strictEqual(r.body.length, 16);
+    assert.deepStrictEqual(r.body, [...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO']);
+    assert.strictEqual(r.body.length, 17);
     assert.ok(r.body.includes('ESTORNO') && !r.body.includes('SUCATA'));
   });
 

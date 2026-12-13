@@ -29,8 +29,9 @@ const { TIPOS_MOVIMENTO } = require('./schema');
 const TABELA = 'motivos_movimentacao_almoxarifado';
 
 // Etapa 344 (B1727, RN-344.01): os tipos a que um motivo pode servir — os da rota generica e o ESTORNO (a janela de estorno usa a
-// lista). A ESCOLHA DA LISTA OBRIGATORIA continua so com TIPOS_MOVIMENTO_ROTA (B1728): o estorno fica fora dela nesta fatia.
-const TIPOS_DE_MOTIVO = Object.freeze([...TIPOS_MOVIMENTO_ROTA, 'ESTORNO']);
+// lista). Etapa 345 (B1731, RN-345.01): e o BLOQUEIO (a janela Bloquear material da tela de Inspecoes). A ESCOLHA DA LISTA
+// OBRIGATORIA continua so com TIPOS_MOVIMENTO_ROTA (B1728, B1731): o estorno e o bloqueio ficam fora dela.
+const TIPOS_DE_MOTIVO = Object.freeze([...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO']);
 
 const MSG = Object.freeze({
   NOME_OBRIGATORIO: 'Nome é obrigatório',
@@ -261,6 +262,18 @@ async function resolverMotivoDoEstorno(db, body) {
   return { motivo: texto, motivoId: motivo.id };
 }
 
+/**
+ * Etapa 345 (B1732, RN-345.03/.04): o motivo do cadastro no bloqueio AVULSO. Chamado por `inspectionService.bloquearMaterial`,
+ * ANTES do motor — fora da trava por material. Devolve `null` sem `motivo_id` (ausente ou null: o bloqueio de antes, RN-345.05);
+ * com ele, o id e a justificativa "Nome" ou "Nome — complemento". O `motivo` do livro continua "Bloqueio avulso" (o servico o fixa).
+ */
+async function resolverMotivoDoBloqueio(db, body) {
+  const b = body || {};
+  if (b.motivo_id === undefined || b.motivo_id === null) return null;
+  const { motivo, texto } = await validarMotivoDoTipo(db, b, 'BLOQUEIO');
+  return { justificativa: texto, motivoId: motivo.id };
+}
+
 // ── Motivo da lista obrigatorio por tipo (Etapa 342, B1720 a B1723) ─────────────────────────────
 //
 // Uma chave so em `configuracoes_almoxarifado` (texto JSON, lista de tipos; nasce '[]' = desligado), gravada pela rota propria do
@@ -335,6 +348,7 @@ async function exigirMotivoDaLista(db, tipo, body) {
 module.exports = {
   TIPOS_DE_MOTIVO,
   resolverMotivoDoEstorno,
+  resolverMotivoDoBloqueio,
   MSG,
   MSG_USO,
   MSG_OBRIGATORIO,

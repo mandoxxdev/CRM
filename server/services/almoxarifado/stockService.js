@@ -1489,6 +1489,11 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
   // nao serve ao tipo) sai antes de tocar em estoque. Tipo invalido passa intocado e e recusado
   // logo abaixo com a mensagem de hoje. Ver services/almoxarifado/motivoMovimentacao.js.
   params = await motivoMovimentacao.resolverMotivoDoCadastro(db, params);
+  // Etapa 345 (B1732): o bloqueio avulso julga o motivo do cadastro ANTES do motor e manda so o id, pelo 4o argumento (nunca do
+  // body), para o livro — sem reescrever o `motivo` ("Bloqueio avulso"). So entra quando os params nao trouxeram `motivo_id`.
+  if (params && !params.motivo_id && Number.isInteger(opcoes.motivoIdDoCadastro) && opcoes.motivoIdDoCadastro > 0) {
+    params = { ...params, motivo_id: opcoes.motivoIdDoCadastro };
+  }
   const {
     material_id, tipo, quantidade: quantidadeCrua, motivo, motivo_id, referencia, observacoes,
     localizacao_origem_id, localizacao_destino_id, lote, lote_id, projeto_id, os_id, cliente_id,

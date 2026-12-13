@@ -70,12 +70,13 @@ const URL_MOT = '/api/almoxarifado/motivos-movimentacao';
     assert.deepStrictEqual(l.body.map((m) => m.id), [motEstorno.id], JSON.stringify(l.body));
   });
 
-  await test('RN-344.01 GET /tipos traz os 15 da rota generica e ESTORNO por ultimo', async () => {
+  // Etapa 345 (B1731, RN-345.01): o BLOQUEIO entrou depois do ESTORNO — o /tipos passou a 17.
+  await test('RN-344.01 GET /tipos traz os 15 da rota generica, ESTORNO e (Etapa 345) BLOQUEIO', async () => {
     const r = await request(app).get(`${URL_MOT}/tipos`);
     assert.strictEqual(r.status, 200);
     const { TIPOS_MOVIMENTO_ROTA } = require('../../services/almoxarifado/schemas');
-    assert.deepStrictEqual(r.body, [...TIPOS_MOVIMENTO_ROTA, 'ESTORNO']);
-    assert.strictEqual(r.body.length, 16);
+    assert.deepStrictEqual(r.body, [...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO']);
+    assert.strictEqual(r.body.length, 17);
   });
 
   await test('RN-344.02 a escolha da lista obrigatoria continua recusando ESTORNO', async () => {
