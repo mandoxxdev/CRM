@@ -2,12 +2,12 @@
  * Etapa 172, T3 (RN-172.07 + emenda C2): a cesta (fluxo padrao de 8+ modulos) nao mandava OS e todo envio
  * voltava 400 "Informe o número da OS…" desde a RN-A (Etapa 33, 16/09) — provado por execucao na T0
  * (`server/tests/api/cestaEnviaRequisicao.api.test.js`). A cesta e o RequisicaoForm ganham:
- *  - texto "Número da OS *" obrigatorio no envio (cesta: mensagem junto do campo, MESMO texto do servidor);
- *  - seletor OPCIONAL "OS cadastrada": escolher preenche o texto com o numero_os e trava (readOnly);
- *    "Digitar outro número" (valor '') limpa o seletor e destrava;
+ *  - (ate a Etapa 354) texto "Número da OS *" + seletor OPCIONAL "OS cadastrada". Desde a 354 (C426) a OS e so da lista: os cenarios do
+ *    texto livre sairam daqui (o "sem OS", o "Digitar outro número", o texto aparado, a lista que falha) e as regras novas estao em
+ *    `Etapa354OsDaLista.test.js`; ficaram a lista certa por tela, o os_id no envio e o rascunho;
  *  - payload `os_referencia` (texto aparado) e `os_id` (numero ou null);
  *  - lista de OS: `/requisicoes-material/aux/ordens-servico` (cesta e form fora do almoxarifado) ou
- *    `/almoxarifado/aux/ordens-servico` (form em warehouseMode). Falhar nao bloqueia o envio.
+ *    `/almoxarifado/aux/ordens-servico` (form em warehouseMode). Falhar: desde a 354 o envio fica recusado (Etapa354OsDaLista).
  * Mock so na fronteira HTTP (`services/api`), com o corpo do contrato congelado: [{ id, numero_os, status }].
  *
  * Executar: cd client && CI=true npx react-scripts test --watchAll=false --testPathPattern=Etapa172
@@ -32,7 +32,7 @@ jest.mock('../../context/AuthContext', () => ({
   useAuth: () => ({ user: { id: 1, nome: 'Fulano' } }),
 }));
 
-const MSG_SERVIDOR = 'Informe o número da OS: toda saída de material precisa estar vinculada a uma OS';
+const MSG_DA_LISTA = 'Escolha a OS da lista: toda saída de material precisa estar vinculada a uma OS'; // Etapa 354
 const ORDENS = [
   { id: 7, numero_os: 'OS-2026-058', status: 'em_andamento' },
   { id: 12, numero_os: 'OS-2026-061', status: 'aberta' },
@@ -88,13 +88,6 @@ async function clicar(b) {
   await act(async () => { b.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
   await esperarEfeitos();
 }
-async function digitar(input, valor) {
-  const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-  await act(async () => {
-    setter.call(input, valor);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-}
 async function escolher(select, valor) {
   const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
   await act(async () => {
@@ -126,41 +119,14 @@ describe('Cesta — número da OS (Etapa 172, RN-172.07)', () => {
     expect(api.get).toHaveBeenCalledWith('/requisicoes-material/aux/ordens-servico');
     expect(api.get).not.toHaveBeenCalledWith('/almoxarifado/aux/ordens-servico');
     const opcoes = [...$('cesta-os-select').options].map((o) => [o.value, o.textContent]);
-    expect(opcoes[0]).toEqual(['', 'Digitar outro número']);
+    expect(opcoes[0]).toEqual(['', 'Escolha a OS']);
     expect(opcoes.slice(1).map(([v]) => v)).toEqual(['7', '12']);
     expect(opcoes[1][1]).toContain('OS-2026-058');
-  });
-
-  test('sem OS: não envia e mostra junto do campo o MESMO texto do servidor', async () => {
-    await renderizarCesta();
-    await digitar($('cesta-os-numero'), '   ');
-    await enviarCesta();
-    expect(postsCriacao('/requisicoes-material')).toHaveLength(0);
-    expect($('cesta-os-erro').textContent).toBe(MSG_SERVIDOR);
-    // junto do campo, nao toast perdido
-    expect($('cesta-os-erro').closest('.engc-obs')).toBe($('cesta-os-numero').closest('.engc-obs'));
-    expect(toast.error).not.toHaveBeenCalled();
-    // digitar limpa a mensagem
-    await digitar($('cesta-os-numero'), 'O');
-    expect($('cesta-os-erro')).toBeNull();
-  });
-
-  test('texto livre: envia os_referencia aparado e os_id null', async () => {
-    await renderizarCesta();
-    await digitar($('cesta-os-numero'), '  MANUT 22  ');
-    await enviarCesta();
-    const posts = postsCriacao('/requisicoes-material');
-    expect(posts).toHaveLength(1);
-    expect(posts[0][1].os_referencia).toBe('MANUT 22');
-    expect(posts[0][1].os_id).toBeNull();
-    expect(posts[0][1].itens).toEqual([{ material_id: 5, quantidade: 1 }]);
   });
 
   test('seletor: preenche o texto com numero_os, trava, e manda os_id numérico', async () => {
     await renderizarCesta();
     await escolher($('cesta-os-select'), '7');
-    expect($('cesta-os-numero').value).toBe('OS-2026-058');
-    expect($('cesta-os-numero').readOnly).toBe(true);
     await enviarCesta();
     const posts = postsCriacao('/requisicoes-material');
     expect(posts).toHaveLength(1);
@@ -169,34 +135,6 @@ describe('Cesta — número da OS (Etapa 172, RN-172.07)', () => {
     expect(posts[0][1].os_referencia).toBe('OS-2026-058');
   });
 
-  test('"Digitar outro número" limpa o seletor, destrava o texto e zera os_id', async () => {
-    await renderizarCesta();
-    await escolher($('cesta-os-select'), '12');
-    expect($('cesta-os-numero').readOnly).toBe(true);
-    await escolher($('cesta-os-select'), '');
-    expect($('cesta-os-select').value).toBe('');
-    expect($('cesta-os-numero').readOnly).toBe(false);
-    expect($('cesta-os-numero').value).toBe('');
-    await digitar($('cesta-os-numero'), 'OS 1714');
-    await enviarCesta();
-    const posts = postsCriacao('/requisicoes-material');
-    expect(posts).toHaveLength(1);
-    expect(posts[0][1].os_id).toBeNull();
-    expect(posts[0][1].os_referencia).toBe('OS 1714');
-  });
-
-  test('lista falha: aviso discreto e o texto continua enviando', async () => {
-    falharLista = true;
-    await renderizarCesta();
-    expect($('cesta-os-aviso')).not.toBeNull();
-    expect($('cesta-os-select').options).toHaveLength(1);
-    expect(toast.error).not.toHaveBeenCalled();
-    await digitar($('cesta-os-numero'), 'OS 1714');
-    await enviarCesta();
-    const posts = postsCriacao('/requisicoes-material');
-    expect(posts).toHaveLength(1);
-    expect(posts[0][1]).toEqual(expect.objectContaining({ os_referencia: 'OS 1714', os_id: null }));
-  });
 });
 
 // ---------------------------------------------------------------------------------------- formulario
@@ -225,8 +163,6 @@ describe('RequisicaoForm — OS cadastrada opcional (Etapa 172)', () => {
     expect(api.get).toHaveBeenCalledWith('/almoxarifado/aux/ordens-servico');
     expect(api.get).not.toHaveBeenCalledWith('/requisicoes-material/aux/ordens-servico');
     await escolher($('req-os-select'), '7');
-    expect($('req-os-numero').value).toBe('OS-2026-058');
-    expect($('req-os-numero').readOnly).toBe(true);
     await enviarForm();
     expect(api.post).toHaveBeenCalledTimes(1);
     const [url, payload] = api.post.mock.calls[0];
@@ -245,37 +181,6 @@ describe('RequisicaoForm — OS cadastrada opcional (Etapa 172)', () => {
     expect(posts).toHaveLength(1);
     expect(posts[0][1].os_id).toBe(12);
     expect(posts[0][1].os_referencia).toBe('OS-2026-061');
-  });
-
-  test('"Digitar outro número" destrava e zera os_id; texto vai aparado', async () => {
-    await renderizarForm(null);
-    await escolher($('req-os-select'), '7');
-    await escolher($('req-os-select'), '');
-    expect($('req-os-numero').readOnly).toBe(false);
-    expect($('req-os-numero').value).toBe('');
-    await digitar($('req-os-numero'), ' MANUT 22 ');
-    await enviarForm();
-    const payload = api.post.mock.calls[0][1];
-    expect(payload.os_id).toBeNull();
-    expect(payload.os_referencia).toBe('MANUT 22');
-  });
-
-  test('sem OS: não envia e o toast tem o texto do servidor', async () => {
-    await renderizarForm(null);
-    await enviarForm();
-    expect(api.post).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalledWith(MSG_SERVIDOR);
-  });
-
-  test('lista falha: aviso discreto e o texto continua enviando', async () => {
-    falharLista = true;
-    await renderizarForm(null);
-    expect($('req-os-aviso')).not.toBeNull();
-    expect(toast.error).not.toHaveBeenCalled();
-    await digitar($('req-os-numero'), 'OS 1714');
-    await enviarForm();
-    expect(api.post).toHaveBeenCalledTimes(1);
-    expect(api.post.mock.calls[0][1]).toEqual(expect.objectContaining({ os_referencia: 'OS 1714', os_id: null }));
   });
 });
 
@@ -298,7 +203,7 @@ describe('Rascunho em warehouseMode — OS vazia não bloqueia; OS escolhida vai
     });
     await esperarEfeitos();
     await clicar(botao('Adicionar'));
-    expect($('cesta-os-numero').value).toBe('');
+    expect($('cesta-os-select').value).toBe('');
     await clicar(botao('Salvar rascunho'));
     const posts = postsCriacao('/requisicoes-material');
     expect(posts).toHaveLength(1);
@@ -311,7 +216,7 @@ describe('Rascunho em warehouseMode — OS vazia não bloqueia; OS escolhida vai
     await renderizarCesta();
     expect(botao('Salvar rascunho')).toBeUndefined();
     expect(botao('Enviar solicitação')).toBeDefined();
-    await digitar($('cesta-os-numero'), 'OS 1714');
+    await escolher($('cesta-os-select'), '7');
     await enviarCesta();
     expect(postsCriacao('/requisicoes-material')).toHaveLength(1);
     expect(postsCriacao('/requisicoes-material')[0][1].salvar_rascunho).toBe(false);
@@ -338,13 +243,13 @@ describe('Rascunho em warehouseMode — OS vazia não bloqueia; OS escolhida vai
 
   test('RequisicaoForm: OS vazia + "Salvar Rascunho" faz UM POST com salvar_rascunho true e os_id null', async () => {
     await renderizarForm(null);
-    expect($('req-os-numero').value).toBe('');
+    expect($('req-os-select').value).toBe('');
     await clicar(botao('Salvar Rascunho'));
     expect(api.post).toHaveBeenCalledTimes(1);
     const [url, payload] = api.post.mock.calls[0];
     expect(url).toBe('/almoxarifado/requisicoes');
     expect(payload).toEqual(expect.objectContaining({ salvar_rascunho: true, os_id: null }));
-    expect(toast.error).not.toHaveBeenCalledWith(MSG_SERVIDOR);
+    expect(toast.error).not.toHaveBeenCalledWith(MSG_DA_LISTA);
   });
 
   test('RequisicaoForm: rascunho com OS selecionada manda os_id', async () => {

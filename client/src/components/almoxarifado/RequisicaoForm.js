@@ -6,7 +6,7 @@ import { resolveMaterialPhotoUrl } from '../../utils/resolveMaterialPhotoUrl';
 import { toast } from 'react-toastify';
 import { useAuth } from '../../context/AuthContext';
 import { useRequisicoesMaterialContext } from './RequisicoesMaterialContext';
-import { TIPO_REQUISICAO_LABELS, MSG_OS_OBRIGATORIA } from './requisicaoLabels';
+import { TIPO_REQUISICAO_LABELS, MSG_OS_DA_LISTA, MSG_OS_LISTA_FALHOU } from './requisicaoLabels';
 import { FiPlus, FiTrash2, FiArrowLeft, FiSend, FiSearch, FiPackage, FiAlertTriangle, FiSave } from 'react-icons/fi';
 import { DisponibilidadeBadge } from '../../utils/disponibilidadeEstoque';
 import { numeroPtBr } from './quantidadeDoMovimento';
@@ -62,8 +62,8 @@ const RequisicaoForm = () => {
   const [savingDraft, setSavingDraft] = useState(false);
   const [materiaisLoading, setMateriaisLoading] = useState(true);
   const [materiaisError, setMateriaisError] = useState(null);
-  // Etapa 172 (RN-172.02/07, emenda C2): seletor OPCIONAL de OS cadastrada ao lado do texto livre
-  // (RN-A intacta). Escolher preenche o texto com o numero_os e trava; '' = "Digitar outro numero".
+  // Etapa 172 (RN-172.02/07, emenda C2): seletor de OS cadastrada. Etapa 354 (RN-354.04, B1762; C426): e o UNICO campo da OS — o texto
+  // livre saiu (o "42" digitado nao casava com a "OS-042"); `form.os_referencia` e so o numero da OS escolhida ('' = sem OS).
   const [osId, setOsId] = useState('');
   const [ordensServico, setOrdensServico] = useState([]);
   const [osListaFalhou, setOsListaFalhou] = useState(false);
@@ -72,7 +72,7 @@ const RequisicaoForm = () => {
   useEffect(() => {
     let vivo = true;
     setOsListaFalhou(false);
-    // Falhar aqui NAO trava o envio: o texto continua valendo.
+    // Etapa 354 (RN-354.06, B1763): falhar aqui deixa o envio recusado (sem OS da lista, nao envia) — o aviso manda recarregar.
     api.get(osListaUrl)
       .then((res) => { if (vivo) setOrdensServico(Array.isArray(res.data) ? res.data : []); })
       .catch(() => { if (vivo) setOsListaFalhou(true); });
@@ -274,8 +274,9 @@ const RequisicaoForm = () => {
     if (itens.length === 0) { toast.error('Adicione ao menos um material'); return false; }
     // RN-A (Etapa 33): toda saida de material precisa de OS. Pulada no rascunho, igual ao
     // servidor — quem cobra de verdade e o backend, na criacao e no envio do rascunho.
-    if (!salvarRascunho && !String(form.os_referencia || '').trim()) {
-      toast.error(MSG_OS_OBRIGATORIA);
+    // Etapa 354 (RN-354.05): a OS escolhida na lista (o texto livre saiu).
+    if (!salvarRascunho && !osId) {
+      toast.error(MSG_OS_DA_LISTA);
       return false;
     }
     // Justificativa de urgência é regra client-only (server não exige nem no envio direto) — pulada
@@ -388,10 +389,11 @@ const RequisicaoForm = () => {
                   )}
                 </div>
                 <div className="almox-field">
-                  <label className="almox-label" htmlFor="req-os-select">OS cadastrada</label>
+                  {/* Etapa 354 (RN-354.04/06, B1762/B1763): a OS só da lista — o campo "Número da OS" de digitar saiu. */}
+                  <label className="almox-label" htmlFor="req-os-select">OS *</label>
                   <select id="req-os-select" data-testid="req-os-select" className="almox-form-select" value={osId}
                     onChange={e => escolherOs(e.target.value)}>
-                    <option value="">Digitar outro número</option>
+                    <option value="">Escolha a OS</option>
                     {ordensServico.map(os => (
                       <option key={os.id} value={String(os.id)}>
                         {os.numero_os}{os.status ? ` (${os.status})` : ''}
@@ -399,21 +401,10 @@ const RequisicaoForm = () => {
                     ))}
                   </select>
                   <small data-testid={osListaFalhou ? 'req-os-aviso' : undefined}
-                    style={{ fontSize: '0.7rem', color: 'var(--gmp-text-light)' }}>
+                    style={{ fontSize: '0.7rem', color: osListaFalhou ? '#b91c1c' : 'var(--gmp-text-light)' }}>
                     {osListaFalhou
-                      ? 'Não foi possível carregar as OS cadastradas — digite o número ao lado.'
-                      : 'opcional — escolher preenche o número da OS'}
-                  </small>
-                </div>
-                <div className="almox-field">
-                  <label className="almox-label">Número da OS *</label>
-                  <input className="almox-input" data-testid="req-os-numero" value={form.os_referencia}
-                    readOnly={!!osId}
-                    style={osId ? { background: 'var(--gmp-bg)', cursor: 'not-allowed' } : undefined}
-                    onChange={e => setForm(f => ({ ...f, os_referencia: e.target.value }))}
-                    placeholder="Ex: OS 1714" />
-                  <small style={{ fontSize: '0.7rem', color: 'var(--gmp-text-light)' }}>
-                    obrigatório — é o que permite saber depois em qual serviço o material foi usado
+                      ? MSG_OS_LISTA_FALHOU
+                      : 'obrigatória — é o que permite saber depois em qual serviço o material foi usado'}
                   </small>
                 </div>
                 <div className="almox-field">

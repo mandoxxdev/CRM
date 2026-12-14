@@ -116,7 +116,7 @@ describe('RequisicaoForm — Projeto (Etapa 260, RN-260.05)', () => {
     expect($('req-projeto-dica').textContent).toBe('opcional');
     await escolher($('req-projeto-select'), '30');
     expect(resumo('Projeto')).toBe('Ampliação — CLIENTE B');
-    await digitar($('req-os-numero'), 'OS 1714');
+    await escolher($('req-os-select'), '12'); // Etapa 354: a OS so da lista (OS sem projeto)
     await enviar();
     const [p] = payloadDe('/almoxarifado/requisicoes');
     expect(p.projeto_id).toBe(30);
@@ -127,7 +127,7 @@ describe('RequisicaoForm — Projeto (Etapa 260, RN-260.05)', () => {
     expect(api.get).toHaveBeenCalledWith('/requisicoes-material/aux/projetos');
     expect(api.get).not.toHaveBeenCalledWith('/almoxarifado/aux/projetos');
     await escolher($('req-projeto-select'), '31');
-    await digitar($('req-os-numero'), 'OS 1714');
+    await escolher($('req-os-select'), '12'); // Etapa 354: a OS so da lista (OS sem projeto)
     await enviar();
     const [p] = payloadDe('/requisicoes-material');
     expect(p.projeto_id).toBe(31);
@@ -135,7 +135,7 @@ describe('RequisicaoForm — Projeto (Etapa 260, RN-260.05)', () => {
 
   test('sem projeto escolhido: o envio não leva projeto_id', async () => {
     await renderizar(null);
-    await digitar($('req-os-numero'), 'OS 1714');
+    await escolher($('req-os-select'), '12'); // Etapa 354: a OS so da lista (OS sem projeto)
     await enviar();
     const [p] = payloadDe('/almoxarifado/requisicoes');
     expect(p).toBeDefined();
@@ -158,7 +158,7 @@ describe('RequisicaoForm — Projeto (Etapa 260, RN-260.05)', () => {
     expect($('req-projeto-dica').textContent).toBe('opcional');
   });
 
-  test('"Digitar outro número" destrava e limpa o projeto da OS; o projeto escolhido à mão não é limpo por OS sem projeto', async () => {
+  test('"Escolha a OS" (sem OS) destrava e limpa o projeto da OS; o projeto escolhido à mão não é limpo por OS sem projeto', async () => {
     await renderizar(null);
     await escolher($('req-os-select'), '7');
     await escolher($('req-os-select'), '');
@@ -185,7 +185,7 @@ describe('RequisicaoForm — Projeto (Etapa 260, RN-260.05)', () => {
     await renderizar(null);
     expect([...$('req-projeto-select').options].map((o) => o.value)).toEqual(['']);
     expect($('req-projeto-dica').textContent).toBe('Não foi possível carregar os projetos.');
-    await digitar($('req-os-numero'), 'OS 1714');
+    await escolher($('req-os-select'), '12'); // Etapa 354: a OS so da lista (OS sem projeto)
     await enviar();
     expect(payloadDe('/almoxarifado/requisicoes')).toHaveLength(1);
   });

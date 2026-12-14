@@ -12,6 +12,7 @@ import { useRequisicoesMaterialContext } from './RequisicoesMaterialContext';
 import {
   TIPO_REQUISICAO_LABELS, STATUS_CANCELAVEIS_ALMOXARIFADO, STATUS_CANCELAVEIS_OUTROS_MODULOS,
   separacaoAReabrir, STATUS_COM_CAIXA, destinoDaSeparacaoVazia, podeEncerrar, temCaixaParaEncerrar, MSG_ENCERRAR_COM_CAIXA,
+  textoOsDaRequisicao,
 } from './requisicaoLabels';
 import { useAlmoxPermissoes } from '../../hooks/useAlmoxPermissoes';
 import AssinaturaCanvas from './AssinaturaCanvas';
@@ -2121,7 +2122,7 @@ const RequisicoesList = () => {
                     ['Solicitante', detalhe.solicitante_nome],
                     ['Tipo', TIPO_REQUISICAO_LABELS[detalhe.tipo_requisicao] || detalhe.tipo_requisicao || '—'],
                     ['Departamento', detalhe.departamento || '—'],
-                    ['OS / Referência', detalhe.os_referencia || '—'],
+                    ['OS / Referência', textoOsDaRequisicao(detalhe)], // Etapa 354 (RN-354.07): a digitada antiga marcada
                     // Etapa 294 (RN-294.06, B1698): o projeto gravado; sem ele, o da OS cadastrada (do mesmo cliente) — dito "(da OS)".
                     ['Projeto', detalhe.projeto_nome ? `${detalhe.projeto_nome}${detalhe.projeto_da_os ? ' (da OS)' : ''}` : '—'],
                     ['Urgência', URGENCIA_INFO[detalhe.urgencia]?.label || detalhe.urgencia],

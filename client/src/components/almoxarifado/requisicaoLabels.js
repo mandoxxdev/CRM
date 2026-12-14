@@ -88,3 +88,16 @@ export default TIPO_REQUISICAO_LABELS;
 // Etapa 172 (RN-172.07): o mesmo texto do 400 de `exigirOS` (RN-A, Etapa 33) no servidor — a cesta o
 // mostra junto do campo e o formulario no toast, antes do POST.
 export const MSG_OS_OBRIGATORIA = 'Informe o número da OS: toda saída de material precisa estar vinculada a uma OS';
+
+// Etapa 354 (RN-354.05/06, B1762/B1763; C426): a OS só se escolhe da lista — o campo de digitar saiu das duas telas. O servidor continua
+// com a literal acima (quem manda pela API sem OS), mas a tela não tem mais onde "informar o número".
+export const MSG_OS_DA_LISTA = 'Escolha a OS da lista: toda saída de material precisa estar vinculada a uma OS';
+export const MSG_OS_LISTA_FALHOU = 'Não foi possível carregar as OS cadastradas — recarregue a página para escolher a OS.';
+
+// Etapa 354 (RN-354.07, B1764): a requisição antiga, com a OS digitada (sem OS cadastrada), mostra o texto marcado; com a OS cadastrada,
+// só o número; sem nada, "—".
+export function textoOsDaRequisicao(r) {
+  const texto = String((r && r.os_referencia) || '').trim();
+  if (!texto) return '—';
+  return r.os_id ? texto : `${texto} (digitada)`;
+}

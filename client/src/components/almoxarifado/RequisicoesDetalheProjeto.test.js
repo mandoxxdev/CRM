@@ -94,7 +94,7 @@ describe('Etapa 294 (RN-294.06): o projeto no detalhe da requisição', () => {
   test('projeto gravado: o nome, ao lado da OS', async () => {
     requisicao = { ...REQ, projeto_id: 3, projeto_nome: 'Ponte', projeto_da_os: false };
     await renderizar();
-    expect(campo('OS / Referência')).toBe('OS-77');
+    expect(campo('OS / Referência')).toBe('OS-77 (digitada)'); // Etapa 354 (RN-354.07): REQ e antiga, sem os_id
     expect(campo('Projeto')).toBe('Ponte');
   });
 
@@ -102,12 +102,13 @@ describe('Etapa 294 (RN-294.06): o projeto no detalhe da requisição', () => {
     requisicao = { ...REQ, os_id: 4, projeto_nome: 'Galpão', projeto_da_os: true };
     await renderizar();
     expect(campo('Projeto')).toBe('Galpão (da OS)');
+    expect(campo('OS / Referência')).toBe('OS-77'); // Etapa 354 (RN-354.07): com OS cadastrada, so o numero
   });
 
   test('sem projeto: "—" (e o campo existe)', async () => {
     requisicao = { ...REQ, projeto_nome: null, projeto_da_os: false };
     await renderizar();
-    expect(campo('OS / Referência')).toBe('OS-77');
+    expect(campo('OS / Referência')).toBe('OS-77 (digitada)'); // Etapa 354 (RN-354.07): REQ e antiga, sem os_id
     expect(campo('Projeto')).toBe('—');
   });
 });

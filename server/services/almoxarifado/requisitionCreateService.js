@@ -125,6 +125,8 @@ function normalizarDataNecessidade(valor) {
  *
  * O número é DIGITADO, não escolhido de um cadastro — decisão do P.O., 16/09/2026. Ou seja,
  * aqui não existe validação contra `ordens_servico`: basta existir um número.
+ * Desde a Etapa 354 (C426, B1761/B1762) isto vale só para a INTEGRAÇÃO: as telas escolhem a OS da lista (o campo de digitar
+ * saiu), e o texto que chega pela API sem `os_id` é ligado à OS cadastrada quando casa com uma só (`osCadastradaPeloTexto`).
  *
  * Duas coisas que esta função NÃO faz, de propósito:
  *  - não exige OS no RASCUNHO. Rascunho é trabalho pela metade por definição; a cobrança
@@ -172,9 +174,36 @@ function recusaFracaoDeSerie(itens) {
  * passar pelo Zod (a copia). Sem a tabela `ordens_servico` (ambiente parcial, harness), a OS "nao existe" — 400, nao 500.
  */
 const osNaoEncontrada = (id) => `OS #${id} não encontrada`;
+
+/**
+ * Etapa 354 (RN-354.01 a 03, B1761; C426) — sem `os_id`, a OS cadastrada cujo numero casa com o texto pela regua da reserva da OS
+ * (`reservaDaOs.chaveDaOs`: sem caixa, espacos aparados/colapsados, prefixo OS/OS-/OS#/OS: ignorado; zero a esquerda CONTA). Uma so ->
+ * `{ id, numero_os }`; nenhuma, mais de uma ou sem a tabela core -> null (o texto fica como veio, o de hoje). OS fechada casa (RN-172.02).
+ * O servidor NAO recusa o texto (B1761: a integracao manda o numero; a tela so escolhe da lista, B1762). A mesma regua de quem casa a
+ * requisicao sem `os_id` com a reserva da OS: ligar aqui nao muda com quem ela casaria — so troca o texto pelo vinculo.
+ */
+async function osCadastradaPeloTexto(db, texto) {
+  // eslint-disable-next-line global-require
+  const { chaveDaOs } = require('./reservaDaOs'); // lazy: o reservaDaOs puxa o stockService
+  const chave = chaveDaOs(texto);
+  if (!chave) return null;
+  let linhas;
+  try {
+    linhas = await dbAll(db, 'SELECT id, numero_os FROM ordens_servico');
+  } catch (e) {
+    if (/no such table/i.test(String(e && e.message))) return null;
+    throw e;
+  }
+  const casam = linhas.filter((os) => chaveDaOs(os.numero_os) === chave);
+  return casam.length === 1 ? casam[0] : null;
+}
+
 async function resolverOsDaRequisicao(db, osIdBruto, osReferencia) {
   const v = normalizarOsIdBruto(osIdBruto);
-  if (v === undefined || v === null) return { osId: null, osReferencia };
+  if (v === undefined || v === null) {
+    const os = await osCadastradaPeloTexto(db, osReferencia);
+    return os ? { osId: Number(os.id), osReferencia: os.numero_os } : { osId: null, osReferencia };
+  }
   if (typeof v !== 'number' || !Number.isInteger(v) || v <= 0) {
     throw Object.assign(new Error(OS_INVALIDA), { status: 400 });
   }
@@ -389,4 +418,4 @@ module.exports = {
   // Exportada para a rota /enviar cobrar a MESMA regra no envio do rascunho — duas
   // cópias da condição divergiriam e o rascunho viraria a porta dos fundos da RN-A.
   exigirOS, recusaFracaoDeSerie, createRequisicao, dispararNotificacoesCriacao, FORMATO_DATA_NECESSIDADE,
-  resolverOsDaRequisicao, resolverProjetoDaRequisicao };
+  resolverOsDaRequisicao, resolverProjetoDaRequisicao, osCadastradaPeloTexto };

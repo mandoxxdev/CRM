@@ -35,9 +35,12 @@ const MATERIAL = { id: 7, nome: 'Caneta azul', codigo: 'CAN-01', unidade: 'UN', 
 let container; let root;
 beforeEach(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
-  api.get.mockImplementation((url) => (url === '/requisicoes-material/materiais'
-    ? Promise.resolve({ data: [MATERIAL] })
-    : Promise.resolve({ data: {} })));
+  api.get.mockImplementation((url) => {
+    if (url === '/requisicoes-material/materiais') return Promise.resolve({ data: [MATERIAL] });
+    // Etapa 354: a OS so se escolhe da lista (o campo de digitar saiu)
+    if (url === '/requisicoes-material/aux/ordens-servico') return Promise.resolve({ data: [{ id: 9, numero_os: 'OS 1714', status: 'aberta' }] });
+    return Promise.resolve({ data: {} });
+  });
   api.post.mockImplementation((url) => (url === '/requisicoes-material/disponibilidade'
     ? Promise.resolve({ data: [] })
     : Promise.resolve({ data: { id: 1, numero: 'REQ-0002' } })));
@@ -74,12 +77,12 @@ async function renderizarComItem() {
   await esperarEfeitos();
   await clicar(botao('Adicionar'));
   // Etapa 172 (RN-172.07): a cesta passou a cobrar o numero da OS (RN-A) antes do POST. O assunto
-  // desta suite e a data de necessidade, entao a OS entra aqui como pre-condicao.
-  const os = container.querySelector('[data-testid="cesta-os-numero"]');
-  const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+  // desta suite e a data de necessidade, entao a OS entra aqui como pre-condicao. Etapa 354: escolhida na lista.
+  const os = container.querySelector('[data-testid="cesta-os-select"]');
+  const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
   await act(async () => {
-    setter.call(os, 'OS 1714');
-    os.dispatchEvent(new Event('input', { bubbles: true }));
+    setter.call(os, '9');
+    os.dispatchEvent(new Event('change', { bubbles: true }));
   });
 }
 const campoData = () => container.querySelector('input[type="date"][name="data_necessidade"]');

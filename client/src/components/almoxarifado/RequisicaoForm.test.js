@@ -32,6 +32,8 @@ function mockarApi() {
     if (url === '/almoxarifado/materiais') return Promise.resolve({ data: [MATERIAL] });
     if (url === '/almoxarifado/setores-requisicao') return Promise.resolve({ data: [] });
     if (url === '/almoxarifado/centros-custo') return Promise.resolve({ data: [] });
+    // Etapa 354: a OS so se escolhe da lista (o campo de digitar saiu)
+    if (url === '/almoxarifado/aux/ordens-servico') return Promise.resolve({ data: [{ id: 9, numero_os: 'OS 1714', status: 'aberta' }] });
     return Promise.resolve({ data: {} });
   });
   api.post.mockResolvedValue({ data: { id: 1, numero: 'REQ-0001', aprovacao: 'manual' } });
@@ -65,17 +67,16 @@ async function renderizar() {
   // RN-A (Etapa 33, da main): toda saida de material exige numero de OS — sem ele o submit para
   // no toast antes do POST. O assunto desta suite e a data de necessidade, entao a OS e
   // preenchida aqui, como pre-condicao, e nao em cada caso.
-  await digitarOS('OS 1714');
+  // Etapa 354 (RN-354.04): a OS e escolhida na lista (o campo "Número da OS" de digitar saiu).
+  await escolherOS('9');
 }
-const campoOS = () => [...container.querySelectorAll('.almox-field')]
-  .find((d) => /Número da OS/.test(d.querySelector('.almox-label')?.textContent || ''))
-  .querySelector('input');
-async function digitarOS(valor) {
+const campoOS = () => container.querySelector('[data-testid="req-os-select"]');
+async function escolherOS(valor) {
   const input = campoOS();
-  const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+  const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
   await act(async () => {
     setter.call(input, valor);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   });
 }
 const campoData = () => container.querySelector('input[type="date"][name="data_necessidade"]');

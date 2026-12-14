@@ -136,13 +136,24 @@ const EM_ESPERA = ['AGUARDANDO_ESTOQUE', 'AGUARDANDO_COMPRA'];
   };
 
   // ══════════════ a FILA da chegada (RN-171.12 a com RN-172.04) ══════════════
-  await test('[I3 fila] sem os_id e texto que casa: continua casando (fallback da 171) — a requisicao leva 4, a reserva dela fica com os_id NULL', async () => {
+  // Etapa 354 (RN-354.01, B1761): o texto que casa com UMA OS cadastrada liga a requisicao a ela na criacao — ESTAVA "a reserva dela fica
+  // com os_id NULL" (o fallback pelo texto da 171). O fallback continua valendo para a requisicao sem os_id (a antiga, semeada por INSERT).
+  await test('[I3 fila, RN-354.01] sem os_id e texto que casa: a criacao liga a OS 7 — a requisicao leva 4 e a reserva dela grava os_id 7', async () => {
     const m = await material();
     const R = await esperar(await criar(m, 4, { osReferencia: ` os ${OS7.numero.toLowerCase()} ` }));
     await receber(await pedido(m, 10, OS7.id), m, 10);
     assert.strictEqual(await holdReq(R), 4);
-    assert.deepStrictEqual((await reservasReq(R)).map((r) => r.os_id), [null], 'sem OS cadastrada, a reserva nao inventa uma');
+    assert.deepStrictEqual((await reservasReq(R)).map((r) => r.os_id), [OS7.id], 'o texto que casa virou o vinculo');
     assert.strictEqual(await saldoOsAtivo(m), 6);
+  });
+
+  await test('[I3 fila, legado por INSERT, Etapa 354] requisicao ANTIGA so com texto (sem os_id) que casa: o fallback pelo texto continua servindo', async () => {
+    const m = await material();
+    const R = await esperar(await semear(m, 3, { osId: null, osReferencia: ` os ${OS7.numero.toLowerCase()} ` }));
+    await receber(await pedido(m, 10, OS7.id), m, 10);
+    assert.strictEqual(await holdReq(R), 3);
+    assert.deepStrictEqual((await reservasReq(R)).map((r) => r.os_id), [null], 'sem OS cadastrada, a reserva nao inventa uma');
+    assert.strictEqual(await saldoOsAtivo(m), 7);
   });
 
   await test('[I3 fila, legado por INSERT] os_id 7 com texto "42" (e existe a OS "42"): casa com a OS 7 pelo id; a reserva da requisicao grava os_id 7 (RN-172.05)', async () => {
@@ -173,13 +184,13 @@ const EM_ESPERA = ['AGUARDANDO_ESTOQUE', 'AGUARDANDO_COMPRA'];
   });
 
   // ══════════════ a CONVERSAO na aprovacao (RN-171.12 b com RN-172.04) ══════════════
-  await test('[I3 aprovacao] sem os_id e texto que casa: aprovar continua convertendo da reserva da OS', async () => {
+  await test('[I3 aprovacao, RN-354.01] sem os_id e texto que casa: a criacao liga a OS 7 e aprovar converte da reserva da OS', async () => {
     const m = await material();
     await receber(await pedido(m, 10, OS7.id), m, 10);
     const R = await criar(m, 6, { osReferencia: OS7.numero.toUpperCase() });
     assert.strictEqual(await aprovar(R), 'TOTALMENTE_RESERVADA');
     assert.deepStrictEqual([await holdReq(R), await saldoOsAtivo(m)], [6, 4]);
-    assert.deepStrictEqual((await reservasReq(R)).map((r) => r.os_id), [null]);
+    assert.deepStrictEqual((await reservasReq(R)).map((r) => r.os_id), [OS7.id]); // Etapa 354: era [null] (texto sem vinculo)
   });
 
   await test('[I3 aprovacao, legado por INSERT] os_id 7 com texto "42": aprovar converte da OS 7 (nao da "42"); a reserva da requisicao grava os_id 7', async () => {

@@ -6,7 +6,7 @@ import api from '../../services/api';
 import { resolveMaterialPhotoUrl } from '../../utils/resolveMaterialPhotoUrl';
 import { useRequisicoesMaterialContext } from './RequisicoesMaterialContext';
 import { DisponibilidadeBadge } from '../../utils/disponibilidadeEstoque';
-import { TIPO_REQUISICAO_LABELS, MSG_OS_OBRIGATORIA } from './requisicaoLabels';
+import { TIPO_REQUISICAO_LABELS, MSG_OS_DA_LISTA, MSG_OS_LISTA_FALHOU } from './requisicaoLabels';
 import '../engenhariaProjetos/SolicitacaoMaterialEscritorioCesta.css';
 
 function mapFotoUrl(material) {
@@ -31,8 +31,8 @@ export default function RequisicaoMaterialCesta() {
   const [dataNecessidade, setDataNecessidade] = useState('');
   const [sending, setSending] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
-  // Etapa 172 (RN-172.07): texto obrigatorio + seletor opcional de OS cadastrada. Com OS escolhida o
-  // texto vira o numero_os e trava (o servidor grava numero_os quando ha os_id — emenda C2).
+  // Etapa 172 (RN-172.07): seletor de OS cadastrada. Etapa 354 (RN-354.04, B1762; C426): e o UNICO campo da OS — o texto livre saiu;
+  // `osReferencia` e so o numero da OS escolhida ('' = sem OS).
   const [osReferencia, setOsReferencia] = useState('');
   const [osId, setOsId] = useState('');
   const [osErro, setOsErro] = useState('');
@@ -41,7 +41,7 @@ export default function RequisicaoMaterialCesta() {
 
   useEffect(() => {
     let vivo = true;
-    // Falhar aqui NAO trava o envio: o seletor e opcional e o texto continua valendo (RN-A).
+    // Etapa 354 (RN-354.06, B1763): falhar aqui deixa o envio recusado (sem OS da lista, nao envia) — o aviso manda recarregar.
     api.get('/requisicoes-material/aux/ordens-servico')
       .then((res) => { if (vivo) setOrdensServico(Array.isArray(res.data) ? res.data : []); })
       .catch(() => { if (vivo) setOsListaFalhou(true); });
@@ -179,9 +179,9 @@ export default function RequisicaoMaterialCesta() {
       toast.error('Justifique a requisição emergencial');
       return;
     }
-    // RN-A: cobrada no envio, pulada no rascunho (igual ao servidor).
-    if (!salvarRascunho && !osReferencia.trim()) {
-      setOsErro(MSG_OS_OBRIGATORIA);
+    // RN-A: cobrada no envio, pulada no rascunho (igual ao servidor). Etapa 354 (RN-354.05): a OS escolhida na lista.
+    if (!salvarRascunho && !osId) {
+      setOsErro(MSG_OS_DA_LISTA);
       return;
     }
     setOsErro('');
@@ -386,38 +386,27 @@ export default function RequisicaoMaterialCesta() {
           )}
 
           <div className="engc-obs">
-            <label htmlFor="cesta-os-select">OS cadastrada</label>
+            {/* Etapa 354 (RN-354.04/05/06, B1762/B1763): a OS só da lista — o campo "Número da OS" de digitar saiu. */}
+            <label htmlFor="cesta-os-select">OS *</label>
             <select id="cesta-os-select" data-testid="cesta-os-select" value={osId}
+              aria-invalid={osErro ? 'true' : undefined}
               onChange={(e) => escolherOs(e.target.value)}>
-              <option value="">Digitar outro número</option>
+              <option value="">Escolha a OS</option>
               {ordensServico.map((os) => (
                 <option key={os.id} value={String(os.id)}>
                   {os.numero_os}{os.status ? ` (${os.status})` : ''}
                 </option>
               ))}
             </select>
-            {osListaFalhou ? (
-              <div className="engc-subtle" data-testid="cesta-os-aviso">
-                Não foi possível carregar as OS cadastradas — digite o número abaixo.
-              </div>
-            ) : (
-              <div className="engc-subtle">Opcional — escolher preenche o número da OS.</div>
+            {osListaFalhou && (
+              <div className="engc-subtle" data-testid="cesta-os-aviso">{MSG_OS_LISTA_FALHOU}</div>
             )}
-          </div>
-
-          <div className="engc-obs">
-            <label htmlFor="cesta-os-numero">Número da OS *</label>
-            <input id="cesta-os-numero" data-testid="cesta-os-numero" name="os_referencia" type="text"
-              value={osReferencia} readOnly={!!osId}
-              placeholder="Ex: OS 1714"
-              aria-invalid={osErro ? 'true' : undefined}
-              onChange={(e) => { setOsReferencia(e.target.value); if (osErro) setOsErro(''); }} />
             {osErro ? (
               <div role="alert" data-testid="cesta-os-erro" style={{ color: '#b91c1c', fontSize: '0.8rem', marginTop: 4 }}>
                 {osErro}
               </div>
             ) : (
-              <div className="engc-subtle">Obrigatório — é o que permite saber em qual serviço o material foi usado.</div>
+              <div className="engc-subtle">Obrigatória — é o que permite saber em qual serviço o material foi usado.</div>
             )}
           </div>
 

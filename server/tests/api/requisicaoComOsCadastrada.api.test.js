@@ -201,7 +201,17 @@ const AUX = '/api/requisicoes-material/aux/ordens-servico';
       }
       return original.apply(this, arguments); // eslint-disable-line prefer-rest-params
     };
-    try { return await fn(); } finally { db.get = original; }
+    // Etapa 354 (RN-354.01): a criacao tambem procura a OS pelo texto (`osCadastradaPeloTexto`, um `db.all`). A falha simulada vale para
+    // ela tambem — senao a "tabela ausente" so existiria para a conferencia da copia, e o texto ligaria a OS que esta la.
+    const originalAll = db.all;
+    db.all = function allComFalha(sql, params, cb) {
+      if (/SELECT id, numero_os FROM ordens_servico$/.test(String(sql).trim())) {
+        const callback = typeof params === 'function' ? params : cb;
+        return process.nextTick(() => callback(new Error(mensagem)));
+      }
+      return originalAll.apply(this, arguments); // eslint-disable-line prefer-rest-params
+    };
+    try { return await fn(); } finally { db.get = original; db.all = originalAll; }
   };
 
   await test('[I2, Fase 5] copiar com erro de banco que NAO e tabela ausente: 500, nenhum rascunho gravado (nao copia sem os_id)', async () => {
