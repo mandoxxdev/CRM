@@ -1,0 +1,12 @@
+*Concluído — Frota: revisões, km, consumo e menu*
+_14/12/2026_
+
+1. Revisão antiga para de alertar quando já existe uma mais nova — estimado 45min · realizado 30min
+2. A tela antiga "Novo Checklist" sai do menu — estimado 30min · realizado 30min
+3. "Meus registros" do motorista mostra o consumo — estimado 45min · realizado 30min
+4. Menu atualizado na hora para quem deixa de ser administrador — estimado 45min · realizado 30min
+5. Aviso de km menor nas telas do gestor — estimado 1h30 · realizado 30min
+6. Consumo esperado da máquina — estimado 1h30 · realizado 30min
+
+*Total: estimado 5h45 · realizado 3h*
+_O alerta de consumo baixo da máquina aparece quando o abastecimento fica abaixo da metade do consumo esperado. O menu muda na próxima vez que a pessoa abre uma tela da Frota, sem recarregar a página. O campo de consumo esperado passou a aceitar casas decimais, inclusive o antigo de quilômetros por litro, que recusava._
