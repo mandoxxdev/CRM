@@ -82,6 +82,30 @@ describe('[Etapa 171 Fase 5 A] o PUT da OS: aviso e reservas liberadas', () => {
   });
 });
 
+// Etapa 364 (RN-364.08, B1805): a OS reaberta reserva de novo o material da compra; o PUT conta em `reservas_refeitas`.
+describe('[Etapa 364, RN-364.08] o PUT que reabre a OS: reservas refeitas', () => {
+  const OS = { id: 8, numero_os: 'OS-364-8', tipo_os: 'fabricacao', prioridade: 'normal', status: 'em_andamento', data_abertura: '2026-12-14' };
+  async function salvar(resposta) {
+    api.put.mockResolvedValue({ data: resposta });
+    await montar(<OSForm os={OS} onClose={jest.fn()} />);
+    const form = container.querySelector('form');
+    await act(async () => { form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    await assentar();
+    expect(toast.success).toHaveBeenCalledWith('OS atualizada com sucesso');
+  }
+
+  test('reservas_refeitas > 0 vira toast de info com a contagem; o aviso da falta vira alerta', async () => {
+    await salvar({ reservas_liberadas: 0, reservas_refeitas: 2, aviso: 'A OS OS-364-8 foi reaberta, mas nem todo o material ...' });
+    expect(toast.info).toHaveBeenCalledWith('2 reserva(s) de material de compra refeita(s) para a OS');
+    expect(toast.warning).toHaveBeenCalledWith('A OS OS-364-8 foi reaberta, mas nem todo o material ...');
+  });
+
+  test('reservas_refeitas = 0: nenhum toast de info', async () => {
+    await salvar({ reservas_liberadas: 0, reservas_refeitas: 0 });
+    expect(toast.info).not.toHaveBeenCalled();
+  });
+});
+
 describe('[Etapa 171 Fase 5 B, RN-171.10] a exclusao da OS com pedido de compra', () => {
   const OS1 = { id: 3, numero_os: 'OS-171-3', prioridade: 'normal', status: 'pendente' };
   async function excluirComErro(erro) {

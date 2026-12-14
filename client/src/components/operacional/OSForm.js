@@ -278,6 +278,9 @@ const OSForm = ({ os, onClose }) => {
         if (dados.aviso) toast.warning(dados.aviso);
         const liberadas = Number(dados.reservas_liberadas) || 0;
         if (liberadas > 0) toast.info(`${liberadas} reserva(s) de material de compra liberada(s) para o estoque`);
+        // Etapa 364 (RN-364.08, B1805): a OS reaberta reserva de novo o material da compra; a falta vem no `aviso` (acima).
+        const refeitas = Number(dados.reservas_refeitas) || 0;
+        if (refeitas > 0) toast.info(`${refeitas} reserva(s) de material de compra refeita(s) para a OS`);
       } else {
         await api.post('/operacional/ordens-servico', payload);
         toast.success('OS criada com sucesso');
