@@ -2000,6 +2000,17 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
       }
     }
 
+    // Etapa 352 (B1753, B1754, RN-352.03/.05): o motivo da lista, julgado AQUI — antes de ler a conferencia, da recontagem e da
+    // `comLockDosMateriais` (nenhuma leitura nova dentro da secao; o id so entra la como valor, pelo 4o argumento do motor). Sem `motivo_id`,
+    // a escolha da lista obrigatoria (342) vale para AJUSTE_INVENTARIO so quando ha `aplicar_ajustes` (o mesmo gatilho da justificativa).
+    let motivoDaLista = null;
+    try {
+      motivoDaLista = await motivoMovimentacao.resolverMotivoDoInventario(db, req.body);
+      if (aplicar_ajustes) await motivoMovimentacao.exigirMotivoDaLista(db, 'AJUSTE_INVENTARIO', req.body);
+    } catch (e) {
+      return res.status(e.status || 500).json({ error: e.message });
+    }
+
     try {
       const conf = await dbGet(db, `SELECT * FROM conferencias_almoxarifado WHERE id = ?`, [req.params.id]);
       if (!conf) return res.status(404).json({ error: 'Conferência não encontrada' });
@@ -2164,8 +2175,10 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
               quantidade: quantidadeAbsoluta,
               motivo: `Ajuste de conferência ${conf.numero}`,
               referencia: conf.numero,
-              justificativa: justificativa_ajuste,
-            });
+              // Etapa 352 (B1754): com o motivo da lista, "Nome — justificativa" e o id pelo 4o argumento (nunca nos params: o motor
+              // reescreveria `motivo` com o nome e o lancamento perderia o numero da conferencia).
+              justificativa: motivoDaLista ? motivoDaLista.justificativa : justificativa_ajuste,
+            }, motivoDaLista ? { motivoIdDoCadastro: motivoDaLista.motivoId } : {});
             await dbRun(db, `UPDATE itens_conferencia_almoxarifado SET ajustado = 1 WHERE id = ?`, [item.id]);
             ajustesAplicados += 1;
             materiaisAjustados.add(item.material_id);

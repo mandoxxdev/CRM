@@ -72,8 +72,8 @@ const URL_MOT = '/api/almoxarifado/motivos-movimentacao';
     const r = await request(app).get(`${URL_MOT}/tipos`);
     assert.strictEqual(r.status, 200);
     const { TIPOS_MOVIMENTO_ROTA } = require('../../services/almoxarifado/schemas');
-    assert.deepStrictEqual(r.body, [...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO']);
-    assert.strictEqual(r.body.length, 18);
+    assert.deepStrictEqual(r.body, [...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO', 'AJUSTE_INVENTARIO']);
+    assert.strictEqual(r.body.length, 19); // Etapa 352: + AJUSTE_INVENTARIO
   });
 
   await test('RN-345.02 a escolha da lista obrigatoria recusa BLOQUEIO', async () => {

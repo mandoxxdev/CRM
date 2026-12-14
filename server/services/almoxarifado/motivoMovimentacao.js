@@ -33,7 +33,13 @@ const TABELA = 'motivos_movimentacao_almoxarifado';
 // OBRIGATORIA continua so com TIPOS_MOVIMENTO_ROTA (B1728, B1731): o estorno e o bloqueio ficam fora dela.
 // Etapa 346 (B1735, RN-346.01): e o DESBLOQUEIO (a mesma janela, no Desbloquear material) — tambem fora da obrigatoria.
 // Etapa 347 (B1739): a DEVOLUCAO NAO entra aqui — ja e um dos 15 da rota (o tipo simples da v2); a tela de Devolucoes julga por ele.
-const TIPOS_DE_MOTIVO = Object.freeze([...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO']);
+// Etapa 352 (B1752, RN-352.01): e o AJUSTE_INVENTARIO (a conclusao da contagem do inventario) — tipo DEDICADO: a rota generica continua a
+// recusa-lo; so o cadastro o conhece. Diferente dos tres de cima, ele ENTRA na escolha da lista obrigatoria (B1753, TIPOS_OBRIGATORIAVEIS).
+const TIPOS_DE_MOTIVO = Object.freeze([...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO', 'AJUSTE_INVENTARIO']);
+
+// Etapa 352 (B1753, RN-352.05): os tipos que a "Escolha da lista obrigatoria" aceita — os 15 da rota (as tres portas manuais) e o
+// AJUSTE_INVENTARIO (a conclusao da contagem com ajustes, conferida na propria rota). ESTORNO, BLOQUEIO e DESBLOQUEIO continuam fora.
+const TIPOS_OBRIGATORIAVEIS = Object.freeze([...TIPOS_MOVIMENTO_ROTA, 'AJUSTE_INVENTARIO']);
 
 const MSG = Object.freeze({
   NOME_OBRIGATORIO: 'Nome é obrigatório',
@@ -199,6 +205,8 @@ const MSG_USO = Object.freeze({
   COMPLEMENTO: 'justificativa deve ser texto',
   // Etapa 348 (B1746): o motivo da lista na decisao da NC so vale onde ha liberacao.
   SO_NA_LIBERACAO_NC: 'O motivo da lista só vale para Aceitar ou Aceitar sob desvio',
+  // Etapa 352 (B1754): na conclusao do inventario, o motivo da lista so vale onde ha lancamento (aplicar_ajustes).
+  SO_AO_APLICAR_AJUSTES: 'O motivo da lista só vale ao aplicar os ajustes',
 });
 
 const textoPreenchido = (v) => v !== undefined && v !== null && String(v).trim() !== '';
@@ -314,6 +322,22 @@ async function resolverMotivoDaLiberacaoNc(db, dados, decisoesQueLiberam) {
   return { justificativa: complemento ? `${motivo.nome} — ${complemento}` : motivo.nome, motivoId: motivo.id };
 }
 
+/**
+ * Etapa 352 (B1754, RN-352.02/.03): o motivo do cadastro na CONCLUSAO DA CONTAGEM DO INVENTARIO — complemento da `justificativa_ajuste` (que
+ * continua obrigatoria e fica na conferencia como digitada). Chamado pela ROTA `PUT /conferencias/:id/concluir` depois do 403 e da justificativa,
+ * ANTES de ler a conferencia e da `comLockDosMateriais`. Julgado contra AJUSTE_INVENTARIO; o `motivo` de cada ajuste continua "Ajuste de
+ * conferencia <numero>" (a rota o fixa). Devolve `null` sem `motivo_id` (ausente ou null: a conclusao de antes, RN-352.04); com ele e sem
+ * `aplicar_ajustes`, 400 (nao ha lancamento para guardar o motivo); com os dois, o id e a justificativa "Nome — justificativa".
+ */
+async function resolverMotivoDoInventario(db, body) {
+  const b = body || {};
+  if (b.motivo_id === undefined || b.motivo_id === null) return null;
+  if (!b.aplicar_ajustes) throw erro(400, MSG_USO.SO_AO_APLICAR_AJUSTES);
+  const { motivo } = await validarMotivoDoTipo(db, { motivo_id: b.motivo_id }, 'AJUSTE_INVENTARIO');
+  const complemento = textoPreenchido(b.justificativa_ajuste) ? String(b.justificativa_ajuste).trim() : '';
+  return { justificativa: complemento ? `${motivo.nome} — ${complemento}` : motivo.nome, motivoId: motivo.id };
+}
+
 /** O miolo comum do bloqueio e do desbloqueio avulsos: null sem motivo_id; senao o id e a justificativa "Nome" ou "Nome — complemento". */
 async function resolverMotivoDaRetencaoAvulsa(db, body, tipo) {
   const b = body || {};
@@ -350,7 +374,7 @@ async function lerTiposObrigatorios(db) {
   try {
     const lista = JSON.parse(linha.valor);
     if (!Array.isArray(lista)) throw new Error('nao e lista');
-    return TIPOS_MOVIMENTO_ROTA.filter((t) => lista.includes(t));
+    return TIPOS_OBRIGATORIAVEIS.filter((t) => lista.includes(t));
   } catch (e) {
     console.error(`[almoxarifado] ${CHAVE_OBRIGATORIOS} ilegivel (${e.message}) — tratado como desligado`);
     return [];
@@ -361,9 +385,9 @@ async function lerTiposObrigatorios(db) {
 async function salvarTiposObrigatorios(db, body, autor = {}) {
   const bruto = body ? body.tipos : undefined;
   if (!Array.isArray(bruto)) throw erro(400, MSG_OBRIGATORIO.NAO_LISTA);
-  const invalido = bruto.find((t) => !TIPOS_MOVIMENTO_ROTA.includes(t));
+  const invalido = bruto.find((t) => !TIPOS_OBRIGATORIAVEIS.includes(t));
   if (invalido !== undefined) throw erro(400, MSG.tipoInvalido(invalido));
-  const tipos = TIPOS_MOVIMENTO_ROTA.filter((t) => bruto.includes(t));
+  const tipos = TIPOS_OBRIGATORIAVEIS.filter((t) => bruto.includes(t));
   const linha = await dbGet(db, 'SELECT valor FROM configuracoes_almoxarifado WHERE chave = ?', [CHAVE_OBRIGATORIOS]);
   const novo = JSON.stringify(tipos);
   await dbRun(db, `INSERT INTO configuracoes_almoxarifado (chave, valor, descricao, updated_at, updated_by)
@@ -400,6 +424,8 @@ module.exports = {
   resolverMotivoDoDesbloqueio,
   resolverMotivoDaDevolucao,
   resolverMotivoDaLiberacaoNc,
+  resolverMotivoDoInventario,
+  TIPOS_OBRIGATORIAVEIS,
   MSG,
   MSG_USO,
   MSG_OBRIGATORIO,

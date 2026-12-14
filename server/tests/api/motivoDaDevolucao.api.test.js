@@ -71,14 +71,14 @@ const URL_DEV = '/api/almoxarifado/devolucoes';
     assert.deepStrictEqual(l.body.map((m) => m.id), [motDev.id], JSON.stringify(l.body));
   });
 
-  await test('RN-347.01 GET /tipos continua com 18 e sem repeticao: DEVOLUCAO ja e um dos 15 da rota (o tipo simples da v2)', async () => {
+  await test('RN-347.01 GET /tipos sem repeticao (18; 19 desde a Etapa 352): DEVOLUCAO ja e um dos 15 da rota (o tipo simples da v2)', async () => {
     const r = await request(app).get(`${URL_MOT}/tipos`);
     assert.strictEqual(r.status, 200);
     const { TIPOS_MOVIMENTO_ROTA } = require('../../services/almoxarifado/schemas');
     assert.ok(TIPOS_MOVIMENTO_ROTA.includes('DEVOLUCAO'));
-    assert.deepStrictEqual(r.body, [...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO']);
-    assert.strictEqual(r.body.length, 18);
-    assert.strictEqual(new Set(r.body).size, 18);
+    assert.deepStrictEqual(r.body, [...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO', 'AJUSTE_INVENTARIO']);
+    assert.strictEqual(r.body.length, 19); // Etapa 352: + AJUSTE_INVENTARIO
+    assert.strictEqual(new Set(r.body).size, 19);
   });
 
   await test('RN-347.02 a lista obrigatoria marcada em DEVOLUCAO nao vale para a tela de Devolucoes (sem motivo_id continua 201)', async () => {

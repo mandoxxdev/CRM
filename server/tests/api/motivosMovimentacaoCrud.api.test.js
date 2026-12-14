@@ -92,11 +92,13 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
 
   // Etapa 344 (B1727, RN-344.01): ESTORNO passou a ser tipo de motivo (a janela de estorno usa a lista) — saiu das recusas daqui; o
   // aceite dele e provado em motivoDoEstorno.api.test.js. Os outros tipos fora da rota continuam recusados.
-  await test('(4) RN-01 tipos: o PRIMEIRO invalido e nomeado; SUCATA, RESERVA e AJUSTE_INVENTARIO ficam fora (Etapa 346: DESBLOQUEIO passou a valer)', async () => {
+  // Etapa 352 (B1752, RN-352.01): AJUSTE_INVENTARIO passou a ser tipo de motivo (a conclusao do inventario) — saiu das recusas; o aceite
+  // dele e provado em motivoDoInventario.api.test.js.
+  await test('(4) RN-01 tipos: o PRIMEIRO invalido e nomeado; SUCATA e RESERVA ficam fora (Etapa 346: DESBLOQUEIO; Etapa 352: AJUSTE_INVENTARIO)', async () => {
     const r = await criar({ nome: uniq('Tipo ruim'), tipos: ['AJUSTE', 'SUCATA', 'XYZ'] });
     assert.strictEqual(r.status, 400, `veio ${r.status}`);
     assert.strictEqual(r.body.error, 'Tipo de movimentação inválido para motivo: SUCATA');
-    for (const t of ['RESERVA', 'AJUSTE_INVENTARIO']) {
+    for (const t of ['RESERVA', 'SUCATA']) {
       const x = await criar({ nome: uniq('Tipo fora'), tipos: [t] });
       assert.strictEqual(x.status, 400, `${t} aceito (${x.status}) — o cadastro so serve aos tipos da rota generica e ao ESTORNO`);
       assert.strictEqual(x.body.error, `Tipo de movimentação inválido para motivo: ${t}`);
@@ -263,14 +265,14 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
     assert.deepStrictEqual(nomes, [`ab Ordem${s}`, `Éa Ordem${s}`, `zz Ordem${s}`]);
   });
 
-  // Etapa 344 (B1727, RN-344.01): os 15 da rota generica + ESTORNO (16). Etapa 345 (B1731, RN-345.01): + BLOQUEIO (17). Etapa 346 (B1735, RN-346.01): + DESBLOQUEIO por ultimo (18).
+  // Etapa 344 (B1727, RN-344.01): os 15 da rota generica + ESTORNO (16). Etapa 345 (B1731, RN-345.01): + BLOQUEIO (17). Etapa 346 (B1735, RN-346.01): + DESBLOQUEIO (18). Etapa 352 (B1752, RN-352.01): + AJUSTE_INVENTARIO por ultimo (19).
   // SUCATA continua fora.
-  await test('(14) GET /tipos devolve os 15 tipos da rota generica, o ESTORNO, o BLOQUEIO e o DESBLOQUEIO (fonte unica para a tela)', async () => {
+  await test('(14) GET /tipos devolve os 15 tipos da rota generica, o ESTORNO, o BLOQUEIO, o DESBLOQUEIO e o AJUSTE_INVENTARIO (fonte unica para a tela)', async () => {
     const r = await request(app).get(`${URL}/tipos`);
     assert.strictEqual(r.status, 200, `${r.status} ${JSON.stringify(r.body)}`);
     const { TIPOS_MOVIMENTO_ROTA } = require('../../services/almoxarifado/schemas');
-    assert.deepStrictEqual(r.body, [...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO']);
-    assert.strictEqual(r.body.length, 18);
+    assert.deepStrictEqual(r.body, [...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO', 'AJUSTE_INVENTARIO']);
+    assert.strictEqual(r.body.length, 19);
     assert.ok(r.body.includes('ESTORNO') && !r.body.includes('SUCATA'));
   });
 
