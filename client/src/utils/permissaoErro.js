@@ -29,6 +29,7 @@ const ACOES = {
   ajustar_separacao: 'ajustar a separação entre destinos', // Etapa 333
   inventario: 'fazer inventário',
   configurar: 'configurar o módulo',
+  ler_trilha_inventario: 'consultar o histórico do inventário', // Etapa 359 (B33 b)
   // Revisao final da Etapa 11 (achado 7, medido): faltavam no mapa — o botao "Gerar
   // solicitacoes" da tela de reposicao (bloquearSeNaoPode('gerenciar_reposicao', ...)) caia no
   // fallback de labelAcao e mostrava "gerenciar reposicao" cru. gerenciar_ferramentas e as duas
