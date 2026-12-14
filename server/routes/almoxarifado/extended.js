@@ -2934,7 +2934,14 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
   app.get('/api/almoxarifado/setores-requisicao', auth, async (req, res) => {
     try {
       await sectorMaterialService.ensureSetoresRequisicao(db);
-      res.json(await sectorMaterialService.listSetores(db));
+      const setores = await sectorMaterialService.listSetores(db);
+      // Etapa 359 (B41, RN-359.06, B1776): QUANTAS regras de material cada setor tem so vai para quem passa no MESMO gate do mapa (a rota
+      // `/:id/permissoes` abaixo, B39) — dizia, a qualquer usuario do modulo, quais setores tem lista explicita e quais estao abertos. A tela
+      // de requisicao (o campo Departamento) nao usa o numero; a aba Setores de Configuracoes (o administrador) continua com ele.
+      if (!isSystemAdmin(req.user) && !canConfigureAlmox(req.user)) {
+        for (const s of setores) delete s.qtd_permissoes;
+      }
+      res.json(setores);
     } catch (e) { handleError(res, e); }
   });
 
