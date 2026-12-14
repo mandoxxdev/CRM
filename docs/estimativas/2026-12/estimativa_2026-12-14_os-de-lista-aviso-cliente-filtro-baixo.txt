@@ -1,0 +1,18 @@
+*Planejamento — OS escolhida da lista, aviso do material de cliente e filtro "Baixo"*
+_14/12/2026_
+
+*1. Requisição escolhe a OS de uma lista*
+Na requisição, a OS passa a ser escolhida da lista de OS cadastradas, como já é no pedido de compra. Hoje a OS é digitada, e "42" não casa com "OS-042": o material comprado para a OS fica preso sem chegar a quem pediu. As requisições antigas continuam mostrando o que foi digitado.
+Tempo estimado: *1h30*
+
+*2. Aviso quando a nota de material de cliente não reservou para a OS*
+Ao processar a nota de material de cliente, se a reserva para a OS não puder ser feita, a tela passa a avisar, em vez de seguir em silêncio.
+Tempo estimado: *45min*
+
+*3. Filtro "Baixo" na lista de Materiais*
+O filtro de situação da lista de Materiais ganha a opção "Baixo", com a mesma regra do selo que já aparece na linha (até uma vez e meia o estoque mínimo).
+Tempo estimado: *45min*
+
+*Total estimado: 3h*
+_Itens 2, 3 e 4 do planejamento da semana._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
