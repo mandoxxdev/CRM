@@ -22,12 +22,6 @@ function erro(status, msg) {
   return err;
 }
 
-function erroComCodigo(status, msg, code) {
-  const err = erro(status, msg);
-  err.code = code;
-  return err;
-}
-
 /** Hora de Brasilia agora, 'HH:MM' (o mesmo fuso do `hojeLocalISO`). */
 function horaLocalHHMM(agora = new Date()) {
   const { FUSO_PADRAO } = require('../almoxarifado/auditFiltros');
@@ -79,30 +73,11 @@ function lerLeitura(b, medicao) {
   return km;
 }
 
-// Fase5-R4: ate 6 casas — com 2, um atual de 1800,004 aparecia como 1.800 e contradizia a leitura 1800 recusada
-const formatoBR = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 6 });
-const numeroBR = (n) => formatoBR.format(Number(n) || 0);
-
 /**
- * Frota Etapa 3 (A8, RN-F3.01/02/05): leitura MENOR que a atual do veiculo para e pergunta (409 com `code`); o motorista confirma com
- * `confirmar_km_menor: true` (so o booleano) — lancamento atrasado e legitimo. Roda DEPOIS das recusas duras (RN-F3.03).
+ * Frota Etapa 3 (A8, RN-F3.01/02/05): leitura MENOR que a atual pergunta (409 com `code`); `confirmar_km_menor: true` grava. Desde a
+ * Etapa 357 (B36) a regua mora no frotasService — as telas do gestor perguntam com a MESMA frase (uma copia so).
  */
-function conferirMenorQueAtual(veiculo, medicao, leitura, confirmar) {
-  if (confirmar === true) return;
-  if (medicao === 'horimetro') {
-    const atual = Number(veiculo.horimetro_atual) || 0;
-    if (leitura < atual) {
-      throw erroComCodigo(409, `Horímetro menor que o atual do veículo (${numeroBR(atual)} h). Confira o painel antes de salvar.`,
-        'HORIMETRO_MENOR_QUE_ATUAL');
-    }
-    return;
-  }
-  const atual = Number(veiculo.km_atual) || 0;
-  if (leitura < atual) {
-    throw erroComCodigo(409, `KM menor que o atual do veículo (${numeroBR(atual)} km). Confira o hodômetro antes de salvar.`,
-      'KM_MENOR_QUE_ATUAL');
-  }
-}
+const { conferirMenorQueAtual } = frotasService;
 
 /** O veiculo sobe a leitura da regua dele (RN-F1.08 no km; RN-F3.04 no horimetro — o km nao muda). */
 async function subirLeitura(db, veiculoId, medicao, leitura) {

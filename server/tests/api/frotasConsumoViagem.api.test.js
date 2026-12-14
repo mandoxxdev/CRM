@@ -28,8 +28,10 @@ async function veiculo(km = 0) {
   return r.body;
 }
 async function abastecer(veiculoId, km, litros, data = '2026-10-01', extra = {}) {
+  // Etapa 357 (B36, RN-357.02): os retroativos daqui sao lancamentos atrasados do gestor — desde a 357 o km menor pergunta (409); o
+  // gestor confirma. O que este arquivo prova e o km/L, nao a pergunta (essa esta em frotasEtapa357.api.test.js).
   const r = await ctx.req('post', '/api/frotas/abastecimentos', {
-    veiculo_id: veiculoId, data_abastecimento: data, litros, valor_total: litros * 6, km_abastecimento: km, ...extra,
+    veiculo_id: veiculoId, data_abastecimento: data, litros, valor_total: litros * 6, km_abastecimento: km, confirmar_km_menor: true, ...extra,
   });
   assert.strictEqual(r.status, 201, JSON.stringify(r.body));
   return r.body;

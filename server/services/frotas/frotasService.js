@@ -713,7 +713,7 @@ async function veiculosDaResposta(db, mudancas) {
   return out;
 }
 
-async function createManutencao(db, user, data) {
+async function createManutencao(db, user, data, opcoes) {
   if (!data.veiculo_id || !data.descricao) {
     const err = new Error('Veículo e descrição são obrigatórios');
     err.status = 400;
@@ -722,6 +722,8 @@ async function createManutencao(db, user, data) {
   const statusManutencao = lerStatusDaManutencao(data.status) ?? 'concluida'; // Etapa 327 (RN-327.01): antes gravava qualquer texto
   const kmManutencao = lerKmDoGestor(data.km_manutencao); // Frota Etapa 12 (RN-F12.02)
   const proximaRevisaoKm = lerKmDoGestor(data.proxima_revisao_km);
+  // Etapa 357 (B36, RN-357.01): o km da manutencao menor que o do veiculo pergunta ao criar pela tela (a proxima revisao e futura: nao)
+  await conferirLeiturasDoGestor(db, opcoes, data.veiculo_id, { km: kmManutencao }, data.confirmar_km_menor);
   const r = await dbRun(db, `INSERT INTO frotas_manutencoes
     (veiculo_id, tipo, descricao, oficina, custo, pecas_descricao, km_manutencao, data_manutencao,
      proxima_revisao_km, proxima_revisao_data, status, usuario_id, usuario_nome, observacoes, requisicao_almox_id)
@@ -985,7 +987,7 @@ function lerLitrosDoGestor(v) {
   return n;
 }
 
-async function createAbastecimento(db, user, dataBruta) {
+async function createAbastecimento(db, user, dataBruta, opcoes) {
   const data = await forcarMotoristaDoVinculo(db, user, dataBruta || {}); // RN-F1.19
   if (!data.veiculo_id || !data.litros || !data.data_abastecimento) {
     const err = new Error('Veículo, litros e data são obrigatórios');
@@ -997,6 +999,8 @@ async function createAbastecimento(db, user, dataBruta) {
   const valorLitro = data.valor_litro != null ? Number(data.valor_litro) : (litros > 0 ? valorTotal / litros : 0);
   const km = lerKmDoGestor(data.km_abastecimento); // Frota Etapa 12 (RN-F12.01/02): torto -> 400 (antes NaN gravava NULL)
   const horimetro = numeroOpcional(data.horimetro_abastecimento); // Frota Etapa 3 (RN-F3.04/15): fora da regua do km/L
+  // Etapa 357 (B36, RN-357.01/05): depois das recusas duras; o portal chama sem `opcoes` (ja perguntou — uma vez so, RN-357.04)
+  await conferirLeiturasDoGestor(db, opcoes, data.veiculo_id, { km, horimetro }, data.confirmar_km_menor);
   const r = await dbRun(db, `INSERT INTO frotas_abastecimentos
     (veiculo_id, motorista_id, data_abastecimento, litros, valor_total, valor_litro, posto,
      km_abastecimento, combustivel_tipo, consumo_medio, observacoes, usuario_id, usuario_nome, horimetro_abastecimento)
@@ -1262,6 +1266,43 @@ function conferirQuemDecideAViagem(user, status) {
   if (!can(user, 'aprovar_viagens')) throw erro(403, 'Só o gestor da frota pode aprovar ou cancelar viagem');
 }
 
+// Fase5-R4: ate 6 casas (o `formatoBR` de cima) — com 2, um atual de 1800,004 aparecia como 1.800 e contradizia a leitura 1800 recusada
+const numeroBR = (n) => formatoBR.format(Number(n) || 0);
+
+/**
+ * Frota Etapa 3 (A8, RN-F3.01/02/05): leitura MENOR que a atual do veiculo para e pergunta (409 com `code`); confirma-se com
+ * `confirmar_km_menor: true` (so o booleano) — lancamento atrasado e legitimo. Roda DEPOIS das recusas duras (RN-F3.03). Morava no
+ * portalService; desde a Etapa 357 (B36) mora aqui, para as telas do gestor perguntarem com a mesma frase.
+ */
+function conferirMenorQueAtual(veiculo, medicao, leitura, confirmar) {
+  if (confirmar === true) return;
+  if (medicao === 'horimetro') {
+    const atual = Number(veiculo.horimetro_atual) || 0;
+    if (leitura < atual) {
+      throw erro(409, `Horímetro menor que o atual do veículo (${numeroBR(atual)} h). Confira o painel antes de salvar.`,
+        'HORIMETRO_MENOR_QUE_ATUAL');
+    }
+    return;
+  }
+  const atual = Number(veiculo.km_atual) || 0;
+  if (leitura < atual) {
+    throw erro(409, `KM menor que o atual do veículo (${numeroBR(atual)} km). Confira o hodômetro antes de salvar.`,
+      'KM_MENOR_QUE_ATUAL');
+  }
+}
+
+/**
+ * Etapa 357 (B36/D10, RN-357.01/02/04): a pergunta nas telas do gestor — so ao CRIAR (as rotas passam `opcoes.perguntarLeituraMenor`;
+ * o PUT nao pergunta, RN-357.03). Cada leitura contra a dela (o km contra km_atual, depois o horimetro contra horimetro_atual): o
+ * formulario do gestor tem os dois campos (B39). Le o veiculo da hora; veiculo inexistente nao pergunta (o resto da rota decide).
+ */
+async function conferirLeiturasDoGestor(db, opcoes, veiculoId, { km = null, horimetro = null }, confirmar) {
+  if (!opcoes || !opcoes.perguntarLeituraMenor || confirmar === true) return;
+  const v = await dbGet(db, 'SELECT km_atual, horimetro_atual FROM frotas_veiculos WHERE id = ?', [veiculoId]);
+  if (!v) return;
+  if (km != null) conferirMenorQueAtual(v, 'km', km, confirmar);
+  if (horimetro != null) conferirMenorQueAtual(v, 'horimetro', horimetro, confirmar);
+}
 /** RN-F1.05 / F2-10: um veiculo e um motorista tem no maximo UMA viagem em andamento. `excetoId` = a propria viagem (PUT). */
 async function conferirViagemUnica(db, { veiculoId, motoristaId, excetoId = 0 }) {
   if (veiculoId) {
@@ -1300,7 +1341,7 @@ function conferirKmDoRetorno(kmSaida, kmRetorno) {
   }
 }
 
-async function createViagem(db, user, dataBruta) {
+async function createViagem(db, user, dataBruta, opcoes) {
   const data = await forcarMotoristaDoVinculo(db, user, dataBruta || {}); // RN-F1.19
   conferirQuemDecideAViagem(user, data.status); // RN-F1.20
   if (!data.veiculo_id) {
@@ -1327,6 +1368,9 @@ async function createViagem(db, user, dataBruta) {
     if (status === 'em_andamento') {
       await conferirViagemUnica(db, { veiculoId: data.veiculo_id, motoristaId: data.motorista_id });
     }
+    // Etapa 357 (B36, RN-357.01): dentro da fila (o veiculo da hora), depois das duras; vale a ULTIMA leitura — o retorno, se veio
+    await conferirLeiturasDoGestor(db, opcoes, data.veiculo_id, { km: kmRetorno ?? kmSaida, horimetro: horRetorno ?? horSaida },
+      data.confirmar_km_menor);
     const r = await dbRun(db, `INSERT INTO frotas_viagens
       (veiculo_id, motorista_id, data_saida, data_retorno, km_saida, km_retorno, km_rodado,
        destino, finalidade, setor, status, observacoes, solicitante_id, solicitante_nome, origem, horimetro_saida, horimetro_retorno,
@@ -2131,7 +2175,7 @@ module.exports = {
   litrosPorHora, comLitrosPorHora, filtroDoPeriodo, diaDaMultaSql,
   // Frotas Etapa 1
   listUsuariosVinculaveis, motoristaDoUsuario, escopoDoUsuario, erroNaoVinculado, registroComItens, inserirRegistro,
-  validarItens, conferirViagemUnica, conferirKmDoRetorno, updateKmVeiculoSeMaior, MSG_VEICULO_EM_USO, MSG_MOTORISTA_EM_VIAGEM,
+  validarItens, conferirViagemUnica, conferirKmDoRetorno, conferirMenorQueAtual, conferirLeiturasDoGestor, updateKmVeiculoSeMaior, MSG_VEICULO_EM_USO, MSG_MOTORISTA_EM_VIAGEM,
   // Frota Etapa 3
   updateHorimetroVeiculoSeMaior, conferirHorimetroDoRetorno,
   // Frota Etapa 11

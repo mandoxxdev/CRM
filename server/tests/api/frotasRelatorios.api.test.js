@@ -129,7 +129,8 @@ test('RN-F4.04 custo por veiculo traz tipo_medicao e horimetro_atual', async () 
 
 // ── RN-F4.05..09 — litros por hora ───────────────────────────────────────────
 
-const abastecer = (gestor, corpo) => gestor('post', '/api/frotas/abastecimentos', { data_abastecimento: '2026-10-10', ...corpo });
+// Etapa 357 (B36, RN-357.02): os retroativos daqui (horimetro abaixo do atual) sao lancamentos atrasados confirmados — o arquivo prova o L/h
+const abastecer = (gestor, corpo) => gestor('post', '/api/frotas/abastecimentos', { data_abastecimento: '2026-10-10', confirmar_km_menor: true, ...corpo });
 async function lphPorId(gestor, veiculoId) {
   const r = await gestor('get', `/api/frotas/abastecimentos?veiculo_id=${veiculoId}`);
   assert.strictEqual(r.status, 200);

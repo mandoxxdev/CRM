@@ -155,7 +155,8 @@ module.exports = function registerFrotasRoutes(app, db, authenticateToken, check
       const perm = opts.createPerm || 'registrar_operacoes';
       app.post(`/api/frotas/${base}`, ...frotaAuth, requirePermission(perm), async (req, res) => {
         try {
-          const row = await createFn(db, req.user, req.body);
+          // Etapa 357 (B36): `createOpcoes` so daqui (a pergunta do km menor e da tela do gestor; chamadas internas nao a fazem)
+          const row = await createFn(db, req.user, req.body, opts.createOpcoes);
           res.status(201).json(row);
         } catch (e) { handleError(res, e); }
       });
@@ -320,6 +321,8 @@ module.exports = function registerFrotasRoutes(app, db, authenticateToken, check
   });
 
   // ── CRUD entidades ─────────────────────────────────────────────────────────
+  // Etapa 357 (B36/D10, RN-357.01): as tres telas do gestor com leitura perguntam o km/horimetro menor ao CRIAR (o PUT nao)
+  const PERGUNTAR_LEITURA_MENOR = Object.freeze({ perguntarLeituraMenor: true });
   crudRoutes('veiculos',
     frotasService.listVeiculos,
     frotasService.createVeiculo,
@@ -341,7 +344,7 @@ module.exports = function registerFrotasRoutes(app, db, authenticateToken, check
     frotasService.createManutencao,
     frotasService.updateManutencao,
     frotasService.deleteManutencao,
-    { deletePerm: 'gerenciar_veiculos' }
+    { deletePerm: 'gerenciar_veiculos', createOpcoes: PERGUNTAR_LEITURA_MENOR }
   );
 
   crudRoutes('abastecimentos',
@@ -349,7 +352,7 @@ module.exports = function registerFrotasRoutes(app, db, authenticateToken, check
     frotasService.createAbastecimento,
     frotasService.updateAbastecimento,
     excluindoFotos('abastecimento', frotasService.deleteAbastecimento), // RN-F5.08
-    { deletePerm: 'gerenciar_veiculos' }
+    { deletePerm: 'gerenciar_veiculos', createOpcoes: PERGUNTAR_LEITURA_MENOR }
   );
 
   // Frotas Etapa 1 (RN-F1.16, B6): multa e documento sao do gestor — o motorista nao lanca
@@ -374,7 +377,7 @@ module.exports = function registerFrotasRoutes(app, db, authenticateToken, check
     frotasService.createViagem,
     frotasService.updateViagem,
     frotasService.deleteViagem,
-    { deletePerm: 'gerenciar_veiculos' }
+    { deletePerm: 'gerenciar_veiculos', createOpcoes: PERGUNTAR_LEITURA_MENOR }
   );
 
   app.post('/api/frotas/viagens/:id/aprovar', ...frotaAuth, requirePermission('aprovar_viagens'), async (req, res) => {

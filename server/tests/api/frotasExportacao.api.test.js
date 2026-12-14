@@ -70,6 +70,7 @@ async function cenario() {
   await como(ADMIN, 'post', '/api/frotas/manutencoes', {
     veiculo_id: S.v1.id, descricao: 'Revisao 10 mil', oficina: 'Oficina X', custo: 350.5, km_manutencao: 900,
     data_manutencao: '2026-09-10', proxima_revisao_km: 900, proxima_revisao_data: somaDias(HOJE, -5), status: 'concluida', tipo: 'preventiva',
+    confirmar_km_menor: true, // Etapa 357 (B36, RN-357.02): km 900 abaixo do atual (1000) — o gestor confirma o lancamento atrasado
   });
   await como(ADMIN, 'post', '/api/frotas/manutencoes', {
     veiculo_id: S.v1.id, descricao: 'Troca de pastilhas', oficina: 'Oficina Y', custo: 200, data_manutencao: '2026-10-15',
@@ -91,12 +92,13 @@ async function cenario() {
   await como(MOTORISTA, 'post', '/api/frotas/portal/registros', { tipo: 'retorno', km: 1120, data: '2026-10-20', horario: '18:10', itens: todosOk() });
   await como(ADMIN, 'post', '/api/frotas/viagens', {
     veiculo_id: S.v2.id, data_saida: '2026-08-01T08:00', km_saida: 100, km_retorno: 200, status: 'concluida', destino: 'Antiga',
+    confirmar_km_menor: true, // Etapa 357 (B36): viagem antiga abaixo do atual (50000) — confirmada
   });
   // Frota Etapa 8 (RN-F8.22): viagem com condutor (funcionario) E motorista — a coluna Condutor mostra o condutor. Setembro: fora dos
   // dois periodos filtrados adiante.
   await como(ADMIN, 'post', '/api/frotas/viagens', {
     veiculo_id: S.v2.id, motorista_id: S.ma.id, data_saida: '2026-09-15T09:00', km_saida: 200, km_retorno: 260, status: 'concluida',
-    destino: 'Fornecedor', condutor_nome: 'Carlos',
+    destino: 'Fornecedor', condutor_nome: 'Carlos', confirmar_km_menor: true, // Etapa 357 (B36): idem
   });
   // checklist antigo (sem itens)
   await como(ADMIN, 'post', '/api/frotas/checklists', {

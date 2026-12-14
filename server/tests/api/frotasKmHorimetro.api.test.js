@@ -10,7 +10,7 @@
  *   RN-F3.08  km/horimetro do veiculo sobem por um comando so (corrida)
  *   RN-F3.09  /portal/inicio: horimetro_atual e viagem_aberta.horimetro_saida/tipo_medicao
  *   RN-F3.12  role 'Admin' (qualquer caixa) e ADMIN_FROTA
- *   RN-F3.13  as rotas do gestor nao ganham a regua
+ *   RN-F3.13  as rotas do gestor nao ganham a regua — MUDOU na Etapa 357 (B36/D10): criar pelo gestor pergunta; confirmado grava
  *
  * Plano: docs/superpowers/plans/2026-10-23-frotas-etapa3-km-e-horimetro.md
  * Executar: cd server && node tests/api/frotasKmHorimetro.api.test.js
@@ -224,10 +224,13 @@ test('RN-F3.08 horimetro simultaneo pelo portal (confirmado) -> o maior', async 
 });
 
 // ── RN-F3.13 gestor sem a regua ─────────────────────────────────────────────
-test('RN-F3.13 o gestor lanca km menor que o atual sem 409 (lancamento atrasado)', async () => {
-  const r = await gestor('post', '/api/frotas/abastecimentos', {
-    veiculo_id: S.c3.id, litros: 10, data_abastecimento: '2026-10-01', km_abastecimento: 500,
-  });
+// Etapa 357 (B36/D10, RN-357.01/02): este teste dizia "o gestor lanca km menor que o atual sem 409". A regra mudou: o gestor ao CRIAR
+// leva a mesma pergunta do portal; o lancamento atrasado continua possivel, confirmado. A assercao virou a nova regra.
+test('RN-F3.13 (Etapa 357) o gestor lanca km menor que o atual: 409 e, confirmado, grava (lancamento atrasado)', async () => {
+  const corpo = { veiculo_id: S.c3.id, litros: 10, data_abastecimento: '2026-10-01', km_abastecimento: 500 };
+  const pergunta = await gestor('post', '/api/frotas/abastecimentos', corpo);
+  assert.deepStrictEqual([pergunta.status, pergunta.body.code], [409, 'KM_MENOR_QUE_ATUAL'], JSON.stringify(pergunta.body));
+  const r = await gestor('post', '/api/frotas/abastecimentos', { ...corpo, confirmar_km_menor: true });
   assert.strictEqual(r.status, 201, JSON.stringify(r.body));
   assert.strictEqual((await veic(S.c3.id)).km_atual, 1000);
 });
@@ -335,8 +338,13 @@ test('RN-F3.14 alerta de revisao da maquina compara com o horimetro (folga 50 h)
   assert(placas.includes('Manutenção — KMH0099'), 'metade positiva: o carro a 400 km alerta pelo km');
 });
 
-test('B37 (fixado) o motorista pela rota do gestor nao passa pela regua (D10)', async () => {
-  const r = await ana('post', '/api/frotas/abastecimentos', { veiculo_id: S.c1.id, litros: 10, data_abastecimento: '2026-10-21', km_abastecimento: 900 });
+// Etapa 357 (RN-357.04): este teste dizia "B37 (fixado) o motorista pela rota do gestor nao passa pela regua". A B37 mudou: a pergunta vale
+// para quem chamar a rota do gestor.
+test('B37 (Etapa 357) o motorista pela rota do gestor tambem leva a pergunta; confirmado grava', async () => {
+  const corpo = { veiculo_id: S.c1.id, litros: 10, data_abastecimento: '2026-10-21', km_abastecimento: 900 };
+  const pergunta = await ana('post', '/api/frotas/abastecimentos', corpo);
+  assert.deepStrictEqual([pergunta.status, pergunta.body.code], [409, 'KM_MENOR_QUE_ATUAL'], JSON.stringify(pergunta.body));
+  const r = await ana('post', '/api/frotas/abastecimentos', { ...corpo, confirmar_km_menor: true });
   assert.strictEqual(r.status, 201, JSON.stringify(r.body));
 });
 

@@ -72,6 +72,7 @@ test('RN-F12.01 POST: o que vale passa (numero, texto de digitos, decimal com po
   for (const [v, esperado] of [[1200, 1200], ['1300', 1300], [' 1400.5 ', 1400.5], [0, 0]]) {
     const r = await gestor('post', '/api/frotas/abastecimentos', {
       veiculo_id: car.id, litros: 10, data_abastecimento: '2026-11-01', km_abastecimento: v,
+      confirmar_km_menor: true, // Etapa 357 (B36): o 0 e menor que o atual — aqui se prova a leitura do numero, nao a pergunta
     });
     assert.strictEqual(r.status, 201, JSON.stringify(r.body));
     assert.strictEqual(r.body.km_abastecimento, esperado);
@@ -104,11 +105,12 @@ test('RN-F12.02 cadastro do veiculo: horimetro torto -> 400 Horímetro inválido
   assert.strictEqual((await veic()).km_atual, 1100);
 });
 
+// Etapa 357 (B36): as manutencoes de km 1100 abaixo dos 1200 da viagem confirmam (`confirmar_km_menor`) — aqui se prova o PUT.
 test('RN-F12.01/02 PUT: km torto -> 400 nas quatro rotas e o gravado fica', async () => {
   const { gestor, car, ctx } = await montar();
   const ab = (await gestor('post', '/api/frotas/abastecimentos', { veiculo_id: car.id, litros: 10, data_abastecimento: '2026-11-01', km_abastecimento: 1100 })).body;
   const vg = (await gestor('post', '/api/frotas/viagens', { veiculo_id: car.id, km_saida: 1100, km_retorno: 1200 })).body;
-  const mt = (await gestor('post', '/api/frotas/manutencoes', { veiculo_id: car.id, descricao: 'x', km_manutencao: 1100, proxima_revisao_km: 2000 })).body;
+  const mt = (await gestor('post', '/api/frotas/manutencoes', { veiculo_id: car.id, descricao: 'x', km_manutencao: 1100, proxima_revisao_km: 2000, confirmar_km_menor: true })).body;
   for (const torto of TORTOS) {
     recusa(await gestor('put', `/api/frotas/abastecimentos/${ab.id}`, { km_abastecimento: torto }), KM, `abast ${JSON.stringify(torto)}`);
     recusa(await gestor('put', `/api/frotas/viagens/${vg.id}`, { km_retorno: torto }), KM, `viagem ret ${JSON.stringify(torto)}`);
@@ -153,7 +155,7 @@ test('RN-F12.04 nao informado: PUT da viagem e da manutencao com "" mantem (ante
   const r = await gestor('put', `/api/frotas/viagens/${vg.id}`, { km_saida: '', km_retorno: '' });
   assert.strictEqual(r.status, 200);
   assert.deepStrictEqual([r.body.km_saida, r.body.km_retorno], [1100, 1200], 'antes: km_saida 0');
-  const mt = (await gestor('post', '/api/frotas/manutencoes', { veiculo_id: car.id, descricao: 'x', km_manutencao: 1100, proxima_revisao_km: 2000 })).body;
+  const mt = (await gestor('post', '/api/frotas/manutencoes', { veiculo_id: car.id, descricao: 'x', km_manutencao: 1100, proxima_revisao_km: 2000, confirmar_km_menor: true })).body;
   const rm = await gestor('put', `/api/frotas/manutencoes/${mt.id}`, { km_manutencao: '', proxima_revisao_km: '' });
   assert.deepStrictEqual([rm.body.km_manutencao, rm.body.proxima_revisao_km], [1100, 2000]);
   const nv = await gestor('post', '/api/frotas/viagens', { veiculo_id: car.id, km_saida: '' });
