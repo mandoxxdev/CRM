@@ -408,8 +408,12 @@ test('[RN-164.08, B1049] ?periodo=mes nas tres listas: desde o dia 1 do mes de B
   const [s1, r] = await j('GET', '/financeiro/contas-receber?' + q({ periodo: 'mes', search: 'E164 PER' }));
   assert.strictEqual(s1, 200);
   mesmos(ids(r), [ctx.cr.pPrimeiro], 'receber: o dia 1 entra, a vespera nao');
-  const [, pg] = await j('GET', '/financeiro/contas-pagar?' + q({ periodo: 'mes', status: 'pendente', search: 'E164 PERP' }));
-  mesmos(ids(pg), [ctx.cp.pPrimeiro], 'pagar com status e busca: so o pendente do dia 1');
+  // Etapa 358 (B1770): o filtro de status filtra pela SITUACAO — o pendente do dia 1 ja venceu (HOJE e o ultimo dia do mes), entao sai em
+  // `vencido`, nao em `pendente` (que ficou so com as pendentes em dia). Ate a 358 este cenario pedia status=pendente.
+  const [, pg] = await j('GET', '/financeiro/contas-pagar?' + q({ periodo: 'mes', status: 'vencido', search: 'E164 PERP' }));
+  mesmos(ids(pg), [ctx.cp.pPrimeiro], 'pagar com status e busca: so o pendente (vencido) do dia 1');
+  const [, pgPend] = await j('GET', '/financeiro/contas-pagar?' + q({ periodo: 'mes', status: 'pendente', search: 'E164 PERP' }));
+  mesmos(ids(pgPend), [], 'pagar com status pendente: o do dia 1 ja venceu, nao entra (B1770)');
   const [, pgTodos] = await j('GET', '/financeiro/contas-pagar?' + q({ periodo: 'mes', search: 'E164 PERP' }));
   mesmos(ids(pgTodos), [ctx.cp.pPrimeiro, ctx.cp.pPrimeiroPago], 'pagar sem status: os dois do dia 1');
   const [, fc] = await j('GET', '/financeiro/fluxo-caixa?periodo=mes');
