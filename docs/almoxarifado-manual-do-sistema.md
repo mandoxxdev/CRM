@@ -418,6 +418,7 @@ O bloco **Dados Técnicos** é o que transforma o cadastro em ficha de material,
 | NCM | classificação fiscal |
 | IPI (%) | a alíquota de IPI do material, de 0 a 100 com até 2 casas decimais; vazio = sem IPI no cadastro. É a que o pedido de compra sugere no item ao incluir o material (14b.2), e continua trocável lá. Fora da faixa, o cadastro não salva e diz *"Dados inválidos — ipi_percentual: IPI deve estar entre 0 e 100, com até 2 casas decimais"*. Mudar o IPI aqui não muda pedidos já feitos. Na consulta do Almoxarifado aparece só para leitura |
 | Nº do CA / Validade do CA | só EPI — o Certificado de Aprovação e a data até quando vale; sem CA, ou com a validade anterior a hoje, o EPI não é entregue pela tela de Entrega de EPI (21-bis). Os dois campos só aparecem quando o material é EPI pelas mesmas marcas da Entrega de EPI (21-bis.2): o Tipo de Material escolhido marcado como EPI no cadastro de tipos, o tipo *EPI*, a categoria *EPIs* ou o material já ligado a um tipo de EPI; trocar o tipo ou a categoria na tela os mostra ou esconde na hora. Junto deles aparece a frase *"CA é o Certificado de Aprovação do EPI (equipamento de proteção individual): o número e a data de validade que constam no certificado. Só vale para material do tipo EPI."* Escondidos, o CA que já estava gravado não se perde: o salvar o mantém como estava |
+| Dias de uso do EPI | só EPI, ao lado do CA — em quantos dias o EPI entregue deve ser trocado (um número inteiro de 1 a 3650; vazio = sem prazo de troca). Com os dias preenchidos, cada entrega guarda o prazo do dia em que foi feita e a ficha do colaborador mostra a **data de troca**; a central de Alertas avisa quando ela chega (21-bis.5, 21c-bis). Mudar os dias depois não muda as entregas já feitas — vale para as próximas. Fora de 1 a 3650 o campo não aceita; pelo sistema a recusa é *"Dados inválidos — epi_dias_uso: Dias de uso do EPI deve ser um número inteiro entre 1 e 3650"*. Junto do campo aparece a frase *"Dias de uso: em quantos dias o EPI entregue deve ser trocado. A ficha do colaborador mostra a data de troca e a central de alertas avisa quando ela chega. Vazio, sem prazo de troca."* Como o resto do cadastro, é preenchido em **Compras → Materiais**; na ficha de consulta do Almoxarifado aparece só para leitura |
 | Observações Gerais | texto longo, para o que não cabe nos campos acima |
 
 **Descrição, Aplicação e Especificações Técnicas** não fazem parte do formulário. Um material que tenha texto gravado num desses três mostra-o
@@ -8583,6 +8584,16 @@ ficha, pelos dados guardados na entrega mais recente, com o selo *"Excluído do 
 assinatura abre por um link que vale cerca de 15 minutos) e baixa *ficha-epi-⟨nome⟩.pdf*, com a imagem e a impressão completa do registro de
 cada entrega; assinatura que não carrega sai como *"(imagem da assinatura indisponível)"* e a tela avisa quantas.
 
+**A troca prevista do EPI.** Quando o EPI tem **Dias de uso** no cadastro, a entrega guarda esse número no momento em que é feita, e a
+ficha mostra a **data de troca** = o dia da entrega (horário de Brasília) + os dias de uso. Ex.: luva com 30 dias de uso entregue em 14/12/2026 → troca
+em 13/01/2027. Na tela, a coluna **Troca em** aparece depois de *Motivo* (só quando alguma entrega da ficha tem data de troca); a data que já
+passou sai em vermelho com *"(vencida)"* — no próprio dia ainda não é vencida. No PDF, a entrega com dias ganha, logo abaixo do código do
+registro, a linha *"Troca prevista em: dd/mm/aaaa (N dias de uso)"* (*"1 dia de uso"* no singular). EPI sem dias de uso no cadastro: nada muda
+— nem coluna, nem linha no PDF. Como o prazo é o guardado na entrega, mudar os dias de uso no cadastro depois **não** muda a ficha de quem já
+recebeu; os dias guardados entram na impressão do registro (21-bis.4), então alterá-los por fora faz o **Verificar** acusar *registro alterado*
+(as entregas sem dias de uso continuam verificando como antes). Na **Nova entrega**, o EPI escolhido com dias de uso mostra, ao lado do CA,
+*"· troca a cada N dias"*.
+
 **Textos longos no PDF da ficha.** A tabela de entregas do PDF tem as colunas *Data*, *EPI* (código — nome), *CA*, *Validade CA*, *Qtd*,
 *Tam.*, *Motivo* e *Entregue por*. Nenhum texto é cortado: o que não cabe na largura da coluna **continua na linha de baixo, dentro da
 mesma coluna**, quebrando entre palavras (uma palavra maior que a coluna inteira é partida entre letras). Nenhuma letra é perdida e nada
@@ -9080,6 +9091,7 @@ A tela **Almoxarifado → Alertas** reúne, num lugar só, as condições que o 
 | Execução pendente | documento de não conformidade **já decidido** cuja **execução** do encaminhamento (15b.4-ter) segue pendente há mais dias que o configurado (padrão 7). **O relógio conta desde a decisão**, não desde a abertura do documento — uma linha por documento, com número, material, tipo, origem, **a decisão** e há quantos dias foi decidida. Sai da lista quando a execução é registrada **ou** quando o documento é cancelado (15b.4-quater). O aviso **nomeia essa saída** no próprio texto: *"Execução impossível (número de série, lote não identificável)? A Qualidade pode cancelar o documento em Almoxarifado → Não Conformidades."* |
 | Divergência de inventário | conferência concluída com pelo menos um item divergente, dentro da janela de eventos — **uma linha por conferência**, com a contagem de itens (nunca o valor em reais) |
 | Lotes sem certificado | resumo dos lotes com saldo cujo material exige certificado do fornecedor e que estão sem o arquivo — inclui lote bloqueado (o caso mais comum, porque o lote que exige certificado nasce travado) e material de cliente |
+| Troca de EPI | entrega de EPI com **dias de uso** (21-bis.5) cuja **data de troca** já passou ou cai até hoje + a janela configurada (padrão **7** dias, em **Configurações → Configurações Gerais → Alerta de Troca de EPI (dias)**). Só a entrega **mais recente** de cada colaborador e EPI: entregar o mesmo EPI de novo (a troca) tira a anterior do cartão. Só de colaborador **ativo** no cadastro. As colunas: Colaborador (com a matrícula), EPI, Entrega (número e dia), Troca em e Situação — *"Vencida há N dias"*, *"Troca hoje"*, *"Falta 1 dia"*, *"Faltam N dias"*. A troca mais antiga primeiro |
 
 **Quatro desses avisos nascem no ATO, não na varredura.** Reprovar material numa inspeção, registrar quantidade diferente da esperada — no campo **"Qtd. conferida"** ao salvar a conferência, ou na entrada fiscal — e concluir uma conferência com divergência disparam o e-mail no mesmo instante do fato; a varredura diária continua olhando a janela de eventos como rede de segurança, e o mesmo fato **não** é avisado duas vezes. Se o envio falhar, o ato acontece do mesmo jeito — a inspeção é gravada, o estoque se move, a conferência conclui: o aviso nunca segura a operação.
 
@@ -9093,7 +9105,7 @@ Um detalhe que o operador precisa entender: a janela de eventos olha a **última
 
 **O texto do aviso de caixa parada.** Assunto *"[Almoxarifado] Separado aguardando retirada — ⟨número da requisição⟩"*; o corpo, uma linha cada: *"Requisição: ⟨número⟩"*, *"Solicitante: ⟨nome⟩"*, *"Setor: ⟨setor⟩"* e *"OS: ⟨OS⟩"* (um traço quando não há), *"Itens na caixa: ⟨n⟩"*, *"Liberada para retirada em: ⟨data e hora de Brasília⟩"* e *"Aguardando há: ⟨n⟩ dia(s)"*. Vai para a lista de e-mails dos alertas — não para o solicitante.
 
-**Quem vê.** A central é dos perfis Administrador, Almoxarife, Gestor e Compras (ela expõe quantidades exatas e valor parado em reais). Perfil sem a permissão vê o painel *"Dados indisponíveis no momento"* — nunca uma central vazia.
+**Quem vê.** A central é dos perfis Administrador, Almoxarife, Gestor e Compras (ela expõe quantidades exatas e valor parado em reais). O cartão **Troca de EPI** só aparece para quem registra entregas de EPI (Administrador e Almoxarife): ele diz quem recebeu qual EPI, o que a ficha do colaborador também restringe. E esse cartão **não manda e-mail** — ele só aparece na central. Perfil sem a permissão vê o painel *"Dados indisponíveis no momento"* — nunca uma central vazia.
 
 **Se um alerta falhar ao ser avaliado**, o cartão dele mostra o erro e os demais continuam funcionando — na tela e na varredura diária.
 

@@ -23,6 +23,11 @@
 > **+ Etapa 185 (2026-10-22, T1 `b194b38b`, T2 `b76f7146`, T3 `06ef5377`, Fase 5 `9a5f46a0`, `c98036ac`): a tabela do PDF da ficha cabe na
 > folha** — cada célula quebra por largura medida, nada é cortado (resolve a **B1208** / **C444**, registradas na 183, defeito da 178). Ver a
 > seção "Etapa 185", no fim. O status continua 🟡 (o que falta para 🟢 é o mesmo da 183, todo da empresa ou decisão).
+>
+> **+ Etapa 361 (2026-12-14, `e0fae98c` o sistema, `a3824c49` as telas): a validade de uso do EPI e o alerta de troca** — *Dias de uso do EPI* no
+> cadastro (Compras), gravados na entrega; a ficha (tela e PDF) mostra a data de troca; a central de Alertas ganha o cartão **Troca de EPI**. Ver a
+> seção "Etapa 361", no fim. O status continua 🟡: o que falta para 🟢 é a **devolução de EPI** (Etapa 362, a próxima), os formulários da empresa
+> (**B1160**), a âncora externa, a requisição de EPI e série/lote. **A validade de uso, que as linhas acima dão como falta, foi entregue na 361.**
 
 ## Por que é uma feature nova (25) e não a 16 nem a 05
 
@@ -40,7 +45,8 @@ A "Requisição de EPI" (5.1) **não** foi feita: fica registrada aqui como item
 
 ## O que existe hoje
 
-- **Cadastro do material:** `ca_numero` e `ca_validade` (`materiais_almoxarifado`, safeAlter), editáveis no formulário do material; a lista,
+- **Cadastro do material:** `ca_numero` e `ca_validade` (`materiais_almoxarifado`, safeAlter), editáveis no formulário do material; desde
+  a Etapa 361 também `epi_dias_uso` (os dias de uso, gravados só pela porta do Compras); a lista,
   a busca e o detalhe devolvem `is_epi` (bool) pelas três marcas (tipo de material `is_epi = 1`, `tipo_material = 'epi'`, categoria `EPIs`).
 - **Entrega** (`POST /api/almoxarifado/epi/entregas`, multipart, ação `entregar_epi` = ADMINISTRADOR/ALMOXARIFE): colaborador do cadastro
   ativo, **matrícula digitada pelo colaborador** conferida com o cadastro, EPI com CA obrigatório e vigente, quantidade inteira, PNG ≤ 2 MB,
@@ -79,7 +85,12 @@ A "Requisição de EPI" (5.1) **não** foi feita: fica registrada aqui como item
   (Etapa 181)
 - [ ] **Campos conferidos com os formulários de EPI da empresa** — os formulários não chegaram (**B1160**); tudo foi desenhado para trocar.
 - [ ] **Devolução de EPI** — fora por decisão (**B1167**): precisa de regra própria (para onde vai o EPI usado?).
-- [ ] **Validade de uso / data de troca / alerta de troca** — depende do formulário da empresa.
+- [x] **Validade de uso / data de troca / alerta de troca** (Etapa 361): *Dias de uso do EPI* no cadastro do material, gravado pela porta do
+  Compras (`materiais_almoxarifado.epi_dias_uso`, 1..3650) — `e0fae98c`; os dias do momento gravados na entrega (`entregas_epi_almoxarifado.dias_uso`,
+  no HMAC só quando preenchidos) e a ficha com `dias_uso` e `data_troca` — `e0fae98c`; o alerta `EPI_TROCA_VENCENDO` (só `entregar_epi`, sem
+  e-mail) — `e0fae98c`; o campo, a coluna da ficha, a linha do PDF, a Nova entrega, o cartão e a janela nas telas — `a3824c49`. **Esta linha dizia
+  "depende do formulário da empresa"; o André decidiu em 14/12 não esperar** (os dias ficam no cadastro do Compras, fáceis de trocar quando o
+  formulário chegar, **B1160**).
 - [ ] **Requisição de EPI** (requisito 5.1) — não pedida nesta rodada; a entrega é avulsa.
 - [ ] **EPI com série ou lote** — recusado (**B1161**): a assinatura teria de dizer qual série/lote.
 - [ ] **Âncora externa da cadeia** (exportar a cabeça / carimbo de tempo de terceiro) — **D (178)**: quem tem banco + disco + segredo ainda
@@ -194,3 +205,27 @@ posição do cliente fora, **B1220**).
 - Fora: **D (185)**, **B1220** (remessa e posição do cliente — a próxima, **B1222**). Plano:
   `docs/superpowers/plans/2026-10-22-almoxarifado-etapa185-tabela-da-ficha-epi-dentro-da-folha.md`. Novidades: seção "Etapa 185", **B1215** a
   **B1222**, **C445**, **C447**, **C444** resolvido.
+
+## Etapa 361 — a validade de uso do EPI e o alerta de troca (2026-12-14)
+
+- **Cadastro** (`materiais_almoxarifado.epi_dias_uso`, safeAlter; Zod `MaterialShape`, 1..3650, literal *"Dias de uso do EPI deve ser um número
+  inteiro entre 1 e 3650"*; `MATERIAL_UPDATE_COLUMNS`, `createMaterial`, `CAMPOS_LIDOS` dos dois lados): grava pela porta do Compras; a do Almoxarifado
+  recusa (formato da sobra/remessa, 403; o PUT já recusava). O EPI já era cadastrado só pelo Compras (medido). **B1783**, **B148** (Compras).
+- **Entrega** (`epiService.registrarEntrega`): `entrega.dias_uso` = os dias do cadastro no momento (`entregas_epi_almoxarifado.dias_uso`, safeAlter,
+  no `INSERT` da tabela append-only). `camposDoRegistro` leva `dias_uso` **só quando não é nulo** — o registro das entregas sem dias é o de antes, e
+  elas continuam íntegras na verificação e na cadeia. **B1784**.
+- **Regra** (`services/almoxarifado/epiTroca.js`): `dataDeTroca(criado_em, dias)` = dia de Brasília da entrega + dias (B1785); `listarTrocasDeEpi`
+  = a entrega mais recente de cada colaborador ativo e EPI, com dias, troca ≤ hoje + janela, com `data_troca` e `dias_restantes`; a condição
+  `AINDA_COM_O_COLABORADOR_SQL` ('1 = 1' hoje) é o gancho da devolução (Etapa 362, **B1788**).
+- **Ficha** (`GET /epi/ficha/:colaborador_id`): cada entrega ganha `dias_uso` e `data_troca` — mudança de contrato intencional
+  (`epiFichaConfirmacao`, `epiPontaAPonta` e a fixture `fichaEpi.rota.json` atualizados).
+- **Alerta** (`alertRegistry`, 17ª entrada `EPI_TROCA_VENCENDO`, janela `alerta_epi_troca_dias` = 7): a entrada declara `acao: 'entregar_epi'` — a
+  central (`montarCentral(db, registro, { podeVer })`, a rota passa o `can` do usuário) só a mostra a quem pode, e sem `podeVer` a deixa de fora; e
+  `email: false` — `varrerAlertasRegistrados` não enfileira. **B1786**, **B1787**.
+- **Telas:** `MaterialAlmoxarifadoForm` (campo só EPI, consulta desabilitada), `EpiAlmoxarifado` (coluna *Troca em* condicional, *"troca a cada N
+  dias"*), `fichaEpiPdf` (`trocaDaEntrega`, linha *"Troca prevista em: …"*), `AlertasAlmoxarifado` (cartão), `ConfiguracoesAlmoxarifado` (janela).
+  **B1789**.
+- **Testes:** `epiValidadeDeUso.api.test.js` (15, 11 sabotagens); Jest: `MaterialFormCaSoEpi` (+6), `fichaEpiPdf` (+4), `EpiAlmoxarifado` (+3),
+  `AlertasAlmoxarifado` (+1), `ConfiguracoesGerais` (+1), 8 sabotagens.
+- Fora: **D (361)**. Plano: `docs/superpowers/plans/2026-12-14-almoxarifado-etapa361-validade-de-uso-do-epi.md`. Novidades: seção "Etapa 361",
+  **B1783** a **B1789**.

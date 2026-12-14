@@ -5,13 +5,19 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **14/12/2026: Etapa 361 — a validade de uso do EPI e o alerta de troca.** Em **Compras → Materiais**, o EPI ganha **Dias de uso do
+> EPI**; cada entrega guarda o prazo do dia, a **ficha do colaborador** (tela e PDF) mostra a **data de troca** e **Almoxarifado → Alertas** ganha o
+> cartão **Troca de EPI** (vencida ou nos próximos 7 dias; Administrador e Almoxarife; sem e-mail). Sem os dias, nada muda. Roteiro na seção
+> "Etapa 361" abaixo; regras no documento de novidades (Etapa 361, B1783 a B1789). **Próxima:** item 3 da estimativa de 14/12 — a devolução de
+> EPI (Etapa 362).
 >
 > **14/12/2026: Etapa 360 — a escolha da lista obrigatória também no estorno, no bloqueio, no desbloqueio e na devolução.** Em
 > **Configurações → Motivos de Movimentação**, a *"Escolha da lista obrigatória"* ganha as caixas **ESTORNO**, **BLOQUEIO**, **DESBLOQUEIO** e
 > **Devolução de material (tela Devoluções)**, desligadas; marcada, a janela do gesto exige o motivo da lista e o sistema recusa antes de mexer no
 > estoque. Roteiro na seção "Etapa 360" abaixo; regras no documento de novidades (Etapa 360, B1778 a B1782). **Próxima:** item 2 da estimativa de
-> 14/12 — a validade de uso do EPI e o alerta de troca.
+> 14/12 — a validade de uso do EPI e o alerta de troca. *(Entregue na Etapa 361, acima.)*
 >
 > **14/12/2026: Etapa 359 — o Gestor lê a trilha do inventário, a contagem dos setores só para quem administra e a regra de quem configura.**
 > Em **Almoxarifado → Conferência**, o botão **Histórico** leva o Administrador e o **Gestor** à **Auditoria** filtrada em Conferência — o Gestor vê
@@ -7957,6 +7963,38 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 361 — Validade de uso do EPI e alerta de troca (ENTREGUE — 2026-12-14)
+
+**Em uma frase:** o EPI passa a ter **dias de uso** no cadastro; a ficha do colaborador mostra quando cada EPI entregue deve ser trocado, e a
+central de **Alertas** avisa as trocas vencidas e as dos próximos dias.
+
+| Antes | Agora |
+|---|---|
+| O cadastro do EPI tinha só o CA | **Compras → Materiais**: *Dias de uso do EPI*, opcional |
+| A ficha não dizia quando trocar | Coluna **Troca em** (vencida em vermelho, *"(vencida)"*) e, no PDF, *"Troca prevista em: …"* |
+| Nenhum aviso de troca | Cartão **Troca de EPI** em **Almoxarifado → Alertas** (Administrador e Almoxarife), sem e-mail |
+| Configurações: janelas dos alertas | + **Alerta de Troca de EPI (dias)**, padrão 7 |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Como Administrador, **Compras → Materiais**, edite um EPI (com Nº do CA e validade futura). **Confira:** depois de *Validade do CA*, o campo
+   **Dias de uso do EPI** e a frase *"Dias de uso: em quantos dias o EPI entregue deve ser trocado. …"*. Digite **1** e salve. Edite um material que
+   não é EPI: o campo não aparece.
+2. **Almoxarifado → Materiais**, **Ver** no mesmo EPI. **Confira:** *Dias de uso do EPI* = 1, sem poder mudar.
+3. **Almoxarifado → Entrega de EPI → Nova entrega**, escolha o EPI. **Confira:** *"· troca a cada 1 dia"* ao lado do CA. Entregue 1 a um
+   colaborador ativo.
+4. **Ficha por colaborador**, escolha o colaborador. **Confira:** a coluna **Troca em** com amanhã. **Gerar PDF**: abaixo do código do registro,
+   *"Troca prevista em: dd/mm/aaaa (1 dia de uso)"*.
+5. **Almoxarifado → Alertas**. **Confira:** o cartão **Troca de EPI** com a entrega — Colaborador, EPI, Entrega, Troca em e *"Falta 1 dia"*.
+6. Volte ao Compras e mude os dias para **30**. Reabra a ficha. **Confira:** a entrega do passo 3 continua com amanhã (o prazo é o do dia da
+   entrega). Entregue o mesmo EPI de novo ao mesmo colaborador: no cartão, a entrega antiga sai (a nova vence em 30 dias, fora dos 7).
+7. Entre com um usuário **Gestor**. **Almoxarifado → Alertas**. **Confira:** a central sem o cartão **Troca de EPI**.
+8. **Almoxarifado → Configurações → Configurações Gerais**. **Confira:** **Alerta de Troca de EPI (dias)** com 7.
+
+**O que a etapa não cobre:** o prazo é por material (não por colaborador nem função); o cartão não manda e-mail; a devolução de EPI é a próxima
+etapa; as entregas feitas antes de preencher os dias não ganham data de troca; a lista **Entregas** e o relatório **EPI por colaborador** não
+mostram a troca — limitação **D (361)** do documento de novidades. Nenhum clique foi dado (**F (361)**).
 
 ## Etapa 360 — A escolha da lista obrigatória também no estorno, no bloqueio, no desbloqueio e na devolução (ENTREGUE — 2026-12-14)
 

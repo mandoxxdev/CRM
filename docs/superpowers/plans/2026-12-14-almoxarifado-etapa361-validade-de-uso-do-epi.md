@@ -77,8 +77,72 @@
 
 ## Tasks (todas `tronco`, sequenciais — uma pessoa)
 
-- [ ] **T1** — servidor: `epiValidadeDeUso.api.test.js` (vermelho), coluna/Zod/merge/campos lidos, `epiTroca.js`, entrega, ficha, alerta, central e
+- [x] **T1** (`e0fae98c`) — servidor: `epiValidadeDeUso.api.test.js` (vermelho), coluna/Zod/merge/campos lidos, `epiTroca.js`, entrega, ficha, alerta, central e
   varredura; atualizar os testes que travam listas. Controle positivo.
-- [ ] **T2** — telas: formulário, ficha, PDF, Nova entrega, central, Configurações, com Jest (vermelho antes). Controle positivo.
-- [ ] **T3** — vizinhos e suítes inteiras.
-- [ ] **T4** — fechamento (`fechar-etapa`, sem 7¼, 7½ e 8).
+- [x] **T2** (`a3824c49`) — telas: formulário, ficha, PDF, Nova entrega, central, Configurações, com Jest (vermelho antes). Controle positivo.
+- [x] **T3** (os vizinhos antes de cada commit; as suítes inteiras abaixo) — vizinhos e suítes inteiras.
+- [x] **T4** (o commit de fechamento) — fechamento (`fechar-etapa`, sem 7¼, 7½ e 8).
+
+## Execução (14/12/2026)
+
+- **T1 — `e0fae98c`.** `epiValidadeDeUso.api.test.js` nasceu vermelho (o módulo `epiTroca` não existia); depois **15/15**. Controle positivo: 11
+  sabotagens do servidor (teto 3650, campo fora dos campos lidos, entrega sem gravar os dias, dias sempre no HMAC, nunca no HMAC, dia UTC no lugar
+  do de Brasília, sem o filtro da mais recente, colaborador inativo entrando, só vencidas, cartão para todos da central, e-mail ligado) — todas
+  vermelhas no cenário certo, md5 de volta ao original. Vizinhos: 175 arquivos (`grep -l` de cada rota e serviço tocado); 10 caíram por listas
+  travadas (o registro de alertas passou de 16 para 17 entradas; as chaves da ficha ganharam `dias_uso` e `data_troca`) e foram atualizados no
+  mesmo commit, dito no corpo.
+- **T2 — `a3824c49`.** Jest vermelho antes em cada tela; 8 sabotagens (o vazio indo como '' em vez de null, o campo fora dos campos lidos da tela,
+  vencida no próprio dia, o PDF sem a linha da troca, a coluna sempre visível, a Nova entrega sem o prazo, a situação do cartão, o campo para
+  todo material) — todas vermelhas. Vizinhos: 44 suítes, **753/753**.
+
+### Divergências do plano
+
+- **A central chamada direto (`montarCentral(db)`) continua com 16 cartões; a rota, como Administrador, 17.** Sem `podeVer`, a entrada com `acao`
+  fica de fora (fechado por padrão, B1787). Os testes antigos que chamam o serviço direto voltaram para 16 com o comentário; os que vão pela rota
+  com Administrador foram para 17.
+- **A fixture `client/src/utils/__fixtures__/fichaEpi.rota.json` foi editada à mão** (`"dias_uso": null, "data_troca": null`), não regerada: o
+  gerador sobe o servidor e a regra desta etapa era não subir nada. O teste do contrato (`epiPontaAPonta`) confere as mesmas chaves do lado do
+  servidor.
+- **A explicação dos dias de uso ficou num parágrafo próprio**, não junto da do CA: a frase do CA é travada pelo teste da Etapa 238.
+- **Revisões (Fases 2 e 5) feitas pelo próprio executor**, sem subagentes, como pedido.
+
+### Retro (4 números)
+
+- Tests novos: servidor **15** (1 arquivo); telas **+15** (MaterialFormCaSoEpi +6, fichaEpiPdf +4, EpiAlmoxarifado +3, AlertasAlmoxarifado +1,
+  ConfiguracoesGerais +1).
+- Sabotagens: **19** (11 + 8), 19 vermelhas.
+- Listas travadas atualizadas: **10** arquivos do servidor + 1 fixture + 2 do Jest (o contrato do formulário e a fixture de Configurações).
+- Achados pela prova (não pela leitura): **3** — CPF repetido no teste (UNIQUE), *"Faltam 1 dia"* no singular, a fixture de Configurações sem a
+  chave nova derrubando 10 testes de Salvar.
+
+## Verificação final
+
+Rodadas uma por vez, sem outro `test:api` em paralelo (só o servidor de desenvolvimento do André aberto, não subido por esta etapa):
+
+- `npm run test:api`: **774/776** arquivos — as 2 falhas são `propostaBilingueTemplate` e `propostaPdfExigeLogin`, que já existiam (Propostas).
+- `npm run test:almoxarifado`: **44 passou, 0 falhou**.
+- Jest inteiro (`--maxWorkers=2`): **322/322 suítes, 4004/4004 testes**.
+- `CI=true npx react-scripts build`: *Compiled successfully*, sem aviso.
+
+## Próxima tarefa detalhada — Etapa 362: devolução de EPI (item 3 da estimativa de 14/12, 2h30)
+
+**O quê.** O colaborador devolve um EPI recebido: o EPI volta para a **Quarentena** (não para o estoque livre — usado, precisa de inspeção) e a
+ficha (tela e PDF) marca *"devolvido em dd/mm/aaaa"* na entrega. A entrega devolvida sai do cartão **Troca de EPI**.
+
+**Pontos de partida (medidos nesta etapa):**
+- `services/almoxarifado/epiTroca.js`: `AINDA_COM_O_COLABORADOR_SQL` hoje é `'1 = 1'` — trocar por `NOT EXISTS (devolução viva da entrega e.id)`.
+  O alerta e o filtro da mais recente já usam a condição; nada mais muda no alerta (B1788).
+- `entregas_epi_almoxarifado` e `evidencias_assinatura_almoxarifado` são **append-only** (triggers): a devolução **não** pode ser um `UPDATE` da
+  entrega. Caminho reversível: tabela própria `devolucoes_epi_almoxarifado` (entrega_id, quantidade, data, quem, motivo, movimento_id), também
+  append-only, com o seu HMAC se a empresa pedir prova (a decidir na Fase 0; o mais barato: sem HMAC, a entrega continua íntegra).
+- A saída da entrega hoje é **recusada** pelo estorno e pela devolução comuns (*"Saída de entrega de EPI não pode ser devolvida — a ficha do
+  colaborador continuaria dizendo que recebeu"*, manual 21-bis.3). A devolução de EPI é a porta própria que resolve isso: o motor faz a entrada
+  em Quarentena (mesma perna da devolução para Quarentena da tela de Devoluções, Etapa 97) **sob `naTravaDoMaterial`** (CLAUDE.md: porta que põe
+  saldo — aqui não no livre, mas o motor pega a trava sozinho desde a 97), e conferir que a recusa antiga continua para o caminho comum.
+- Rota nova no router do EPI (`routes/almoxarifado/epi.js` ou onde estão `/epi/entregas`), ação `entregar_epi` (Administrador e Almoxarife);
+  devolução parcial (quantidade ≤ entregue − já devolvido) ou só total — decidir na Fase 0 (sugestão: total, mais barato e reversível).
+- Ficha: `GET /epi/ficha/:colaborador_id` ganha `devolvido_em` (e quantidade) por entrega — mudança de contrato: atualizar `CHAVES_FICHA` em
+  `epiFichaConfirmacao`/`epiPontaAPonta` e a fixture `fichaEpi.rota.json` (à mão, LF). PDF: linha *"Devolvido em: dd/mm/aaaa"* como a da troca
+  (`fichaEpiPdf.trocaDaEntrega` é o molde). Tela: botão **Devolver** na linha da ficha ou da lista **Entregas**.
+- Testes: um `epiDevolucao.api.test.js` com o cenário do alerta (entrega vencida some do cartão depois de devolvida), o saldo em Quarentena e a
+  recusa da segunda devolução da mesma entrega (corrida: `INSERT … WHERE NOT EXISTS`, como a devolução × estorno).

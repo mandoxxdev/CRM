@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 359 (almoxarifado) fechou a G9:** em **Configurações**, a barra de módulos segue a
+> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 361 (almoxarifado) pôs os Dias de uso do EPI no cadastro do Compras:** em **Compras → Materiais**, o
+> material EPI ganha *Dias de uso do EPI* ao lado do CA; a ficha do colaborador mostra a data de troca e a central de alertas avisa (B148;
+> detalhes em `docs/almoxarifado-novidades-por-etapa.md`, Etapa 361). Antes: **2026-12-14 — Etapa 359 (almoxarifado) fechou a G9:** em **Configurações**, a barra de módulos segue a
 > regra do servidor — o administrador do sistema que não é Super Administrador nem administrador de módulo vê só a **Geral** (B147; detalhes em
 > `docs/almoxarifado-novidades-por-etapa.md`, Etapa 359 e B1777). Antes: **2026-12-14 — Etapa 351 concluída (item 4 da estimativa de 14/12, linha 9 do mapa respondida pelo André):**
 > a **ferramenta nova** passa a exigir o **número de série** e o **código de patrimônio**, que é o número de controle da etiqueta; as já
@@ -1382,6 +1384,12 @@
   presa por teste. **Descartado:** alargar o servidor (decisão sua desde a B808 do almoxarifado); trocar a regra do cliente inteira (mexeria no
   menu e nas Propostas, áreas do Matheus). **Limite:** a aba **Geral** tem regra própria e continua aparecendo para quem o servidor recusa ao
   gravar (**D (359)** 3 de `docs/almoxarifado-novidades-por-etapa.md`). Decisão inteira: **B1777** de lá. **Reversível.** `76ba06f7`.
+- **B148 — 14/12/2026 (Etapa 361, item 2 da estimativa de 14/12): os dias de uso do EPI ficam no cadastro do material, no Compras.** Resposta do
+  André (14/12): o prazo de troca é cadastro, então mora em **Compras → Materiais**, ao lado do Nº e da Validade do CA, só para material EPI —
+  *"Dias de uso do EPI"*, inteiro de 1 a 3650, vazio = sem prazo. O Almoxarifado mostra o campo só para leitura e não o grava (a porta de
+  criação da sobra/remessa recusa a chave). Medido: o EPI já era cadastrado só pelo Compras — não há limite a registrar. **Descartado:** o prazo
+  no Tipo de Material (luva e capacete têm prazos diferentes). O uso do campo (a data de troca na ficha e o alerta) é do Almoxarifado: **B1783**
+  a **B1789** de `docs/almoxarifado-novidades-por-etapa.md`. **Reversível.** `e0fae98c`, `a3824c49`.
 
 
 ### D. Dúvidas para você (ou para o P.O.)
@@ -1607,6 +1615,33 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+## Etapa 361 — Dias de uso do EPI no cadastro do material (2026-12-14)
+
+**Em uma frase.** O material EPI ganha, em **Compras → Materiais**, o campo **Dias de uso do EPI** — em quantos dias o EPI entregue deve ser
+trocado; o Almoxarifado usa esse prazo na ficha do colaborador (data de troca) e na central de alertas (B148).
+
+### O que há de novo (visível para o usuário)
+- **Compras → Materiais → editar um EPI:** *Dias de uso do EPI* depois da *Validade do CA*, com a frase *"Dias de uso: em quantos dias o EPI
+  entregue deve ser trocado. A ficha do colaborador mostra a data de troca e a central de alertas avisa quando ela chega. Vazio, sem prazo de
+  troca."* Material que não é EPI não mostra o campo.
+- **Almoxarifado → Materiais → Ver** de um EPI: o campo aparece, só para leitura.
+
+### Por baixo do capô
+- O cadastro grava o prazo (1 a 3650; fora disso *"Dados inválidos — epi_dias_uso: Dias de uso do EPI deve ser um número inteiro entre 1 e
+  3650"*); quem abriu o cadastro antes de outra pessoa mudar o prazo recebe o aviso de campo mudado por outro, como nos outros campos.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| O EPI não tinha prazo de troca | *Dias de uso do EPI* no cadastro (opcional) |
+| A ficha do colaborador não dizia quando trocar | Data de troca por entrega, quando o EPI tem os dias (Almoxarifado) |
+
+### Roteiro de teste manual (clicável)
+O roteiro completo, com as frases, está em `docs/almoxarifado-novidades-por-etapa.md`, Etapa 361.
+
+### O que a etapa NÃO cobre
+- O prazo é por material, não por colaborador ou por função; mudar o prazo não muda as entregas já feitas (B1784 de lá).
 
 ## Etapa 351 — Número de série e número de controle obrigatórios na ferramenta nova (2026-12-14)
 

@@ -11,7 +11,12 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-14):** **Etapa 360 fechada** — em **Configurações → Motivos de Movimentação**, a *"Escolha da lista
+> **Onde o desenvolvimento está (2026-12-14):** **Etapa 361 fechada** — o EPI ganha **Dias de uso** no cadastro (em **Compras → Materiais**, ao lado do CA); cada
+> entrega guarda o prazo do momento, a **ficha do colaborador** (tela e PDF) mostra a **data de troca** e a central de **Alertas** ganha o cartão
+> **Troca de EPI** (vencida ou nos próximos 7 dias), só para quem registra entregas e sem e-mail. Sem os dias, nada muda. Decisões **B1783** a
+> **B1789** (e a **B148** do Compras). **Próxima:** item 3 da estimativa de 14/12, a devolução de EPI (fim do plano da 361).
+>
+> *(Antes:)* **Etapa 360 fechada** — em **Configurações → Motivos de Movimentação**, a *"Escolha da lista
 > obrigatória"* ganha as caixas **ESTORNO**, **BLOQUEIO**, **DESBLOQUEIO** e **Devolução de material (tela Devoluções)**, todas desligadas; marcada, a
 > janela do gesto (estorno, Bloquear/Desbloquear Material, Nova Devolução) exige o motivo da lista, e o sistema recusa antes de mexer em estoque. A
 > decisão da não conformidade não segue a caixa DESBLOQUEIO. Decisões **B1778** a **B1782**. **Próxima:** item 2 da estimativa de 14/12, a validade
@@ -5166,7 +5171,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16404,6 +16409,46 @@ a escolha, como já era); com a lista que chegou **vazia**, a frase de *"sem mot
 a busca dos motivos ou das caixas **falha**, a janela fica como antes e quem recusa é o sistema (**B1724**, **B1725**). **Descartado:** travar
 também quando a busca falha. **Reversível.** `86a6ae4d`.
 
+**B1783 (NOVA, da Etapa 361; item 2 da estimativa de 14/12) — os Dias de uso do EPI ficam no cadastro do material, no Compras.** Resposta do André
+(14/12, no cabeçalho da estimativa): o prazo é cadastro, e cadastro é do Compras. Campo *"Dias de uso do EPI"* em **Compras → Materiais**, depois da
+*Validade do CA*, só para material EPI (as mesmas marcas do CA), inteiro de 1 a 3650, vazio = sem prazo; fora disso o sistema responde *"Dados
+inválidos — epi_dias_uso: Dias de uso do EPI deve ser um número inteiro entre 1 e 3650"*. Na ficha de consulta do Almoxarifado aparece só para
+leitura; a criação de material pela sobra/remessa recusa a chave (403). Medido: o EPI já era cadastrado só pelo Compras — não há limite a declarar.
+**Descartado:** o prazo no Tipo de Material (todos os EPIs do tipo teriam o mesmo prazo — luva e capacete não têm). **Reversível.** `e0fae98c`,
+`a3824c49`; no Compras, **B148**.
+
+**B1784 (NOVA, da Etapa 361) — o prazo é o do DIA DA ENTREGA, guardado na entrega.** A entrega copia os dias de uso do cadastro naquele momento; a
+data de troca é calculada deles. Mudar o cadastro depois **não** muda a ficha de quem já recebeu. Os dias guardados entram na impressão do registro
+(HMAC) **só quando preenchidos**: a entrega sem dias — todas as anteriores a esta etapa — tem o registro de antes e continua verificando íntegra, na
+entrega e na cadeia; mexer nos dias de uma entrega por fora do sistema faz o **Verificar** acusar *registro alterado*. **Descartado:** ler o cadastro
+de hoje (a ficha mudaria sozinha, e o documento da NR-6 tem de dizer o que valia no dia); pôr a chave sempre no registro (todas as entregas antigas
+passariam a acusar *registro alterado*). Consequência: as entregas feitas **antes** de alguém preencher os dias não ganham data de troca. `e0fae98c`.
+
+**B1785 (NOVA, da Etapa 361) — a conta da data de troca.** Data de troca = o dia da entrega no horário de Brasília + os dias de uso (a entrega das
+22h30 de 14/12 conta do dia 14, não do 15 do relógio do servidor). **Vencida** só depois do dia: no próprio dia é *"Troca hoje"*. A conta mora numa
+função só, usada pela ficha e pelo alerta. **Reversível.** `e0fae98c`.
+
+**B1786 (NOVA, da Etapa 361) — o alerta "Troca de EPI".** 17º cartão da central (**Almoxarifado → Alertas**), janela **Alerta de Troca de EPI
+(dias)** em Configurações, **padrão 7** (palpite; muda pela tela). Entra a entrega com dias de uso cuja troca já passou ou cai até hoje + 7, **só a
+mais recente** de cada colaborador e EPI — entregar o mesmo EPI de novo (a troca) tira a anterior do cartão — e só de colaborador **ativo** no
+cadastro. **Descartado:** alertar toda entrega (depois da troca a antiga ficaria alertando para sempre); incluir o colaborador desligado (não há o
+que trocar). **Reversível.** `e0fae98c`, `a3824c49`.
+
+**B1787 (NOVA, da Etapa 361) — quem vê o cartão, e sem e-mail.** A central é de Administrador, Almoxarife, Gestor e Compras; o cartão **Troca de
+EPI** só vai para quem tem a permissão de entregar EPI (Administrador e Almoxarife), porque diz quem recebeu qual EPI — o dado que a ficha restringe
+e que a Etapa 181 tirou do histórico. Pelo mesmo motivo, **não manda e-mail** na varredura diária: a lista de e-mails dos alertas não é filtrada
+por perfil. **Descartado:** mostrar o cartão a todos da central; mandar o e-mail com o nome. **Reversível:** uma linha libera o e-mail (o assunto e o
+corpo, sem o nome do colaborador, já estão prontos). `e0fae98c`.
+
+**B1788 (NOVA, da Etapa 361) — a devolução de EPI, preparada.** O alerta só olha a entrega *ainda com o colaborador* — uma condição com nome
+próprio que hoje é sempre verdadeira; a Etapa 362 (devolução) a troca pela da devolução e o EPI devolvido sai do alerta sem outra mudança.
+`e0fae98c`.
+
+**B1789 (NOVA, da Etapa 361) — as telas.** Ficha do colaborador: a coluna **Troca em** (depois de *Motivo*) só aparece quando alguma entrega tem
+data de troca, com a vencida em vermelho e *"(vencida)"*; no PDF, a entrega com dias ganha a linha *"Troca prevista em: dd/mm/aaaa (N dias de
+uso)"* abaixo do código do registro. Sem dias, a ficha e o PDF saem iguais aos de antes. Nova entrega: *"· troca a cada N dias"* ao lado do CA.
+**Descartado:** uma coluna nova na tabela do PDF (mexeria nas larguras medidas da Etapa 185). `a3824c49`.
+
 **B1773 (NOVA, da Etapa 359; item 3 da estimativa de 14/12 — fecha a metade (b) do B33) — o Gestor lê a trilha do inventário, só leitura.**
 Ação nova `ler_trilha_inventario` = Administrador e Gestor. A tela de **Auditoria** e as opções dos filtros aceitam quem tem `configurar` (tudo, como
 antes) ou a ação nova; com só a nova, o sistema mostra **apenas** as linhas de **Conferência** (quem abriu, contou, concluiu ou cancelou cada
@@ -23597,6 +23642,11 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   acesso) continua só do Administrador. (3) A aba **Geral** de Configurações continua aparecendo para o administrador do sistema e para quem tem a
   permissão do Administrativo, e o servidor recusa a gravação dela a quem não é super nem administrador de módulo — a regra da *Geral* é outra
   (a mesma que decide as Propostas, área do Matheus) e a G9 pedia a barra de módulos. (4) Nenhum clique foi dado (**F (359)**).
+- **(361) A validade de uso do EPI, o que ficou de fora.** (1) O prazo é **por material**, não por colaborador nem por função. (2) O cartão
+  **Troca de EPI** não manda e-mail (**B1787**). (3) A devolução de EPI ainda não existe: o EPI sai do cartão pela troca registrada (outra entrega do
+  mesmo EPI) ou com o colaborador desligado — a Etapa 362 (**B1788**). (4) As entregas feitas antes de preencher os dias não ganham data de troca
+  (**B1784**). (5) A lista **Entregas** e o relatório **EPI por colaborador** não mostram a troca — só a ficha e a central. (6) Os campos seguem
+  deduzidos até os formulários da empresa chegarem (**B1160**). (7) Nenhum clique foi dado (**F (361)**).
 - **(360) A escolha da lista obrigatória no estorno, no bloqueio, no desbloqueio e na devolução, o que ficou de fora.** (1) A decisão da não
   conformidade não segue a caixa DESBLOQUEIO (**B1781**). (2) O bloquear/desbloquear **série** (tela de Lotes) não tem lista de motivos e fica fora.
   (3) O estorno sem texto nenhum continua recebendo primeiro *"motivo é obrigatório"* (a conferência de formato vem antes, **B1779**). (4) Os
@@ -25624,6 +25674,15 @@ tela (o administrador do sistema vê só a **Geral**). Sabotagens: 7 do servidor
 no cenário certo. Suítes medidas no fim das duas etapas (358 e 359): servidor **771/774** arquivos — os 2 de Propostas que já falhavam e o
 `vencimentosFrotasFinanceiroNoDiaLocal`, que pedia o filtro *Pendente* para uma conta já vencida (a regra mudou na **B1770**; corrigido em
 `60fa8189`, 17/17 depois) —, almoxarifado **44/0**, tela **322 suítes / 3975 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 359 no guia.
+
+**(361) Nenhum clique foi dado.** A regra foi provada pelas rotas (o campo gravado e recusado pelo Compras, o 409 de quem mudou por outro, a
+recusa pelo Almoxarifado; a entrega guardando os dias do momento; a ficha com a data de troca no dia de Brasília; a verificação íntegra com e sem
+dias e *registro alterado* ao mexer nos dias; o cartão com vencida, troca hoje, próxima e o outro EPI do colaborador que trocou, e sem a troca
+longe, a substituída, o desligado e o sem dias; a janela pela configuração; o cartão só para quem entrega EPI; a varredura sem e-mail) e pelas telas
+(o campo só em EPI, o vazio indo vazio de verdade, a consulta só leitura; a coluna e o *"(vencida)"* da ficha; a linha do PDF; a Nova entrega; o
+cartão; a janela em Configurações). Sabotagens: 11 do servidor e 8 das telas, todas vermelhas no cenário certo. Suítes medidas: servidor **774/776** arquivos (os 2 de Propostas que já falhavam),
+almoxarifado **44/0**, tela **322 suítes / 4004 testes**, build sem aviso.
+Vale 10 minutos: o roteiro da Etapa 361 no guia.
 
 **(360) Nenhum clique foi dado.** A regra foi provada pelas rotas (as quatro caixas aceitas e desligadas; o estorno, o bloqueio, o desbloqueio e a
 devolução recusados sem motivo da lista, com as duas frases cada, sem mexer em saldo, bloqueado, linhas ou devoluções; cada caixa só no seu gesto; a
@@ -50545,6 +50604,62 @@ lista, mas não há motivo ativo do tipo DEVOLUCAO — cadastre um em Configura�
 - Nenhum clique foi dado — **F (360)**.
 
 
+
+## Etapa 361 — Validade de uso do EPI e alerta de troca (2026-12-14)
+
+Item 2 da estimativa de 14/12. Até aqui o sistema registrava **quando** cada EPI foi entregue, mas não dizia **quando trocar**: a luva, a máscara, o
+protetor auricular têm vida útil, e quem controlava isso fazia a conta de cabeça ou numa planilha à parte. Agora o cadastro do EPI, no Compras, ganha
+os **Dias de uso**; cada entrega guarda esse prazo, a ficha do colaborador mostra a **data de troca** e a central de **Alertas** avisa as trocas
+vencidas e as dos próximos 7 dias. EPI sem os dias preenchidos continua exatamente como antes. Decisões do agente: **B1783** a **B1789** (e a
+**B148** do Compras).
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| O cadastro do EPI tinha só o CA e a validade do CA | **Compras → Materiais**: *Dias de uso do EPI* ao lado do CA, opcional (**B1783**) |
+| A ficha do colaborador não dizia quando trocar | Coluna **Troca em** na tela e *"Troca prevista em: …"* no PDF, com *(vencida)* quando passou (**B1784**, **B1785**, **B1789**) |
+| Nenhum aviso de troca | Cartão **Troca de EPI** na central de Alertas, só para quem entrega EPI, sem e-mail (**B1786**, **B1787**) |
+| Nova entrega: CA e validade | CA, validade e *"· troca a cada N dias"* |
+| Configurações: as janelas dos alertas | + **Alerta de Troca de EPI (dias)**, padrão 7 |
+
+### As regras, com o cenário exato
+
+Preparação: um material EPI (ex.: tipo *EPI*, Nº do CA preenchido e validade futura) com saldo; um colaborador ativo com matrícula.
+
+**1. O campo no cadastro (RN-361.01).** **Compras → Materiais**, edite o EPI: depois de *Validade do CA* aparece **Dias de uso do EPI**, com a frase
+*"Dias de uso: em quantos dias o EPI entregue deve ser trocado. A ficha do colaborador mostra a data de troca e a central de alertas avisa quando ela
+chega. Vazio, sem prazo de troca."* Digite **30** e salve. Num material que não é EPI o campo não aparece. Em **Almoxarifado → Materiais → Ver**, o
+mesmo EPI mostra *30*, sem poder mudar. (Pelo sistema, 0 ou 3651 respondem *"Dados inválidos — epi_dias_uso: Dias de uso do EPI deve ser um número
+inteiro entre 1 e 3650"*.)
+
+**2. A entrega e a ficha (RN-361.02/04).** **Almoxarifado → Entrega de EPI → Nova entrega**, escolha o EPI: *"CA: … · validade: … · troca a cada 30
+dias"*. Entregue 1 ao colaborador. Abra **Ficha por colaborador**: a coluna **Troca em** mostra hoje + 30 (entregue em 14/12/2026 → **13/01/2027**).
+**Gerar PDF**: abaixo do código do registro, *"Troca prevista em: 13/01/2027 (30 dias de uso)"*.
+
+**3. O prazo é o do dia da entrega (RN-361.02, B1784).** Volte ao Compras, mude os dias para **60** e reabra a ficha: a entrega de antes continua
+**13/01/2027**. Uma entrega nova sai com hoje + 60.
+
+**4. Sem dias, nada muda.** Num EPI sem *Dias de uso*, entregue e abra a ficha de um colaborador que só tem essa entrega: sem a coluna **Troca em**, e
+o PDF sem a linha.
+
+**5. O alerta (RN-361.05/06).** **Almoxarifado → Alertas**: o cartão **Troca de EPI** lista as entregas com a troca vencida ou nos próximos 7 dias —
+Colaborador (matrícula), EPI, Entrega, Troca em e Situação (*"Vencida há N dias"*, *"Troca hoje"*, *"Falta 1 dia"*, *"Faltam N dias"*). Para ver um
+caso sem esperar, cadastre um EPI com **1** dia de uso e entregue: o cartão mostra *"Falta 1 dia"*. Entregue o mesmo EPI de novo ao mesmo
+colaborador (a troca): a entrega anterior sai do cartão. A janela é **Configurações → Alerta de Troca de EPI (dias)**; pelo sistema, **0** é
+recusado com *"Configuração "alerta_epi_troca_dias" deve ser um número de dias maior que zero"*.
+
+**6. Quem vê (RN-361.06).** Entre com um usuário de perfil **Gestor** ou **Compras**: a central abre, sem o cartão **Troca de EPI**.
+
+### O que esta etapa NÃO cobre
+
+- O prazo é por material, não por colaborador nem por função — **D (361)** 1.
+- O cartão não manda e-mail — **D (361)** 2 (**B1787**).
+- A devolução de EPI é a próxima etapa (362) — **D (361)** 3 (**B1788**).
+- A lista **Entregas** e o relatório **EPI por colaborador** não mostram a troca — **D (361)** 5.
+- Nenhum clique foi dado — **F (361)**.
+
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -50552,12 +50667,18 @@ lista, mas não há motivo ativo do tipo DEVOLUCAO — cadastre um em Configura�
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 361 entregue (2026-12-14):** **a validade de uso do EPI** — o cadastro do EPI, no Compras, ganha os **Dias de uso**; cada entrega
+  guarda o prazo do momento; a ficha do colaborador (tela e PDF) mostra a **data de troca**; a central de Alertas ganha o cartão **Troca de EPI**
+  (vencida ou nos próximos 7 dias), só para quem entrega EPI e sem e-mail — feature 25. Commits `e0fae98c` (o sistema), `a3824c49` (as telas) e o
+  fechamento. **O que é seu:** a **B1783** a **B1789** (reversíveis; a **B1787** — o cartão só para quem entrega EPI e sem e-mail — e o padrão de 7
+  dias da **B1786** são os que pedem olhar) e a **B148** do Compras; a limitação **(361)** em D e a verificação **(361)** em F. Sem consulta antes do
+  deploy (as colunas novas entram sozinhas, vazias). **Próxima:** item 3 da estimativa de 14/12 — a devolução de EPI (fim do plano da 361).
 - **Etapa 360 entregue (2026-12-14):** **a escolha da lista obrigatória vale também no estorno, no bloqueio, no desbloqueio e na devolução** —
   cada gesto com a sua caixa, desligada (a da devolução é **Devolução de material (tela Devoluções)**; a DEVOLUCAO continua sendo a da Nova
   Movimentação); marcada, o sistema recusa antes de mexer em estoque e a janela avisa antes de enviar; a decisão da não conformidade não segue a
   caixa DESBLOQUEIO — feature 01. Commits `58d10706` (o sistema), `86a6ae4d` (as telas) e o fechamento. **O que é seu:** a **B1778** a **B1782**
   (reversíveis; a **B1781** — a decisão da não conformidade fora — é a que pede olhar); a limitação **(360)** em D e a verificação **(360)** em F.
-  Sem consulta antes do deploy. **Próxima:** item 2 da estimativa de 14/12 — a validade de uso do EPI e o alerta de troca (fim do plano da 360).
+  Sem consulta antes do deploy. **Próxima:** item 2 da estimativa de 14/12 — a validade de uso do EPI e o alerta de troca (fim do plano da 360). — *entregue, Etapa 361.*
 - **Etapa 359 entregue (2026-12-14):** **(a)** o Gestor lê **só** a trilha do inventário (as conferências), pelo botão **Histórico** da tela de
   Conferências — fecha a metade (b) do **B33**; **(b)** a contagem de regras dos setores de requisição só para quem administra — fecha o **B41**; **(c)**
   a barra de módulos de **Configurações** segue a regra do servidor — fecha a **G9** do Compras. Commits `4194c727` (trilha), `a41903c2` (rótulo),
