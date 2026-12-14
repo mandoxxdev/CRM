@@ -1609,6 +1609,62 @@ const ENCARGOS_DA_PLANILHA = [
 ];
 
 /**
+ * Etapa 350 (RN-350.01 a 05, B145/B1750, D-339 respondida pelo Andre em 14/12/2026, caminho reversivel) — as colunas OPCIONAIS de
+ * unidade de compra e peso total (kg). Cabecalho sem caixa (o `normalizarChavesDaLinha` ja apara e poe em minuscula).
+ *
+ * - `unidade` sozinha NAO entra: no "Exportar Excel" da aba Pedidos (`linhaExportPedido`) ela e a unidade do ESTOQUE — le-la aqui faria
+ *   o reimport do export trocar PC do estoque por unidade de compra pç e exigir o peso.
+ * - `peso unitario`/`peso un (kg)` NAO entram: e o peso de uma peca, nao o total do item.
+ * - Valor invalido RECUSA A LINHA (`ignorados`), nao vira aviso: unidade e peso mudam o que se paga e o que se recebe (a conversao da 349).
+ *   Descartado: aviso com a unidade sugerida (o pedido nasceria numa unidade que a planilha disse que nao era).
+ * - pç/m sem peso: a linha e recusada AQUI, por linha — no `criarPedido` o 400 `Itens sem peso` derrubaria o grupo inteiro.
+ * - Celula vazia ou coluna ausente: a Etapa 339 (unidade sugerida, peso nao exigido).
+ */
+const CHAVES_UNIDADE_COMPRA = ['unidade de compra', 'unidade compra', 'unidade_compra', 'un compra', 'un. compra', 'unid compra', 'unid. compra'];
+const CHAVES_PESO_TOTAL = ['peso', 'peso total', 'peso_total', 'peso (kg)', 'peso total (kg)', 'peso kg'];
+const UNIDADE_DA_PLANILHA = {
+  kg: 'kg',
+  'pç': 'pc', pc: 'pc', 'pç.': 'pc', 'pc.': 'pc', 'peça': 'pc', peca: 'pc', 'peças': 'pc', pecas: 'pc',
+  m: 'm', mt: 'm', metro: 'm', metros: 'm',
+};
+const motivoUnidadeDeCompraInvalida = (v) => `unidade de compra não reconhecida: "${v}" (use kg, pç ou m)`;
+const motivoPesoInvalido = (v) => `peso não reconhecido: "${v}" (informe o peso total em kg, maior que zero)`;
+const motivoSemPeso = (unidade) => `unidade de compra ${unidade === 'pc' ? 'pç' : unidade} sem peso — informe o peso total (kg) na coluna Peso`;
+
+/** O peso da celula, ESTRITO (o molde e `numeroFiscalDaPlanilha`): numero > 0, ou texto `12,5`, `12.5`, `1.500` (milhar), com `kg` no fim
+ * opcional. Qualquer outra coisa -> `null` (a linha e recusada). */
+function pesoDaPlanilha(valor) {
+  if (typeof valor === 'number') return Number.isFinite(valor) && valor > 0 ? valor : null;
+  const texto = String(valor).trim().replace(/\s*kg$/i, '').replace(/\s/g, '');
+  let n = null;
+  if (RE_NUMERO_PT.test(texto)) n = Number(texto.replace(/\./g, '').replace(',', '.'));
+  else if (RE_NUMERO_PONTO.test(texto)) n = Number(texto);
+  return n != null && n > 0 ? n : null;
+}
+
+/** `{ unidade_compra?, peso_total? }` para o item, ou `{ motivo }` (a linha vai para `ignorados`). */
+function unidadeEPesoDaLinha(row) {
+  const unidadeCrua = valorCruDoRow(row, ...CHAVES_UNIDADE_COMPRA);
+  const pesoCru = valorCruDoRow(row, ...CHAVES_PESO_TOTAL);
+  let unidade = null;
+  if (unidadeCrua != null) {
+    const texto = String(unidadeCrua).trim();
+    unidade = UNIDADE_DA_PLANILHA[texto.toLowerCase()] || null;
+    if (!unidade) return { motivo: motivoUnidadeDeCompraInvalida(texto) };
+  }
+  let peso = null;
+  if (pesoCru != null) {
+    peso = pesoDaPlanilha(pesoCru);
+    if (peso == null) return { motivo: motivoPesoInvalido(String(pesoCru).trim()) };
+  }
+  if ((unidade === 'pc' || unidade === 'm') && peso == null) return { motivo: motivoSemPeso(unidade) };
+  const campos = {};
+  if (unidade) campos.unidade_compra = unidade;
+  if (peso != null) campos.peso_total = peso;
+  return { campos };
+}
+
+/**
  * ⚠️ A CHAVE DO GRUPO E O PAR (ORDEM DA PLANILHA, FORNECEDOR RESOLVIDO) — achado C1 da revisao
  * final desta etapa, reproduzido por sonda executada DUAS vezes.
  *
@@ -1757,6 +1813,10 @@ async function importarPedidos(db, corpo, user) {
       continue;
     }
 
+    // Etapa 350 (RN-350.02 a 04): unidade de compra e peso da planilha — DEPOIS do fornecedor (a precedencia antiga fica congelada).
+    const unidadeEPeso = unidadeEPesoDaLinha(row);
+    if (unidadeEPeso.motivo) { ignorados.push({ linha: numeroDaLinha, motivo: unidadeEPeso.motivo }); continue; }
+
     // ⚠️ A DATA E LIDA CRUA e convertida aqui (`dataDaPlanilha`), nunca por `extrairDoRow`: aquele
     // devolve String, e a celula de data do `.xlsx` chega como SERIAL NUMERICO (45000) porque o
     // client le a planilha com `raw` no default. `'45000'` na coluna `DATE` era o achado I2.
@@ -1816,7 +1876,8 @@ async function importarPedidos(db, corpo, user) {
       previsao: previsaoDaLinha,
       dataPedido: dataPedidoDaLinha,
       encargos: encargosDaLinha,
-      item: { material_id: material.id, quantidade, valor_unitario: valorUnitario, ipi_percentual: ipiPercentual, os_texto: osDaLinha.os },
+      item: { material_id: material.id, quantidade, valor_unitario: valorUnitario, ipi_percentual: ipiPercentual, os_texto: osDaLinha.os,
+        ...unidadeEPeso.campos }, // Etapa 350 (RN-350.01): unidade de compra e peso da planilha, quando vieram
     });
   }
 
@@ -1867,7 +1928,7 @@ async function importarPedidos(db, corpo, user) {
           ...(previsao ? { previsao_entrega: previsao } : {}),
           // Etapa 100 (RN-100.10): ausente = 0 (`encargosDoPayload`), o mesmo de antes desta etapa.
           ...encargosDoGrupo,
-        }, user, { sugerirUnidadeDeCompra: true }); // Etapa 339 (RN-339.02, B143): unidade de compra sugerida, peso nao exigido (a planilha nao traz peso)
+        }, user, { sugerirUnidadeDeCompra: true }); // Etapa 339 (RN-339.02, B143): sem unidade na linha, a sugerida (peso nao exigido); Etapa 350: a da planilha ja vem validada
         pedidos.push({ id: pedido.id, numero: pedido.numero, itens: (pedido.itens || []).length });
         itensImportados += (pedido.itens || []).length;
       } catch (e) {
