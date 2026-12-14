@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { formatarErroPermissao } from '../utils/permissaoErro';
 import { chaveDoPedido, ehLeitura } from '../utils/chaveDoPedido';
+import { avisarPerfilFrota } from '../utils/perfilFrotaDoServidor';
 
 // Função para detectar automaticamente a URL da API
 function getApiBaseURL() {
@@ -75,8 +76,10 @@ function copiaDaResposta(response) {
 
 // Interceptor para tratar erros de resposta
 api.interceptors.response.use(
-  (response) => response,
+  // Etapa 356 (C22, RN-356.06): o perfil do Frota que o servidor aplicou (cabecalho X-Frota-Perfil) — o menu renova se divergir
+  (response) => { avisarPerfilFrota(response); return response; },
   async (error) => {
+    avisarPerfilFrota(error?.response); // o 403 do perfil tambem leva o cabecalho
     // Erro de rede (servidor fora do ar, ou aparelho ainda sem conexão)
     if (!error.response) {
       const ehFalhaDeRede = error.code === 'ECONNREFUSED'

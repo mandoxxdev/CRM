@@ -126,7 +126,17 @@ module.exports = function registerFrotasRoutes(app, db, authenticateToken, check
 
   const auth = authenticateToken;
   const mod = checkModulePermission('frota');
-  const frotaAuth = [auth, mod, ensureSchema];
+  /**
+   * Etapa 356 (C22, RN-356.05): toda resposta do Frota que passou pela autenticacao e pelo acesso ao modulo leva o perfil de QUEM PEDIU
+   * (a regua do servidor), inclusive o 403 do perfil. As listas respondem arrays (nao ha onde por no corpo); a tela le o cabecalho em
+   * qualquer pedido e renova o menu quando ele diverge. Exposto ao navegador para o acesso por IP (API em outra porta).
+   */
+  const cabecalhoDoPerfil = (req, res, next) => {
+    res.set('X-Frota-Perfil', getPerfilFromUser(req.user));
+    res.append('Access-Control-Expose-Headers', 'X-Frota-Perfil');
+    next();
+  };
+  const frotaAuth = [auth, mod, ensureSchema, cabecalhoDoPerfil];
 
   const crudRoutes = (base, listFn, createFn, updateFn, deleteFn, opts = {}) => {
     app.get(`/api/frotas/${base}`, ...frotaAuth, async (req, res) => {

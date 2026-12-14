@@ -10,6 +10,7 @@ import AvatarUsuario from './AvatarUsuario';
 import { fetchUserPermissions, getCachedUserPermissions, getEffectiveUser, seedPermissionsFromAuthUser } from '../services/permissionsCache';
 import { bypassModuleRestrictions, isSystemAdmin, perfilFrota } from '../utils/systemPermissions';
 import { menuFrotaDoPerfil } from './frotas/frotaMenu';
+import useRenovarPerfilFrota from './frotas/useRenovarPerfilFrota';
 import { MODULOS_META, modulosDoUsuario, nivelAcessoUsuario, moduloDaRota } from '../constants/modulosMeta';
 import BotaoInstalarApp from './BotaoInstalarApp';
 import BarraInferiorMobile from './BarraInferiorMobile';
@@ -102,7 +103,7 @@ const Layout = () => {
   useMotorDeMovimento(mainRef);
   usePilulaDoMenu(navRef, '.nav-item.active', [location.pathname, sidebarOpen, permissionsReady]);
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
 
   // Keyboard Shortcuts
   useEffect(() => {
@@ -221,6 +222,8 @@ const Layout = () => {
   };
 
   const effectiveUser = getEffectiveUser(user);
+  // Etapa 356 (C22, RN-356.06): qualquer resposta do Frota traz o perfil do servidor; divergiu do menu, renova o usuario sem recarregar
+  useRenovarPerfilFrota(perfilFrota(effectiveUser), refreshUser);
 
   const canSeeAdminOnlyItem = (item) => {
     if (!item.adminOnly) return true;
