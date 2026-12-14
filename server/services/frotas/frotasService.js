@@ -1833,6 +1833,16 @@ async function deleteChecklist(db, id) {
 const LEITURA_SQL = "(CASE WHEN v.tipo_medicao = 'horimetro' THEN COALESCE(v.horimetro_atual, 0) ELSE v.km_atual END)";
 const FOLGA_SQL = "(CASE WHEN v.tipo_medicao = 'horimetro' THEN 50 ELSE 500 END)";
 
+/**
+ * Etapa 356 (C412, RN-356.01/02): a revisao que vale de cada veiculo (alias `m` = frotas_manutencoes) e a mais recente COM proxima
+ * revisao — as feitas (status diferente de 'agendada') antes das planejadas, depois a data da manutencao e, no empate, o id. Antes o
+ * alerta e o cartao liam todas: registrada a revisao nova, a antiga continuava critica. Uma funcao so (`REVISAO_VIGENTE_SQL`) para os dois.
+ */
+const REVISAO_VIGENTE_SQL = `m.id = (SELECT m2.id FROM frotas_manutencoes m2
+  WHERE m2.veiculo_id = m.veiculo_id AND (m2.proxima_revisao_data IS NOT NULL OR m2.proxima_revisao_km IS NOT NULL)
+  ORDER BY CASE WHEN m2.status = 'agendada' THEN 1 ELSE 0 END, substr(COALESCE(m2.data_manutencao, ''), 1, 10) DESC, m2.id DESC
+  LIMIT 1)`;
+
 async function getAlertas(db, hoje = hojeLocalISO()) {
   const alertas = [];
 
@@ -1874,8 +1884,9 @@ async function getAlertas(db, hoje = hojeLocalISO()) {
   // Frota Etapa 3 (RN-F3.14): na maquina por horimetro a "proxima revisao" e em horas — compara com o horimetro (folga 50 h, B40)
   const manutencoes = await dbAll(db, `SELECT m.*, v.placa, ${LEITURA_SQL} AS km_atual FROM frotas_manutencoes m
     JOIN frotas_veiculos v ON m.veiculo_id = v.id
-    WHERE (m.proxima_revisao_data IS NOT NULL AND date(m.proxima_revisao_data) <= date(?, '+15 days'))
-       OR (m.proxima_revisao_km IS NOT NULL AND ${LEITURA_SQL} >= m.proxima_revisao_km - ${FOLGA_SQL})
+    WHERE ((m.proxima_revisao_data IS NOT NULL AND date(m.proxima_revisao_data) <= date(?, '+15 days'))
+       OR (m.proxima_revisao_km IS NOT NULL AND ${LEITURA_SQL} >= m.proxima_revisao_km - ${FOLGA_SQL}))
+      AND ${REVISAO_VIGENTE_SQL}
     ORDER BY m.proxima_revisao_data`, [hoje]);
   manutencoes.forEach((m) => {
     const dias = diasAte(m.proxima_revisao_data, hoje);
@@ -1992,8 +2003,9 @@ async function getDashboard(db) {
     dbGet(db, `SELECT COUNT(DISTINCT m.veiculo_id) as total
       FROM frotas_manutencoes m
       JOIN frotas_veiculos v ON m.veiculo_id = v.id
-      WHERE (m.proxima_revisao_data IS NOT NULL AND date(m.proxima_revisao_data) < ?)
-         OR (m.proxima_revisao_km IS NOT NULL AND ${LEITURA_SQL} >= m.proxima_revisao_km)`, [hoje]),
+      WHERE ((m.proxima_revisao_data IS NOT NULL AND date(m.proxima_revisao_data) < ?)
+         OR (m.proxima_revisao_km IS NOT NULL AND ${LEITURA_SQL} >= m.proxima_revisao_km))
+        AND ${REVISAO_VIGENTE_SQL}`, [hoje]),
     getAlertas(db, hoje),
     dbAll(db, `SELECT a.*, v.placa FROM frotas_abastecimentos a
       JOIN frotas_veiculos v ON a.veiculo_id = v.id ORDER BY a.data_abastecimento DESC LIMIT 5`),
