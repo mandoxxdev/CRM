@@ -67,7 +67,16 @@ export function trocaDaEntrega(e, hoje) {
   const troca = formatarDataDoBanco(dia, '—', { soData: true });
   const dias = Number(e.dias_uso);
   const prazo = Number.isInteger(dias) && dias > 0 ? ` (${dias} ${dias === 1 ? 'dia' : 'dias'} de uso)` : '';
-  return { troca, trocaVencida: dia < hoje, trocaTexto: `Troca prevista em: ${troca}${prazo}` };
+  // Etapa 362 (RN-362.04, B1796): a entrega devolvida nao esta mais com o colaborador — a troca passada nao sai como "vencida".
+  return { troca, trocaVencida: dia < hoje && !e?.devolvido_em, trocaTexto: `Troca prevista em: ${troca}${prazo}` };
+}
+
+// Etapa 362 (RN-362.04/11, B1796): a devolucao da entrega — `devolvido_em` e o instante da devolucao (UTC), mostrado no dia de Brasilia.
+export function devolucaoDaEntrega(e) {
+  const d = e?.devolvido_em ? lerInstanteDoBanco(e.devolvido_em) : null;
+  if (!d) return { devolvidoEm: null, devolvidoTexto: null };
+  const dia = formatarDataDoBanco(hojeLocalISO(d));
+  return { devolvidoEm: dia, devolvidoTexto: `Devolvido em: ${dia}` };
 }
 
 /** Descritor da ficha — a moeda entre a tela, o teste e o renderizador. */
@@ -95,6 +104,7 @@ export function montarFichaEpi({ colaborador, entregas = [], geradoEm } = {}) {
     // Etapa 361 (RN-361.04/07, B1789): a troca prevista, calculada no servidor com os dias GRAVADOS na entrega. Sem dias, null (a ficha
     // e o PDF saem como antes).
     ...trocaDaEntrega(e, hoje),
+    ...devolucaoDaEntrega(e),
   }));
   return {
     titulo: `Ficha de EPI — ${c.nome || 'colaborador'}`,
@@ -188,7 +198,7 @@ export async function gerarFichaEpiPdf(dados, { carregarImagem = carregarImagemC
     const celulas = [l.data, l.epi, l.ca, l.validadeCa, l.quantidade, l.tamanho, l.motivo, l.entreguePor];
     const linhasCelula = celulas.map((c, i) => linhasPorLargura(pdf, String(c), UTIL_DA_COLUNA[i]));
     const n = Math.max(...linhasCelula.map((ls) => ls.length));
-    const altura = 4 * n + 3 * (linhasConfirmacao.length + linhasAparelho.length + (l.trocaTexto ? 1 : 0)) + 2 + (imagens[idx] ? 25 : 8);
+    const altura = 4 * n + 3 * (linhasConfirmacao.length + linhasAparelho.length + (l.trocaTexto ? 1 : 0) + (l.devolvidoTexto ? 1 : 0)) + 2 + (imagens[idx] ? 25 : 8);
     if (y + altura > RODAPE) { pdf.addPage(); y = 18; cabecalho(); }
     // cada linha da celula num text proprio (nao text(array)), em y + 4·j; o hash vem depois da celula mais alta
     linhasCelula.forEach((ls, i) => ls.forEach((s, j) => pdf.text(s, COLUNAS[i], y + 4 * j)));
@@ -199,6 +209,11 @@ export async function gerarFichaEpiPdf(dados, { carregarImagem = carregarImagemC
     if (l.trocaTexto) {
       y += 3;
       pdf.text(l.trocaTexto, M, y);
+    }
+    // Etapa 362 (RN-362.11, B1796): a devolucao, so na entrega devolvida (sem ela, o PDF de antes).
+    if (l.devolvidoTexto) {
+      y += 3;
+      pdf.text(l.devolvidoTexto, M, y);
     }
     // Etapa 183 (RN-183.03/04): as provas da evidencia do ato. Passo de 3 mm na fonte 7; o aparelho continua recuado, sem rotulo.
     linhasConfirmacao.forEach((s) => {

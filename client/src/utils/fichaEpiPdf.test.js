@@ -74,6 +74,9 @@ test('a linha da entrega: data no dia de Brasilia (22h30 de 22/10 nao vira 23/10
     troca: null,
     trocaVencida: false,
     trocaTexto: null,
+    // Etapa 362 (RN-362.04): +2 campos da devolucao — mudanca de contrato intencional. ENTREGA nao devolvida -> null.
+    devolvidoEm: null,
+    devolvidoTexto: null,
   });
 });
 
@@ -602,5 +605,61 @@ describe('Etapa 361 — a troca prevista do EPI', () => {
     await gerarFichaEpiPdf({ colaborador: COLABORADOR, entregas: [{ ...ENTREGA, dias_uso: null, data_troca: null }] },
       { carregarImagem: async () => null });
     expect(mockChamadas.map((c) => JSON.stringify(c))).toEqual(semDias);
+  });
+});
+
+/**
+ * Etapa 362 (RN-362.04/11, B1796) — a devolucao na ficha. O servidor manda `devolvido_em` (instante ISO UTC da devolucao, ou null); o
+ * descritor mostra o DIA DE BRASILIA ("Devolvido em: dd/mm/aaaa" no PDF), e a troca da entrega devolvida nao sai como vencida (o EPI nao
+ * esta mais com o colaborador). Sem devolucao, o PDF sai igual ao de antes.
+ */
+describe('Etapa 362 — a devolucao do EPI na ficha', () => {
+  const DEVOLVIDA = { ...ENTREGA, dias_uso: 30, data_troca: '2026-11-22', devolvido_em: '2026-11-25T01:30:00.000Z' };
+  const textos = () => mockChamadas.filter(([n]) => n === 'text').map(([, t]) => t);
+
+  test('[RN-362.04] devolvida: o dia de Brasilia (01h30Z de 25/11 e 24/11), o texto, e a troca passada NAO sai vencida', () => {
+    const doc = montarFichaEpi({ colaborador: COLABORADOR, entregas: [DEVOLVIDA], geradoEm: '2026-12-01T12:00:00Z' });
+    expect(doc.linhas[0].devolvidoEm).toBe('24/11/2026');
+    expect(doc.linhas[0].devolvidoTexto).toBe('Devolvido em: 24/11/2026');
+    expect(doc.linhas[0].troca).toBe('22/11/2026');
+    expect(doc.linhas[0].trocaVencida).toBe(false);
+    const naoDevolvida = montarFichaEpi({ colaborador: COLABORADOR, entregas: [{ ...DEVOLVIDA, devolvido_em: null }], geradoEm: '2026-12-01T12:00:00Z' });
+    expect(naoDevolvida.linhas[0].devolvidoEm).toBeNull();
+    expect(naoDevolvida.linhas[0].trocaVencida).toBe(true);
+  });
+
+  test('[RN-362.11] o PDF imprime "Devolvido em" na fonte 7, depois da troca, dentro da folha', async () => {
+    await gerarFichaEpiPdf({ colaborador: COLABORADOR, entregas: [DEVOLVIDA] }, { carregarImagem: async () => null });
+    const t = textos();
+    const i = t.indexOf('Devolvido em: 24/11/2026');
+    expect(i).toBeGreaterThan(-1);
+    expect(t[i - 1]).toBe('Troca prevista em: 22/11/2026 (30 dias de uso)');
+    const chamada = mockChamadas.find(([n, s]) => n === 'text' && s === t[i]);
+    expect(chamada[2]).toBe(14);
+    expect(textosForaDaFolha()).toEqual([]);
+  });
+
+  test('[RN-362.11] sem devolucao o PDF e o de antes: nenhuma linha "Devolvido" e as mesmas chamadas', async () => {
+    await gerarFichaEpiPdf({ colaborador: COLABORADOR, entregas: [ENTREGA] }, { carregarImagem: async () => null });
+    const antes = mockChamadas.map((c) => JSON.stringify(c));
+    expect(antes.some((c) => c.includes('Devolvido'))).toBe(false);
+    expect(antes.some((c) => c.includes('Entrega EPI-20261022-0001'))).toBe(true);
+    mockChamadas.length = 0;
+    await gerarFichaEpiPdf({ colaborador: COLABORADOR, entregas: [{ ...ENTREGA, devolvido_em: null }] }, { carregarImagem: async () => null });
+    expect(mockChamadas.map((c) => JSON.stringify(c))).toEqual(antes);
+  });
+
+  test('[RN-362.11] a altura da entrega conta a linha da devolucao: com 0 a 20 entregas antes, nada passa do rodape (287 mm)', async () => {
+    // As entregas sem imagem (passo de 25 mm) empurram as devolvidas com imagem por todas as posicoes da pagina — sem a linha na altura, a
+    // devolvida que comeca entre 245 e 247 desenhava a imagem e a divisoria abaixo de 287.
+    for (let k = 0; k <= 20; k += 1) {
+      mockChamadas.length = 0;
+      const antes = Array.from({ length: k }, (_, i) => ({ ...ENTREGA, id: 100 + i, arquivo_url: SEM_IMG(i), user_agent: 'curto' }));
+      const devolvidas = Array.from({ length: 3 }, (_, i) => ({ ...DEVOLVIDA, id: 200 + i, user_agent: 'curto' }));
+      // eslint-disable-next-line no-await-in-loop
+      await gerarFichaEpiPdf({ colaborador: COLABORADOR, entregas: [...antes, ...devolvidas] }, { carregarImagem: carregarSoComImagem });
+      expect([k, conferirRodape()]).toEqual([k, []]);
+      expect(textos().filter((s) => s === 'Devolvido em: 24/11/2026')).toHaveLength(3);
+    }
   });
 });

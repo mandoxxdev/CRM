@@ -712,3 +712,72 @@ describe('Validade de uso do EPI (Etapa 361)', () => {
     expect($('.almox-epi-ca').textContent).toBe('CA: 55555 · validade: 15/01/2030');
   });
 });
+
+/**
+ * Etapa 362 (RN-362.11, B1790, B1796) — a devolucao na ficha: a coluna "Devolução" mostra "Devolvido em dd/mm/aaaa" (o dia de Brasilia do
+ * instante gravado) ou o botao Devolver, que confirma, chama POST /epi/entregas/:id/devolucao e rele a ficha. A troca da devolvida nao sai
+ * como "(vencida)".
+ */
+describe('Devolucao de EPI (Etapa 362)', () => {
+  const base = { ...ENTREGAS[0], arquivo_url: null, registro_sha256: HASH, confirmado_por_matricula: 1, user_agent: null, dias_uso: null,
+    data_troca: null, devolvido_em: null };
+  let fichaAtual;
+  async function abrirFichaCom(entregas) {
+    fichaAtual = entregas;
+    api.get.mockImplementation((url) => {
+      if (url === '/almoxarifado/aux/colaboradores') return Promise.resolve({ data: COLABORADORES });
+      if (url === '/almoxarifado/materiais') return Promise.resolve({ data: MATERIAIS });
+      if (url === '/almoxarifado/epi/ficha/7') {
+        return Promise.resolve({ data: { colaborador: { id: 7, nome: 'Maria Souza', matricula: 'M-100', setor: 'Caldeiraria',
+          cpf_mascarado: '***.***.***-01', excluido: false }, entregas: fichaAtual } });
+      }
+      return Promise.resolve({ data: [] });
+    });
+    await renderizar();
+    await clicar(botao('Ficha por colaborador'));
+    preencher(container.querySelector('select[aria-label="Colaborador da ficha"]'), '7');
+    await esperarEfeitos();
+  }
+  const cabecalhos = () => [...container.querySelectorAll('.almox-epi-ficha-lista thead th')].map((th) => th.textContent.trim());
+  const celula = (linha, cab) => [...container.querySelectorAll('.almox-epi-ficha-lista tbody tr')][linha]
+    .querySelectorAll('td')[cabecalhos().indexOf(cab)];
+  let confirmar;
+  beforeEach(() => { confirmar = jest.spyOn(window, 'confirm').mockReturnValue(true); });
+  afterEach(() => { confirmar.mockRestore(); });
+
+  test('[RN-362.11] a coluna Devolução: a devolvida diz "Devolvido em" no dia de Brasilia; a outra tem o botao Devolver', async () => {
+    await abrirFichaCom([
+      { ...base, id: 31, devolvido_em: '2026-11-25T01:30:00.000Z', dias_uso: 30, data_troca: '2000-01-31' },
+      { ...base, id: 32 },
+    ]);
+    expect(cabecalhos()).toContain('Devolução');
+    expect(celula(0, 'Devolução').textContent).toBe('Devolvido em 24/11/2026');
+    expect(celula(0, 'Devolução').querySelector('button')).toBeNull();
+    expect(celula(1, 'Devolução').querySelector('button').textContent.trim()).toBe('Devolver');
+    // a troca passada da devolvida nao e "vencida" (o EPI nao esta mais com o colaborador)
+    expect(celula(0, 'Troca em').textContent).toBe('31/01/2000');
+  });
+
+  test('[RN-362.11] Devolver confirma, chama a rota e rele a ficha; a resposta vira "Devolvido em"', async () => {
+    await abrirFichaCom([{ ...base, id: 33 }]);
+    api.post.mockResolvedValueOnce({ data: { id: 1, numero: 'DEVEPI-MXX1', entrega_id: 33, entrega_numero: base.numero, quantidade: 2,
+      devolvido_em: '2026-12-14T15:00:00.000Z', movimentacao_entrada_id: 90, movimentacao_bloqueio_id: 91 } });
+    fichaAtual = [{ ...base, id: 33, devolvido_em: '2026-12-14T15:00:00.000Z' }];
+    await clicar(celula(0, 'Devolução').querySelector('button'));
+    expect(confirmar).toHaveBeenCalledWith(`Registrar a devolução da entrega ${base.numero}? O EPI volta ao estoque bloqueado, `
+      + 'na Quarentena, para inspeção.');
+    expect(api.post).toHaveBeenCalledWith('/almoxarifado/epi/entregas/33/devolucao', {});
+    expect(toast.success).toHaveBeenCalledWith('Devolução DEVEPI-MXX1 registrada — o EPI foi para a Quarentena');
+    expect(celula(0, 'Devolução').textContent).toBe('Devolvido em 14/12/2026');
+  });
+
+  test('[RN-362.11] cancelar a confirmacao nao chama a rota; a recusa do servidor aparece literal', async () => {
+    await abrirFichaCom([{ ...base, id: 34 }]);
+    confirmar.mockReturnValueOnce(false);
+    await clicar(celula(0, 'Devolução').querySelector('button'));
+    expect(api.post).not.toHaveBeenCalled();
+    api.post.mockRejectedValueOnce({ response: { status: 409, data: { error: `A entrega ${base.numero} já foi devolvida em 14/12/2026` } } });
+    await clicar(celula(0, 'Devolução').querySelector('button'));
+    expect(toast.error).toHaveBeenCalledWith(`A entrega ${base.numero} já foi devolvida em 14/12/2026`);
+  });
+});

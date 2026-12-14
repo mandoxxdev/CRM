@@ -258,6 +258,25 @@ const EpiAlmoxarifado = () => {
     }
   };
 
+  // Etapa 362 (RN-362.11, B1790): a devolucao da entrega inteira — o EPI volta ao estoque BLOQUEADO (Quarentena). Confirma antes; a resposta
+  // do servidor (409 ja devolvida, 403, 500 da compensacao) aparece literal. Depois rele a ficha: a coluna vira "Devolvido em".
+  const [devolvendo, setDevolvendo] = useState(null);
+  const devolver = async (entrega, evento) => {
+    if (!bloquearSeNaoPode('entregar_epi', evento)) return;
+    if (!window.confirm(`Registrar a devolução da entrega ${entrega.numero}? O EPI volta ao estoque bloqueado, na Quarentena, para inspeção.`)) return;
+    setDevolvendo(entrega.id);
+    try {
+      const res = await api.post(`/almoxarifado/epi/entregas/${entrega.id}/devolucao`, {});
+      const numero = res.data?.numero;
+      toast.success(numero ? `Devolução ${numero} registrada — o EPI foi para a Quarentena` : 'Devolução registrada — o EPI foi para a Quarentena');
+      setReloadFicha((t) => t + 1);
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Não foi possível registrar a devolução do EPI');
+    } finally {
+      setDevolvendo(null);
+    }
+  };
+
   const recarregarAtual = () => {
     if (aba === 'ENTREGAS') setReloadEntregas((t) => t + 1);
     else if (aba === 'FICHA') setReloadFicha((t) => t + 1);
@@ -515,7 +534,7 @@ const EpiAlmoxarifado = () => {
                     <thead>
                       <tr>
                         <th>Data</th><th>EPI</th><th>CA</th><th>Validade CA</th><th>Qtd</th><th>Tamanho</th>
-                        <th>Motivo</th>{temTroca && <th>Troca em</th>}<th>Entregue por</th><th>Matrícula confirmada</th><th>Aparelho</th>
+                        <th>Motivo</th>{temTroca && <th>Troca em</th>}<th>Devolução</th><th>Entregue por</th><th>Matrícula confirmada</th><th>Aparelho</th>
                         <th>Assinatura</th><th>Hash do registro</th>
                       </tr>
                     </thead>
@@ -536,6 +555,15 @@ const EpiAlmoxarifado = () => {
                               {linhasDaFicha[i]?.troca || '—'}{linhasDaFicha[i]?.trocaVencida ? ' (vencida)' : ''}
                             </td>
                           )}
+                          {/* Etapa 362 (RN-362.11): devolvida -> o dia de Brasilia (o mesmo descritor do PDF); senao, o botao. */}
+                          <td>
+                            {linhasDaFicha[i]?.devolvidoEm ? `Devolvido em ${linhasDaFicha[i].devolvidoEm}` : (
+                              <button type="button" className="btn-almox-secondary" style={{ padding: '2px 8px', fontSize: '0.75rem' }}
+                                disabled={devolvendo === e.id} onClick={(ev) => devolver(e, ev)}>
+                                {devolvendo === e.id ? 'Devolvendo...' : 'Devolver'}
+                              </button>
+                            )}
+                          </td>
                           <td>{e.entregue_por_nome || '—'}</td>
                           <td>{linhasDaFicha[i]?.matriculaConfirmada}</td>
                           <td title={linhasDaFicha[i]?.aparelho}>{resumirAparelho(linhasDaFicha[i]?.aparelho)}</td>
