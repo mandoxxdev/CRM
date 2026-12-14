@@ -1,0 +1,9 @@
+*Concluído — motivo da lista no inventário, nas devoluções e na não conformidade*
+_14/12/2026_
+
+1. Contagem do inventário fechada com o motivo escolhido da lista — estimado 2h · realizado 45min
+2. Coluna "Motivo da lista" na lista de devoluções — estimado 45min · realizado 30min
+3. Motivo da lista também na não conformidade — estimado 45min · realizado 30min
+
+*Total: estimado 3h30 · realizado 1h45*
+_A não conformidade não tem documento impresso: o motivo da lista aparece no quadro "Detalhes e anexos" de cada não conformidade, na própria lista._
