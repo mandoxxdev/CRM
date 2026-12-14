@@ -15,7 +15,7 @@
 | `img1.jpeg` | Dados técnicos (Fabricante, Código no Fabricante…) | O código do fabricante não serve como campo único: um mesmo material vem de vários fornecedores, cada um com seu código (inox: ~5 fornecedores). |
 | `img2.jpeg` | Proposta dela | **Relacionamento Material x Fornecedor**: um cadastro interno, N fornecedores, cada um com código; na cotação/pedido, escolher o fornecedor traz o código dele. |
 | `img3.jpeg` | Fabricante / Código no Fabricante | Correção: "código do fabricante" para eles é do **fornecedor**, e do fabricante em alguns casos. |
-| (img4 — não salva) | ? | "Teremos um campo para informar o número de série do equipamento e nosso número de controle (etiqueta)? Campos obrigatórios." — **falta a imagem: não se sabe de qual tela fala.** |
+| (img4 — não salva) | ? | "Teremos um campo para informar o número de série do equipamento e nosso número de controle (etiqueta)? Campos obrigatórios." — **falta a imagem: não se sabe de qual tela fala.** **Respondido pelo André (14/12/2026), caminho reversível — Etapa 351:** tela de Ferramentas do Almoxarifado; série e nº de controle (= código de patrimônio) obrigatórios na ferramenta nova, as antigas com aviso (B1751, B146). |
 | `img5.jpeg` | Unidades e custos (Fornecedor Principal, Código no Fornecedor) | "Não haverá necessidade, caso seja feita a solicitação acima" — somem, absorvidos pelo relacionamento. |
 | `img6.jpeg` | Validade do CA, Aplicação, Especificações, Observações | Pergunta o que é Validade do CA; Especificações/Observações "manter só no campo Identificação" (ambíguo); Aplicação "não precisamos" — perguntou ao Matheus. |
 
@@ -44,6 +44,6 @@
 
 ## Em aberto (com quem pediu)
 
-- img4: qual tela (material, ferramenta ou entrada)? Número de série já existe no controle por série; "número de controle (etiqueta)" não.
+- ~~img4: qual tela (material, ferramenta ou entrada)? Número de série já existe no controle por série; "número de controle (etiqueta)" não.~~ **Respondido pelo André em 14/12/2026 (Etapa 351, B1751):** a ferramenta (Almoxarifado → Ferramentas); o nº de controle da etiqueta é o código de patrimônio.
 - Especificações Técnicas / Observações Gerais: juntar em quê?
 - Aplicação: aguarda o Matheus.

@@ -5,7 +5,13 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **14/12/2026: Etapa 351 — nº de série e nº de controle (etiqueta) obrigatórios na ferramenta nova.** Em **Almoxarifado → Ferramentas →
+> Nova ferramenta**, o **Número de série** passa a ser obrigatório (*"Informe o número de série da ferramenta"*) e o código diz *"Código de
+> patrimônio (nº de controle da etiqueta)"*; no **Editar**, a série gravada não se apaga (*"O número de série não pode ficar em branco"*). As
+> ferramentas cadastradas antes sem série continuam: selo **Completar** na coluna Série, uma faixa com a contagem e a caixa **Sem número de
+> série**. Resposta do André à linha 9 do mapa do Compras (B1751). Roteiro na seção "Etapa 351" abaixo. **Próxima:** fim do plano da 351.
 >
 > **14/12/2026: Etapa 350 (Compras) — a planilha de importação do pedido aceita unidade de compra e peso.** Em **Compras → Pedidos → Novo
 > Pedido → Importar planilha**, a planilha pode ter as colunas **Unidade de compra** (kg, pç ou m) e **Peso** (peso total em kg), com o
@@ -7905,6 +7911,35 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 351 — Número de série e número de controle obrigatórios na ferramenta nova (ENTREGUE — 2026-12-14)
+
+**Em uma frase:** a ferramenta nova não entra mais sem o **número de série** e o **código de patrimônio** (o número de controle da etiqueta); as
+cadastradas antes sem série continuam funcionando, com um aviso para completar.
+
+| Antes | Agora |
+|---|---|
+| **Nova ferramenta** salvava sem número de série | *"Informe o número de série da ferramenta"* — nada é gravado |
+| O campo dizia *"Código de patrimônio"* | *"Código de patrimônio (nº de controle da etiqueta)"* |
+| **Editar** apagava a série | *"O número de série não pode ficar em branco"* (na ferramenta que tem série) |
+| Sem série aparecia "—" | Selo **Completar**, faixa com a contagem e caixa **Sem número de série** |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Entre como **administrador**. **Almoxarifado → Ferramentas**, aba **Ferramentas**. Se houver ferramentas antigas sem série, acima da lista
+   aparece *"⟨N⟩ ferramentas sem número de série — cadastradas antes de o número ser obrigatório. Use Editar para completar."* e a coluna
+   **Série** mostra **Completar** nelas.
+2. **Nova ferramenta** → código `FER-900`, nome `Paquímetro`, série em branco → **Cadastrar** → *"Informe o número de série da ferramenta"*.
+   Digite `SN-900` → **Cadastrar** → *"Ferramenta cadastrada"*.
+3. **Editar** na `FER-900` → apague a série → **Salvar** → *"O número de série não pode ficar em branco"*. Feche.
+4. Marque **Sem número de série**: só as antigas aparecem. **Editar** numa delas → embaixo do campo, *"Cadastrada sem número de série. Complete
+   quando tiver o número."*; mude só o nome → **Salvar** → *"Ferramenta atualizada"*. Abra de novo, digite a série → **Salvar** → ela some da
+   lista filtrada; desmarque o filtro e o selo sumiu.
+5. **Emprestar** uma antiga sem série: funciona como antes.
+
+**O que a etapa não cobre:** o cadastro da ferramenta continua no Almoxarifado; não há campo próprio de número de controle (é o código de
+patrimônio); a série pode repetir; as antigas não são obrigadas a completar — limitação **D (351)** do documento de novidades. Nenhum clique foi
+dado (**F (351)**).
 
 ## Etapa 348 — A decisão da não conformidade aceita o motivo da lista (ENTREGUE — 2026-12-13)
 

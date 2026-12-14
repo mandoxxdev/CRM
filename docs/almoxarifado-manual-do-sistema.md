@@ -8340,14 +8340,31 @@ obrigatória. Tentar reencontrar uma ferramenta que não está perdida:
 
 ### 21.6 Cadastro e perfis
 
-Cadastrar uma ferramenta (**Nova ferramenta**) exige código de patrimônio e nome; os demais campos (tipo, setor
-responsável, material de referência, número de série, localização, se exige calibração,
-observações) são opcionais. O código de patrimônio é único — cadastrar um repetido recusa:
+Cadastrar uma ferramenta (**Nova ferramenta**) exige **código de patrimônio**, **nome** e **número de série**. O código de patrimônio é o
+**número de controle da etiqueta** da empresa — o campo se chama *"Código de patrimônio (nº de controle da etiqueta)"*. Os demais campos
+(tipo, setor responsável, material de referência, localização, se exige calibração, observações) são opcionais. Código e série são
+gravados sem os espaços das pontas, e um campo só de espaços conta como vazio. As recusas:
+> `Informe o código de patrimônio`
+> `Informe o nome da ferramenta`
+> `Informe o número de série da ferramenta`
+
+O código de patrimônio é único — cadastrar um repetido recusa:
 > `Código de patrimônio já cadastrado`
+
+O número de série **não** precisa ser único: dois fabricantes podem usar o mesmo número.
+
+**Ferramentas cadastradas sem número de série.** As que foram cadastradas quando a série ainda não era obrigatória continuam funcionando
+normalmente (emprestar, calibrar, medir na inspeção) — o sistema só avisa: a coluna **Série** da lista mostra o selo **Completar**, acima
+da lista aparece *"⟨N⟩ ferramentas sem número de série — cadastradas antes de o número ser obrigatório. Use Editar para completar."*
+(com uma só: *"1 ferramenta sem número de série — cadastrada antes de o número ser obrigatório. Use Editar para completar."*) e a caixa
+**Sem número de série**, ao lado dos filtros, mostra só elas. A contagem é a da lista mostrada, com os filtros aplicados.
 
 **Editar** (botão em toda linha da lista, em qualquer status **menos** *Baixada* — ver 21.5) abre **"Editar ferramenta"** com os mesmos
 campos já preenchidos. **Salvar** grava todos de uma vez: o campo opcional deixado em branco **apaga** o
-valor que estava gravado. Sucesso: *"Ferramenta atualizada"*, e a lista e o painel de calibrações se
+valor que estava gravado. O **número de série** é a exceção: numa ferramenta que tem série, apagá-la é recusado na própria tela
+(*"O número de série não pode ficar em branco"*, a mesma frase do servidor) e nada muda; trocar por outro número pode. Numa ferramenta
+**sem** série, o campo vem sem o asterisco e com *"Cadastrada sem número de série. Complete quando tiver o número."*, e salvar sem a série
+é aceito — com a série digitada, ela passa a ter. Sucesso: *"Ferramenta atualizada"*, e a lista e o painel de calibrações se
 atualizam. Código ou nome em branco são recusados na própria tela (*"Informe o código de patrimônio"*,
 *"Informe o nome da ferramenta"*), e trocar o código para o de **outra** ferramenta é recusado com a mesma
 frase do cadastro, *"Código de patrimônio já cadastrado"* — nesses casos a janela continua aberta com o

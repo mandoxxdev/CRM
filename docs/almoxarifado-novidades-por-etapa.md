@@ -11,7 +11,12 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-14):** a Etapa 350 do **Compras** fechou: a **planilha de importação do pedido** aceita as colunas
+> **Onde o desenvolvimento está (2026-12-14):** **Etapa 351 fechada** — em **Almoxarifado → Ferramentas**, a **ferramenta nova** exige o
+> **número de série** e o **código de patrimônio**, que passa a se dizer o **nº de controle da etiqueta**; a série gravada não se apaga; as
+> ferramentas já cadastradas sem série continuam, com o selo **Completar**, a faixa com a contagem e o filtro **Sem número de série** (linha 9
+> do mapa do Compras, respondida pelo André; feature 16; decisão **B1751**; limitação **D (351)**; verificação **F (351)**; sem consulta antes do
+> deploy). **Próxima:** fim do plano da 351. Antes, a Etapa 350 do **Compras** fechou: a **planilha de importação do pedido** aceita as colunas
+
 > opcionais **Unidade de compra** e **Peso** — o pedido importado em kg de material contado em peça chega convertido no recebimento
 > (**B1750**; detalhes em `docs/compras-novidades-por-etapa.md`, Etapa 350 e B145). Antes, a Etapa 349 do **Compras** mexeu no Almoxarifado: no **recebimento pelo pedido**, o item
 > comprado numa unidade diferente da do estoque já vem com a quantidade **convertida pelo peso** (chapa em PC comprada em 350 kg com 7 kg/PC
@@ -5125,7 +5130,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16311,6 +16316,23 @@ lista vazia ou que não carrega → a janela de antes. Diferente do estorno, do 
 de sempre continua obrigatório (*"Informe o motivo da devolução"*) e as **Observações** já são o texto livre — que vira o complemento.
 **Descartado:** a escolha obrigatória com *"Outro (digitar)"* das três etapas anteriores. **Reversível.** `834c8947`.
 
+**B1751 (NOVA, da Etapa 351; linha 9 do mapa do Compras respondida pelo André em 14/12/2026, caminho reversível) — nº de série e nº de
+controle (etiqueta) obrigatórios na ferramenta nova; as antigas com aviso.** A pergunta do pedido de 12/11 (img4, não salva): *"Teremos um
+campo para informar o número de série do equipamento e nosso número de controle (etiqueta)? Campos obrigatórios."* Medido na Fase 0: o
+cadastro da ferramenta mora no **Almoxarifado → Ferramentas** (feature 16), não no cadastro de material do Compras; existiam o **código de
+patrimônio** (único, já obrigatório) e o **número de série** (opcional); nenhum campo de "número de controle"; no banco local, **5 ferramentas,
+as 5 sem série e nenhuma sem patrimônio**; não há seed nem importação de ferramentas. O que foi escolhido: (1) **o lugar não mudou** — a
+ferramenta é patrimônio emprestável e calibrável do almoxarifado, como uma configuração física, e os campos foram exigidos onde o cadastro
+está. **Limite:** se a empresa entender ferramenta como cadastro do Compras (a regra "cadastro é do Compras" não a lista), mudar o lugar é etapa
+própria. (2) **O nº de controle da etiqueta é o código de patrimônio** que já existia; o rótulo passa a dizer *"Código de patrimônio (nº de
+controle da etiqueta)"*. **Descartado:** um campo novo de número de controle — seria um segundo código da empresa ao lado do patrimônio, sem
+regra de qual vale; se a empresa disser que são dois números, a coluna nova entra sem mexer no que foi feito. (3) **Série obrigatória só na
+criação**: a ferramenta antiga sem série edita sem ela (e se completa quando ganha o número). (4) **A série gravada não se apaga** (senão a
+regra se contornava criando e apagando) — muda a RN-175.03 da Etapa 175 (*"opcional vazio limpa o gravado"*) só para a série. (5) **Sem
+unicidade da série**: fabricantes diferentes repetem número; o patrimônio já é único. **Descartado:** recusar série repetida e avisar a
+repetida. (6) **As antigas só avisam** (selo *Completar*, faixa, filtro, aviso na janela Editar): emprestar, calibrar, inspecionar e editar
+continuam. **Reversível.** `fd9a40eb`, `111eee1f`.
+
 **B1750 (NOVA, da Etapa 350 do Compras; D-339 respondida pelo André em 14/12/2026, caminho reversível) — a planilha de importação do pedido
 aceita as colunas opcionais de unidade de compra e peso.** Só a planilha (a cotação continua com a unidade sugerida). Preenchidas, o pedido
 nasce com elas, conferidas como na tela; valor que não dá para entender, ou pç/m sem peso, manda **a linha** para *Linhas ignoradas* com o
@@ -23318,6 +23340,10 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   cliente** (tela Materiais de Clientes) é outro caminho e não mudou. (5) Inventário e não conformidade continuam com motivo de texto — as próximas
   fatias da **D (341) 1**. (6) As devoluções antigas não são convertidas. (7) Nenhum clique foi dado (**F (347)**). *(O item 5 diminuiu na Etapa
   348: a **não conformidade** passou a ter o motivo da lista, como complemento — `31b1706a`, `cb97e8aa`, **B1744** a **B1748**.)*
+- **(351) A série e o nº de controle obrigatórios na ferramenta nova, o que ficou de fora.** (1) O cadastro da ferramenta continua no
+  Almoxarifado (**B1751** 1). (2) Não há campo próprio de número de controle — é o código de patrimônio (**B1751** 2). (3) A série não é única
+  (**B1751** 5). (4) As antigas não são obrigadas a completar: só o aviso (**B1751** 6); quem não gerencia ferramentas vê a faixa mas não tem o
+  Editar. (5) A faixa conta as da lista mostrada (com os filtros aplicados), não o total do cadastro. (6) Nenhum clique foi dado (**F (351)**).
 - **(348) O motivo da lista na não conformidade, o que ficou de fora.** (1) O motivo não fica guardado no **documento** da não conformidade — só
   no lançamento que libera o material (**B1746**). (2) A aceitação que não libera nada não guarda o motivo (não há lançamento). (3) O
   **inventário** continua com o texto que o processo grava — a última fatia da **D (341) 1** (**B1744**). (4) A *"Escolha da lista obrigatória"*
@@ -25312,6 +25338,14 @@ portas manuais recusando o tipo marcado sem motivo da lista, com as duas mensage
 o valor ilegível tratado como desligado) e o bloco da aba pelo teste da tela (resumo, aviso *"sem motivo ativo"*, **Alterar** só com permissão, o que é
 gravado, a mensagem do servidor, a leitura que falha). Suítes medidas: servidor **752/754** arquivos (os 2 de Propostas que já falhavam), almoxarifado
 **44/0**, tela **304 suítes / 3867 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 342 no guia.
+
+**(351) Nenhum clique foi dado.** A série obrigatória foi provada pela rota (a nova sem série e com o código só de espaços recusadas sem gravar;
+série e código gravados aparados; a antiga sem série editando sem ela e se completando; a série gravada sem poder ser apagada; o filtro *Sem número
+de série*; a nova com série editando e emprestando) e a tela pelo teste (recusa na nova, recusa no Editar, aviso da antiga, selo, faixa com uma e
+sem nenhuma, filtro), com 8 + 8 sabotagens vermelhas. Suítes medidas: servidor **759/762** arquivos — os 2 de Propostas que já falhavam e o
+`auditoriaDoAtoCadastros`, que criava ferramenta sem série e foi corrigido depois (`0e0e9b7b`, 16/16 sozinho; a suíte inteira **não** foi rodada de
+novo); almoxarifado **44/0**; a tela **não fechou**: o Jest completo foi interrompido por falta de memória da máquina com **229 suítes passadas e
+nenhuma falha** até ali (o arquivo das Ferramentas sozinho: 69/69); build sem aviso. Vale 5 minutos: o roteiro da Etapa 351 no guia.
 
 **(348) Nenhum clique foi dado.** A decisão da não conformidade com motivo da lista foi provada pela rota (Aceitar sob desvio e Aceitar gravando o
 id, *"Liberação por não conformidade"* e *"Nome — justificativa"*, com a justificativa do documento como digitada; o estorno da liberação ainda
@@ -49771,12 +49805,68 @@ Numa não conformidade aberta à mão, Aceitar com um motivo válido é aceito e
 - A *"Escolha da lista obrigatória"* não vale para a não conformidade — **D (348)** 4.
 - Nenhum clique foi dado — **F (348)**.
 
+## Etapa 351 — Número de série e número de controle obrigatórios na ferramenta nova (2026-12-14)
+
+Responde a pergunta do setor de Compras de 12/11 — *"Teremos um campo para informar o número de série do equipamento e nosso número de controle
+(etiqueta)? Campos obrigatórios."* —, que ficou sem resposta porque a imagem do pedido não foi salva. O André respondeu em 14/12: na **ferramenta
+nova**, os dois são obrigatórios; as já cadastradas sem eles continuam aparecendo, com aviso para completar. Até aqui uma ferramenta podia ser
+cadastrada sem número de série e ninguém via quais estavam assim; agora a nova não entra sem ele, e a lista mostra quais faltam. O número de
+controle da etiqueta é o **código de patrimônio**, que já era obrigatório — o campo passa a dizer isso. Decisão do agente sobre a resposta:
+**B1751**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| **Nova ferramenta** salvava sem número de série | Sem série: *"Informe o número de série da ferramenta"*, nada é gravado (na tela e no servidor) |
+| O campo dizia só *"Código de patrimônio"* | *"Código de patrimônio (nº de controle da etiqueta)"* — continua obrigatório e único |
+| Um código só de espaços passava pelo servidor | *"Informe o código de patrimônio"*; código e série gravados sem os espaços das pontas |
+| **Editar** apagava a série deixando o campo vazio | *"O número de série não pode ficar em branco"* (na ferramenta que tem série) |
+| A ferramenta sem série aparecia com "—" | Selo **Completar** na coluna Série, faixa com a contagem acima da lista e a caixa **Sem número de série** |
+| — | A antiga sem série abre no Editar com *"Cadastrada sem número de série. Complete quando tiver o número."* e salva sem ela |
+
+### As regras, com o cenário exato
+
+Preparação: usuário que gerencia ferramentas (administrador ou almoxarife). **Almoxarifado → Ferramentas**, aba **Ferramentas**.
+
+**1. A nova exige a série (RN-351.01, RN-351.07).** **Nova ferramenta** → *Código de patrimônio (nº de controle da etiqueta)* `FER-900`, *Nome*
+`Paquímetro`, *Número de série* (com asterisco) em branco → **Cadastrar**: aparece *"Informe o número de série da ferramenta"* e a janela fica
+aberta. Digite `SN-900` → **Cadastrar**: *"Ferramenta cadastrada"*; a linha aparece com `SN-900` na coluna Série.
+
+**2. O código é o nº de controle (RN-351.02).** Na mesma janela, o código em branco recusa com *"Informe o código de patrimônio"* (como antes); um
+código repetido recusa com *"Código de patrimônio já cadastrado"* (como antes).
+
+**3. A série gravada não se apaga (RN-351.04).** **Editar** na `FER-900` → apague o *Número de série* → **Salvar**: *"O número de série não pode
+ficar em branco"*; nada muda. Trocar por `SN-901` → **Salvar**: *"Ferramenta atualizada"*.
+
+**4. As antigas avisam (RN-351.03, RN-351.08).** Com ferramentas cadastradas antes desta etapa sem série (no banco local, as 5): acima da lista
+aparece *"5 ferramentas sem número de série — cadastradas antes de o número ser obrigatório. Use Editar para completar."* (com uma só: *"1
+ferramenta sem número de série — cadastrada antes de o número ser obrigatório. Use Editar para completar."*), e a coluna Série mostra o selo
+**Completar**. Marque **Sem número de série**: a lista mostra só elas. **Editar** numa delas: o campo série vem sem asterisco e com *"Cadastrada
+sem número de série. Complete quando tiver o número."*; mude só o nome → **Salvar**: grava, sem pedir a série. Digite a série → **Salvar**: a
+ferramenta sai do filtro e o selo some.
+
+**5. O resto não muda.** Emprestar, devolver, calibrar, manutenção, ocorrência, baixa e a inspeção não leem a série: a antiga sem série continua
+emprestando e medindo como antes.
+
+### O que esta etapa NÃO cobre
+
+- O cadastro da ferramenta não mudou de lugar: continua no Almoxarifado — **D (351)** 1, **B1751**.
+- Não há campo próprio de número de controle — é o código de patrimônio — **D (351)** 2.
+- A série não é única (dois fabricantes podem repetir) — **D (351)** 3.
+- As antigas não são obrigadas a completar; a faixa conta só a lista mostrada — **D (351)** 4 e 5.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
 
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
+
+- **Etapa 351 entregue (2026-12-14):** **nº de série e nº de controle (etiqueta) obrigatórios na ferramenta nova** (a linha 9 do mapa do
+  Compras, respondida pelo André; o cadastro da ferramenta continua em **Almoxarifado → Ferramentas**; o nº de controle é o código de
+  patrimônio; as antigas sem série com selo *Completar*, faixa e filtro) — feature 16. Commits `fd9a40eb` (o sistema), `111eee1f` (a tela) e
+  o fechamento. **O que é seu:** a **B1751** (reversível). **Próxima:** fim do plano da 351.
 
 - **Etapa 348 entregue (2026-12-13):** **a decisão da não conformidade aceita o motivo da lista** (o formulário **Decidir** oferece um **"Motivo da
   lista (opcional)"** com os motivos de DESBLOQUEIO, já tipo do cadastro, só em Aceitar / Aceitar sob desvio numa não conformidade aberta pela

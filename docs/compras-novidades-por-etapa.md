@@ -5,7 +5,12 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 350 concluída (item 3 da estimativa de 14/12, D-339 respondida pelo André):** a
+> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 351 concluída (item 4 da estimativa de 14/12, linha 9 do mapa respondida pelo André):**
+> a **ferramenta nova** passa a exigir o **número de série** e o **código de patrimônio**, que é o número de controle da etiqueta; as já
+> cadastradas sem série continuam, com o selo *Completar*, uma faixa com a contagem e o filtro *Sem número de série*. O cadastro da ferramenta
+> continua no **Almoxarifado → Ferramentas** (B146; detalhes em `docs/almoxarifado-novidades-por-etapa.md`, Etapa 351 e B1751). A estimativa
+> de 14/12 está toda feita. Antes: **2026-12-14 — Etapa 350 concluída (item 3 da estimativa de 14/12, D-339 respondida pelo André):** a
+
 > **planilha de importação do pedido** aceita as colunas opcionais **Unidade de compra** (kg, pç, m) e **Peso** (kg): preenchidas, o pedido
 > nasce com elas, conferidas como na tela (pç/m exigem o peso); valor que não dá para entender, ou pç/m sem peso, manda a linha para *Linhas
 > ignoradas* com o motivo; vazias, a unidade sugerida de antes. A cotação não mudou (B145). Próximo: item 4 da estimativa de 14/12 (nº de
@@ -1357,6 +1362,17 @@
   das colunas da planilha (medido), então nada mudou na tela.
   **Reversível:** apagar a chamada `unidadeEPesoDaLinha` em `importarPedidos` volta à 339; trocar `return { motivo }` por aviso muda a regra
   (2). `83356e91`.
+- **B146 — 14/12/2026 (Etapa 351): linha 9 do mapa respondida pelo André (14/12/2026), caminho reversível — nº de série e nº de controle
+  (etiqueta) obrigatórios na ferramenta nova; as antigas com aviso.** A pergunta (pedido de 12/11, img4 não salva) era *"Teremos um campo
+  para informar o número de série do equipamento e nosso número de controle (etiqueta)? Campos obrigatórios."* O que foi escolhido:
+  (1) **O lugar não mudou:** o cadastro da ferramenta mora no **Almoxarifado → Ferramentas** (patrimônio emprestável e calibrável, como uma
+  configuração física), não no cadastro de material do Compras — os campos foram exigidos onde ele está. **Limite:** se a empresa entender
+  ferramenta como cadastro do Compras, mudar o lugar é etapa própria.
+  (2) **O número de controle da etiqueta é o código de patrimônio** que já existia (único e já obrigatório); o rótulo diz isso.
+  **Descartado:** um campo novo de número de controle, que seria um segundo código da empresa ao lado do patrimônio.
+  (3) **Série obrigatória só na criação;** a antiga sem série edita sem ela e se completa; a série gravada não se apaga. Sem unicidade da série.
+  Decisão inteira, com as frases: **B1751** de `docs/almoxarifado-novidades-por-etapa.md`. **Reversível.** `fd9a40eb`, `111eee1f`.
+
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1578,6 +1594,33 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+## Etapa 351 — Número de série e número de controle obrigatórios na ferramenta nova (2026-12-14)
+
+**Em uma frase.** A pergunta do pedido de 12/11 (*"número de série do equipamento e nosso número de controle (etiqueta) — campos
+obrigatórios"*) foi respondida pelo André: na **ferramenta nova** os dois passam a ser obrigatórios; as já cadastradas sem série continuam
+aparecendo, com aviso para completar. O cadastro da ferramenta continua no **Almoxarifado → Ferramentas** (B146).
+
+### O que há de novo (visível para o usuário)
+- **Almoxarifado → Ferramentas → Nova ferramenta:** *Número de série* com asterisco; sem ele, *"Informe o número de série da ferramenta"*.
+  O campo do código diz *"Código de patrimônio (nº de controle da etiqueta)"*.
+- Na lista, a ferramenta sem série mostra o selo **Completar**, uma faixa conta quantas são e a caixa **Sem número de série** mostra só elas.
+
+### Por baixo do capô
+- O servidor recusa a ferramenta nova sem série e não deixa apagar a série gravada; a antiga sem série edita sem ela.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Número de série opcional | Obrigatório na ferramenta nova; a gravada não se apaga |
+| Nada dizia qual era o número de controle | *Código de patrimônio (nº de controle da etiqueta)* |
+| Ferramenta sem série aparecia com "—" | Selo **Completar**, faixa com a contagem e filtro *Sem número de série* |
+
+### Roteiro de teste manual (clicável)
+O roteiro completo, com as frases, está em `docs/almoxarifado-novidades-por-etapa.md`, Etapa 351.
+
+### O que a etapa NÃO cobre
+- O cadastro da ferramenta não mudou de lugar (continua no Almoxarifado); sem campo novo de número de controle; série sem unicidade (B146).
 
 ## Etapa 350 — A planilha de importação do pedido aceita unidade de compra e peso (2026-12-14)
 

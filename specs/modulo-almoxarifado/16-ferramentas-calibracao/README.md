@@ -16,6 +16,15 @@
 > (`../README.md`) diziam **🟡**. **O 🟢 estava errado** desde a revisão final da 9b (que já registrava a edição pela tela e a inspeção como
 > pendências); vale o 🟡. O bloco antigo ficou, riscado, como histórico.
 >
+>>
+> **+ Etapa 351 (2026-12-14, `fd9a40eb`, `111eee1f`): nº de série e nº de controle (etiqueta) obrigatórios na ferramenta nova; as antigas sem
+> série com aviso** — a linha 9 do mapa do Compras (pedido de 12/11, img4), **respondida pelo André em 14/12/2026** pelo caminho reversível
+> (**B1751**, **B146** do Compras). O cadastro da ferramenta **continua aqui** (Almoxarifado → Ferramentas): a regra "cadastro é do Compras"
+> não o move (limite em B1751). O nº de controle é o `codigo_patrimonio`. **Mudou uma regra desta spec:** a RN-175.03 dizia *"opcional vazio vai
+> `null` e limpa o gravado"* para os 9 campos; desde a 351 **a série gravada não se apaga** (400). Ver a seção "Etapa 351", no fim. O status
+> não muda (🟢).
+
+>
 > **+ Etapa 199 (2026-11-05, `0da1e81b`): o PDF do termo de responsabilidade imprime o texto da versão como foi escrito — recuo e espaços repetidos ficam, tabulação como 4 espaços, nada passa da folha; o hash e o Verificar integridade não mudam (C447 resolvido, B1337)** — ver a seção "Etapa 199", no fim. O status não muda.
 >
 > **+ Etapa 187 (2026-10-22, T1 `3d45817f`, T2 `130caaca`, T3 `c643054e`, T4 `b020c10c`, Fase 5 `e182d42d`, `a255dadf`): a ferramenta
@@ -235,6 +244,8 @@ Só exibição — nenhuma rota, consulta, valor gravado ou porta de saldo mudou
   9 campos preenchidos (RN-175.01/02). **Mudou na Etapa 187 (B1242):** isto dizia *"em qualquer status"* e valeu até a 187, inclusive para a
   *Baixada* da 177; **desde a 187 é "em qualquer status salvo Baixada"** — a linha da baixada não tem **Editar** e o servidor recusa o `PUT`
   com *"Ferramenta baixada não pode ser editada (⟨nome⟩)"*. Para corrigir um dado da baixada, **Reverter baixa** primeiro.
+- **Mudou na Etapa 351 (B1751):** a frase abaixo vale para os opcionais **salvo o número de série**, que não se apaga mais (400 *"O número
+  de série não pode ficar em branco"*; a ferramenta antiga sem série continua salvando sem ela). Texto original:
 - Salvar manda os 9 campos sempre; opcional vazio vai `null` e limpa o gravado; sucesso *"Ferramenta atualizada"*, recarrega a lista e o
   painel de calibrações (RN-175.03). Código ou nome em branco recusam na tela (RN-175.04). O 409 *"Código de patrimônio já cadastrado"* e o
   404 *"Ferramenta não encontrada"* aparecem com a frase do servidor, janela aberta (RN-175.05). Material/localização gravados fora da lista
@@ -389,3 +400,29 @@ Item 13 do andamento de 30/11. Plano: `docs/superpowers/plans/2026-12-01-almoxar
 - **Fora (D (286)):** a restrição mostrada na baixa revertida é o motivo da baixa (herdado da D (187)); a situação conferida fora de trava; o
   instrumento continua opcional (B61); a inspeção não grava que avisou; medidas antigas não mudam. Novidades: seção "Etapa 286", **B1676** a
   **B1679**, **D (286)**, **F (286)**. **O status vira 🟢.**
+
+## Etapa 351 — nº de série e nº de controle (etiqueta) obrigatórios na ferramenta nova (2026-12-14)
+
+Linha 9 do mapa do Compras, item 4 da estimativa de 14/12. **Respondida pelo André (14/12/2026), caminho reversível:** obrigatórios para a
+ferramenta **nova**; as já cadastradas sem os números continuam aparecendo, com aviso. Plano:
+`docs/superpowers/plans/2026-12-14-almoxarifado-etapa351-serie-e-controle-na-ferramenta-nova.md`.
+
+**Medido (Fase 0):** o cadastro da ferramenta mora nesta feature (Almoxarifado), não no cadastro de material do Compras; existiam
+`codigo_patrimonio` (único, obrigatório) e `numero_serie` (opcional), nenhum campo de "número de controle"; banco local com 5 ferramentas, as 5
+sem série, 0 sem patrimônio; sem seed e sem importação de ferramentas.
+
+- [x] **RN-351.01** — `POST` sem `numero_serie` (ausente, `null`, só espaços) → 400 *"Informe o número de série da ferramenta"*, nada gravado — `fd9a40eb`.
+- [x] **RN-351.02** — `POST` com patrimônio só de espaços → 400 *"Informe o código de patrimônio"*; série e patrimônio gravados aparados — `fd9a40eb`.
+- [x] **RN-351.03** — `PUT` da antiga sem série passa sem ela (sem a chave, `null`, vazio); com valor se completa — `fd9a40eb`.
+- [x] **RN-351.04** — `PUT` que apaga a série gravada → 400 *"O número de série não pode ficar em branco"* — `fd9a40eb`.
+- [x] **RN-351.05** — `PUT` com patrimônio só de espaços → 400 *"Informe o código de patrimônio"* — `fd9a40eb`.
+- [x] **RN-351.06** — `GET /ferramentas?sem_numero_serie=1` → só as ativas sem série (nula ou em branco) — `fd9a40eb`.
+- [x] **RN-351.07/08** — tela: série com asterisco e recusada vazia na nova; apagar a gravada recusa no Editar; a antiga sem série com o aviso
+  na janela, o selo *Completar*, a faixa com a contagem e a caixa *Sem número de série*; rótulo *"Código de patrimônio (nº de controle da
+  etiqueta)"* — `111eee1f`.
+- [x] **RN-351.09** — integração pela rota: a nova com série edita, empresta e fica fora do filtro; a antiga completa e sai — `fd9a40eb`.
+- Testes: `ferramentaSerieObrigatoria.api.test.js` (7), `FerramentasAlmoxarifado.test.js` (5 novos; o RN-175.02/03 passa a provar o "vazio =
+  null" pelo Tipo, porque a série não se apaga mais). Os testes que criavam ferramenta pela rota sem série passam a mandá-la (`fd9a40eb`; o `auditoriaDoAtoCadastros`, que a Fase 0 não achou, em `0e0e9b7b`). Controle positivo:
+  8 sabotagens no servidor e 8 na tela, todas vermelhas.
+- **Fora (D (351)):** o cadastro não mudou de lugar; sem campo próprio de número de controle; série sem unicidade; as antigas não são
+  obrigadas a completar; a faixa conta a lista mostrada. Decisão **B1751**. **O status não muda (🟢).**
