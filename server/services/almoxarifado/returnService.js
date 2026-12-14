@@ -547,9 +547,20 @@ async function registrarDevolucao(db, user, data) {
   return { id: r.lastID };
 }
 
+// Etapa 353 (B1757, B1758, RN-353.01/.02): o motivo da lista da devolucao (Etapa 347) mora so nas pernas do livro (`referencia = DEV-<id>`,
+// ENTRADA_DEVOLUCAO/SUCATA/RETRABALHO; o BLOQUEIO da quarentena nao o leva) — lido de la, sem coluna nova. `material_id` primeiro: e ele que
+// usa o indice `idx_mov_almox_material_tipo` (nao ha indice em `referencia`). O nome e o do cadastro HOJE, com "(desativado)" — a regua dos
+// relatorios por motivo. A perna estornada continua no livro com o id: a lista mostra o que foi escolhido.
+const PERNA_COM_MOTIVO_DA_LISTA = `SELECT mv.motivo_id FROM movimentacoes_almoxarifado mv
+      WHERE mv.material_id = d.material_id AND mv.referencia = 'DEV-' || d.id AND mv.motivo_id IS NOT NULL ORDER BY mv.id LIMIT 1`;
+
 async function listarDevolucoes(db, filters = {}) {
-  let sql = `SELECT d.*, m.nome as material_nome, m.codigo as material_codigo
+  let sql = `SELECT d.*, m.nome as material_nome, m.codigo as material_codigo,
+      mm.id AS motivo_da_lista_id,
+      CASE WHEN mm.id IS NULL THEN NULL
+           ELSE mm.nome || CASE WHEN COALESCE(mm.ativo, 1) = 0 THEN ' (desativado)' ELSE '' END END AS motivo_da_lista
     FROM devolucoes_material_almoxarifado d
+    LEFT JOIN motivos_movimentacao_almoxarifado mm ON mm.id = (${PERNA_COM_MOTIVO_DA_LISTA})
     JOIN materiais_almoxarifado m ON d.material_id = m.id WHERE 1=1`;
   const params = [];
   if (filters.material_id) { sql += ' AND d.material_id = ?'; params.push(filters.material_id); }

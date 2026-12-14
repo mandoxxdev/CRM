@@ -318,13 +318,15 @@ const DevolucoesAlmoxarifado = () => {
       </div>
 
       <div className="almox-table-container">
-        {loading ? <SkeletonTable rows={6} columns={9} /> : devolucoes.length === 0 ? (
+        {loading ? <SkeletonTable rows={6} columns={10} /> : devolucoes.length === 0 ? (
           <div className="almox-empty"><p>Nenhuma devolução registrada</p></div>
         ) : (
           <table className="almox-table">
             <thead>
               <tr>
                 <th>Data</th><th>Material</th><th>Qtd</th><th>Motivo</th>
+                {/* Etapa 353 (RN-353.04, B1759): o motivo da lista (Etapa 347), que o servidor lê do lançamento da devolução. */}
+                <th>Motivo da lista</th>
                 <th>Condição</th><th>Destino</th><th>Saída de origem</th><th>Responsável</th>
                 <th aria-label="Ações"></th>
               </tr>
@@ -339,6 +341,7 @@ const DevolucoesAlmoxarifado = () => {
                     <td>{d.material_codigo} — {d.material_nome}</td>
                     <td>{numeroPtBr(d.quantidade)}</td>
                     <td>{motivo ? motivo.label : d.motivo}</td>
+                    <td>{d.motivo_da_lista || '—'}</td>
                     <td>{d.condicao || '—'}</td>
                     <td><span className={`almox-badge almox-badge-${info.cls}`}>{info.label}</span></td>
                     <td>{d.movimentacao_saida_id ? `#${d.movimentacao_saida_id}` : 'avulsa'}</td>
