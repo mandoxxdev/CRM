@@ -38,8 +38,15 @@ const TABELA = 'motivos_movimentacao_almoxarifado';
 const TIPOS_DE_MOTIVO = Object.freeze([...TIPOS_MOVIMENTO_ROTA, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO', 'AJUSTE_INVENTARIO']);
 
 // Etapa 352 (B1753, RN-352.05): os tipos que a "Escolha da lista obrigatoria" aceita — os 15 da rota (as tres portas manuais) e o
-// AJUSTE_INVENTARIO (a conclusao da contagem com ajustes, conferida na propria rota). ESTORNO, BLOQUEIO e DESBLOQUEIO continuam fora.
-const TIPOS_OBRIGATORIAVEIS = Object.freeze([...TIPOS_MOVIMENTO_ROTA, 'AJUSTE_INVENTARIO']);
+// AJUSTE_INVENTARIO (a conclusao da contagem com ajustes, conferida na propria rota).
+// Etapa 360 (B1778, RN-360.01): e os gestos que ja tinham a lista opcional — ESTORNO (rota /cancelar), BLOQUEIO e DESBLOQUEIO (os avulsos
+// da tela de Inspecoes) — e a marcacao da tela de Devolucoes, DEVOLUCAO_DE_MATERIAL: NAO e tipo de motivo (a lista dela e a de DEVOLUCAO,
+// B1739); e uma chave a parte porque DEVOLUCAO ja quer dizer a movimentacao feita a mao, e quem a marcou nao escolheu travar a tela.
+const MARCACAO_DEVOLUCAO = 'DEVOLUCAO_DE_MATERIAL';
+const TIPOS_OBRIGATORIAVEIS = Object.freeze([...TIPOS_MOVIMENTO_ROTA, 'AJUSTE_INVENTARIO', 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO',
+  MARCACAO_DEVOLUCAO]);
+// Etapa 360 (B1780): de qual tipo sao os motivos que satisfazem cada marcacao (so a da devolucao difere do proprio nome).
+const tipoDaLista = (marcacao) => (marcacao === MARCACAO_DEVOLUCAO ? 'DEVOLUCAO' : marcacao);
 
 const MSG = Object.freeze({
   NOME_OBRIGATORIO: 'Nome é obrigatório',
@@ -352,14 +359,22 @@ async function resolverMotivoDaRetencaoAvulsa(db, body, tipo) {
 // cadastro de motivos (`PUT /motivos-movimentacao/obrigatorios`, gate `configurar`). A conferencia (`exigirMotivoDaLista`) e chamada
 // SO pelas tres portas MANUAIS (v1, v2, /transferencias) e NUNCA pelo motor: requisicao, recebimento, inventario e estorno chamam
 // `registrarMovimentacao` direto e nao podem passar a ser recusados por uma regra de tela.
+// Etapa 352: tambem a conclusao do inventario (AJUSTE_INVENTARIO). Etapa 360 (B1779): e os gestos de tela com lista — a rota do estorno
+// (antes do servico e da trava), `bloquearMaterial`/`desbloquearMaterial` e `registrarDevolucao` (antes do motor/INSERT). Os estornos,
+// bloqueios e desbloqueios que o PROPRIO sistema faz chamam o motor direto e continuam fora.
 
 const CHAVE_OBRIGATORIOS = 'motivo_cadastro_obrigatorio_tipos';
 const DESCRICAO_OBRIGATORIOS = 'Tipos de movimentacao em que a movimentacao manual exige o motivo da lista (JSON; [] = desligado)';
 
 const MSG_OBRIGATORIO = Object.freeze({
   NAO_LISTA: 'tipos deve ser uma lista de tipos de movimentação',
-  exige: (tipo) => `Movimentação do tipo ${tipo} exige escolher o motivo da lista de motivos cadastrados`,
-  semMotivo: (tipo) => `Movimentação do tipo ${tipo} exige escolher o motivo da lista, mas não há motivo ativo para este tipo — `
+  // Etapa 360 (B1780): a marcacao da tela de Devolucoes fala da devolucao, nao de um "tipo" que o usuario nao ve.
+  exige: (tipo) => (tipo === MARCACAO_DEVOLUCAO
+    ? 'A devolução de material exige escolher o motivo da lista de motivos cadastrados'
+    : `Movimentação do tipo ${tipo} exige escolher o motivo da lista de motivos cadastrados`),
+  semMotivo: (tipo) => (tipo === MARCACAO_DEVOLUCAO
+    ? 'A devolução de material exige escolher o motivo da lista, mas não há motivo ativo do tipo DEVOLUCAO — '
+    : `Movimentação do tipo ${tipo} exige escolher o motivo da lista, mas não há motivo ativo para este tipo — `)
     + 'cadastre um em Configurações → Motivos de Movimentação',
   pelaAba: `Configuração "${CHAVE_OBRIGATORIOS}" só pode ser alterada em Configurações → Motivos de Movimentação`,
 });
@@ -413,7 +428,7 @@ async function exigirMotivoDaLista(db, tipo, body) {
   if (temId) return;
   const marcados = await lerTiposObrigatorios(db);
   if (!marcados.includes(tipo)) return;
-  const ativos = await listarMotivos(db, { tipo });
+  const ativos = await listarMotivos(db, { tipo: tipoDaLista(tipo) });
   throw erro(400, ativos.length ? MSG_OBRIGATORIO.exige(tipo) : MSG_OBRIGATORIO.semMotivo(tipo));
 }
 
@@ -431,6 +446,7 @@ module.exports = {
   MSG_OBRIGATORIO,
   CHAVE_OBRIGATORIOS,
   DESCRICAO_OBRIGATORIOS,
+  MARCACAO_DEVOLUCAO,
   lerTiposObrigatorios,
   salvarTiposObrigatorios,
   exigirMotivoDaLista,

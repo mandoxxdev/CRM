@@ -130,6 +130,9 @@ async function registrarDevolucao(db, user, data) {
   // pernas vem depois): a recusa nao grava nada. O id vai as pernas so pelo 4o argumento (`motivoIdDoCadastro`), nunca nos params —
   // nos params o motor reescreveria o `motivo` com o nome do cadastro. `null` sem `motivo_id`: a devolucao de antes.
   const doCadastro = await motivoMovimentacao.resolverMotivoDaDevolucao(db, data);
+  // Etapa 360 (B1779, RN-360.04): a marcacao DEVOLUCAO_DE_MATERIAL (a da tela; DEVOLUCAO e a da Nova Movimentacao, B1739) -> sem motivo_id
+  // e 400, antes de ler o material, do INSERT e da trava das pernas: a recusa nao grava nada.
+  await motivoMovimentacao.exigirMotivoDaLista(db, motivoMovimentacao.MARCACAO_DEVOLUCAO, data);
 
   const material = await dbGet(db,
     'SELECT id, codigo, controle_lote, controle_serie FROM materiais_almoxarifado WHERE id = ?', [material_id]);

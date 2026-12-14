@@ -505,6 +505,8 @@ async function bloquearMaterial(db, user, materialId, data = {}) {
   // `motivo` do livro continua "Bloqueio avulso"; a justificativa vira "Nome" ou "Nome — complemento" e o id vai ao motor pelo 4o
   // argumento (nunca nos params: o motor o resolveria de novo e trocaria o `motivo` pelo nome). Sem motivo_id, como antes (RN-345.05).
   const doCadastro = await motivoMovimentacao.resolverMotivoDoBloqueio(db, data);
+  // Etapa 360 (B1779, RN-360.03): BLOQUEIO marcado na escolha da lista obrigatoria -> sem motivo_id e 400, antes da justificativa e do motor.
+  await motivoMovimentacao.exigirMotivoDaLista(db, 'BLOQUEIO', data);
   const justificativa = doCadastro ? doCadastro.justificativa : data.justificativa;
   if (!justificativa) {
     throw Object.assign(new Error('Justificativa é obrigatória para bloqueio'), { status: 400 });
@@ -539,6 +541,8 @@ async function desbloquearMaterial(db, user, materialId, data = {}) {
   // o `motivo` do livro continua "Desbloqueio avulso" (nunca o nome do cadastro: a recusa do estorno da liberacao por NC casa pelo
   // `motivo`, RN-346.07) e o id vai pelo 4o argumento. Sem motivo_id, como antes (RN-346.05).
   const doCadastro = await motivoMovimentacao.resolverMotivoDoDesbloqueio(db, data);
+  // Etapa 360 (B1779, RN-360.03): o espelho do bloqueio, com a marcacao DESBLOQUEIO (a decisao da NC nao passa aqui, B1781).
+  await motivoMovimentacao.exigirMotivoDaLista(db, 'DESBLOQUEIO', data);
   const justificativa = doCadastro ? doCadastro.justificativa : data.justificativa;
   if (!justificativa) {
     throw Object.assign(new Error('Justificativa é obrigatória para desbloqueio'), { status: 400 });

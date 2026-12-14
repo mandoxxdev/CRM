@@ -5,7 +5,7 @@
  *
  * Tudo pelas rotas HTTP (o banco so monta localizacao/material e confere o livro).
  *  RN-346.01 o cadastro aceita DESBLOQUEIO; ?tipo=DESBLOQUEIO lista; /tipos traz os 15 + ESTORNO + BLOQUEIO + DESBLOQUEIO
- *  RN-346.02 a escolha da lista obrigatoria recusa DESBLOQUEIO
+ *  RN-346.02 a escolha da lista obrigatoria recusava DESBLOQUEIO; aceita desde a Etapa 360
  *  RN-346.03 desbloqueio com motivo_id grava motivo_id, motivo "Desbloqueio avulso" e "Nome — complemento" (com e sem lote)
  *  RN-346.04 recusas com as literais da Etapa 66, sem desbloquear nada
  *  RN-346.05 sem motivo_id, como antes (justificativa obrigatoria, motivo_id nulo)
@@ -82,10 +82,14 @@ const URL_MOT = '/api/almoxarifado/motivos-movimentacao';
     assert.strictEqual(r.body.length, 19); // Etapa 352: + AJUSTE_INVENTARIO
   });
 
-  await test('RN-346.02 a escolha da lista obrigatoria recusa DESBLOQUEIO', async () => {
+  // Etapa 360 (B1778): a recusa de marcar DESBLOQUEIO foi revogada — o tipo entrou na escolha da lista obrigatoria, desligado por padrao
+  // (as recusas do desbloqueio marcado estao em motivoObrigatorioNosGestos.api.test.js).
+  await test('RN-346.02 (Etapa 360) a escolha da lista obrigatoria aceita marcar DESBLOQUEIO, e desmarcar volta ao de antes', async () => {
     const r = await request(app).put(`${URL_MOT}/obrigatorios`).send({ tipos: ['DESBLOQUEIO'] });
-    assert.strictEqual(r.status, 400, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, 'Tipo de movimentação inválido para motivo: DESBLOQUEIO');
+    assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+    assert.deepStrictEqual(r.body.tipos, ['DESBLOQUEIO']);
+    const z = await request(app).put(`${URL_MOT}/obrigatorios`).send({ tipos: [] });
+    assert.strictEqual(z.status, 200, JSON.stringify(z.body));
   });
 
   await test('RN-346.03 desbloqueio com motivo_id + complemento grava motivo_id, "Desbloqueio avulso" e "Nome — complemento"', async () => {

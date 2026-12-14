@@ -154,9 +154,10 @@ const uniq = (p) => `${p}-${Date.now() % 1000000}-${++seq}`;
 
   await test('RN-352.05 a escolha da lista obrigatoria vale para AJUSTE_INVENTARIO (so ao aplicar ajustes)', async () => {
     const obrig = (tipos) => request(app).put(`${URL_MOT}/obrigatorios`).send({ tipos });
-    const recusaEstorno = await obrig(['AJUSTE_INVENTARIO', 'ESTORNO']);
-    assert.strictEqual(recusaEstorno.status, 400, JSON.stringify(recusaEstorno.body));
-    assert.strictEqual(recusaEstorno.body.error, 'Tipo de movimentação inválido para motivo: ESTORNO');
+    // Etapa 360 (B1778): ESTORNO passou a ser marcavel; o tipo de fora e agora o SUCATA (tipo dedicado, nao e da rota nem do cadastro).
+    const recusaFora = await obrig(['AJUSTE_INVENTARIO', 'SUCATA']);
+    assert.strictEqual(recusaFora.status, 400, JSON.stringify(recusaFora.body));
+    assert.strictEqual(recusaFora.body.error, 'Tipo de movimentação inválido para motivo: SUCATA');
     const ok = await obrig(['AJUSTE_INVENTARIO', 'SAIDA']);
     assert.strictEqual(ok.status, 200, JSON.stringify(ok.body));
     assert.deepStrictEqual(ok.body.tipos, ['SAIDA', 'AJUSTE_INVENTARIO']);

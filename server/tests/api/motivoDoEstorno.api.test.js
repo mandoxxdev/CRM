@@ -5,7 +5,7 @@
  *
  * Tudo pelas rotas HTTP (o banco so monta localizacao/material e confere o livro).
  *  RN-344.01 o cadastro aceita ESTORNO; ?tipo=ESTORNO lista; /tipos traz os 15 + ESTORNO
- *  RN-344.02 a escolha da lista obrigatoria continua recusando ESTORNO
+ *  RN-344.02 a escolha da lista obrigatoria recusava ESTORNO; aceita desde a Etapa 360
  *  RN-344.03 estorno com motivo_id grava motivo_id e o texto "Nome — complemento"
  *  RN-344.04 recusas com as literais da Etapa 66, sem estornar nada
  *  RN-344.05 sem motivo_id, como antes
@@ -79,10 +79,14 @@ const URL_MOT = '/api/almoxarifado/motivos-movimentacao';
     assert.strictEqual(r.body.length, 19); // Etapa 352: + AJUSTE_INVENTARIO
   });
 
-  await test('RN-344.02 a escolha da lista obrigatoria continua recusando ESTORNO', async () => {
+  // Etapa 360 (B1778): a recusa de marcar ESTORNO foi revogada — o tipo entrou na escolha da lista obrigatoria, desligado por padrao
+  // (as recusas do estorno marcado estao em motivoObrigatorioNosGestos.api.test.js).
+  await test('RN-344.02 (Etapa 360) a escolha da lista obrigatoria aceita marcar ESTORNO, e desmarcar volta ao de antes', async () => {
     const r = await request(app).put(`${URL_MOT}/obrigatorios`).send({ tipos: ['ESTORNO'] });
-    assert.strictEqual(r.status, 400, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, 'Tipo de movimentação inválido para motivo: ESTORNO');
+    assert.strictEqual(r.status, 200, JSON.stringify(r.body));
+    assert.deepStrictEqual(r.body.tipos, ['ESTORNO']);
+    const z = await request(app).put(`${URL_MOT}/obrigatorios`).send({ tipos: [] });
+    assert.strictEqual(z.status, 200, JSON.stringify(z.body));
   });
 
   await test('RN-344.03 estorno com motivo_id + complemento grava motivo_id e "Nome — complemento"', async () => {

@@ -106,7 +106,8 @@ const uniq = (p) => `${p} ${Date.now() % 1000000}-${++seq}`;
     setUser({ ...ADMIN });
     recusa(await obrigatorios('SAIDA'), NAO_LISTA);
     recusa(await request(app).put('/api/almoxarifado/motivos-movimentacao/obrigatorios').send({}), NAO_LISTA);
-    recusa(await obrigatorios(['SAIDA', 'ESTORNO']), tipoInvalido('ESTORNO'));
+    // Etapa 360 (B1778): ESTORNO passou a ser marcavel — o tipo de fora da lista agora e o SUCATA (tipo dedicado, nao e da rota).
+    recusa(await obrigatorios(['SAIDA', 'SUCATA']), tipoInvalido('SUCATA'));
     recusa(await obrigatorios(['XYZ']), tipoInvalido('XYZ'));
     const antes = (await dbGet(db, "SELECT COUNT(*) n FROM auditoria_log_almoxarifado WHERE entidade = 'configuracao'")).n;
     const r = await obrigatorios(['TRANSFERENCIA', 'SAIDA', 'SAIDA', 'ENTRADA']);

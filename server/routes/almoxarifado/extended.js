@@ -954,6 +954,9 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
       // Etapa 344 (B1729): o motivo do cadastro e julgado AQUI, antes do servico (fora da trava por material); o servico so grava o
       // id na linha ESTORNO, dentro da secao. Sem motivo_id, o texto digitado de antes.
       const { motivo, motivoId } = await motivoMovimentacaoService.resolverMotivoDoEstorno(db, req.body);
+      // Etapa 360 (B1779, RN-360.02): ESTORNO marcado na escolha da lista obrigatoria -> sem motivo_id e 400. Aqui, depois do resolver e
+      // ANTES do servico: fora da trava por material e antes do claim — a recusa nunca encontra saldo mexido.
+      await motivoMovimentacaoService.exigirMotivoDaLista(db, 'ESTORNO', req.body);
       const result = await stockService.cancelarMovimentacao(db, req.user, req.params.id, motivo,
         motivoId ? { motivoId } : {});
       res.json(result);
