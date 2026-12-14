@@ -1,0 +1,10 @@
+*Concluído — respostas das perguntas abertas do Compras*
+_14/12/2026_
+
+1. Recebimento sugere a quantidade convertida — estimado 1h30 · realizado 45min
+2. Aviso de unidade também para par, caixa, litro e outras — estimado 30min · realizado 30min
+3. Unidade de compra e peso na planilha de importação de pedidos — estimado 1h · realizado 45min
+4. Número de série e número de controle obrigatórios nas ferramentas — estimado 1h30 · realizado 1h
+
+*Total: estimado 4h30 · realizado 3h*
+_O número de controle é o código de patrimônio que já existia no cadastro da ferramenta (a etiqueta); ele já era obrigatório. O número de série passou a ser obrigatório para as ferramentas novas, e as cinco já cadastradas sem ele aparecem com o aviso "Completar"._
