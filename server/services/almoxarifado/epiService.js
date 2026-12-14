@@ -517,13 +517,19 @@ function filtroDasEntregas(filtros = {}) {
   if (filtros.ate && dia.test(String(filtros.ate))) {
     where.push('DATE(e.criado_em, ?) <= ?'); params.push(diaLocal.modificadorDoFuso(), String(filtros.ate));
   }
+  // Etapa 363 (RN-363.02, B1799): a situacao pela MESMA condicao do alerta de troca (epiTroca, Etapa 362) — com o colaborador = nenhuma
+  // devolucao da entrega; devolvida = o contrario. Outro valor e ignorado (a mesma regua do dia invalido).
+  if (filtros.situacao === 'COM_O_COLABORADOR') where.push(epiTroca.AINDA_COM_O_COLABORADOR_SQL);
+  else if (filtros.situacao === 'DEVOLVIDA') where.push(`NOT (${epiTroca.AINDA_COM_O_COLABORADOR_SQL})`);
   return { where, params };
 }
 
 /** GET /epi/entregas — filtros opcionais (`filtroDasEntregas`). Mais recentes primeiro. */
 async function listarEntregas(db, filtros = {}) {
   const { where, params } = filtroDasEntregas(filtros);
-  return dbAll(db, `SELECT ${COLUNAS_LISTA} FROM entregas_epi_almoxarifado e
+  // Etapa 363 (RN-363.01, B1798): o instante da devolucao so aqui — COLUNAS_LISTA e da ficha tambem, que ja faz o LEFT JOIN dela.
+  return dbAll(db, `SELECT ${COLUNAS_LISTA}, dv.devolvido_em FROM entregas_epi_almoxarifado e
+    LEFT JOIN devolucoes_epi_almoxarifado dv ON dv.entrega_id = e.id
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
     ORDER BY e.criado_em DESC, e.id DESC`, params);
 }

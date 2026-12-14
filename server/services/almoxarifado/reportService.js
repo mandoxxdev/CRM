@@ -664,8 +664,11 @@ async function relatorioEPIPorColaborador(db, filtros = {}) {
         WHEN 'DANO' THEN 'Dano' ELSE e.motivo END AS motivo,
       e.entregue_por_nome,
       CASE WHEN EXISTS (SELECT 1 FROM evidencias_assinatura_almoxarifado v WHERE v.contexto = 'ENTREGA_EPI' AND v.contexto_id = e.id)
-        THEN 'Sim' ELSE 'Não' END AS tem_evidencia
+        THEN 'Sim' ELSE 'Não' END AS tem_evidencia,
+      -- Etapa 363 (RN-363.03, B1800): o instante da devolucao no formato do banco, como o criado_em (a tela e a planilha levam a Brasilia).
+      strftime('%Y-%m-%d %H:%M:%S', dv.devolvido_em) AS devolvido_em
     FROM entregas_epi_almoxarifado e
+    LEFT JOIN devolucoes_epi_almoxarifado dv ON dv.entrega_id = e.id
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
     ORDER BY e.criado_em DESC, e.id DESC`, params);
 }

@@ -51,7 +51,7 @@ const COLUNAS = [
   ['criado_em', 'Entregue em'], ['numero', 'Número'], ['colaborador_nome', 'Colaborador'], ['matricula', 'Matrícula'],
   ['setor', 'Setor'], ['material_codigo', 'Código'], ['material_nome', 'EPI'], ['ca_numero', 'CA'], ['ca_validade', 'Validade do CA'],
   ['quantidade', 'Quantidade'], ['tamanho', 'Tamanho'], ['motivo', 'Motivo'], ['entregue_por_nome', 'Entregue por'],
-  ['tem_evidencia', 'Assinatura'],
+  ['tem_evidencia', 'Assinatura'], ['devolvido_em', 'Devolvido em'], // Etapa 363 (RN-363.03): 14 -> 15 colunas
 ];
 const URL = '/api/almoxarifado/relatorios/epi-colaborador';
 

@@ -186,7 +186,7 @@ let seq = 0;
     assert.strictEqual(todas.status, 200);
     assert.deepStrictEqual(Object.keys(todas.body[0]).sort(), ['ca_numero', 'ca_validade', 'colaborador_id', 'colaborador_nome',
       'criado_em', 'entregue_por_nome', 'id', 'material_codigo', 'material_id', 'material_nome', 'matricula', 'motivo', 'numero',
-      'quantidade', 'tamanho'].sort());
+      'quantidade', 'tamanho', 'devolvido_em'].sort()); // Etapa 363 (RN-363.01): +devolvido_em
     const ordem = todas.body.map((r) => r.criado_em);
     assert.deepStrictEqual(ordem, [...ordem].sort().reverse());
     const porColab = await request(app).get(`/api/almoxarifado/epi/entregas?colaborador_id=${colB}`);
