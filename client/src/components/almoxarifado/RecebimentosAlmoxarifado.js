@@ -107,7 +107,8 @@ const quantidadeInicialDaLinhaDoPedido = (linha) => {
  * Etapa 338 (RN-338.05, B142/B1715, D-330) — o aviso de unidade de compra diferente da do estoque, na linha do pedido.
  *
  * Quem decide se difere é o SERVIDOR (`unidade_difere`, pela classe da unidade do estoque — `unidadeDeCompra.js`); aqui só se monta a
- * frase. O aviso não bloqueia e não converte: a quantidade sugerida e o payload continuam na unidade do estoque.
+ * frase. O aviso não bloqueia e não converte: a quantidade sugerida e o payload continuam na unidade do estoque. (Desde a Etapa 349
+ * quem converte é o servidor — a linha com `conversao` já vem com o saldo na unidade do estoque; aqui o aviso só diz a conta.)
  * Literal congelada no plano da Etapa 338: kg (ou sem peso) → "(350 kg)"; pç/m com peso → "(12 pç, 480,5 kg)".
  */
 const ROTULO_UNIDADE_DE_COMPRA = { kg: 'kg', pc: 'pç', m: 'm' };
@@ -119,6 +120,16 @@ const avisoDeUnidadeDaLinha = (item) => {
   const peso = Number(item.peso_total);
   const comPeso = item.unidade_compra !== 'kg' && item.peso_total != null && Number.isFinite(peso) && peso > 0;
   const quanto = `${numeroPtBr(item.quantidade_comprada)} ${u}${comPeso ? `, ${numeroPtBr(peso)} kg` : ''}`;
+  // Etapa 349 (RN-349.06, B144/B1749, D-330 respondida em 14/12/2026): com CONVERSÃO pelo peso (o servidor já mandou o saldo na unidade
+  // do estoque, e o campo nasce nele), o aviso diz de onde veio a conta: o peso do pedido e/ou o peso por unidade do cadastro do material.
+  const c = item.conversao;
+  if (c) {
+    const conta = [];
+    if (c.peso_do_pedido && comPeso) conta.push(`${numeroPtBr(peso)} kg no pedido`);
+    if (c.peso_unitario != null) conta.push(`${numeroPtBr(c.peso_unitario)} kg por ${ue} no cadastro do material`);
+    return `Comprado em ${u} (${quanto}) — o estoque conta em ${ue}: a quantidade sugerida foi convertida pelo peso (${conta.join(', ')}). `
+      + 'Confira antes de salvar.';
+  }
   return `Comprado em ${u} (${quanto}) — o estoque conta em ${ue}: confira a quantidade em ${ue} antes de salvar.`;
 };
 
@@ -794,6 +805,8 @@ const RecebimentosAlmoxarifado = () => {
           peso_total: l.peso_total ?? null,
           unidade_estoque: l.unidade_estoque ?? null,
           unidade_difere: l.unidade_difere === true,
+          // Etapa 349 (RN-349.06): de onde veio a conta da sugestão (só para o aviso; não vai no `POST`).
+          conversao: l.conversao ?? null,
           // Nasce no que falta na linha, limitado ao teto do material (ver
           // `quantidadeInicialDaLinhaDoPedido`). No caso comum os dois saldos são iguais e isto é
           // o saldo da linha.
