@@ -17,6 +17,7 @@ const [TIPO_NOTA_FISCAL, TIPO_PEDIDO_COMPRA] = TIPOS_RECEBIMENTO;
 const { registrarAuditoria, registrarAuditoriaDoAto } = require('./audit');
 // Etapa 96 (C176): a regra unica de quantidade (namespace — Fase 2, I3).
 const Q = require('./quantidade');
+const { conversaoPeloPeso, quantidadeNoEstoque, quantidadeNaCompra } = require('../compras/unidadeDeCompra');
 const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 301 (RN-301.04..07, B1705): a virgula no texto das recusas
 const { condicaoDeBusca, semPontuacaoSql } = require('../buscaSemCaixa');
 // (Etapa 42, onda de correcao) O epsilon vem de `divergencia.js`, que existe desde a Etapa 10b como
@@ -226,11 +227,35 @@ const STATUS_ETAPA = {
 async function carregarItensPedidoCompra(db, pedidoCompraId) {
   // Etapa 338 (RN-338.03): `material_unidade` e a unidade do material AGORA (a `ipc.unidade` e a copia do dia do pedido). Alias novo,
   // aditivo: quem le esta query usa campos nomeados.
-  const itens = await dbAll(db, `SELECT ipc.*, m.nome as material_nome, m.codigo as material_codigo, m.unidade as material_unidade
+  const itens = await dbAll(db, `SELECT ipc.*, m.nome as material_nome, m.codigo as material_codigo, m.unidade as material_unidade,
+    m.peso_unitario as material_peso_unitario
     FROM itens_pedido_compra ipc
     LEFT JOIN materiais_almoxarifado m ON ipc.material_id = m.id
     WHERE ipc.pedido_id = ?`, [pedidoCompraId]);
   return itens.filter((i) => i.material_id);
+}
+
+/**
+ * Etapa 349 (RN-349.02 a 05, B144/B1749, D-330 respondida em 14/12/2026) — a CONVERSAO da linha do pedido para a unidade do estoque,
+ * pela regra unica `conversaoPeloPeso` (services/compras/unidadeDeCompra.js). A unidade do estoque e a do material AGORA (a da linha so
+ * de reserva, RN-338.03); o peso unitario e o do CADASTRO. `null` = linha sem conversao (nada muda nela).
+ */
+const unidadeDoEstoqueDaLinha = (linha) => (linha.material_unidade && String(linha.material_unidade).trim()) || linha.unidade || null;
+function conversaoDaLinhaDoPedido(linha) {
+  return conversaoPeloPeso({
+    unidadeCompra: linha.unidade_compra,
+    unidadeEstoque: unidadeDoEstoqueDaLinha(linha),
+    quantidade: linha.quantidade,
+    pesoTotal: linha.peso_total,
+    pesoUnitario: linha.material_peso_unitario,
+  });
+}
+/** A mesma conversao, lida pelo id da linha — para as duas escritas na linha (entrada fisica e estorno), que nao carregam o pedido. */
+async function conversaoDaLinhaPorId(db, pedidoItemId) {
+  const linha = await dbGet(db, `SELECT ipc.unidade_compra, ipc.quantidade, ipc.peso_total, ipc.unidade,
+      m.unidade as material_unidade, m.peso_unitario as material_peso_unitario
+    FROM itens_pedido_compra ipc LEFT JOIN materiais_almoxarifado m ON ipc.material_id = m.id WHERE ipc.id = ?`, [pedidoItemId]);
+  return linha ? conversaoDaLinhaDoPedido(linha) : null;
 }
 
 async function resolverPedidoCompra(db, { pedido_compra_id, pedido_compra_numero }) {
@@ -907,9 +932,18 @@ async function saldoDasLinhasDoPedido(db, pedidoId) {
     .map((l) => {
       const pedida = parseFloat(l.quantidade);
       const recebida = parseFloat(l.quantidade_recebida);
+      const saldoCompra = (Number.isFinite(pedida) ? pedida : 0) - (Number.isFinite(recebida) ? recebida : 0);
+      // Etapa 349 (RN-349.03/04, B144): na linha com CONVERSAO pelo peso, o saldo que o recebimento enxerga e o da unidade do ESTOQUE
+      // (e dele que saem a esperada, a barreira de excedente, o rateio e a sugestao da tela), e o preco herdado do pedido passa a ser por
+      // unidade do estoque (o total e o mesmo). A linha continua gravando na unidade de compra (a entrada fisica divide pelo fator).
+      const conversao = conversaoDaLinhaDoPedido(l);
+      if (!conversao) return { ...l, conversao: null, saldo: saldoCompra };
+      const precoCompra = parseFloat(l.valor_unitario);
       return {
         ...l,
-        saldo: (Number.isFinite(pedida) ? pedida : 0) - (Number.isFinite(recebida) ? recebida : 0),
+        conversao,
+        saldo: quantidadeNoEstoque(saldoCompra, conversao, unidadeDoEstoqueDaLinha(l)),
+        valor_unitario: Number.isFinite(precoCompra) ? Q.qtd(precoCompra / conversao.fator) : l.valor_unitario,
       };
     })
     .sort((a, b) => a.id - b.id);
@@ -1922,9 +1956,12 @@ async function darEntradaEstoque(db, user, rec, recebimentoId, { localizacao_id,
         // reparavel por SQL; travar a nota nao e.
         if (item.pedido_item_id) {
           try {
+            // Etapa 349 (RN-349.05, B144): a linha do pedido conta na unidade de COMPRA — com conversao pelo peso, baixa a quantidade
+            // que entrou no estoque dividida pelo fator (50 PC a 7 kg/PC = 350 kg). Sem conversao, a propria quantidade (como antes).
+            const naCompra = quantidadeNaCompra(qtd, await conversaoDaLinhaPorId(db, item.pedido_item_id));
             await dbRun(db, `UPDATE itens_pedido_compra
                 SET quantidade_recebida = ${Q.qtdSql('COALESCE(quantidade_recebida, 0) + ?')}
-              WHERE id = ?`, [qtd, item.pedido_item_id]);
+              WHERE id = ?`, [naCompra, item.pedido_item_id]);
           } catch (ePedido) {
             console.warn(`[recebimento] soma no saldo do pedido de compra falhou (item ${item.id}, `
               + `linha do pedido ${item.pedido_item_id}, recebimento ${recebimentoId}): `
@@ -2909,7 +2946,8 @@ async function estornarEntradaNoPedido(db, user, mov) {
   const pedido = await dbGet(db, 'SELECT id, numero, status FROM pedidos_compra WHERE id = ?', [linha.pedido_id]);
   if (!pedido) return null;
 
-  const qtd = quantidadeFinita(mov.quantidade);
+  // Etapa 349 (RN-349.05, B144): o desconto na linha e na unidade de COMPRA — o mesmo fator da entrada (lido agora; D se o cadastro mudou).
+  const qtd = quantidadeNaCompra(quantidadeFinita(mov.quantidade), await conversaoDaLinhaPorId(db, linha.id));
   const antes = await situacaoDoPedido(db, pedido.id);
   const recebidaAntes = quantidadeFinita(linha.quantidade_recebida);
 
@@ -3158,7 +3196,8 @@ async function listarItensPedidoCompraAux(db, pedidoId) {
         unidade: linha.unidade,
         quantidade: derivado.quantidade_pedida,
         quantidade_recebida: derivado.quantidade_recebida,
-        saldo_pendente: derivado.saldo_pendente,
+        // Etapa 349 (RN-349.03): na linha com conversao, o saldo e o da unidade do ESTOQUE (o `saldo` de `saldoDasLinhasDoPedido`).
+        saldo_pendente: linha.conversao ? Math.max(0, linha.saldo) : derivado.saldo_pendente,
         // O TETO que a porta aceita para este material, repetido em toda linha dele. Igual a
         // `saldo_pendente` no caso comum (uma linha por material); menor quando outra linha do
         // mesmo material ja recebeu a mais, e MAIOR quando o material tem duas linhas pendentes.
@@ -3172,6 +3211,8 @@ async function listarItensPedidoCompraAux(db, pedidoId) {
         // do material agora; a da linha so se o material nao tiver) e se as duas diferem — pela classe de `unidadeDeCompra.js`. Quem decide
         // e AQUI; a tela so mostra o aviso. Nao converte nada: a quantidade e o saldo acima continuam na unidade da linha. Sem preco.
         ...unidadesDaLinha(linha),
+        // Etapa 349 (RN-349.03, B144/B1749): de onde veio a conta da sugestao — `null` sem conversao (sem peso, ou nao difere).
+        conversao: linha.conversao,
         // ⚠️ `valor_unitario` SAIU daqui na onda de correcao da Etapa 42, e a remocao e a correcao de
         // uma EXPOSICAO medida, nao limpeza de campo sobrando. Esta rota tem `auth` e NENHUM
         // `requirePermission` (`routes/almoxarifado/extended.js:1137`), entao qualquer usuario

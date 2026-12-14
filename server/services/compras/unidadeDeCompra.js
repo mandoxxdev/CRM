@@ -84,17 +84,89 @@ function classeDaUnidadeDoEstoque(unidade) {
   return 'pc';
 }
 
-/** RN-338.02 — a linha tem unidade de compra valida E ela nao e a classe da unidade do estoque. Sem uma das duas: `false` (nao avisa). */
+/**
+ * Etapa 349 (RN-349.01, D-338 respondida pelo Andre em 14/12/2026, B144/B1749) — as unidades de estoque que contam como PECA. Comprado em
+ * pç, so estas sao "a mesma coisa": o resto da classe pç (PAR, CX, L, G, M², JG, BR, ROLO...) comprado em pç AVISA no recebimento.
+ * A classe (`classeDaUnidadeDoEstoque`) NAO muda — ela tambem da a unidade SUGERIDA da cotacao e da planilha (Etapa 339). Para mudar
+ * quem conta como peca, mexa so nesta lista. Comparacao sem caixa, aparada e sem o ponto final.
+ */
+const UNIDADES_DE_PECA = ['un', 'und', 'unid', 'unidade', 'unidades', 'pc', 'pç', 'pcs', 'pçs', 'peca', 'peça', 'pecas', 'peças'];
+
+function ehUnidadeDePeca(unidade) {
+  if (unidade === undefined || unidade === null) return false;
+  const u = String(unidade).trim().toLowerCase().replace(/\.$/, '');
+  return UNIDADES_DE_PECA.includes(u);
+}
+
+/** RN-338.02 + RN-349.01 — a linha tem unidade de compra valida E ela nao e a classe da unidade do estoque (ou e pç e o estoque nao e
+ * peca). Sem uma das duas: `false` (nao avisa). */
 function unidadeDeCompraDifereDoEstoque(unidadeCompra, unidadeEstoque) {
   const compra = normalizarUnidadeDeCompra(unidadeCompra);
   if (!UNIDADES_DE_COMPRA.includes(compra)) return false;
   const classe = classeDaUnidadeDoEstoque(unidadeEstoque);
   if (!classe) return false;
+  if (compra === 'pc' && classe === 'pc') return !ehUnidadeDePeca(unidadeEstoque);
   return compra !== classe;
+}
+
+const positivo = (v) => v !== undefined && v !== null && v !== '' && Number.isFinite(Number(v)) && Number(v) > 0;
+
+/**
+ * Etapa 349 (RN-349.02, D-330 respondida pelo Andre em 14/12/2026, B144/B1749) — A CONVERSAO da unidade de compra para a do estoque, PELO
+ * PESO. E a regra inteira, num lugar so: para trocar o jeito de converter, troque esta funcao.
+ *
+ * - so quando a linha DIFERE (`unidadeDeCompraDifereDoEstoque`); senao `null` (nada a converter);
+ * - kg por unidade de compra: 1 em kg; `pesoTotal / quantidade` em pç/m (o peso total do item do pedido, Etapa 330);
+ * - kg por unidade do estoque: 1 em KG; o `peso_unitario` do CADASTRO do material (> 0) nas outras;
+ * - faltou um dos dois: `null` (sem conversao — fica so o aviso da 338);
+ * - `fator` = unidades do estoque por unidade de compra.
+ *
+ * Devolve `{ fator, peso_do_pedido, peso_unitario }` (os dois ultimos so dizem a tela de onde veio a conta) ou `null`.
+ * Descartado: um fator gravado no cadastro (outro campo para o Compras preencher) e a foto `peso_unitario` da linha do pedido.
+ */
+function conversaoPeloPeso({ unidadeCompra, unidadeEstoque, quantidade, pesoTotal, pesoUnitario }) {
+  if (!unidadeDeCompraDifereDoEstoque(unidadeCompra, unidadeEstoque)) return null;
+  const compra = normalizarUnidadeDeCompra(unidadeCompra);
+  const estoqueEmKg = classeDaUnidadeDoEstoque(unidadeEstoque) === 'kg';
+  let kgPorCompra = null;
+  if (compra === 'kg') kgPorCompra = 1;
+  else if (positivo(pesoTotal) && positivo(quantidade)) kgPorCompra = Number(pesoTotal) / Number(quantidade);
+  let kgPorEstoque = null;
+  if (estoqueEmKg) kgPorEstoque = 1;
+  else if (positivo(pesoUnitario)) kgPorEstoque = Number(pesoUnitario);
+  if (kgPorCompra === null || kgPorEstoque === null) return null;
+  return {
+    fator: kgPorCompra / kgPorEstoque,
+    peso_do_pedido: compra !== 'kg',
+    peso_unitario: estoqueEmKg ? null : Number(pesoUnitario),
+  };
+}
+
+const seisCasas = (x) => Number(Number(x).toFixed(6));
+
+/**
+ * RN-349.03 — a quantidade na unidade de compra levada a do estoque. Unidade de PECA arredonda para CIMA ao inteiro (folga de 1e-6 contra
+ * o ruido de ponto flutuante: 50,0000000001 e 50); as outras ficam com 6 casas. Sem conversao: a propria quantidade.
+ * Para cima, e nao o mais proximo: a sobra de menos de meia peca deixaria o pedido aberto com saldo 0 no recebimento.
+ */
+function quantidadeNoEstoque(quantidadeCompra, conversao, unidadeEstoque) {
+  const q = Number(quantidadeCompra);
+  if (!conversao || !Number.isFinite(q)) return q;
+  const bruto = q * conversao.fator;
+  if (ehUnidadeDePeca(unidadeEstoque) && bruto > 0) return Math.ceil(bruto - 1e-6);
+  return seisCasas(bruto);
+}
+
+/** RN-349.05 — o caminho de volta: a quantidade do estoque (a que entrou ou saiu) na unidade de compra, para baixar na linha do pedido. */
+function quantidadeNaCompra(quantidadeEstoque, conversao) {
+  const q = Number(quantidadeEstoque);
+  if (!conversao || !Number.isFinite(q)) return q;
+  return seisCasas(q / conversao.fator);
 }
 
 module.exports = {
   UNIDADES_DE_COMPRA, ROTULO_UNIDADE_DE_COMPRA, UNIDADE_COMPRA_INVALIDA, PESO_TOTAL_INVALIDO,
   mensagemItensSemPeso, normalizarUnidadeDeCompra, rotuloDaUnidadeDeCompra, aplicarUnidadeDeCompra,
   classeDaUnidadeDoEstoque, unidadeDeCompraDifereDoEstoque,
+  UNIDADES_DE_PECA, ehUnidadeDePeca, conversaoPeloPeso, quantidadeNoEstoque, quantidadeNaCompra,
 };

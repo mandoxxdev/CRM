@@ -73,7 +73,10 @@ const CHAO = { id: 3381, nome: 'Chao E338', role: 'usuario', email: 'chao338@tes
     assert.strictEqual(l.quantidade, 350);
     // O que ja existia continua: a unidade da linha (a que a tela mostra ao lado do campo) e o saldo.
     assert.strictEqual(l.unidade, 'PC');
-    assert.strictEqual(l.saldo_pendente, 350);
+    // Etapa 349 (RN-349.03, D-330 respondida em 14/12/2026): este afirmava `saldo_pendente` 350 — o comportamento SEM conversao da 338.
+    // Desde a 349 o material com peso no cadastro (a fixture da 1,5 kg/PC) converte: 350 kg ÷ 1,5 = 233,3 -> 234 PC (peca, para cima).
+    // A linha sem peso no cadastro continua com o saldo da linha (recebimentoConversaoPeloPeso, 349c).
+    assert.strictEqual(l.saldo_pendente, 234);
   });
 
   await test('(338b) [RN-338.02] difere: KG em pç, KG em m, M em kg, G em kg, M² em m', async () => {
@@ -93,7 +96,7 @@ const CHAO = { id: 3381, nome: 'Chao E338', role: 'usuario', email: 'chao338@tes
     assert.strictEqual(daLinha(r.body, p.mats[0].id).peso_total, 480.5);
   });
 
-  await test('(338c) [RN-338.02] NAO difere: UN em pç, PC em pç, KG em kg, MT em m, PAR em pç (a sugestao da tela do pedido)', async () => {
+  await test('(338c) [RN-338.02] NAO difere: UN em pç, PC em pç, KG em kg, MT em m; PAR em pç DIFERE desde a 349 (D-338)', async () => {
     const p = await novoPedido([
       { estoque: 'UN', compra: 'pç', quantidade: 4, peso: 9.2 },
       { estoque: 'PC', compra: 'PC', quantidade: 5, peso: 10 },
@@ -105,7 +108,9 @@ const CHAO = { id: 3381, nome: 'Chao E338', role: 'usuario', email: 'chao338@tes
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     const vistos = p.mats.map((m) => { const l = daLinha(r.body, m.id); return [l.unidade_estoque, l.unidade_compra, l.unidade_difere]; });
     assert.deepStrictEqual(vistos, [
-      ['UN', 'pc', false], ['PC', 'pc', false], ['KG', 'kg', false], ['MT', 'm', false], ['PAR', 'pc', false],
+      // Etapa 349 (RN-349.01, D-338 respondida em 14/12/2026): PAR em pç era `false` (a classe pç engolia tudo) — agora so as unidades
+      // de peca (UN, PC, PÇ, PCS, UND...) sao a mesma coisa que pç.
+      ['UN', 'pc', false], ['PC', 'pc', false], ['KG', 'kg', false], ['MT', 'm', false], ['PAR', 'pc', true],
     ]);
   });
 
