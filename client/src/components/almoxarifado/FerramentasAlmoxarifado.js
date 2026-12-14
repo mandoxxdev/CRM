@@ -167,6 +167,8 @@ const FerramentasAlmoxarifado = () => {
   const [filtroStatus, setFiltroStatus] = useState('');
   const [filtroBusca, setFiltroBusca] = useState('');
   const [filtroExigeCalibracao, setFiltroExigeCalibracao] = useState('');
+  // Etapa 351 (RN-351.08, B1751): so as antigas sem numero de serie, para completar
+  const [filtroSemSerie, setFiltroSemSerie] = useState(false);
 
   // Empréstimos
   const [emprestimos, setEmprestimos] = useState([]);
@@ -203,12 +205,13 @@ const FerramentasAlmoxarifado = () => {
     if (filtroStatus) params.status = filtroStatus;
     if (filtroBusca) params.busca = filtroBusca;
     if (filtroExigeCalibracao !== '') params.exige_calibracao = filtroExigeCalibracao;
+    if (filtroSemSerie) params.sem_numero_serie = 1;
     api.get('/almoxarifado/ferramentas', { params })
       .then((r) => { if (!cancelado) setFerramentas(Array.isArray(r.data) ? r.data : []); })
       .catch(() => { if (!cancelado) { setFerramentas([]); toast.error('Não foi possível carregar as ferramentas'); } })
       .finally(() => { if (!cancelado) setLoading(false); });
     return () => { cancelado = true; };
-  }, [aba, filtroStatus, filtroBusca, filtroExigeCalibracao, reloadToken]);
+  }, [aba, filtroStatus, filtroBusca, filtroExigeCalibracao, filtroSemSerie, reloadToken]);
 
   useEffect(() => {
     if (aba !== 'EMPRESTIMOS') return undefined;
@@ -295,6 +298,8 @@ const FerramentasAlmoxarifado = () => {
   const confirmarNova = async () => {
     if (!String(form.codigo_patrimonio || '').trim()) { toast.error('Informe o código de patrimônio'); return; }
     if (!String(form.nome || '').trim()) { toast.error('Informe o nome da ferramenta'); return; }
+    // Etapa 351 (RN-351.07, B1751): a ferramenta nova nasce com o numero de serie (a frase e a do servidor)
+    if (!String(form.numero_serie || '').trim()) { toast.error('Informe o número de série da ferramenta'); return; }
     const payload = {
       codigo_patrimonio: String(form.codigo_patrimonio).trim(),
       nome: String(form.nome).trim(),
@@ -344,6 +349,10 @@ const FerramentasAlmoxarifado = () => {
   const confirmarEditar = async () => {
     if (!String(form.codigo_patrimonio || '').trim()) { toast.error('Informe o código de patrimônio'); return; }
     if (!String(form.nome || '').trim()) { toast.error('Informe o nome da ferramenta'); return; }
+    // Etapa 351 (RN-351.07, B1751): a serie gravada nao se apaga; a antiga sem serie salva sem ela (o servidor aceita o null)
+    if (String(modal.ferramenta.numero_serie || '').trim() && !String(form.numero_serie || '').trim()) {
+      toast.error('O número de série não pode ficar em branco'); return;
+    }
     const textoOuNulo = (v) => (String(v || '').trim() ? String(v).trim() : null);
     const payload = {
       codigo_patrimonio: String(form.codigo_patrimonio).trim(),
@@ -683,6 +692,10 @@ const FerramentasAlmoxarifado = () => {
   const vencido = (e) => e.status === 'EMPRESTADA' && e.data_prevista_devolucao
     && String(e.data_prevista_devolucao).slice(0, 10) < hojeISO;
 
+  // Etapa 351 (RN-351.07/08, B1751): a serie e exigida na nova e na que ja tem (nao se apaga); a antiga sem serie so avisa
+  const semSerie = ferramentas.filter((f) => !String(f.numero_serie || '').trim()).length;
+  const serieExigida = modal?.tipo === 'nova' || !!String(modal?.ferramenta?.numero_serie || '').trim();
+
   return (
     <div className="almox-page">
       <div className="almox-header">
@@ -734,7 +747,20 @@ const FerramentasAlmoxarifado = () => {
               <option value="1">Exige calibração: sim</option>
               <option value="0">Exige calibração: não</option>
             </select>
+            <label className="almox-filtro-sem-serie" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <input type="checkbox" checked={filtroSemSerie} onChange={(e) => setFiltroSemSerie(e.target.checked)} />
+              Sem número de série
+            </label>
           </div>
+
+          {/* Etapa 351 (RN-351.08, B1751): as cadastradas antes de a serie ser obrigatoria — aviso, nao trava */}
+          {!loading && semSerie > 0 && (
+            <div className="almox-aviso-sem-serie" style={{ margin: '8px 0', padding: '8px 12px', borderRadius: 6, background: '#fff7e6', border: '1px solid #f5c26b', fontSize: '0.85rem' }}>
+              {semSerie === 1
+                ? '1 ferramenta sem número de série — cadastrada antes de o número ser obrigatório. Use Editar para completar.'
+                : `${semSerie} ferramentas sem número de série — cadastradas antes de o número ser obrigatório. Use Editar para completar.`}
+            </div>
+          )}
 
           <div className="almox-table-container">
             {loading ? <SkeletonTable rows={6} columns={7} />
@@ -775,7 +801,9 @@ const FerramentasAlmoxarifado = () => {
                               </>
                             )}
                           </td>
-                          <td>{f.numero_serie || '—'}</td>
+                          <td>{String(f.numero_serie || '').trim() ? f.numero_serie : (
+                            <span className="almox-badge almox-badge-baixo almox-selo-sem-serie">Completar</span>
+                          )}</td>
                           <td>{f.localizacao_id
                             ? (() => {
                               const loc = localizacoes.find((l) => String(l.id) === String(f.localizacao_id));
@@ -1045,7 +1073,7 @@ const FerramentasAlmoxarifado = () => {
             <div className="almox-modal-body">
               <div className="almox-form-grid">
                 <div className="almox-field">
-                  <label className="almox-label">Código de patrimônio<span className="required">*</span></label>
+                  <label className="almox-label">Código de patrimônio (nº de controle da etiqueta)<span className="required">*</span></label>
                   <input className="almox-input" value={form.codigo_patrimonio}
                     onChange={(e) => setForm((f) => ({ ...f, codigo_patrimonio: e.target.value }))} />
                 </div>
@@ -1065,9 +1093,14 @@ const FerramentasAlmoxarifado = () => {
                     onChange={(e) => setForm((f) => ({ ...f, setor_responsavel: e.target.value }))} />
                 </div>
                 <div className="almox-field">
-                  <label className="almox-label">Número de série</label>
+                  <label className="almox-label">Número de série{serieExigida && <span className="required">*</span>}</label>
                   <input data-sem-maiusculas className="almox-input" value={form.numero_serie}
                     onChange={(e) => setForm((f) => ({ ...f, numero_serie: e.target.value }))} />
+                  {!serieExigida && (
+                    <small className="almox-aviso-serie-a-completar" style={{ color: '#b26a00' }}>
+                      Cadastrada sem número de série. Complete quando tiver o número.
+                    </small>
+                  )}
                 </div>
                 <div className="almox-field">
                   <label className="almox-label">Material do catálogo (opcional)</label>

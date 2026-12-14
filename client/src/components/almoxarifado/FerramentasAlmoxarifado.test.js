@@ -594,14 +594,15 @@ describe('FerramentasAlmoxarifado — Etapa 175, editar', () => {
     expect(campo('Localização').selectedOptions[0].textContent).toBe('Localização #5');
 
     preencher(campo('Nome'), 'Furadeira de bancada revisada');
-    preencher(campo('Número de série'), '   ');
+    // Etapa 351 (RN-351.04/07, B1751): a serie gravada nao se apaga mais — o "vazio = null" e provado pelo Tipo
+    preencher(campo('Tipo'), '   ');
     const antes = getsDaLista();
     await clicar(botao('Salvar', rodape()));
 
     expect(putsDe(1)).toHaveLength(1);
     expect(putsDe(1)[0][1]).toEqual({
-      codigo_patrimonio: 'FER-001', nome: 'Furadeira de bancada revisada', tipo: 'Elétrica',
-      setor_responsavel: 'Produção', material_id: null, numero_serie: null, localizacao_id: 5,
+      codigo_patrimonio: 'FER-001', nome: 'Furadeira de bancada revisada', tipo: null,
+      setor_responsavel: 'Produção', material_id: null, numero_serie: 'SN-1001', localizacao_id: 5,
       exige_calibracao: false, observacoes: null,
     });
     expect(api.post).not.toHaveBeenCalled();
@@ -734,6 +735,7 @@ describe('FerramentasAlmoxarifado — Etapa 175, editar', () => {
     expect(container.querySelector('.almox-modal h2').textContent).toBe('Nova ferramenta');
     preencher(campo('Código de patrimônio'), 'FER-NOVA');
     preencher(campo('Nome'), 'Serra');
+    preencher(campo('Número de série'), 'NS-SERRA'); // Etapa 351: obrigatorio na nova
     await clicar(botao('Cadastrar', rodape()));
     expect(api.post).toHaveBeenCalledWith('/almoxarifado/ferramentas', expect.objectContaining({ codigo_patrimonio: 'FER-NOVA' }));
     expect(api.put).not.toHaveBeenCalled();
@@ -1212,5 +1214,77 @@ describe('FerramentasAlmoxarifado — Etapa 187, restrição da manutenção e b
     expect(linha.textContent).not.toContain('Restrição:');
     expect(botao('Reverter baixa', linha)).toBeTruthy();
     expect(botao('Editar', linha)).toBeFalsy();
+  });
+});
+
+// ── Etapa 351 — nº de série e nº de controle (etiqueta) obrigatórios na ferramenta nova (B1751) ─────────────────────────────
+describe('FerramentasAlmoxarifado — Etapa 351, série obrigatória na nova', () => {
+  const rodape = () => container.querySelector('.almox-modal-footer');
+
+  test('RN-351.07: a nova sem número de série recusa na tela com a frase, sem POST; o rótulo diz que o patrimônio é o nº de controle', async () => {
+    await renderizar();
+    await clicar(botao('Nova ferramenta'));
+    expect(texto()).toContain('Código de patrimônio (nº de controle da etiqueta)');
+    preencher(campo('Código de patrimônio'), 'FER-NOVA');
+    preencher(campo('Nome'), 'Serra');
+    preencher(campo('Número de série'), '   ');
+    await clicar(botao('Cadastrar', rodape()));
+    expect(toast.error).toHaveBeenCalledWith('Informe o número de série da ferramenta');
+    expect(api.post).not.toHaveBeenCalled();
+    preencher(campo('Número de série'), ' NS-9 ');
+    await clicar(botao('Cadastrar', rodape()));
+    expect(api.post).toHaveBeenCalledWith('/almoxarifado/ferramentas', expect.objectContaining({ codigo_patrimonio: 'FER-NOVA', numero_serie: 'NS-9' }));
+  });
+
+  test('RN-351.07: editar apagando a série gravada recusa com a frase, sem PUT; a antiga sem série salva sem ela, com o aviso', async () => {
+    await renderizar();
+    await clicar(botao('Editar', linhasFerramentas()[0])); // FER-001, SN-1001
+    expect(container.querySelector('.almox-aviso-serie-a-completar')).toBeFalsy();
+    preencher(campo('Número de série'), '  ');
+    await clicar(botao('Salvar', rodape()));
+    expect(toast.error).toHaveBeenCalledWith('O número de série não pode ficar em branco');
+    expect(api.put).not.toHaveBeenCalled();
+    await clicar(container.querySelector('.almox-modal-close'));
+    expect(container.querySelector('.almox-modal')).toBeFalsy();
+
+    await clicar(botao('Editar', linhasFerramentas()[2])); // FER-003, sem série
+    expect(container.querySelector('.almox-aviso-serie-a-completar').textContent)
+      .toBe('Cadastrada sem número de série. Complete quando tiver o número.');
+    await clicar(botao('Salvar', rodape()));
+    expect(api.put).toHaveBeenCalledTimes(1);
+    expect(api.put.mock.calls[0][0]).toBe('/almoxarifado/ferramentas/3');
+    expect(api.put.mock.calls[0][1].numero_serie).toBeNull();
+  });
+
+  test('RN-351.08: a lista marca "Completar" na série vazia e a faixa conta as sem série', async () => {
+    await renderizar();
+    const linhas = linhasFerramentas();
+    expect(linhas[0].textContent).toContain('SN-1001');
+    expect(linhas[0].querySelector('.almox-selo-sem-serie')).toBeFalsy();
+    expect(linhas[2].querySelector('.almox-selo-sem-serie').textContent).toBe('Completar');
+    expect(container.querySelector('.almox-aviso-sem-serie').textContent)
+      .toBe('1 ferramenta sem número de série — cadastrada antes de o número ser obrigatório. Use Editar para completar.');
+  });
+
+  test('RN-351.08: com todas com série, sem faixa nem selo', async () => {
+    api.get.mockImplementation((url) => {
+      if (url === '/almoxarifado/ferramentas') return Promise.resolve({ data: FERRAMENTAS.slice(0, 2) });
+      return Promise.resolve({ data: [] });
+    });
+    await renderizar();
+    expect(linhasFerramentas()).toHaveLength(2);
+    expect(container.querySelector('.almox-aviso-sem-serie')).toBeFalsy();
+    expect(container.querySelector('.almox-selo-sem-serie')).toBeFalsy();
+  });
+
+  test('RN-351.08: o filtro "Sem número de série" manda sem_numero_serie=1 no GET /ferramentas', async () => {
+    await renderizar();
+    const caixa = container.querySelector('.almox-filtro-sem-serie input[type="checkbox"]');
+    expect(caixa.checked).toBe(false);
+    const semFiltro = api.get.mock.calls.filter(([url]) => url === '/almoxarifado/ferramentas');
+    expect(semFiltro[semFiltro.length - 1][1].params.sem_numero_serie).toBeUndefined();
+    await clicar(caixa);
+    const chamadas = api.get.mock.calls.filter(([url]) => url === '/almoxarifado/ferramentas');
+    expect(chamadas[chamadas.length - 1][1].params).toEqual(expect.objectContaining({ sem_numero_serie: 1 }));
   });
 });
