@@ -17,9 +17,12 @@ import { formatarDataDoBanco, formatarInstanteDoBanco, lerDataDoBanco, hojeLocal
  * do contador, do filtro *Vencidas* e do aviso do cartao. Antes o contador e o filtro liam o `'AAAA-MM-DD'` como meia-noite UTC (a vespera)
  * e contavam a OS prevista para hoje o dia inteiro; o cartao comparava esse instante com o relogio (vencida desde as 21h da vespera).
  * Prevista vazia ou ilegivel -> nao vencida (como antes).
+ * Etapa 358 (C424, RN-358.04, B1772): a OS FECHADA nao e vencida — a cancelada saiu (ate aqui so a concluida). O conjunto e o do servidor
+ * (o Quadro de Producao, index.js): concluido/concluida/cancelado/cancelada/encerrada, sem diferenca de maiuscula e espaco.
  */
+const STATUS_OS_FECHADA = ['concluido', 'concluida', 'cancelado', 'cancelada', 'encerrada'];
 export function osVencida(os, agora = new Date()) {
-  if (!os || os.status === 'concluido') return false;
+  if (!os || STATUS_OS_FECHADA.includes(String(os.status || '').trim().toLowerCase())) return false;
   const prevista = lerDataDoBanco(os.data_prevista, { soData: true });
   return !!prevista && hojeLocalISO(prevista) < hojeLocalISO(agora);
 }

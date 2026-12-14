@@ -156,7 +156,8 @@ test('[RN-169.03] a regra da OS vencida: a prevista ANTES de hoje (o dia local),
   // Fase 5 r3 R5: com hora ANTES das 3h UTC o instante seria 19/10 (vencida) — so o prefixo (soData) diz 20/10
   expect(osVencida({ status: 'pendente', data_prevista: '2026-10-20 01:00:00' }, agora)).toBe(false);
   expect(osVencida({ status: 'pendente', data_prevista: '2026-10-20' }, new RealDate(2026, 9, 21, 0, 0))).toBe(true); // a meia-noite vira
-  expect(osVencida({ status: 'cancelado', data_prevista: '2026-10-19' }, agora)).toBe(true); // C424: inalterado
+  // Etapa 358 (C424, RN-358.04, B1772): a cancelada SAIU das vencidas (ate a 358 este cenario dizia true, 'C424: inalterado' — a regra mudou)
+  expect(osVencida({ status: 'cancelado', data_prevista: '2026-10-19' }, agora)).toBe(false);
 });
 
 const cartaoDe = (numero) => [...container.querySelectorAll('.os-card')].find((c) => c.textContent.includes(numero));
@@ -187,6 +188,32 @@ test('[RN-169.02/03] OS do Comercial: as datas do cartao no dia gravado; Vencida
   await esperar(() => !cartaoDe('OS-169-HOJE'));
   expect([...container.querySelectorAll('.os-card h3')].map((h) => h.textContent)).toEqual(['OS-169-ONTEM']);
   expect(container.querySelector('.os-stat-card.stat-vencida h3').textContent).toBe('1');
+});
+
+test('[RN-358.04] a OS fechada nao e vencida: concluida, cancelada e as variantes do servidor; a pendente e a pausada continuam', () => {
+  const agora = new RealDate(2026, 9, 20, 22, 30);
+  const ontem = (status) => osVencida({ status, data_prevista: '2026-10-19' }, agora);
+  expect(['concluido', 'concluida', 'cancelado', 'cancelada', 'encerrada', ' Cancelado ', 'CANCELADA'].map(ontem)).toEqual([false, false, false, false, false, false, false]);
+  expect(['pendente', 'em_andamento', 'pausada', '', null, undefined].map(ontem)).toEqual([true, true, true, true, true, true]);
+});
+
+test('[RN-358.04] OS do Comercial: a cancelada de ontem fica fora do contador, do filtro Vencidas e do aviso', async () => {
+  respostas['/comercial/ordens-servico'] = [
+    ...OS_COMERCIAL,
+    { id: 6, numero_os: 'OS-358-CANCELADA', status: 'cancelado', data_abertura: '2026-10-10', data_prevista: '2026-10-19', cliente_nome: 'C6' },
+  ];
+  await montar(<OrdensServicoComercial />, '/comercial/ordens-servico');
+  const abaOs = [...container.querySelectorAll('button')].find((b) => /Ordens de Servi/.test(b.textContent));
+  await clicar(abaOs);
+  await esperar(() => !!cartaoDe('OS-358-CANCELADA'));
+  expect(cartaoDe('OS-358-CANCELADA').classList.contains('vencida')).toBe(false); // antes: true
+  expect(valorDoCartao(cartaoDe('OS-358-CANCELADA'), 'Data Prevista')).toBe('19/10/2026'); // sem o aviso
+  expect(cartaoDe('OS-169-ONTEM').classList.contains('vencida')).toBe(true); // a metade positiva
+  expect(container.querySelector('.os-stat-card.stat-vencida h3').textContent).toBe('1'); // antes: 2
+  const filtro = [...container.querySelectorAll('.status-filter-btn')].find((b) => /Vencidas/.test(b.textContent));
+  await clicar(filtro);
+  await esperar(() => !cartaoDe('OS-358-CANCELADA'));
+  expect([...container.querySelectorAll('.os-card h3')].map((h) => h.textContent)).toEqual(['OS-169-ONTEM']);
 });
 
 test('[RN-169.02] OS do Comercial: a Data Aprovacao da aba Propostas Aprovadas no dia de Brasilia (antes o dia seguinte); ilegivel, o texto', async () => {
