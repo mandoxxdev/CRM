@@ -2584,7 +2584,8 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
   // expoe numeros de estoque e valor parado, PRODUCAO/ENGENHARIA/CONSULTA fora (licao G1).
   app.get('/api/almoxarifado/alertas/central', auth, requirePermission('ver_alertas'), async (req, res) => {
     try {
-      res.json(await alertRegistry.montarCentral(db));
+      // Etapa 361 (RN-361.06): a entrada com `acao` (a troca de EPI) so para quem pode a acao.
+      res.json(await alertRegistry.montarCentral(db, undefined, { podeVer: (acao) => can(req.user, acao) }));
     } catch (e) { handleError(res, e); }
   });
 

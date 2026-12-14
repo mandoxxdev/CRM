@@ -462,10 +462,10 @@ function resultadoDe(resultados, chave) {
     // Etapa 43 (T4): 13 -> 14 (a entrada NAO_CONFORMIDADE_ABERTA). Etapa 46 (T3): 14 -> 15 (a
     // entrada NAO_CONFORMIDADE_EXECUCAO_PENDENTE). O numero cheio continua sendo a assercao
     // certa: ele e o que pega a entrada que some por um merge ruim.
-    assert.strictEqual(alertRegistry.ALERT_REGISTRY.length, 16, /* Etapa 182 (T2): 15 -> 16, SEPARADO_AGUARDANDO_RETIRADA no fim */
-      `o registro tinha de ter 16 entradas, tem ${alertRegistry.ALERT_REGISTRY.length}`);
+    assert.strictEqual(alertRegistry.ALERT_REGISTRY.length, 17, /* Etapa 182 (T2): 15 -> 16, SEPARADO_AGUARDANDO_RETIRADA no fim; Etapa 361: 16 -> 17, EPI_TROCA_VENCENDO no fim */
+      `o registro tinha de ter 17 entradas, tem ${alertRegistry.ALERT_REGISTRY.length}`);
     const { cartao, alertas } = await cartaoDaCentral();
-    assert.strictEqual(alertas.length, 16, /* Etapa 182 (T2): 15 -> 16, SEPARADO_AGUARDANDO_RETIRADA no fim */ `a central tem ${alertas.length} cartoes`);
+    assert.strictEqual(alertas.length, 16, /* Etapa 182 (T2): 15 -> 16, SEPARADO_AGUARDANDO_RETIRADA no fim; Etapa 361: o registro tem 17, mas montarCentral sem o usuario (podeVer) deixa de fora a entrada com acao, EPI_TROCA_VENCENDO (B1787) */ `a central tem ${alertas.length} cartoes`);
     assert.strictEqual(cartao.erro, undefined, `listar lancou: ${cartao.erro_mensagem}`);
     // Nenhuma das outras 14 caiu por causa da nova.
     const comErro = alertas.filter((a) => a.erro).map((a) => a.chave);
@@ -488,7 +488,7 @@ function resultadoDe(resultados, chave) {
     // FRIO tem a sua, porque o total literal aqui e o que compara o processo novo com o numero
     // esperado em vez de consigo mesmo. Quem so atualizar as tres do plano ve este arquivo
     // vermelho sem entender por que.
-    assert.deepStrictEqual(medido, { total: 16 /* Etapa 182 (T2): 15 -> 16 */, tem: true, listar: 'function' },
+    assert.deepStrictEqual(medido, { total: 17 /* Etapa 182 (T2): 15 -> 16; Etapa 361: 16 -> 17 */, tem: true, listar: 'function' },
       `carga a frio devolveu ${saida.trim()}`);
   });
 
@@ -532,7 +532,7 @@ function resultadoDe(resultados, chave) {
     await dbRun(db, 'ALTER TABLE pedidos_compra RENAME TO pedidos_compra_fora_e42t3');
     try {
       const { alertas, cartao } = await cartaoDaCentral();
-      assert.strictEqual(alertas.length, 16, /* Etapa 182 (T2): 15 -> 16, SEPARADO_AGUARDANDO_RETIRADA no fim */ 'a central perdeu cartoes com a tabela ausente');
+      assert.strictEqual(alertas.length, 16, /* Etapa 182 (T2): 15 -> 16, SEPARADO_AGUARDANDO_RETIRADA no fim; Etapa 361: o registro tem 17, mas montarCentral sem o usuario (podeVer) deixa de fora a entrada com acao, EPI_TROCA_VENCENDO (B1787) */ 'a central perdeu cartoes com a tabela ausente');
       assert.ok(cartao, 'o cartao do parcial desapareceu');
       // A guarda `sqlite_master` e da fonte (T1): sem a tabela, ela devolve `[]` e o cartao vem
       // VAZIO, nao com erro.

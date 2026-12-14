@@ -373,6 +373,8 @@ async function safeAlter(db, sql) {
 async function ensureEntregaEpi(db) {
   await safeAlter(db, 'ALTER TABLE materiais_almoxarifado ADD COLUMN ca_numero TEXT');
   await safeAlter(db, 'ALTER TABLE materiais_almoxarifado ADD COLUMN ca_validade DATE');
+  // Etapa 361 (RN-361.01, B1783): os dias de uso do EPI (inteiro 1..3650; NULL = sem prazo de troca). Cadastro do Compras.
+  await safeAlter(db, 'ALTER TABLE materiais_almoxarifado ADD COLUMN epi_dias_uso INTEGER');
   await dbRun(db, `CREATE TABLE IF NOT EXISTS entregas_epi_almoxarifado (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     numero TEXT UNIQUE NOT NULL,
@@ -397,6 +399,9 @@ async function ensureEntregaEpi(db) {
   )`);
   // Fase 5 (M2): a chave que o front gera por tentativa de envio — o reenvio com a mesma chave devolve a entrega gravada.
   await safeAlter(db, 'ALTER TABLE entregas_epi_almoxarifado ADD COLUMN chave_idempotencia TEXT');
+  // Etapa 361 (RN-361.02, B1784): os dias de uso DO MOMENTO da entrega (copiados do cadastro no INSERT — a tabela e append-only).
+  // So por safeAlter (nao no CREATE): a ordem das colunas fica a mesma em base nova e em base antiga.
+  await safeAlter(db, 'ALTER TABLE entregas_epi_almoxarifado ADD COLUMN dias_uso INTEGER');
   await dbRun(db, `CREATE UNIQUE INDEX IF NOT EXISTS ux_entregas_epi_chave_idempotencia
     ON entregas_epi_almoxarifado (chave_idempotencia) WHERE chave_idempotencia IS NOT NULL`);
   await dbRun(db, `CREATE INDEX IF NOT EXISTS idx_entregas_epi_colaborador
@@ -3213,6 +3218,9 @@ async function initSchemaUmaExecucao(db) {
     // retirada. SEMEADA pelo mesmo motivo das irmas (chave nao semeada e ineditavel pelo PUT /configuracoes); o prefixo
     // 'alerta_' ja a valida nos dois lados. Default 3 e palpite (letra B).
     ['alerta_retirada_parada_dias', '3', 'Dias com a requisicao liberada para retirada (caixa separada parada) para alertar'],
+    // Etapa 361 (RN-361.05, B1786): janela do alerta EPI_TROCA_VENCENDO — dias de antecedencia da data de troca do EPI. SEMEADA pelo
+    // mesmo motivo das irmas (chave nao semeada e ineditavel pelo PUT /configuracoes). Default 7 e palpite (letra B).
+    ['alerta_epi_troca_dias', '7', 'Dias de antecedencia para alertar a troca do EPI entregue (validade de uso)'],
     // Etapa 342 (B1720, RN-342.01): os tipos em que a movimentacao MANUAL exige o motivo da lista. Nasce '[]' = desligado (nada muda
     // ate o administrador marcar). Gravada SO por PUT /motivos-movimentacao/obrigatorios (o PUT /configuracoes recusa a chave);
     // a descricao repete motivoMovimentacao.DESCRICAO_OBRIGATORIOS (sem require: motivoMovimentacao ja requer este arquivo).

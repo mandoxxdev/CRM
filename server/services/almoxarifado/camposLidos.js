@@ -57,6 +57,8 @@ const CAMPOS_LIDOS = [
   ['ca_validade', 'Validade do CA', 'texto'],
   // Etapa 323 (RN-323.01): o IPI do cadastro — o formulario que leu o IPI antigo nao desfaz o que outra pessoa mudou (409).
   ['ipi_percentual', 'IPI', 'numero'],
+  // Etapa 361 (RN-361.01): os dias de uso do EPI — o formulario que leu o prazo antigo nao desfaz o que outra pessoa mudou (409).
+  ['epi_dias_uso', 'Dias de uso do EPI', 'numero'],
 ];
 
 const COLUNAS_CAMPOS_LIDOS = CAMPOS_LIDOS.map(([col]) => col);

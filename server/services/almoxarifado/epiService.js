@@ -27,6 +27,8 @@ const { registrarAuditoriaDoAto } = require('./audit');
 const evidencia = require('./evidenciaAssinaturaService');
 const { DEVOLUCAO_VIVA_SQL } = require('./devolucaoViva');
 const diaLocal = require('../diaLocal');
+// Etapa 361 (B1785): a data de troca do EPI — a regra mora num lugar so.
+const epiTroca = require('./epiTroca');
 // Etapa 180 (T1): a identificacao do colaborador mora num modulo comum — o termo de ferramenta usa a mesma regua.
 const { colaboradorAtivo, conferirMatricula, conferirPng, chaveIdempotencia } = require('./identificacaoColaborador');
 
@@ -80,6 +82,9 @@ function camposDoRegistro(entrega, ev) {
     entregue_por_nome: texto(entrega.entregue_por_nome),
     criado_em: texto(entrega.criado_em),
     chave_idempotencia: texto(entrega.chave_idempotencia), // Fase 5 (M2)
+    // Etapa 361 (RN-361.03, B1784): os dias de uso gravados na entrega entram no lacre SO quando preenchidos — a entrega sem dias (todas as
+    // anteriores a 361) tem o registro de antes, sem a chave, e continua verificando integra.
+    ...(entrega.dias_uso === null || entrega.dias_uso === undefined ? {} : { dias_uso: numero(entrega.dias_uso) }),
     evidencia: {
       colaborador_id: numero(ev.colaborador_id),
       colaborador_nome: texto(ev.colaborador_nome),
@@ -133,7 +138,7 @@ async function materialEpi(db, materialId) {
     throw erro('O EPI é obrigatório');
   }
   const id = Number(materialId);
-  const m = Number.isInteger(id) && id > 0 ? await dbGet(db, `SELECT m.id, m.codigo, m.nome, m.ca_numero, m.ca_validade,
+  const m = Number.isInteger(id) && id > 0 ? await dbGet(db, `SELECT m.id, m.codigo, m.nome, m.ca_numero, m.ca_validade, m.epi_dias_uso,
       m.controle_serie, m.controle_lote, ${ehEpiSql()} AS is_epi
     FROM materiais_almoxarifado m LEFT JOIN tipos_material_almoxarifado tm ON tm.id = m.tipo_material_id
     WHERE m.id = ?`, [id]) : null;
@@ -249,6 +254,8 @@ async function registrarEntrega(db, user, dados, { arquivo, dir, segredo, ip = n
     entregue_por_nome: autorNome,
     criado_em: criadoEm,
     chave_idempotencia: chave,
+    // Etapa 361 (RN-361.02, B1784): os dias de uso DO MOMENTO (o cadastro pode mudar depois; a ficha nao). Sem dias -> null.
+    dias_uso: epiTroca.diasDoCadastro(material.epi_dias_uso),
   };
   const ev = {
     contexto: CONTEXTO,
@@ -418,7 +425,7 @@ async function fichaDoColaborador(db, colaboradorId) {
   const naoEncontrado = () => erro(`Colaborador #${colaboradorId} não encontrado`, 404);
   if (!Number.isInteger(id) || id <= 0) throw naoEncontrado();
   const entregas = await dbAll(db, `SELECT ${COLUNAS_LISTA}, v.arquivo, v.registro_sha256, v.cpf AS cpf_snapshot, e.setor AS setor_snapshot,
-    v.confirmado_por_matricula, v.user_agent
+    v.confirmado_por_matricula, v.user_agent, e.dias_uso
     FROM entregas_epi_almoxarifado e
     LEFT JOIN evidencias_assinatura_almoxarifado v ON v.contexto = ? AND v.contexto_id = e.id
     WHERE e.colaborador_id = ? ORDER BY e.criado_em DESC, e.id DESC`, [CONTEXTO, id]);
@@ -438,6 +445,9 @@ async function fichaDoColaborador(db, colaboradorId) {
       // Etapa 183 (RN-183.01): a confirmacao e o aparelho da EVIDENCIA do ato (no HMAC). O ip fica fora (RN-183.02, B1202).
       confirmado_por_matricula: linha.confirmado_por_matricula == null ? null : Number(linha.confirmado_por_matricula),
       user_agent: linha.user_agent ?? null,
+      // Etapa 361 (RN-361.04): os dias gravados na entrega e a data de troca (dia de Brasilia da entrega + dias); sem dias, os dois null.
+      dias_uso: linha.dias_uso == null ? null : Number(linha.dias_uso),
+      data_troca: epiTroca.dataDeTroca(linha.criado_em, linha.dias_uso),
     })),
   };
 }

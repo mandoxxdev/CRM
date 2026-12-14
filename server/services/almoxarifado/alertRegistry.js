@@ -1079,7 +1079,38 @@ const ALERT_REGISTRY = Object.freeze([
       `Aguardando há: ${linha.dias_aguardando} dia(s)`,
     ].join('\n'),
   },
+  // Etapa 361 (T1, RN-361.05/06; B1786, B1787) — a 17a entrada, no FIM. A regra (data de troca, a mais recente por colaborador e EPI,
+  // colaborador ativo) mora em epiTroca.js — a mesma `dataDeTroca` da ficha.
+  // `acao`: so quem tem `entregar_epi` recebe o cartao na central (montarCentral) — quem recebeu qual EPI e dado restrito desde a 178/181,
+  // e GESTOR e COMPRAS veem a central. `email: false`: a varredura NAO enfileira — a lista `alertas_estoque_emails` nao e filtrada por
+  // perfil. Reversivel: tirar o `email: false` (o assunto e o corpo ja estao prontos).
+  {
+    chave: 'EPI_TROCA_VENCENDO',
+    titulo: 'Troca de EPI',
+    descricao: 'EPIs entregues com a troca vencida ou nos próximos dias (pelos dias de uso do cadastro).',
+    configDias: { chave: 'alerta_epi_troca_dias', default: 7 },
+    acao: 'entregar_epi',
+    email: false,
+    listar: (db, { dias }) => require('./epiTroca').listarTrocasDeEpi(db, { dias }),
+    dedupeChave: (linha) => `epi-troca-${linha.entrega_id}`,
+    payload: (linha) => ({ entrega_id: linha.entrega_id }),
+    assunto: (linha) => `[Almoxarifado] Troca de EPI — ${linha.material_codigo}`,
+    corpo: (linha) => [
+      `Entrega: ${linha.numero}`,
+      `EPI: ${linha.material_codigo} — ${linha.material_nome}`,
+      `Troca em: ${linha.data_troca}`,
+    ].join('\n'),
+  },
 ]);
+
+/**
+ * Etapa 361 (RN-361.06, B1787): a entrada com `acao` so vai para quem pode essa acao. `podeVer(acao)` vem da rota (o `can` do usuario);
+ * sem `podeVer`, a entrada com `acao` fica de FORA (fechado por padrao — quem chama sem dizer o usuario nao recebe dado restrito).
+ */
+function entradaVisivel(entrada, podeVer) {
+  if (!entrada.acao) return true;
+  return typeof podeVer === 'function' && !!podeVer(entrada.acao);
+}
 
 /** Corte de linhas por alerta na central (C1) — o `total` continua sendo o numero cheio. */
 const LIMITE_LINHAS_CENTRAL = 50;
@@ -1098,9 +1129,10 @@ const LIMITE_LINHAS_CENTRAL = 50;
  * `{ chave, titulo, erro: true, total: 0, linhas: [] }` e as demais respondem — central
  * parcial honesta em vez de 500 total (decisao registrada no C1).
  */
-async function montarCentral(db, registro = ALERT_REGISTRY) {
+async function montarCentral(db, registro = ALERT_REGISTRY, { podeVer } = {}) {
   const alertas = [];
   for (const entrada of registro) {
+    if (!entradaVisivel(entrada, podeVer)) continue;
     try {
       const dias = await resolverDias(db, entrada);
       const linhas = await entrada.listar(db, { dias });
@@ -1126,6 +1158,7 @@ module.exports = {
   listarMateriaisSemEndereco,
   STATUS_REQUISICAO_ATRASAVEL,
   montarCentral,
+  entradaVisivel,
   // Etapa 17 — dual-mode exportado: os ganchos dos atos (Task 2) chamam o modo por id.
   listarReprovados,
   listarDivergenciasRecebimento,

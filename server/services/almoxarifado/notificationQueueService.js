@@ -610,6 +610,12 @@ async function varrerAlertasRegistrados(db, registro) {
 
   const resultados = [];
   for (const entrada of entradas) {
+    // Etapa 361 (RN-361.06, B1787): a entrada que nao manda e-mail (`email: false` — a troca de EPI, com o nome do colaborador) so aparece
+    // na central. Fica no resultado, zerada, para a contagem por entrada continuar sendo a do registro.
+    if (entrada.email === false) {
+      resultados.push({ chave: entrada.chave, enfileiradas: 0, duplicadas: 0, sem_destinatario: 0, motivo: 'sem e-mail' });
+      continue;
+    }
     // Achado A1 da revisao adversarial da etapa (reproduzido com sonda): sem este try/catch,
     // um listar() que lanca abortava o for e silenciava TODOS os alertas seguintes da
     // varredura, diariamente, com o erro sumindo num console.warn do Job B. Espelha a

@@ -115,8 +115,8 @@ process.on('exit', (code) => {
   // ── RN-182.04/.06: a entrada e a config ─────────────────────────────────────────────────────────────────────────
   await test('[182 RN-04] a 16a entrada, no FIM do registro, com titulo, descricao, janela e listar', async () => {
     const reg = alertRegistry.ALERT_REGISTRY;
-    // Etapa 182 (T2): 15 -> 16 — SEPARADO_AGUARDANDO_RETIRADA, no fim.
-    assert.strictEqual(reg.length, 16, `o registro tem ${reg.length}`);
+    // Etapa 182 (T2): 15 -> 16 — SEPARADO_AGUARDANDO_RETIRADA, no fim. Etapa 361: 16 -> 17 (EPI_TROCA_VENCENDO depois dela); esta continua a 16a.
+    assert.strictEqual(reg.length, 17, `o registro tem ${reg.length}`);
     const e = reg[15];
     assert.strictEqual(e.chave, EVENTO);
     assert.strictEqual(e.titulo, 'Separado aguardando retirada');
@@ -291,8 +291,8 @@ process.on('exit', (code) => {
   await test('[182 RN-08] GET /alertas/central: 16 cartoes, o novo na posicao 16; PRODUCAO -> 403', async () => {
     const r = await como('ADMIN').get(`${API}/alertas/central`);
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
-    // Etapa 182 (T2): 15 -> 16.
-    assert.strictEqual(r.body.alertas.length, 16);
+    // Etapa 182 (T2): 15 -> 16. Etapa 361: 16 -> 17 (o ADMIN tem entregar_epi e recebe EPI_TROCA_VENCENDO no fim); esta continua a 16a.
+    assert.strictEqual(r.body.alertas.length, 17);
     const c = r.body.alertas[15];
     assert.deepStrictEqual([c.chave, c.titulo, c.dias], [EVENTO, 'Separado aguardando retirada', 3]);
     assert.ok(c.total >= 1 && Array.isArray(c.linhas));

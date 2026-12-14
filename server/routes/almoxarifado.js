@@ -685,6 +685,8 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
     'ca_numero', 'ca_validade',
     // Etapa 323 (RN-323.01): a aliquota de IPI do cadastro — preserve-when-omitted; null limpa.
     'ipi_percentual',
+    // Etapa 361 (RN-361.01, B1783): os dias de uso do EPI — preserve-when-omitted; null limpa (o Zod ja recusou fora de 1..3650).
+    'epi_dias_uso',
   ];
 
   // Etapa 113 (R4 da Fase 2): o E1 de inativar diz a quem nao movimenta (Engenharia) que o zerar e do almoxarifado.

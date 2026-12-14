@@ -260,6 +260,8 @@ function refineUnidadesFator(d, ctx) {
 
 // Etapa 323 (RN-323.02): a literal da recusa do IPI do cadastro do material (fora de 0 a 100, mais de 2 casas ou nao numero).
 const IPI_DO_MATERIAL_INVALIDO = 'IPI deve estar entre 0 e 100, com até 2 casas decimais';
+// Etapa 361 (RN-361.01, B1783): os dias de uso do EPI no cadastro.
+const DIAS_DE_USO_DO_EPI_INVALIDO = 'Dias de uso do EPI deve ser um número inteiro entre 1 e 3650';
 
 const MaterialShape = z.object({
   codigo: z.string().min(1, 'codigo é obrigatório'),
@@ -341,6 +343,10 @@ const MaterialShape = z.object({
   // Etapa 323 (RN-323.02): a aliquota de IPI do cadastro (0 a 100, ate 2 casas). Vazio ('') = ausente (preserva no PUT); null limpa.
   ipi_percentual: numFromForm(z.number({ error: IPI_DO_MATERIAL_INVALIDO }).min(0, IPI_DO_MATERIAL_INVALIDO).max(100, IPI_DO_MATERIAL_INVALIDO)
     .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, IPI_DO_MATERIAL_INVALIDO).nullable().optional()),
+  // Etapa 361 (RN-361.01, B1783): os dias de uso do EPI (inteiro 1..3650). Vazio ('') = ausente (preserva no PUT); null limpa. A entrega
+  // copia o valor do momento (epiService.registrarEntrega) — mudar aqui nao muda a ficha de quem ja recebeu.
+  epi_dias_uso: numFromForm(z.number({ error: DIAS_DE_USO_DO_EPI_INVALIDO }).int(DIAS_DE_USO_DO_EPI_INVALIDO)
+    .min(1, DIAS_DE_USO_DO_EPI_INVALIDO).max(3650, DIAS_DE_USO_DO_EPI_INVALIDO).nullable().optional()),
 });
 
 // POST — shape completo (familia_id obrigatório) + invariantes de fator de conversão.
