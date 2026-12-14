@@ -1,0 +1,9 @@
+*Concluído — OS escolhida da lista, aviso do material de cliente e filtro "Baixo"*
+_14/12/2026_
+
+1. Requisição escolhe a OS de uma lista — estimado 1h30 · realizado 30min
+2. Aviso quando a nota de material de cliente não reservou para a OS — estimado 45min · realizado 30min
+3. Filtro "Baixo" na lista de Materiais — estimado 45min · realizado 30min
+
+*Total: estimado 3h · realizado 1h30*
+_Na Nova Requisição e no Solicitar Material, a OS passa a ser obrigatória e escolhida da lista; o rascunho pode continuar sem OS. Um número digitado por outro sistema que casa com uma única OS cadastrada passa a ficar ligado a ela. No filtro de situação, cada opção mostra exatamente o selo da linha: antes, "OK" trazia também os materiais em "Baixo"._
