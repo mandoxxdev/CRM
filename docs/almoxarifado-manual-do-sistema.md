@@ -2498,27 +2498,32 @@ Os status e as passagens permitidas entre eles são fixos; qualquer tentativa fo
   **"Requisições no prazo"** (21d). Em branco, a requisição fica sem prazo. Pela API, ela tem de vir no formato
   *AAAA-MM-DD* e ser um dia que existe; fora disso — *15/09/2026*, *2026-02-30* — a criação é recusada, sem gravar nada:
   *"data_necessidade deve estar no formato AAAA-MM-DD"*.
-- **Número da OS** — texto obrigatório para enviar (o rascunho pode ficar sem), nas duas telas de nova requisição: a **Nova Requisição de
-  Material** e a cesta **Solicitação de material** (o **Solicitar Material** dos módulos de escritório). Qualquer texto é aceito — o número
-  não precisa existir no cadastro de OS (*MANUT 22* passa). Vazio, nada é enviado e aparece *"Informe o número da OS: toda saída de material
-  precisa estar vinculada a uma OS"* — na cesta, em vermelho embaixo do próprio campo; na Nova Requisição, num aviso. Pela integração, a recusa
-  é a mesma frase. Escreva o número **como está na OS**: sem OS cadastrada escolhida (abaixo), é por ele que a requisição leva o material
-  comprado para aquela OS (9.3e) — maiúsculas, espaços e o prefixo *OS* não importam; zeros à esquerda e erros de digitação, sim.
-- **OS cadastrada** — opcional, ao lado do **Número da OS**, nas duas telas. É uma lista das OS (número e status); escolher uma preenche o
-  **Número da OS** com o número dela e o trava; a opção *Digitar outro número* limpa a escolha e destrava o campo. Com a OS escolhida, a
-  requisição fica **ligada** àquela OS: é pelo vínculo, e não pelo texto, que ela leva o material comprado para a OS (9.3e), e o número gravado
-  é sempre o da OS. Na entrega, a saída registra essa OS — é por ela que a entrega conta no relatório **Consumo por OS** (21d) e que o material
-  de cliente pode sair pela OS do próprio cliente (16.4). Na cesta e na Nova Requisição dos módulos, a lista traz as **300 OS abertas mais recentes** (sem as *cancelado*,
-  *cancelada*, *concluido*, *concluida* e *encerrada*); na Nova Requisição do Almoxarifado, as 300 mais recentes **de qualquer status** — a
-  requisição para uma OS já fechada é aceita. Se a lista não carregar, a tela avisa *"Não foi possível carregar as OS cadastradas — digite o
-  número abaixo."* (na cesta) ou *"… — digite o número ao lado."* (na Nova Requisição), e o envio segue pelo número digitado. Pela integração,
-  a OS cadastrada vai num campo próprio da requisição: um valor que não é número inteiro positivo é recusado com *"Dados inválidos — os_id: OS inválida"* e uma OS que
-  não existe com *"OS #⟨código interno da OS⟩ não encontrada"* — nos dois casos, antes da cobrança do número da OS, e nada é gravado.
+- **OS \*** — obrigatória para enviar (o rascunho pode ficar sem), nas duas telas de nova requisição: a **Nova Requisição de Material** e a
+  cesta **Solicitação de material** (o **Solicitar Material** dos módulos de escritório). A OS é **escolhida da lista** das OS cadastradas
+  (número e status), que começa em *"Escolha a OS"*; não há campo para digitar o número. Sem OS escolhida, nada é enviado e aparece *"Escolha a OS
+  da lista: toda saída de material precisa estar vinculada a uma OS"* — na cesta, em vermelho embaixo do próprio campo (some ao escolher a OS);
+  na Nova Requisição, num aviso. A requisição fica **ligada** à OS escolhida: é pelo vínculo, e não pelo jeito de escrever o número, que ela leva
+  o material comprado para a OS (9.3e), e o número gravado é sempre o da OS. Na entrega, a saída registra essa OS — é por ela que a entrega
+  conta no relatório **Consumo por OS** (21d) e que o material de cliente pode sair pela OS do próprio cliente (16.4). Na cesta e na Nova
+  Requisição dos módulos, a lista traz as **300 OS abertas mais recentes** (sem as *cancelado*, *cancelada*, *concluido*, *concluida* e
+  *encerrada*); na Nova Requisição do Almoxarifado, as 300 mais recentes **de qualquer status** — a requisição para uma OS já fechada é aceita.
+  Se a lista não carregar, a tela avisa *"Não foi possível carregar as OS cadastradas — recarregue a página para escolher a OS."* e o envio é
+  recusado como sem OS.
+- **A OS pela integração.** Quem cria a requisição por outro caminho que não a tela pode mandar a OS cadastrada num campo próprio ou só o
+  número da OS. Na OS cadastrada, um valor que não é número inteiro positivo é recusado com *"Dados inválidos — os_id: OS inválida"* e uma OS
+  que não existe com *"OS #⟨código interno da OS⟩ não encontrada"* — nos dois casos, antes da cobrança do número, e nada é gravado. Com só o
+  número, qualquer texto é aceito (*MANUT 22* passa) e, se ele **casar com uma única OS cadastrada** — pela mesma régua da requisição "da OS"
+  (9.3e): sem diferença de maiúscula, espaços e prefixo *OS*; zeros à esquerda contam —, a requisição sai ligada a essa OS, com o número dela,
+  como se ela tivesse sido escolhida. Se não casar com nenhuma, ou casar com mais de uma, fica só o número. Sem OS e sem número, a recusa é
+  *"Informe o número da OS: toda saída de material precisa estar vinculada a uma OS"*.
+- **A OS digitada das requisições antigas.** As requisições criadas quando o número ainda era digitado (e as que chegam pela integração só com
+  o número, sem casar com uma OS) mostram, no detalhe, **OS / Referência** *"⟨número⟩ (digitada)"*; as ligadas a uma OS cadastrada mostram só o
+  número. O rascunho antigo só com o número continua sendo enviado com ele.
 - **Projeto** — opcional, na **Nova Requisição de Material** (do Almoxarifado e dos módulos; a cesta **Solicitação de material** não tem o
   campo). É uma lista dos projetos cadastrados, os ativos primeiro e depois os inativos (marcados *"(inativo)"*), em ordem de nome; na tela do
-  Almoxarifado, cada projeto vem com o cliente dele. *"— sem projeto —"* deixa a requisição sem projeto. Escolher uma **OS cadastrada** que
-  tem projeto preenche o **Projeto** com o projeto dela e trava o campo (*"vem da OS escolhida"*); escolher uma OS sem projeto, ou *Digitar
-  outro número*, destrava e limpa o projeto que tinha vindo da OS (o escolhido à mão fica). O projeto da OS que não está na lista aparece
+  Almoxarifado, cada projeto vem com o cliente dele. *"— sem projeto —"* deixa a requisição sem projeto. Escolher uma **OS** que
+  tem projeto preenche o **Projeto** com o projeto dela e trava o campo (*"vem da OS escolhida"*); escolher uma OS sem projeto, ou voltar a
+  *"Escolha a OS"*, destrava e limpa o projeto que tinha vindo da OS (o escolhido à mão fica). O projeto da OS que não está na lista aparece
   como *"Projeto #⟨número⟩"*. O resumo ao lado mostra o projeto. Se a lista não carregar, o campo diz *"Não foi possível carregar os
   projetos."* e o envio segue sem projeto. O projeto aparece no **detalhe da requisição** — o campo **Projeto**, ao lado de **OS / Referência**,
   com o nome do projeto gravado; sem ele, o projeto da OS cadastrada, seguido de *" (da OS)"*, só quando o projeto é do mesmo cliente da OS (a
@@ -2532,8 +2537,9 @@ Os status e as passagens permitidas entre eles são fixos; qualquer tentativa fo
   - com uma OS cadastrada sem projeto, um projeto de outro cliente que o da OS — um projeto sem cliente com uma OS de cliente também conta
     como outro; os dois sem cliente passam: *"O projeto escolhido é de outro cliente que o da OS ⟨número da OS⟩. Escolha um projeto do mesmo
     cliente ou deixe o campo vazio."*
-  Projeto **inativo** é aceito. Com só o **Número da OS** digitado (sem OS cadastrada) não há com o que comparar: o projeto é aceito, e é ele
-  que vale para o material de cliente na entrega.
+  Projeto **inativo** é aceito. Com só o número da OS pela integração, sem casar com uma OS cadastrada, não há com o que comparar: o projeto é
+  aceito, e é ele que vale para o material de cliente na entrega (o número que casa com uma OS conta como a OS escolhida, com as duas
+  conferências acima).
 - **Rascunho é do dono.** Só o solicitante envia o próprio rascunho: *"Apenas o solicitante pode enviar o rascunho"*; e só rascunho pode ser enviado: *"Apenas rascunhos podem ser enviados"*.
 - **O envio confere de novo se os materiais estão ativos.** Um rascunho salvo antes de um material dele ser inativado é recusado no envio, e continua rascunho, sem e-mail nem avaliação: *"O rascunho ⟨número⟩ tem material inativo: ⟨códigos⟩. Reative o material em Compras → Materiais, filtro Inativos (administrador do módulo Compras) ou cancele o rascunho e faça outro sem ele."* (7.8).
 - **A ordem dos itens é a do pedido.** Os itens são gravados e mostrados — no detalhe, no comprovante e na fila de separação — na ordem em que o solicitante os incluiu, tanto na tela do almoxarifado quanto na de requisição das outras áreas.
@@ -2541,8 +2547,9 @@ Os status e as passagens permitidas entre eles são fixos; qualquer tentativa fo
 **Enviar é o gatilho de tudo.** Enquanto está em Rascunho, a requisição não dispara e-mail, não é avaliada pelas regras de aprovação nem pela alçada de valor, e não é vista pelo almoxarifado. É o envio que a coloca em circulação — e é **no envio** que o sistema decide quais regras de aprovação ela precisa cumprir (8.4).
 
 Existe ainda **"Copiar como Novo Rascunho"**, que gera um rascunho novo com os mesmos itens, tipo e vínculos, sem as quantidades já entregues. A justificativa só é copiada quando o tipo é Emergencial. A urgência **não** é copiada: a cópia nasce **Normal**. A
-data de necessidade também **não** é copiada. O **Número da OS** é copiado; a **OS cadastrada** também, se ela ainda existir (fechada inclusive) —
-se foi excluída, a cópia vem só com o número escrito. O **Projeto** é copiado se ainda passar nas conferências da criação (acima; inativo
+data de necessidade também **não** é copiada. A **OS** é copiada se ela ainda existir (fechada inclusive) — se foi excluída, a cópia vem só com
+o número escrito. A requisição antiga com a OS digitada é copiada com o número, e a cópia sai ligada à OS cadastrada quando o número casa com
+uma só (como pela integração, acima). O **Projeto** é copiado se ainda passar nas conferências da criação (acima; inativo
 inclusive); se não passar mais (o projeto sumiu do cadastro ou a OS passou a ter outro projeto), a cópia vem sem projeto — nunca é recusada por ele. Se o sistema não conseguir conferir a OS (falha do banco), a cópia termina em erro e nada é
 gravado; basta tentar de novo.
 
@@ -3196,9 +3203,10 @@ sistema confere o proprietário do material e o cliente da OS como estão **naqu
 cliente — inclusive porque o cliente da OS foi trocado depois da chegada), a reserva da OS **não** nasce e o material fica livre. Uma reserva da
 OS que já existia **não** é solta se o cliente da OS for trocado depois — libere-a em **Reservas** (9.6).
 
-**A requisição "da OS".** A requisição com uma **OS cadastrada** escolhida (7.2) é da OS escolhida — e só dela, qualquer que seja o texto. A
-requisição sem OS cadastrada tem só o campo de texto **Número da OS** (7.2), e o sistema considera a
-requisição **da OS** quando esse texto é igual ao número da OS, **sem diferença de maiúscula**, sem os espaços do começo e do fim, com os
+**A requisição "da OS".** A requisição ligada a uma **OS cadastrada** (7.2 — toda requisição feita pela tela é) é da OS escolhida — e só
+dela, qualquer que seja o texto. A requisição sem OS cadastrada ligada (as antigas, com o número digitado, e as que chegam pela integração só
+com um número que não casa com uma OS só) tem só o texto do número da OS, e o sistema considera a requisição **da OS** quando esse texto é igual
+ao número da OS, **sem diferença de maiúscula**, sem os espaços do começo e do fim, com os
 espaços do meio contados como um só e com um prefixo *OS*, *OS-*, *OS#* ou *OS:* ignorado dos dois lados. Assim, para a OS *OS-171*, servem
 *OS-171*, *os-171*, *OS 171* e *171*. **Zeros à esquerda contam**: *42* não é a OS *OS-042*. Uma requisição com o número escrito de outro
 jeito é tratada como de outro trabalho.

@@ -1,5 +1,7 @@
 # 04 — Requisições de Materiais
 
+> **+ Etapa 354 (2026-12-14, `4171803a`; B1761 a B1764): a OS da requisição é escolhida da lista de OS cadastradas nas duas telas (Nova Requisição e Solicitar Material) — o campo de texto saiu; o servidor liga à OS o texto que casa com uma só (integração, cópia); a requisição antiga com texto mostra *"⟨texto⟩ (digitada)"*, só leitura. **A seção da Etapa 172 dizia que o select obrigatório contrariaria a RN-A (P.O., 16/09); a decisão mudou em 14/12 (C426) — ver a nota lá** e a seção "Etapa 354" no fim. Continua 🟢.
+
 > **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): a vírgula nas frases da separação e da entrega por endereço e por lote (*"em A-01 há 4,5 para esta entrega, mas …; sobra 2, que não cobre a quantidade (2,25)"*), no material crítico e na devolução à prateleira (D (301) 1)** — seção "Etapa 302" no fim. Continua 🟢.
 
 > **+ Etapa 301 (2026-12-01, `82107453`; B1705): a recusa da entrega com vírgula — *"não é possível entregar 0,3 PC. Máximo: 0,2 (…)"*, os finais do disponível negativo e da inspeção e as frases do lote que não pode sair (D (300) 1)** — seção "Etapa 301" no fim. Continua 🟢.
@@ -502,6 +504,10 @@ só do Comercial; não havia 403 (a rota é cross-módulo).
 (decisão do P.O. de 16/09: o número é **digitado**; `OS-QUE-NAO-EXISTE-9999`, `MANUT 22` e `OS-1714/A` são aceitos). Feito **opcional e ao
 lado** do texto (B1103).
 
+> ⚠️ **Mudou na Etapa 354 (14/12/2026, C426):** o André decidiu que a OS é escolhida da lista, como no pedido de compra. As duas telas não têm
+> mais o texto livre; a RN-A continua no servidor (texto ainda aceito pela integração, ligado à OS quando casa com uma só — B1761). Ver a
+> seção "Etapa 354".
+
 ## Etapa 259 — a exclusão devolve às prateleiras de onde a entrega tirou (D (257) 2) (2026-11-20)
 
 Plano: `docs/superpowers/plans/2026-11-20-almoxarifado-etapa259-exclusao-devolve-prateleira.md`. Status não muda (🟢).
@@ -612,3 +618,20 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa302-virgula-no-resto
 - O item da Etapa 301 que ficou de fora (a frase *"em ⟨prateleira⟩ há ⟨x⟩ …"*, D (301) 1) **foi resolvido aqui**.
 
 Testes: `virgulaNoRestoDasMensagens.api.test.js` (as frases, puras); `entregaSaiDeGuardaDoIrmao`, `entregaSaiDeRespeitaSeparado`, `separacaoSeparadoDeOutras`, `loteEscolhidoPecaPresa`, `quantidadeArredondadaRequisicao`, `requisicaoSerieInteira`, `separacaoFormaDaEntrada(Integracao)`, `separacaoVaziaSaidaIntegracao`, `requisicaoMaterialInativoFase5` passam a ler a vírgula.
+
+## Etapa 354 — a OS da requisição escolhida da lista (2026-12-14)
+
+Plano: `docs/superpowers/plans/2026-12-14-almoxarifado-etapa354-os-da-lista-na-requisicao.md`. Commit `4171803a`. Fonte: C426 (resposta do André, 14/12).
+
+- [x] **RN-354.01** — sem `os_id` e com texto que casa (a régua `chaveDaOs` da 171: maiúscula, espaços, prefixo *OS*) com **exatamente uma** OS cadastrada: a requisição grava o `os_id` dela e o `numero_os` como texto — nas duas rotas, no rascunho e na cópia (B1761). `4171803a`
+- [x] **RN-354.02** — nenhuma ou mais de uma: o texto como veio, `os_id` NULL; sem texto, a RN-A de hoje no envio. `4171803a`
+- [x] **RN-354.03** — sem a tabela `ordens_servico`: como a 02; OS fechada casa (RN-172.02). `4171803a`
+- [x] **RN-354.04** — Nova Requisição e Solicitar Material: só o select *OS \** ("Escolha a OS"), sem campo de texto (B1762). `4171803a`
+- [x] **RN-354.05** — enviar sem OS: *"Escolha a OS da lista: toda saída de material precisa estar vinculada a uma OS"*; o rascunho continua sem OS. `4171803a`
+- [x] **RN-354.06** — a lista que não carregou: *"Não foi possível carregar as OS cadastradas — recarregue a página para escolher a OS."* (B1763). `4171803a`
+- [x] **RN-354.07** — o detalhe da requisição antiga mostra *"⟨texto⟩ (digitada)"*; com `os_id`, só o número (B1764). `4171803a`
+- [x] **RN-354.08** — integração: pedido com OS → nota → requisição só com o texto da OS → OS renumerada → aprovar converte da reserva da OS. `4171803a`
+
+**Fora (D (354)):** o servidor não recusa o texto que não casa (134 suítes e a integração criam requisição só com texto); a OS não se edita depois de enviada (não há edição de requisição); o texto ambíguo (duas OS com a mesma chave) fica sem vínculo.
+
+Testes: `requisicaoOsDaListaLigaTexto.api.test.js` (14, a consequência da B1761 inclusive), `Etapa354OsDaLista.test.js` (10); atualizados `requisicaoOsIdCasaReservaDaOs` (o texto que casa agora liga — era `os_id` NULL), `requisicaoComOsCadastrada` (a tabela ausente simulada também na busca pelo texto), `Etapa172RequisicaoOS`, `RequisicaoForm`, `RequisicaoMaterialCesta`, `RequisicaoFormProjeto`, `RequisicoesDetalheProjeto`.

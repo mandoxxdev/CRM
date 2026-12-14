@@ -11,7 +11,13 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-14):** **Etapa 353 fechada** — em **Almoxarifado → Devoluções**, a tabela ganha a coluna **Motivo da
+> **Onde o desenvolvimento está (2026-12-14):** **Etapa 354 fechada** — em **Requisições (almox.) → Nova Requisição** e em **Comercial → Solicitar
+> Material**, a OS é escolhida da **lista de OS cadastradas** (campo **OS \***, como no pedido de compra); o campo de texto saiu. A requisição
+> antiga, com o número digitado, continua mostrando o texto, com *"(digitada)"*. Quem cria pela integração só com o número da OS fica ligado a ela
+> quando o número casa com uma só (feature 04 e 22, fecha a **C426**; decisões **B1761** a **B1764**). **Próxima:** Etapa 355 (o aviso da nota de
+> material de cliente que não reservou para a OS — **C430** — e o filtro **Baixo** em Materiais — **C398**).
+>
+> *(Antes:)* > **Onde o desenvolvimento está (2026-12-14):** **Etapa 353 fechada** — em **Almoxarifado → Devoluções**, a tabela ganha a coluna **Motivo da
 > lista**; em **Almoxarifado → Não Conformidades**, o painel **Detalhes e anexos** mostra *"Motivo da lista: ⟨nome⟩"* abaixo da justificativa; os dois
 > lidos do lançamento, sem mudança no banco (feature 01, fecha a **D (347) 1** e a **D (348) 1**; decisões **B1757** a **B1760**; limitação
 > **D (353)**; verificação **F (353)**; sem consulta antes do deploy). **Próxima:** fim do plano da 353.
@@ -5139,7 +5145,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -13024,6 +13030,8 @@ em cascata a OS do pedido (mesma perda). OS **sem** pedido se exclui como antes.
 **não tem** a OS como vínculo: o campo **Número da OS** é texto livre (obrigatório no envio). O plano supunha um vínculo que não existe (a
 correção está na spec da feature 22 e no plano). **Escolhido:** "requisição da OS" = o texto digitado igual ao número da OS, sem diferença de
 maiúscula, sem os espaços das pontas, com os espaços internos reduzidos a um e com um prefixo *OS*, *OS-*, *OS#* ou *OS:* ignorado (*OS-171*,
+*(Desde a Etapa 354, 14/12/2026: a C426 está **resolvida** — a requisição escolhe a OS de uma lista, e o texto que casa com uma só OS vira o
+vínculo; o texto que não casa continua sem pegar a reserva. Ver a Etapa 354.)*
 *os-171*, *OS 171* e *171* casam). **Consequência:** o texto escrito diferente (*42* × *OS-042*) não pega a reserva (**C426**); a
 **A106** mede quantas vezes isso acontece. **Descartado:** criar agora o vínculo de verdade (campo OS na requisição com lista de OS — muda a
 tela e o contrato da requisição; ficou para a **Etapa 172**). Zeros à esquerda **não** são ignorados.
@@ -16324,6 +16332,34 @@ campo **"Motivo da lista (opcional)"** (*"Nenhum"* + os motivos ativos de DEVOLU
 lista vazia ou que não carrega → a janela de antes. Diferente do estorno, do bloqueio e do desbloqueio, aqui a lista não substitui nada: o Motivo
 de sempre continua obrigatório (*"Informe o motivo da devolução"*) e as **Observações** já são o texto livre — que vira o complemento.
 **Descartado:** a escolha obrigatória com *"Outro (digitar)"* das três etapas anteriores. **Reversível.** `834c8947`.
+
+**B1761 (NOVA, da Etapa 354; decisão do agente — PEDE UM OLHAR) — o servidor não passa a exigir OS cadastrada; ele liga o número à OS quando
+casa com uma só.** A tela passou a escolher a OS só da lista (**B1762**), mas quem manda a requisição pela integração continua podendo mandar só o
+número: sem OS escolhida, o sistema procura a OS cadastrada cujo número casa com o digitado — sem diferença de maiúscula, sem os espaços das pontas,
+com os internos reduzidos a um e com um prefixo *OS*, *OS-*, *OS#* ou *OS:* ignorado (a mesma régua com que a reserva da OS casa, **B1092**). Casou
+com **uma** → a requisição sai ligada a ela e com o número dela; com **nenhuma** ou com **mais de uma** → grava o número como hoje. Vale na
+criação, no rascunho e na cópia. **Descartado:** (1) recusar o número digitado, como o pedido de compra faz desde a Etapa 311 do Compras —
+quebraria toda integração que manda o número (o próprio harness de testes cria 134 suítes assim) e a requisição de manutenção sem OS
+(*MANUT 22*) pela integração; (2) mexer só na tela — a requisição que chega pela integração com o número certo continuaria sem a ligação (o
+relatório *Reservas por OS* e a saída da entrega dependem dela). **Consequência:** *42* × *OS-042* pela integração continua sem ligar (o zero à
+esquerda conta) — a **C426** fecha na tela. E, ligada, a requisição passa pela conferência do projeto com a OS (Etapa 260): número + projeto de
+outro cliente pela integração, que antes passava, agora recusa como a OS escolhida na lista. **Pede um olhar:** se vocês preferem que a integração
+também seja obrigada a mandar a OS cadastrada. **Reversível.** `4171803a`.
+
+**B1762 (NOVA, da Etapa 354; resposta do André de 14/12, caminho reversível) — a tela só escolhe a OS da lista.** Nas duas telas de nova
+requisição, os campos **OS cadastrada** e **Número da OS** viraram um só, **OS \***, com *"Escolha a OS"* como primeira opção; enviar sem OS →
+*"Escolha a OS da lista: toda saída de material precisa estar vinculada a uma OS"*. Rascunho sem OS continua. Isto contraria a decisão do P.O. de
+16/09 (o número é digitado, **B1103**) — vale a resposta de 14/12. **Descartado:** manter uma opção *"OS não cadastrada — digitar"* (é ela que
+gera a **C426**). **Reversível.** `4171803a`.
+
+**B1763 (NOVA, da Etapa 354; decisão do agente) — a lista que não carregou não deixa enviar.** Aviso *"Não foi possível carregar as OS
+cadastradas — recarregue a página para escolher a OS."*; o envio cai na recusa da **B1762**. **Descartado:** reabrir o texto livre quando a lista
+falha (a porta da **C426** voltaria por uma falha de rede). **Reversível.**
+
+**B1764 (NOVA, da Etapa 354; decisão do agente) — a requisição antiga mostra o número marcado; o rascunho antigo continua enviando.** No
+detalhe da requisição, **OS / Referência** mostra *"⟨número⟩ (digitada)"* quando não há OS cadastrada ligada; a lista de requisições continua
+com o número só. O **rascunho** salvo antes desta etapa só com o número continua sendo enviado (**Enviar**) com ele, sem ligar à OS: não há
+edição de rascunho, e recusar o prenderia para sempre. **Descartado:** ligar ou recusar no envio do rascunho (D (354) 2). **Reversível.**
 
 **B1757 (NOVA, da Etapa 353; pedido desta etapa: "leia do lançamento e não mude o banco") — a lista de devoluções e o documento da não
 conformidade leem o motivo da lista do lançamento.** Nenhuma coluna e nenhum índice novos: a devolução acha a perna dela no livro (a mesma
@@ -23413,6 +23449,12 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   resolvido na Etapa 352: a conclusão do inventário com ajustes aceita o motivo da lista — `3602a256`, `923e7b13`, **B1752** a **B1756**.)* *(O item 1
   foi resolvido na Etapa 353 pelo lado da leitura: o documento — o painel de detalhes — mostra o motivo, lido do lançamento da liberação, sem
   guardá-lo na não conformidade — `e90fa8a9`, **B1757**, **B1760**.)*
+- **(354) A OS da lista na requisição, o que ficou de fora.** (1) A integração continua aceitando o número digitado: sem OS cadastrada que
+  case com ele (ou com duas), a requisição fica só com o texto, como antes — *42* × *OS-042* continua sem ligar por esse caminho (**B1761**).
+  (2) O **rascunho** salvo antes desta etapa só com o número continua sendo enviado com ele e não liga à OS (**B1764**); as requisições já enviadas
+  não são convertidas — continuam casando com a reserva da OS pelo texto. (3) A lista mostra as 300 OS mais recentes (no Almoxarifado, de qualquer
+  status; fora dele, só as abertas) — a OS mais antiga que isso não aparece. (4) O rascunho sem OS continua sem ter como receber a OS depois (não
+  há edição de rascunho): é preciso fazer outro. (5) Nenhum clique foi dado (**F (354)**).
 - **(353) O motivo da lista na lista de devoluções e no documento da não conformidade, o que ficou de fora.** (1) O nome mostrado é o do
   cadastro **hoje**: renomear o motivo muda o nome nas linhas antigas (**B1758**). (2) Não há PDF da não conformidade; o documento é o painel de
   detalhes, e a tabela das não conformidades não ganhou coluna (**B1760**). (3) A lista de devoluções não filtra nem ordena pelo motivo da lista.
@@ -25411,6 +25453,11 @@ portas manuais recusando o tipo marcado sem motivo da lista, com as duas mensage
 o valor ilegível tratado como desligado) e o bloco da aba pelo teste da tela (resumo, aviso *"sem motivo ativo"*, **Alterar** só com permissão, o que é
 gravado, a mensagem do servidor, a leitura que falha). Suítes medidas: servidor **752/754** arquivos (os 2 de Propostas que já falhavam), almoxarifado
 **44/0**, tela **304 suítes / 3867 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 342 no guia.
+
+**(354) Nenhum clique foi dado.** A ligação do número à OS foi provada pela rota (as duas rotas de criação, o rascunho, a cópia da antiga, a OS
+concluída, o número que não casa, o *42* com a *OS-042*, o que casa com duas, sem a tabela de OS, e a aprovação que converte a reserva da OS depois
+de renumerá-la) e as telas pelo teste (o campo único, as opções, o envio sem OS nas duas telas, o rascunho, a lista que falha, o *"(digitada)"* no
+detalhe), com 4 sabotagens do servidor e 6 da tela, todas vermelhas no cenário certo. Vale 10 minutos: o roteiro da Etapa 354 no guia.
 
 **(353) Nenhum clique foi dado.** O motivo da lista nas devoluções e na não conformidade foi provado pela rota (`GET /devolucoes` com o id e o
 nome nos quatro destinos, null sem motivo, duas devoluções do mesmo material cada uma com o seu, renomeado e desativado; `GET /nao-conformidades` e
@@ -42301,7 +42348,8 @@ pode ser salvo para estoque."* e o pedido continua salvável sem OS.
 ### O que esta etapa NÃO cobre
 
 - **A requisição não tem campo de OS de verdade** — ela casa com a OS pelo texto digitado em **Número da OS** (**B1092**). Texto que não
-  casa (ex.: *42* × *OS-042*, um zero à esquerda) não pega a reserva (**C426**). É a próxima etapa (172).
+  casa (ex.: *42* × *OS-042*, um zero à esquerda) não pega a reserva (**C426**). É a próxima etapa (172). *(A 172 pôs o campo ao lado do texto;
+  a C426 só fechou na **Etapa 354**, com a OS escolhida da lista.)*
 - Itens de OS diferentes no mesmo pedido (**B1086** — um pedido, uma OS).
 - Cotação → **Gerar pedido** e Reposição → pedido nascem **sem** OS; o comprador coloca a OS editando o pedido antes de receber. A importação
   por planilha ignora coluna de OS.
@@ -50059,6 +50107,66 @@ ou aberta à mão: a linha não aparece. Um desbloqueio avulso com motivo da lis
 - A lista de devoluções não filtra pelo motivo da lista — **D (353)** 3.
 - Nenhum clique foi dado — **F (353)**.
 
+## Etapa 354 — A requisição escolhe a OS de uma lista (2026-12-14)
+
+Item 2 da projeção da semana, respondido pelo André (*"lista de OS cadastradas; texto antigo só leitura"*), que fecha o aviso **C426**. Até aqui,
+quem pedia material **digitava** o número da OS — e, se escrevesse *42* quando a OS se chama *OS-042*, o material comprado para aquela OS ficava
+preso na reserva da OS, sem chegar a quem pediu. Agora, nas duas telas de nova requisição (a **Nova Requisição** e a cesta **Solicitar Material**),
+a OS é **escolhida da lista** das OS cadastradas, como já é no pedido de compra; não há mais onde digitar. As requisições antigas continuam
+mostrando o que foi digitado, marcado *"(digitada)"*. Pela integração (quem manda a requisição sem passar pela tela), o número continua aceito — e,
+se ele casar com **uma** OS cadastrada, a requisição sai ligada a ela. Decisões do agente: **B1761** a **B1764**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Dois campos: **OS cadastrada** (opcional, com *"Digitar outro número"*) e **Número da OS \*** (texto livre) | Um campo só, **OS \***, com a lista das OS e a primeira opção *"Escolha a OS"* (**B1762**) |
+| *42* digitado não pegava o material comprado para a *OS-042* (**C426**) | A OS vem da lista: a requisição fica **ligada** à OS e pega o material dela pela ligação, não pelo jeito de escrever |
+| A lista que não carregava deixava digitar o número | Avisa *"Não foi possível carregar as OS cadastradas — recarregue a página para escolher a OS."* e não envia (**B1763**) |
+| Requisição pela integração só com o número ficava sem ligação com a OS | Se o número casa com **uma** OS cadastrada (sem diferença de maiúscula, espaço ou prefixo *OS*), sai ligada a ela — como se tivesse sido escolhida (**B1761**) |
+| O detalhe da requisição antiga mostrava o número como qualquer outro | Mostra *"⟨número⟩ (digitada)"* quando não há OS cadastrada ligada (**B1764**) |
+| **Copiar** uma requisição antiga só com o número levava só o número | Se o número casa com uma OS cadastrada, o rascunho copiado sai ligado a ela |
+
+### As regras, com o cenário exato
+
+Preparação: duas OS abertas em **Fábrica → Ordens de Serviço** (ex.: *OS-2026-058* e *OS-2026-061*); um usuário do Comercial (cesta) e o
+almoxarife.
+
+**1. A lista no lugar do texto (RN-354.04).** **Requisições (almox.) → Nova Requisição** (`/almoxarifado/requisicoes/nova`): o campo **OS \***
+abre em *"Escolha a OS"* e lista *OS-2026-058 (⟨status⟩)*, *OS-2026-061 (⟨status⟩)*…; não há campo **Número da OS**. O mesmo em **Comercial →
+Solicitar Material**: o campo **OS \*** fica abaixo do tipo da requisição.
+
+**2. Enviar sem OS (RN-354.05).** Na **Nova Requisição**, com material e setor e **OS \*** em *"Escolha a OS"*, **Enviar Requisição**: o aviso
+*"Escolha a OS da lista: toda saída de material precisa estar vinculada a uma OS"* e nada é enviado. Na cesta, **Enviar solicitação**: a mesma
+frase, em vermelho, **embaixo do campo OS**; escolher uma OS apaga a frase.
+
+**3. Com a OS escolhida.** Escolha *OS-2026-058* e envie: *"Requisição REQ-… criada!…"*. No detalhe, **OS / Referência** *OS-2026-058*. Se a
+OS tiver projeto, o **Projeto** continua vindo dela e travado (como antes).
+
+**4. Rascunho sem OS (só no Almoxarifado).** **Salvar Rascunho** com *"Escolha a OS"*: o rascunho é salvo, como antes.
+
+**5. A lista não carregou (RN-354.06).** Se a busca das OS falhar, abaixo do campo aparece *"Não foi possível carregar as OS cadastradas —
+recarregue a página para escolher a OS."* e o envio cai no aviso do cenário 2.
+
+**6. A requisição antiga (RN-354.07).** Abra uma requisição de antes desta etapa em que o número foi digitado sem escolher a OS (ex.: *MANUT 22*):
+**OS / Referência** mostra *"MANUT 22 (digitada)"*. A que tinha a OS escolhida mostra só o número.
+
+**7. Só pela integração (B1761).** `POST /api/requisicoes-material` com `os_referencia: " os 2026-058 "` e sem `os_id` → **201**, e a requisição
+grava a OS *OS-2026-058* (ligada; o número gravado é o da OS). Com `os_referencia: "MANUT 22"` (não casa) → **201** como antes, só com o texto.
+Com *42* e a OS *OS-042* → só o texto (o zero à esquerda conta). Com um número que casa com **duas** OS → só o texto. Sem número nem `os_id`, a
+recusa de sempre: *"Informe o número da OS: toda saída de material precisa estar vinculada a uma OS"*.
+
+**8. A ligação vale mesmo se a OS mudar de número (RN-354.08).** Pedido de compra da *OS-2026-058* recebido (a reserva da OS aparece em
+**Reservas**); a requisição criada pela integração com *os-2026-058*; renumere a OS; **Aprovar** a requisição: *Totalmente Reservada*, com a
+reserva da OS convertida — a requisição está ligada à OS, não ao texto.
+
+### O que esta etapa NÃO cobre
+
+- A integração continua aceitando o número digitado; *42* × *OS-042* pela integração continua sem ligar — **D (354)** 1, **B1761**.
+- O envio do **rascunho antigo** com o número digitado continua aceito e não liga à OS — **D (354)** 2, **B1764**.
+- A lista mostra as 300 OS mais recentes (fora do Almoxarifado, só as abertas) — **D (354)** 3.
+- Nenhum clique foi dado — **F (354)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -50066,6 +50174,10 @@ ou aberta à mão: a linha não aparece. Um desbloqueio avulso com motivo da lis
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 354 entregue (2026-12-14):** **a requisição escolhe a OS de uma lista** (Nova Requisição e Solicitar Material; o texto livre saiu; a antiga
+  mostra *"(digitada)"*; o texto que casa com uma só OS vira o vínculo) — features 04 e 22, fecha a C426. Commits `4171803a` (código) e o
+  fechamento. **O que é seu:** a **B1761** a **B1764** (reversíveis; a **B1761** — o servidor liga o texto em vez de recusar — é a que pede olhar); a
+  limitação **(354)** em D e a verificação **(354)** em F. Sem consulta antes do deploy. **Próxima:** Etapa 355.
 - **Etapa 353 entregue (2026-12-14):** **o motivo da lista aparece na lista de devoluções (coluna nova) e no documento da não conformidade (o
   painel de detalhes)**, lido do lançamento, sem mudança no banco — feature 01, fecha a D (347) 1 e a D (348) 1. Commits `f4c5a69f` (devoluções),
   `e90fa8a9` (não conformidade) e o fechamento. **O que é seu:** a **B1757** a **B1760** (reversíveis; a **B1758** — nome de hoje ou da época — é a

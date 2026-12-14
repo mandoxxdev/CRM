@@ -1,5 +1,7 @@
 # 22 — Integrações (Engenharia, Produção, Compras, Projetos e Custos)
 
+> **+ Etapa 354 (2026-12-14, `4171803a`; B1761 a B1764): a requisição escolhe a OS de uma lista e o servidor liga à OS o texto que casa com uma só — a requisição feita pela integração com o número da OS passa a ter `os_id` e a reserva da OS converte por ele. A correção da 172 abaixo ("como obrigatório, contrariaria a RN-A") valia até 14/12; a decisão mudou (C426)** — ver o plano `2026-12-14-almoxarifado-etapa354-os-da-lista-na-requisicao.md`.
+
 > **+ Etapa 174 (2026-10-22, `4b8945a1`..`c3655b0f`): a saída da entrega grava a OS da requisição e o Consumo por OS enxerga as requisições; com projeto e OS de clientes diferentes, só o projeto (B1115). A emenda I5 da 172 ESTAVA ERRADA (não havia recusa nova)** — ver a seção "Etapa 174", no fim. O status não muda.
 
 > **Status:** 🟡 — a fatia de **solicitação de compra e custo por projeto foi entregue na Etapa 14**
