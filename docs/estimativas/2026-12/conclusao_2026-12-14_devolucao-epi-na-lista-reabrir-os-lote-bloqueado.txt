@@ -1,0 +1,9 @@
+*Concluído — devolução de EPI na lista, OS reaberta e reserva em lote bloqueado*
+_14/12/2026_
+
+1. Devolução de EPI na lista de entregas e no relatório — estimado 1h30 · realizado 30min
+2. OS reaberta reserva de novo o material — estimado 1h30 · realizado 45min
+3. Reserva sobre lote bloqueado deixa de ser contada duas vezes — estimado 1h · realizado 30min
+
+*Total: estimado 4h · realizado 1h45*
+_Ao reabrir a OS, a tela mostra quantas reservas foram refeitas; o que não couber no estoque livre aparece como aviso, sem tirar material de outras reservas. Com a correção do lote bloqueado, a requisição que espera o material passa a receber as peças boas já na chegada da nota._
