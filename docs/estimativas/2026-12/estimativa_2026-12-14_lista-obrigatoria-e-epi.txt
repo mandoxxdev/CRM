@@ -1,0 +1,18 @@
+*Planejamento — motivo obrigatório em mais lançamentos, validade e devolução de EPI*
+_14/12/2026_
+
+*1. Motivo da lista obrigatório também no desfazer, no bloqueio, no desbloqueio e na devolução*
+A configuração que torna obrigatória a escolha do motivo da lista passa a valer também para desfazer lançamento, bloquear, desbloquear e devolver. Cada tipo tem sua própria marcação, desligada por padrão.
+Tempo estimado: *1h30*
+
+*2. Validade de uso do EPI e alerta de troca*
+O cadastro do EPI, no Compras, ganha os dias de uso. A ficha do colaborador passa a mostrar a data de troca de cada EPI entregue, e os EPIs com troca vencida ou próxima aparecem em alerta. Sem os dias de uso preenchidos, nada muda.
+Tempo estimado: *2h30*
+
+*3. Devolução de EPI*
+O EPI entregue pode ser devolvido pelo almoxarifado: ele volta para a quarentena, para avaliação, e a ficha do colaborador passa a mostrar a data da devolução.
+Tempo estimado: *2h30*
+
+*Total estimado: 6h30*
+_Itens 7, 10 e 11 do planejamento da semana. Os campos do EPI continuam fáceis de ajustar quando os formulários da empresa chegarem._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
