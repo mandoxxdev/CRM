@@ -28,6 +28,12 @@
 > cadastro (Compras), gravados na entrega; a ficha (tela e PDF) mostra a data de troca; a central de Alertas ganha o cartão **Troca de EPI**. Ver a
 > seção "Etapa 361", no fim. O status continua 🟡: o que falta para 🟢 é a **devolução de EPI** (Etapa 362, a próxima), os formulários da empresa
 > (**B1160**), a âncora externa, a requisição de EPI e série/lote. **A validade de uso, que as linhas acima dão como falta, foi entregue na 361.**
+>
+> **+ Etapa 362 (2026-12-14, `7d5c6797` o sistema, `b8d71d89` as telas): a devolução de EPI** — na ficha, **Devolver** leva a entrega inteira de volta
+> ao estoque **bloqueada (Quarentena)**, numa tabela própria append-only (`devolucoes_epi_almoxarifado`); a ficha (tela e PDF) marca *"Devolvido em"*
+> e o alerta de troca deixa de mostrar a devolvida. Ver a seção "Etapa 362", no fim. O status continua 🟡: o que falta para 🟢 são os formulários da
+> empresa (**B1160**), a âncora externa, a requisição de EPI e série/lote — e a devolução **parcial** (**B1793**). **A devolução de EPI, que as linhas
+> acima dão como falta, foi entregue na 362.**
 
 ## Por que é uma feature nova (25) e não a 16 nem a 05
 
@@ -60,7 +66,11 @@ A "Requisição de EPI" (5.1) **não** foi feita: fica registrada aqui como item
   `entregar_epi` **OU** `gerenciar_ferramentas` — esta linha dizia "todas com `entregar_epi`", **o que deixou de ser verdade na 180**.
 - **Tela** `Almoxarifado → Entrega de EPI` (`EpiAlmoxarifado.js`): Nova entrega, Entregas (filtros, verificar, verificar cadeia), Ficha por
   colaborador com PDF (`fichaEpiPdf.js`, jsPDF no navegador).
-- O estorno pelo livro e a devolução da saída de uma entrega são **recusados** (casam pelo vínculo `movimentacao_id`).
+- O estorno pelo livro e a devolução da saída de uma entrega são **recusados** (casam pelo vínculo `movimentacao_id`) — devolvida ou não (Etapa 362,
+  **B1795**).
+- **Devolução** (desde a Etapa 362): `POST /epi/entregas/:id/devolucao` (`entregar_epi`) — a entrega inteira volta bloqueada (Quarentena:
+  `ENTRADA_DEVOLUCAO` + `BLOQUEIO`, referência `DEVEPI-…` reservada no motor, sob `naTravaDoMaterial`), gravada em `devolucoes_epi_almoxarifado`
+  (append-only, `entrega_id` UNIQUE, `INSERT … WHERE NOT EXISTS`); as pernas não se estornam pelo livro (**B1794**).
 
 ## Checklist
 
@@ -84,7 +94,10 @@ A "Requisição de EPI" (5.1) **não** foi feita: fica registrada aqui como item
 - [x] **A saída da entrega não diz quem recebeu no histórico** (`Entrega de EPI <numero>`; antigas mascaradas sem `entregar_epi`) — `0e6d5b37`
   (Etapa 181)
 - [ ] **Campos conferidos com os formulários de EPI da empresa** — os formulários não chegaram (**B1160**); tudo foi desenhado para trocar.
-- [ ] **Devolução de EPI** — fora por decisão (**B1167**): precisa de regra própria (para onde vai o EPI usado?).
+- [x] **Devolução de EPI** (Etapa 362; esta linha dizia "fora por decisão (**B1167**): precisa de regra própria (para onde vai o EPI usado?)" — o
+  André respondeu em 14/12: **Quarentena**): a rota, a tabela append-only, as duas pernas sob a trava, a referência reservada e a guarda do estorno,
+  a ficha com `devolvido_em` e o alerta sem a devolvida — `7d5c6797`; a coluna **Devolução** com o botão, a troca da devolvida sem *(vencida)* e a linha
+  do PDF — `b8d71d89`. **Só a devolução total** (**B1793**): a parcial fica fora.
 - [x] **Validade de uso / data de troca / alerta de troca** (Etapa 361): *Dias de uso do EPI* no cadastro do material, gravado pela porta do
   Compras (`materiais_almoxarifado.epi_dias_uso`, 1..3650) — `e0fae98c`; os dias do momento gravados na entrega (`entregas_epi_almoxarifado.dias_uso`,
   no HMAC só quando preenchidos) e a ficha com `dias_uso` e `data_troca` — `e0fae98c`; o alerta `EPI_TROCA_VENCENDO` (só `entregar_epi`, sem
@@ -229,3 +242,25 @@ posição do cliente fora, **B1220**).
   `AlertasAlmoxarifado` (+1), `ConfiguracoesGerais` (+1), 8 sabotagens.
 - Fora: **D (361)**. Plano: `docs/superpowers/plans/2026-12-14-almoxarifado-etapa361-validade-de-uso-do-epi.md`. Novidades: seção "Etapa 361",
   **B1783** a **B1789**.
+
+## Etapa 362 — a devolução de EPI (2026-12-14)
+
+- **Rota** `POST /api/almoxarifado/epi/entregas/:id/devolucao` (`entregar_epi` — medido: os mesmos perfis de `movimentar`, a ação da devolução
+  comum), corpo `{ observacao? }` (≤ 500) → 201 `{ id, numero, entrega_id, entrega_numero, quantidade, devolvido_em, movimentacao_entrada_id,
+  movimentacao_bloqueio_id }`; 404 *"Entrega de EPI #⟨id⟩ não encontrada"*, 409 *"A entrega ⟨número⟩ já foi devolvida em dd/mm/aaaa"*, 400 da
+  observação e da série/lote, 500 da compensação. **B1790**.
+- **Serviço** (`epiService.registrarDevolucao`): tudo numa `naTravaDoMaterial` — relê "já devolvida" (409 antes de mover), `ENTRADA_DEVOLUCAO` +
+  `BLOQUEIO` (motivo *"Devolução de EPI para quarentena"*) com `referencia` = o número `DEVEPI-…` e `documento_vinculado` = o da entrega, depois o
+  `INSERT … SELECT … WHERE NOT EXISTS` em `devolucoes_epi_almoxarifado` (append-only, triggers; `entrega_id` UNIQUE). Falhou depois das pernas: a
+  compensação estorna as duas (BLOQUEIO primeiro) dentro da seção. **B1791**, **B1792**, **B1793**.
+- **Motor** (`stockService`): a referência `DEVEPI-` é reservada (`opcoes.daDevolucaoEpi`) e o estorno recusa as pernas pela referência
+  (`MSG_ESTORNO_DEVOLUCAO_EPI`), fora a compensação. O claim do estorno roda fora da trava — por isso a guarda não olha a tabela da devolução
+  (gravada depois das pernas). **B1794**. A saída da entrega continua recusada (**B1795**).
+- **Ficha** (`GET /epi/ficha/:colaborador_id`): cada entrega ganha `devolvido_em` — mudança de contrato (`epiFichaConfirmacao`, `epiPontaAPonta` e
+  a fixture `fichaEpi.rota.json`). **Alerta:** `epiTroca.AINDA_COM_O_COLABORADOR_SQL` = sem devolução da entrega. **B1796**, **B1797**.
+- **Telas:** `EpiAlmoxarifado` (coluna **Devolução**: botão **Devolver** com confirmação, ou *"Devolvido em dd/mm/aaaa"*), `fichaEpiPdf`
+  (`devolucaoDaEntrega`; a troca da devolvida sem *(vencida)*; a linha *"Devolvido em: …"* e a altura da entrega com ela).
+- **Testes:** `epiDevolucao.api.test.js` (14, com as corridas dupla devolução e devolução × estorno no molde do gancho; 8 sabotagens, a da permissão inclusa); o rótulo *"Devolução de EPI"* da auditoria — `1918b3eb`; Jest:
+  `fichaEpiPdf` (+4), `EpiAlmoxarifado` (+3), 7 sabotagens.
+- Fora: **D (362)**. Plano: `docs/superpowers/plans/2026-12-14-almoxarifado-etapa362-devolucao-de-epi.md`. Novidades: seção "Etapa 362",
+  **B1790** a **B1797**.

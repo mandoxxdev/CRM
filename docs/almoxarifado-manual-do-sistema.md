@@ -1721,7 +1721,7 @@ A separação entre **Almoxarife** e **Gestor** é intencional e é o desenho de
 | Editar material | ● | ● | – | – | ● | – | – | – |
 | Movimentar estoque | ● | ● | – | – | – | – | – | – |
 | Gerenciar ferramentas (emprestar, calibrar, bloquear...) | ● | ● | – | – | – | – | – | – |
-| Entregar EPI — e ver a lista, as fichas, a verificação e a lista de colaboradores da entrega de EPI | ● | ● | – | – | – | – | – | – |
+| Entregar EPI — e devolver, e ver a lista, as fichas, a verificação e a lista de colaboradores da entrega de EPI | ● | ● | – | – | – | – | – | – |
 | Editar o texto do termo de responsabilidade (de ferramenta) | ● | – | – | – | – | – | – | – |
 | Aprovar sucateamento (perna do almoxarifado) | ● | ● | – | – | – | – | – | – |
 | Aprovar sucateamento (perna da gestão) | ● | – | – | – | – | ● | – | – |
@@ -2353,6 +2353,7 @@ Movimentação errada **não é excluída**. O botão de estornar (seta curva) n
 - Exige o perfil que pode **ajustar estoque** (mais restrito que o de movimentar). O estorno de um **ajuste de material de cliente** (Ajuste, Ajuste positivo ou Ajuste negativo) exige, além disso, a permissão de ajustar material de cliente — **somente Administrador** (16.8); o Gestor recebe a recusa antes de qualquer alteração.
 - **Estorno de estorno não existe** → *"Estorno não pode ser estornado"*.
 - **A saída de uma entrega de EPI** (21-bis) não se estorna: *"Saída de entrega de EPI não pode ser estornada pelo livro — a ficha do colaborador continuaria dizendo que recebeu"*.
+- **As movimentações da devolução de EPI** (21-bis.6, referência *DEVEPI-…*) não se estornam: *"Movimento da devolução de EPI não pode ser estornado pelo livro — a ficha do colaborador continuaria dizendo que devolveu"*.
 - **Material inativo** → *"Material inativo não pode ser movimentado"*, para qualquer tipo de movimento: reative o material (2.11) para estornar.
 - **Estorno de entrada** vira uma saída, e por isso respeita o disponível: se a mercadoria já foi consumida, a recusa é *"Não é possível estornar: saldo disponível insuficiente (material já consumido)"*. Se a mercadoria **está no estoque mas reservada** (o físico cobre, o disponível não), a recusa diz quem a segura: *"Não é possível estornar: o material está reservado para requisições (⟨números⟩) — libere as reservas antes de estornar"* (uma reserva sem requisição aparece como *"reservas manuais"*). Em material sem lote, se a posição da entrada já não tem aquela quantidade (porque uma saída tirou dela), o estorno tira **como uma saída**: da posição da entrada primeiro, depois das outras com saldo — nenhuma posição fica negativa.
 - **Estorno da entrada de um lote com peças presas nele.** Sem a entrada, o lote não pode ficar com menos peças que as presas nele — o
@@ -8522,7 +8523,8 @@ Código de verificação: XXXX-XXXX-XXXX"*.
 **O registro não se edita nem se apaga** — nem pela tela, nem direto no banco (o banco recusa). A **saída** da entrega também não se desfaz
 pelas telas de sempre: o estorno (6.10) responde *"Saída de entrega de EPI não pode ser estornada pelo livro — a ficha do colaborador
 continuaria dizendo que recebeu"*, e a devolução (12) *"Saída de entrega de EPI não pode ser devolvida — a ficha do colaborador continuaria
-dizendo que recebeu"* (ela nem aparece entre as saídas que se podem devolver). Não existe devolução de EPI.
+dizendo que recebeu"* (ela nem aparece entre as saídas que se podem devolver). O EPI devolvido pelo colaborador volta pela porta própria, na
+ficha (21-bis.6).
 
 **Tocar "Registrar entrega" de novo não duplica.** Cada tentativa de envio leva uma chave; se a resposta se perder (rede do galpão), a tela diz
 *"Sem resposta do servidor — a entrega pode ter sido registrada. Toque em "Registrar entrega" de novo: o reenvio não duplica."*, e o novo
@@ -8591,7 +8593,7 @@ passou sai em vermelho com *"(vencida)"* — no próprio dia ainda não é venci
 registro, a linha *"Troca prevista em: dd/mm/aaaa (N dias de uso)"* (*"1 dia de uso"* no singular). EPI sem dias de uso no cadastro: nada muda
 — nem coluna, nem linha no PDF. Como o prazo é o guardado na entrega, mudar os dias de uso no cadastro depois **não** muda a ficha de quem já
 recebeu; os dias guardados entram na impressão do registro (21-bis.4), então alterá-los por fora faz o **Verificar** acusar *registro alterado*
-(as entregas sem dias de uso continuam verificando como antes). Na **Nova entrega**, o EPI escolhido com dias de uso mostra, ao lado do CA,
+(as entregas sem dias de uso continuam verificando como antes). Na entrega **devolvida** (21-bis.6), a data de troca que já passou não sai como *(vencida)* — o EPI não está mais com o colaborador. Na **Nova entrega**, o EPI escolhido com dias de uso mostra, ao lado do CA,
 *"· troca a cada N dias"*.
 
 **Textos longos no PDF da ficha.** A tabela de entregas do PDF tem as colunas *Data*, *EPI* (código — nome), *CA*, *Validade CA*, *Qtd*,
@@ -8621,6 +8623,39 @@ também é informação para quem audita. O **endereço de rede** de onde veio a
 mas não sai na ficha. Uma entrega do PDF não é dividida entre duas páginas: se ela não cabe inteira no fim da página, começa na seguinte
 (a exceção seria uma entrega mais alta que uma página inteira, o que só uma matrícula ou um nome de centenas de caracteres produziria; e um
 nome de colaborador de milhares de caracteres faria o topo da ficha passar da folha).
+
+### 21-bis.6 Devolução de EPI
+
+Quando o colaborador devolve um EPI recebido (troca de função, desligamento, EPI errado), quem entrega EPI (21-bis.1) registra a devolução
+na **Ficha por colaborador**: a coluna **Devolução** de cada entrega mostra o botão **Devolver** ou, se ela já voltou, *"Devolvido em
+dd/mm/aaaa"* (o dia de Brasília). O botão pergunta *"Registrar a devolução da entrega ⟨número⟩? O EPI volta ao estoque bloqueado, na
+Quarentena, para inspeção."* e, confirmado, responde *"Devolução ⟨número da devolução⟩ registrada — o EPI foi para a Quarentena"*.
+
+- **Devolve a entrega inteira** — a quantidade toda; não há devolução de parte da entrega.
+- **O EPI volta bloqueado (Quarentena).** Duas movimentações, com a referência *DEVEPI-…* (o número da devolução) e o número da entrega no
+  documento: uma **Entrada de devolução** (justificativa *"Devolução de EPI ⟨número da entrega⟩"*, sem o nome do colaborador) e um **Bloqueio**
+  (motivo *"Devolução de EPI para quarentena"*). O físico e o bloqueado sobem a quantidade da entrega; o **disponível não muda** — o EPI usado
+  só volta a ser entregue depois do **Desbloquear Material** da tela de Inspeções (15.3), que é a liberação da quarentena — ação de **Ajustar estoque** (Administrador e Gestor), não do Almoxarife.
+- **Uma vez só.** A entrega devolvida não tem mais o botão; pela integração, a segunda devolução responde *"A entrega ⟨número⟩ já foi devolvida
+  em dd/mm/aaaa"* e nada se move.
+- **Na ficha e no PDF.** A entrega devolvida mostra *"Devolvido em dd/mm/aaaa"* na tela e, no PDF, a linha *"Devolvido em: dd/mm/aaaa"* abaixo
+  do código do registro (e da troca prevista); a data de troca dela não sai como *(vencida)*. O registro da entrega não muda — o **Verificar**
+  continua dizendo *"Íntegro"*. A devolução não tem assinatura do colaborador.
+- **No alerta.** A entrega devolvida sai do cartão **Troca de EPI** (21c-bis).
+- **Não se desfaz pela tela.** As duas movimentações da devolução não se estornam: *"Movimento da devolução de EPI não pode ser estornado pelo
+  livro — a ficha do colaborador continuaria dizendo que devolveu"*; e a referência *DEVEPI-* é reservada — lançá-la por outra tela responde
+  *"A referência ⟨referência⟩ é reservada às devoluções de EPI — ela só é registrada pela devolução na ficha de EPI."* A **saída** da entrega
+  continua sem estorno e sem devolução comum (21-bis.3), devolvida ou não — estorná-la creditaria o EPI de novo.
+
+| A devolução é recusada quando… | Mensagem |
+|---|---|
+| A entrega não existe | *"Entrega de EPI #⟨id⟩ não encontrada"* |
+| A observação (opcional, pela integração) passa de 500 caracteres | *"Observação deve ter no máximo 500 caracteres"* |
+| O EPI passou a ter controle de série ou lote depois da entrega | *"EPI ⟨código⟩ com controle de série/lote não é suportado nesta etapa"* |
+| A entrega já foi devolvida | *"A entrega ⟨número⟩ já foi devolvida em dd/mm/aaaa"* |
+
+Se a gravação da devolução falhar depois das movimentações, o sistema as desfaz e responde *"Não foi possível gravar a devolução de EPI —
+nada foi gravado: o EPI voltou a constar como entregue. Pode tentar de novo. (…)"*.
 
 ---
 
@@ -9091,7 +9126,7 @@ A tela **Almoxarifado → Alertas** reúne, num lugar só, as condições que o 
 | Execução pendente | documento de não conformidade **já decidido** cuja **execução** do encaminhamento (15b.4-ter) segue pendente há mais dias que o configurado (padrão 7). **O relógio conta desde a decisão**, não desde a abertura do documento — uma linha por documento, com número, material, tipo, origem, **a decisão** e há quantos dias foi decidida. Sai da lista quando a execução é registrada **ou** quando o documento é cancelado (15b.4-quater). O aviso **nomeia essa saída** no próprio texto: *"Execução impossível (número de série, lote não identificável)? A Qualidade pode cancelar o documento em Almoxarifado → Não Conformidades."* |
 | Divergência de inventário | conferência concluída com pelo menos um item divergente, dentro da janela de eventos — **uma linha por conferência**, com a contagem de itens (nunca o valor em reais) |
 | Lotes sem certificado | resumo dos lotes com saldo cujo material exige certificado do fornecedor e que estão sem o arquivo — inclui lote bloqueado (o caso mais comum, porque o lote que exige certificado nasce travado) e material de cliente |
-| Troca de EPI | entrega de EPI com **dias de uso** (21-bis.5) cuja **data de troca** já passou ou cai até hoje + a janela configurada (padrão **7** dias, em **Configurações → Configurações Gerais → Alerta de Troca de EPI (dias)**). Só a entrega **mais recente** de cada colaborador e EPI: entregar o mesmo EPI de novo (a troca) tira a anterior do cartão. Só de colaborador **ativo** no cadastro. As colunas: Colaborador (com a matrícula), EPI, Entrega (número e dia), Troca em e Situação — *"Vencida há N dias"*, *"Troca hoje"*, *"Falta 1 dia"*, *"Faltam N dias"*. A troca mais antiga primeiro |
+| Troca de EPI | entrega de EPI com **dias de uso** (21-bis.5) cuja **data de troca** já passou ou cai até hoje + a janela configurada (padrão **7** dias, em **Configurações → Configurações Gerais → Alerta de Troca de EPI (dias)**). Só a entrega **mais recente** de cada colaborador e EPI: entregar o mesmo EPI de novo (a troca) tira a anterior do cartão. Só de colaborador **ativo** no cadastro. A entrega **devolvida** (21-bis.6) não entra. As colunas: Colaborador (com a matrícula), EPI, Entrega (número e dia), Troca em e Situação — *"Vencida há N dias"*, *"Troca hoje"*, *"Falta 1 dia"*, *"Faltam N dias"*. A troca mais antiga primeiro |
 
 **Quatro desses avisos nascem no ATO, não na varredura.** Reprovar material numa inspeção, registrar quantidade diferente da esperada — no campo **"Qtd. conferida"** ao salvar a conferência, ou na entrada fiscal — e concluir uma conferência com divergência disparam o e-mail no mesmo instante do fato; a varredura diária continua olhando a janela de eventos como rede de segurança, e o mesmo fato **não** é avisado duas vezes. Se o envio falhar, o ato acontece do mesmo jeito — a inspeção é gravada, o estoque se move, a conferência conclui: o aviso nunca segura a operação.
 
