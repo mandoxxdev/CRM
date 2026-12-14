@@ -5,14 +5,20 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **14/12/2026: Etapa 353 — o motivo da lista aparece na lista de devoluções e no documento da não conformidade.** Em **Almoxarifado →
+> Devoluções** (`/almoxarifado/devolucoes`), a tabela ganha a coluna **Motivo da lista** (o motivo escolhido na Nova Devolução, ou "—"). Em
+> **Almoxarifado → Não Conformidades** (`/almoxarifado/nao-conformidades`), o painel **Detalhes e anexos** de uma não conformidade aceita com motivo da
+> lista mostra *"Motivo da lista: ⟨nome⟩"* abaixo da justificativa. O sistema lê o motivo do lançamento; nada mudou no banco. Roteiro na seção
+> "Etapa 353" abaixo; regras no documento de novidades (Etapa 353, B1757 a B1760). **Próxima:** fim do plano da 353.
 >
 > **14/12/2026: Etapa 352 — a conclusão da contagem do inventário aceita o motivo da lista.** Em **Almoxarifado → Conferência** (`/almoxarifado/conferencias`), abra uma
 > conferência e clique **Concluir Conferência** com **Aplicar ajustes** marcado: quando há motivos cadastrados para **AJUSTE_INVENTARIO**, aparece
 > **"Motivo da lista (opcional)"**; a justificativa continua obrigatória, e o motivo fica guardado em cada lançamento de ajuste. Na aba **Motivos de
 > Movimentação** de Configurações, **AJUSTE_INVENTARIO** pode ser marcado na *"Escolha da lista obrigatória"*: aí o campo vira **"Motivo da lista
 > *"** e o **Confirmar** só libera com um motivo escolhido. Roteiro na seção "Etapa 352" abaixo; regras no documento de novidades (Etapa 352, B1752
-> a B1756). **Próxima:** fim do plano da 352 (a Etapa 353: a coluna na lista de devoluções e o motivo no documento da não conformidade).
+> a B1756). **Próxima (feita, Etapa 353 acima):** a coluna na lista de devoluções e o motivo no documento da não conformidade.
 >
 > **14/12/2026: Etapa 351 — nº de série e nº de controle (etiqueta) obrigatórios na ferramenta nova.** Em **Almoxarifado → Ferramentas →
 > Nova ferramenta**, o **Número de série** passa a ser obrigatório (*"Informe o número de série da ferramenta"*) e o código diz *"Código de
@@ -7919,6 +7925,34 @@ continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total
 de novidades.
 
 
+## Etapa 353 — O motivo da lista na lista de devoluções e no documento da não conformidade (ENTREGUE — 2026-12-14)
+
+**Em uma frase:** o motivo da lista que se escolhe na devolução e na aceitação da não conformidade, que até aqui ficava só no lançamento de estoque,
+passa a aparecer na lista de devoluções e no documento da não conformidade.
+
+| Antes | Agora |
+|---|---|
+| A lista de devoluções mostrava só o **Motivo** de sempre | Nova coluna **Motivo da lista**, logo depois de Motivo — o nome do motivo escolhido, ou "—" |
+| O painel **Detalhes e anexos** da não conformidade mostrava a justificativa, mas não o motivo da lista | Mostra *"Motivo da lista: ⟨nome⟩"* abaixo da *Justificativa da decisão*, quando há |
+| — | O nome é o que o motivo tem **hoje** no cadastro; desativado aparece com *"(desativado)"* |
+
+**Roteiro de teste manual (≈8 min):**
+
+1. Entre como **administrador**. Tenha motivos ativos para **DEVOLUCAO** (*Fim de obra*) e para **DESBLOQUEIO** (*Laudo aprovado*) — **Almoxarifado →
+   Configurações → aba "Motivos de Movimentação"**.
+2. **Almoxarifado → Devoluções** (`/almoxarifado/devolucoes`) → **Nova Devolução**: material com uma saída, quantidade 1, Motivo *Sobra de projeto*,
+   **Motivo da lista** *Fim de obra* → registrar. **Confira:** na tabela, a coluna **Motivo** diz *Sobra de projeto* e a coluna **Motivo da lista**
+   diz *Fim de obra*. Uma devolução sem motivo da lista mostra "—".
+3. Em **Configurações**, renomeie *Fim de obra* para *Fim da obra* e volte a **Devoluções**: a linha mostra *Fim da obra*. Desative-o: *Fim da obra
+   (desativado)*.
+4. **Almoxarifado → Não Conformidades** (`/almoxarifado/nao-conformidades`): decida uma não conformidade **aberta pela inspeção** com **Aceitar sob
+   desvio**, **Motivo da lista** *Laudo aprovado* e a justificativa *laudo anexo*. Na linha dela, clique **Detalhes e anexos** (a setinha para baixo):
+   *"Justificativa da decisão: laudo anexo"* e, logo abaixo, *"Motivo da lista: Laudo aprovado"*.
+5. Abra os detalhes de uma não conformidade decidida sem motivo da lista (ou devolvida ao fornecedor): a linha *"Motivo da lista"* não aparece.
+
+**O que a etapa não cobre:** não há PDF da não conformidade (o documento é o painel de detalhes); o nome mostrado é o do cadastro hoje, não o da
+época; a tabela das não conformidades não ganhou coluna — limitação **D (353)** do documento de novidades. Nenhum clique foi dado (**F (353)**).
+
 ## Etapa 352 — A conclusão da contagem do inventário aceita o motivo da lista (ENTREGUE — 2026-12-14)
 
 **Em uma frase:** ao concluir uma conferência **aplicando os ajustes**, dá para escolher um **"Motivo da lista"** entre os motivos de ajuste de
@@ -7941,10 +7975,10 @@ inventário cadastrados; ele fica guardado em cada lançamento de ajuste, junto 
 3. Com **Aplicar ajustes automáticos ao concluir** marcado, clique **Concluir Conferência**. **Confira:** abaixo da **Justificativa do ajuste** aparece
    **"Motivo da lista (opcional)"** com *"Nenhum"* e *Erro de contagem*. Desmarque **Aplicar ajustes** e abra de novo: o campo não aparece.
 4. Marque de novo, escolha *Erro de contagem*, escreva *recontado no turno* e **Confirmar** → *"Conferência concluída! Ajustes aplicados: 1 —
-   impacto financeiro: …"*. Em **Almoxarifado → Movimentações**, o **Ajuste de inventário** do material tem o motivo *"Ajuste de conferência
+   impacto financeiro: …"*. Em **Almoxarifado → Movimentações**, o **Ajuste (inventário)** do material tem o motivo *"Ajuste de conferência
    ⟨número⟩"* e a justificativa *"Erro de contagem — recontado no turno"*.
 5. **Relatórios → Histórico de movimentações**, filtro *Motivo (cadastro)* = *Erro de contagem* → a linha aparece; **Relatórios → Movimentações por
-   motivo** → *Erro de contagem* / *Ajuste de inventário*; **Relatórios → Ajustes por motivo** → *Erro de contagem*, origem *Cadastro*.
+   motivo** → *Erro de contagem* / *Ajuste (inventário)*; **Relatórios → Ajustes por motivo** → *Erro de contagem*, origem *Cadastro*.
 6. **Configurações → Motivos de Movimentação → "Escolha da lista obrigatória" → Alterar**: marque **AJUSTE_INVENTARIO** → **Salvar
    obrigatórios**. Numa conferência nova com divergência, **Concluir Conferência**: o campo diz **"Motivo da lista \*"**, começa em *"Selecionar
    motivo..."* e o **Confirmar** fica cinza até escolher um motivo (mesmo com a justificativa escrita).

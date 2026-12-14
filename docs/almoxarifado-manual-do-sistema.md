@@ -4122,7 +4122,9 @@ justificativa desses lançamentos fica *"⟨nome⟩"* ou, com Observações, *"�
 e na devolução, e as Observações da devolução ficam como foram digitadas. O bloqueio que o destino Quarentena faz continua com o texto *"Devolução
 para quarentena"* e sem motivo da lista. Assim o **Histórico de movimentações** filtrado por motivo e o relatório **Movimentações por motivo**
 encontram a devolução. Sem motivo da lista cadastrado, ou se a lista não carregar, o campo não aparece e a devolução é como sempre. A lista de
-devoluções continua mostrando o motivo de sempre. Pela integração, um motivo da lista inválido é recusado antes de qualquer gravação, com as
+devoluções mostra o motivo de sempre na coluna **Motivo** e, na coluna **Motivo da lista**, o motivo da lista escolhido — pelo nome que ele tem
+**hoje** no cadastro (renomear o motivo muda o nome mostrado nas devoluções antigas; desativado aparece com *"(desativado)"*) —, ou "—" quando a
+devolução foi feita sem ele. Pela integração, um motivo da lista inválido é recusado antes de qualquer gravação, com as
 mensagens da tabela de 6.4b (o tipo, ali, é DEVOLUCAO: *"O motivo "⟨nome⟩" não serve para movimentação do tipo DEVOLUCAO"*).
 
 **Condições:** Boa, Suspeita, Danificada. A condição **sugere** um destino (Boa → Estoque, Suspeita → Quarentena, Danificada → Sucata), mas **não determina**: trocar o destino depois de escolher a condição mantém a sua escolha. Uma regra rígida criaria um caso sem saída — material bom que precisa ir para inspeção por outro motivo.
@@ -6708,6 +6710,10 @@ lista recebe as recusas de 6.4b com o tipo DESBLOQUEIO (*"O motivo "⟨nome⟩" 
 decisão que não libera, *"O motivo da lista só vale para Aceitar ou Aceitar sob desvio"* — nenhuma recusa decide o documento nem libera
 material. Na aceitação que não libera nada (documento aberto à mão, sem bloqueio, já liberado), o motivo é conferido e não é guardado em
 lugar nenhum, porque não há lançamento.
+
+No documento, o motivo da lista aparece no painel de **Detalhes e anexos** da linha, logo abaixo da *Justificativa da decisão*: *"Motivo da
+lista: ⟨nome⟩"* — o nome que o motivo tem **hoje** no cadastro, com *"(desativado)"* se foi desativado. O sistema o lê do lançamento que liberou o
+material; sem motivo da lista (ou na aceitação que não liberou nada), a linha não aparece.
 
 Depois de gravada a decisão, a tela **larga o filtro de status** e volta a mostrar *Todos os
 status*, para que a linha recém-decidida **continue à vista** com a decisão e o nome de quem
