@@ -5,7 +5,11 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 349 concluída (itens 1 e 2 da estimativa de 14/12, respostas do André):** no
+> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 350 concluída (item 3 da estimativa de 14/12, D-339 respondida pelo André):** a
+> **planilha de importação do pedido** aceita as colunas opcionais **Unidade de compra** (kg, pç, m) e **Peso** (kg): preenchidas, o pedido
+> nasce com elas, conferidas como na tela (pç/m exigem o peso); valor que não dá para entender, ou pç/m sem peso, manda a linha para *Linhas
+> ignoradas* com o motivo; vazias, a unidade sugerida de antes. A cotação não mudou (B145). Próximo: item 4 da estimativa de 14/12 (nº de
+> série e de controle obrigatórios na ferramenta nova, linha 9 do mapa, Etapa 351). Antes: **2026-12-14 — Etapa 349 concluída (itens 1 e 2 da estimativa de 14/12, respostas do André):** no
 > **recebimento pelo pedido**, o item comprado numa unidade diferente da do estoque já vem com a quantidade **convertida pelo peso** no campo
 > (chapa em PC comprada em 350 kg, com 7 kg/PC no cadastro → **50**; barra em KG comprada em 12 pç com 480,5 kg → **480,5**), editável, e o
 > aviso diz de onde veio a conta; o pedido baixa na unidade em que foi comprado e fecha quando chega o convertido. Material em **par, caixa,
@@ -1331,6 +1335,28 @@
 - **B144b — 14/12/2026: perguntas 2 e 6 da spec `pedido-de-compra-melhorias` respondidas pelo André, sem código.** Pergunta 2 (o
   Almoxarifado separa fisicamente na chegada?): **não — a separação continua lógica** (reserva por destino), como está. Pergunta 6 (quem
   aprova o pedido?): **o administrador do Compras** (ou do sistema), como está (B127, D-320). Registrado na spec.
+- **B145 — 14/12/2026 (Etapa 350): D-339 respondida pelo André (14/12/2026), caminho reversível — a planilha de importação do pedido aceita
+  unidade de compra e peso.** Resposta: só a **planilha** ganha as colunas, **opcionais**; a cotação continua com a unidade sugerida (B143).
+  O que foi escolhido:
+  (1) **Nomes aceitos** (sem diferenciar maiúscula de minúscula, espaços das pontas ignorados; nenhum tem acento): unidade —
+  `unidade de compra`, `unidade compra`, `unidade_compra`, `un compra`, `un. compra`, `unid compra`, `unid. compra`; peso — `peso`,
+  `peso total`, `peso_total`, `peso (kg)`, `peso total (kg)`, `peso kg`. **Não** são lidas, de propósito: `Unidade` (no *Exportar Excel*
+  da aba Pedidos ela é a unidade do **estoque** — lê-la trocaria PC do estoque por unidade de compra pç e exigiria o peso no reimport) e
+  `peso unitário` (é o peso de uma peça, não o total). Valores: **kg**; **pç**, pc, peça, peças (com ou sem acento); **m**, mt, metro,
+  metros. Peso: número maior que zero (`12,5`, `12.5`, `1.500` = mil e quinhentos, `12,5 kg`).
+  (2) **Valor inválido recusa a linha** (vai para *Linhas ignoradas* com o motivo, como as outras recusas da importação), e as outras linhas do
+  mesmo pedido entram. Motivos: `unidade de compra pç sem peso — informe o peso total (kg) na coluna Peso` (ou `m`); `unidade de compra não
+  reconhecida: "caixa" (use kg, pç ou m)`; `peso não reconhecido: "abc" (informe o peso total em kg, maior que zero)`. **Descartado:** aviso
+  com a unidade sugerida (sugestão do plano da 349) — o pedido nasceria numa unidade que a planilha disse que não era, e unidade e peso mudam
+  o que se recebe (a conversão da 349).
+  (3) **Validadas como na tela:** pç/m exigem o peso (a tela recusa *Itens sem peso*); kg tem peso = quantidade (um peso válido na célula é ignorado; um inválido recusa a linha, como em qualquer unidade).
+  (4) **Célula vazia ou coluna ausente = Etapa 339** (unidade sugerida, peso não exigido). Só o peso preenchido, numa linha de unidade
+  sugerida pç/m, é gravado.
+  (5) **O *Exportar Excel* da aba Pedidos não ganhou as colunas.** **Descartado:** exportá-las — o reimport de um pedido gerado da cotação ou
+  importado em pç **sem** peso passaria a mandar essas linhas para *Linhas ignoradas*, quando hoje entram. A tela não mostra modelo nem ajuda
+  das colunas da planilha (medido), então nada mudou na tela.
+  **Reversível:** apagar a chamada `unidadeEPesoDaLinha` em `importarPedidos` volta à 339; trocar `return { motivo }` por aviso muda a regra
+  (2). `83356e91`.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1396,6 +1422,8 @@
 - **D-339** — Para o Compras (Etapa 339, B143): a **planilha** de importação deve ganhar colunas de **unidade de compra** e **peso**? Hoje
   ela não tem: cada linha nasce com a unidade sugerida pela unidade do material e, em pç ou m, sem peso (o peso é pedido ao salvar o pedido
   pela tela). E a **cotação** deve ter unidade de compra e peso próprios (o fornecedor cota por kg e o pedido sairia por peça)? Hoje não tem.
+  **Respondida pelo André em 14/12/2026 (caminho reversível, B145): só a planilha, com colunas opcionais; a cotação fica como está.** Feito na
+  Etapa 350 ("Hoje ela não tem" valia até a 349).
 ### G. Dívidas conhecidas, declaradas
 - **G1 — corrigido na Etapa 100 (`f8033192`).** O `DELETE` genérico de `/api/compras/:tipo/:id`
   sombreava `grupos` (400 'Tipo inválido'): o botão "Remover grupo" nunca removia. A rota de grupos subiu
@@ -1551,6 +1579,65 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+## Etapa 350 — A planilha de importação do pedido aceita unidade de compra e peso (2026-12-14)
+
+**Em uma frase.** Até aqui o pedido que vinha da **planilha** nascia sempre com a unidade de compra adivinhada pela unidade do estoque e,
+em peça ou metro, sem peso — mesmo quando a planilha do comprador já dizia que a chapa foi comprada em quilos ou trazia o peso. Agora a
+planilha pode ter duas colunas a mais, **Unidade de compra** e **Peso**: preenchidas, o pedido nasce com elas, conferidas como na tela;
+vazias, nada muda.
+
+### O que há de novo (visível para o usuário)
+- **Compras → Pedidos → Novo Pedido → Importar planilha:** a planilha aceita as colunas **Unidade de compra** (kg, pç ou m) e **Peso** (peso total do
+  item, em kg). Os nomes podem vir em maiúscula ou minúscula.
+- Linha com valor que não dá para entender, ou em pç/m **sem** peso, aparece em **Linhas ignoradas** com o motivo; as outras linhas do
+  mesmo pedido entram.
+
+### Por baixo do capô
+- A mesma regra da tela: pç e m exigem o peso; em kg o peso é a própria quantidade.
+- O pedido importado em kg de um material contado em peça, com *Peso Unitário* no cadastro, já chega convertido no recebimento (Etapa 349).
+- A cotação não mudou (B145).
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Chapa (estoque PC) importada com `Unidade de compra` **kg**: nascia em **pç**, sem peso | Nasce em **kg** (peso = quantidade) e o recebimento converte pelo peso |
+| Parafuso importado com `Unidade de compra` **pç** e `Peso` **9,2**: a coluna era ignorada, peso vazio | Nasce em **pç** com **9,2 kg** |
+| Linha em **pç** sem peso: entrava sem peso (cobrado só ao salvar pela tela) | Vai para *Linhas ignoradas*: *"unidade de compra pç sem peso — informe o peso total (kg) na coluna Peso"* |
+| Planilha sem as colunas | Igual: unidade sugerida pela do estoque, peso não exigido |
+
+### As regras, com o cenário exato
+- **Nomes de coluna aceitos** (maiúscula ou minúscula tanto faz): *Unidade de compra*, *Unidade compra*, *unidade_compra*, *Un compra*,
+  *Un. compra*, *Unid compra*, *Unid. compra*; *Peso*, *Peso total*, *peso_total*, *Peso (kg)*, *Peso total (kg)*, *Peso kg*. A coluna
+  *Unidade* (a do estoque, que o *Exportar Excel* traz) **não** é lida como unidade de compra.
+- **Valores:** kg; pç, pc, peça, peças; m, mt, metro, metros. Peso maior que zero: `12,5`, `12.5`, `1.500` (mil e quinhentos), `12,5 kg`.
+- **pç com peso 9,2** → o item nasce em pç com 9,2 kg. **kg com peso 999 e quantidade 12** → nasce em kg com peso 12 (o da célula, válido, é ignorado,
+  como na tela).
+- **pç sem peso** → *Linhas ignoradas*: *"unidade de compra pç sem peso — informe o peso total (kg) na coluna Peso"* (em metro: *"unidade de
+  compra m sem peso — …"*).
+- **Unidade "caixa"** → *"unidade de compra não reconhecida: "caixa" (use kg, pç ou m)"*. **Unidade "un"** → a mesma mensagem com "un".
+- **Peso "abc", 0 ou -2** → *"peso não reconhecido: "abc" (informe o peso total em kg, maior que zero)"*.
+- **Unidade vazia e peso 6,5** num material em PC → nasce em pç (sugerida) com 6,5 kg.
+- Antes da unidade e do peso continuam valendo, nessa ordem: sem código, quantidade inválida, material não encontrado, fornecedor não
+  encontrado.
+
+### Roteiro de teste manual (clicável)
+1. Monte uma planilha com as colunas **Pedido**, **CNPJ**, **Código**, **Quantidade**, **Preço**, **Unidade de compra**, **Peso**:
+   - linha 1: um material em PC, quantidade 4, unidade **pç**, peso **9,2**;
+   - linha 2: um material em PC com *Peso Unitário* 7 no cadastro, quantidade **350**, unidade **kg**;
+   - linha 3: um material em PC, unidade **pç**, peso vazio;
+   - linha 4: unidade **caixa**.
+2. **Compras → Pedidos → Novo Pedido** (`/compras/pedidos/novo`) → botão **Importar planilha** (no alto, à direita) → escolha o arquivo.
+3. Confira: 1 pedido importado; em *Linhas ignoradas*, a linha 3 com *"unidade de compra pç sem peso — …"* e a linha 4 com *"unidade de
+   compra não reconhecida: "caixa" (use kg, pç ou m)"*.
+4. Abra o pedido: linha 1 em **pç** com **9,2** kg; linha 2 em **kg** com **350** kg.
+5. **Almoxarifado → Recebimentos → Novo Recebimento → Por Pedido de Compra** → o pedido: a chapa vem com **50** e o aviso da conversão.
+
+### O que a etapa NÃO cobre
+- A **cotação** continua sem unidade de compra e peso próprios (resposta da D-339).
+- O **Exportar Excel** da aba Pedidos não ganhou as colunas (B145, (5)).
+- A tela de importação não mostra modelo nem lista de colunas; os nomes aceitos estão aqui e no manual.
+
+
 ## Etapa 349 — O recebimento sugere a quantidade convertida pelo peso e avisa par, caixa e litro comprados em pç (2026-12-14)
 
 **Em uma frase.** Desde a Etapa 338 o recebimento **avisava** que a chapa contada em peças tinha sido comprada em quilos, mas deixava a
@@ -1611,7 +1698,7 @@ comprado em pç passa a avisar.
 - Sem *Peso Unitário* no cadastro (ou sem peso no item em pç/m), não há conversão: só o aviso (decisão do André).
 - O recebimento **por nota fiscal**, sem pedido, não converte (não há unidade de compra).
 - Recebimento criado **antes** desta etapa numa linha convertida guarda a esperada antiga (B144, limites).
-- A planilha de importação ainda não tem colunas de unidade de compra e peso (D-339, próxima etapa).
+- A planilha de importação ainda não tem colunas de unidade de compra e peso (D-339, próxima etapa) — feito na Etapa 350.
 
 
 ## Etapa 339 — O pedido gerado da cotação e o importado de planilha nascem com a unidade de compra (2026-12-12)
@@ -1666,7 +1753,7 @@ material, como o item novo da tela, e o peso passa a ser pedido quando alguém s
 ### O que a etapa NÃO cobre
 - A **cotação** continua sem unidade de compra e peso próprios (D-339): se o fornecedor cotou em kg um material contado em peça, o
   comprador troca a unidade no pedido gerado.
-- A **planilha** não tem coluna de unidade de compra nem de peso (D-339).
+- A **planilha** não tem coluna de unidade de compra nem de peso (D-339) — feito na Etapa 350.
 - O **recebimento** continua sem converter kg/m para a unidade do estoque (D-330).
 - Pedidos gerados ou importados **antes** desta etapa continuam no jeito antigo (não foram migrados).
 

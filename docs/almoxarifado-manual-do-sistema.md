@@ -4634,7 +4634,7 @@ PC: confira a quantidade em PC antes de salvar."*. Quem recebe digita o que cheg
   Exemplos: estoque PC comprado em kg, estoque KG comprado em pç ou m, estoque M comprado em kg, estoque G comprado em kg, estoque M²
   comprado em m, estoque PAR comprado em pç.
 - **Quando não aparece:** UN, PC, PÇ, PCS… comprados em pç; KG em kg; M ou MT em m; o item foi lançado sem unidade de compra (pedido
-  antigo); ou o recebimento é por nota fiscal, sem pedido. O pedido gerado de cotação ou importado de planilha nasce com a unidade sugerida
+  antigo); ou o recebimento é por nota fiscal, sem pedido. O pedido gerado de cotação ou importado de planilha sem a coluna de unidade de compra (14b.6) nasce com a unidade sugerida
   (pç para tudo que não é KG nem metro) — avisa só se a unidade do estoque não for de peça ou se o comprador trocar a unidade.
 - **Não bloqueia:** com ou sem conversão, o botão **Registrar Recebimento** continua habilitado; o que vale é o número do campo.
 
@@ -5170,7 +5170,7 @@ abaixo dos itens, *"Itens sem peso: ⟨códigos⟩ — informe o peso total (kg)
 fica **opcional** — salvar sem mexer continua valendo. Escolhendo kg, pç ou m na linha antiga, ela passa a seguir a regra nova. O pedido
 gerado de uma cotação (14c.9) e o importado de planilha (14b.6) nascem com a unidade de compra **sugerida** pela unidade do material (a
 mesma regra do item novo: KG → kg, com o peso igual à quantidade; M, MT, MTS, METRO ou METROS → m; o resto → pç) e, em pç ou m, com o peso
-**vazio** — a cotação e a planilha não trazem peso. Eles são gravados assim mesmo; o peso passa a ser exigido quando o pedido é salvo pela
+**vazio** — a cotação não traz peso, e a planilha só traz se tiver as colunas de unidade de compra e peso (14b.6; com elas, a linha nasce na unidade e com o peso da planilha, conferidos como aqui). Eles são gravados assim mesmo; o peso passa a ser exigido quando o pedido é salvo pela
 tela de edição (*"Itens sem peso: ⟨códigos⟩ — informe o peso total (kg) de cada item."*). Aprovar pela lista não exige o peso, e informar
 o peso depois, sem trocar a unidade, não devolve o pedido aprovado para aprovação. A unidade do **estoque** do material não muda:
 o recebimento (14) conta na unidade do material e, quando há peso para a conta, converte pelo peso (comprado em kg e estocado em peça com
@@ -5639,9 +5639,21 @@ aceitas:
 `Item` tem **todas** as linhas recusadas. O caminho seguro é partir do **Exportar Excel** da própria
 aba Pedidos (14b.7), cujo cabeçalho é exatamente o que a importação lê.
 
-**Unidade de compra e peso.** A planilha não tem coluna de unidade de compra nem de peso: cada linha importada nasce com a unidade de compra
-sugerida pela unidade do material (KG → kg, com o peso igual à quantidade; M/MT/METRO → m; o resto → pç) e, em pç ou m, com o peso vazio.
-Nenhuma linha é recusada por falta de peso; o peso passa a ser exigido quando o pedido é salvo pela tela de edição (14b).
+**Unidade de compra e peso.** A planilha pode trazer duas colunas **opcionais**:
+
+| O que o sistema procura | Grafias aceitas no cabeçalho | Valores aceitos |
+|---|---|---|
+| Unidade de compra | `Unidade de compra`, `Unidade compra`, `Unidade_compra`, `Un compra`, `Un. compra`, `Unid compra`, `Unid. compra` | `kg`; `pç`, `pc`, `peça`, `peças` (com ou sem acento); `m`, `mt`, `metro`, `metros` — sem diferenciar maiúsculas |
+| Peso | `Peso`, `Peso total`, `Peso_total`, `Peso (kg)`, `Peso total (kg)`, `Peso kg` | o peso **total** do item, em kg, maior que zero: `12,5`, `12.5`, `1.500` (mil e quinhentos), `12,5 kg` |
+
+Preenchidas, a linha nasce com elas, conferidas como na tela do pedido (14b): em **pç** ou **m** o peso é obrigatório; em **kg** o peso é
+a própria quantidade (um número válido na coluna *Peso* é ignorado; um que não é número recusa a linha, como nas outras unidades). A coluna `Unidade` (a unidade do **estoque**, que o *Exportar Excel* traz) **não** é lida
+como unidade de compra, nem `Peso unitário` como peso. Quando a coluna de unidade não existe ou a célula está vazia, a linha nasce com a
+unidade de compra **sugerida** pela unidade do material (KG → kg, com o peso igual à quantidade; M/MT/METRO → m; o resto → pç) e, em pç ou
+m, com o peso da coluna *Peso* se houver, ou vazio — sem recusa; o peso passa a ser exigido quando o pedido é salvo pela tela de edição
+(14b). Unidade que não é kg, pç nem m, peso que não é um número maior que zero, e pç ou m sem peso **recusam a linha** (vão para *Linhas
+ignoradas*, abaixo); as outras linhas do mesmo pedido entram.
+
 
 **O fornecedor é resolvido linha por linha, e nenhuma linha herda o fornecedor de outra.** Ele é
 reconhecido pelo **CNPJ** (ignorando ponto, barra, traço e espaço), pela **razão social** exata
@@ -5656,7 +5668,7 @@ Fornecedores antes de usá-lo no pedido"*, e as das outras ordens entram normalm
 
 | Lista | O que significa | Mensagens |
 |---|---|---|
-| **Linhas ignoradas** | A linha **não entrou** em nenhum pedido | *"linha sem código de material"* · *"quantidade inválida"* · *"material não encontrado pelo código ⟨código⟩"* · *"fornecedor não encontrado"* · *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo no pedido"* |
+| **Linhas ignoradas** | A linha **não entrou** em nenhum pedido | *"linha sem código de material"* · *"quantidade inválida"* · *"material não encontrado pelo código ⟨código⟩"* · *"fornecedor não encontrado"* · *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo no pedido"* · *"unidade de compra pç sem peso — informe o peso total (kg) na coluna Peso"* (ou *m*) · *"unidade de compra não reconhecida: "⟨valor⟩" (use kg, pç ou m)"* · *"peso não reconhecido: "⟨valor⟩" (informe o peso total em kg, maior que zero)"* |
 | **Linhas importadas com aviso** | A linha **entrou**, e só um campo ficou em branco | *"previsão de entrega não reconhecida (use AAAA-MM-DD ou DD/MM/AAAA)"* · *"data do pedido não reconhecida (use AAAA-MM-DD ou DD/MM/AAAA)"* |
 
 Cada recusa aparece como **"Linha ⟨n⟩: ⟨motivo⟩"** e cada aviso como

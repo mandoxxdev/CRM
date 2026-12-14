@@ -36,6 +36,9 @@
 > Na Etapa 349 (14/12/2026): **o recebimento converte pelo peso** (RN-PC.19, D-330 respondida pelo André; `13340f2a` servidor, `55fcede0`
 > tela; B144) e **par, caixa e litro comprados em pç avisam** (D-338 respondida). Perguntas 2 e 6 respondidas: continua como está (seção
 > "Respostas de 14/12/2026"). A separação física, que este cabeçalho listava como "pergunta 2 sem resposta", foi respondida: não há.
+> Na Etapa 350 (14/12/2026): **a planilha de importação aceita as colunas opcionais de unidade de compra e peso** (RN-PC.19, D-339
+> respondida pelo André em 14/12/2026, caminho reversível; `83356e91`; B145): preenchidas, o pedido nasce com elas, validadas como na tela
+> (valor inválido ou pç/m sem peso → a linha vai para *Linhas ignoradas*); vazias, a 339. A cotação não mudou.
 > Antes (até a 335) esta linha dizia: "Falta (RN-PC.18 continua 🟡): o estorno da nota depois da conversão na aprovação (limite, B137)". A pergunta foi respondida em 12/12/2026 (seção "Respostas de 12/12/2026"); a reaprovação (RN-PC.13b) foi feita na Etapa 329, a unidade de compra (RN-PC.19) na 330 e a tela de departamentos (RN-PC.20) na 331. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
@@ -204,7 +207,7 @@ entregar e que, se precisar mudar, fique fácil."* Estimativa: `docs/estimativas
 |---|---|---|
 | D-330 — o recebimento converte a unidade de compra para a do estoque? | **Sim, pelo peso** (peso total do item do pedido e *Peso Unitário* do cadastro do material), como **sugestão** editável; sem peso, só o aviso. | Etapa 349 (B144) |
 | D-338 — par, caixa, litro comprados em pç: "1 pç" é "1 par"? | **Não necessariamente: avisa.** Só UN, UND, UNID, UNIDADE, PC, PÇ, PCS, PEÇA (e plurais) contam como peça. | Etapa 349 (B144) |
-| D-339 — colunas de unidade/peso na cotação e na planilha? | Só a **planilha** ganha as colunas, opcionais; a cotação continua com a unidade sugerida (B143). | Etapa 350 (a fazer) |
+| D-339 — colunas de unidade/peso na cotação e na planilha? | Só a **planilha** ganha as colunas, opcionais; a cotação continua com a unidade sugerida (B143). | Etapa 350 (`83356e91`, B145) — feito |
 | Linha 9 do mapa — nº de série e de controle obrigatórios na ferramenta | Obrigatórios para ferramenta **nova**; as antigas ficam com aviso. | Etapa 351 (a fazer) |
 | 2 — O Almoxarifado separa fisicamente na chegada? | **Não: a separação continua lógica** (reserva por destino), como está. Sem código. | só registro (B144b) |
 | 6 — Quem aprova o pedido? | **O administrador do Compras** (ou do sistema), como está (régua da Etapa 320, D-320). Sem código. | só registro (B144b) |
@@ -309,8 +312,27 @@ A tabela "Respostas de 12/12/2026" acima dizia que as perguntas 2 e 6 "**não** 
   - [x] (`f00378a6`) RN-339.05/06 — reaprovação não dispara (mesma unidade + peso); documento com *Peso (kg)* e *—*; a -aux devolve a unidade
     sugerida sem aviso.
   - [ ] Unidade de compra e peso **na cotação** (colunas em `itens_cotacao`, tela e comparativo) — descartado na B143 (maior; reversível depois).
-  - [ ] Coluna de peso/unidade na **planilha** — fora: não há coluna combinada (D-339).
+  - [x] Coluna de peso/unidade na **planilha** — feito na Etapa 350 (abaixo). Esta linha dizia "fora: não há coluna combinada (D-339)";
+    a D-339 foi **respondida pelo André em 14/12/2026, pelo caminho reversível** (só a planilha, colunas opcionais).
   Plano: `docs/superpowers/plans/2026-12-12-compras-etapa339-unidade-de-compra-na-cotacao-e-planilha.md`.
+  **Unidade de compra e peso na planilha — Etapa 350 (14/12/2026, B145, D-339 respondida pelo André em 14/12/2026, caminho reversível):**
+  **Correção:** a RN-339.02 diz que o importado nasce "com a unidade sugerida, sem peso" — desde a 350 isso vale **só** para a linha sem as
+  colunas novas (ou com a célula vazia).
+  - [x] (`83356e91`) RN-350.01 — colunas opcionais, sem diferenciar maiúscula de minúscula: **unidade de compra** (`unidade de compra`,
+    `unidade compra`, `unidade_compra`, `un compra`, `un. compra`, `unid compra`, `unid. compra`) e **peso** (`peso`, `peso total`,
+    `peso_total`, `peso (kg)`, `peso total (kg)`, `peso kg`). Valores: kg; pç/pc/peça/peças (com ou sem acento); m/mt/metro/metros. Peso > 0
+    (`12,5`, `12.5`, `1.500`, `12,5 kg`). kg: peso = quantidade (um peso válido na célula é ignorado, como na tela; inválido recusa a linha). `Unidade` (a do estoque no export) e
+    `peso unitario` **não** são lidas.
+  - [x] (`83356e91`) RN-350.02 a 04 — valor inválido → a **linha** vai para *Linhas ignoradas* com o motivo (`unidade de compra pç sem peso —
+    informe o peso total (kg) na coluna Peso`; `unidade de compra não reconhecida: "caixa" (use kg, pç ou m)`; `peso não reconhecido: "abc"
+    (informe o peso total em kg, maior que zero)`); as outras linhas do mesmo pedido entram. Precedência: código, quantidade, material,
+    fornecedor, unidade, peso.
+  - [x] (`83356e91`) RN-350.05 — sem as colunas (ou célula vazia): a 339; só o peso, na linha de unidade sugerida pç/m → gravado.
+  - [x] (`83356e91`) RN-350.06 — o importado em kg de material em PC com *Peso Unitário* no cadastro chega convertido no recebimento (349).
+  - [ ] Colunas no *Exportar Excel* da aba Pedidos — descartado (B145): o reimport de um pedido gerado/importado em pç sem peso passaria a
+    ignorar linhas que hoje entram. A tela não mostra modelo nem ajuda de colunas da planilha (medido), então nada mudou no client.
+  - [ ] Unidade e peso na **cotação** — continua fora (resposta da D-339).
+  Plano: `docs/superpowers/plans/2026-12-14-compras-etapa350-unidade-e-peso-na-planilha.md`.
   **Conversão pelo peso e aviso de par/caixa/litro — Etapa 349 (14/12/2026, B144, D-330 e D-338 respondidas):**
   **Correção:** o RN-PC.19 acima diz "Não cobre: conversão no recebimento" e a 338 "não converte" — **valia até a 348 e deixou de valer**.
   - [x] (`13340f2a`) RN-349.01 — só UN, UND, UNID, UNIDADE(S), PC, PÇ, PCS, PÇS, PEÇA(S), PECA(S) contam como peça; PAR, CX, L e o resto da

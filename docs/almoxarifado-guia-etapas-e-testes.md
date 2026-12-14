@@ -5,7 +5,30 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 349 do Compras · antes, Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **14/12/2026: Etapa 350 (Compras) — a planilha de importação do pedido aceita unidade de compra e peso.** Em **Compras → Pedidos → Novo
+> Pedido → Importar planilha**, a planilha pode ter as colunas **Unidade de compra** (kg, pç ou m) e **Peso** (peso total em kg), com o
+> nome em maiúscula ou minúscula (também *Unidade compra*, *unidade_compra*, *Un compra*, *Un. compra*, *Unid compra*; *Peso total*,
+> *peso_total*, *Peso (kg)*, *Peso total (kg)*, *Peso kg*). Preenchidas, o pedido nasce com elas, conferidas como na tela; vazias, a unidade
+> sugerida de antes. A coluna *Unidade* (a do estoque) não é lida como unidade de compra.
+>
+> | Antes | Agora |
+> |---|---|
+> | A planilha não dizia a unidade de compra: o item nascia na sugerida, sem peso | Com as colunas, nasce na unidade e com o peso da planilha |
+> | Linha em pç sem peso entrava (o peso era cobrado só ao salvar pela tela) | Vai para *Linhas ignoradas* com o motivo |
+>
+> **Roteiro de teste manual:**
+> 1. Planilha com **Pedido**, **CNPJ**, **Código**, **Quantidade**, **Preço**, **Unidade de compra**, **Peso**: (a) material em PC,
+>    quantidade 4, **pç**, peso **9,2**; (b) material em PC com *Peso Unitário* 7, quantidade **350**, **kg**; (c) material em PC, **pç**,
+>    peso vazio; (d) unidade **caixa**.
+> 2. **Compras → Pedidos → Novo Pedido** (`/compras/pedidos/novo`) → **Importar planilha**.
+> 3. *Linhas ignoradas*: linha 3 *"unidade de compra pç sem peso — informe o peso total (kg) na coluna Peso"*; linha 4 *"unidade de compra não
+>    reconhecida: "caixa" (use kg, pç ou m)"*. Peso inválido: *"peso não reconhecido: "abc" (informe o peso total em kg, maior que zero)"*.
+> 4. Abra o pedido: (a) em pç com 9,2 kg; (b) em kg com 350 kg. No **recebimento pelo pedido**, (b) vem com **50** e o aviso da conversão.
+> **Não cobre:** a cotação (continua com a unidade sugerida); o *Exportar Excel* da aba Pedidos não traz as colunas; a tela de importação
+> não mostra modelo de planilha. Regras em `docs/compras-novidades-por-etapa.md` (Etapa 350, B145); manual 14.1.
+> **Próxima:** nº de série e de controle obrigatórios na ferramenta nova (linha 9 do mapa do Compras, Etapa 351).
 >
 > **14/12/2026: Etapa 349 (Compras) mexeu no Almoxarifado — o recebimento converte pelo peso.** No **recebimento pelo pedido**, o item
 > comprado numa unidade diferente da do estoque já vem com a quantidade convertida pelo peso no campo, e o aviso laranja diz a conta:
@@ -24,7 +47,7 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > **Não cobre:** material sem *Peso Unitário* no cadastro (ou item em pç/m sem peso) — só o aviso; recebimento por nota fiscal sem pedido;
 > recebimento aberto antes desta etapa numa linha convertida (guarda a quantidade esperada antiga). Regras em
 > `docs/compras-novidades-por-etapa.md` (Etapa 349, B144); manual 14.1c.
-> **Próxima:** colunas opcionais de unidade de compra e peso na planilha de importação do pedido (Compras, Etapa 350, D-339).
+> **Próxima (feita, Etapa 350 acima):** colunas opcionais de unidade de compra e peso na planilha de importação do pedido (D-339).
 >
 > **13/12/2026: Etapa 348 — a decisão da não conformidade aceita o motivo da lista.** Em **Almoxarifado → Não Conformidades**, botão **Decidir a não conformidade**
 > de uma não conformidade aberta pela inspeção: com a decisão **Aceitar** ou **Aceitar sob desvio** e motivos cadastrados para **DESBLOQUEIO**, aparece
@@ -81,7 +104,7 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > 2. **Almoxarifado → Recebimentos → Novo Recebimento** → *Por Pedido de Compra* → escolha o pedido: a linha **não** tem aviso de unidade.
 > 3. Volte ao pedido, troque a *Unidade de compra* do item para **kg** (peso = quantidade), salve e aprove de novo; no recebimento, a linha
 >    agora mostra *"Comprado em kg (…) — o estoque conta em PC: confira a quantidade em PC antes de salvar."*.
-> **Não cobre:** a conversão (D-330); unidade de compra e peso na própria cotação e na planilha (D-339). Regras em
+> **Não cobre:** a conversão (D-330); unidade de compra e peso na própria cotação e na planilha (D-339; a planilha foi feita na Etapa 350). Regras em
 > `docs/compras-novidades-por-etapa.md` (Etapa 339, B143); manual 14b (unidade de compra), 14b.6 e 14c.9.
 > **Próxima:** não resta pendência do Compras fora do que espera resposta (ver o plano da Etapa 339).
 >
