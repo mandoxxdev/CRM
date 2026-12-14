@@ -190,3 +190,5 @@ só a **planilha** ganha as colunas, **opcionais**; a cotação continua com a u
 - Achados da revisão própria: 0 reais; 1 decisão de escopo vinda da medição (a conversão no saldo e nas escritas, não só no campo).
 - Paralelismo: 0 galhos (instrução: sem subagentes).
 - Defeito que escapou: preencher na etapa seguinte. (Da 348: nenhum achado nesta etapa.)
+
+> **Atualizado depois do fechamento (14/12/2026):** o Jest inteiro do client e o build, que nao tinham rodado por falta de memoria, foram rodados sozinhos: 312/312 suites, 3924/3924 testes; build "Compiled successfully".
