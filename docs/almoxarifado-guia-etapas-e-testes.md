@@ -5,12 +5,19 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **14/12/2026: Etapa 359 — o Gestor lê a trilha do inventário, a contagem dos setores só para quem administra e a regra de quem configura.**
+> Em **Almoxarifado → Conferência**, o botão **Histórico** leva o Administrador e o **Gestor** à **Auditoria** filtrada em Conferência — o Gestor vê
+> só essa parte, somente leitura. A lista de setores só diz quantas regras cada setor tem a quem administra. Em **Configurações**, o administrador do
+> sistema que não é Super Administrador nem administrador de módulo vê só a **Geral**. Roteiro na seção "Etapa 359" abaixo; regras no documento de
+> novidades (Etapa 359, B1773 a B1777). **Próxima:** item 7 da projeção da semana — a lista de motivos obrigatória também no estorno, no bloqueio,
+> no desbloqueio e na devolução.
 >
 > **14/12/2026: Etapa 358 — as contas vencidas no Financeiro e a OS cancelada fora das vencidas** (núcleo). Em **Financeiro → Contas a Pagar** e
 > **Contas a Receber**, a conta pendente com o vencimento antes de hoje aparece **vencida**, o cartão **Vencido** soma essas contas e o filtro
 > **Vencido** as encontra. Em **Comercial → Ordens de Serviço**, a OS cancelada sai do cartão *Vencidas*, do filtro e do ⚠️. Roteiro na seção
-> "Etapa 358" abaixo; regras no documento de novidades (Etapa 358, B1769 a B1772). **Próxima:** Etapa 359.
+> "Etapa 358" abaixo; regras no documento de novidades (Etapa 358, B1769 a B1772). **Próxima:** Etapa 359 (entregue, acima).
 >
 > **14/12/2026: Etapa 355 — o aviso do material de cliente que não reservou para a OS, e o filtro Baixo em Materiais.** Em **Almoxarifado →
 > Recebimentos → Processar Nota**, a nota de material de um cliente num pedido da OS de outro cliente (ou da OS sem cliente) entra livre como antes
@@ -2508,7 +2515,7 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > **nenhum** índice, ganhou os três que faltavam.
 > **Atenção operacional: o acesso é só de Administrador** — o Gestor que conduziu um inventário
 > ainda **não** vê o próprio registro; abrir para ele é decisão sua (letra B33). Ver a seção
-> "Etapa 22" no fim deste guia.
+> "Etapa 22" no fim deste guia. *(Fechado na Etapa 359: o Gestor lê só a trilha do inventário, pelo botão **Histórico** da Conferência.)*
 >
 > **Antes: Etapas 1 a 20 completas no módulo, e a Etapa 21 entregue no NÚCLEO do CRM.** A **Etapa 21
 > (exposição no núcleo)** fechou em 2026-08-28 (`d5c8d3a..07a4b1c`) e é a **primeira etapa fora
@@ -2538,7 +2545,7 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > **Atenção operacional: nenhuma tela muda para quem usa o sistema.** O que muda é para quem
 > integra por API. Duas coisas continuam abertas de propósito e estão nas novidades: a **URL do
 > webhook de WhatsApp continua em claro** (B40/C24 — quem administra o módulo lê o token que
-> estiver dentro dela) e a **decisão B41, que espera sua resposta**. Ver a seção "Etapa 20" abaixo.
+> estiver dentro dela) e a **decisão B41, que espera sua resposta** *(fechada na Etapa 359: o número só para quem administra)*. Ver a seção "Etapa 20" abaixo.
 >
 > **Antes: Etapas 1 a 19 completas.** A **Etapa 19 (cadastros e configurações auditados)** fechou em
 > 2026-08-28 (`a574b3a..55e4144`): 23 operações que mudavam o comportamento do sistema sem
@@ -5519,7 +5526,7 @@ registro com autor e de/para, e cancelar exige justificativa escrita.
   Administrador (letra B33: você decide se abre para o Gestor ou se vale construir a tela).~~
   **A tela foi construída na Etapa 22** (`8c6ffbe..169458d`) — ver a seção dela no fim deste
   guia. **Continua sua a outra metade da B33:** o acesso segue restrito ao Administrador; abrir
-  para o Gestor é decisão de exposição, não pendência técnica.
+  para o Gestor é decisão de exposição, não pendência técnica. *(Fechada na Etapa 359: o Gestor lê só as conferências.)*
 - **Cadastros e configurações continuam sem trilha** (tipos, localizações, setores, famílias,
   centros de custo, almoxarifados, permissões por setor e as configurações do módulo).
 - Conclusões simultâneas da mesma conferência ainda podem se sobrepor — limitação anterior a
@@ -5613,7 +5620,8 @@ setor pararam de ser entregues a quem não deveria lê-los.
   recebem arquivo, e o conserto tem de ser feito nas cinco de uma vez.
 - **A lista de setores de requisição continua dizendo quantos materiais cada setor tem
   liberados** para qualquer usuário do módulo (letra **B41**) — está **em aberto e esperando sua
-  decisão**, porque fechar muda o que a tela de requisição recebe.
+  decisão**, porque fechar muda o que a tela de requisição recebe. *(Fechada na Etapa 359: o número só vai para quem administra; a tela
+  de requisição não o usava.)*
 - **A leitura da alçada de aprovação por valor continua entregando nome e e-mail dos
   aprovadores** a qualquer usuário do módulo (letra **D**).
 - **As imagens órfãs que as tentativas antigas deixaram no servidor continuam lá** — nada foi
@@ -5776,7 +5784,8 @@ quem pode configurar o módulo.
   que uma trilha não pode sofrer. Se você quiser a correção definitiva, o mapa está pronto: item
   **B47**.
 - **O acesso continua sendo só de Administrador.** O Gestor que conduziu um inventário ainda não
-  vê o próprio registro. Abrir para ele é decisão sua (metade que resta da letra **B33**).
+  vê o próprio registro. Abrir para ele é decisão sua (metade que resta da letra **B33**). *(Fechada na Etapa 359: botão **Histórico**
+  da Conferência, só as conferências.)*
 - **Valores muito grandes aparecem cortados em 300 caracteres**, com a contagem do que falta. A
   linha do histórico de permissões por setor guarda ~46 KB de uma vez; exibida inteira, ficaria
   ilegível. Quem precisar do conteúdo completo dessa linha específica ainda depende de consulta
@@ -7942,6 +7951,37 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 359 — O Gestor lê a trilha do inventário, a contagem dos setores só para quem administra e a regra de quem configura (ENTREGUE — 2026-12-14)
+
+**Em uma frase:** o Gestor, que conduz e conclui o inventário, passa a ver o histórico das conferências (só leitura, pelo botão **Histórico** da
+tela de Conferências); a lista de setores deixa de dizer a qualquer usuário quantas regras cada setor tem; e a tela de **Configurações** deixa de
+oferecer ao administrador do sistema módulos que ele não consegue gravar.
+
+| Antes | Agora |
+|---|---|
+| Gestor em **Auditoria**: *Sem permissão* | Vê só as linhas de **Conferência**, com o filtro fixo |
+| Tela **Conferência**: sem caminho para o histórico | Botão **Histórico** (Administrador e Gestor) |
+| Setores: todo usuário recebia o número de regras | Só quem administra o almoxarifado |
+| Administrador do sistema (sem ser super nem admin de módulo) em **Configurações**: 8 módulos na barra | Só a **Geral** |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Como Administrador, em **Almoxarifado → Conferência**, abra uma conferência e cancele-a (com motivo).
+2. Entre como um usuário com perfil **Gestor** do almoxarifado. **Almoxarifado → Conferência**. **Confira:** o botão **Histórico** ao lado de
+   **Atualizar**.
+3. Clique em **Histórico**. **Confira:** abre **Auditoria** (`/almoxarifado/auditoria?entidade=conferencia`) com o aviso *"Trilha do inventário"*;
+   o filtro **Entidade** fixo em **Conferência**; as linhas da abertura e do cancelamento do passo 1. Clique em **Limpar**: continua em Conferência.
+4. Ainda como o Gestor, troque na barra de endereço `entidade=conferencia` por `entidade=material`. **Confira:** a tela continua só em Conferência.
+5. Entre como **Almoxarife**. **Confira:** **Conferência** sem o botão **Histórico**.
+6. Como Administrador, **Almoxarifado → Configurações → Setores**. **Confira:** cada setor com *"N regra(s)"*, como antes. Como um usuário sem
+   perfil, **Nova Requisição**: o campo **Departamento** oferece os setores, como antes.
+7. Entre como um usuário **admin** do sistema que não é Super Administrador nem administrador de nenhum módulo. **Configurações** (menu do sistema).
+   **Confira:** só a aba **Geral** (antes, a barra com os módulos). Como Super Administrador: a barra inteira.
+
+**O que a etapa não cobre:** o item **Auditoria** do menu continua só de administrador (o Gestor entra pelo botão **Histórico**); o resto da trilha
+continua só do Administrador; a aba **Geral** de Configurações continua com a regra dela — limitação **D (359)** do documento de novidades. Nenhum
+clique foi dado (**F (359)**).
 
 ## Etapa 358 — As contas vencidas no Financeiro e a OS cancelada fora das vencidas (ENTREGUE — 2026-12-14)
 

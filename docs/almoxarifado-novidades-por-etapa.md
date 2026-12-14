@@ -11,7 +11,16 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-14):** **Etapa 355 fechada** — **(a)** em **Almoxarifado → Recebimentos → Processar Nota**, a nota de
+> **Onde o desenvolvimento está (2026-12-14):** **Etapa 359 fechada** — **(a)** em **Almoxarifado → Conferência**, o botão **Histórico** leva o
+> **Gestor** à trilha do inventário (só as conferências, só leitura; fecha a metade (b) do **B33**); **(b)** a lista de setores de requisição só diz
+> quantas regras cada setor tem a quem administra (fecha o **B41**); **(c)** em **Configurações**, a barra de módulos segue a regra do servidor (fecha a
+> **G9** do Compras). Decisões **B1773** a **B1777**. **Próxima:** item 7 da projeção da semana (fim do plano da 359).
+>
+> *(Antes:)* **Etapa 358 fechada** (núcleo) — em **Financeiro → Contas a Pagar** e **Contas a Receber**, a conta pendente atrasada aparece
+> **vencida** e o cartão **Vencido** soma essas contas (fecha a **C411**); em **Comercial → Ordens de Serviço**, a OS cancelada sai das vencidas
+> (fecha a **C424**). Decisões **B1769** a **B1772**.
+>
+> *(Antes:)* **Etapa 355 fechada** — **(a)** em **Almoxarifado → Recebimentos → Processar Nota**, a nota de
 > material de um cliente num pedido da OS de outro cliente (ou da OS sem cliente) entra livre como antes e agora **avisa**: *"Material ⟨código⟩
 > pertence ao cliente ⟨A⟩, mas a OS ⟨n⟩ é do cliente ⟨B⟩ — o material entrou livre, sem reserva para a OS ⟨n⟩."* (fecha a **C430**); **(b)** em
 > **Materiais** (Almoxarifado e Compras), o filtro **Status** ganha **Baixo** e cada opção mostra exatamente o selo da linha (fecha a **C398**).
@@ -5151,7 +5160,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -5647,6 +5656,10 @@ completa e é uma etapa própria.
 > Abrir para o Gestor continua sendo decisão de exposição sua, e é uma linha de código
 > (`ACAO_PERFIS` em `permissions.js`). Deixado como está de propósito: alargar o gate por conta
 > própria seria decidir exposição no seu lugar, que é justamente o que este item dizia não fazer.
+>
+> **✅ METADE (b) FECHADA NA ETAPA 359 (2026-12-14, `4194c727`)** — o caminho reversível, sem esperar resposta: a opção **(3)**. O Gestor lê
+> **só** a trilha do inventário (as linhas de conferência), pelo botão **Histórico** da tela de Conferências; pedir outra entidade é recusado. O
+> resto da trilha continua só do Administrador. Decisões **B1773** a **B1775**.
 
 **B34 (NOVO, da Etapa 18) — cancelar inventário agora exige justificativa escrita.** Antes era
 um clique. **Escolhido** exigir motivo (mínimo 5 caracteres), pela mesma régua que a conclusão
@@ -5720,6 +5733,10 @@ uma linha de gate. As opções: (1) fica como está (o número é reconhecimento
 some para quem não é administrador (a tela de requisição perde a coluna); (3) o número vira um
 campo próprio pedido só pela tela administrativa. A (3) é a resposta completa e é trabalho de uma
 tarefa, não de uma linha.
+
+> **✅ FECHADO NA ETAPA 359 (2026-12-14, `13a42673`)** — a opção **(2)**, sem esperar resposta (reversível): o número some para quem não passa no
+> gate do mapa. A frase acima, *"a tela de requisição perde a coluna"*, estava errada: medido na 359, a tela de requisição **não mostrava** o
+> número (só o campo Departamento, com o nome) — quem mostra é a aba Setores de Configurações, que continua com ele. Decisão **B1776**.
 
 **B42 (NOVO, da Etapa 21) — o envio de e-mail do CRM continua NÃO olhando para as configurações de
 e-mail gravadas no banco.** A precedência nova é **ambiente do servidor → valor do código**, e o
@@ -16341,6 +16358,33 @@ lista vazia ou que não carrega → a janela de antes. Diferente do estorno, do 
 de sempre continua obrigatório (*"Informe o motivo da devolução"*) e as **Observações** já são o texto livre — que vira o complemento.
 **Descartado:** a escolha obrigatória com *"Outro (digitar)"* das três etapas anteriores. **Reversível.** `834c8947`.
 
+**B1773 (NOVA, da Etapa 359; item 3 da estimativa de 14/12 — fecha a metade (b) do B33) — o Gestor lê a trilha do inventário, só leitura.**
+Ação nova `ler_trilha_inventario` = Administrador e Gestor. A tela de **Auditoria** e as opções dos filtros aceitam quem tem `configurar` (tudo, como
+antes) ou a ação nova; com só a nova, o sistema mostra **apenas** as linhas de **Conferência** (quem abriu, contou, concluiu ou cancelou cada
+inventário, e quando) e os filtros oferecem só as ações e as pessoas dessas linhas. Era a opção (3) do B33. **Descartado:** dar `configurar` ao
+Gestor (abriria a configuração inteira); abrir a trilha inteira — a opção (2) (expõe custo, requisição e controle de acesso). **Reversível** (uma
+linha em `ACAO_PERFIS`). `4194c727`.
+
+**B1774 (NOVA, da Etapa 359) — o Gestor que pede outra entidade recebe recusa, não lista vazia.** *"Seu perfil lê só a trilha do inventário
+(conferências)"*. Numa trilha, lista vazia pareceria prova de que nada aconteceu. **Descartado:** ignorar o filtro e devolver as conferências.
+**Reversível.** `4194c727`.
+
+**B1775 (NOVA, da Etapa 359) — a entrada do Gestor é o botão Histórico da tela de Conferências.** **Almoxarifado → Conferência**, botão
+**Histórico** (para quem pode ler a trilha), abre a **Auditoria** já filtrada em Conferência. O item *Auditoria* do menu lateral continua só de
+administrador (o menu é área do Matheus). **Descartado:** mexer no menu. **Reversível.** `4194c727`.
+
+**B1776 (NOVA, da Etapa 359; item 4 da estimativa de 14/12 — fecha o B41) — a contagem de regras dos setores só para quem administra.** A lista de
+setores de requisição deixa de dizer, a quem não administra o almoxarifado, **quantas** regras de material cada setor tem; o administrador (o mesmo
+gate da leitura do mapa, B39) continua vendo o *"N regra(s)"* em **Configurações → Setores**. A tela de requisição não usava o número e não muda.
+Era a opção (2) do B41. **Descartado:** (1) deixar como estava; (3) um campo próprio pedido só pela tela administrativa (mudança de contrato maior,
+sem ganho de exposição). **Reversível** (três linhas). `13a42673`.
+
+**B1777 (NOVA, da Etapa 359; item 5 da estimativa de 14/12 — a G9 do Compras, B147 lá) — a barra de módulos da tela de Configurações segue a regra
+do servidor.** O administrador do sistema que não é super nem administrador de módulo deixa de ver, em **Configurações**, os módulos cujas
+gravações o servidor recusa — fica com a aba **Geral**. A regra do menu lateral, das Propostas e das telas que as Etapas 125/126 deixaram somente
+leitura (**B808**, **B811**) **não muda**: ela continua aceitando o administrador do sistema, e um teste prende isso. **Descartado:** alargar o
+servidor (a B808 deixou essa decisão com você); trocar a regra do cliente inteira (mudaria o menu e as Propostas). **Reversível.** `76ba06f7`.
+
 **B1769 (NOVA, da Etapa 358; núcleo/Financeiro, item 1 da estimativa de 14/12) — a conta vencida é calculada pelo servidor, a cada consulta, e não é
 gravada.** Em **Financeiro → Contas a Pagar** e **Contas a Receber**, a conta **pendente** (ou sem status, que a tela já mostrava como *pendente*)
 com o vencimento **anterior a hoje** (o dia de Brasília — a mesma régua do painel do Financeiro) aparece com o selo *vencido*, entra no cartão
@@ -23502,6 +23546,11 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   resolvido na Etapa 352: a conclusão do inventário com ajustes aceita o motivo da lista — `3602a256`, `923e7b13`, **B1752** a **B1756**.)* *(O item 1
   foi resolvido na Etapa 353 pelo lado da leitura: o documento — o painel de detalhes — mostra o motivo, lido do lançamento da liberação, sem
   guardá-lo na não conformidade — `e90fa8a9`, **B1757**, **B1760**.)*
+- **(359) A trilha do inventário, os setores e a regra de quem configura, o que ficou de fora.** (1) O item *Auditoria* do menu lateral continua só
+  de administrador — o Gestor entra pelo botão **Histórico** de Conferências (**B1775**). (2) O resto da trilha (material, requisição, custo,
+  acesso) continua só do Administrador. (3) A aba **Geral** de Configurações continua aparecendo para o administrador do sistema e para quem tem a
+  permissão do Administrativo, e o servidor recusa a gravação dela a quem não é super nem administrador de módulo — a regra da *Geral* é outra
+  (a mesma que decide as Propostas, área do Matheus) e a G9 pedia a barra de módulos. (4) Nenhum clique foi dado (**F (359)**).
 - **(358) As contas vencidas e a OS cancelada, o que ficou de fora.** (1) A conta *parcial* atrasada continua *parcial* na lista; o painel a conta
   entre as vencidas (**B1771**). (2) O painel do Financeiro não mudou. (3) A OS *pausada* com a data passada continua vencida. (4) Nenhum clique foi
   dado (**F (358)**).
@@ -25515,6 +25564,15 @@ portas manuais recusando o tipo marcado sem motivo da lista, com as duas mensage
 o valor ilegível tratado como desligado) e o bloco da aba pelo teste da tela (resumo, aviso *"sem motivo ativo"*, **Alterar** só com permissão, o que é
 gravado, a mensagem do servidor, a leitura que falha). Suítes medidas: servidor **752/754** arquivos (os 2 de Propostas que já falhavam), almoxarifado
 **44/0**, tela **304 suítes / 3867 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 342 no guia.
+
+**(359) Nenhum clique foi dado.** A trilha do Gestor foi provada pela rota (só conferências com e sem o filtro; outra entidade recusada; as
+opções dos filtros só das conferências, com o nome da pessoa tirado da linha de conferência; o Administrador vê tudo; os outros 7 perfis
+recusados) e pela tela (o filtro fixo, o texto, a URL que vira filtro, o botão **Histórico** só para quem pode); a contagem dos setores pela rota
+(4 perfis com, 4 sem); a regra de quem configura por um teste que compara a função da tela com a do servidor em 16 usuários × 16 módulos, e pela
+tela (o administrador do sistema vê só a **Geral**). Sabotagens: 7 do servidor na trilha, 4 da tela, 2 dos setores, 5 da regra — todas vermelhas
+no cenário certo. Suítes medidas no fim das duas etapas (358 e 359): servidor **771/774** arquivos — os 2 de Propostas que já falhavam e o
+`vencimentosFrotasFinanceiroNoDiaLocal`, que pedia o filtro *Pendente* para uma conta já vencida (a regra mudou na **B1770**; corrigido em
+`60fa8189`, 17/17 depois) —, almoxarifado **44/0**, tela **322 suítes / 3975 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 359 no guia.
 
 **(358) Nenhum clique foi dado.** A conta vencida foi provada pela rota (as duas listas, às 23h30 de Brasília com o dia UTC já no seguinte; o filtro
 *Vencido* e *Pendente*; nada gravado; a busca e o período juntos) e pelo **servidor de verdade** subido numa pasta vazia (a fiação do registro: com
@@ -50328,6 +50386,52 @@ as de hoje e de amanhã com *pendente* (a de hoje vence só amanhã); a paga com
 - A OS *pausada* com a data passada continua vencida — **D (358)** 3.
 - Nenhum clique foi dado — **F (358)**.
 
+## Etapa 359 — O Gestor lê a trilha do inventário, a contagem dos setores só para quem administra e a regra de quem configura (2026-12-14)
+
+Itens 3 a 5 da estimativa de 14/12. **(a)** O Gestor conduz e conclui o inventário e não via o registro dele: a tela de **Auditoria** era só do
+Administrador (metade (b) do **B33**, aberta desde a Etapa 22). Agora ele lê **a trilha do inventário** — quem abriu, contou, concluiu ou cancelou
+cada conferência, e quando —, pelo botão **Histórico** da tela de Conferências; o resto da trilha continua só do Administrador. **(b)** A lista de
+setores de requisição dizia a qualquer usuário quantas regras de material cada setor tinha (**B41**); agora só a quem administra. **(c)** Na tela de
+**Configurações**, o administrador do sistema via módulos que o servidor não o deixava gravar (a **G9** do Compras); agora a barra de módulos segue a
+regra do servidor. Decisões do agente: **B1773** a **B1777**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Gestor em **Auditoria**: *Sem permissão* | Vê só as linhas de **Conferência**, com o filtro fixo e o aviso *"Trilha do inventário"* (**B1773**) |
+| Tela de Conferências: sem caminho para a trilha | Botão **Histórico** (Administrador e Gestor) → Auditoria filtrada em Conferência (**B1775**) |
+| Gestor pede outra entidade à trilha: recusado como qualquer perfil | Recusado com *"Seu perfil lê só a trilha do inventário (conferências)"* (**B1774**) |
+| Setores de requisição: todo usuário recebia o número de regras | Só quem administra o almoxarifado (**B1776**) |
+| Administrador do sistema (sem ser super nem admin de módulo) em **Configurações**: a barra com 8 módulos | Só a **Geral** (**B1777**) |
+
+### As regras, com o cenário exato
+
+Preparação: uma conferência aberta e cancelada (com motivo) por um Administrador; um usuário com perfil **Gestor** do almoxarifado.
+
+**1. O Gestor lê a trilha do inventário (RN-359.01, RN-359.05).** Entre como o Gestor. **Almoxarifado → Conferência**, botão **Histórico**: abre
+**Auditoria** (`/almoxarifado/auditoria?entidade=conferencia`) com o aviso *"Trilha do inventário — quem abriu, contou, concluiu ou cancelou cada
+conferência, e quando"*, o filtro de entidade fixo em **Conferência** e as linhas da conferência (a abertura e o cancelamento). **Limpar** não solta o
+filtro. Nos filtros, as pessoas e as ações são só as das conferências.
+
+**2. Outra entidade (RN-359.02).** Ainda como o Gestor, mude a URL para `?entidade=material`: a tela continua em Conferência. (Pelo sistema, a
+consulta de outra entidade responde *"Seu perfil lê só a trilha do inventário (conferências)"*.)
+
+**3. Os outros perfis (RN-359.04).** Como Almoxarife: **Conferência** sem o botão **Histórico**; a **Auditoria**, *Sem permissão*. Como
+Administrador: o botão aparece e a Auditoria mostra todas as entidades, com o filtro livre.
+
+**4. Os setores (RN-359.06).** Como Administrador, **Configurações → Setores**: cada setor com *"N regra(s)"*. Como um usuário sem perfil, a
+**Nova Requisição** continua oferecendo os setores no campo Departamento, como antes.
+
+**5. Quem configura (RN-359.07).** Entre como um usuário **admin** do sistema que não é Super Administrador nem administrador de nenhum módulo:
+**Configurações** mostra só a **Geral** (antes, a barra com os 8 módulos). Como Super Administrador: a barra inteira, como antes.
+
+### O que esta etapa NÃO cobre
+
+- O item *Auditoria* do menu continua só de administrador; o resto da trilha, só do Administrador — **D (359)** 1 e 2.
+- A aba **Geral** de Configurações continua com a regra dela — **D (359)** 3.
+- Nenhum clique foi dado — **F (359)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -50335,11 +50439,17 @@ as de hoje e de amanhã com *pendente* (a de hoje vence só amanhã); a paga com
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 359 entregue (2026-12-14):** **(a)** o Gestor lê **só** a trilha do inventário (as conferências), pelo botão **Histórico** da tela de
+  Conferências — fecha a metade (b) do **B33**; **(b)** a contagem de regras dos setores de requisição só para quem administra — fecha o **B41**; **(c)**
+  a barra de módulos de **Configurações** segue a regra do servidor — fecha a **G9** do Compras. Commits `4194c727` (trilha), `a41903c2` (rótulo),
+  `13a42673` (setores), `76ba06f7` (configurações) e o fechamento. **O que é seu:** a **B1773** a **B1777** (reversíveis); a limitação **(359)** em D e
+  a verificação **(359)** em F. Sem consulta antes do deploy. **Próxima:** item 7 da projeção da semana — a lista de motivos obrigatória também no
+  estorno, no bloqueio, no desbloqueio e na devolução (fim do plano da 359).
 - **Etapa 358 entregue (2026-12-14):** núcleo, não é feature deste mapa — **(a)** as listas de Contas a pagar e a receber do Financeiro marcam a
   conta pendente atrasada como *vencido* (calculado na consulta, nada gravado), o cartão **Vencido** soma essas contas e o filtro as encontra (fecha a
   **C411**); **(b)** a OS cancelada sai do cartão, do filtro e do aviso de vencidas do Comercial (fecha a **C424**). Commits `08d8a30c`, `65972ca7` e o
   fechamento. **O que é seu:** a **B1769** a **B1772** (reversíveis); a limitação **(358)** em D e a verificação **(358)** em F. Sem consulta antes do
-  deploy. **Próxima:** Etapa 359 (fim do plano da 358).
+  deploy. **Próxima:** Etapa 359 (fim do plano da 358) — *entregue, acima.*
 - **Etapa 355 entregue (2026-12-14):** **(a)** a nota de material de cliente que não reservou para a OS (o dono não bate com o cliente da OS)
   **avisa na tela** ao processar; **(b)** o filtro **Status** dos Materiais ganha **Baixo** e mostra exatamente o selo — features 22 e 01, fecham a
   **C430** e a **C398**. Commits `7787892e` (aviso), `742f1356` (filtro) e o fechamento. **O que é seu:** a **B1765** a **B1768** (reversíveis); a

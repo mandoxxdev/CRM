@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 351 concluída (item 4 da estimativa de 14/12, linha 9 do mapa respondida pelo André):**
+> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 359 (almoxarifado) fechou a G9:** em **Configurações**, a barra de módulos segue a
+> regra do servidor — o administrador do sistema que não é Super Administrador nem administrador de módulo vê só a **Geral** (B147; detalhes em
+> `docs/almoxarifado-novidades-por-etapa.md`, Etapa 359 e B1777). Antes: **2026-12-14 — Etapa 351 concluída (item 4 da estimativa de 14/12, linha 9 do mapa respondida pelo André):**
 > a **ferramenta nova** passa a exigir o **número de série** e o **código de patrimônio**, que é o número de controle da etiqueta; as já
 > cadastradas sem série continuam, com o selo *Completar*, uma faixa com a contagem e o filtro *Sem número de série*. O cadastro da ferramenta
 > continua no **Almoxarifado → Ferramentas** (B146; detalhes em `docs/almoxarifado-novidades-por-etapa.md`, Etapa 351 e B1751). A estimativa
@@ -1372,6 +1374,14 @@
   **Descartado:** um campo novo de número de controle, que seria um segundo código da empresa ao lado do patrimônio.
   (3) **Série obrigatória só na criação;** a antiga sem série edita sem ela e se completa; a série gravada não se apaga. Sem unicidade da série.
   Decisão inteira, com as frases: **B1751** de `docs/almoxarifado-novidades-por-etapa.md`. **Reversível.** `fd9a40eb`, `111eee1f`.
+- **B147 — 14/12/2026 (Etapa 359, item 5 da estimativa de 14/12): a G9 fechada pelo caminho reversível — a barra de módulos da tela de
+  Configurações segue a regra do servidor.** O administrador do sistema (role *admin*) que não é Super Administrador nem administrador de
+  módulo deixa de ver, em **Configurações**, os módulos cujas gravações o servidor recusa; fica com a aba **Geral**. A tela ganhou uma função
+  própria, cópia exata da do servidor, e um teste compara as duas em 16 usuários × 16 módulos. **Não mudou:** a regra do cliente que decide o
+  menu lateral, as Propostas e as telas do almoxarifado somente leitura das Etapas 125/126 continua aceitando o administrador do sistema —
+  presa por teste. **Descartado:** alargar o servidor (decisão sua desde a B808 do almoxarifado); trocar a regra do cliente inteira (mexeria no
+  menu e nas Propostas, áreas do Matheus). **Limite:** a aba **Geral** tem regra própria e continua aparecendo para quem o servidor recusa ao
+  gravar (**D (359)** 3 de `docs/almoxarifado-novidades-por-etapa.md`). Decisão inteira: **B1777** de lá. **Reversível.** `76ba06f7`.
 
 
 ### D. Dúvidas para você (ou para o P.O.)
@@ -1584,6 +1594,9 @@
 - **G9** `canConfigureModule` diverge entre cliente e servidor: o cliente aceita `role === 'admin'`,
   o servidor só superadmin/admin de módulo. A Etapa 36 não cria porta de servidor, então nada ficou
   mais frouxo — mas a divergência existe desde antes e precisa fechar quando o core ganhar perfis.
+  **✅ Fechada na Etapa 359 (14/12/2026, `76ba06f7`, B147):** a barra de módulos da tela de Configurações (a origem deste item, Etapa 36)
+  passou a usar uma cópia exata da regra do servidor, e um teste compara as duas. A regra do cliente que decide o menu e as Propostas
+  continua diferente **de propósito** (presa por teste) — não é mais divergência esquecida, é a B147.
 - **G4** O cadastro de fornecedor aceita CNPJ em texto livre (sem validação de dígitos no servidor,
   sem `UNIQUE`). A tela nova valida os dígitos só para **consultar**; gravar continua livre, de
   propósito (há CNPJ legado fora do padrão — A2). **Desde a Etapa 305** a ficha **avisa** o dígito errado e o CNPJ já cadastrado em

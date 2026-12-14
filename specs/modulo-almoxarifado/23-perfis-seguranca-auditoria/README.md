@@ -1,5 +1,10 @@
 # 23 — Perfis, Segurança e Auditoria
 
+> **+ Etapa 359 (2026-12-14, `4194c727`, `a41903c2`, `13a42673`, `76ba06f7`): o Gestor lê só a trilha do inventário (B33-b fechada,
+> B1773 a B1775), a contagem de regras dos setores só para quem administra (B41 fechada, B1776) e a barra de módulos de Configurações segue a regra do
+> servidor (G9 do Compras, B1777)** — ver os itens marcados em "Trilha" e "Exposição e rastro (Etapa 20)" e a seção "Etapa 359", no fim. O status
+> continua 🟡-forte: o que falta para 🟢 é B56, B853 e os laços sem transação.
+
 > **+ Etapa 184 (2026-10-22, `b23e60a2`, `3383b4e5`, `8467192f`, Fase 5 `892228fe`, `e74961a4`): a leitura da liberação por valor não entrega mais nome nem e-mail dos aprovadores (D (20) paga; B1210–B1214, B1223)** — ver o item marcado em "Exposição e rastro (Etapa 20)" e a seção "Etapa 184", no fim. **E o item do multer "500 opaco" estava ERRADO desde a Etapa 86** (`bf8d27fe`) — marcado dizendo isso. Status inalterado.
 
 > **+ Etapa 160 (2026-10-19, `d5cd52ea`, Fase 5 `ff3e7d78`): o filtro da aba Perfis de acesso apara e não trava com e-mail nulo (C395)** — ver a seção "Etapa 160", no fim. Nenhuma permissão mudou.
@@ -231,7 +236,8 @@ Perfis da spec cobertos, regras de segurança da seção 29 aplicadas (imutabili
     **Continua verdade** o resto do parágrafo original: o gate é `configurar`, que aceita
     administrador do sistema — grupo ligeiramente mais amplo do que o que a tela de
     configurações exige (`canConfigureAlmox`); nota, não risco. E **o Gestor continua sem ver a
-    trilha** (metade (b) da B33, ainda em aberto e ainda decisão do usuário).
+    trilha** (metade (b) da B33, ainda em aberto e ainda decisão do usuário). *(Fechada na Etapa 359, `4194c727`: o Gestor lê só as
+    conferências — ação `ler_trilha_inventario`; o gate da rota passou a ser `configurar` OU ela.)*
   - **Volume:** o histórico de `setor_permissao` grava a lista inteira duas vezes por save
     (~46 KB medidos com 200 famílias) — letra G8.
     ~~dívida a resolver **antes** da tela~~ — **esta ordem foi invertida de propósito na Etapa
@@ -584,10 +590,12 @@ Perfis da spec cobertos, regras de segurança da seção 29 aplicadas (imutabili
       relatório; enxertar uma segunda régua dentro da tela de auditoria duplicaria a existente.
       Se a demanda aparecer, a trilha vira uma chave do `reportRegistry`. Letra **D** das
       novidades.
-- [ ] **A trilha continua ADMIN-only** — a metade (b) da letra **B33** segue **em aberto**, e é
+- [x] ~~**A trilha continua ADMIN-only** — a metade (b) da letra **B33** segue **em aberto**, e é
       decisão do usuário, não pendência técnica: alargar o gate é uma linha em `ACAO_PERFIS`
       (`services/almoxarifado/permissions.js`). Não foi feito de propósito — decidir exposição no
-      lugar dele é o que a própria B33 dizia não fazer.
+      lugar dele é o que a própria B33 dizia não fazer.~~ — **FECHADO na Etapa 359** (`4194c727`), pelo caminho reversível (a opção 3 da
+      B33): ação `ler_trilha_inventario` = [ADMINISTRADOR, GESTOR]; com só ela, o servidor força `entidade = 'conferencia'` na lista e nas
+      opções e recusa outra entidade com 403 (B1773, B1774). O resto da trilha continua ADMIN-only.
 
 ### Trilha honesta (Etapa 23 — `0fe8d02..4f1aeb9`)
 
@@ -703,11 +711,13 @@ Perfis da spec cobertos, regras de segurança da seção 29 aplicadas (imutabili
       auditoria (`configDiff.mascararUrl`, Etapa 19). Consequência aceita e declarada (C24):
       **quem administra o módulo lê o token embutido na query string**. Conserto de verdade =
       tirar o token da URL, etapa própria.
-- [ ] **`GET /setores-requisicao` continua devolvendo `qtd_permissoes` por setor sem gate**
+- [x] ~~**`GET /setores-requisicao` continua devolvendo `qtd_permissoes` por setor sem gate**
       (`sectorMaterialService.listSetores:328-334`) — buraco irmão do gate acima, achado pela
       revisão adversarial da Etapa 20 e **declarado em vez de consertado**: a consumidora é a
       tela de requisição (não-admin), então fechar é mudança de contrato, não uma linha. Letra
-      B41, **em aberto e esperando decisão do usuário**.
+      B41, **em aberto e esperando decisão do usuário**.~~ — **FECHADO na Etapa 359** (`13a42673`, B1776): o campo só vai para
+      `isSystemAdmin || canConfigureAlmox` (o mesmo gate do mapa). **A spec estava errada** ao dizer que a tela de requisição consumia o
+      número: medido na 359, ela usa só `id` e `nome` (o campo Departamento); quem mostra o número é a aba Setores de Configurações.
 - [x] ~~**`GET /configuracoes/liberacao-valor` continua expondo nome e e-mail dos aprovadores** a
       qualquer usuário do módulo (`requisitionValueApprovalService.getAprovadoresDetalhes`) — a
       lista de requisições depende dessa leitura para saber se o usuário é aprovador; reduzir o
@@ -1422,7 +1432,7 @@ Plano: `docs/superpowers/plans/2026-10-19-almoxarifado-etapa161-respostas-velhas
 
 Plano: `docs/superpowers/plans/2026-10-22-almoxarifado-etapa184-aprovadores-da-liberacao-por-valor.md`. Fecha o item da Etapa 20 (letra **D (20)**
 das novidades) marcado acima, na perna *Segurança*. O status da feature **não muda** (🟡-forte): o que falta para 🟢 continua B33-b, B41, B56,
-B853 e os laços sem transação.
+B853 e os laços sem transação. *(B33-b e B41 fecharam na Etapa 359.)*
 
 - [x] **RN-184.01/02/03/07** — `GET /api/almoxarifado/configuracoes/liberacao-valor` responde por `getConfigPublica`: `{ ativo, limite, souAprovador }`
       a quem não configura; `aprovadorIds` a mais para `canConfigureAlmox || isSystemAdmin`; nunca `aprovadores`; não lê `usuarios` — `b23e60a2`.
@@ -1436,3 +1446,23 @@ B853 e os laços sem transação.
       configura já lê `/usuarios`, e mudar o PUT é outro contrato.
 - [ ] **O e-mail de todo usuário continua saindo por `GET /api/usuarios`** a qualquer logado — decisão B841 da Etapa 130 (as abas do
       almoxarifado precisam da lista); do núcleo, declarado em **D (184)** (B1214).
+
+## Etapa 359 — o Gestor lê a trilha do inventário, a contagem dos setores e a regra de quem configura (2026-12-14)
+
+Plano: `docs/superpowers/plans/2026-12-14-almoxarifado-etapa359-trilha-do-inventario-setores-e-configuracao.md`. Status da feature: 🟡-forte (o que
+falta para 🟢: B56, B853 e os laços sem transação).
+
+- [x] **RN-359.01/02/03** — `GET /auditoria` e `/auditoria/opcoes` com `requireAlgumaPermissao(['configurar', 'ler_trilha_inventario'])`; sem
+      `configurar`, só `entidade = 'conferencia'` (lista, entidades, ações e o nome de cada pessoa); outra entidade → 403 *"Seu perfil lê só a trilha
+      do inventário (conferências)"* — `4194c727` (`trilhaInventarioGestor.api.test.js` 14/14).
+- [x] **RN-359.04** — os outros 7 perfis: o 403 de antes, nomeando `configurar`; ADMINISTRADOR lê tudo — `4194c727`. `auditoriaAtosEGate`: GESTOR
+      403 → 200 (a regra mudou).
+- [x] **RN-359.05** — a tela de Auditoria com o filtro fixo para quem só lê o inventário; o `?entidade=` da URL vira o filtro inicial; botão
+      **Histórico** em Conferências — `4194c727`; rótulo da ação em `permissaoErro.js` — `a41903c2`.
+- [x] **RN-359.06** — `GET /setores-requisicao` sem `qtd_permissoes` para quem não é `isSystemAdmin || canConfigureAlmox` — `13a42673`
+      (`setoresContagemSoAdmin.api.test.js` 8/8).
+- [x] **RN-359.07** — `podeConfigurarModulo` (cliente) = `canConfigureModule` (servidor), comparadas em 16 usuários × 16 módulos; a barra de módulos
+      de Configurações usa a cópia — `76ba06f7` (`configurarModuloClienteServidor.api.test.js` 4/4).
+- [ ] **O item *Auditoria* do menu continua `adminOnly`** — de propósito (o menu é área do mandoxxdev); o Gestor entra pelo botão Histórico (B1775).
+- [ ] **A aba *Geral* de Configurações continua com `canAccessAdministrativoConfig`** — de propósito: decide também as Propostas (mandoxxdev);
+      **D (359)** 3 das novidades.

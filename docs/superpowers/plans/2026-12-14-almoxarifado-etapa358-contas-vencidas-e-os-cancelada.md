@@ -73,7 +73,7 @@ data_vencimento < hoje` (o hoje de Brasília, `diaLocal.hojeLocalISO`, Etapa 164
 - Rodadas de correção até verde: 0 (o vermelho de cada task era o esperado: 404 / selo antigo / `true` da cancelada).
 - Achados da revisão: 1 real (o manual), 0 ruído.
 - Paralelismo: nenhum (execução sequencial, pedido do André).
-- Defeito que escapou: preencher na etapa seguinte.
+- Defeito que escapou: 1 — o teste antigo `vencimentosFrotasFinanceiroNoDiaLocal` (RN-164.08) pedia `status=pendente` para a conta do dia 1 já vencida; a B1770 mudou o filtro e ele não estava entre os vizinhos rodados. Pego pelo `test:api` inteiro da verificação final da 359 e corrigido em `60fa8189` (pede `vencido`; `pendente` traz nada).
 
 ## Próxima tarefa detalhada — Etapa 359 (itens 3 a 5 da estimativa de 14/12)
 
