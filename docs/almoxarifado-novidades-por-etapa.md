@@ -24382,7 +24382,8 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   gravado com hora (só pela integração) conta pelo dia escrito nele. A data de emissão já impressa em PDFs enviados não é congelada (**B1057**).
   Nenhuma porta de permissão mudou; nenhum valor gravado antes mudou.
 - **(164) Os vencimentos de Frotas e do Financeiro, o que ficou de fora.** Os lembretes e a validade das propostas (**C410**); a situação
-  *vencido* na lista do Financeiro (**C411**); a revisão antiga que continua alertando (**C412**). O mês fora de 1 a 12 no painel do Financeiro
+  *vencido* na lista do Financeiro (**C411**); a revisão antiga que continua alertando (**C412** — **resolvida em 2026-12-14 na Etapa 356 da
+  Frota**, `dfafd27d`: vale só a revisão mais recente de cada veículo; decisão na B119 de `docs/frotas/novidades-por-etapa.md`). O mês fora de 1 a 12 no painel do Financeiro
   continua aceito como antes (o 13 dá um painel vazio). Uma data gravada com hora e fuso (só possível pela integração) é contada pelo dia que
   está escrito nela, no horário universal — como o banco a conta. O ano padrão do painel do Financeiro foi lido no código, não provado na
   virada do ano. O deslocamento do fuso é o de agora (sem horário de verão desde 2019). Nenhuma porta de permissão mudou; nenhum valor de

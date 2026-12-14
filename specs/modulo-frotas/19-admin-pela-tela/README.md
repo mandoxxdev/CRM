@@ -44,6 +44,20 @@ isso não se mexe pelo Frota.
 - `frotasPerfis.api.test.js` RN-F2.02/04 tratavam o admin do módulo (usuário 6) como `forcado`. Passa a `admin_modulo` (RN-F8.01);
   o teste muda **junto com a spec**, não antes.
 
+## Etapa 356 (2026-12-14) — o menu de quem deixa de ser administrador muda sem recarregar (C22)
+
+Plano: [`2026-12-14-frotas-etapa356-revisao-vigente-consumo-e-menu.md`](../../../docs/superpowers/plans/2026-12-14-frotas-etapa356-revisao-vigente-consumo-e-menu.md).
+
+- [x] **RN-356.05** toda resposta de `/api/frotas/*` depois do `frotaAuth` leva o cabeçalho `X-Frota-Perfil` (`getPerfilFromUser` de quem
+  pediu), exposto ao navegador (`Access-Control-Expose-Headers`) — inclusive o 403 do perfil — `62252d52`
+- [x] **RN-356.06** o interceptor de `services/api.js` dispara `frota:perfil-do-servidor`; o `Layout` (`useRenovarPerfilFrota`) chama
+  `refreshUser` quando o perfil diverge do menu, uma vez por perfil divergente; igual de novo zera a marca (B121) — `62252d52`
+- [x] Integração: tirar o administrador pela rota de Perfis (e pelo serviço) → o pedido seguinte da pessoa, pelo login real, já leva o
+  perfil novo no cabeçalho — `62252d52`
+
+Testes: `frotasEtapa356.api.test.js`, `client/src/services/apiPerfilFrota.test.js`, `FrotasMenuSemRecarregar.test.js`. Fica: o menu muda
+na resposta seguinte, não no instante (C32). *Até aqui esta spec não citava o C22; as novidades diziam "resolvido só para o Painel".*
+
 ## O que fica de fora
 
 - Trilha de quem deu/tirou administrador (B26 continua: o Frota não tem trilha).

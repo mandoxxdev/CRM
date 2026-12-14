@@ -20,8 +20,8 @@ Como o perfil é decidido:
   mesma marca, vista de duas telas.
 - Os outros recebem **Consulta** ou **Motorista** em **Frota → Perfis de acesso** (veja 3.8).
 - Quem tem acesso ao módulo Frota, não é administrador e não recebeu perfil nenhum é **Motorista**.
-- O perfil vale a partir do próximo clique da pessoa, sem ela sair e entrar de novo. O menu e os botões que ela vê se atualizam quando
-  ela recarrega a página, ou sozinhos quando ela abre o **Dashboard Frota** ou o **Meu painel** (eles percebem a mudança).
+- O perfil vale a partir do próximo clique da pessoa, sem ela sair e entrar de novo. O menu e os botões que ela vê se atualizam sozinhos
+  na resposta seguinte de qualquer tela do Frota (abrir outra tela, Atualizar, Salvar), sem recarregar a página.
 
 Para alguém usar o módulo, o administrador precisa dar a ele **acesso ao módulo Frota** na tela de usuários.
 
@@ -250,7 +250,9 @@ foto do formulário, para o cupom"* — isso saiu a pedido da empresa; a foto co
 
 Abaixo dos botões, **Meus registros** mostra as suas últimas 30 saídas/retornos/inspeções (tipo, placa, data, hora, km — ou horas,
 como "125 h", na máquina — e a etiqueta OK / PENDÊNCIA / INCOMPLETO) e os seus últimos 30 abastecimentos (placa, litros, data, km ou
-horas, valor). Cada registro (saída, retorno, inspeção) mostra as **miniaturas das fotos** dele; tocar numa abre a foto em outra aba.
+horas, valor e o **consumo**: *"Consumo: 10,00 km/L"* no carro, *"Consumo: 2,50 L/h"* na máquina por horímetro — a mesma conta e o
+mesmo número que o gestor vê na lista de Abastecimentos (3.6); o primeiro abastecimento de um veículo, sem anterior, não tem a linha de
+consumo). Cada registro (saída, retorno, inspeção) mostra as **miniaturas das fotos** dele; tocar numa abre a foto em outra aba.
 Para mandar uma foto que faltou (ou outra), toque **+ Foto** no registro (o botão some quando ele já tem 3); dá certo → *"Foto enviada"*; não dá → a
 mensagem do servidor ou *"Não foi possível enviar a foto. Confira a internet e tente de novo."*. Para tirar uma foto errada, toque
 **Remover foto** embaixo dela e confirme *"Remover esta foto?"* → *"Foto removida"* (sem internet: *"Não foi possível remover a foto.
@@ -363,10 +365,16 @@ Os alertas, do mais grave para o menos (aparecem até 15):
 |---|---|---|
 | Documento (IPVA, seguro…) | Documento **ativo** vencendo dentro do prazo de aviso dele (padrão 30 dias) ou vencido | crítico se vencido; alto até 7 dias; médio |
 | CNH | CNH de motorista ativo vencendo em até 30 dias, ou vencida | crítico se vencida; alto |
-| Manutenção | Próxima revisão em até 15 dias pela data, ou faltando 500 km ou menos pelo km. Na máquina por horímetro, a "próxima revisão (KM)" é lida em **horas** e comparada com o horímetro: avisa faltando 50 h ou menos | crítico se passou; médio |
+| Manutenção | Próxima revisão em até 15 dias pela data, ou faltando 500 km ou menos pelo km. Na máquina por horímetro, a "próxima revisão (KM)" é lida em **horas** e comparada com o horímetro: avisa faltando 50 h ou menos. Conta só a **revisão que vale** de cada veículo (veja abaixo) | crítico se passou; médio |
 | Multa pendente | Multa pendente vencendo em até 15 dias | alto |
 | **Checklist com pendência** | Saída, retorno ou inspeção com situação **PENDÊNCIA** que o gestor ainda **não tratou**, de veículo ativo (não importa a data do registro) | alto |
 | Consumo baixo | Média de km/L dos últimos 60 dias abaixo de 70% do consumo esperado do veículo. Só em km/L: a máquina por horímetro (L/h) não tem este alerta | médio |
+
+**A revisão que vale.** Cada veículo tem uma revisão que vale: entre as manutenções dele com próxima revisão (km ou data), a de **data
+mais recente**; no mesmo dia, a lançada por último. Uma manutenção **Planejada** só vale se o veículo não tem nenhuma feita (Em
+andamento ou Concluída) com próxima revisão — a revisão planejada com antecedência não tira o aviso da última feita. Manutenção sem
+próxima revisão (uma corretiva) não entra na conta. Registrada a revisão nova, a antiga sai do alerta **Manutenção** e do cartão
+**manutenção vencida** (que conta os veículos cuja revisão que vale já passou da data ou do km/horímetro).
 
 O alerta de checklist diz *"Checklist com pendência — (placa)"* e, embaixo, o que falhou e quem registrou — por exemplo
 *"Falha: Pneus e estepe · Ana Teste"*, ou *"1 avaria(s) · Ana Teste"* — e "Registrado em (data)". Ele **fica no painel até o gestor tratar** a pendência (veja 3.4, **Tratar a pendência**); excluir o
@@ -385,7 +393,7 @@ está como **Consulta**, esses botões (e o de aprovar viagem) não aparecem: a 
 | **Abastecimentos** | Mostra os lançados pelo portal e pelo escritório, com **Km/L** (na máquina, o consumo em litros por hora, ex.: "5,00 L/h"; se a linha tem km e horímetro, os dois: "10,50 km/L · 5,00 L/h"). Editar litros ou valor refaz o preço por litro. Para máquina por horímetro, use **Horímetro no abastecimento (máquina)** e deixe o KM vazio: a coluna KM mostra as horas ("125 h") e a linha fica sem km/L. O escritório pode lançar km menor que o do veículo (lançamento atrasado) sem pergunta. A coluna **Fotos** fica para os abastecimentos antigos que tiveram foto; o portal não pede mais foto no abastecimento |
 | **Viagens** | Saída/retorno, km, origem, destino, finalidade, **condutor**, status. A origem não se digita: o formulário mostra a linha fixa **Saindo de: GMP — (endereço da GMP, de Configurações → Empresa)** e a viagem grava "GMP". Viagem antiga que saiu de outro lugar mostra **Origem gravada: (o texto)** e o mantém ao salvar. **Condutor (funcionário)** é quem dirigiu um carro liberado para funcionários — opcional aqui (o escritório lança atrasado); o portal exige. O **Destino** é escolhido da **lista de destinos ativos** (cada opção mostra "Nome — Cidade/UF"), com **+ Novo destino** ao lado — o mesmo cadastro do portal, com endereço (2.3); se o nome já existe: *"Esse destino já estava cadastrado — selecionamos ele."*. É opcional. Viagem antiga com destino digitado (de antes da lista) mostra *"Destino gravado: (o texto). Escolha da lista só se quiser trocar."* e a primeira opção vira **Manter o destino gravado**; viagem cujo destino foi desativado depois mostra o nome gravado com "(desativado)" e salva normalmente. Se o destino escolhido for desativado por outra pessoa com o formulário aberto, o Salvar responde *"Destino não encontrado"*, a lista se atualiza e a escolha é limpa. A viagem guarda o **nome do destino na hora** em que foi escolhido: renomear o destino depois não renomeia a viagem: ao editá-la, a tela avisa *"Esta viagem guarda o nome da época: (nome antigo). O destino hoje se chama (nome novo); salvar não muda o nome gravado."*. O destino e o condutor **não se apagam** pela tela: escolha ou digite outro. O botão **Aprovar** (✓) aparece só em viagem **solicitada**. Para máquina por horímetro: **Horímetro saída (máquina)** e **Horímetro retorno (máquina)**; a coluna KM rodado mostra as horas usadas ("6,5 h"). A busca acha por destino, finalidade, placa e condutor |
 | **Destinos** | Os lugares de entrega e retirada que o motorista escolhe na Saída e o gestor escolhe na Viagem: **Nome**, **Endereço** (o formulário tem CEP com busca, rua, número, complemento, bairro, cidade e estado — as regras estão em 2.3; a coluna mostra o endereço montado), **Cadastrado por** (quem criou — o motorista, pelo "+ Novo destino", ou o gestor aqui), **Status**. **Excluir** não apaga: **desativa** (some da lista do motorista; as viagens antigas guardam o nome). Para ver e reativar os desativados, **Mostrar: Todos** e Editar → Status **Ativo**. Destino cadastrado antes de existir o endereço completo abre com a nota *"Endereço antigo: (o texto)"* acima dos campos vazios: dá para reativar ou renomear sem preencher nada; preenchendo qualquer campo do endereço, vale a regra inteira (rua, número, bairro, cidade e estado). Num destino que já tem endereço completo, apagar o complemento ou o CEP tira essa parte; apagar um obrigatório é recusado. Dois destinos ativos não podem ter o mesmo nome (maiúsculas e minúsculas não contam; acento conta): *"Destino já cadastrado"*. Se um motorista cadastrar de novo o nome de um destino desativado, nasce outro ativo — ao reativar o antigo o sistema recusa; fique com um |
-| **Checklist Diário** | Lista todos os registros (Data, Placa, **Tipo**: Saída/Retorno/Inspeção, Motorista, **KM**, **Situação**, Observações, **Fotos**). O **Novo Checklist** daqui é o formulário simples de 7 itens sim/não (pneus, óleo, luzes, freios, extintor, documentos, limpeza), sem avarias. Não edita. Na linha com **PENDÊNCIA**, o gestor tem **Tratar pendência** (veja abaixo) |
+| **Checklist Diário** | Lista todos os registros (Data, Placa, **Tipo**: Saída/Retorno/Inspeção, Motorista, **KM**, **Situação**, Observações, **Fotos**) — os do portal e os antigos do formulário simples de 7 itens. Não tem botão de criar: o registro novo é feito pelo **Portal do motorista** (o subtítulo diz *"Registros de saída, retorno e inspeção feitos pelo Portal do motorista"*). Não edita. Na linha com **PENDÊNCIA**, o gestor tem **Tratar pendência** (veja abaixo) |
 | **Multas**, **Documentos** | Só o gestor lança e altera |
 
 **A manutenção e o status do veículo.** O status do veículo acompanha as manutenções **em andamento**:
@@ -649,18 +657,16 @@ no Frota**, **O que isso permite** e **Motorista ligado** (o motorista cujo cada
   abre o módulo para ele. Usuários marcados como ocultos não aparecem na lista.
 - **Perfil não é vínculo.** Ser Motorista não liga a pessoa a um cadastro de motorista: isso se faz em **Motoristas** (3.2). Para registrar
   no portal ela precisa das duas coisas.
-- **Quando vale:** no próximo clique da pessoa. O menu e os botões dela se acertam quando ela recarrega a página, ou sozinhos quando ela
-  abre o **Dashboard Frota** ou o **Meu painel**. Numa outra tela do Frota já aberta, até lá, um botão que ela não pode mais usar responde
-  *"Sem permissão para esta operação"*.
+- **Quando vale:** no próximo clique da pessoa. O menu e os botões dela se acertam sozinhos na resposta seguinte de qualquer tela do
+  Frota (abrir outra tela do menu, Atualizar, Salvar), sem recarregar. Com a tela parada, o menu velho fica até ela clicar em algo; um
+  botão que ela não pode mais usar responde *"Sem permissão para esta operação"* — e essa resposta já acerta o menu.
 - **Marcar e desmarcar o administrador do módulo apaga o Consulta.** Se alguém que está como Consulta passa a administrar o módulo Frota
   (no cadastro de usuário) e depois deixa de administrar, volta ao padrão (Motorista). Confira esta tela depois de tirar um administrador.
   Pela tela do Frota isso não acontece: tirar o Administrador aqui **já grava** o perfil que você escolheu no lugar.
 - **Duas telas abertas ao mesmo tempo.** Se o administrador do sistema estava com o **cadastro de usuário** de uma pessoa aberto **antes**
   de você dar Administrador de Frota a ela aqui, e salvar o cadastro depois (mesmo sem mexer em módulo), o Administrador que você deu
-  **some** — a tela dele manda a lista de módulos que carregou. Dê de novo aqui. Quem **vira** Administrador vê o menu novo ao abrir o
-  Meu painel; quem **deixa** de ser vê o menu mudar sozinho ao abrir o **Painel** do Frota (a tela de entrada do módulo) ou tocar
-  **Atualizar** nele — se tinha aberto o Painel menos de 45 segundos antes, só no **Atualizar** ou na abertura seguinte. Nas outras telas do
-  gestor o menu antigo fica até abrir o Painel ou recarregar a página, mas os botões já não funcionam: *"Sem permissão para esta operação"*.
+  **some** — a tela dele manda a lista de módulos que carregou. Dê de novo aqui. Quem **vira** ou **deixa** de ser Administrador vê o menu mudar sozinho no clique seguinte numa
+  tela do Frota (veja "Quando vale").
 - O sistema guarda a data da última mudança de cada perfil, mas não quem mudou.
 
 ---

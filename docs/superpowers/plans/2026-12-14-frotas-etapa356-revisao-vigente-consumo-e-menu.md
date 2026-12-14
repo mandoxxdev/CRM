@@ -55,13 +55,64 @@
 
 ## Tasks (todas tronco, em ordem; sem paralelismo — execucao inline)
 
-- [ ] **T1 — C412 (servidor).** `REVISAO_VIGENTE_SQL` em `frotasService` no alerta e no cartao. Teste
-  `server/tests/api/frotasRevisaoVigente.api.test.js` (RN-356.01/02, pela rota e pelo servico).
-- [ ] **T2 — C5 (tela).** `semNovo: true` na config do Checklist; `FrotasEntityPage` nao mostra o botao. Teste de tela novo + o
-  `FrotasGestorEtapa1` invertido (motivo no comentario).
-- [ ] **T3 — D13 (servidor + tela).** `meusRegistros` com `comLitrosPorHora`; `MeusRegistros` com a linha de consumo. Testes de rota e tela.
-- [ ] **T4 — C22 (servidor + tela).** Cabecalho no `frotaAuth`; interceptor; hook no `Layout`. Testes de rota (cabecalho no 200 e no 403) e
-  de tela (evento → `refreshUser` uma vez).
-- [ ] **T5 — integracao.** No arquivo da T4: a rota real de Perfis tira o administrador → o pedido seguinte da pessoa leva `CONSULTA` no
-  cabecalho (servidor), e a tela com o evento renova (tela).
-- [ ] **T6 — fechamento** (novidades da Frota, spec, mapa, guia, manual, plano).
+- [x] **T1 — C412 (servidor).** `dfafd27d` — `REVISAO_VIGENTE_SQL` em `frotasService` no alerta e no cartao. Teste
+  `server/tests/api/frotasRevisaoVigente.api.test.js` **5/5** (RN-356.01/02, pela rota e pelo servico). Vermelho antes do conserto (2 de 5
+  caiam: os outros 3 sao controles que ja valiam). Sabotagens (perl, ancora contada = 1, copia no scratchpad, md5 `d453c428…` restaurado):
+  sem o filtro no alerta (3 caem), no cartao (cai em *"o cartao tambem deixa de contar"*), sem a regra da planejada (so RN-356.02), sem a
+  data na ordem (so o do lancamento atrasado). A 1a tentativa da sabotagem do alerta abortou com ancora = 9 (grep -F com quebra de linha
+  conta linha a linha); refeita com contagem por perl.
+- [x] **T2 — C5 (tela).** `513fbe8e` — `semNovo: true` na config do Checklist (e o subtitulo novo); `FrotasEntityPage` nao mostra o botao.
+  `FrotasEtapa356.test.js` (RN-356.03, com a metade positiva *Novo Abastecimento*) e o `FrotasGestorEtapa1` invertido (motivo no
+  comentario). Sabotagem (botao de volta) derruba os dois.
+- [x] **T3 — D13 (servidor + tela).** `826ca7d0` — `meusRegistros` com `comLitrosPorHora`; `MeusRegistros` com a linha de consumo
+  (`fmtConsumo` do gestor). Testes `frotasEtapa356.api` (compara com a lista do gestor) e `FrotasEtapa356` (tela). Sabotagens: sem
+  `comLitrosPorHora` (cai RN-356.04 do servidor), sem a linha na tela (cai RN-356.04 da tela). O teste de tela travou na 1a rodada por
+  causa do mock: `refreshUser: jest.fn()` novo a cada render recarregava o portal em laco (`carregar` depende dele) — mock estavel.
+- [x] **T4 — C22 (servidor + tela).** `62252d52` — `cabecalhoDoPerfil` no `frotaAuth`; `utils/perfilFrotaDoServidor.js` no interceptor;
+  `useRenovarPerfilFrota` no `Layout`. Testes `frotasEtapa356.api`, `services/apiPerfilFrota.test.js` (interceptor real) e
+  `FrotasMenuSemRecarregar.test.js` (Layout real). Sabotagens: sem o passo no `frotaAuth` (RN-356.05 e T5), sem o expose (so *"exposto ao
+  navegador"*), sem o aviso no sucesso, no erro, sem o hook no `Layout` (os 2), sem a guarda de laco, sem zerar a marca — cada uma derrubou
+  o cenario dela.
+- [x] **T5 — integracao.** `62252d52` — `frotasEtapa356.api`: pela rota real de Perfis e pelo servico (`definirPerfil`), o pedido seguinte
+  pelo **login real** (`comLoginReal`) leva o perfil novo no cabecalho; a tela (`FrotasMenuSemRecarregar`) renova com o evento.
+- [x] **T6 — fechamento** (novidades da Frota B118–B121, C32, E37; specs 13 e 19; mapa; guia; manual; C412 marcada resolvida no
+  documento do almoxarifado).
+
+## Divergencias do plano
+
+- Nenhuma de regra. A Fase 0 achou que "Novo Checklist" nao e menu nem rota (e botao de criar): a pergunta "a rota continua acessivel
+  pelo endereco" virou "a rota da API continua" (B118).
+- Sem Fase 2/Fase 5 por agente fresco (pedido do Andre: execucao e revisoes proprias). Revisao propria do diff: nenhum achado reproduzido.
+
+## Retro (4 numeros)
+
+- Rodadas de correcao ate verde: 1 (o mock instavel do teste de tela).
+- Achados de revisao: nenhuma revisao por agente fresco; revisao propria sem achado.
+- Paralelismo: nenhum.
+- Defeito que escapou (da 328): nenhum medido.
+
+## Verificacao
+
+Antes dos commits, cada um sozinho: os **37** arquivos de Frota de `server/tests/api` (`frotas*.api.test.js` + `vencimentosFrotasFinanceiroNoDiaLocal`),
+laco com o codigo de saida: **37/37 OK**. Tela: `src/components/frotas`, `src/components/Layout`, `src/services/api`,
+`src/context/AuthContext`, `src/components/Etapa164`: **37 suites / 375 testes**, 0 falhas. As suites completas (`test:api`,
+`test:almoxarifado`, tela inteira, build) rodam no fim da Etapa 357 (verificacao final das duas etapas) — registrado la.
+
+## Proxima tarefa detalhada — Etapa 357
+
+Os itens 5 e 6 da estimativa de 14/12 (`docs/estimativas/2026-12/estimativa_2026-12-14_frota-revisao-km-consumo-menu.md`):
+
+- **B36/D10 — km menor nas telas do gestor.** A regua ja existe no portal: `portalService.conferirMenorQueAtual(veiculo, medicao, leitura,
+  confirmar)` → 409 `KM_MENOR_QUE_ATUAL` / `HORIMETRO_MENOR_QUE_ATUAL` com *"KM menor que o atual do veículo (1.800 km). Confira o hodômetro
+  antes de salvar."*; `confirmar_km_menor: true` grava. As rotas do gestor sao as do `crudRoutes` (`createFn(db, req.user, req.body)`): o
+  portal chama `frotasService.createAbastecimento` depois da regua dele — por isso a pergunta do gestor NAO pode ser incondicional no
+  servico (o portal pagaria duas vezes). Caminho: 4o argumento `opcoes` nos tres `create*` (abastecimento, manutencao, viagem), passado
+  so pelas rotas (`opts.createOpcoes`). So no CRIAR (PUT nao pergunta). A viagem confere dentro da `naFilaDeViagens` (le o veiculo da hora).
+  **B37** (o motorista que chamar a rota do gestor nao passa pela pergunta) muda: a pergunta vale para quem chamar — o teste que a fixa
+  inverte. Tela: `FrotasEntityPage.handleSave` — 409 com esses `code` e sem `editing` mostra o aviso e **Confirmar mesmo assim**
+  (reenvia com `confirmar_km_menor: true`). Atencao: a tela antiga do checklist saiu (C5) — o `POST /checklists` fica sem a pergunta.
+- **D12 — consumo esperado da maquina (L/h).** Coluna nova `frotas_veiculos.consumo_lh_esperado` (`safeAlter`), campo no cadastro do
+  veiculo; alerta no `getAlertas` pelo L/h de `comLitrosPorHora` (o mesmo calculo da lista). Regra numa funcao so (limiar sugerido: menos
+  de 50% do esperado). Sem o numero, nenhum alerta. Atencao: o PUT do veiculo usa `data.x != null ? Number : current` (apagar o campo
+  manteria o numero) — o campo novo precisa aceitar `null` para apagar.
+

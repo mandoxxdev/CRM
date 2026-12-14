@@ -1,6 +1,10 @@
 # Módulo Frota — guia do que existe hoje
 
-> **Onde paramos:** **Etapa 328 — o portal do motorista com a lista de veículos atualizada — entregue em 2026-12-10** (`7adddbca`): tocar em
+> **Onde paramos:** **Etapa 356 — a revisão que vale, o "Novo Checklist" fora, o consumo em Meus registros e o menu sem recarregar —
+> entregue em 2026-12-14** (`dfafd27d`, `513fbe8e`, `826ca7d0`, `62252d52`): a revisão antiga para de alertar quando o veículo tem uma
+> mais nova; a **Checklist Diário** não tem mais o botão **Novo Checklist**; **Meus registros** mostra *"Consumo: 10,00 km/L"* (ou L/h);
+> o menu de quem deixa de ser administrador muda sem recarregar. Roteiro: "Roteiro de teste manual (Etapa 356…)". Próxima: **Etapa 357**
+> (km menor nas telas do gestor e consumo esperado da máquina). Antes: **Etapa 328 — o portal do motorista com a lista de veículos atualizada — entregue em 2026-12-10** (`7adddbca`): tocar em
 > **Saída** lê a lista de veículos de novo (e voltar para a tela com a Saída aberta também); o carro já escolhido que entrou em manutenção
 > sai da escolha com o aviso *"O veículo escolhido ficou indisponível…"*. Roteiro: "Roteiro de teste manual (Etapa 328…)". Antes: **Etapa 327 — o status da manutenção conferido ao salvar — entregue em 2026-12-10** (`c3cf0193`): a manutenção só aceita
 > **Planejada**, **Em andamento** e **Concluída**; a antiga gravada com outro texto continua abrindo e salvando, com o aviso *"Status gravado
@@ -76,7 +80,7 @@ botão grande e preenche o mesmo formulário do papel — e só vê o que é del
 | Botão **Retorno** (só com viagem aberta) | Formulário do papel; fecha a viagem e calcula o km rodado |
 | Botão **Inspeção** | Formulário do papel sem viagem (inspeção periódica) |
 | Botão **Abastecimento** | Veículo, KM (ou horímetro, na máquina), litros, valor, data, posto |
-| **Meus registros** | As últimas 30 saídas/retornos/inspeções (com a situação OK / PENDÊNCIA / INCOMPLETO) e os últimos 30 abastecimentos dele, com as **fotos** de cada um (**+ Foto** e **Remover foto**) |
+| **Meus registros** | As últimas 30 saídas/retornos/inspeções (com a situação OK / PENDÊNCIA / INCOMPLETO) e os últimos 30 abastecimentos dele, com as **fotos** de cada um (**+ Foto** e **Remover foto**) e, desde a Etapa 356, o **consumo** de cada abastecimento (*"Consumo: 10,00 km/L"* no carro, *"2,50 L/h"* na máquina — o mesmo número do gestor) |
 
 O formulário de Saída/Retorno/Inspeção tem: veículo (no Retorno é o da viagem), **KM atual** (na máquina por horímetro, **Horímetro
 atual**; embaixo, *"Último registrado neste veículo: …"*), data, horário, **combustível** (Vazio, ¼,
@@ -107,7 +111,7 @@ formulário, e na linha os botões **editar** (lápis) e **excluir** (lixeira). 
 | **Manutenções** | Preventiva ou corretiva, oficina, custo, peças, km, **próxima revisão**. "Em andamento" põe o veículo em manutenção | Sim |
 | **Viagens** | Saída e retorno, km (ou **horímetro**, na máquina), **origem** (a viagem nova já vem **GMP**), destino (texto), **condutor** (quem dirigiu o carro liberado para funcionários; opcional aqui), finalidade, setor, status. O botão **Aprovar** aparece só em viagem **solicitada** | Sim |
 | **Destinos** (Etapa 8) | A lista que o motorista escolhe na Saída: nome, endereço, quem cadastrou, status. **Excluir** desativa (as viagens antigas guardam o nome); **Mostrar: Todos** mostra os desativados para reativar | Sim |
-| **Checklist Diário** | Lista tudo o que o motorista registrou (colunas **Tipo**, **KM**, **Situação**) e o "Novo Checklist" antigo do gestor (7 itens). Na linha com **PENDÊNCIA**, **Tratar pendência** (o que foi feito, e a manutenção se houver); tratada, **PENDÊNCIA · tratada** e **Desfazer tratamento**. Coluna **Fotos** com **Remover foto** para o gestor | Sim. Não edita |
+| **Checklist Diário** | Lista tudo o que o motorista registrou (colunas **Tipo**, **KM**, **Situação**), inclusive os registros antigos do "Novo Checklist" do gestor — o botão **Novo Checklist** saiu na Etapa 356 (o registro novo é o do portal). Na linha com **PENDÊNCIA**, **Tratar pendência** (o que foi feito, e a manutenção se houver); tratada, **PENDÊNCIA · tratada** e **Desfazer tratamento**. Coluna **Fotos** com **Remover foto** para o gestor | Sim. Não edita |
 | **Multas** | Data, infração, valor, pontos, vencimento, pago/pendente/contestado | Sim |
 | **Documentos** | IPVA, licenciamento, seguro, CRLV, rastreador — com vencimento e "avisar X dias antes" | Sim |
 | **Relatórios** | Custo por veículo e consumo (km/L do carro, **litros por hora** da máquina) no **mesmo período** (uma data ou duas), com o período aplicado escrito, linha **Total**, **Imprimir** e **Exportar planilha** (mesmo período, com a aba **Multas**) | Sim |
@@ -120,6 +124,8 @@ formulário, e na linha os botões **editar** (lápis) e **excluir** (lixeira). 
 - Documento vencendo (no prazo configurado nele; padrão 30 dias).
 - CNH de motorista vencendo em até 30 dias.
 - Revisão chegando: até 15 dias pela data, ou faltando 500 km pelo km (na máquina por horímetro, faltando 50 horas pelo horímetro).
+  Desde a Etapa 356, só a **revisão mais recente** de cada veículo conta (a planejada não cala a última feita): registrada a revisão nova,
+  a antiga para de alertar — e sai do cartão **Manutenção vencida**.
 - Multa pendente vencendo em até 15 dias.
 - **Consumo baixo**: o km/L dos últimos 60 dias ficou abaixo de 70% do esperado para o veículo (só carro; a máquina não tem este aviso).
 - **Checklist com pendência**: saída, retorno ou inspeção com alguma **Falha** ou avaria que o gestor **ainda não tratou** (de veículo
@@ -137,7 +143,7 @@ formulário, e na linha os botões **editar** (lápis) e **excluir** (lixeira). 
 **Administrador de Frota**, **Consulta** e **Motorista** se dão em **Frota → Perfis de acesso** (só o administrador abre; desde a Etapa 8
 o Administrador também — antes só na tela de usuários, "administra o módulo Frota", que continua valendo e é a mesma marca). Superadmin
 e administrador do sistema não se mexem por ali. Quem não tem perfil escolhido entra como **Motorista**. Mudou o perfil de alguém? Vale
-no próximo clique dela; o menu dela muda quando ela recarrega a página. O motorista também **cadastra destinos** (pelo **+ Novo destino**
+no próximo clique dela; desde a Etapa 356 o menu dela também muda no próximo clique numa tela do Frota, sem recarregar. O motorista também **cadastra destinos** (pelo **+ Novo destino**
 da Saída).
 
 ## O que ainda atrapalha o uso real (em palavras simples)
@@ -558,10 +564,31 @@ motorista (outro navegador ou janela anônima), o motorista parado na tela inici
 
 **Não cobre:** com a Saída aberta e à vista, a lista não muda sozinha; Abastecimento e Inspeção usam a lista do painel.
 
+## Roteiro de teste manual (Etapa 356: a revisão que vale, o Novo Checklist, o consumo e o menu)
+
+Preparação: como administrador, o carro *REV0001* com **KM Atual** 12000, o carro *CON0001* e a máquina *MAQ0356* (Medição
+**Horímetro**, Horímetro Atual 100), um motorista ligado ao usuário da Ana, e um usuário Fabio como **Administrador de Frota** em
+**Perfis de acesso**.
+
+1. **Manutenções → Nova Manutenção** *REV0001*, data 01/06/2026, **Próx. revisão KM** 10000. **Dashboard Frota → Atualizar** →
+   *Manutenção — REV0001* nos alertas e **Manutenção vencida** 1.
+2. Outra para o *REV0001*, data 01/12/2026, próxima 20000. **Atualizar** → o alerta some e o cartão volta a 0.
+3. Uma terceira, data **01/05/2026**, próxima 10000 (lançamento atrasado) → **Atualizar** → continua sem alerta.
+4. **Checklist Diário** → sem o botão **Novo Checklist**; subtítulo *"Registros de saída, retorno e inspeção feitos pelo Portal do
+   motorista"*; os registros antigos continuam. **Abastecimentos** → **Novo Abastecimento** continua.
+5. Como a Ana, no portal: **Abastecimento** *CON0001* km 1000 com 30 L, e outro km 1400 com 40 L. **Meus registros** → o de 40 L mostra
+   *"Consumo: 10,00 km/L"*; o de 30 L, nenhuma linha de consumo.
+6. Gestor: **Abastecimentos → Novo** *MAQ0356*, **Horímetro** 100, 15 L. Ana: **Abastecimento** *MAQ0356*, 108 h, 20 L → **Meus
+   registros** mostra *"Consumo: 2,50 L/h"*.
+7. Fabio numa janela, em **Frota → Veículos** (o menu tem **Perfis de acesso**). O administrador, noutra, muda o Fabio para **Consulta**.
+   Fabio clica em **Abastecimentos** no menu, **sem recarregar** → o menu perde **Perfis de acesso**.
+
+**Não cobre:** o menu muda na resposta seguinte, não no instante (C32); a rota de criar checklist pela API continua.
+
 ## O que as Etapas 1 a 14 **não** cobrem
 
 - Saber **quem** mudou um perfil (não há trilha); lembrar o Consulta de quem foi administrador **pelo cadastro de usuário** e deixou de
-  ser; o menu de quem **deixa** de ser administrador muda ao abrir o **Painel** (ou no Atualizar dele); nas outras telas, só ao recarregar. *(Dizia: "Dar Administrador de Frota pela tela de
+  ser. *(Dizia também: "o menu de quem **deixa** de ser administrador muda ao abrir o **Painel**; nas outras telas, só ao recarregar" — resolvido na Etapa 356.)* *(Dizia: "Dar Administrador de Frota pela tela de
   Perfis" — resolvido na Etapa 8.)*
 - **Destinos:** acento conta como letra diferente ("Sao Paulo" e "São Paulo" cabem os dois); o formulário de **Viagens** do gestor
   continua com destino em texto; não há mapa nem coordenadas.
@@ -569,7 +596,7 @@ motorista (outro navegador ou janela anônima), o motorista parado na tela inici
   Inspeção.
 - A **seção 3** do formulário (imagem cortada), **desenho** clicável das avarias.
 - **Fotos:** saber **quem** removeu uma foto (não há trilha); remover pela janela de edição do lançamento (é pela coluna **Fotos**); a
-  foto é do registro, não de cada avaria; a tela antiga **Novo Checklist** e o formulário de abastecimento do gestor não enviam foto; a
+  foto é do registro, não de cada avaria; o formulário de abastecimento do gestor não envia foto (a tela antiga **Novo Checklist** saiu na Etapa 356); a
   planilha e os relatórios não levam foto. *(Dizia: "o gestor não remove uma foto sozinha na lista" — resolvido na Etapa 7.)*
 - A **pergunta do km menor nas telas do gestor**; o **alerta de consumo baixo** da máquina (só existe em km/L); apelido **V01/C01**.
 - O motorista **corrigir** o que lançou pelo portal (a correção é com o gestor).

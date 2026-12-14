@@ -99,6 +99,17 @@ Plano: [`2026-12-10-frotas-etapa328-portal-veiculos-atualizados.md`](../../../do
 Testes: `server/tests/api/frotasPortalVeiculosAtualizados.api.test.js` (2), `client/src/components/frotas/FrotasPortalVeiculosAtualizados.test.js`
 (4). Fora: a lista não muda sozinha com a Saída aberta e à vista; Abastecimento e Inspeção continuam com a lista do painel.
 
+## Etapa 356 (2026-12-14) — o consumo em Meus registros (D13)
+
+Plano: [`2026-12-14-frotas-etapa356-revisao-vigente-consumo-e-menu.md`](../../../docs/superpowers/plans/2026-12-14-frotas-etapa356-revisao-vigente-consumo-e-menu.md).
+
+- [x] **RN-356.04** `GET /api/frotas/portal/meus-registros`: cada abastecimento traz `consumo_medio` (km/L, o gravado) e
+  `consumo_litros_hora`/`horas_desde_anterior` (L/h, `comLitrosPorHora` — o anterior entre **todas** as linhas da máquina, inclusive as
+  do gestor); a tela mostra *"Consumo: 10,00 km/L"* / *"Consumo: 2,50 L/h"* pelo `fmtConsumo` do gestor; sem consumo, nada (B120) — `826ca7d0`
+
+Testes: `server/tests/api/frotasEtapa356.api.test.js` (RN-356.04 compara com a lista do gestor),
+`client/src/components/frotas/FrotasEtapa356.test.js`. *A lista "O que ficou de fora" não tinha o consumo; o D13 das novidades sim — resolvido.*
+
 ## O que ficou de fora, e por quê
 
 - **Seção 3 do formulário** ("Transmissão e itens específicos") — a imagem recebida está cortada no título; não há o que implementar

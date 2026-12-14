@@ -4,7 +4,9 @@
 > Para quem **usa** o sistema (sem número de etapa nem histórico), o documento é o
 > [`manual-do-sistema.md`](manual-do-sistema.md). Guia com roteiro de teste: [`README.md`](README.md).
 >
-> **Onde estamos:** **Etapa 328 (o portal do motorista lê a lista de veículos de novo ao abrir a Saída — D22) entregue** em 2026-12-10, na
+> **Onde estamos:** **Etapa 356 (a revisão antiga para de alertar, o "Novo Checklist" sai da tela, o consumo em Meus registros e o menu
+> sem recarregar — C412, C5, D13, C22) entregue** em 2026-12-14, na `main` (`dfafd27d` revisão, `513fbe8e` checklist, `826ca7d0` consumo,
+> `62252d52` menu, mais o fechamento) — B118–B121, C32, E37; C5, C22 e D13 resolvidos. Antes: **Etapa 328 (o portal do motorista lê a lista de veículos de novo ao abrir a Saída — D22) entregue** em 2026-12-10, na
 > `main` (`7adddbca` tela e testes, mais o fechamento) — B117; a D22 saiu das limitações. Antes: **Etapa 327 (o status da manutenção conferido ao salvar — D21) entregue** em 2026-12-10, na `main` (`c3cf0193`
 > servidor e tela, `4fa6079d` fechamento) — A10, B115–B116; a D21 saiu das limitações. A numeração passou a ser a única do projeto (a etapa
 > seguinte à 14 da Frota é a 327, depois da 326 do Almoxarifado). Antes: **Etapa 14 (concluir a manutenção libera o veículo) entregue** em 2026-12-01, na `main` (`4ae311f8` estimativa,
@@ -293,6 +295,10 @@ GROUP BY status;
 | B115 | 327 | **O status da manutenção só aceita `agendada`, `em_andamento` e `concluida`** (aparados) ao criar e ao trocar; outro → 400 *"Status da manutenção inválido. Use agendada (Planejada), em_andamento (Em andamento) ou concluida (Concluída)."*, nada gravado. **O igual ao gravado passa** (uma manutenção antiga com outro texto continua editável sem trocar o status); vazio no criar = Concluída, vazio na edição mantém o gravado | (a) recusar também o igual ao gravado; (b) converter os textos antigos no boot; (c) a mensagem só com os nomes da tela | (a) travaria corrigir o custo de uma manutenção antiga; (b) não se sabe o que cada texto queria dizer (A10 os acha); (c) a recusa só chega a quem chama a API direto, que manda o código — a frase traz o código e o nome. Reversível: uma função só |
 | B116 | 327 | **A tela mostra o status antigo fora da lista** como opção *"(texto) (fora da lista)"* com o aviso *"Status gravado fora da lista: "(texto)". Escolha Planejada, Em andamento ou Concluída; sem mexer, ele fica como está."*; escolher um da lista tira a opção antiga (para voltar, Cancelar) | (a) o select ficar em "Selecione..." (o de antes); (b) recusar abrir a edição | (a) escondia o valor real e parecia vazio; (b) travaria corrigir a linha. É o "aviso quando vier outro valor" da estimativa — a tela nunca manda outro valor, então o aviso é sobre o que **está gravado** |
 | B117 | 328 | **O portal relê a lista de veículos ao tocar em Saída e ao voltar para a aba com a Saída aberta**; o formulário abre na hora com a lista que havia e troca quando a nova chega (falha de rede: fica a de antes). Se o veículo já escolhido entrou em manutenção ou sumiu da lista, a escolha zera com *"O veículo escolhido ficou indisponível (entrou em manutenção ou já saiu com outro motorista). Escolha outro."* | (a) reler a cada X segundos; (b) segurar o formulário até a lista chegar; (c) só reler, sem zerar a escolha | (a) pedidos o dia todo no celular, sem ganho sobre "ao abrir" e "ao voltar"; (b) a rede do pátio é lenta e o servidor confere no Salvar de qualquer jeito; (c) o motorista preencheria os 12 itens para levar a recusa no fim. Reversível: só tela |
+| B118 | 356 | **C5: o botão "Novo Checklist" sai da tela Checklist Diário**; a rota da API (`POST /api/frotas/checklists`) **fica**. "Novo Checklist" não era item de menu nem endereço próprio — era o botão de criar da tela (uma janela). Os registros antigos continuam na lista, no Tratar pendência, nas Fotos e na planilha; o subtítulo diz *"Registros de saída, retorno e inspeção feitos pelo Portal do motorista"* | (a) trazer os 12 itens e as avarias para a tela do gestor; (b) apagar a rota da API | (a) duplicaria o portal, que já é o caminho completo; (b) irreversível para quem chama a API (e os testes da Etapa 1 a usam). Reversível: voltar o botão é tirar uma linha da configuração da tela |
+| B119 | 356 | **C412: vale a revisão mais recente de cada veículo** — a manutenção com próxima revisão (km ou data) de data maior; no empate, a lançada por último. **A planejada perde para a feita**: uma revisão cadastrada com antecedência (Planejada) não cala o alerta da última feita; sem nenhuma feita, vale a planejada mais recente. Manutenção sem próxima revisão (uma corretiva) não entra na conta. Vale para o alerta e para o cartão *Manutenção vencida* | (a) a última lançada (pelo número, sem olhar a data); (b) só as concluídas; (c) a planejada mais nova também vale | (a) o lançamento atrasado de uma revisão antiga voltaria a valer; (b) a revisão "Em andamento" (o carro está na oficina) não contaria; (c) o alerta sumiria antes de o carro ir à oficina. Reversível: uma expressão só no servidor |
+| B120 | 356 | **D13: o consumo de Meus registros é o mesmo cálculo da lista do gestor** — km/L o gravado; L/h calculado com o abastecimento anterior **da máquina**, mesmo que lançado por outro motorista ou pelo gestor; o formato também é o do gestor (*"Consumo: 10,00 km/L"*, *"2,50 L/h"*); sem consumo calculado (o primeiro abastecimento), a linha não aparece | (a) calcular só com os abastecimentos do próprio motorista; (b) mostrar *"Consumo: -"* | (a) daria um número diferente do que o gestor vê, para o mesmo abastecimento; (b) ruído no celular. Reversível: só leitura |
+| B121 | 356 | **C22: toda resposta do Frota leva o perfil que o servidor aplicou** (cabeçalho), e a tela renova o usuário quando ele diverge do menu — **uma vez por perfil diferente**, em qualquer tela do Frota, sem recarregar. O Painel e o portal continuam com a comparação deles | (a) pedir o perfil ao servidor a cada troca de tela; (b) pôr o perfil no corpo das respostas | (a) um pedido a mais por tela, e nada muda entre uma troca e outra; (b) as listas são vetores — mudaria o formato de todas. Reversível: um passo no servidor e um ouvinte na tela |
 | B44 | F3 (fechamento) | **Próxima etapa = relatórios fechados**: multas no período (A7), a máquina no relatório (horímetro e consumo em litros por hora) e a aba de multas na planilha | foto da avaria/cupom; seção 3 do formulário | deixa a feature 10 (Relatórios) 🟢 sem infraestrutura nova; foto exige anexo (guardar arquivo, tamanho, quem vê), que é etapa própria; a seção 3 depende da folha inteira |
 
 ### C — furos conhecidos em operação
@@ -310,7 +316,8 @@ GROUP BY status;
   (e quem tentar recebe *"Este veículo já está em uso (saída sem retorno)."*), e o motorista não consegue sair com outro carro
   (*"Você já tem uma saída sem retorno. Registre o retorno primeiro."*). O gestor resolve em **Frota → Viagens**: editar a viagem,
   pôr **KM retorno**, status **concluida**, salvar.
-- **C5 — a tela antiga "Novo Checklist" do gestor continua com os 7 itens sim/não e sem avarias.** Ela grava, aparece na lista e na
+- **C5 — RESOLVIDO na Etapa 356 (2026-12-14, `513fbe8e`).** O botão **Novo Checklist** saiu da tela **Checklist Diário** (B118); os
+  registros antigos continuam na lista e na planilha. *Dizia:* a tela antiga "Novo Checklist" do gestor continua com os 7 itens sim/não e sem avarias. Ela grava, aparece na lista e na
   planilha (com os 5 itens que têm par no papel), mas não tem os 12 itens nem avarias. O caminho completo é o portal.
 - **C6 — km menor que o atual passava calado (resolvido na Etapa 3, A8).** No portal, um km menor que o do veículo agora **para e
   pergunta**; o motorista confirma ou corrige. Nas telas do gestor continua sem pergunta (B36). Um km **confirmado** errado continua
@@ -325,7 +332,9 @@ GROUP BY status;
 - **C10 — superadmin com Consulta gravado de antes.** Um superadmin é administrador em tudo, então a tela não deixa mudar o perfil dele
   (409). Se um dia havia um Consulta gravado para ele, essa linha fica lá: quando ele deixar de ser superadmin, volta a ser Consulta, não
   Motorista.
-- **C11 — quem teve o perfil mudado vê o menu novo ao recarregar a página ou ao abrir o painel.** O servidor aplica o perfil novo no
+- **C11 — desde a Etapa 356 o menu se acerta na resposta seguinte de qualquer tela do Frota** (B121): tirar o Administrador, o Consulta
+  ou dar um perfil, a pessoa vê o menu novo assim que a tela dela fala com o servidor (abrir outra tela do Frota, Atualizar, Salvar),
+  sem recarregar. *Dizia:* quem teve o perfil mudado vê o menu novo ao recarregar a página ou ao abrir o painel. O servidor aplica o perfil novo no
   **próximo pedido** (sem sair e entrar de novo). O menu e os botões que ela vê se acertam quando ela **recarrega a página** (F5), ou
   sozinhos quando ela abre **Frota** (o **Dashboard Frota** e o **Meu painel** percebem a mudança e renovam a tela — Fase5-2). Numa outra
   tela do Frota que já estava aberta, até lá, um botão que ela não pode mais usar responde *"Sem permissão para esta operação"*.
@@ -357,7 +366,8 @@ GROUP BY status;
 - **C20 — para corrigir o texto de um tratamento**, use **Desfazer tratamento** e trate de novo (não há editar).
 - **C21 — a janela de fotos do gestor mostra o que a lista tinha quando ela abriu.** Se outra pessoa removeu uma foto nesse meio tempo, ela
   ainda aparece; ao tentar remover, *"Foto não encontrada"* e ela some da janela. A lista por trás só se atualiza ao **Fechar** (B75).
-- **C22 — RESOLVIDO em 2026-10-29 (`1b5d087d`) para o Painel:** o Painel do Frota devolve o perfil de quem abre e, se mudou, renova o menu
+- **C22 — RESOLVIDO na Etapa 356 (2026-12-14, `62252d52`) para todas as telas do Frota** (B121): qualquer resposta do Frota leva o
+  perfil do servidor e o menu renova sozinho, uma vez, quando ele mudou. Antes: **RESOLVIDO em 2026-10-29 (`1b5d087d`) para o Painel:** o Painel do Frota devolve o perfil de quem abre e, se mudou, renova o menu
   sozinho (ao abrir ou no Atualizar; com o Painel aberto há menos de 45 s, só no Atualizar). Nas outras telas do gestor continua o abaixo
   até abrir o Painel ou recarregar. *Dizia:* quem deixa de ser Administrador de Frota pela tela continua vendo o menu de administrador até recarregar a página. O servidor
   já recusa tudo no pedido seguinte (Perfis de acesso abre com *"Sem permissão para esta operação"*, salvar dá erro); só a tela demora a
@@ -393,6 +403,10 @@ GROUP BY status;
   aberto. Confira e salve de novo."* e não grava nada (B109). *Dizia:* salvar o cadastro do veículo ainda regrava o Status do formulário
   (achado da revisão da Etapa 11; já era assim antes). Uma manutenção **em andamento** lançada com o cadastro aberto põe o veículo em
   **manutencao**; salvar o cadastro (só trocando a cor) o volta a **ativo**.
+- **C32 — o menu muda na resposta seguinte, não no mesmo instante** (Etapa 356). Se a pessoa está com uma tela do Frota parada, o menu
+  velho fica até ela clicar em algo que fale com o servidor (outra tela do Frota, Atualizar, Salvar). Um item que ela não pode mais usar
+  responde *"Sem permissão para esta operação"* — e essa própria resposta já acerta o menu. Telas fora do Frota não acertam o menu do
+  Frota.
 
 ### D — limitações declaradas (cortes de escopo)
 
@@ -430,7 +444,9 @@ GROUP BY status;
 - **D11 — custo por veículo só com o km (resolvido na Etapa 4).** A coluna virou **KM / Horímetro** (*"125 h"* na máquina).
 - **D12 — sem alerta de consumo baixo da máquina.** O alerta compara km/L com o "consumo esperado (km/L)" do cadastro; não existe
   "consumo esperado em L/h". Pôr é um campo no cadastro e um ramo no alerta.
-- **D13 — "Meus registros" do motorista não mostra consumo** (nem km/L, nem L/h). Só o gestor e o Consulta veem consumo.
+- **D13 — RESOLVIDA na Etapa 356 (2026-12-14, `826ca7d0`).** Cada abastecimento de **Meus registros** mostra *"Consumo: 10,00 km/L"*
+  (carro) ou *"Consumo: 2,50 L/h"* (máquina), o mesmo número da lista do gestor (B120). *Dizia:* "Meus registros" do motorista não
+  mostra consumo (nem km/L, nem L/h). Só o gestor e o Consulta veem consumo.
 - **D14 — o gestor não removia uma foto pela lista (resolvido na Etapa 7).** *Dizia: "Remove o motorista, em Meus registros; ou o gestor
   exclui o lançamento inteiro"* — desde a Etapa 7 o gestor tem **Remover foto** na coluna **Fotos** de **Checklist Diário** e
   **Abastecimentos** (B74, B75). Continua fora: saber **quem** removeu (sem trilha).
@@ -552,6 +568,8 @@ GROUP BY status;
   servidor 12 + 4 (Fase 5) sabotagens, tela 5 — todas vermelhas no cenário que as nomeia.
 
 ---
+- **E37 — o roteiro da Etapa 356 (guia, "Roteiro de teste manual (Etapa 356…)") não foi clicado num navegador.** Foi escrito lendo o
+  código e as mensagens; os testes automáticos cobrem cada regra (servidor e tela), não o clique. Faça antes de apresentar.
 
 ## Etapa 1 — Portal do motorista (2026-10-23)
 
@@ -1598,6 +1616,60 @@ nada é gravado.
 - O **Abastecimento** e a **Inspeção** continuam com a lista do painel (a inspeção pode ser feita com o carro em manutenção; o
   abastecimento não confere manutenção).
 
+## Etapa 356 — A revisão que vale, o "Novo Checklist" fora, o consumo em Meus registros e o menu sem recarregar (2026-12-14)
+
+Quatro ajustes pequenos que o uso real pediu. Depois de registrar a revisão nova de um carro, o painel continuava acusando a revisão
+**antiga** como vencida, para sempre. A tela **Checklist Diário** ainda oferecia o formulário antigo de 7 itens, sem avarias, ao lado do
+registro completo do portal. O motorista não via quanto o carro fez por litro. E quem perdia o Administrador de Frota continuava com o
+menu de administrador até recarregar a página.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Registrada a revisão nova, a antiga continuava no painel como *Manutenção — placa* crítica, e contava no cartão *Manutenção vencida* | Vale só a revisão mais recente de cada veículo; a antiga para de alertar |
+| Uma revisão **Planejada** contava como as outras | A planejada não cala a última revisão feita |
+| **Checklist Diário** tinha o botão **Novo Checklist** (7 itens sim/não, sem avarias) | O botão saiu; o subtítulo diz *"Registros de saída, retorno e inspeção feitos pelo Portal do motorista"*; os registros antigos continuam |
+| **Meus registros** mostrava litros, km e valor do abastecimento | Mostra também *"Consumo: 10,00 km/L"* (carro) ou *"Consumo: 2,50 L/h"* (máquina) |
+| Quem deixava de ser administrador via o menu velho até recarregar (só o Painel e o portal acertavam) | O menu se acerta na resposta seguinte de qualquer tela do Frota |
+
+### As regras, com o cenário exato
+
+**Preparação.** Como administrador da Frota: o carro *REV0001* com **KM Atual** 12000; o carro *CON0001* e a máquina *MAQ0356*
+(Medição **Horímetro**, Horímetro Atual 100); um motorista ligado ao usuário da Ana; um segundo usuário (Fabio) marcado como
+**Administrador de Frota** em **Frota → Perfis de acesso**.
+
+**1. A revisão antiga para de alertar (RN-356.01).** Em **Frota → Manutenções**, **Nova Manutenção** para o *REV0001*: data 01/06/2026,
+**Próx. revisão KM** 10000, status Concluída. No **Dashboard Frota**, **Atualizar** → aparece *Manutenção — REV0001* entre os alertas, e
+o cartão **Manutenção vencida** conta 1. Lance outra para o *REV0001*: data 01/12/2026, **Próx. revisão KM** 20000. **Atualizar** → o
+alerta some e o cartão volta a 0 (a nova vale: faltam 8.000 km).
+
+**2. A data manda, não a ordem de lançamento (RN-356.01).** Lance agora uma terceira para o *REV0001* com data **01/05/2026** e
+**Próx. revisão KM** 10000 (um lançamento atrasado). **Atualizar** → nada alerta: a de dezembro continua valendo.
+
+**3. A planejada não cala a feita (RN-356.02).** Para outro carro com 12000 km, uma revisão **Concluída** de 01/06/2026 com próxima em
+10000 (alerta) e depois uma **Planejada** de 20/12/2026 com próxima em 20000 → o alerta da feita **continua**.
+
+**4. O "Novo Checklist" saiu (RN-356.03).** Abra **Frota → Checklist Diário** → não há botão **Novo Checklist**; o subtítulo é
+*"Registros de saída, retorno e inspeção feitos pelo Portal do motorista"*; os registros antigos (os da tela antiga também) continuam na
+lista, com **Tratar pendência** e **Fotos**. Abra **Abastecimentos** → o **Novo Abastecimento** continua.
+
+**5. O consumo em Meus registros (RN-356.04).** Como a Ana, no portal: dois **Abastecimentos** no *CON0001* (km 1000 com 30 L; km 1400 com
+40 L). Em **Meus registros** → o de 40 L mostra *"Consumo: 10,00 km/L"*; o primeiro não mostra linha de consumo. Na máquina: o gestor
+lança em **Abastecimentos** um com **Horímetro** 100 e 15 L; a Ana lança pelo portal um com 108 h e 20 L → *"Consumo: 2,50 L/h"* — o
+mesmo número da coluna **Km/L** da lista do gestor.
+
+**6. O menu sem recarregar (RN-356.05/06).** Fabio entra numa janela e abre **Frota → Veículos** (o menu dele tem **Perfis de acesso**).
+Noutra janela, o administrador muda o perfil do Fabio para **Consulta**. Fabio, **sem recarregar**, clica em **Abastecimentos** no menu →
+o menu perde **Perfis de acesso**. (Se ele clicar direto em **Perfis de acesso** antes, aparece *"Sem permissão para esta operação"* e o
+menu se acerta na mesma hora.)
+
+### O que esta etapa não cobre
+
+- O menu muda na resposta seguinte de uma tela do Frota, não no mesmo instante (C32).
+- A rota de criar checklist pela API continua (B118); só a tela saiu.
+- O alerta de consumo baixo da máquina (D12) e a pergunta do km menor nas telas do gestor (B36) — Etapa 357.
+
 ## Onde estamos e o que vem a seguir
 
 - **Feito:** Etapa 1 — portal do motorista (vínculo usuário ↔ motorista, escopo do motorista, km/L pela ordem do km, uma viagem em
@@ -1623,11 +1695,13 @@ nada é gravado.
   Etapa 14 (2026-12-01) — concluir ou excluir a manutenção em andamento libera o veículo; coluna Status nas Manutenções.
   Etapa 327 (2026-12-10) — o status da manutenção só aceita Planejada, Em andamento e Concluída; o antigo fora da lista aparece com aviso.
   Etapa 328 (2026-12-10) — o portal lê a lista de veículos de novo ao abrir a Saída e ao voltar para a tela.
+  Etapa 356 (2026-12-14) — a revisão antiga para de alertar (C412), o "Novo Checklist" sai da tela (C5), o consumo em Meus registros
+  (D13) e o menu sem recarregar (C22).
 - **O módulo está pronto para uso** (B72). O ciclo do motorista está fechado: registrar → foto → alerta → tratar → ele vê. Não há etapa
   grande nova planejada.
 - **Depende do André:** as placas, modelos e km dos 4 veículos da planilha (V01, V02, V03, C01) para o cadastro inicial; a folha inteira
   do formulário (seção 3); o consumo esperado da máquina em litros por hora, se quiser o alerta de consumo dela (D12).
-- **Backlog pequeno** (sem etapa própria): a pergunta do km menor nas telas do gestor (B36); a tela antiga "Novo Checklist" (C5 —
-  decisão do André). O D14 (remover foto pela lista) saiu daqui na Etapa 7. Detalhe no fim do plano
+- **Backlog pequeno** (sem etapa própria): a pergunta do km menor nas telas do gestor (B36) — Etapa 357. A tela antiga "Novo Checklist"
+  (C5) saiu na Etapa 356. O D14 (remover foto pela lista) saiu daqui na Etapa 7. Detalhe no fim do plano
   [`2026-10-28-frotas-etapa7-remover-foto-pela-lista.md`](../superpowers/plans/2026-10-28-frotas-etapa7-remover-foto-pela-lista.md).
 - **Antes de apresentar:** percorrer os roteiros do guia clicando (E2, E4, E9, E14, E16, E20) e rodar as consultas A1–A8 em produção.
