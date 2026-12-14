@@ -37,7 +37,8 @@ import './Almoxarifado.css';
 const FORM_VAZIO = {
   colaborador_id: '', material_id: '', quantidade: '1', tamanho: '', motivo: '', observacao: '', confirmacao_matricula: '',
 };
-const FILTROS_VAZIOS = { colaborador_id: '', material_id: '', de: '', ate: '' };
+// Etapa 363 (RN-363.04): + situacao (COM_O_COLABORADOR | DEVOLVIDA; vazia = todas).
+const FILTROS_VAZIOS = { colaborador_id: '', material_id: '', de: '', ate: '', situacao: '' };
 
 const rotuloColaborador = (c) => (c ? [c.nome, c.matricula].filter(Boolean).join(' — ') : '');
 // Na Nova entrega o seletor NAO mostra a matricula: e ela que o colaborador digita para confirmar (Fase 5).
@@ -445,9 +446,15 @@ const EpiAlmoxarifado = () => {
             </select>
             <input className="almox-input" type="date" aria-label="De" value={filtros.de} onChange={(e) => setFiltro('de', e.target.value)} />
             <input className="almox-input" type="date" aria-label="Até" value={filtros.ate} onChange={(e) => setFiltro('ate', e.target.value)} />
+            <select className="almox-select" aria-label="Filtrar por situação" value={filtros.situacao}
+              onChange={(e) => setFiltro('situacao', e.target.value)}>
+              <option value="">Todas as situações</option>
+              <option value="COM_O_COLABORADOR">Com o colaborador</option>
+              <option value="DEVOLVIDA">Devolvidas</option>
+            </select>
           </div>
           <div className="almox-table-container">
-            {loadingEntregas ? <SkeletonTable rows={5} columns={9} />
+            {loadingEntregas ? <SkeletonTable rows={5} columns={11} />
               : entregas.length === 0 ? (
                 <div className="almox-empty"><p>Nenhuma entrega de EPI encontrada</p></div>
               ) : (
@@ -455,7 +462,7 @@ const EpiAlmoxarifado = () => {
                   <thead>
                     <tr>
                       <th>Número</th><th>Data</th><th>Colaborador</th><th>EPI</th><th>CA</th><th>Qtd</th>
-                      <th>Tamanho</th><th>Motivo</th><th>Entregue por</th><th>Integridade</th>
+                      <th>Tamanho</th><th>Motivo</th><th>Entregue por</th><th>Devolvido em</th><th>Integridade</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -479,6 +486,8 @@ const EpiAlmoxarifado = () => {
                           <td>{e.tamanho || '—'}</td>
                           <td>{e.motivo ? rotuloMotivo(e.motivo) : '—'}</td>
                           <td>{e.entregue_por_nome || '—'}</td>
+                          {/* Etapa 363 (RN-363.04): o dia de Brasilia da devolucao (a mesma regua da data da entrega), ou o traco. */}
+                          <td>{diaDaEntrega(e.devolvido_em)}</td>
                           <td>
                             {selo && !selo.carregando ? (
                               <span className={`almox-badge almox-badge-${selo.ok ? 'ok' : 'critico'} almox-epi-selo`}>{selo.texto}</span>

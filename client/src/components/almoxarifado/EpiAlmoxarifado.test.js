@@ -781,3 +781,48 @@ describe('Devolucao de EPI (Etapa 362)', () => {
     expect(toast.error).toHaveBeenCalledWith(`A entrega ${base.numero} já foi devolvida em 14/12/2026`);
   });
 });
+
+/**
+ * Etapa 363 (RN-363.04, B1798, B1799) — a devolucao na lista Entregas: a coluna "Devolvido em" (o dia de Brasilia do instante gravado, ou "—")
+ * e o filtro "Situação", mandado como `situacao` (COM_O_COLABORADOR | DEVOLVIDA; "Todas" nao manda nada).
+ */
+describe('Devolucao na lista Entregas (Etapa 363)', () => {
+  const cabecalhos = () => [...container.querySelectorAll('.almox-epi-lista thead th')].map((th) => th.textContent.trim());
+  const celula = (linha, cab) => [...container.querySelectorAll('.almox-epi-lista tbody tr')][linha]
+    .querySelectorAll('td')[cabecalhos().indexOf(cab)];
+  async function abrirListaCom(entregas) {
+    api.get.mockImplementation((url) => {
+      if (url === '/almoxarifado/aux/colaboradores') return Promise.resolve({ data: COLABORADORES });
+      if (url === '/almoxarifado/materiais') return Promise.resolve({ data: MATERIAIS });
+      if (url === '/almoxarifado/epi/entregas') return Promise.resolve({ data: entregas });
+      return Promise.resolve({ data: [] });
+    });
+    await renderizar();
+    await clicar(botao('Entregas'));
+  }
+
+  test('[RN-363.04] coluna "Devolvido em" depois de "Entregue por": a devolvida no dia de Brasilia, a outra "—"', async () => {
+    await abrirListaCom([{ ...ENTREGAS[0], devolvido_em: '2026-11-25T01:30:00.000Z' }, { ...ENTREGAS[1], devolvido_em: null }]);
+    const cabs = cabecalhos();
+    expect(cabs.indexOf('Devolvido em')).toBe(cabs.indexOf('Entregue por') + 1);
+    expect(celula(0, 'Devolvido em').textContent).toBe('24/11/2026'); // 01:30Z de 25/11 = 22h30 de 24/11
+    expect(celula(1, 'Devolvido em').textContent).toBe('—');
+  });
+
+  test('[RN-363.04] filtro Situação: as tres opcoes; Devolvidas e Com o colaborador mandam situacao, Todas nao manda', async () => {
+    await abrirListaCom(ENTREGAS);
+    const sel = container.querySelector('select[aria-label="Filtrar por situação"]');
+    expect([...sel.querySelectorAll('option')].map((o) => o.textContent.trim()))
+      .toEqual(['Todas as situações', 'Com o colaborador', 'Devolvidas']);
+    const ultima = () => api.get.mock.calls.filter(([u]) => u === '/almoxarifado/epi/entregas').pop();
+    preencher(sel, 'DEVOLVIDA');
+    await esperarEfeitos();
+    expect(ultima()[1]).toEqual({ params: { situacao: 'DEVOLVIDA' } });
+    preencher(sel, 'COM_O_COLABORADOR');
+    await esperarEfeitos();
+    expect(ultima()[1]).toEqual({ params: { situacao: 'COM_O_COLABORADOR' } });
+    preencher(sel, '');
+    await esperarEfeitos();
+    expect(ultima()[1]).toEqual({ params: {} });
+  });
+});
