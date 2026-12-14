@@ -1,10 +1,13 @@
 # Módulo Frota — guia do que existe hoje
 
-> **Onde paramos:** **Etapa 356 — a revisão que vale, o "Novo Checklist" fora, o consumo em Meus registros e o menu sem recarregar —
+> **Onde paramos:** **Etapa 357 — o km menor pergunta também nas telas do escritório e o consumo esperado da máquina — entregue em
+> 2026-12-14** (`83078b2f`, `57eb42bf`, `ced43dbc`, `16e7d00b`): **Novo Abastecimento**, **Nova Viagem** e **Nova Manutenção** com km (ou
+> horímetro) menor que o atual mostram o aviso e o botão **Confirmar mesmo assim**; o cadastro do veículo tem **Consumo esperado (L/h,
+> máquina)** e o painel avisa *"Consumo baixo"* da máquina abaixo da metade do esperado. Roteiro: "Roteiro de teste manual (Etapa
+> 357…)". Antes: **Etapa 356 — a revisão que vale, o "Novo Checklist" fora, o consumo em Meus registros e o menu sem recarregar —
 > entregue em 2026-12-14** (`dfafd27d`, `513fbe8e`, `826ca7d0`, `62252d52`): a revisão antiga para de alertar quando o veículo tem uma
 > mais nova; a **Checklist Diário** não tem mais o botão **Novo Checklist**; **Meus registros** mostra *"Consumo: 10,00 km/L"* (ou L/h);
-> o menu de quem deixa de ser administrador muda sem recarregar. Roteiro: "Roteiro de teste manual (Etapa 356…)". Próxima: **Etapa 357**
-> (km menor nas telas do gestor e consumo esperado da máquina). Antes: **Etapa 328 — o portal do motorista com a lista de veículos atualizada — entregue em 2026-12-10** (`7adddbca`): tocar em
+> o menu de quem deixa de ser administrador muda sem recarregar. Roteiro: "Roteiro de teste manual (Etapa 356…)". Antes: **Etapa 328 — o portal do motorista com a lista de veículos atualizada — entregue em 2026-12-10** (`7adddbca`): tocar em
 > **Saída** lê a lista de veículos de novo (e voltar para a tela com a Saída aberta também); o carro já escolhido que entrou em manutenção
 > sai da escolha com o aviso *"O veículo escolhido ficou indisponível…"*. Roteiro: "Roteiro de teste manual (Etapa 328…)". Antes: **Etapa 327 — o status da manutenção conferido ao salvar — entregue em 2026-12-10** (`c3cf0193`): a manutenção só aceita
 > **Planejada**, **Em andamento** e **Concluída**; a antiga gravada com outro texto continua abrindo e salvando, com o aviso *"Status gravado
@@ -105,9 +108,9 @@ formulário, e na linha os botões **editar** (lápis) e **excluir** (lixeira). 
 | Tela | Para que serve | Funciona? |
 |---|---|---|
 | **Dashboard Frota** | 9 cartões, lista de alertas (inclui **Checklist com pendência**), custos por categoria, últimos abastecimentos. Botão **Exportar planilha** | Sim |
-| **Veículos** | Placa, marca, modelo, ano, tipo, **km** ou **horímetro**, combustível, setor, centro de custo, condutor responsável, **Liberado para funcionários** (o carro do setor: a Saída do portal passa a pedir quem vai dirigir; a coluna Condutor mostra "Funcionários"), chassi, RENAVAM | Sim |
+| **Veículos** | Placa, marca, modelo, ano, tipo, **km** ou **horímetro**, combustível, **consumo esperado** (km/L no carro; desde a Etapa 357, **L/h na máquina**), setor, centro de custo, condutor responsável, **Liberado para funcionários** (o carro do setor: a Saída do portal passa a pedir quem vai dirigir; a coluna Condutor mostra "Funcionários"), chassi, RENAVAM | Sim |
 | **Motoristas** | Nome, CPF, CNH, telefone, e-mail, setor e **Usuário de acesso (portal do motorista)** | Sim |
-| **Abastecimentos** | Veículo, motorista, data, litros, valor, km (ou **horímetro**, na máquina), combustível, posto. O sistema sobe o km (ou o horímetro) do veículo e calcula o **km por litro** (carro) ou os **litros por hora** (máquina). Coluna **Fotos** (cupom) com **Remover foto** para o gestor | Sim |
+| **Abastecimentos** | Veículo, motorista, data, litros, valor, km (ou **horímetro**, na máquina), combustível, posto. O sistema sobe o km (ou o horímetro) do veículo e calcula o **km por litro** (carro) ou os **litros por hora** (máquina). Desde a Etapa 357, km (ou horímetro) **menor que o atual** pergunta antes de gravar (**Confirmar mesmo assim**), como no portal; editar não pergunta. Coluna **Fotos** (cupom) com **Remover foto** para o gestor | Sim |
 | **Manutenções** | Preventiva ou corretiva, oficina, custo, peças, km, **próxima revisão**. "Em andamento" põe o veículo em manutenção | Sim |
 | **Viagens** | Saída e retorno, km (ou **horímetro**, na máquina), **origem** (a viagem nova já vem **GMP**), destino (texto), **condutor** (quem dirigiu o carro liberado para funcionários; opcional aqui), finalidade, setor, status. O botão **Aprovar** aparece só em viagem **solicitada** | Sim |
 | **Destinos** (Etapa 8) | A lista que o motorista escolhe na Saída: nome, endereço, quem cadastrou, status. **Excluir** desativa (as viagens antigas guardam o nome); **Mostrar: Todos** mostra os desativados para reativar | Sim |
@@ -127,7 +130,9 @@ formulário, e na linha os botões **editar** (lápis) e **excluir** (lixeira). 
   Desde a Etapa 356, só a **revisão mais recente** de cada veículo conta (a planejada não cala a última feita): registrada a revisão nova,
   a antiga para de alertar — e sai do cartão **Manutenção vencida**.
 - Multa pendente vencendo em até 15 dias.
-- **Consumo baixo**: o km/L dos últimos 60 dias ficou abaixo de 70% do esperado para o veículo (só carro; a máquina não tem este aviso).
+- **Consumo baixo**: o km/L dos últimos 60 dias ficou abaixo de 70% do esperado para o veículo (carro). Desde a Etapa 357, também a
+  **máquina** com **Consumo esperado (L/h)** preenchido: cada abastecimento dos últimos 60 dias com litros por hora **abaixo da metade** do
+  esperado aparece como *"Consumo baixo — PLACA"*, *"Abastecimento de DD/MM/AAAA: 1,60 L/h (esperado 4,00 L/h)"*. Sem o esperado, nada.
 - **Checklist com pendência**: saída, retorno ou inspeção com alguma **Falha** ou avaria que o gestor **ainda não tratou** (de veículo
   ativo). Mostra o que falhou, quem registrou e "Registrado em DD/MM/AAAA"; o gestor tem o botão **Tratar pendência** ali mesmo. *Até a
   Etapa 5 dizia "nos últimos 7 dias" — o alerta sumia sozinho; desde a Etapa 6 fica até ser tratado.*
@@ -585,6 +590,27 @@ Preparação: como administrador, o carro *REV0001* com **KM Atual** 12000, o ca
 
 **Não cobre:** o menu muda na resposta seguinte, não no instante (C32); a rota de criar checklist pela API continua.
 
+## Roteiro de teste manual (Etapa 357: o km menor no escritório e o consumo da máquina)
+
+Preparação: como administrador, o carro *KMG0001* com **KM Atual** 1800, a máquina *MAQ0357* (Medição **Horímetro**, Horímetro Atual
+125) e um motorista ligado à Ana.
+
+1. **Frota → Abastecimentos → Novo Abastecimento**: *KMG0001*, 10 L, **KM** 900, **Salvar** → o formulário fica aberto com *"KM menor que
+   o atual do veículo (1.800 km). Confira o hodômetro antes de salvar."* e o botão **Confirmar mesmo assim**. Nada aparece na lista ainda.
+2. Troque os litros para 12 → o aviso some. **Salvar** → o aviso volta. **Confirmar mesmo assim** → *"Registro criado"*; o carro segue
+   com 1800 km.
+3. **Novo Abastecimento** da *MAQ0357* com **Horímetro** 100 → *"Horímetro menor que o atual do veículo (125 h)…"*.
+4. **Viagens → Nova Viagem** do *KMG0001*, **Concluída**, KM saída 1500, KM retorno 1900 → grava sem pergunta. Outra só com KM saída
+   1000 → pergunta. **Manutenções → Nova Manutenção** com KM 1000 → pergunta.
+5. Abra (lápis) um abastecimento e troque o KM para 1700 → salva sem pergunta.
+6. **Veículos**, lápis da *MAQ0357*: **Consumo esperado (L/h, máquina)** 4 (aceita 4,5 também) → salva.
+7. Gestor: abastecimento da *MAQ0357* com **Horímetro** 125 e 30 L. Ana, no portal: **Abastecimento** da *MAQ0357*, 135 h, 8 L. Gestor:
+   um atrasado com 130 h e 12 L (pergunta → **Confirmar mesmo assim**). **Dashboard Frota → Atualizar** → *"Consumo baixo — MAQ0357"*,
+   *"Abastecimento de …: 1,60 L/h (esperado 4,00 L/h)"*; o de 130 h (2,40 L/h) não aparece.
+8. Apague o **Consumo esperado (L/h, máquina)** e salve → **Atualizar** no painel → o alerta some.
+
+**Não cobre:** editar uma linha continua gravando qualquer km (C33); consumo **acima** do esperado na máquina não avisa (C34).
+
 ## O que as Etapas 1 a 14 **não** cobrem
 
 - Saber **quem** mudou um perfil (não há trilha); lembrar o Consulta de quem foi administrador **pelo cadastro de usuário** e deixou de
@@ -598,7 +624,8 @@ Preparação: como administrador, o carro *REV0001* com **KM Atual** 12000, o ca
 - **Fotos:** saber **quem** removeu uma foto (não há trilha); remover pela janela de edição do lançamento (é pela coluna **Fotos**); a
   foto é do registro, não de cada avaria; o formulário de abastecimento do gestor não envia foto (a tela antiga **Novo Checklist** saiu na Etapa 356); a
   planilha e os relatórios não levam foto. *(Dizia: "o gestor não remove uma foto sozinha na lista" — resolvido na Etapa 7.)*
-- A **pergunta do km menor nas telas do gestor**; o **alerta de consumo baixo** da máquina (só existe em km/L); apelido **V01/C01**.
+- A pergunta do km menor ao **editar** uma linha (ao criar, pergunta desde a Etapa 357); o consumo **acima** do esperado na máquina;
+  apelido **V01/C01**. *(Dizia: "a pergunta do km menor nas telas do gestor; o alerta de consumo baixo da máquina" — resolvidos na Etapa 357.)*
 - O motorista **corrigir** o que lançou pelo portal (a correção é com o gestor).
 - **Pendência:** tratar cada falha separadamente (o tratamento é do registro inteiro); histórico de tratamentos (fica só o último); avisar o
   motorista quando a pendência dele é tratada (ele vê em Meus registros).

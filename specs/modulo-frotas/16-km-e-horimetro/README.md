@@ -2,7 +2,8 @@
 
 > **Status:** 🟢 **entregue na Etapa 3** (2026-10-23); **Etapa 12** (2026-11-30, `34270890`, `693d7289`): o km das telas do gestor recusa
 > texto e negativo (E11); **Etapa 13** (2026-12-01, `f3f622ef`, `4b28a337`, `e72122c3`): salvar o cadastro não volta mais o Status
-> (C29). A Etapa 3 está na `main`, commits `64d85bf2` (plano) a `a7427207` (Fase 5) — ver a lista
+> (C29); **Etapa 357** (2026-12-14, `83078b2f`, `57eb42bf`): **as telas do gestor perguntam o km/horímetro menor ao criar** (B36/D10 —
+> ver a seção da Etapa 357 abaixo). A Etapa 3 está na `main`, commits `64d85bf2` (plano) a `a7427207` (Fase 5) — ver a lista
 > abaixo. Fecha os achados **A8** (km menor que o atual passava calado) e **A10** (máquina por horímetro gravava as horas no km) do
 > [mapa](../README.md), e de carona o **E5** (`role` "Admin" maiúsculo).
 >
@@ -91,20 +92,38 @@ O contrato do 409 `LEITURA_MUDOU` da Etapa 11 **cresceu**: `leituras_atuais` pas
 conferiam o objeto exato foram ajustados em `f3f622ef` e `4b28a337`). Fica de fora: concluir a manutenção não devolve o veículo a
 **ativo** (o gestor troca à mão — o de antes).
 
+## Etapa 357 — a pergunta do km menor nas telas do gestor (B36/D10) — checklist
+
+Plano: [`docs/superpowers/plans/2026-12-14-frotas-etapa357-km-menor-no-gestor-e-consumo-da-maquina.md`](../../../docs/superpowers/plans/2026-12-14-frotas-etapa357-km-menor-no-gestor-e-consumo-da-maquina.md).
+
+- [x] RN-357.01 — criar pela tela do gestor (Abastecimentos, Viagens, Manutenções) com leitura menor que a atual → 409 com o `code` e a
+  frase do portal; nada gravado. Na viagem vale a última leitura (retorno; senão saída), na manutenção o km da manutenção (B124) — `83078b2f`
+- [x] RN-357.02 — `confirmar_km_menor: true` grava (só o booleano) — `83078b2f`
+- [x] RN-357.03 — editar (PUT) não pergunta (B123) — `83078b2f`
+- [x] RN-357.04 — vale para quem chamar a rota do gestor, o motorista também; o portal continua perguntando uma vez só — `83078b2f`
+- [x] RN-357.05 — as recusas duras vêm antes (litros, retorno menor que a saída) — `83078b2f`
+- [x] RN-357.06 — tela: aviso no formulário novo com **Confirmar mesmo assim**; mexer no formulário desfaz a pergunta; outro 409 segue no
+  toast — `57eb42bf`
+- A régua (`conferirMenorQueAtual`) saiu do `portalService` para o `frotasService` — uma cópia só, a mesma frase nos dois lugares.
+- Testes antigos invertidos, com o motivo no comentário: RN-F3.13 e B37 em `frotasKmHorimetro.api.test.js`; as fixtures de
+  `frotasConsumoViagem`, `frotasExportacao`, `frotasKmDatasECep` e `frotasRelatorios` passam a confirmar o lançamento atrasado.
+
 ## Spec que estava errada
 
 - O mapa dizia, no A10, que `updateHorimetroVeiculoSeMaior` "não tem chamador" — era verdade; **deixou de ser** (`fc1328e0`).
 - O plano da Etapa 2 propunha que o retorno seguisse a medição do **veículo**. **Estava errado** (Fase 2, T-2): o gestor pode trocar a
   medição com a viagem aberta; o retorno segue a régua com que a **viagem** abriu.
 - O plano da Etapa 2 propunha a régua "nas telas do gestor (aviso com o mesmo confirmar)". **Não foi feito, por decisão** (B36/RN-F3.13):
-  o gestor lança atrasado e corrige o que o motorista errou; o PUT de uma linha antiga sempre teria km menor que o atual.
+  o gestor lança atrasado e corrige o que o motorista errou; o PUT de uma linha antiga sempre teria km menor que o atual. **Feito na
+  Etapa 357 só ao criar** (B122); o PUT continua sem pergunta (B123).
 - A letra **D4** ("o portal pede KM atual para qualquer veículo e grava como km") e a **C6** ("km menor passa calado") **deixaram de
   ser verdade**; a E5 também (resolvida).
 
 ## O que ficou de fora, e por quê
 
-- **Régua nas rotas do gestor** (B36, B37): o motorista que chamar `POST /api/frotas/abastecimentos` direto (não está no menu dele)
-  não passa pela pergunta — fixado em teste e declarado (D10).
+- ~~**Régua nas rotas do gestor** (B36, B37): o motorista que chamar `POST /api/frotas/abastecimentos` direto (não está no menu dele)
+  não passa pela pergunta — fixado em teste e declarado (D10).~~ **Feito na Etapa 357** ao criar (B122; o teste foi invertido). Editar
+  continua sem pergunta (C33).
 - **Consumo da máquina (litros por hora)**: a linha em horas fica sem km/L e sem consumo (D9).
 - **Relatório de custo por veículo** continua mostrando só o km (D11).
 - **O servidor não recusa km digitado em máquina** pelas telas do gestor (B39, C13).

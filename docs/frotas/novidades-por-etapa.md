@@ -4,7 +4,9 @@
 > Para quem **usa** o sistema (sem número de etapa nem histórico), o documento é o
 > [`manual-do-sistema.md`](manual-do-sistema.md). Guia com roteiro de teste: [`README.md`](README.md).
 >
-> **Onde estamos:** **Etapa 356 (a revisão antiga para de alertar, o "Novo Checklist" sai da tela, o consumo em Meus registros e o menu
+> **Onde estamos:** **Etapa 357 (o km menor pergunta também nas telas do escritório e o consumo esperado da máquina — B36/D10, D12)
+> entregue** em 2026-12-14, na `main` (`83078b2f` e `57eb42bf` a pergunta, `ced43dbc` e `16e7d00b` a máquina, mais o fechamento) —
+> B122–B126, C33–C34, E38–E39; D10 e D12 resolvidas. Antes: **Etapa 356 (a revisão antiga para de alertar, o "Novo Checklist" sai da tela, o consumo em Meus registros e o menu
 > sem recarregar — C412, C5, D13, C22) entregue** em 2026-12-14, na `main` (`dfafd27d` revisão, `513fbe8e` checklist, `826ca7d0` consumo,
 > `62252d52` menu, mais o fechamento) — B118–B121, C32, E37; C5, C22 e D13 resolvidos. Antes: **Etapa 328 (o portal do motorista lê a lista de veículos de novo ao abrir a Saída — D22) entregue** em 2026-12-10, na
 > `main` (`7adddbca` tela e testes, mais o fechamento) — B117; a D22 saiu das limitações. Antes: **Etapa 327 (o status da manutenção conferido ao salvar — D21) entregue** em 2026-12-10, na `main` (`c3cf0193`
@@ -214,8 +216,8 @@ GROUP BY status;
 | B33 | F2 (Fase 5) | Perfil gravado com valor **fora da lista** (ex.: `consulta` minúsculo, por SQL) lê como Motorista (só o que é dele) | tratar a caixa (`consulta` = `CONSULTA`) | tratar a caixa mudaria quem **ganha permissão**; ler como Motorista só fecha o que ele via sem poder. A tela mostra o valor como inválido e o gestor corrige com um clique |
 | B34 | F2 (fechamento) | **Próxima etapa = km e horímetro confiáveis no portal (A8 + A10)** | foto da avaria/cupom; multas no período (A7); seção 3 do formulário | com o portal no ar, km digitado errado entra calado na conta do consumo (A8) e numa máquina por horímetro o número vai para o km (A10) — estraga o dado desde o primeiro dia. Foto exige anexo, que o módulo não tem; a seção 3 depende da folha inteira; A7 é relatório |
 | B35 | F3 | O portal compara a leitura sempre com a **atual do veículo** (o maior número já registrado); lançamento atrasado (abastecimento de ontem) **pergunta** e o motorista confirma | comparar com o lançamento anterior **pela data**; ou só valer para lançamento de hoje | a régua pela data precisaria cruzar registros, viagens e abastecimentos e ainda erraria com o lançamento fora de ordem; a pergunta custa um toque e mostra o número do veículo. Mudar é uma função (`conferirMenorQueAtual`) |
-| B36 | F3 | As telas do **gestor** (abastecimento, manutenção, viagem, veículo) **não** perguntam | o mesmo aviso com "confirmar" no gestor | é o escritório quem lança atrasado e corrige o erro do motorista; editar uma linha antiga sempre teria km menor que o atual e perguntaria toda vez |
-| B37 | F3 (Fase 2) | O motorista que chamar as rotas do gestor direto (`POST /api/frotas/abastecimentos`) **não** passa pela pergunta — fixado em teste | aplicar a régua nessas rotas quando quem chama é Motorista | as telas do gestor não estão no menu dele; é qualidade de dado, não segurança (ele só grava em nome dele). Ver **D10** |
+| B36 | F3 | **DESFEITA na Etapa 357 (B122)** para abastecimento, manutenção e viagem ao criar. *Dizia:* As telas do **gestor** (abastecimento, manutenção, viagem, veículo) **não** perguntam | o mesmo aviso com "confirmar" no gestor | é o escritório quem lança atrasado e corrige o erro do motorista; editar uma linha antiga sempre teria km menor que o atual e perguntaria toda vez |
+| B37 | F3 (Fase 2) | **MUDOU na Etapa 357 (B122):** quem chamar a rota do gestor ao criar passa pela pergunta, o motorista também (o teste foi invertido). *Dizia:* O motorista que chamar as rotas do gestor direto (`POST /api/frotas/abastecimentos`) **não** passa pela pergunta — fixado em teste | aplicar a régua nessas rotas quando quem chama é Motorista | as telas do gestor não estão no menu dele; é qualidade de dado, não segurança (ele só grava em nome dele). Ver **D10** |
 | B38 | F3 (Fase 2) | Horímetro aceita número (com ponto decimal) ou texto numérico com ponto; **vírgula como texto** (`"1234,5"`) é recusada com *"Informe o horímetro atual"* | aceitar vírgula | o campo da tela é numérico (o celular manda ponto); aceitar vírgula só no horímetro deixaria o km diferente. B15 continua valendo para inteiros |
 | B39 | F3 (Fase 2) | Os formulários do gestor mostram **KM** e **Horímetro (máquina)** para qualquer veículo; o servidor **não** recusa km digitado numa máquina | esconder o km na máquina; recusar km em máquina | a tela genérica não muda de campo pelo veículo escolhido; recusar travaria o fechamento de viagens antigas gravadas em km. Ver **C13** |
 | B40 | F3 (Fase 2) | O alerta de revisão da máquina avisa **faltando 50 h** (o do carro, 500 km) | 500 h (a mesma régua do km) | 500 horas é quase meio ano de empilhadeira; 50 h fica perto da proporção dos 500 km do carro |
@@ -299,6 +301,11 @@ GROUP BY status;
 | B119 | 356 | **C412: vale a revisão mais recente de cada veículo** — a manutenção com próxima revisão (km ou data) de data maior; no empate, a lançada por último. **A planejada perde para a feita**: uma revisão cadastrada com antecedência (Planejada) não cala o alerta da última feita; sem nenhuma feita, vale a planejada mais recente. Manutenção sem próxima revisão (uma corretiva) não entra na conta. Vale para o alerta e para o cartão *Manutenção vencida* | (a) a última lançada (pelo número, sem olhar a data); (b) só as concluídas; (c) a planejada mais nova também vale | (a) o lançamento atrasado de uma revisão antiga voltaria a valer; (b) a revisão "Em andamento" (o carro está na oficina) não contaria; (c) o alerta sumiria antes de o carro ir à oficina. Reversível: uma expressão só no servidor |
 | B120 | 356 | **D13: o consumo de Meus registros é o mesmo cálculo da lista do gestor** — km/L o gravado; L/h calculado com o abastecimento anterior **da máquina**, mesmo que lançado por outro motorista ou pelo gestor; o formato também é o do gestor (*"Consumo: 10,00 km/L"*, *"2,50 L/h"*); sem consumo calculado (o primeiro abastecimento), a linha não aparece | (a) calcular só com os abastecimentos do próprio motorista; (b) mostrar *"Consumo: -"* | (a) daria um número diferente do que o gestor vê, para o mesmo abastecimento; (b) ruído no celular. Reversível: só leitura |
 | B121 | 356 | **C22: toda resposta do Frota leva o perfil que o servidor aplicou** (cabeçalho), e a tela renova o usuário quando ele diverge do menu — **uma vez por perfil diferente**, em qualquer tela do Frota, sem recarregar. O Painel e o portal continuam com a comparação deles | (a) pedir o perfil ao servidor a cada troca de tela; (b) pôr o perfil no corpo das respostas | (a) um pedido a mais por tela, e nada muda entre uma troca e outra; (b) as listas são vetores — mudaria o formato de todas. Reversível: um passo no servidor e um ouvinte na tela |
+| B122 | 357 | **B36 desfeita: as telas do gestor perguntam o km/horímetro menor ao CRIAR** (Abastecimentos, Viagens, Manutenções), com a mesma frase e o mesmo `code` do portal; **Confirmar mesmo assim** grava. Vale para quem chamar a rota do gestor, inclusive o motorista (a B37 também muda) | (a) manter sem pergunta (a B36 antiga); (b) perguntar só para o motorista | (a) um dígito errado do escritório passava calado para o km/L e para a revisão (pedido D10); (b) duas regras para a mesma tela. Reversível: uma opção por rota (`createOpcoes`) |
+| B123 | 357 | **Editar (PUT) não pergunta** | perguntar também ao editar | corrigir uma linha antiga sempre teria leitura menor que a atual e perguntaria toda vez — a razão da B36 antiga continua valendo para a edição |
+| B124 | 357 | **Na viagem vale a última leitura**: o km/horímetro do retorno, se veio; senão o da saída. Na manutenção, o km da manutenção (a **próxima revisão** é futura e não conta). No abastecimento, o km contra o km atual e o horímetro contra o horímetro atual, o km primeiro | conferir a saída e o retorno | uma viagem antiga concluída (saída 1500, retorno 1900, carro em 1800) é legítima e não deve perguntar; o que o carro "anda para trás" é a última leitura |
+| B125 | 357 | **D12: alerta "Consumo baixo — PLACA" quando o L/h de um abastecimento fica abaixo de 50% do esperado** — uma função só (`consumoMaquinaAbaixoDoEsperado`, limiar `LIMIAR_CONSUMO_MAQUINA = 0.5`), abastecimentos dos últimos 60 dias (a janela do km/L), máquina ativa, severidade **médio**, um alerta por abastecimento. Sem o esperado, nada | (a) alertar também acima do esperado; (b) limiar de 70% ou 80%, como o km/L do carro; (c) um alerta só por máquina | (a) o pedido era o "muito abaixo" (horímetro ou litro digitado errado, combustível que não foi para a máquina); acima fica pendente; (b) o L/h da máquina varia muito com o serviço do dia — 50% só pega o absurdo; (c) mostra a data de cada um, como o alerta de km/L. Reversível: trocar uma constante |
+| B126 | 357 | **O campo numérico do cadastro aceita casa decimal** (`step="any"`) no **Consumo esperado (L/h)** e também no **Consumo esperado (km/L)** | só no campo novo | sem isso o navegador recusava *4,5* no campo número; o km/L tinha o mesmo defeito (8,5 km/L era barrado). Reversível: um atributo |
 | B44 | F3 (fechamento) | **Próxima etapa = relatórios fechados**: multas no período (A7), a máquina no relatório (horímetro e consumo em litros por hora) e a aba de multas na planilha | foto da avaria/cupom; seção 3 do formulário | deixa a feature 10 (Relatórios) 🟢 sem infraestrutura nova; foto exige anexo (guardar arquivo, tamanho, quem vê), que é etapa própria; a seção 3 depende da folha inteira |
 
 ### C — furos conhecidos em operação
@@ -320,7 +327,7 @@ GROUP BY status;
   registros antigos continuam na lista e na planilha. *Dizia:* a tela antiga "Novo Checklist" do gestor continua com os 7 itens sim/não e sem avarias. Ela grava, aparece na lista e na
   planilha (com os 5 itens que têm par no papel), mas não tem os 12 itens nem avarias. O caminho completo é o portal.
 - **C6 — km menor que o atual passava calado (resolvido na Etapa 3, A8).** No portal, um km menor que o do veículo agora **para e
-  pergunta**; o motorista confirma ou corrige. Nas telas do gestor continua sem pergunta (B36). Um km **confirmado** errado continua
+  pergunta**; o motorista confirma ou corrige. Desde a Etapa 357 as telas do gestor também perguntam ao criar (B122); editar não pergunta (B123). Um km **confirmado** errado continua
   entrando no km/L pela ordem do km.
 - **C7 — o motorista lia a lista de Documentos se digitasse o endereço (resolvido na Etapa 2).** Abrindo `/frota/documentos` à
   mão, ele via os documentos de todos os veículos, com valor. Agora a lista dele vem vazia (B32). Veículos continuam legíveis (sem dado
@@ -407,6 +414,10 @@ GROUP BY status;
   velho fica até ela clicar em algo que fale com o servidor (outra tela do Frota, Atualizar, Salvar). Um item que ela não pode mais usar
   responde *"Sem permissão para esta operação"* — e essa própria resposta já acerta o menu. Telas fora do Frota não acertam o menu do
   Frota.
+- **C33 — editar uma linha pelo gestor grava qualquer km, sem pergunta** (Etapa 357, B123). Corrigir um número antigo para outro
+  número errado passa calado, como antes. A pergunta é só ao criar.
+- **C34 — o alerta de consumo baixo da máquina só olha para baixo** (Etapa 357, B125). Um L/h muito **acima** do esperado (vazamento,
+  combustível desviado) não alerta. E só vale com o **Consumo esperado (L/h)** preenchido no cadastro: sem ele, nada.
 
 ### D — limitações declaradas (cortes de escopo)
 
@@ -439,11 +450,15 @@ GROUP BY status;
 - **D8 — sem registro de quem mudou o perfil** (B26): só a data da última mudança fica guardada.
 - **D9 — consumo da máquina (resolvido na Etapa 4, menos o alerta).** *Dizia: "o abastecimento em horas fica sem litros por hora; o
   relatório de consumo e o alerta de consumo baixo não olham a máquina"* — o litros por hora existe (lista, relatório, planilha); o
-  **alerta** continua sem a máquina (D12).
-- **D10 — a pergunta do km menor é só do portal** (B36, B37). As rotas e telas do gestor gravam qualquer km.
+  **alerta** da máquina veio na Etapa 357 (D12).
+- **D10 — RESOLVIDA na Etapa 357 (2026-12-14, `83078b2f` servidor, `57eb42bf` tela).** Criar abastecimento, viagem ou manutenção pela
+  tela do gestor com km/horímetro menor que o atual mostra o aviso e o **Confirmar mesmo assim** (B122). *Dizia:* a pergunta do km menor
+  é só do portal (B36, B37). As rotas e telas do gestor gravam qualquer km. Editar continua sem pergunta (C33).
 - **D11 — custo por veículo só com o km (resolvido na Etapa 4).** A coluna virou **KM / Horímetro** (*"125 h"* na máquina).
-- **D12 — sem alerta de consumo baixo da máquina.** O alerta compara km/L com o "consumo esperado (km/L)" do cadastro; não existe
-  "consumo esperado em L/h". Pôr é um campo no cadastro e um ramo no alerta.
+- **D12 — RESOLVIDA na Etapa 357 (2026-12-14, `ced43dbc` servidor, `16e7d00b` tela).** O cadastro do veículo tem **Consumo esperado
+  (L/h, máquina)**; com ele preenchido, o painel mostra *"Consumo baixo — PLACA"* para o abastecimento com L/h abaixo de 50% do
+  esperado (B125). *Dizia:* sem alerta de consumo baixo da máquina. O alerta compara km/L com o "consumo esperado (km/L)" do cadastro;
+  não existe "consumo esperado em L/h". Pôr é um campo no cadastro e um ramo no alerta.
 - **D13 — RESOLVIDA na Etapa 356 (2026-12-14, `826ca7d0`).** Cada abastecimento de **Meus registros** mostra *"Consumo: 10,00 km/L"*
   (carro) ou *"Consumo: 2,50 L/h"* (máquina), o mesmo número da lista do gestor (B120). *Dizia:* "Meus registros" do motorista não
   mostra consumo (nem km/L, nem L/h). Só o gestor e o Consulta veem consumo.
@@ -570,6 +585,10 @@ GROUP BY status;
 ---
 - **E37 — o roteiro da Etapa 356 (guia, "Roteiro de teste manual (Etapa 356…)") não foi clicado num navegador.** Foi escrito lendo o
   código e as mensagens; os testes automáticos cobrem cada regra (servidor e tela), não o clique. Faça antes de apresentar.
+- **E38 — o roteiro da Etapa 357 (guia, "Roteiro de teste manual (Etapa 357…)") não foi clicado num navegador.** Mesma razão da E37:
+  os testes cobrem cada regra pela rota e pela tela, não o clique.
+- **E39 — verificação final das Etapas 356 e 357:** ver a seção da Etapa 357 ("Verificação"). `test:validation`, `test:safealter` e
+  `test:sqlite` não foram rodados (as duas etapas só mexem no Frota e no menu).
 
 ## Etapa 1 — Portal do motorista (2026-10-23)
 
@@ -858,8 +877,8 @@ gravado era apagado sem aviso).
 
 ### O que esta etapa não cobre
 
-- **A pergunta nas telas do gestor** — o escritório lança atrasado e corrige o que o motorista errou; continua sem pergunta (B36).
-- **O motorista que chamar a rota do gestor direto** (ela não está no menu dele) não passa pela pergunta (B37, D10).
+- **A pergunta nas telas do gestor** — o escritório lança atrasado e corrige o que o motorista errou; continua sem pergunta (B36). *Desde a Etapa 357 o gestor pergunta ao criar (B122).*
+- **O motorista que chamar a rota do gestor direto** (ela não está no menu dele) não passa pela pergunta (B37, D10). *Desde a Etapa 357 passa (B122).*
 - **Consumo da máquina em litros por hora** (D9) e **horímetro no relatório de custo por veículo** (D11).
 - **Conferir se o número digitado no km de uma máquina é de horas** — o gestor tem os dois campos (B39, C13).
 - **Corrigir dados antigos** de máquina que já tinham horas no km (consulta **A4**).
@@ -928,7 +947,7 @@ maiúscula) recebe *"Status de pagamento inválido"* — antes era gravado e som
 
 ### O que esta etapa não cobre
 
-- **Alerta de consumo baixo da máquina** — continua só em km/L; não há "consumo esperado em L/h" no cadastro (D12).
+- **Alerta de consumo baixo da máquina** — continua só em km/L; não há "consumo esperado em L/h" no cadastro (D12). *Veio na Etapa 357.*
 - **Consumo em "Meus registros" do motorista** — a tela dele não mostra consumo (D13).
 - **Período com data digitada à mão fora do formato** — a tela só manda datas do calendário; uma data torta por chamada direta compara
   como texto (E15).
@@ -1668,7 +1687,69 @@ menu se acerta na mesma hora.)
 
 - O menu muda na resposta seguinte de uma tela do Frota, não no mesmo instante (C32).
 - A rota de criar checklist pela API continua (B118); só a tela saiu.
-- O alerta de consumo baixo da máquina (D12) e a pergunta do km menor nas telas do gestor (B36) — Etapa 357.
+- O alerta de consumo baixo da máquina (D12) e a pergunta do km menor nas telas do gestor (B36) — feitos na Etapa 357.
+
+## Etapa 357 — O km menor pergunta também nas telas do escritório, e o consumo esperado da máquina (2026-12-14)
+
+Dois buracos de dado que o uso pediu. No portal, um km menor que o do carro já parava e perguntava; pelo escritório, o mesmo número
+errado entrava calado e bagunçava o km/L e a revisão. E a máquina mostrava os litros por hora de cada abastecimento, mas não havia com o
+que comparar: um horímetro digitado errado passava sem aviso.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| **Novo Abastecimento**, **Nova Viagem** e **Nova Manutenção** gravavam qualquer km/horímetro, mesmo menor que o atual do veículo | Aparece o aviso *"KM menor que o atual do veículo (1.800 km). Confira o hodômetro antes de salvar."* com o botão **Confirmar mesmo assim** |
+| Só o portal perguntava | O portal e o escritório perguntam com a mesma frase; **editar** uma linha continua sem pergunta |
+| O cadastro do veículo tinha só o **Consumo esperado (km/L)**, e o campo recusava casa decimal (8,5) | Tem também **Consumo esperado (L/h, máquina)**; os dois aceitam decimal |
+| Consumo baixo só alertava no carro (km/L) | A máquina com o esperado preenchido alerta *"Consumo baixo — PLACA"* quando um abastecimento fica abaixo da metade do esperado |
+
+### As regras, com o cenário exato
+
+**Preparação.** Como administrador da Frota: o carro *KMG0001* com **KM Atual** 1800; a máquina *MAQ0357* (Medição **Horímetro**,
+Horímetro Atual 125); um motorista ligado ao usuário da Ana.
+
+**1. O escritório lança um km menor (RN-357.01/02/06).** **Frota → Abastecimentos → Novo Abastecimento**: *KMG0001*, 10 L, **KM** 900,
+**Salvar** → o formulário continua aberto com o aviso *"KM menor que o atual do veículo (1.800 km). Confira o hodômetro antes de
+salvar."* e o botão **Confirmar mesmo assim**; nada foi gravado. Clique em **Confirmar mesmo assim** → *Registro criado*; o carro
+continua com 1800 km.
+
+**2. Mexer no formulário desfaz a pergunta.** Repita o passo 1 até o aviso; troque os litros para 12 → o aviso some; **Salvar** pergunta
+de novo.
+
+**3. A máquina pergunta pelo horímetro.** **Novo Abastecimento** para a *MAQ0357* com **Horímetro** 100 → *"Horímetro menor que o atual
+do veículo (125 h). Confira o painel antes de salvar."*
+
+**4. Viagem e manutenção (RN-357.01, B124).** **Nova Viagem** do *KMG0001*, status **Concluída**, KM saída 1500 e KM retorno 1900 →
+grava sem pergunta (vale o retorno). **Nova Viagem** só com KM saída 1000 → pergunta. **Nova Manutenção** com **KM** 1000 → pergunta;
+com **Próx. revisão KM** baixo e sem KM → não pergunta.
+
+**5. Editar não pergunta (RN-357.03).** Abra um abastecimento da lista, troque o KM para 1700, **Salvar** → *Registro atualizado*, sem
+aviso.
+
+**6. O consumo esperado da máquina (RN-357.07).** **Frota → Veículos**, edite a *MAQ0357*: **Consumo esperado (L/h, máquina)** 4 →
+salva. Apagar o campo e salvar → fica vazio (sem alerta).
+
+**7. O alerta de consumo baixo (RN-357.08).** Com o esperado em 4: o gestor lança um abastecimento da *MAQ0357* com **Horímetro** 125 e
+30 L; a Ana, pelo portal, um com 135 h e 8 L. O gestor lança um atrasado com 130 h e 12 L (pergunta; **Confirmar mesmo assim**). No
+**Dashboard Frota**, **Atualizar** → *"Consumo baixo — MAQ0357"*, *"Abastecimento de DD/MM/AAAA: 1,60 L/h (esperado 4,00 L/h)"* (o de
+135 h: 8 L em 5 h). O de 130 h (12 L em 5 h = 2,40 L/h) não alerta: a metade de 4 é 2. Apague o esperado no cadastro → o alerta some.
+
+### O que esta etapa não cobre
+
+- Editar uma linha pelo escritório continua gravando qualquer km (C33, B123).
+- Consumo **acima** do esperado na máquina não alerta (C34, B125).
+- A pergunta não vale para o cadastro do veículo (o KM Atual do cadastro tem a regra própria da Etapa 11) nem para o checklist pela API.
+
+### Verificação
+
+Final das Etapas 356 e 357 (2026-12-14, depois de `16e7d00b`), uma suíte por vez: `npm run test:api` **768/770 arquivos OK** — as 2
+falhas são das Propostas e já existiam (`propostaBilingueTemplate` 7/1, `propostaPdfExigeLogin` 3/1); `test:almoxarifado` **44/44**;
+tela **321 suítes, 3.963/3.963 testes**, rodada em duas metades (`src/components/`: 273 suítes / 3.438; o resto: 48 / 525) porque a rodada
+inteira foi parada pelo sistema por falta de memória; `CI=true npx react-scripts build` **"Compiled successfully."**. Etapa 357:
+servidor `frotasEtapa357` **9/9** e os 38 arquivos de Frota **38/38**; tela `FrotasEtapa357` **5/5** e os vizinhos (frotas, Layout, api)
+**34 suítes / 351 testes**. Controle positivo: servidor 10 sabotagens, tela 7 — todas vermelhas no cenário que as nomeia.
+`test:validation`, `test:safealter` e `test:sqlite` não foram rodados (E39).
 
 ## Onde estamos e o que vem a seguir
 
@@ -1697,11 +1778,14 @@ menu se acerta na mesma hora.)
   Etapa 328 (2026-12-10) — o portal lê a lista de veículos de novo ao abrir a Saída e ao voltar para a tela.
   Etapa 356 (2026-12-14) — a revisão antiga para de alertar (C412), o "Novo Checklist" sai da tela (C5), o consumo em Meus registros
   (D13) e o menu sem recarregar (C22).
+  Etapa 357 (2026-12-14) — o km/horímetro menor pergunta também nas telas do escritório (B36/D10) e o consumo esperado da máquina com
+  alerta de consumo baixo (D12).
 - **O módulo está pronto para uso** (B72). O ciclo do motorista está fechado: registrar → foto → alerta → tratar → ele vê. Não há etapa
   grande nova planejada.
 - **Depende do André:** as placas, modelos e km dos 4 veículos da planilha (V01, V02, V03, C01) para o cadastro inicial; a folha inteira
-  do formulário (seção 3); o consumo esperado da máquina em litros por hora, se quiser o alerta de consumo dela (D12).
-- **Backlog pequeno** (sem etapa própria): a pergunta do km menor nas telas do gestor (B36) — Etapa 357. A tela antiga "Novo Checklist"
-  (C5) saiu na Etapa 356. O D14 (remover foto pela lista) saiu daqui na Etapa 7. Detalhe no fim do plano
+  do formulário (seção 3); o número do consumo esperado de cada máquina em litros por hora (o campo existe desde a Etapa 357; sem ele, a
+  máquina não alerta).
+- **Backlog pequeno** (sem etapa própria): alerta de consumo **acima** do esperado na máquina (C34). A pergunta do km menor nas telas do
+  gestor (B36) saiu na Etapa 357. A tela antiga "Novo Checklist" (C5) saiu na Etapa 356. O D14 (remover foto pela lista) saiu daqui na Etapa 7. Detalhe no fim do plano
   [`2026-10-28-frotas-etapa7-remover-foto-pela-lista.md`](../superpowers/plans/2026-10-28-frotas-etapa7-remover-foto-pela-lista.md).
 - **Antes de apresentar:** percorrer os roteiros do guia clicando (E2, E4, E9, E14, E16, E20) e rodar as consultas A1–A8 em produção.

@@ -96,7 +96,7 @@
 Antes dos commits, cada um sozinho: os **37** arquivos de Frota de `server/tests/api` (`frotas*.api.test.js` + `vencimentosFrotasFinanceiroNoDiaLocal`),
 laco com o codigo de saida: **37/37 OK**. Tela: `src/components/frotas`, `src/components/Layout`, `src/services/api`,
 `src/context/AuthContext`, `src/components/Etapa164`: **37 suites / 375 testes**, 0 falhas. As suites completas (`test:api`,
-`test:almoxarifado`, tela inteira, build) rodam no fim da Etapa 357 (verificacao final das duas etapas) — registrado la.
+`test:almoxarifado`, tela inteira, build) rodam no fim da Etapa 357 (verificacao final das duas etapas) — registrado la. **Rodado em 2026-12-14:** test:api 768/770 (as 2 falhas antigas das Propostas), test:almoxarifado 44/44, tela 321 suites / 3.963 testes (em duas metades, por memoria), build "Compiled successfully." — detalhe no plano da 357.
 
 ## Proxima tarefa detalhada — Etapa 357
 

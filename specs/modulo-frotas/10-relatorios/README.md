@@ -1,7 +1,8 @@
 # 10 — Relatórios (custo por veículo, consumo, planilha)
 
 > **Status:** 🟢 **fechada na Etapa 4** (2026-10-23); **Etapa 12** (2026-11-30, `34270890`, `d91bd389`, `693d7289`): período torto ou
-> invertido recusado com mensagem (E15).
+> invertido recusado com mensagem (E15); **Etapa 357** (2026-12-14, `ced43dbc`, `16e7d00b`): o consumo esperado da máquina (L/h) e o
+> alerta de consumo baixo dela (D12).
 > A Etapa 4 está na `main`, commits `99658314` (plano) a `bcb498a0` (Fase 5), mais o fechamento — ver a lista abaixo. Fecha o
 > achado **A7** (multas fora do período no custo por veículo) do [mapa](../README.md) e as limitações **D3** (planilha sem multas),
 > **D9** (consumo da máquina, na parte do relatório) e **D11** (custo por veículo só com o km).
@@ -56,8 +57,15 @@ tinha multas.
 
 ## O que ficou de fora, e por quê
 
-- **Alerta de consumo baixo da máquina** (D12): o cadastro não tem "consumo esperado em L/h".
-- **Consumo em "Meus registros"** do motorista (D13): a tela dele não mostra consumo.
+- ~~**Alerta de consumo baixo da máquina** (D12): o cadastro não tem "consumo esperado em L/h".~~ **Feito na Etapa 357** (2026-12-14,
+  plano `docs/superpowers/plans/2026-12-14-frotas-etapa357-km-menor-no-gestor-e-consumo-da-maquina.md`):
+  - [x] RN-357.07 — cadastro do veículo com **Consumo esperado (L/h, máquina)**, opcional: vazio nulo (e apaga no PUT), ausente mantém,
+    > 0 vale, o resto 400 *"Consumo esperado (L/h) inválido"* — `ced43dbc` servidor, `16e7d00b` tela (decimal aceito, B126)
+  - [x] RN-357.08 — alerta *"Consumo baixo — PLACA"* (médio) para o abastecimento dos últimos 60 dias com L/h abaixo de 50% do esperado;
+    a regra numa função só (`consumoMaquinaAbaixoDoEsperado`, `LIMIAR_CONSUMO_MAQUINA`), o L/h da lista do gestor; sem o esperado,
+    nada (B125) — `ced43dbc`
+  - Fica de fora: consumo **acima** do esperado (C34).
+- ~~**Consumo em "Meus registros"** do motorista (D13): a tela dele não mostra consumo.~~ **Feito na Etapa 356** (`826ca7d0`, B120).
 - ~~**Recusar período fora do formato** (E15): a tela só manda datas do calendário.~~ **Feito na Etapa 12** (2026-11-30, plano
   `docs/superpowers/plans/2026-11-30-frotas-etapa12-km-datas-e-cep-conferidos.md`):
   - [x] data torta → 400 *"Data inicial inválida. Use o formato AAAA-MM-DD."* / *"Data final inválida. Use o formato AAAA-MM-DD."*, nas
