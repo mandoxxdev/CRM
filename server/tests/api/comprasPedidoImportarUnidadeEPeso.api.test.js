@@ -92,6 +92,7 @@ const SUPER = { id: 3500, nome: 'Super E350', role: 'admin', is_superadmin: 1, e
       l(mPc.codigo, 'pç', '-2'),    // 6
       l(mPc.codigo, 'pç', 7),       // 7 boa
       l(mKg.codigo, 'un', ''),      // 8 "un" nao e unidade de compra
+      l(mKg.codigo, 'kg', 'x'),     // 9 kg ignora o peso VALIDO; o invalido recusa como em qualquer unidade
     ]);
     assert.strictEqual(r.status, 201, JSON.stringify(r.body));
     assert.deepStrictEqual(r.body.ignorados, [
@@ -102,6 +103,7 @@ const SUPER = { id: 3500, nome: 'Super E350', role: 'admin', is_superadmin: 1, e
       { linha: 5, motivo: pesoInvalido('0') },
       { linha: 6, motivo: pesoInvalido('-2') },
       { linha: 8, motivo: unidadeInvalida('un') },
+      { linha: 9, motivo: pesoInvalido('x') },
     ]);
     assert.strictEqual(r.body.pedidos.length, 1, 'a linha boa do mesmo pedido entra');
     assert.deepStrictEqual((await linhas(r.body.pedidos[0].id)).map((x) => [x.material_id, x.unidade_compra, x.peso_total]), [[mPc.id, 'pc', 7]]);
