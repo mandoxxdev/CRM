@@ -671,6 +671,8 @@ const RecebimentosAlmoxarifado = () => {
       // Etapa 194 (RN-194.08): a validade da nota que divergiu do lote, a que preencheu o lote ou a que nao valeu. O texto vem do
       // servidor; o toast nao some sozinho porque pede uma conferencia (molde da 191).
       (res.data?.avisos_validade || []).forEach((a) => toast.warn(a, { autoClose: false }));
+      // Etapa 355 (RN-355.03, C430): o material de cliente que entrou livre porque o dono nao bate com o cliente da OS do pedido.
+      (res.data?.avisos_reserva_os || []).forEach((a) => toast.warn(a, { autoClose: false }));
       fecharProcessar();
       abrirDetalhe(detalhe.id);
       loadRecebimentos();

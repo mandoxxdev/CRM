@@ -160,4 +160,21 @@ describe('[RN-194.08] validade do lote no modal Processar', () => {
     expect(toast.success).toHaveBeenCalledTimes(1);
     expect(toast.warn).not.toHaveBeenCalled();
   });
+
+  // Etapa 355 (RN-355.03, C430): a nota de material de cliente que nao reservou para a OS (o dono nao bate) — o aviso vem do servidor em
+  // `avisos_reserva_os` e vira um toast.warn persistente, como o da validade (antes so ia para o log do servidor).
+  test('(v) Etapa 355: avisos_reserva_os da resposta viram toast.warn persistentes, depois do sucesso, junto dos de validade', async () => {
+    const AVISO_OS = 'Material MC-1 pertence ao cliente Metalurgica X, mas a OS OS-9 é do cliente Industria Y — o material entrou livre, '
+      + 'sem reserva para a OS OS-9.';
+    respostaProcessar = { success: true, status: 'PROCESSADO', contas_pagar_id: null,
+      avisos_validade: [AVISO_PREENCHIDA], avisos_reserva_os: [AVISO_OS] };
+    await abrirModal();
+    await clicar(confirmar());
+    expect(toast.success).toHaveBeenCalledWith('Nota processada — estoque atualizado!');
+    expect(toast.warn).toHaveBeenCalledTimes(2);
+    expect(toast.warn).toHaveBeenCalledWith(AVISO_OS, { autoClose: false });
+    expect(toast.warn).toHaveBeenCalledWith(AVISO_PREENCHIDA, { autoClose: false });
+    const ordemSucesso = toast.success.mock.invocationCallOrder[0];
+    expect(toast.warn.mock.invocationCallOrder.every((o) => o > ordemSucesso)).toBe(true);
+  });
 });

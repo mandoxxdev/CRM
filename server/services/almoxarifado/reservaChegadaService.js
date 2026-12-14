@@ -557,9 +557,15 @@ async function distribuirParaOs(db, user, materialId, teto, rotulos, acc, os, te
   // lote passa a reserva da OS para a fila da OS (`converterReservasDosDestinosNoLoteLiberado`, desde a 335 tambem a do departamento). Ate a 229 a fila levava o teto inteiro sem desconto.
   const usado = await distribuirSemLock(db, user, materialId, Math.min(teto, Math.max(0, tetoFila)), rotulos, acc,
     { filtro: (c) => reservaDaOs.requisicaoCasaComOs({ osId: c.os_id, osReferencia: c.os_referencia }, os), abonoDaOs: os });
+  // Etapa 355 (RN-355.01, B1765; C430): o dono que nao bate vira aviso na resposta da nota (`avisos_reserva_os`), nao so o log.
+  const avisos = [];
   const r = await reservaDaOs.reservarParaOsSobTrava(db, user, {
-    materialId, quantidade: teto - usado, os, recebimentoId: rotulos.recebimento_id,
+    materialId, quantidade: teto - usado, os, recebimentoId: rotulos.recebimento_id, avisos,
   });
+  if (avisos.length) {
+    if (!acc.resultado.avisos_reserva_os) acc.resultado.avisos_reserva_os = [];
+    acc.resultado.avisos_reserva_os.push(...avisos);
+  }
   // Etapa 171 (Fase 5): a OS fechou entre a leitura e a reserva — a reserva saiu ja solta e o que ela prendia vai para a fila
   // geral, como a nota faria com a OS fechada desde o comeco (ainda sob a trava de quem chama).
   if (r && r.solta_os_fechada) {

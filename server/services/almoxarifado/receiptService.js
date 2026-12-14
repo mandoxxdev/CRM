@@ -95,10 +95,14 @@ async function avisarEntradaConfirmadaSemFalhar(db, user, recebimentoId) {
  * para a pendencia e roda depois de soltar. Sem a trava, a variante lanca L1, que cai no warn de hoje.
  */
 async function reservarChegadaSemFalhar(db, user, recebimentoId, pendencia) {
+  // Etapa 355 (RN-355.01, C430): devolve os avisos do material de cliente que nao reservou para a OS (o dono nao bate). A costura da 74
+  // (os testes trocam a funcao) pode devolver `undefined`: sem avisos.
   try {
-    await reservaChegadaService.reservarChegadaParaQuemEspera(db, user, recebimentoId, { sobTrava: true, pendencia });
+    const res = await reservaChegadaService.reservarChegadaParaQuemEspera(db, user, recebimentoId, { sobTrava: true, pendencia });
+    return (res && Array.isArray(res.avisos_reserva_os)) ? res.avisos_reserva_os : [];
   } catch (e) {
     console.warn(`[recebimento] reserva na chegada falhou (recebimento ${recebimentoId}): ${e.message}`);
+    return [];
   }
 }
 
@@ -2329,11 +2333,13 @@ async function concluirProcessamentoNotaSobTrava(db, user, rec, recebimentoId, {
 
   // Etapa 74 (T1): antes do aviso, o que entrou livre fica reservado para quem esperava (C121).
   // Etapa 91 (T2): sob a trava; o aviso sai em `comSecaoDaNota`, depois de soltar e recalcular.
-  await reservarChegadaSemFalhar(db, user, recebimentoId, pendencia);
+  const avisosReservaOs = await reservarChegadaSemFalhar(db, user, recebimentoId, pendencia);
 
   // Etapa 194 (RN-194.07, B1304): `avisos_validade` so quando ha aviso — sem ele, a resposta e exatamente a de hoje
+  // Etapa 355 (RN-355.01/02, B1765): `avisos_reserva_os` pela mesma regra (so quando ha).
   return { success: true, status: STATUS.PROCESSADO, contas_pagar_id: contasPagarId,
-    ...(avisosValidade.length ? { avisos_validade: avisosValidade } : {}) };
+    ...(avisosValidade.length ? { avisos_validade: avisosValidade } : {}),
+    ...(avisosReservaOs.length ? { avisos_reserva_os: avisosReservaOs } : {}) };
 }
 
 async function aprovarRecebimento(db, user, recebimentoId, opts = {}) {
@@ -2386,9 +2392,10 @@ async function concluirAprovacaoDiretaSobTrava(db, user, rec, recebimentoId, opt
   // Etapa 74 (T1): a mesma reserva na chegada no ramo direto, antes do aviso.
   // Etapa 91 (T2): sob a trava. O mesmo aviso do ramo direto (Etapa 70, T2) sai em `comSecaoDaNota`,
   // depois de soltar e recalcular; o ramo que DELEGA para processarNota nao chega aqui.
-  await reservarChegadaSemFalhar(db, user, recebimentoId, pendencia);
+  const avisosReservaOs = await reservarChegadaSemFalhar(db, user, recebimentoId, pendencia);
 
-  return { success: true, ...(avisosValidade.length ? { avisos_validade: avisosValidade } : {}) }; // Etapa 194 (RN-194.07)
+  return { success: true, ...(avisosValidade.length ? { avisos_validade: avisosValidade } : {}), // Etapa 194 (RN-194.07)
+    ...(avisosReservaOs.length ? { avisos_reserva_os: avisosReservaOs } : {}) }; // Etapa 355 (RN-355.01)
 }
 
 async function listarRecebimentos(db, filters = {}) {
