@@ -1,0 +1,49 @@
+*Planejamento da semana — 14/12 a 19/12/2026*
+_14/12/2026_
+
+_Já informado hoje: respostas das perguntas abertas do Compras (conversão sugerida no recebimento, aviso de unidade, colunas na planilha, série e controle nas ferramentas) — 4h30._
+
+*Almoxarifado — telas*
+1. Contagem do inventário fechada com o motivo escolhido da lista — *2h*
+2. Requisição escolhe a OS de uma lista (hoje "42" não casa com "OS-042" e o material comprado para a OS fica preso) — *1h30*
+3. Aviso na tela quando a nota de material de cliente não reservou para a OS — *45min*
+4. Filtro de Status em Materiais ganha a opção "Baixo", com a mesma regra do selo — *45min*
+5. Coluna "Motivo da lista" na lista de devoluções — *45min*
+6. Motivo da lista também no documento da não conformidade — *45min*
+7. Escolha da lista obrigatória vale também para estorno, bloqueio, desbloqueio e devolução (desligada por padrão) — *1h30*
+8. Gestor passa a consultar o histórico do inventário, sem poder alterar — *45min*
+9. Setores de requisição deixam de mostrar a contagem de materiais para quem não administra — *30min*
+
+*Almoxarifado — EPI*
+10. Validade de uso do EPI: data de troca na ficha e alerta de troca (os dias de uso ficam no cadastro do Compras) — *2h30*
+11. Devolução de EPI: o EPI volta para a quarentena e a ficha marca a data da devolução — *2h30*
+
+*Almoxarifado — entrega e estoque*
+12. Botão de entrega com um clique fica apagado quando a prateleira separada foi bloqueada — *45min*
+13. Entrega automática deixa de tirar peça de prateleira bloqueada — *1h45*
+14. Na entrega, o "Sai de" escolhido à mão desconta o que outro item da mesma requisição já separou — *1h30*
+15. Saída por número de série respeita as peças separadas em outras prateleiras — *1h30*
+16. Reabrir uma OS cancelada ou concluída reserva de novo o material dela — *1h30*
+17. Reserva de outro destino sobre um lote bloqueado deixa de ser contada duas vezes — *1h*
+18. Casos raros em que a entrega recusa depois de já ter baixado parte do estoque passam a recusar antes — *3h30*
+19. A quantidade mostrada na janela de entrega e na fila passa a ser a que a entrega aceita de fato — *2h30*
+
+*Frota*
+20. Revisão antiga para de alertar quando já existe uma revisão mais nova do mesmo veículo — *45min*
+21. Telas do gestor avisam quando o km é menor que o atual, com a opção de confirmar mesmo assim — *1h30*
+22. Consumo esperado (litros por hora) no cadastro da máquina, com alerta de consumo baixo — *1h30*
+23. A tela antiga "Novo Checklist" sai do menu; os registros antigos continuam na lista — *30min*
+24. "Meus registros" do motorista mostra o consumo — *45min*
+25. O menu de quem deixa de ser administrador muda sem precisar recarregar a página — *45min*
+
+*Financeiro e Fábrica*
+26. Contas a pagar e a receber marcam as contas vencidas (hoje o cartão "Vencido" soma zero) — *45min*
+27. OS cancelada sai do cartão e do filtro de vencidas — *30min*
+
+*Compras e sistema*
+28. Pedido de cotação: juntar as cotações de um mesmo pedido de preço, com nome e prazo — *2h30*
+29. A regra de quem configura cada módulo fica igual na tela e na conferência do sistema — *30min*
+
+*Total previsto: 38h15, mais as 4h30 já informadas*
+_A semana para quando o tempo realizado chegar a 30h; o que não couber fica para depois, na ordem acima. As perguntas sem resposta foram respondidas pelo caminho mais fácil de mudar depois._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
