@@ -31,6 +31,10 @@ const FrotasEntityPage = ({ entityKey }) => {
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
   const [saving, setSaving] = useState(false);
+  // Etapa 357 (B36/D10, RN-357.06): a pergunta do km/horimetro menor que o atual (o texto do servidor) — aviso no formulario, nao toast
+  const [leituraMenor, setLeituraMenor] = useState(null);
+  // mexer no formulario, abrir ou fechar a janela desfaz a pergunta (a confirmacao vale para o que foi perguntado)
+  useEffect(() => { setLeituraMenor(null); }, [form, showModal]);
   // Frota Etapa 11 (C15, RN-F11.09): o que o formulario leu dos campos de config.leiturasLidas ao abrir a edicao (vai no PUT).
   const lidasRef = useRef(null);
 
@@ -152,8 +156,13 @@ const FrotasEntityPage = ({ entityKey }) => {
     if (Object.keys(naoMexidos).length) setForm((f) => ({ ...f, ...naoMexidos }));
   };
 
-  const handleSave = async (e) => {
+  const handleSave = (e) => {
     e.preventDefault();
+    salvar(false);
+  };
+
+  // Etapa 357 (RN-357.06): `confirmarLeituraMenor` reenvia o mesmo formulario com confirmar_km_menor: true (so ao criar)
+  const salvar = async (confirmarLeituraMenor) => {
     setSaving(true);
     try {
       const payload = { ...form };
@@ -175,6 +184,7 @@ const FrotasEntityPage = ({ entityKey }) => {
         toast.success('Registro atualizado');
         mostrarAvisos(resp?.data);
       } else {
+        if (confirmarLeituraMenor) payload.confirmar_km_menor = true;
         const resp = await api.post(`/frotas/${config.endpoint}`, payload);
         toast.success('Registro criado');
         mostrarAvisos(resp?.data);
@@ -182,6 +192,11 @@ const FrotasEntityPage = ({ entityKey }) => {
       setShowModal(false);
       loadRows();
     } catch (err) {
+      const code = err.response?.data?.code;
+      if (!editing?.id && err.response?.status === 409 && (code === 'KM_MENOR_QUE_ATUAL' || code === 'HORIMETRO_MENOR_QUE_ATUAL')) {
+        setLeituraMenor(err.response.data.error);
+        return;
+      }
       toast.error(err.response?.data?.error || 'Erro ao salvar');
       if (err.response?.status === 409 && err.response?.data?.code === 'LEITURA_MUDOU') aoMudarLeitura(err.response.data.leituras_atuais);
       // Frota Etapa 9 (A9): a entidade reage a recusa (a Viagem recarrega os destinos e limpa a selecao no "Destino nao encontrado").
@@ -382,6 +397,14 @@ const FrotasEntityPage = ({ entityKey }) => {
                   })}
                 </div>
               </div>
+              {leituraMenor && (
+                <div className="frotas-aviso-campo" role="alert" data-testid="aviso-leitura-menor" style={{ margin: '0 20px 12px' }}>
+                  <div>{leituraMenor}</div>
+                  <div style={{ marginTop: 4 }}>Se for um lançamento atrasado, confirme para gravar assim mesmo.</div>
+                  <button type="button" className="frotas-btn frotas-btn-secondary" style={{ marginTop: 8 }} disabled={saving}
+                    onClick={() => salvar(true)}>Confirmar mesmo assim</button>
+                </div>
+              )}
               <div className="frotas-modal-footer">
                 <button type="button" className="frotas-btn frotas-btn-secondary" onClick={() => setShowModal(false)}>Cancelar</button>
                 <button type="submit" className="frotas-btn frotas-btn-primary" disabled={saving}>
