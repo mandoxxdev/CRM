@@ -154,6 +154,7 @@ const GRUPOS_ACAO = congelarGrupos([
   { rotulo: 'Regularização de séries', verbos: ['REGULARIZACAO_SERIES'] }, // Etapa 61
   { rotulo: 'Assinatura de entrega', verbos: ['ASSINATURA_ENTREGA'] },
   { rotulo: 'Entrega de EPI', verbos: ['ENTREGA_EPI'] }, // Etapa 178
+  { rotulo: 'Devolução de EPI', verbos: ['DEVOLUCAO_EPI'] }, // Etapa 362 (RN-362.02)
   { rotulo: 'Nova versão do termo', verbos: ['NOVA_VERSAO_TERMO'] }, // Etapa 180 (RN-180.02)
   { rotulo: 'Confirmação de recebimento', verbos: ['CONFIRMACAO_RECEBIMENTO'] },
   // Etapa 28: a separação passa a ter dono e a auditar (SEPARACAO, Task 1); a segunda
