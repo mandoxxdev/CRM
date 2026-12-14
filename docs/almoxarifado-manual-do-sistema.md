@@ -2184,18 +2184,25 @@ movimentação o motivo **tem de** vir da lista: *"Desligada: em todos os tipos 
 digitado."* (como vem) ou *"Obrigatória nas movimentações feitas à mão de: ⟨tipos⟩. Nesses tipos o motivo digitado é
 recusado."*. Quem tem perfil **Administrador** do módulo clica **Alterar**, marca os tipos (os mesmos de **"Vale para os
 tipos"**; desmarcar todos desliga) e **Salvar obrigatórios** (*"Escolha da lista obrigatória salva"*); os demais veem só o
-resumo. O ESTORNO, o BLOQUEIO e o DESBLOQUEIO não aparecem entre os tipos que podem ser marcados (o AJUSTE_INVENTARIO aparece: marcado, vale na conclusão da conferência com ajustes, 13.5): no estorno, no **Bloquear Material** e no **Desbloquear Material** a lista é sempre opcional. Marcar **DEVOLUCAO** vale para a movimentação feita à mão com o tipo Devolução; a tela de **Devoluções** (12.1) não passa a exigir o motivo da lista. Um tipo marcado que não tem nenhum motivo **ativo** valendo para ele aparece com o aviso *"⟨tipo⟩: sem motivo ativo
+resumo. Além dos tipos da movimentação comum, podem ser marcados: **AJUSTE_INVENTARIO** (vale na conclusão da conferência com ajustes, 13.5),
+**ESTORNO** (a janela de estorno, 6.10), **BLOQUEIO** e **DESBLOQUEIO** (as janelas **Bloquear Material** e **Desbloquear Material**, 15.3) e, no fim,
+**Devolução de material (tela Devoluções)** (a **Nova Devolução**, 12.1, que usa os motivos marcados para DEVOLUCAO). Todas vêm desmarcadas. Marcar
+**DEVOLUCAO** vale só para a movimentação feita à mão com o tipo Devolução; a tela de **Devoluções** tem a sua caixa. Marcar **DESBLOQUEIO** não
+muda a decisão da **não conformidade** (15b.4), em que o motivo da lista continua opcional. Um tipo marcado que não tem nenhum motivo **ativo** valendo para ele aparece com o aviso *"⟨tipo⟩: sem motivo ativo
 — a movimentação feita à mão deste tipo fica recusada até um motivo ser cadastrado."* — marcar é permitido, e a recusa vale
 até alguém cadastrar ou reativar um motivo. A mudança fica na auditoria (configuração).
 
 A regra vale **só para as movimentações feitas à mão**: a **Nova Movimentação** (inclusive a transferência), a janela de
 **entrada e saída rápidas** de **Materiais** e, pela API, a transferência — e, com AJUSTE_INVENTARIO marcado, a conclusão da conferência
-**com** ajustes (13.5). Nas telas de movimentação, no tipo marcado:
+**com** ajustes (13.5) — e, com a caixa de cada um marcada, o **estorno**, o **Bloquear Material**, o **Desbloquear Material** e a **Nova Devolução**. Nessas telas, no tipo marcado:
 
 - o campo **Motivo** ganha o asterisco e a lista mostra só *"Selecionar motivo..."* e os motivos — **sem** *"Outro (digitar)"*;
 - o texto digitado antes de a lista chegar é apagado e o campo fica em *"Selecionar motivo..."*;
-- **Registrar** sem motivo escolhido para na tela com a primeira mensagem da tabela abaixo, sem registrar nada;
-- se não há motivo ativo para o tipo, a segunda mensagem aparece no lugar do campo Motivo e o **Registrar** fica desabilitado.
+- **Registrar** (ou **Confirmar**) sem motivo escolhido para na tela com a primeira mensagem da tabela abaixo, sem registrar nada (na janela de
+  estorno, a mensagem fica embaixo da lista e **Confirmar Estorno** só fica disponível com o motivo escolhido);
+- se não há motivo ativo para o tipo, a segunda mensagem aparece no lugar do campo Motivo e o botão fica desabilitado;
+- na **Nova Devolução**, o campo vira **"Motivo da lista \*"**, com *"Selecionar motivo..."* no lugar de *"Nenhum"*; o Motivo de sempre (Sobra
+  de projeto…) continua obrigatório.
 
 A tela lê os tipos marcados ao abrir a janela (mudança feita na aba com a janela aberta vale ao reabri-la). Se não conseguir
 lê-los, ou se a lista de motivos do tipo não carregar, a tela fica como nos tipos não marcados — com *"Outro (digitar)"* ou o
@@ -2206,10 +2213,13 @@ campo de texto — e a recusa vem ao registrar. Por qualquer caminho, o registro
 |---|---|
 | Sem motivo da lista | *"Movimentação do tipo ⟨tipo⟩ exige escolher o motivo da lista de motivos cadastrados"* |
 | …e não há motivo ativo para o tipo | *"Movimentação do tipo ⟨tipo⟩ exige escolher o motivo da lista, mas não há motivo ativo para este tipo — cadastre um em Configurações → Motivos de Movimentação"* |
+| Devolução (caixa da tela Devoluções marcada) sem motivo da lista | *"A devolução de material exige escolher o motivo da lista de motivos cadastrados"* |
+| …e não há motivo ativo de DEVOLUCAO | *"A devolução de material exige escolher o motivo da lista, mas não há motivo ativo do tipo DEVOLUCAO — cadastre um em Configurações → Motivos de Movimentação"* |
 
 Na janela rápida, essa conferência vem **antes** da exigência de motivo da Saída e do Ajuste. Com o motivo da lista, valem as
-recusas da tabela anterior. As movimentações que o próprio sistema faz — entrega de requisição, recebimento, inventário,
-estorno, devolução, não conformidade e as demais — **não** passam por esta regra. A lista é gravada só por esta aba: a
+recusas da tabela anterior. No estorno, no bloqueio, no desbloqueio e na devolução a recusa vem antes de qualquer mudança no estoque (o estorno sem nada
+escrito recebe antes *"Dados inválidos — motivo: motivo é obrigatório"*). As movimentações que o próprio sistema faz — entrega de requisição, recebimento, os estornos e
+bloqueios automáticos (sucata, remessa, EPI, devolução para Quarentena), a decisão da não conformidade e as demais — **não** passam por esta regra. A lista é gravada só por esta aba: a
 gravação pelas configurações gerais é recusada com *"Configuração "motivo_cadastro_obrigatorio_tipos" só pode ser alterada em
 Configurações → Motivos de Movimentação"*.
 
@@ -2335,6 +2345,10 @@ Movimentação errada **não é excluída**. O botão de estornar (seta curva) n
   continua lá, com *"Outro (digitar)"* escolhido. Pela integração, o estorno com o motivo da lista recebe as mesmas recusas da tabela
   de 6.4b (com o tipo ESTORNO: *"O motivo "⟨nome⟩" não serve para movimentação do tipo ESTORNO"*), sem estornar nada; sem motivo
   nenhum, a recusa é *"Dados inválidos — motivo: motivo é obrigatório"*.
+  Se o administrador marcou **ESTORNO** na *Escolha da lista obrigatória* (6.4b), a lista não tem *"Outro (digitar)"*, a mensagem
+  *"Movimentação do tipo ESTORNO exige escolher o motivo da lista de motivos cadastrados"* fica embaixo dela até um motivo ser escolhido, e sem
+  motivo ativo para estorno a janela mostra a mensagem de *"sem motivo ativo"* e não deixa confirmar; o estorno só com texto é recusado antes de
+  mexer no estoque.
 - Exige o perfil que pode **ajustar estoque** (mais restrito que o de movimentar). O estorno de um **ajuste de material de cliente** (Ajuste, Ajuste positivo ou Ajuste negativo) exige, além disso, a permissão de ajustar material de cliente — **somente Administrador** (16.8); o Gestor recebe a recusa antes de qualquer alteração.
 - **Estorno de estorno não existe** → *"Estorno não pode ser estornado"*.
 - **A saída de uma entrega de EPI** (21-bis) não se estorna: *"Saída de entrega de EPI não pode ser estornada pelo livro — a ficha do colaborador continuaria dizendo que recebeu"*.
@@ -4138,7 +4152,11 @@ que a devolução faz no estoque — a entrada da devolução e, conforme o dest
 justificativa desses lançamentos fica *"⟨nome⟩"* ou, com Observações, *"⟨nome⟩ — ⟨observações⟩"*; o motivo de sempre continua gravado no lançamento
 e na devolução, e as Observações da devolução ficam como foram digitadas. O bloqueio que o destino Quarentena faz continua com o texto *"Devolução
 para quarentena"* e sem motivo da lista. Assim o **Histórico de movimentações** filtrado por motivo e o relatório **Movimentações por motivo**
-encontram a devolução. Sem motivo da lista cadastrado, ou se a lista não carregar, o campo não aparece e a devolução é como sempre. A lista de
+encontram a devolução. Sem motivo da lista cadastrado, ou se a lista não carregar, o campo não aparece e a devolução é como sempre. Se o
+administrador marcou **Devolução de material (tela Devoluções)** na *Escolha da lista obrigatória* (6.4b), o campo vira **"Motivo da lista \*"**
+(com *"Selecionar motivo..."*), **Registrar** sem ele responde *"A devolução de material exige escolher o motivo da lista de motivos cadastrados"*
+e, sem motivo ativo de DEVOLUCAO, a mensagem *"A devolução de material exige escolher o motivo da lista, mas não há motivo ativo do tipo DEVOLUCAO —
+cadastre um em Configurações → Motivos de Movimentação"* aparece no lugar do campo e **Registrar** fica desabilitado; nada é gravado. A lista de
 devoluções mostra o motivo de sempre na coluna **Motivo** e, na coluna **Motivo da lista**, o motivo da lista escolhido — pelo nome que ele tem
 **hoje** no cadastro (renomear o motivo muda o nome mostrado nas devoluções antigas; desativado aparece com *"(desativado)"*) —, ou "—" quando a
 devolução foi feita sem ele. Pela integração, um motivo da lista inválido é recusado antes de qualquer gravação, com as
@@ -6512,6 +6530,11 @@ DESBLOQUEIO, *"O motivo "⟨nome⟩" não serve para movimentação do tipo DESB
 continua obrigatório e vai junto com o motivo; ao **Confirmar**, o motivo é cobrado antes do lote (*"Selecione o lote"*). Como o motivo do
 lançamento é sempre *"Desbloqueio avulso"*, o desbloqueio feito aqui nunca se confunde com a **liberação por não conformidade** (15b), mesmo que
 exista um motivo cadastrado com esse nome — e continua podendo ser estornado pelo livro (6.10).
+
+Se o administrador marcou **BLOQUEIO** (ou **DESBLOQUEIO**) na *Escolha da lista obrigatória* (6.4b), a janela correspondente não oferece
+*"Outro (digitar)"*; **Confirmar** sem motivo responde *"Movimentação do tipo BLOQUEIO exige escolher o motivo da lista de motivos cadastrados"*
+(ou DESBLOQUEIO) e nada é bloqueado ou desbloqueado; sem motivo ativo do tipo, a mensagem de *"sem motivo ativo"* aparece no lugar da
+justificativa e **Confirmar** fica desabilitado. Cada caixa vale só para a sua janela.
 
 As recusas de sempre (a da justificativa, só sem motivo da lista):
 

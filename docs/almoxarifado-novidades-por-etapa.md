@@ -11,7 +11,13 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-14):** **Etapa 359 fechada** — **(a)** em **Almoxarifado → Conferência**, o botão **Histórico** leva o
+> **Onde o desenvolvimento está (2026-12-14):** **Etapa 360 fechada** — em **Configurações → Motivos de Movimentação**, a *"Escolha da lista
+> obrigatória"* ganha as caixas **ESTORNO**, **BLOQUEIO**, **DESBLOQUEIO** e **Devolução de material (tela Devoluções)**, todas desligadas; marcada, a
+> janela do gesto (estorno, Bloquear/Desbloquear Material, Nova Devolução) exige o motivo da lista, e o sistema recusa antes de mexer em estoque. A
+> decisão da não conformidade não segue a caixa DESBLOQUEIO. Decisões **B1778** a **B1782**. **Próxima:** item 2 da estimativa de 14/12, a validade
+> de uso do EPI (fim do plano da 360).
+>
+> *(Antes:)* **Etapa 359 fechada** — **(a)** em **Almoxarifado → Conferência**, o botão **Histórico** leva o
 > **Gestor** à trilha do inventário (só as conferências, só leitura; fecha a metade (b) do **B33**); **(b)** a lista de setores de requisição só diz
 > quantas regras cada setor tem a quem administra (fecha o **B41**); **(c)** em **Configurações**, a barra de módulos segue a regra do servidor (fecha a
 > **G9** do Compras). Decisões **B1773** a **B1777**. **Próxima:** item 7 da projeção da semana (fim do plano da 359).
@@ -5160,7 +5166,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16260,7 +16266,7 @@ separada só para o estorno (uma terceira lista de tipos para a tela manter). **
 (com *"Outro (digitar)"*): a caixa ESTORNO não aparece no bloco *"Escolha da lista obrigatória"*, e o sistema recusa marcá-lo (*"Tipo de
 movimentação inválido para motivo: ESTORNO"*). O estorno é o gesto que corrige um lançamento errado; se ficasse obrigatório e não houvesse motivo
 ativo, o lançamento errado ficaria preso no livro. **Descartado:** deixar marcar (mais uma regra na janela e no sistema, e o risco acima).
-**Reversível:** se a empresa quiser o estorno obrigatório, entra como os outros tipos. `8dcfb3ca`, `24a5afbe`.
+**Reversível:** se a empresa quiser o estorno obrigatório, entra como os outros tipos. `8dcfb3ca`, `24a5afbe`. *(Revogada na Etapa 360 — `58d10706`, `86a6ae4d`: o ESTORNO entrou na escolha da lista obrigatória, desligado, **B1778**.)*
 
 **B1729 (NOVA, da Etapa 344; decisão do agente) — o estorno com motivo da lista segue as regras da Nova Movimentação.** Motivo da lista **ou**
 texto digitado, nunca os dois; o complemento vai junto com o motivo; o motivo desativado ou que não vale para ESTORNO é recusado com as mesmas
@@ -16280,7 +16286,7 @@ Na aba **Motivos de Movimentação**, o **"Vale para os tipos"** ganha a caixa *
 os motivos marcados para ele. O bloqueio, como o estorno, não aparece no bloco *"Escolha da lista obrigatória"*, e o sistema recusa marcá-lo
 (*"Tipo de movimentação inválido para motivo: BLOQUEIO"*): o bloqueio é o gesto de urgência da qualidade (avaria na prateleira); se ficasse
 obrigatório e não houvesse motivo ativo, a peça avariada não poderia ser segurada. **Descartado:** deixar marcar. **Reversível:** entra como os
-outros tipos. `112737b6`, `3cb6ecda`.
+outros tipos. `112737b6`, `3cb6ecda`. *(Revogada na Etapa 360 — `58d10706`, `86a6ae4d`: o BLOQUEIO entrou na escolha da lista obrigatória, desligado, **B1778**.)*
 
 **B1732 (NOVA, da Etapa 345; decisão do agente) — no bloqueio com motivo da lista, o motivo do lançamento continua "Bloqueio avulso" e o nome
 vai para a justificativa.** O lançamento guarda *"Bloqueio avulso"* como motivo (o que distingue o bloqueio feito à mão do da devolução para
@@ -16305,7 +16311,7 @@ obrigatória".** Na aba **Motivos de Movimentação**, o **"Vale para os tipos"*
 **Desbloquear Material** oferece os motivos marcados para ele. Como o bloqueio (**B1731**), o desbloqueio não aparece no bloco *"Escolha da lista
 obrigatória"*, e o sistema recusa marcá-lo (*"Tipo de movimentação inválido para motivo: DESBLOQUEIO"*): é o gesto da qualidade que devolve a
 peça ao disponível; se ficasse obrigatório sem motivo ativo, a peça liberada ficaria presa. **Descartado:** deixar marcar. **Reversível:** entra
-como os outros tipos. `6371efa4`, `93b722a6`.
+como os outros tipos. `6371efa4`, `93b722a6`. *(Revogada na Etapa 360 — `58d10706`, `86a6ae4d`: o DESBLOQUEIO entrou na escolha da lista obrigatória, desligado, **B1778**; a decisão da não conformidade não segue a caixa, **B1781**.)*
 
 **B1736 (NOVA, da Etapa 346; decisão do agente) — no desbloqueio com motivo da lista, o motivo do lançamento continua "Desbloqueio avulso" e o
 nome vai para a justificativa.** O mesmo desenho do bloqueio (**B1732**): o lançamento guarda *"Desbloqueio avulso"*, a justificativa *"⟨nome⟩"*
@@ -16357,6 +16363,46 @@ campo **"Motivo da lista (opcional)"** (*"Nenhum"* + os motivos ativos de DEVOLU
 lista vazia ou que não carrega → a janela de antes. Diferente do estorno, do bloqueio e do desbloqueio, aqui a lista não substitui nada: o Motivo
 de sempre continua obrigatório (*"Informe o motivo da devolução"*) e as **Observações** já são o texto livre — que vira o complemento.
 **Descartado:** a escolha obrigatória com *"Outro (digitar)"* das três etapas anteriores. **Reversível.** `834c8947`.
+
+**B1778 (NOVA, da Etapa 360; item 1 da estimativa de 14/12 — o item 7 da projeção da semana) — a "Escolha da lista obrigatória" ganha quatro
+marcações, todas desligadas: ESTORNO, BLOQUEIO, DESBLOQUEIO e "Devolução de material (tela Devoluções)".** Na aba **Motivos de Movimentação**, o
+bloco *"Escolha da lista obrigatória"* passa a mostrar as caixas **ESTORNO**, **BLOQUEIO** e **DESBLOQUEIO** (antes escondidas e recusadas pelo
+sistema) e, no fim, **Devolução de material (tela Devoluções)**. A caixa **DEVOLUCAO** continua sendo só a da movimentação feita à mão (**B1739**): a
+tela de Devoluções tem a sua, porque quem já marcou DEVOLUCAO para a Nova Movimentação não escolheu travar a tela de Devoluções. Nenhuma base tinha
+esses tipos marcados (o sistema os recusava), então nada muda até alguém marcar. Isto **revoga** a parte *"fica fora da escolha obrigatória"* das
+**B1728**, **B1731** e **B1735**: o risco que elas apontavam (sem motivo ativo, o lançamento errado ou a peça avariada ficam presos) passa a ser de
+quem marca, e o bloco avisa *"⟨tipo⟩: sem motivo ativo…"* (**B1723**). **Descartado:** reaproveitar a caixa DEVOLUCAO para a tela; uma configuração
+por gesto (quatro chaves e quatro gravações para a mesma aba). **Reversível:** desmarcar. `58d10706`, `86a6ae4d`.
+
+**B1779 (NOVA, da Etapa 360) — onde a recusa entra: antes de mexer em estoque, fora da trava.** **Estorno:** na rota, depois da conferência do texto
+e do motivo da lista, antes de o estorno começar (antes do *claim* e da trava por material) — a recusa nunca encontra saldo mexido. **Bloqueio e
+desbloqueio:** depois da quantidade e do motivo da lista, antes da justificativa e do lançamento. **Devolução:** depois dos campos obrigatórios e do
+motivo da lista, antes de ler o material e de gravar a devolução. O estorno **sem texto nenhum** continua recebendo primeiro *"motivo é
+obrigatório"* (a conferência de formato vem antes). Os estornos, bloqueios e desbloqueios que o próprio sistema faz (sucata, remessa, EPI,
+devolução para Quarentena) **não** passam pela regra. **Descartado:** conferir dentro do estorno (os estornos automáticos seriam recusados por uma
+regra de tela) e trazer a recusa para antes da conferência de formato. **Reversível.** `58d10706`.
+
+**B1780 (NOVA, da Etapa 360) — as frases.** Estorno, bloqueio e desbloqueio usam as da Etapa 342: *"Movimentação do tipo ESTORNO exige escolher o
+motivo da lista de motivos cadastrados"* (BLOQUEIO, DESBLOQUEIO) e, sem motivo ativo, *"Movimentação do tipo ESTORNO exige escolher o motivo da
+lista, mas não há motivo ativo para este tipo — cadastre um em Configurações → Motivos de Movimentação"*. A devolução fala da devolução: *"A
+devolução de material exige escolher o motivo da lista de motivos cadastrados"* e *"A devolução de material exige escolher o motivo da lista, mas não
+há motivo ativo do tipo DEVOLUCAO — cadastre um em Configurações → Motivos de Movimentação"* (a conta do "sem motivo ativo" olha os motivos de
+DEVOLUCAO). **Descartado:** *"Movimentação do tipo DEVOLUCAO_DE_MATERIAL…"* (um nome que a tela não mostra). **Reversível.** `58d10706`.
+
+**B1781 (NOVA, da Etapa 360) — a decisão da não conformidade NÃO segue a caixa DESBLOQUEIO.** Medido: a decisão (Aceitar / Aceitar sob desvio) usa
+a lista de DESBLOQUEIO como complemento da justificativa (**B1745**, **B1746**), mas é outro gesto — da Qualidade, que fecha um documento e pode
+chegar pela integração. Se seguisse a caixa e não houvesse motivo ativo, a não conformidade ficaria aberta com o material retido. A caixa
+DESBLOQUEIO vale para o **Desbloquear Material**; o formulário **Decidir** não muda (provado por cenário: com DESBLOQUEIO marcado, Aceitar sem motivo
+da lista continua aceito). **Descartado:** a decisão seguir a caixa DESBLOQUEIO. **A sua decisão, se quiser:** se a Qualidade quer a escolha
+obrigatória na decisão — entra como uma quinta caixa ou seguindo a DESBLOQUEIO, uma chamada em cada caso. **Reversível.** `58d10706`.
+
+**B1782 (NOVA, da Etapa 360) — as telas seguem a caixa marcada, como a Nova Movimentação (Etapa 343).** Na janela de **estorno**, no **Bloquear** e
+**Desbloquear Material** e na **Nova Devolução**, com a caixa do gesto marcada: a lista não oferece *"Outro (digitar)"* (o texto digitado antes de a
+lista chegar some, **B1726**); o campo tem asterisco (na Nova Devolução, *"Motivo da lista \*"* com *"Selecionar motivo..."* no lugar de *"Nenhum"*);
+confirmar sem escolher mostra a frase do sistema sem enviar nada (no estorno, a frase fica embaixo da lista e o **Confirmar Estorno** só solta com
+a escolha, como já era); com a lista que chegou **vazia**, a frase de *"sem motivo ativo"* aparece no lugar do campo e o botão fica desabilitado. Se
+a busca dos motivos ou das caixas **falha**, a janela fica como antes e quem recusa é o sistema (**B1724**, **B1725**). **Descartado:** travar
+também quando a busca falha. **Reversível.** `86a6ae4d`.
 
 **B1773 (NOVA, da Etapa 359; item 3 da estimativa de 14/12 — fecha a metade (b) do B33) — o Gestor lê a trilha do inventário, só leitura.**
 Ação nova `ler_trilha_inventario` = Administrador e Gestor. A tela de **Auditoria** e as opções dos filtros aceitam quem tem `configurar` (tudo, como
@@ -23518,15 +23564,15 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
 - **(344) O motivo da lista no estorno, o que ficou de fora.** (1) Bloqueio e desbloqueio, inventário, não conformidade e devolução continuam
   com motivo de texto — as outras fatias da **D (341) 1** (desbloqueio colide com o rótulo da liberação por não conformidade). (2) O estorno não
   entra na *"Escolha da lista obrigatória"* (**B1728**). (3) O *Movimentações por motivo* não conta estornos (**B1730**). (4) Os estornos antigos,
-  de texto, não são convertidos. (5) Nenhum clique foi dado (**F (344)**).
+  de texto, não são convertidos. (5) Nenhum clique foi dado (**F (344)**). *(O item 2 foi resolvido na Etapa 360: o estorno pode ser marcado na escolha da lista obrigatória, desligado — `58d10706`, `86a6ae4d`, **B1778**.)*
 - **(345) O motivo da lista no bloqueio avulso, o que ficou de fora.** (1) **Desbloquear Material**, inventário, não conformidade e devolução
   continuam com motivo de texto — as próximas fatias da **D (341) 1** (**B1734**). (2) O bloqueio não entra na *"Escolha da lista obrigatória"*
   (**B1731**). (3) O bloqueio da devolução para Quarentena continua com o texto que o processo grava. (4) Os bloqueios antigos, de texto, não são
-  convertidos. (5) Nenhum clique foi dado (**F (345)**). *(O item 1 diminuiu na Etapa 346: o **Desbloquear Material** passou a ter o motivo da lista — `6371efa4`, `93b722a6`, **B1735** a **B1738**.)*
+  convertidos. (5) Nenhum clique foi dado (**F (345)**). *(O item 1 diminuiu na Etapa 346: o **Desbloquear Material** passou a ter o motivo da lista — `6371efa4`, `93b722a6`, **B1735** a **B1738**.)* *(O item 2 foi resolvido na Etapa 360: o bloqueio pode ser marcado na escolha da lista obrigatória, desligado — `58d10706`, `86a6ae4d`, **B1778**.)*
 - **(346) O motivo da lista no desbloqueio avulso, o que ficou de fora.** (1) Inventário, não conformidade e devolução continuam com motivo de texto
   — as próximas fatias da **D (341) 1**. (2) O desbloqueio não entra na *"Escolha da lista obrigatória"* (**B1735**). (3) A **liberação por não
   conformidade** (o desbloqueio que a não conformidade aceita) continua com o texto que o processo grava. (4) Os desbloqueios antigos, de texto, não
-  são convertidos. (5) Nenhum clique foi dado (**F (346)**). *(O item 1 diminuiu na Etapa 347: a **devolução** passou a ter o motivo da lista, como complemento — `084060c0`, `834c8947`, **B1739** a **B1743**.)*
+  são convertidos. (5) Nenhum clique foi dado (**F (346)**). *(O item 1 diminuiu na Etapa 347: a **devolução** passou a ter o motivo da lista, como complemento — `084060c0`, `834c8947`, **B1739** a **B1743**.)* *(O item 2 foi resolvido na Etapa 360: o desbloqueio pode ser marcado na escolha da lista obrigatória, desligado — `58d10706`, `86a6ae4d`, **B1778**.)*
 - **(347) O motivo da lista na devolução, o que ficou de fora.** (1) A **lista de devoluções** continua mostrando só o motivo de sempre; o motivo
   da lista fica nos lançamentos (**B1742**). (2) A *"Escolha da lista obrigatória"* marcada em DEVOLUCAO não vale para a tela de Devoluções
   (**B1739**, **B1740**). (3) O bloqueio que o destino Quarentena faz não leva o motivo da lista (**B1741**). (4) A **devolução de material de
@@ -23534,7 +23580,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   fatias da **D (341) 1**. (6) As devoluções antigas não são convertidas. (7) Nenhum clique foi dado (**F (347)**). *(O item 5 diminuiu na Etapa
   348: a **não conformidade** passou a ter o motivo da lista, como complemento — `31b1706a`, `cb97e8aa`, **B1744** a **B1748**.)* *(O item 1 foi
   resolvido na Etapa 353: a lista de devoluções ganhou a coluna **Motivo da lista**, lida do lançamento — `f4c5a69f`, **B1757**, **B1759**. O item
-  5 fechou na Etapa 352, com o inventário.)*
+  5 fechou na Etapa 352, com o inventário.)* *(O item 2 foi resolvido na Etapa 360: a tela de Devoluções tem a sua caixa na escolha da lista obrigatória, **Devolução de material**, desligada; a caixa DEVOLUCAO continua sendo só a da Nova Movimentação — `58d10706`, `86a6ae4d`, **B1778**.)*
 - **(351) A série e o nº de controle obrigatórios na ferramenta nova, o que ficou de fora.** (1) O cadastro da ferramenta continua no
   Almoxarifado (**B1751** 1). (2) Não há campo próprio de número de controle — é o código de patrimônio (**B1751** 2). (3) A série não é única
   (**B1751** 5). (4) As antigas não são obrigadas a completar: só o aviso (**B1751** 6); quem não gerencia ferramentas vê a faixa mas não tem o
@@ -23545,12 +23591,17 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   não vale para a não conformidade. (5) As liberações antigas não são convertidas. (6) Nenhum clique foi dado (**F (348)**). *(O item 3 foi
   resolvido na Etapa 352: a conclusão do inventário com ajustes aceita o motivo da lista — `3602a256`, `923e7b13`, **B1752** a **B1756**.)* *(O item 1
   foi resolvido na Etapa 353 pelo lado da leitura: o documento — o painel de detalhes — mostra o motivo, lido do lançamento da liberação, sem
-  guardá-lo na não conformidade — `e90fa8a9`, **B1757**, **B1760**.)*
+  guardá-lo na não conformidade — `e90fa8a9`, **B1757**, **B1760**.)* *(O item 4 continua de pé depois da Etapa 360, agora por decisão: a caixa DESBLOQUEIO não vale para a decisão — **B1781**.)*
 - **(359) A trilha do inventário, os setores e a regra de quem configura, o que ficou de fora.** (1) O item *Auditoria* do menu lateral continua só
   de administrador — o Gestor entra pelo botão **Histórico** de Conferências (**B1775**). (2) O resto da trilha (material, requisição, custo,
   acesso) continua só do Administrador. (3) A aba **Geral** de Configurações continua aparecendo para o administrador do sistema e para quem tem a
   permissão do Administrativo, e o servidor recusa a gravação dela a quem não é super nem administrador de módulo — a regra da *Geral* é outra
   (a mesma que decide as Propostas, área do Matheus) e a G9 pedia a barra de módulos. (4) Nenhum clique foi dado (**F (359)**).
+- **(360) A escolha da lista obrigatória no estorno, no bloqueio, no desbloqueio e na devolução, o que ficou de fora.** (1) A decisão da não
+  conformidade não segue a caixa DESBLOQUEIO (**B1781**). (2) O bloquear/desbloquear **série** (tela de Lotes) não tem lista de motivos e fica fora.
+  (3) O estorno sem texto nenhum continua recebendo primeiro *"motivo é obrigatório"* (a conferência de formato vem antes, **B1779**). (4) Os
+  estornos, bloqueios e desbloqueios que o próprio sistema faz não passam pela regra (**B1779**). (5) Uma janela aberta antes de a caixa ser marcada
+  só a segue ao reabrir (até lá o sistema recusa ao confirmar, **B1724**). (6) Nenhum clique foi dado (**F (360)**).
 - **(358) As contas vencidas e a OS cancelada, o que ficou de fora.** (1) A conta *parcial* atrasada continua *parcial* na lista; o painel a conta
   entre as vencidas (**B1771**). (2) O painel do Financeiro não mudou. (3) A OS *pausada* com a data passada continua vencida. (4) Nenhum clique foi
   dado (**F (358)**).
@@ -25573,6 +25624,12 @@ tela (o administrador do sistema vê só a **Geral**). Sabotagens: 7 do servidor
 no cenário certo. Suítes medidas no fim das duas etapas (358 e 359): servidor **771/774** arquivos — os 2 de Propostas que já falhavam e o
 `vencimentosFrotasFinanceiroNoDiaLocal`, que pedia o filtro *Pendente* para uma conta já vencida (a regra mudou na **B1770**; corrigido em
 `60fa8189`, 17/17 depois) —, almoxarifado **44/0**, tela **322 suítes / 3975 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 359 no guia.
+
+**(360) Nenhum clique foi dado.** A regra foi provada pelas rotas (as quatro caixas aceitas e desligadas; o estorno, o bloqueio, o desbloqueio e a
+devolução recusados sem motivo da lista, com as duas frases cada, sem mexer em saldo, bloqueado, linhas ou devoluções; cada caixa só no seu gesto; a
+decisão da não conformidade aceita com DESBLOQUEIO marcado) e pelas telas (estorno, Bloquear/Desbloquear, Nova Devolução e a aba). Sabotagens: 8 do
+servidor e 6 das telas, todas vermelhas no cenário certo. Suítes medidas: servidor **773/775** arquivos (os 2 de Propostas que já falhavam),
+almoxarifado **44/0**, tela **322 suítes / 3989 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 360 no guia.
 
 **(358) Nenhum clique foi dado.** A conta vencida foi provada pela rota (as duas listas, às 23h30 de Brasília com o dia UTC já no seguinte; o filtro
 *Vencido* e *Pendente*; nada gravado; a busca e o período juntos) e pelo **servidor de verdade** subido numa pasta vazia (a fiação do registro: com
@@ -50432,6 +50489,62 @@ Administrador: o botão aparece e a Auditoria mostra todas as entidades, com o f
 - A aba **Geral** de Configurações continua com a regra dela — **D (359)** 3.
 - Nenhum clique foi dado — **F (359)**.
 
+## Etapa 360 — A escolha da lista obrigatória também no estorno, no bloqueio, no desbloqueio e na devolução (2026-12-14)
+
+Item 1 da estimativa de 14/12 (o item 7 da projeção da semana). Desde as Etapas 344 a 347 o estorno, o bloquear, o desbloquear e a devolução já
+ofereciam o motivo da lista, mas sempre como escolha livre: a *"Escolha da lista obrigatória"* (Configurações → Motivos de Movimentação) valia só
+para a Nova Movimentação, as entradas e saídas rápidas, a transferência e o inventário. Agora o administrador pode exigir o motivo da lista também
+nesses quatro gestos — cada um com a sua caixa, **todas desligadas**: nada muda até alguém marcar. Marcada, o gesto sem motivo da lista é recusado
+**antes** de mexer em estoque, e a janela deixa de oferecer *"Outro (digitar)"*. Decisões do agente: **B1778** a **B1782**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| *"Escolha da lista obrigatória"*: sem ESTORNO, BLOQUEIO, DESBLOQUEIO; o sistema recusava marcá-los | As três caixas aparecem, desligadas, e mais **Devolução de material (tela Devoluções)** (**B1778**) |
+| Estorno, bloqueio, desbloqueio e devolução: o motivo da lista sempre opcional | Com a caixa do gesto marcada, sem motivo da lista é recusado (**B1779**, **B1780**) |
+| Janelas desses gestos: sempre com *"Outro (digitar)"* / *"Nenhum"* | Com a caixa marcada: sem essas opções, asterisco, a frase do sistema antes de enviar (**B1782**) |
+| Caixa DEVOLUCAO marcada | Continua valendo só na Nova Movimentação; a tela de Devoluções tem a sua caixa (**B1778**) |
+| Decisão da não conformidade | Não muda — a caixa DESBLOQUEIO não vale para ela (**B1781**) |
+
+### As regras, com o cenário exato
+
+Preparação: em **Configurações → Motivos de Movimentação**, um motivo ativo para ESTORNO (ex.: *"Lançado errado"*), um para BLOQUEIO, um para
+DESBLOQUEIO e um para DEVOLUCAO; um material com saldo; uma entrada recente dele.
+
+**1. As caixas (RN-360.01).** No bloco *"Escolha da lista obrigatória"*, **Alterar**: aparecem **ESTORNO**, **BLOQUEIO**, **DESBLOQUEIO** e, no fim,
+**Devolução de material (tela Devoluções)**, todas desmarcadas. Marque **ESTORNO** e salve: o resumo diz *"Obrigatória nas movimentações feitas à
+mão de: ESTORNO. Nesses tipos o motivo digitado é recusado."*
+
+**2. O estorno (RN-360.02).** **Movimentações**, estorne a entrada: a janela mostra a lista sem *"Outro (digitar)"* e, embaixo, *"Movimentação do
+tipo ESTORNO exige escolher o motivo da lista de motivos cadastrados"*; **Confirmar Estorno** só solta ao escolher. Escolha e confirme: estornado.
+(Pelo sistema, o estorno só com texto responde a mesma frase, e o saldo não muda.)
+
+**3. Sem motivo ativo.** Desative o motivo de ESTORNO e abra o estorno de novo: no lugar do campo, *"Movimentação do tipo ESTORNO exige escolher o
+motivo da lista, mas não há motivo ativo para este tipo — cadastre um em Configurações → Motivos de Movimentação"* e o botão desabilitado. A aba de
+motivos avisa *"ESTORNO: sem motivo ativo…"*.
+
+**4. Bloquear e Desbloquear (RN-360.03).** Marque **BLOQUEIO**. **Inspeções → Bloquear Material**: a lista sem *"Outro (digitar)"*; escolha o
+material e a quantidade e clique **Confirmar** sem escolher o motivo: *"Movimentação do tipo BLOQUEIO exige escolher o motivo da lista de motivos
+cadastrados"*, nada é bloqueado. O **Desbloquear Material** continua como antes (só a caixa BLOQUEIO está marcada); marque **DESBLOQUEIO** e ele
+passa a dizer *"Movimentação do tipo DESBLOQUEIO exige…"*.
+
+**5. A devolução (RN-360.04).** Marque **Devolução de material (tela Devoluções)**. **Devoluções → Nova Devolução**: o campo vira *"Motivo da lista
+\*"* com *"Selecionar motivo..."*; preencha material, quantidade e Motivo e clique **Registrar** sem o motivo da lista: *"A devolução de material
+exige escolher o motivo da lista de motivos cadastrados"*. Sem motivo ativo de DEVOLUCAO: *"A devolução de material exige escolher o motivo da
+lista, mas não há motivo ativo do tipo DEVOLUCAO — cadastre um em Configurações → Motivos de Movimentação"* e **Registrar** desabilitado.
+
+**6. Cada caixa no seu gesto (RN-360.05).** Com só **DEVOLUCAO** marcada, a Nova Devolução continua com *"Motivo da lista (opcional)"*. Com
+**DESBLOQUEIO** marcada, a decisão **Aceitar** de uma não conformidade continua aceita sem motivo da lista (**B1781**).
+
+### O que esta etapa NÃO cobre
+
+- A decisão da não conformidade não segue a caixa DESBLOQUEIO — **D (360)** 1 (**B1781**).
+- O bloquear/desbloquear **série** (tela de Lotes) não tem lista de motivos e fica fora — **D (360)** 2.
+- O estorno sem texto nenhum continua recebendo primeiro *"motivo é obrigatório"* — **D (360)** 3.
+- Nenhum clique foi dado — **F (360)**.
+
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -50439,12 +50552,18 @@ Administrador: o botão aparece e a Auditoria mostra todas as entidades, com o f
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 360 entregue (2026-12-14):** **a escolha da lista obrigatória vale também no estorno, no bloqueio, no desbloqueio e na devolução** —
+  cada gesto com a sua caixa, desligada (a da devolução é **Devolução de material (tela Devoluções)**; a DEVOLUCAO continua sendo a da Nova
+  Movimentação); marcada, o sistema recusa antes de mexer em estoque e a janela avisa antes de enviar; a decisão da não conformidade não segue a
+  caixa DESBLOQUEIO — feature 01. Commits `58d10706` (o sistema), `86a6ae4d` (as telas) e o fechamento. **O que é seu:** a **B1778** a **B1782**
+  (reversíveis; a **B1781** — a decisão da não conformidade fora — é a que pede olhar); a limitação **(360)** em D e a verificação **(360)** em F.
+  Sem consulta antes do deploy. **Próxima:** item 2 da estimativa de 14/12 — a validade de uso do EPI e o alerta de troca (fim do plano da 360).
 - **Etapa 359 entregue (2026-12-14):** **(a)** o Gestor lê **só** a trilha do inventário (as conferências), pelo botão **Histórico** da tela de
   Conferências — fecha a metade (b) do **B33**; **(b)** a contagem de regras dos setores de requisição só para quem administra — fecha o **B41**; **(c)**
   a barra de módulos de **Configurações** segue a regra do servidor — fecha a **G9** do Compras. Commits `4194c727` (trilha), `a41903c2` (rótulo),
   `13a42673` (setores), `76ba06f7` (configurações) e o fechamento. **O que é seu:** a **B1773** a **B1777** (reversíveis); a limitação **(359)** em D e
   a verificação **(359)** em F. Sem consulta antes do deploy. **Próxima:** item 7 da projeção da semana — a lista de motivos obrigatória também no
-  estorno, no bloqueio, no desbloqueio e na devolução (fim do plano da 359).
+  estorno, no bloqueio, no desbloqueio e na devolução (fim do plano da 359). — *entregue, Etapa 360.*
 - **Etapa 358 entregue (2026-12-14):** núcleo, não é feature deste mapa — **(a)** as listas de Contas a pagar e a receber do Financeiro marcam a
   conta pendente atrasada como *vencido* (calculado na consulta, nada gravado), o cartão **Vencido** soma essas contas e o filtro as encontra (fecha a
   **C411**); **(b)** a OS cancelada sai do cartão, do filtro e do aviso de vencidas do Comercial (fecha a **C424**). Commits `08d8a30c`, `65972ca7` e o

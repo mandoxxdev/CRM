@@ -5,14 +5,20 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **14/12/2026: Etapa 360 — a escolha da lista obrigatória também no estorno, no bloqueio, no desbloqueio e na devolução.** Em
+> **Configurações → Motivos de Movimentação**, a *"Escolha da lista obrigatória"* ganha as caixas **ESTORNO**, **BLOQUEIO**, **DESBLOQUEIO** e
+> **Devolução de material (tela Devoluções)**, desligadas; marcada, a janela do gesto exige o motivo da lista e o sistema recusa antes de mexer no
+> estoque. Roteiro na seção "Etapa 360" abaixo; regras no documento de novidades (Etapa 360, B1778 a B1782). **Próxima:** item 2 da estimativa de
+> 14/12 — a validade de uso do EPI e o alerta de troca.
 >
 > **14/12/2026: Etapa 359 — o Gestor lê a trilha do inventário, a contagem dos setores só para quem administra e a regra de quem configura.**
 > Em **Almoxarifado → Conferência**, o botão **Histórico** leva o Administrador e o **Gestor** à **Auditoria** filtrada em Conferência — o Gestor vê
 > só essa parte, somente leitura. A lista de setores só diz quantas regras cada setor tem a quem administra. Em **Configurações**, o administrador do
 > sistema que não é Super Administrador nem administrador de módulo vê só a **Geral**. Roteiro na seção "Etapa 359" abaixo; regras no documento de
 > novidades (Etapa 359, B1773 a B1777). **Próxima:** item 7 da projeção da semana — a lista de motivos obrigatória também no estorno, no bloqueio,
-> no desbloqueio e na devolução.
+> no desbloqueio e na devolução. *(Entregue na Etapa 360, acima.)*
 >
 > **14/12/2026: Etapa 358 — as contas vencidas no Financeiro e a OS cancelada fora das vencidas** (núcleo). Em **Financeiro → Contas a Pagar** e
 > **Contas a Receber**, a conta pendente com o vencimento antes de hoje aparece **vencida**, o cartão **Vencido** soma essas contas e o filtro
@@ -7951,6 +7957,41 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 360 — A escolha da lista obrigatória também no estorno, no bloqueio, no desbloqueio e na devolução (ENTREGUE — 2026-12-14)
+
+**Em uma frase:** o administrador pode exigir que o estorno, o bloqueio, o desbloqueio e a devolução usem um motivo da lista cadastrada — cada um
+com a sua caixa em **Configurações → Motivos de Movimentação**, todas desligadas; marcada, a janela não aceita mais o motivo digitado e o sistema
+recusa antes de mexer no estoque.
+
+| Antes | Agora |
+|---|---|
+| *"Escolha da lista obrigatória"* sem ESTORNO, BLOQUEIO, DESBLOQUEIO | As três caixas e **Devolução de material (tela Devoluções)**, desligadas |
+| Estorno, Bloquear, Desbloquear, Nova Devolução: motivo da lista sempre opcional | Com a caixa marcada: obrigatório, sem *"Outro (digitar)"* |
+| Caixa **DEVOLUCAO** | Continua só para a Nova Movimentação |
+| Decisão da não conformidade | Não muda |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Como Administrador, **Almoxarifado → Configurações → Motivos de Movimentação**: cadastre um motivo para **ESTORNO**, um para **BLOQUEIO** e um
+   para **DEVOLUCAO**. No bloco **Escolha da lista obrigatória**, **Alterar**. **Confira:** as caixas **ESTORNO**, **BLOQUEIO**, **DESBLOQUEIO** e,
+   no fim, **Devolução de material (tela Devoluções)**, desmarcadas. Marque **ESTORNO** e **BLOQUEIO** e salve.
+2. **Movimentações**: faça uma entrada e clique no estorno dela. **Confira:** a lista sem *"Outro (digitar)"*, a frase *"Movimentação do tipo
+   ESTORNO exige escolher o motivo da lista de motivos cadastrados"* embaixo e **Confirmar Estorno** desabilitado. Escolha o motivo: o botão solta;
+   confirme — estornado.
+3. **Inspeções → Bloquear Material**: escolha o material e a quantidade, **Confirmar** sem motivo. **Confira:** a mensagem *"Movimentação do tipo
+   BLOQUEIO exige escolher o motivo da lista de motivos cadastrados"* e nada bloqueado. Abra **Desbloquear Material**: continua com *"Outro
+   (digitar)"* (DESBLOQUEIO não está marcada).
+4. Volte à aba, marque **Devolução de material (tela Devoluções)**. **Devoluções → Nova Devolução**. **Confira:** o campo *"Motivo da lista \*"*
+   com *"Selecionar motivo..."*; **Registrar** sem ele mostra *"A devolução de material exige escolher o motivo da lista de motivos cadastrados"*.
+5. Desative o motivo de DEVOLUCAO e abra a Nova Devolução de novo. **Confira:** no lugar do campo, *"A devolução de material exige escolher o
+   motivo da lista, mas não há motivo ativo do tipo DEVOLUCAO — cadastre um em Configurações → Motivos de Movimentação"* e **Registrar**
+   desabilitado. Na aba, o aviso *"Devolução de material (tela Devoluções): sem motivo ativo…"*.
+6. Desmarque tudo e salve: as janelas voltam ao de antes.
+
+**O que a etapa não cobre:** a decisão da não conformidade não segue a caixa DESBLOQUEIO; o bloquear/desbloquear **série** (tela de Lotes) não tem
+lista de motivos; o estorno sem nada escrito continua recebendo primeiro *"motivo é obrigatório"* — limitação **D (360)** do documento de
+novidades. Nenhum clique foi dado (**F (360)**).
 
 ## Etapa 359 — O Gestor lê a trilha do inventário, a contagem dos setores só para quem administra e a regra de quem configura (ENTREGUE — 2026-12-14)
 

@@ -1,5 +1,13 @@
 # 01 — Cadastros de Materiais
 
+> **+ Etapa 360 (2026-12-14, `58d10706`, `86a6ae4d`; B1778 a B1782): a *"Escolha da lista obrigatória"* vale também no estorno, no bloqueio,
+> no desbloqueio e na devolução** — `TIPOS_OBRIGATORIAVEIS` ganha `ESTORNO`, `BLOQUEIO`, `DESBLOQUEIO` e `DEVOLUCAO_DE_MATERIAL` (a caixa da tela de
+> Devoluções; `DEVOLUCAO` continua sendo a da Nova Movimentação), todas desligadas. Marcada, `exigirMotivoDaLista` recusa o gesto sem `motivo_id`
+> **antes** de mexer em estoque: o estorno na rota (antes de `cancelarMovimentacao`, fora da trava), o bloqueio/desbloqueio e a devolução no serviço
+> (antes do motor / do `INSERT`). A decisão da NC **não** segue a caixa DESBLOQUEIO (B1781). As janelas tiram *"Outro (digitar)"*, avisam antes de
+> enviar e travam com a lista vazia. As afirmações *"Ficou de fora, de propósito: o estorno/bloqueio/desbloqueio obrigatório"* abaixo **deixaram de
+> valer** (estavam certas até a 359).
+
 > **+ Etapa 355 (2026-12-14, `742f1356`; B1767, B1768): o filtro *Status* da lista de Materiais ganha *Baixo* e segue o selo da linha** (`getStatus` → `situacao`, `filtrarPorStatus`; só *Inativos* vai ao servidor) — a C398 abaixo, que esta spec dava como "fica", **foi resolvida** (a régua do P.O. respondida na projeção da semana: *"até 1,5 × o mínimo"*). Seção "Etapa 355" no fim. O status da feature não muda.
 
 > **+ Etapa 353 (2026-12-14, `f4c5a69f`, `e90fa8a9`; B1757 a B1760): o motivo da lista aparece na lista de devoluções e no documento da não
@@ -202,14 +210,14 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
     julgado na rota fora da trava e gravado no `INSERT` da linha ESTORNO dentro da seção — `8dcfb3ca` (B1729); [x] a janela de estorno com a lista,
     *"Outro (digitar)"* e complemento — `24a5afbe`; [x] a aba tira ESTORNO da *"Escolha da lista obrigatória"* — `24a5afbe` (B1728). *Esta linha dizia
     "estorno … continua texto fixo" junto com os outros; o estorno saiu dela.* Ficaram de fora, de propósito: o estorno obrigatório (B1728) e o
-    estorno no *Movimentações por motivo* (B1730);
+    estorno no *Movimentações por motivo* (B1730); *[x] O estorno obrigatório entrou na Etapa 360, como caixa desligada da escolha da lista obrigatória — `58d10706`, `86a6ae4d` (B1778; revoga a B1728).*
   - [x] bloqueio avulso — **feito na Etapa 345 (2026-12-13)**: [x] o cadastro aceita BLOQUEIO (POST/PUT, `?tipo=BLOQUEIO`, `GET /tipos` com 17) —
     `112737b6` (B1731); [x] `POST /materiais/:id/bloquear` com `{ quantidade, motivo_id, justificativa? }`, as literais da Etapa 66 julgadas no
     serviço antes do motor e da trava, o `motivo` fixo *"Bloqueio avulso"*, a justificativa *"Nome — complemento"* e o id pelo 4º argumento do motor
     (`motivoIdDoCadastro`) — `112737b6` (B1732); [x] o *Movimentações por motivo* conta o bloqueio — `112737b6` (B1733); [x] a janela Bloquear
     Material com a lista, *"Outro (digitar)"* e complemento — `3cb6ecda`; [x] a aba tira BLOQUEIO da *"Escolha da lista obrigatória"* — `3cb6ecda`
     (B1731). *Esta linha dizia "bloqueio/desbloqueio … continuam texto fixo" junto com os outros; o bloqueio saiu dela.* Ficou de fora, de
-    propósito: o bloqueio obrigatório (B1731) e o bloqueio da devolução para Quarentena (texto do processo);
+    propósito: o bloqueio obrigatório (B1731) e o bloqueio da devolução para Quarentena (texto do processo); *[x] O bloqueio obrigatório entrou na Etapa 360 — `58d10706`, `86a6ae4d` (B1778; revoga a B1731).*
   - [x] desbloqueio avulso — **feito na Etapa 346 (2026-12-13)**: [x] o cadastro aceita DESBLOQUEIO (POST/PUT, `?tipo=DESBLOQUEIO`, `GET /tipos`
     com 18) — `6371efa4` (B1735); [x] `POST /materiais/:id/desbloquear` com `{ quantidade, motivo_id, justificativa?, lote_id? }`, as literais da
     Etapa 66 julgadas no serviço antes do motor e da trava, o `motivo` fixo *"Desbloqueio avulso"*, a justificativa *"Nome — complemento"* e o id
@@ -218,7 +226,7 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
     Desbloquear Material com a lista, *"Outro (digitar)"*, complemento e o lote do 209 — `93b722a6` (B1738); [x] a aba tira DESBLOQUEIO da
     *"Escolha da lista obrigatória"* — `93b722a6` (B1735). *A linha de baixo dizia "desbloqueio … continuam texto fixo" e que "DESBLOQUEIO
     colidiria com o rótulo da liberação por NC"; a colisão era só pelo `motivo` do livro, que continua fixo — o desbloqueio saiu dela.* Ficou de
-    fora, de propósito: o desbloqueio obrigatório (B1735) e a liberação por NC (texto do processo);
+    fora, de propósito: o desbloqueio obrigatório (B1735) e a liberação por NC (texto do processo); *[x] O desbloqueio obrigatório entrou na Etapa 360 — `58d10706`, `86a6ae4d` (B1778; revoga a B1735); a liberação por NC continua fora dela (B1781).*
   - [x] devolução — **feita na Etapa 347 (2026-12-13)**, como **complemento** do código fixo (que continua obrigatório, B1740): [x] o motivo é
     julgado contra DEVOLUCAO — que **já** era um tipo do cadastro (um dos 15 da rota, o tipo simples da v2), sem mudar `TIPOS_DE_MOTIVO` — `084060c0`
     (B1739); [x] `POST /devolucoes` com `motivo_id` opcional, as literais da Etapa 66 antes do `INSERT` da devolução e fora da trava, nada gravado na
@@ -228,7 +236,7 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
     devolução com o campo opcional *"Motivo da lista (opcional)"* — `834c8947` (B1743). *O plano da 346 dizia "um tipo novo DEVOLUCAO em
     `TIPOS_DE_MOTIVO`"; **estava errado**: DEVOLUCAO já estava lá (teria aparecido duas vezes no `/tipos`).* Ficou de fora, de propósito: a coluna do
     motivo da lista na **lista de devoluções** (sem coluna nova na devolução, B1742) e a devolução de material de cliente (outra porta). *[x] A coluna
-    entrou na Etapa 353, lida do lançamento, sem coluna nova — `f4c5a69f` (B1757, B1759).*
+    entrou na Etapa 353, lida do lançamento, sem coluna nova — `f4c5a69f` (B1757, B1759).* *[x] Desde a Etapa 360 a tela de Devoluções tem a sua caixa na escolha da lista obrigatória, **Devolução de material** (`DEVOLUCAO_DE_MATERIAL`), desligada; a caixa DEVOLUCAO continua valendo só na Nova Movimentação — `58d10706`, `86a6ae4d` (B1778).*
   - [x] não conformidade — **feita na Etapa 348 (2026-12-13)**, como **complemento** da justificativa (que continua obrigatória): [x] o motivo é
     julgado contra DESBLOQUEIO, o tipo do lançamento da liberação, que o cadastro já tinha desde a 346 — `31b1706a` (B1745); [x] `POST
     /nao-conformidades/:id/decidir` com `motivo_id` opcional, as literais da Etapa 66 antes de ler a NC e da trava, e a recusa da decisão que não
@@ -250,6 +258,11 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
     justificativa da conclusão — D (341) 1, a próxima fatia."* *Esta linha dizia "inventário e NC — os tipos deles não estão na rota genérica"; para a NC isso **não impedia**: a liberação é um
     DESBLOQUEIO, tipo do cadastro desde a 346. Para o inventário vale: `AJUSTE_INVENTARIO` é tipo dedicado e precisa entrar no cadastro (medido na
     Etapa 348).*
+  - [x] a escolha da lista obrigatória nos gestos com lista — **feita na Etapa 360 (2026-12-14)**: [x] ESTORNO, BLOQUEIO, DESBLOQUEIO e
+    `DEVOLUCAO_DE_MATERIAL` marcáveis, desligados — `58d10706` (B1778); [x] a recusa antes de mexer em estoque, nas quatro portas, com as frases da
+    342 (a da devolução própria) — `58d10706` (B1779, B1780); [x] a decisão da NC fora da caixa DESBLOQUEIO, provado — `58d10706` (B1781); [x] as
+    janelas (estorno, Bloquear/Desbloquear, Nova Devolução) e a aba — `86a6ae4d` (B1782). Ficou de fora, de propósito: a decisão da NC (B1781) e o
+    bloquear/desbloquear **série** (tela de Lotes, sem lista de motivos);
   - [ ] regra própria por motivo de ajuste (ex.: dupla aprovação por motivo) — feature 06;
   - [ ] migrar o texto livre antigo para o cadastro — não, como nas categorias (consulta A6);
   - [x] indicador "movimentações por motivo" — **feito na Etapa 340 (2026-12-12, `03e35692`)**: a chave `movimentacoes-por-motivo`
@@ -298,6 +311,7 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
 | O motivo da lista no desbloqueio avulso: o cadastro aceita DESBLOQUEIO (e a escolha obrigatória não), o desbloqueio com `motivo_id` grava id, *"Desbloqueio avulso"* e o texto (também com lote), as recusas da Etapa 66 sem desbloquear, sem `motivo_id` como antes, o Histórico e o *Movimentações por motivo* trazem o DESBLOQUEIO, o motivo com o nome da liberação por NC continua estornável (Etapa 346) | `motivoDoDesbloqueio.api.test.js` (10 cenários); a janela em `InspecoesDesbloqueioMotivo.test.js` (8); a aba em `MotivosObrigatoriosConfig.test.js` |
 | O motivo da lista no estorno: o cadastro aceita ESTORNO (e a escolha obrigatória não), o estorno com `motivo_id` grava id e texto, as recusas da Etapa 66 sem estornar, sem `motivo_id` como antes, o Histórico traz o ESTORNO e o *Movimentações por motivo* não (Etapa 344) | `motivoDoEstorno.api.test.js` (8 cenários); a janela em `MovimentacoesEstornoMotivo.test.js` (7) |
 | As telas seguem a escolha da lista obrigatória: sem "Outro" no tipo marcado, o texto digitado antes apagado, o aviso no Registrar, o tipo sem motivo ativo com aviso e Registrar travado, a transferência, a leitura e a busca que falham sem travar (Etapa 343) | `MovimentacoesMotivoObrigatorio.test.js` (8 cenários), `MateriaisMovRapidaMotivoObrigatorio.test.js` (6 cenários) |
+| A escolha da lista obrigatória no estorno, bloqueio, desbloqueio e devolução (Etapa 360): as quatro caixas aceitas e desligadas; marcadas, o gesto sem `motivo_id` recusado antes de mexer em estoque (*exige* e *semMotivo*; a frase da devolução própria); cada caixa só no seu gesto; DESBLOQUEIO não pega a decisão da NC | `motivoObrigatorioNosGestos.api.test.js` (7 cenários); telas: `MovimentacoesEstornoMotivo`, `InspecoesBloqueioMotivo`, `DevolucoesMotivoDaLista`, `MotivosObrigatoriosConfig` (RN-360.06) |
 | Ponta a ponta pela rota: cadastrar → listar por tipo → movimentar → livro/extrato → relatório filtrado → renomear não reescreve → desativar recusa → estorno fora do filtro (Etapa 66) | `motivosMovimentacaoIntegracao.api.test.js` (8 cenários) |
 | Histórico de movimentações: colunas Motivo/Justificativa e filtro por `motivo_id` (por id, não por texto) (Etapa 66) | `relatorioMotivoMovimentacao.api.test.js` (5 cenários) |
 
