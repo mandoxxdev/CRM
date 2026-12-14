@@ -7,6 +7,7 @@ import { prefixarAlmoxarifado } from '../../utils/localizacaoLabel';
 import { useAlmoxPermissoes } from '../../hooks/useAlmoxPermissoes';
 import { useCategoriasMaterial } from '../../hooks/useCategoriasMaterial';
 import { numeroPtBr, numeroPtBrFixo } from './quantidadeDoMovimento';
+import { useTiposObrigatorios, mensagemMotivoObrigatorio } from './motivoObrigatorio';
 import './Almoxarifado.css';
 
 // Etapa 26: a lista de categorias saiu daqui (era uma de três cópias hardcoded) e passou a vir
@@ -59,6 +60,11 @@ const ConferenciaEstoque = () => {
   const [aplicarAjustes, setAplicarAjustes] = useState(true);
   const [showConcluirModal, setShowConcluirModal] = useState(false);
   const [justificativaAjuste, setJustificativaAjuste] = useState('');
+  // Etapa 352 (B1756, RN-352.07): o motivo da lista (tipo AJUSTE_INVENTARIO do cadastro) no Concluir. undefined = carregando, null = a busca
+  // falhou (o modal de antes; quem decide e o servidor), lista = carregou (vazia = sem campo, ou o aviso quando a escolha e obrigatoria).
+  const [motivosDaLista, setMotivosDaLista] = useState(undefined);
+  const [motivoDaListaId, setMotivoDaListaId] = useState('');
+  const tiposObrigatorios = useTiposObrigatorios(showConcluirModal);
   // Etapa 62 (RN-02): o inventario ajusta o fisico sem saber QUAIS series foram contadas; a conclusao
   // devolve os materiais com serie cujas presentes nao batem com o fisico. Aviso PERSISTENTE (nao
   // so toast): a tela volta para a lista e o toast some antes de o operador anotar os codigos.
@@ -209,6 +215,22 @@ const ConferenciaEstoque = () => {
     }
   };
 
+  // Etapa 352 (B1756, RN-352.07): os motivos do cadastro que servem a AJUSTE_INVENTARIO, buscados a cada abertura do Concluir. Só aparecem com
+  // "Aplicar ajustes" (sem ajuste não há lançamento). Escolha obrigatória (AJUSTE_INVENTARIO marcado na aba): asterisco, sem "Nenhum" e
+  // Confirmar travado até escolher; lista que chegou vazia → o aviso do servidor e Confirmar travado; busca que falhou → não trava.
+  const abrirMotivosDaLista = () => {
+    setMotivoDaListaId('');
+    setMotivosDaLista(undefined);
+    Promise.resolve()
+      .then(() => api.get('/almoxarifado/motivos-movimentacao?tipo=AJUSTE_INVENTARIO'))
+      .then((res) => setMotivosDaLista(Array.isArray(res?.data) ? res.data : null))
+      .catch(() => setMotivosDaLista(null));
+  };
+  const motivoObrigatorio = aplicarAjustes && tiposObrigatorios.includes('AJUSTE_INVENTARIO');
+  const mostraMotivoDaLista = aplicarAjustes && Array.isArray(motivosDaLista) && motivosDaLista.length > 0;
+  const motivoObrigatorioSemAtivo = motivoObrigatorio && Array.isArray(motivosDaLista) && motivosDaLista.length === 0;
+  const faltaMotivoObrigatorio = motivoObrigatorio && Array.isArray(motivosDaLista) && !motivoDaListaId;
+
   const handleConcluir = async () => {
     setSalvando(true);
     try {
@@ -216,6 +238,8 @@ const ConferenciaEstoque = () => {
       // RN-06b: justificativa_ajuste so faz sentido (e so e exigida pelo servidor) quando
       // aplicar_ajustes vai true — sem ajuste, nao manda o campo.
       if (aplicarAjustes) payload.justificativa_ajuste = justificativaAjuste;
+      // Etapa 352 (RN-352.07): o motivo da lista só vai com o campo visível e escolhido — o servidor recusa o id sem aplicar_ajustes.
+      if (mostraMotivoDaLista && motivoDaListaId) payload.motivo_id = Number(motivoDaListaId);
       const res = await api.put(`/almoxarifado/conferencias/${confAberta.id}/concluir`, payload);
       // D8: impactoFinanceiro e a soma dos valores ABSOLUTOS por item ajustado (nao um
       // liquido/saldo) — so mostra quando teve ajuste de verdade aplicado.
@@ -371,6 +395,7 @@ const ConferenciaEstoque = () => {
                   if (!bloquearSeNaoPode('inventario', e)) return;
                   if (aplicarAjustes && !bloquearSeNaoPode('ajustar_estoque', e)) return;
                   setJustificativaAjuste('');
+                  abrirMotivosDaLista();
                   setShowConcluirModal(true);
                 }}
                 disabled={salvando}
@@ -504,13 +529,31 @@ const ConferenciaEstoque = () => {
                     />
                   </div>
                 )}
+                {mostraMotivoDaLista && (
+                  <div className="almox-field" style={{ marginTop: 12 }}>
+                    <label className="almox-label" htmlFor="inv-motivo-lista">{motivoObrigatorio ? 'Motivo da lista *' : 'Motivo da lista (opcional)'}</label>
+                    <select id="inv-motivo-lista" className="almox-form-select" value={motivoDaListaId} required={motivoObrigatorio}
+                      onChange={(e) => setMotivoDaListaId(e.target.value)}>
+                      <option value="">{motivoObrigatorio ? 'Selecionar motivo...' : 'Nenhum'}</option>
+                      {motivosDaLista.map((m) => <option key={m.id} value={String(m.id)}>{m.nome}</option>)}
+                    </select>
+                    <small style={{ color: 'var(--gmp-text-light)', fontSize: '0.75rem' }}>
+                      Um dos motivos de ajuste de inventário cadastrados; fica em cada lançamento do ajuste, com a justificativa como complemento.
+                    </small>
+                  </div>
+                )}
+                {motivoObrigatorioSemAtivo && (
+                  <div style={{ marginTop: 12, fontSize: '0.82rem', color: '#e67e22' }}>
+                    {mensagemMotivoObrigatorio.semMotivo('AJUSTE_INVENTARIO')}
+                  </div>
+                )}
               </div>
               <div className="almox-modal-footer">
                 <button type="button" className="btn-almox-secondary" onClick={() => setShowConcluirModal(false)}>Cancelar</button>
                 <button
                   type="button"
                   className="btn-almox-primary"
-                  disabled={salvando || (aplicarAjustes && justificativaAjuste.trim().length < 5)}
+                  disabled={salvando || (aplicarAjustes && justificativaAjuste.trim().length < 5) || motivoObrigatorioSemAtivo || faltaMotivoObrigatorio}
                   onClick={handleConcluir}
                 >
                   {salvando ? 'Concluindo...' : 'Confirmar'}

@@ -354,6 +354,7 @@ const BlocoMotivosObrigatorios = ({ podeEscrever, tiposDisponiveis: tiposDoCadas
   // recusa no PUT. O estorno é gesto de correção; travá-lo sem motivo cadastrado prenderia um lançamento errado no livro.
   // Etapa 345 (B1731, RN-345.02): o BLOQUEIO também — gesto de qualidade; travá-lo sem motivo cadastrado prenderia uma avaria na prateleira.
   // Etapa 346 (B1735, RN-346.02): e o DESBLOQUEIO — a mesma razão, na volta do material ao disponível.
+  // Etapa 352 (B1753): o AJUSTE_INVENTARIO, que /tipos também traz, FICA nos checkboxes — o servidor o aceita e o confere na conclusão do inventário.
   const tiposDisponiveis = tiposDoCadastro.filter(t => t !== 'ESTORNO' && t !== 'BLOQUEIO' && t !== 'DESBLOQUEIO');
   const [obrig, setObrig] = useState(undefined); // undefined = carregando; null = falhou
   const [editando, setEditando] = useState(false);
@@ -415,8 +416,8 @@ const BlocoMotivosObrigatorios = ({ podeEscrever, tiposDisponiveis: tiposDoCadas
       {Array.isArray(obrig) && editando && (
         <>
           <div style={{ fontSize: '0.8rem', color: 'var(--gmp-text-light)', marginBottom: 6 }}>
-            Marque os tipos em que a movimentação feita à mão tem de usar um motivo da lista. As movimentações automáticas (requisição,
-            recebimento, inventário, estorno) não mudam.
+            Marque os tipos em que a movimentação feita à mão tem de usar um motivo da lista. AJUSTE_INVENTARIO vale na conclusão da contagem
+            do inventário com ajustes. As movimentações automáticas (requisição, recebimento, estorno) não mudam.
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px', marginBottom: 12 }}>
             {tiposDisponiveis.map(tipo => (
