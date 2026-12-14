@@ -465,6 +465,25 @@ async function distribuirSemLock(db, user, materialId, teto, rotulos, acc, filaO
     const doSetor = rs.filter((x) => chaveDoSetor(x.setor_destino) === chave).reduce((s, x) => s + Math.max(0, num(x.q)), 0);
     abono = Math.min(num(material.lote_impedido), abono + doSetor);
   }
+  // Etapa 364 (RN-364.09, B149 do Compras; era a B141 (3), limite da 337): a posse de OUTRO dono (OS ou departamento) cuja nota trouxe o
+  // material num lote HOJE impedido tambem conta como se estivesse no impedido, somada ao abono do proprio dono, ate o impedido. Sem isto
+  // ela era contada duas vezes (no reservado e no impedido): a posse da Solda sobre L1 bloqueado deixava a requisicao da Pintura com 0 e a
+  // nota boa virava posse da Pintura. Pela NOTA da reserva (`recebimento_id` -> itens da nota com `lote_id` impedido), nao por qualquer
+  // posse — a de lote bom continua tirando (a 337 recusou abonar a posse de qualquer dono sem olhar o lote). So nas filas com abono.
+  if ((filaOpcoes.abonoDaOs || filaOpcoes.abonoDoSetor) && num(material.lote_impedido) > EPS) {
+    const ehDoDono = filaOpcoes.abonoDaOs
+      ? (x) => x.os_id != null && Number(x.os_id) === Number(filaOpcoes.abonoDaOs.id)
+      : (x) => x.setor_destino != null && chaveDoSetor(x.setor_destino) === chaveDoSetor(filaOpcoes.abonoDoSetor);
+    const rs = await dbAll(db, `SELECT rs.os_id, rs.setor_destino, rs.quantidade - COALESCE(rs.quantidade_utilizada, 0) AS q
+      FROM reservas_material_almoxarifado rs
+      WHERE rs.status = 'ATIVA' AND rs.origem = 'MANUAL' AND rs.material_id = ? AND rs.recebimento_id IS NOT NULL
+        AND (rs.os_id IS NOT NULL OR rs.setor_destino IS NOT NULL)
+        AND EXISTS (SELECT 1 FROM recebimentos_material_itens_almoxarifado ab_ri JOIN lotes_almoxarifado ab_l ON ab_l.id = ab_ri.lote_id
+          WHERE ab_ri.recebimento_id = rs.recebimento_id AND ab_ri.material_id = rs.material_id
+            AND ${predicadoLoteImpedidoSql('ab_l', diaLocal.hojeLocalISO())})`, [materialId]);
+    const deOutroDono = rs.filter((x) => !ehDoDono(x)).reduce((s, x) => s + Math.max(0, num(x.q)), 0);
+    abono = Math.min(num(material.lote_impedido), abono + deOutroDono);
+  }
   const podeSair = Q.qtd(num(material.disponivel) - num(material.lote_impedido) + abono);
   let distribuivel = Math.min(teto, Math.max(0, podeSair));
   if (distribuivel <= EPS) return 0;

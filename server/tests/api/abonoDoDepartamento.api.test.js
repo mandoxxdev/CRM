@@ -147,24 +147,27 @@ const SOLDA = 'Solda E337';
   });
 
   // ══════════════ RN-337.03 (o Ajustar) ══════════════
-  await test('[RN-337.03] Ajustar OS -> Pintura com L1 bloqueado: OS 4 / Pintura 4, nota de 4 em L1 (bloqueado) + 4 em L2 (bom); a Pintura espera 4 -> o ajuste de 4 vai a ela', async () => {
+  // Etapa 364 (B149 do Compras): ate a 363 a chegada deixava a requisicao com 0 (a posse da OS, da MESMA nota com L1 bloqueado, contava duas
+  // vezes) e o Ajustar levava 4 a ela. Agora a chegada ja entrega o bom (o `foraRestante` da cascata passa os 4 de L2 a fila da Pintura) e o
+  // Ajustar da posse da OS so tem o bloqueado a oferecer: vira posse da Pintura. A requisicao pede 8 para o Ajustar ainda ter fila.
+  await test('[RN-337.03] Ajustar OS -> Pintura com L1 bloqueado: OS 4 / Pintura 4, nota de 4 em L1 (bloqueado) + 4 em L2 (bom); a Pintura espera 8 -> a chegada leva o bom, o ajuste vira posse', async () => {
     const os = await novaOs();
     const m = await material();
     const ped = await pedido(m, 8, [dOs(os, 4), dSetor(PINTURA, 4)]);
-    const R = await esperando(m, 4, 'OS-PINT-3', PINTURA);
+    const R = await esperando(m, 8, 'OS-PINT-3', PINTURA);
     await semCertificado(m);
     await dbRun(db, "INSERT INTO lotes_almoxarifado (material_id, codigo, status) VALUES (?, 'L1', 'BLOQUEADO')", [m]);
     await receber(ped, m, [[4, 'L1'], [4, 'L2']]);
     assert.deepStrictEqual([(await lote(m, 'L1')).status, (await lote(m, 'L2')).status], ['BLOQUEADO', 'ATIVO'], 'premissa: os lotes');
-    assert.deepStrictEqual([await daOs(m, os), await doSetor(m), await holdReq(R)], [4, 4, 0],
-      'premissa: a OS (primeira na cascata) fica com o bom; a Pintura com o bloqueado; a requisicao espera');
+    assert.deepStrictEqual([await daOs(m, os), await doSetor(m), await holdReq(R)], [4, 0, 4],
+      'premissa (Etapa 364): a OS fica com a posse; a requisicao da Pintura leva os 4 bons da nota');
     const ro = (await ativas("material_id = ? AND origem = 'MANUAL' AND os_id = ?", [m, os.id]))[0];
     const r = await ajustar(ro.id, { quantidade: 4, para: { tipo: 'setor', setor: PINTURA }, motivo: 'a OS parou' });
     assert.strictEqual(r.status, 200, JSON.stringify(r.body));
-    assert.deepStrictEqual(r.body.fila.map((f) => [f.requisicao_id, f.quantidade]), [[R, 4]], 'a fila da Pintura levou o que o ajuste passou');
-    assert.strictEqual(r.body.reserva_nova, null);
+    assert.deepStrictEqual(r.body.fila.map((f) => [f.requisicao_id, f.quantidade]), [], 'so resta o bloqueado: a fila nao leva');
+    assert.ok(r.body.reserva_nova, JSON.stringify(r.body));
     assert.deepStrictEqual([await holdReq(R), await doSetor(m), await daOs(m, os)], [4, 4, 0]);
-    assert.strictEqual(await statusReq(R), 'TOTALMENTE_RESERVADA');
+    assert.strictEqual(await statusReq(R), 'PARCIALMENTE_RESERVADA');
     await coerente(m);
   });
 
@@ -199,8 +202,9 @@ const SOLDA = 'Solda E337';
       'premissa: a nota 1 vai inteira para a Solda (primeira na divisao), sobre L1 bloqueado');
     await semCertificado(m);
     await receber(ped, m, [[4, 'L2']]);
-    // Limite declarado (B1714 / P2 do plano): a reserva de OUTRO dono sobre o lote impedido continua contando duas vezes.
-    assert.deepStrictEqual([await holdReq(Rpint), await holdReq(Rsolda), await doSetor(m, PINTURA), await doSetor(m, SOLDA)], [0, 0, 4, 4]);
+    // Ate a 363 travava o limite (B1714 / P2 do plano, B141 (3)): [0, 0, 4, 4] — a reserva de OUTRO dono sobre o lote impedido contava duas
+    // vezes. Desde a Etapa 364 (B149) ela abona: a requisicao da Pintura leva os 4 bons; a da Solda continua sem a parte da Pintura.
+    assert.deepStrictEqual([await holdReq(Rpint), await holdReq(Rsolda), await doSetor(m, PINTURA), await doSetor(m, SOLDA)], [4, 0, 0, 4]);
     await coerente(m);
   });
 
