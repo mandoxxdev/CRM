@@ -4,7 +4,7 @@ import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { getEffectiveUser } from '../services/permissionsCache';
-import { canConfigureModule } from '../utils/systemPermissions';
+import { podeConfigurarModulo } from '../utils/systemPermissions';
 import { MODULOS_META, MODULOS_ORDEM } from '../constants/modulosMeta';
 import { FiSettings, FiRefreshCw, FiBriefcase, FiMail, FiDatabase, FiGlobe, FiDollarSign, FiLayers, FiGrid, FiPackage, FiFileText } from 'react-icons/fi';
 import VariaveisTecnicas from './VariaveisTecnicas';
@@ -49,13 +49,16 @@ export const ABAS_POR_MODULO = {
   ],
 };
 
-/** Modulos (alem da Geral) que o usuario pode configurar — a mesma regua do item "Configuracoes" do menu. */
+/**
+ * Modulos (alem da Geral) que o usuario pode configurar. Etapa 359 (G9, RN-359.07, B1777): a regua do SERVIDOR (`podeConfigurarModulo`, copia do
+ * `canConfigureModule` de la) — antes a do menu, que aceita o administrador do sistema sozinho e oferecia modulos cujas gravacoes o servidor recusa.
+ */
 export function modulosConfiguraveis(user) {
   if (!user) return [];
   return MODULOS_ORDEM.filter((m) => (
     m !== MODULO_GERAL
     && !MODULOS_SEM_CONFIGURACAO.includes(m)
-    && canConfigureModule(user, m)
+    && podeConfigurarModulo(user, m)
   ));
 }
 

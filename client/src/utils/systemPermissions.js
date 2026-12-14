@@ -59,6 +59,20 @@ export function canConfigureModule(user, module) {
   return false;
 }
 
+// Etapa 359 (G9 do Compras, RN-359.07; B1777, B147 do Compras): COPIA EXATA do `canConfigureModule` do SERVIDOR
+// (server/services/systemPermissions.js) — sem o administrador do sistema sozinho, que o servidor recusa nas gravacoes de configuracao. A
+// barra de modulos da tela de Configuracoes usa esta, para nao oferecer o modulo que o servidor recusa. O `canConfigureModule` acima continua
+// aceitando o administrador do sistema de proposito (menu lateral, Propostas e as telas do almoxarifado somente leitura das Etapas 125/126 —
+// B808/B811). `configurarModuloClienteServidor.api.test.js` le este arquivo e compara esta funcao com a do servidor.
+export function podeConfigurarModulo(user, module) {
+  if (!module) return false;
+  if (isSuperAdmin(user)) return true;
+  if (isModuleAdmin(user, module)) return true;
+  if (module === 'almoxarifado' && hasAlmoxAdminPerfil(user)) return true;
+  if (module === 'frota' && hasFrotaAdminPerfil(user)) return true;
+  return false;
+}
+
 export function canAccessAdministrativoConfig(user) {
   return canConfigureModule(user, 'administrativo') || canConfigureModule(user, 'comercial');
 }

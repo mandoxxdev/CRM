@@ -94,7 +94,10 @@ jest.mock('./VariaveisTecnicas', () => {
   };
 });
 
-const ADMIN = { id: 1, nome: 'Admin', role: 'admin' };
+// Etapa 359 (G9, B1777): a barra de modulos segue a regra do SERVIDOR, que nao aceita o administrador do sistema sozinho — o usuario que ve
+// todos os modulos passou a ser o SUPER (era role 'admin' sem super, que agora ve so a Geral: cenario (a2)).
+const ADMIN = { id: 1, nome: 'Admin', role: 'admin', is_superadmin: 1 };
+const ADMIN_SISTEMA_SO = { id: 3, nome: 'Admin sistema', role: 'admin' };
 const GESTOR_COMERCIAL = { id: 2, nome: 'Gestor', role: 'user', admin_modulos: ['comercial'], modulos: ['administrativo', 'comercial'] };
 
 const RESPOSTA_GET = {
@@ -157,7 +160,7 @@ const abaPorRotulo = (tablist, rotulo) => [...tablist.querySelectorAll('[role="t
 // ---------------------------------------------------------------------------------------------
 // (a) admin do sistema
 // ---------------------------------------------------------------------------------------------
-test('(a) admin do sistema ve Geral + os 8 modulos na ordem de MODULOS_ORDEM, sem admin/todolist', async () => {
+test('(a) super administrador ve Geral + os 8 modulos na ordem de MODULOS_ORDEM, sem admin/todolist', async () => {
   mockUsuarioLogado = ADMIN;
   await render();
 
@@ -171,7 +174,19 @@ test('(a) admin do sistema ve Geral + os 8 modulos na ordem de MODULOS_ORDEM, se
   expect(abaAtiva(barraDeModulos())).toBe('Geral');
 });
 
-test('modulosConfiguraveis(): admin ve todos menos admin/todolist/administrativo; sem usuario, nenhum', () => {
+test('[RN-359.07] (a2) o administrador do sistema sem ser super nem admin de modulo: so a Geral (o servidor recusa as gravacoes dos modulos)', async () => {
+  expect(modulosConfiguraveis(ADMIN_SISTEMA_SO)).toEqual([]); // antes: os 8 modulos
+  expect(modulosConfiguraveis({ ...ADMIN_SISTEMA_SO, admin_modulos: ['almoxarifado'] })).toEqual(['almoxarifado']);
+  expect(modulosConfiguraveis({ ...ADMIN_SISTEMA_SO, perfil_frota: 'ADMIN_FROTA' })).toEqual(['frota']);
+  mockUsuarioLogado = ADMIN_SISTEMA_SO;
+  await render();
+  expect(container.textContent).toMatch(/Empresa/); // a Geral abre (a metade positiva)
+  const barra = barraDeModulos();
+  if (barra) expect(rotulos(barra)).toEqual(['Geral']);
+  expect(container.textContent).not.toMatch(/Almoxarifado/);
+});
+
+test('modulosConfiguraveis(): super ve todos menos admin/todolist/administrativo; sem usuario, nenhum', () => {
   expect(modulosConfiguraveis(ADMIN)).toEqual([
     'comercial', 'compras', 'financeiro', 'operacional', 'engenharia',
     'engenharia_projetos', 'almoxarifado', 'frota',
