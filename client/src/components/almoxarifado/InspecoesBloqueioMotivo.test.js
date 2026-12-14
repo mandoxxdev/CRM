@@ -39,15 +39,21 @@ const SUSPEITA = { id: 42, nome: 'Suspeita de não conformidade', tipos: ['BLOQU
 let container;
 let root;
 let motivosBloqueio; // () => Promise
+let obrigatorios; // () => Promise — Etapa 360: GET /obrigatorios
+let motivosDesbloqueio; // () => Promise — Etapa 360
 
 beforeEach(() => {
   global.IS_REACT_ACT_ENVIRONMENT = true;
   motivosBloqueio = () => Promise.resolve({ data: [AVARIA, SUSPEITA] });
+  obrigatorios = () => Promise.resolve({ data: { tipos: [] } });
+  motivosDesbloqueio = () => Promise.resolve({ data: [] });
   api.get.mockImplementation((url) => {
     if (url === '/almoxarifado/estoque') {
-      return Promise.resolve({ data: [{ id: 10, codigo: 'MAT-1', nome: 'Chapa 3mm', unidade: 'PC', quantidade_bloqueada: 0 }] });
+      return Promise.resolve({ data: [{ id: 10, codigo: 'MAT-1', nome: 'Chapa 3mm', unidade: 'PC', quantidade_bloqueada: 5 }] });
     }
     if (url === URL_BLOQUEIO) return motivosBloqueio();
+    if (url === '/almoxarifado/motivos-movimentacao/obrigatorios') return obrigatorios();
+    if (url === '/almoxarifado/motivos-movimentacao?tipo=DESBLOQUEIO') return motivosDesbloqueio();
     return Promise.resolve({ data: [] });
   });
   api.post.mockResolvedValue({ data: { success: true } });
@@ -196,5 +202,65 @@ describe('RN-345.07 — motivo da lista na janela Bloquear material', () => {
     expect(api.get).toHaveBeenCalledWith('/almoxarifado/motivos-movimentacao?tipo=DESBLOQUEIO');
     expect(selectMotivo()).toBeNull();
     expect(justificativa()).not.toBeNull();
+  });
+});
+
+// Etapa 360 (RN-360.06, B1782): BLOQUEIO / DESBLOQUEIO marcados na escolha da lista obrigatoria (Configuracoes → Motivos de Movimentacao).
+describe('RN-360.06 — Bloquear e Desbloquear com a escolha da lista obrigatoria', () => {
+  const exige = (t) => `Movimentação do tipo ${t} exige escolher o motivo da lista de motivos cadastrados`;
+  const semMotivo = (t) => `Movimentação do tipo ${t} exige escolher o motivo da lista, mas não há motivo ativo para este tipo — `
+    + 'cadastre um em Configurações → Motivos de Movimentação';
+  const aviso = () => container.querySelector('[data-testid="ajuste-motivo-obrigatorio"]');
+  const botaoConfirmar = () => [...container.querySelectorAll('.almox-modal-footer button')].find((b) => b.textContent.trim() === 'Confirmar');
+  const LAUDO = { id: 51, nome: 'Laudo aprovado', tipos: ['DESBLOQUEIO'], ativo: 1 };
+
+  test('BLOQUEIO marcado: sem "Outro (digitar)"; Confirmar sem escolher mostra a frase do servidor e nao envia; escolhido envia motivo_id', async () => {
+    obrigatorios = () => Promise.resolve({ data: { tipos: ['BLOQUEIO'] } });
+    await abrir('Bloquear');
+    expect([...selectMotivo().options].map((o) => o.textContent))
+      .toEqual(['Selecionar motivo...', 'Avaria na prateleira', 'Suspeita de não conformidade']);
+    await materialEQuantidade();
+    await confirmar();
+    expect(toast.error).toHaveBeenCalledWith(exige('BLOQUEIO'));
+    expect(api.post).not.toHaveBeenCalled();
+    preencher(selectMotivo(), String(AVARIA.id));
+    await confirmar();
+    expect(api.post).toHaveBeenCalledWith('/almoxarifado/materiais/10/bloquear', { quantidade: 5, motivo_id: 41 });
+  });
+
+  test('BLOQUEIO marcado com a lista vazia: a frase de "sem motivo ativo" no lugar da justificativa e Confirmar desabilitado', async () => {
+    obrigatorios = () => Promise.resolve({ data: { tipos: ['BLOQUEIO'] } });
+    motivosBloqueio = () => Promise.resolve({ data: [] });
+    await abrir('Bloquear');
+    expect(justificativa()).toBeNull();
+    expect(aviso().textContent).toBe(semMotivo('BLOQUEIO'));
+    expect(botaoConfirmar().disabled).toBe(true);
+  });
+
+  test('BLOQUEIO marcado, mas a busca dos motivos falha: a justificativa de antes (o servidor decide)', async () => {
+    obrigatorios = () => Promise.resolve({ data: { tipos: ['BLOQUEIO'] } });
+    motivosBloqueio = () => Promise.reject(new Error('rede'));
+    await abrir('Bloquear');
+    expect(aviso()).toBeNull();
+    expect(justificativa()).not.toBeNull();
+    expect(botaoConfirmar().disabled).toBe(false);
+  });
+
+  test('DESBLOQUEIO marcado: vale no Desbloquear, com a frase do DESBLOQUEIO', async () => {
+    obrigatorios = () => Promise.resolve({ data: { tipos: ['DESBLOQUEIO'] } });
+    motivosDesbloqueio = () => Promise.resolve({ data: [LAUDO] });
+    await abrir('Desbloquear');
+    expect([...selectMotivo().options].map((o) => o.textContent)).toEqual(['Selecionar motivo...', 'Laudo aprovado']);
+    await materialEQuantidade();
+    await confirmar();
+    expect(toast.error).toHaveBeenCalledWith(exige('DESBLOQUEIO'));
+    expect(api.post).not.toHaveBeenCalled();
+  });
+
+  test('DESBLOQUEIO marcado nao muda o Bloquear (cada marcacao no seu gesto)', async () => {
+    obrigatorios = () => Promise.resolve({ data: { tipos: ['DESBLOQUEIO'] } });
+    await abrir('Bloquear');
+    expect([...selectMotivo().options].map((o) => o.textContent)).toContain('Outro (digitar)');
+    expect(aviso()).toBeNull();
   });
 });

@@ -132,58 +132,55 @@ describe('RN-342.08 — Escolha da lista obrigatória', () => {
     expect(bloco().textContent).toMatch(/Obrigatória nas movimentações feitas à mão de: ENTRADA, AJUSTE, PERDA/);
   });
 
-  // Etapa 344 (B1728, RN-344.02): /tipos passou a trazer ESTORNO (o cadastro de motivos o aceita), mas a escolha da lista obrigatoria
-  // nao — o servidor recusa ESTORNO no PUT. A caixa ESTORNO nao aparece aqui; as outras continuam.
-  test('RN-344.02: ESTORNO vindo de /tipos nao vira caixa da escolha obrigatoria', async () => {
-    const comEstorno = [...TIPOS, 'ESTORNO'];
-    api.get.mockImplementation((url) => {
-      const u = String(url);
-      if (u === '/almoxarifado/motivos-movimentacao/tipos') return Promise.resolve({ data: comEstorno });
-      if (u === '/almoxarifado/motivos-movimentacao/obrigatorios') return mockObrigatorios();
-      if (u.startsWith('/almoxarifado/motivos-movimentacao')) return Promise.resolve({ data: MOTIVOS });
-      return Promise.resolve({ data: [] });
-    });
-    await renderAba();
-    await clicar(botao(/Alterar/));
-    expect(caixa('ESTORNO')).toBeNull();
-    expect(caixa('SAIDA')).not.toBeNull();
-    expect(bloco().querySelectorAll('input[type="checkbox"]').length).toBe(TIPOS.length);
+  // Etapas 344 a 346 (B1728, B1731, B1735): ESTORNO, BLOQUEIO e DESBLOQUEIO, vindos de /tipos, NAO viravam caixa (o servidor recusava).
+  // Etapa 360 (B1778, RN-360.06): a recusa foi revogada — viram caixas, desligadas; e, com DEVOLUCAO no /tipos, a da tela de Devolucoes
+  // (DEVOLUCAO_DE_MATERIAL) entra no fim, com rotulo proprio. Os tres testes antigos ("nao vira caixa") foram trocados por estes.
+  const comGestos = [...TIPOS, 'DEVOLUCAO', 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO'];
+  const comTipos = (tipos, motivos = MOTIVOS) => api.get.mockImplementation((url) => {
+    const u = String(url);
+    if (u === '/almoxarifado/motivos-movimentacao/tipos') return Promise.resolve({ data: tipos });
+    if (u === '/almoxarifado/motivos-movimentacao/obrigatorios') return mockObrigatorios();
+    if (u.startsWith('/almoxarifado/motivos-movimentacao')) return Promise.resolve({ data: motivos });
+    return Promise.resolve({ data: [] });
   });
 
-  // Etapa 345 (B1731, RN-345.02): /tipos passou a trazer BLOQUEIO depois do ESTORNO; a escolha da lista obrigatoria tambem nao o oferece.
-  test('RN-345.02: BLOQUEIO vindo de /tipos nao vira caixa da escolha obrigatoria', async () => {
-    const comBloqueio = [...TIPOS, 'ESTORNO', 'BLOQUEIO'];
-    api.get.mockImplementation((url) => {
-      const u = String(url);
-      if (u === '/almoxarifado/motivos-movimentacao/tipos') return Promise.resolve({ data: comBloqueio });
-      if (u === '/almoxarifado/motivos-movimentacao/obrigatorios') return mockObrigatorios();
-      if (u.startsWith('/almoxarifado/motivos-movimentacao')) return Promise.resolve({ data: MOTIVOS });
-      return Promise.resolve({ data: [] });
-    });
+  test('RN-360.06: ESTORNO, BLOQUEIO e DESBLOQUEIO viram caixas, e a Devolucao de material vem no fim; Salvar manda as quatro', async () => {
+    comTipos(comGestos);
     await renderAba();
     await clicar(botao(/Alterar/));
-    expect(caixa('BLOQUEIO')).toBeNull();
-    expect(caixa('ESTORNO')).toBeNull();
-    expect(caixa('SAIDA')).not.toBeNull();
-    expect(bloco().querySelectorAll('input[type="checkbox"]').length).toBe(TIPOS.length);
+    expect(bloco().querySelectorAll('input[type="checkbox"]').length).toBe(comGestos.length + 1);
+    ['ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO', 'DEVOLUCAO_DE_MATERIAL'].forEach((t) => expect(caixa(t).checked).toBe(false));
+    const ultima = [...bloco().querySelectorAll('label')].pop();
+    expect(ultima.textContent).toBe('Devolução de material (tela Devoluções)');
+    expect(ultima.querySelector('input').getAttribute('data-obrigatorio')).toBe('DEVOLUCAO_DE_MATERIAL');
+    await clicar(caixa('SAIDA')); // desmarca
+    await clicar(caixa('AJUSTE')); // desmarca
+    for (const t of ['DEVOLUCAO_DE_MATERIAL', 'BLOQUEIO', 'ESTORNO', 'DESBLOQUEIO']) await clicar(caixa(t));
+    await clicar(botao(/Salvar obrigatórios/));
+    expect(api.put).toHaveBeenCalledWith('/almoxarifado/motivos-movimentacao/obrigatorios',
+      { tipos: ['ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO', 'DEVOLUCAO_DE_MATERIAL'] });
+    expect(bloco().textContent)
+      .toMatch(/Obrigatória nas movimentações feitas à mão de: ESTORNO, BLOQUEIO, DESBLOQUEIO, Devolução de material \(tela Devoluções\)/);
   });
 
-  // Etapa 346 (B1735, RN-346.02): /tipos passou a trazer DESBLOQUEIO depois do BLOQUEIO; a escolha da lista obrigatoria tambem nao o oferece.
-  test('RN-346.02: DESBLOQUEIO vindo de /tipos nao vira caixa da escolha obrigatoria', async () => {
-    const comDesbloqueio = [...TIPOS, 'ESTORNO', 'BLOQUEIO', 'DESBLOQUEIO'];
-    api.get.mockImplementation((url) => {
-      const u = String(url);
-      if (u === '/almoxarifado/motivos-movimentacao/tipos') return Promise.resolve({ data: comDesbloqueio });
-      if (u === '/almoxarifado/motivos-movimentacao/obrigatorios') return mockObrigatorios();
-      if (u.startsWith('/almoxarifado/motivos-movimentacao')) return Promise.resolve({ data: MOTIVOS });
-      return Promise.resolve({ data: [] });
-    });
+  test('RN-360.06: sem DEVOLUCAO no /tipos, a caixa da tela de Devolucoes nao aparece', async () => {
+    comTipos([...TIPOS, 'ESTORNO']);
     await renderAba();
     await clicar(botao(/Alterar/));
-    expect(caixa('DESBLOQUEIO')).toBeNull();
-    expect(caixa('BLOQUEIO')).toBeNull();
-    expect(caixa('SAIDA')).not.toBeNull();
-    expect(bloco().querySelectorAll('input[type="checkbox"]').length).toBe(TIPOS.length);
+    expect(caixa('ESTORNO')).not.toBeNull();
+    expect(caixa('DEVOLUCAO_DE_MATERIAL')).toBeNull();
+  });
+
+  test('RN-360.06: a Devolucao de material marcada sem motivo ativo de DEVOLUCAO avisa; com um motivo de DEVOLUCAO, nao', async () => {
+    mockObrigatorios = () => Promise.resolve({ data: { tipos: ['DEVOLUCAO_DE_MATERIAL'] } });
+    comTipos(comGestos);
+    await renderAba();
+    expect(bloco().textContent).toMatch(/Devolução de material \(tela Devoluções\): sem motivo ativo/);
+    act(() => root.unmount());
+    root = createRoot(container);
+    comTipos(comGestos, [...MOTIVOS, { id: 11, nome: 'Fim de obra', tipos: ['DEVOLUCAO'], ativo: 1 }]);
+    await renderAba();
+    expect(bloco().textContent).not.toMatch(/sem motivo ativo/);
   });
 
   test('recusa do servidor: o toast mostra a mensagem dele e o editor continua aberto', async () => {

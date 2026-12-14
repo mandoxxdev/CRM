@@ -168,3 +168,57 @@ describe('DevolucoesAlmoxarifado — motivo da lista (Etapa 347, RN-347.08)', ()
     expect(campo('dev-motivo-lista').value).toBe('');
   });
 });
+
+// Etapa 360 (RN-360.06, B1782): a marcacao DEVOLUCAO_DE_MATERIAL (a da tela de Devolucoes) na escolha da lista obrigatoria.
+describe('DevolucoesAlmoxarifado — escolha da lista obrigatoria (Etapa 360, RN-360.06)', () => {
+  const EXIGE = 'A devolução de material exige escolher o motivo da lista de motivos cadastrados';
+  const SEM_MOTIVO = 'A devolução de material exige escolher o motivo da lista, mas não há motivo ativo do tipo DEVOLUCAO — '
+    + 'cadastre um em Configurações → Motivos de Movimentação';
+  const marcados = (tipos, motivos = () => Promise.resolve({ data: MOTIVOS_DEV })) => {
+    respostaMotivos = (url) => (url === '/almoxarifado/motivos-movimentacao/obrigatorios'
+      ? Promise.resolve({ data: { tipos } }) : motivos());
+  };
+  const aviso = () => container.querySelector('[data-testid="dev-motivo-obrigatorio"]');
+  const botaoRegistrar = () => container.querySelector('.almox-modal button[type="submit"]');
+
+  test('marcada: rotulo com asterisco, "Selecionar motivo..." no lugar de "Nenhum"; enviar sem escolher mostra a frase do servidor', async () => {
+    marcados(['DEVOLUCAO_DE_MATERIAL']);
+    await abrirModal();
+    expect(container.querySelector('label[for="dev-motivo-lista"]').textContent).toBe('Motivo da lista*');
+    expect([...campo('dev-motivo-lista').querySelectorAll('option')].map((o) => o.textContent))
+      .toEqual(['Selecionar motivo...', 'Fim de obra', 'Troca de projeto']);
+    await preencherBasico();
+    await enviar();
+    expect(toast.error).toHaveBeenCalledWith(EXIGE);
+    expect(api.post).not.toHaveBeenCalled();
+    preencher(campo('dev-motivo-lista'), '7');
+    await enviar();
+    expect(api.post.mock.calls[0][1]).toEqual(expect.objectContaining({ motivo: 'SOBRA_PROJETO', motivo_id: 7 }));
+  });
+
+  test('marcada com a lista vazia: a frase de "sem motivo ativo" e o Registrar desabilitado', async () => {
+    marcados(['DEVOLUCAO_DE_MATERIAL'], () => Promise.resolve({ data: [] }));
+    await abrirModal();
+    expect(campo('dev-motivo-lista')).toBeNull();
+    expect(aviso().textContent).toBe(SEM_MOTIVO);
+    expect(botaoRegistrar().disabled).toBe(true);
+  });
+
+  test('marcada, mas a busca dos motivos falha: o formulario de antes (o servidor decide)', async () => {
+    marcados(['DEVOLUCAO_DE_MATERIAL'], () => Promise.reject(new Error('rede')));
+    await abrirModal();
+    expect(aviso()).toBeNull();
+    await preencherBasico();
+    await enviar();
+    expect(api.post).toHaveBeenCalledTimes(1);
+  });
+
+  test('so DEVOLUCAO (a da Nova Movimentacao) marcada: a tela continua opcional (B1739)', async () => {
+    marcados(['DEVOLUCAO']);
+    await abrirModal();
+    expect(container.querySelector('label[for="dev-motivo-lista"]').textContent).toBe('Motivo da lista (opcional)');
+    await preencherBasico();
+    await enviar();
+    expect(api.post).toHaveBeenCalledTimes(1);
+  });
+});

@@ -24,6 +24,7 @@ import { useSearchParams } from 'react-router-dom';
 import { buildLocalizacaoPath } from '../../utils/localizacaoLabel';
 import { invalidarAlmoxPermissoes, useAlmoxPermissoes } from '../../hooks/useAlmoxPermissoes';
 import EtiquetasPdfModal from './EtiquetasPdfModal';
+import { MARCACAO_DEVOLUCAO } from './motivoObrigatorio'; // Etapa 360 (B1778): a marcação da tela de Devoluções
 import { montarEtiquetaLocalizacao } from '../../utils/etiquetasPdf';
 import './Almoxarifado.css';
 
@@ -355,7 +356,10 @@ const BlocoMotivosObrigatorios = ({ podeEscrever, tiposDisponiveis: tiposDoCadas
   // Etapa 345 (B1731, RN-345.02): o BLOQUEIO também — gesto de qualidade; travá-lo sem motivo cadastrado prenderia uma avaria na prateleira.
   // Etapa 346 (B1735, RN-346.02): e o DESBLOQUEIO — a mesma razão, na volta do material ao disponível.
   // Etapa 352 (B1753): o AJUSTE_INVENTARIO, que /tipos também traz, FICA nos checkboxes — o servidor o aceita e o confere na conclusão do inventário.
-  const tiposDisponiveis = tiposDoCadastro.filter(t => t !== 'ESTORNO' && t !== 'BLOQUEIO' && t !== 'DESBLOQUEIO');
+  // Etapa 360 (B1778, RN-360.06): as três recusas acima foram revogadas — ESTORNO, BLOQUEIO e DESBLOQUEIO viram caixas (desligadas), e a
+  // tela de Devoluções ganha a sua (MARCACAO_DEVOLUCAO), no fim, quando o cadastro tem DEVOLUCAO (os motivos dela são os de DEVOLUCAO).
+  const tiposDisponiveis = tiposDoCadastro.includes('DEVOLUCAO') ? [...tiposDoCadastro, MARCACAO_DEVOLUCAO] : tiposDoCadastro;
+  const rotulo = (t) => (t === MARCACAO_DEVOLUCAO ? 'Devolução de material (tela Devoluções)' : t);
   const [obrig, setObrig] = useState(undefined); // undefined = carregando; null = falhou
   const [editando, setEditando] = useState(false);
   const [sel, setSel] = useState([]);
@@ -367,7 +371,10 @@ const BlocoMotivosObrigatorios = ({ podeEscrever, tiposDisponiveis: tiposDoCadas
       .catch(() => setObrig(null));
   }, []);
 
-  const semMotivoAtivo = (tipo) => !motivos.some(m => m.ativo && Array.isArray(m.tipos) && m.tipos.includes(tipo));
+  const semMotivoAtivo = (marcacao) => {
+    const tipo = marcacao === MARCACAO_DEVOLUCAO ? 'DEVOLUCAO' : marcacao;
+    return !motivos.some(m => m.ativo && Array.isArray(m.tipos) && m.tipos.includes(tipo));
+  };
 
   const abrir = () => { setSel(obrig || []); setEditando(true); };
   const alternar = (tipo) => setSel(s => (s.includes(tipo) ? s.filter(t => t !== tipo) : [...s, tipo]));
@@ -398,12 +405,12 @@ const BlocoMotivosObrigatorios = ({ podeEscrever, tiposDisponiveis: tiposDoCadas
         <>
           <div style={{ fontSize: '0.82rem' }}>
             {obrig.length
-              ? `Obrigatória nas movimentações feitas à mão de: ${obrig.join(', ')}. Nesses tipos o motivo digitado é recusado.`
+              ? `Obrigatória nas movimentações feitas à mão de: ${obrig.map(rotulo).join(', ')}. Nesses tipos o motivo digitado é recusado.`
               : 'Desligada: em todos os tipos o motivo pode ser escolhido da lista ou digitado.'}
           </div>
           {semAtivo.map(t => (
             <div key={t} style={{ fontSize: '0.78rem', color: '#e67e22', marginTop: 4 }}>
-              {`${t}: sem motivo ativo — a movimentação feita à mão deste tipo fica recusada até um motivo ser cadastrado.`}
+              {`${rotulo(t)}: sem motivo ativo — a movimentação feita à mão deste tipo fica recusada até um motivo ser cadastrado.`}
             </div>
           ))}
           {podeEscrever && (
@@ -417,13 +424,14 @@ const BlocoMotivosObrigatorios = ({ podeEscrever, tiposDisponiveis: tiposDoCadas
         <>
           <div style={{ fontSize: '0.8rem', color: 'var(--gmp-text-light)', marginBottom: 6 }}>
             Marque os tipos em que a movimentação feita à mão tem de usar um motivo da lista. AJUSTE_INVENTARIO vale na conclusão da contagem
-            do inventário com ajustes. As movimentações automáticas (requisição, recebimento, estorno) não mudam.
+            do inventário com ajustes; ESTORNO, BLOQUEIO e DESBLOQUEIO, nas janelas de estorno, Bloquear e Desbloquear Material; a Devolução de
+            material, na tela de Devoluções (DEVOLUCAO vale só na Nova Movimentação). As movimentações automáticas (requisição, recebimento) não mudam.
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 18px', marginBottom: 12 }}>
             {tiposDisponiveis.map(tipo => (
               <label key={tipo} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.82rem', cursor: 'pointer' }}>
                 <input type="checkbox" data-obrigatorio={tipo} checked={sel.includes(tipo)} onChange={() => alternar(tipo)} />
-                {tipo}
+                {rotulo(tipo)}
               </label>
             ))}
           </div>

@@ -194,6 +194,9 @@ const MovimentacoesAlmoxarifado = () => {
   const [estornoCompl, setEstornoCompl] = useState('');
   const estornoTextoRef = useRef('');
   const estornoBuscaRef = useRef(0);
+  // Etapa 360 (RN-360.06, B1782): a busca da lista chegou (mesmo vazia)? Só então a lista vazia trava o estorno marcado como obrigatório;
+  // a busca que falha deixa o texto de antes e o servidor decide (B1725).
+  const [estornoListaOk, setEstornoListaOk] = useState(false);
   const [extratoMaterialId, setExtratoMaterialId] = useState(null);
   const [lotes, setLotes] = useState([]);
   const [retalhosDisponiveis, setRetalhosDisponiveis] = useState([]);
@@ -748,6 +751,7 @@ const MovimentacoesAlmoxarifado = () => {
     setEstornoTarget(m);
     setEstornoMotivo('');
     estornoTextoRef.current = '';
+    setEstornoListaOk(false);
     setEstornoMotivos([]);
     setEstornoEscolha('');
     setEstornoCompl('');
@@ -757,14 +761,21 @@ const MovimentacoesAlmoxarifado = () => {
         if (busca !== estornoBuscaRef.current) return;
         const lista = Array.isArray(res?.data) ? res.data : [];
         setEstornoMotivos(lista);
+        setEstornoListaOk(true);
         if (lista.length && estornoTextoRef.current.trim()) setEstornoEscolha('OUTRO');
       })
       .catch(() => { if (busca === estornoBuscaRef.current) setEstornoMotivos([]); });
   };
 
+  // Etapa 360 (RN-360.06, B1782): com ESTORNO marcado na escolha da lista obrigatória, sem "Outro (digitar)" — o "Outro" que a busca
+  // pôs por causa de um texto já digitado vira "Selecionar motivo..." (B1726) — e a lista que chegou vazia trava com a frase do servidor.
+  const tiposObrigEstorno = useTiposObrigatorios(!!estornoTarget);
+  const estornoObrigatorio = tiposObrigEstorno.includes('ESTORNO');
   const estornoPelaLista = estornoMotivos.length > 0;
-  const estornoIdEscolhido = estornoPelaLista && estornoEscolha !== '' && estornoEscolha !== 'OUTRO' ? Number(estornoEscolha) : null;
-  const estornoComTexto = !estornoPelaLista || estornoEscolha === 'OUTRO';
+  const estornoSemMotivoAtivo = estornoObrigatorio && estornoListaOk && !estornoPelaLista;
+  const estornoEscolhaEfetiva = estornoObrigatorio && estornoEscolha === 'OUTRO' ? '' : estornoEscolha;
+  const estornoIdEscolhido = estornoPelaLista && estornoEscolhaEfetiva !== '' && estornoEscolhaEfetiva !== 'OUTRO' ? Number(estornoEscolhaEfetiva) : null;
+  const estornoComTexto = estornoPelaLista ? estornoEscolhaEfetiva === 'OUTRO' : !estornoSemMotivoAtivo;
   const estornoPronto = estornoIdEscolhido ? true : (estornoComTexto && !!estornoMotivo.trim());
 
   // Etapa 71: o estorno da ENTRADA_COMPRA de uma nota contra pedido desconta a linha do pedido e
@@ -788,6 +799,8 @@ const MovimentacoesAlmoxarifado = () => {
 
   const confirmarEstorno = async () => {
     if (!estornoPronto) {
+      if (estornoSemMotivoAtivo) { toast.error(mensagemMotivoObrigatorio.semMotivo('ESTORNO')); return; }
+      if (estornoObrigatorio && estornoPelaLista) { toast.error(mensagemMotivoObrigatorio.exige('ESTORNO')); return; }
       toast.error('Informe o motivo do estorno');
       return;
     }
@@ -1596,7 +1609,7 @@ const MovimentacoesAlmoxarifado = () => {
                   Motivo do estorno<span className="required">*</span>
                 </label>
                 {estornoPelaLista && (
-                  <select id="estorno-motivo-cadastro" className="almox-form-select" value={estornoEscolha}
+                  <select id="estorno-motivo-cadastro" className="almox-form-select" value={estornoEscolhaEfetiva}
                     onChange={e => {
                       // Trocar de escolha limpa o texto e o complemento: o servidor recusa motivo_id e texto juntos.
                       setEstornoEscolha(e.target.value);
@@ -1606,13 +1619,23 @@ const MovimentacoesAlmoxarifado = () => {
                     }}>
                     <option value="">Selecionar motivo...</option>
                     {estornoMotivos.map(m => <option key={m.id} value={String(m.id)}>{m.nome}</option>)}
-                    <option value="OUTRO">Outro (digitar)</option>
+                    {!estornoObrigatorio && <option value="OUTRO">Outro (digitar)</option>}
                   </select>
                 )}
                 {estornoComTexto && (
                   <textarea className="almox-textarea" rows={3} value={estornoMotivo} style={estornoPelaLista ? { marginTop: 6 } : undefined}
                     onChange={e => { setEstornoMotivo(e.target.value); estornoTextoRef.current = e.target.value; }}
                     placeholder="Explique o motivo do cancelamento desta movimentação" />
+                )}
+                {estornoObrigatorio && estornoPelaLista && !estornoIdEscolhido && (
+                  <div className="almox-hint" data-testid="estorno-motivo-obrigatorio" style={{ color: '#e67e22', marginTop: 4 }}>
+                    {mensagemMotivoObrigatorio.exige('ESTORNO')}
+                  </div>
+                )}
+                {estornoSemMotivoAtivo && (
+                  <div className="almox-hint" data-testid="estorno-motivo-obrigatorio" style={{ color: '#e67e22' }}>
+                    {mensagemMotivoObrigatorio.semMotivo('ESTORNO')}
+                  </div>
                 )}
               </div>
               {estornoIdEscolhido && (

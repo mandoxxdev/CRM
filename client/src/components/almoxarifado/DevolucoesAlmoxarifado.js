@@ -8,6 +8,7 @@ import { useAlmoxPermissoes } from '../../hooks/useAlmoxPermissoes';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
 import { numeroPtBr } from './quantidadeDoMovimento'; // Etapa 298 (RN-298.03, B1702): a fracao com virgula
 import { tipoDoMovimento } from './tiposDeMovimento'; // Etapa 298 (RN-298.03): o nome do tipo, nao o codigo
+import { useTiposObrigatorios, mensagemMotivoObrigatorio, MARCACAO_DEVOLUCAO } from './motivoObrigatorio'; // Etapa 360 (RN-360.06)
 import './Almoxarifado.css';
 
 /**
@@ -101,6 +102,12 @@ const DevolucoesAlmoxarifado = () => {
   const [anexosDevolucao, setAnexosDevolucao] = useState(null);
   // Etapa 347 (RN-347.08): os motivos ativos do cadastro que servem a DEVOLUCAO (buscados ao abrir a janela).
   const [motivosDaLista, setMotivosDaLista] = useState([]);
+  // Etapa 360 (RN-360.06, B1782): a busca da lista chegou (mesmo vazia)? Só então a lista vazia trava a devolução marcada como obrigatória;
+  // a busca que falha deixa o formulário de antes e o servidor decide (B1725).
+  const [motivosDaListaOk, setMotivosDaListaOk] = useState(false);
+  const tiposObrigDevolucao = useTiposObrigatorios(showModal);
+  const devolucaoObrigatoria = tiposObrigDevolucao.includes(MARCACAO_DEVOLUCAO);
+  const devolucaoSemMotivoAtivo = devolucaoObrigatoria && motivosDaListaOk && motivosDaLista.length === 0;
 
   const materialSelecionado = materiais.find((m) => m.id === parseInt(form.material_id, 10));
   const saidaSelecionada = saidas.find((s) => String(s.id) === String(form.movimentacao_saida_id));
@@ -210,8 +217,9 @@ const DevolucoesAlmoxarifado = () => {
     // Etapa 347 (RN-347.08): os motivos do cadastro que servem a DEVOLUCAO. Lista vazia ou busca que falha → sem o campo (o
     // formulário de antes). O código fixo (Motivo) continua obrigatório; este é só o complemento.
     setMotivosDaLista([]);
+    setMotivosDaListaOk(false);
     api.get('/almoxarifado/motivos-movimentacao?tipo=DEVOLUCAO')
-      .then((res) => setMotivosDaLista(Array.isArray(res.data) ? res.data : []))
+      .then((res) => { setMotivosDaLista(Array.isArray(res.data) ? res.data : []); setMotivosDaListaOk(true); })
       .catch(() => setMotivosDaLista([]));
   };
 
@@ -231,6 +239,12 @@ const DevolucoesAlmoxarifado = () => {
       return;
     }
     if (!form.motivo) { toast.error('Informe o motivo da devolução'); return; }
+    // Etapa 360 (RN-360.06): a devolução marcada como obrigatória não sai sem o motivo da lista — a frase do servidor, sem enviar.
+    if (devolucaoSemMotivoAtivo) { toast.error(mensagemMotivoObrigatorio.semMotivo(MARCACAO_DEVOLUCAO)); return; }
+    if (devolucaoObrigatoria && motivosDaLista.length > 0 && !form.motivo_id) {
+      toast.error(mensagemMotivoObrigatorio.exige(MARCACAO_DEVOLUCAO));
+      return;
+    }
     // O servidor é a autoridade sobre o limite (validarSaidaOriginal). Esta checagem só evita a
     // ida a ele quando o resultado já é sabido.
     if (maxDevolvivel !== null && quantidade > maxDevolvivel) {
@@ -477,15 +491,22 @@ const DevolucoesAlmoxarifado = () => {
 
                   {motivosDaLista.length > 0 && (
                     <div className="almox-field">
-                      <label className="almox-label" htmlFor="dev-motivo-lista">Motivo da lista (opcional)</label>
+                      <label className="almox-label" htmlFor="dev-motivo-lista">
+                        {devolucaoObrigatoria ? <>Motivo da lista<span className="required">*</span></> : 'Motivo da lista (opcional)'}
+                      </label>
                       <select id="dev-motivo-lista" className="almox-form-select" value={form.motivo_id}
                         onChange={(e) => setForm((f) => ({ ...f, motivo_id: e.target.value }))}>
-                        <option value="">Nenhum</option>
+                        <option value="">{devolucaoObrigatoria ? 'Selecionar motivo...' : 'Nenhum'}</option>
                         {motivosDaLista.map((m) => <option key={m.id} value={String(m.id)}>{m.nome}</option>)}
                       </select>
                       <small style={{ color: 'var(--gmp-text-light)', fontSize: '0.75rem' }}>
                         Detalha o motivo acima com um dos motivos cadastrados; as Observações entram como complemento.
                       </small>
+                    </div>
+                  )}
+                  {devolucaoSemMotivoAtivo && (
+                    <div className="almox-hint" data-testid="dev-motivo-obrigatorio" style={{ color: '#e67e22', marginBottom: 10 }}>
+                      {mensagemMotivoObrigatorio.semMotivo(MARCACAO_DEVOLUCAO)}
                     </div>
                   )}
 
@@ -573,7 +594,7 @@ const DevolucoesAlmoxarifado = () => {
               </div>
               <div className="almox-modal-footer">
                 <button type="button" className="btn-almox-secondary" onClick={() => setShowModal(false)} disabled={saving}>Cancelar</button>
-                <button type="submit" className="btn-almox-primary" disabled={saving}>
+                <button type="submit" className="btn-almox-primary" disabled={saving || devolucaoSemMotivoAtivo}>
                   {saving ? 'Registrando...' : 'Registrar devolução'}
                 </button>
               </div>

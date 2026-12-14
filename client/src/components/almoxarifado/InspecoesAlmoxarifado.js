@@ -10,6 +10,7 @@ import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
 import { lerInstanteDoBanco } from '../../utils/dataLocal';
 import { numeroPtBr } from './quantidadeDoMovimento';
+import { useTiposObrigatorios, mensagemMotivoObrigatorio } from './motivoObrigatorio'; // Etapa 360 (RN-360.06): a escolha da lista obrigatoria
 import './Almoxarifado.css';
 
 /**
@@ -191,6 +192,8 @@ const InspecoesAlmoxarifado = () => {
   const [bloqueioCompl, setBloqueioCompl] = useState('');
   const bloqueioTextoRef = useRef('');
   const bloqueioBuscaRef = useRef(0);
+  // Etapa 360 (RN-360.06, B1782): a busca da lista chegou (mesmo vazia)? So entao a lista vazia trava o gesto marcado como obrigatorio.
+  const [bloqueioListaOk, setBloqueioListaOk] = useState(false);
 
   // Etapa 161 (RN-161.02, C396): trocar o filtro de material com a lista em voo — so a resposta do ultimo pedido mexe na tela
   const novoPedidoLista = useUltimoPedido();
@@ -375,6 +378,7 @@ const InspecoesAlmoxarifado = () => {
     novoPedidoBloqueio(); // invalida o GET de uma janela anterior ainda em voo
     setBloqueioDoMaterial(null);
     setLotesParaBloquear(null);
+    setBloqueioListaOk(false);
     setBloqueioMotivos([]);
     setBloqueioEscolha('');
     setBloqueioCompl('');
@@ -387,6 +391,7 @@ const InspecoesAlmoxarifado = () => {
         if (busca !== bloqueioBuscaRef.current) return;
         const lista = Array.isArray(res?.data) ? res.data : [];
         setBloqueioMotivos(lista);
+        setBloqueioListaOk(true);
         if (lista.length && bloqueioTextoRef.current.trim()) setBloqueioEscolha('OUTRO');
       })
       .catch(() => { if (busca === bloqueioBuscaRef.current) setBloqueioMotivos([]); });
@@ -429,9 +434,17 @@ const InspecoesAlmoxarifado = () => {
   const exigeLote = lotesBloqueados.length > 0;
   // Etapa 249 (RN-249.10): no Bloquear o lote e OPCIONAL — vazio = "Sem lote (não indicar)", o bloqueio de sempre.
   const lotesDoBloquear = ajusteTarget?.tipo === 'BLOQUEAR' && Array.isArray(lotesParaBloquear) ? lotesParaBloquear : [];
+  // Etapa 360 (RN-360.06, B1782): BLOQUEIO (no Bloquear) ou DESBLOQUEIO (no Desbloquear) marcado na escolha da lista obrigatoria — sem
+  // "Outro (digitar)" (o "Outro" posto por um texto ja digitado vira "Selecionar motivo...", B1726), a recusa antes de enviar com a frase do
+  // servidor e, com a lista que chegou vazia, a frase de "sem motivo ativo" no lugar da justificativa e o Confirmar desabilitado.
+  const tiposObrigAjuste = useTiposObrigatorios(!!ajusteTarget);
+  const tipoDoAjuste = ajusteTarget?.tipo === 'BLOQUEAR' ? 'BLOQUEIO' : 'DESBLOQUEIO';
+  const ajusteObrigatorio = !!ajusteTarget && tiposObrigAjuste.includes(tipoDoAjuste);
   const bloqueioPelaLista = !!ajusteTarget && bloqueioMotivos.length > 0;
-  const bloqueioIdEscolhido = bloqueioPelaLista && bloqueioEscolha !== '' && bloqueioEscolha !== 'OUTRO' ? Number(bloqueioEscolha) : null;
-  const comJustificativa = !bloqueioPelaLista || bloqueioEscolha === 'OUTRO';
+  const ajusteSemMotivoAtivo = ajusteObrigatorio && bloqueioListaOk && !bloqueioPelaLista;
+  const bloqueioEscolhaEfetiva = ajusteObrigatorio && bloqueioEscolha === 'OUTRO' ? '' : bloqueioEscolha;
+  const bloqueioIdEscolhido = bloqueioPelaLista && bloqueioEscolhaEfetiva !== '' && bloqueioEscolhaEfetiva !== 'OUTRO' ? Number(bloqueioEscolhaEfetiva) : null;
+  const comJustificativa = bloqueioPelaLista ? bloqueioEscolhaEfetiva === 'OUTRO' : !ajusteSemMotivoAtivo;
 
   const confirmarAjuste = async () => {
     const materialId = ajusteForm.material_id;
@@ -440,7 +453,15 @@ const InspecoesAlmoxarifado = () => {
       toast.error('Selecione o material e informe uma quantidade maior que zero');
       return;
     }
-    if (bloqueioPelaLista && bloqueioEscolha === '') {
+    if (ajusteSemMotivoAtivo) {
+      toast.error(mensagemMotivoObrigatorio.semMotivo(tipoDoAjuste));
+      return;
+    }
+    if (ajusteObrigatorio && bloqueioPelaLista && !bloqueioIdEscolhido) {
+      toast.error(mensagemMotivoObrigatorio.exige(tipoDoAjuste));
+      return;
+    }
+    if (bloqueioPelaLista && bloqueioEscolhaEfetiva === '') {
       toast.error(`Escolha o motivo do ${ajusteTarget.tipo === 'BLOQUEAR' ? 'bloqueio' : 'desbloqueio'} ou "Outro (digitar)"`);
       return;
     }
@@ -788,7 +809,7 @@ const InspecoesAlmoxarifado = () => {
               {bloqueioPelaLista && (
                 <div className="almox-field">
                   <label className="almox-label" htmlFor="bloqueio-motivo-cadastro">{ajusteTarget.tipo === 'BLOQUEAR' ? 'Motivo do bloqueio' : 'Motivo do desbloqueio'}<span className="required">*</span></label>
-                  <select id="bloqueio-motivo-cadastro" className="almox-form-select" value={bloqueioEscolha}
+                  <select id="bloqueio-motivo-cadastro" className="almox-form-select" value={bloqueioEscolhaEfetiva}
                     onChange={(e) => {
                       // Trocar de escolha limpa a justificativa e o complemento: o servidor recusa motivo_id e texto juntos.
                       setBloqueioEscolha(e.target.value);
@@ -798,7 +819,7 @@ const InspecoesAlmoxarifado = () => {
                     }}>
                     <option value="">Selecionar motivo...</option>
                     {bloqueioMotivos.map((m) => <option key={m.id} value={String(m.id)}>{m.nome}</option>)}
-                    <option value="OUTRO">Outro (digitar)</option>
+                    {!ajusteObrigatorio && <option value="OUTRO">Outro (digitar)</option>}
                   </select>
                 </div>
               )}
@@ -807,6 +828,11 @@ const InspecoesAlmoxarifado = () => {
                   <label className="almox-label" htmlFor="bloqueio-motivo-complemento">Complemento (opcional)</label>
                   <input id="bloqueio-motivo-complemento" className="almox-input" value={bloqueioCompl}
                     onChange={(e) => setBloqueioCompl(e.target.value)} placeholder="Detalhe que acompanha o motivo" />
+                </div>
+              )}
+              {ajusteSemMotivoAtivo && (
+                <div className="almox-hint" data-testid="ajuste-motivo-obrigatorio" style={{ color: '#e67e22' }}>
+                  {mensagemMotivoObrigatorio.semMotivo(tipoDoAjuste)}
                 </div>
               )}
               {comJustificativa && (
@@ -823,7 +849,7 @@ const InspecoesAlmoxarifado = () => {
             </div>
             <div className="almox-modal-footer">
               <button className="btn-almox-secondary" onClick={() => setAjusteTarget(null)}>Cancelar</button>
-              <button className="btn-almox-primary" disabled={ajusteSaving} onClick={confirmarAjuste}>
+              <button className="btn-almox-primary" disabled={ajusteSaving || ajusteSemMotivoAtivo} onClick={confirmarAjuste}>
                 {ajusteSaving ? 'Salvando...' : 'Confirmar'}
               </button>
             </div>
