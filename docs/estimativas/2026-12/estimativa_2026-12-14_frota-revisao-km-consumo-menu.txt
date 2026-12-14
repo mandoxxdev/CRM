@@ -1,0 +1,30 @@
+*Planejamento — Frota: revisões, km, consumo e menu*
+_14/12/2026_
+
+*1. Revisão antiga para de alertar quando já existe uma mais nova*
+Quando o mesmo veículo já tem uma revisão mais recente registrada, a revisão antiga deixa de aparecer como vencida entre os alertas.
+Tempo estimado: *45min*
+
+*2. A tela antiga "Novo Checklist" sai do menu*
+A tela antiga de checklist sai do menu, porque o registro do motorista já substitui. Os checklists antigos continuam na lista e na planilha.
+Tempo estimado: *30min*
+
+*3. "Meus registros" do motorista mostra o consumo*
+Na tela "Meus registros", o motorista passa a ver o consumo de cada abastecimento: quilômetros por litro no veículo e litros por hora na máquina.
+Tempo estimado: *45min*
+
+*4. Menu atualizado na hora para quem deixa de ser administrador*
+Quando uma pessoa deixa de ser administradora da Frota, o menu dela passa a mudar sem precisar recarregar a página.
+Tempo estimado: *45min*
+
+*5. Aviso de km menor nas telas do gestor*
+Nas telas do gestor, ao lançar um km menor que o atual do veículo, aparece um aviso com a opção de confirmar mesmo assim, como já acontece na tela do motorista. Vale ao criar um lançamento; corrigir um lançamento antigo não pergunta.
+Tempo estimado: *1h30*
+
+*6. Consumo esperado da máquina*
+O cadastro da máquina ganha o campo opcional "consumo esperado (litros por hora)". Quando preenchido, o abastecimento com consumo muito abaixo do esperado gera um alerta. Sem o número preenchido, não há alerta.
+Tempo estimado: *1h30*
+
+*Total estimado: 5h45*
+_Itens 20 a 25 do planejamento da semana._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
