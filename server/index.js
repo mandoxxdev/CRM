@@ -20292,75 +20292,9 @@ require('./routes/compras')(app, db, authenticateToken, checkModulePermission, {
 });
 
 // ========== ROTAS MÓDULO FINANCEIRO ==========
-// Contas a Pagar
-app.get('/api/financeiro/contas-pagar', authenticateToken, checkModulePermission('financeiro'), (req, res) => {
-  const { search, status, periodo } = req.query;
-  let query = 'SELECT * FROM contas_pagar WHERE 1=1';
-  const params = [];
-
-  // Etapa 210 (RN-210.05): pela regua sem caixa
-  const buscaPagar = condicaoDeBusca(['descricao', 'fornecedor'], search);
-  if (buscaPagar.sql) {
-    query += ` AND ${buscaPagar.sql}`;
-    params.push(...buscaPagar.params);
-  }
-  if (status) {
-    query += ' AND status = ?';
-    params.push(status);
-  }
-  if (periodo && periodo !== 'todos') {
-    // Etapa 164 (RN-164.08, B1049): o inicio do periodo no calendario de Brasilia (antes, o TZ do processo)
-    const inicio = diaLocal.inicioDoPeriodoLocalISO(periodo);
-    if (inicio) {
-      query += ' AND data_vencimento >= ?';
-      params.push(inicio);
-    }
-  }
-
-  query += ' ORDER BY data_vencimento ASC';
-
-  db.all(query, params, (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    res.json(rows);
-  });
-});
-
-// Contas a Receber
-app.get('/api/financeiro/contas-receber', authenticateToken, checkModulePermission('financeiro'), (req, res) => {
-  const { search, status, periodo } = req.query;
-  let query = 'SELECT * FROM contas_receber WHERE 1=1';
-  const params = [];
-
-  // Etapa 210 (RN-210.05): pela regua sem caixa
-  const buscaReceber = condicaoDeBusca(['descricao', 'cliente'], search);
-  if (buscaReceber.sql) {
-    query += ` AND ${buscaReceber.sql}`;
-    params.push(...buscaReceber.params);
-  }
-  if (status) {
-    query += ' AND status = ?';
-    params.push(status);
-  }
-  if (periodo && periodo !== 'todos') {
-    // Etapa 164 (RN-164.08, B1049): o inicio do periodo no calendario de Brasilia (antes, o TZ do processo)
-    const inicio = diaLocal.inicioDoPeriodoLocalISO(periodo);
-    if (inicio) {
-      query += ' AND data_vencimento >= ?';
-      params.push(inicio);
-    }
-  }
-
-  query += ' ORDER BY data_vencimento ASC';
-
-  db.all(query, params, (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    res.json(rows);
-  });
-});
+// Contas a Pagar e a Receber — Etapa 358 (C411): as duas rotas sairam daqui para routes/financeiroContas.js, na mesma
+// posicao de registro (busca, periodo e ordem iguais), e ganharam a situacao *vencido* (calculada na consulta, nunca gravada). Este arquivo nao carrega em teste; aquele sim.
+require('./routes/financeiroContas')(app, db, authenticateToken, checkModulePermission);
 
 // Fluxo de Caixa
 app.get('/api/financeiro/fluxo-caixa', authenticateToken, checkModulePermission('financeiro'), (req, res) => {

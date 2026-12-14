@@ -150,6 +150,22 @@ test('[RN-210.05] GET /compras/solicitacoes-compra?q (index.js, era LOWER LIKE):
   });
 });
 
+// Etapa 358 (C411, RN-358.01/02): as listas de Contas sairam do index.js para routes/financeiroContas.js — este cenario e a prova de que o
+// index.js de verdade as registra (a busca sem caixa continua e a situacao *vencido* chega pela rota de producao).
+test('[RN-210.05, RN-358.01/02] GET /financeiro/contas-pagar e /contas-receber (index.js -> routes/financeiroContas.js): busca nas duas caixas e a vencida', async () => {
+  for (const [tabela, rota, pessoa] of [['contas_pagar', 'contas-pagar', 'fornecedor'], ['contas_receber', 'contas-receber', 'cliente']]) {
+    const ins = (desc, quem, venc) => run(`INSERT INTO ${tabela} (descricao, ${pessoa}, valor, data_vencimento, status) VALUES (?, ?, 10, ?, 'pendente')`,
+      [desc, quem, venc]);
+    const novo = (await ins('SÃO JOÃO CONTA 358', 'F', '2000-01-01')).lastID;
+    const legado = (await ins('conta antiga 358', 'loja são josé', '2999-01-01')).lastID;
+    const controle = (await ins('conta comum 358', 'F', '2999-01-01')).lastID;
+    // eslint-disable-next-line no-await-in-loop
+    await cenario(rota, { novo, legado, controle }, async (t) => idsDe(await pedir(`/financeiro/${rota}?${qs({ periodo: 'todos', ...(t ? { search: t } : {}) })}`, rota), rota));
+    const vencidas = await pedir(`/financeiro/${rota}?${qs({ periodo: 'todos', status: 'vencido', search: '358' })}`, rota);
+    assert.deepStrictEqual(vencidas.map((c) => [c.id, c.status, c.situacao]), [[novo, 'pendente', 'vencido']], `${rota}: so a de 2000 e vencida`);
+  }
+});
+
 test('[RN-210.05] GET /variaveis-tecnicas?search (index.js): nome novo e chave legada nas duas caixas', async () => {
   const ins = (nome, chave) => run('INSERT INTO variaveis_tecnicas (nome, chave, categoria, ativo) VALUES (?, ?, ?, 1)', [nome, chave, 'E210']);
   const novo = (await ins('SÃO JOÃO DIÂMETRO 210', 'e210_diametro')).lastID;

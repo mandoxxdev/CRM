@@ -128,6 +128,10 @@ const Financeiro = () => {
     return formatDateBR(date);
   };
 
+  // Etapa 358 (C411, RN-358.03, B1769): a situacao vem do servidor (`situacao`: 'vencido' = pendente com vencimento antes do hoje de
+  // Brasilia, calculada na consulta, nunca gravada). Sem ela (servidor antigo), o status gravado, como antes.
+  const situacaoDa = (conta) => conta.situacao || conta.status || 'pendente';
+
   const getStatusColor = (status) => {
     const colors = {
       'pago': '#2ecc71',
@@ -165,7 +169,7 @@ const Financeiro = () => {
             'Valor': formatCurrency(c.valor),
             'Vencimento': formatDate(c.data_vencimento),
             'Pagamento': formatDate(c.data_pagamento),
-            'Status': c.status || ''
+            'Status': situacaoDa(c)
           }));
           nomeArquivo = 'contas_pagar';
           break;
@@ -176,7 +180,7 @@ const Financeiro = () => {
             'Valor': formatCurrency(c.valor),
             'Vencimento': formatDate(c.data_vencimento),
             'Recebimento': formatDate(c.data_recebimento),
-            'Status': c.status || ''
+            'Status': situacaoDa(c)
           }));
           nomeArquivo = 'contas_receber';
           break;
@@ -205,9 +209,9 @@ const Financeiro = () => {
   };
 
   const renderContasPagar = () => {
-    const totalPendente = calcularTotal(contasPagar.filter(c => c.status === 'pendente'));
+    const totalPendente = calcularTotal(contasPagar.filter(c => situacaoDa(c) === 'pendente'));
     const totalPago = calcularTotal(contasPagar.filter(c => c.status === 'pago'));
-    const totalVencido = calcularTotal(contasPagar.filter(c => c.status === 'vencido'));
+    const totalVencido = calcularTotal(contasPagar.filter(c => situacaoDa(c) === 'vencido'));
 
     return (
       <>
@@ -273,9 +277,9 @@ const Financeiro = () => {
                       <td>
                         <span 
                           className="status-badge" 
-                          style={{ backgroundColor: getStatusColor(conta.status) + '20', color: getStatusColor(conta.status) }}
+                          style={{ backgroundColor: getStatusColor(situacaoDa(conta)) + '20', color: getStatusColor(situacaoDa(conta)) }}
                         >
-                          {conta.status || 'pendente'}
+                          {situacaoDa(conta)}
                         </span>
                       </td>
                       <td>
@@ -304,9 +308,9 @@ const Financeiro = () => {
   };
 
   const renderContasReceber = () => {
-    const totalPendente = calcularTotal(contasReceber.filter(c => c.status === 'pendente'));
+    const totalPendente = calcularTotal(contasReceber.filter(c => situacaoDa(c) === 'pendente'));
     const totalRecebido = calcularTotal(contasReceber.filter(c => c.status === 'recebido'));
-    const totalVencido = calcularTotal(contasReceber.filter(c => c.status === 'vencido'));
+    const totalVencido = calcularTotal(contasReceber.filter(c => situacaoDa(c) === 'vencido'));
 
     return (
       <>
@@ -372,9 +376,9 @@ const Financeiro = () => {
                       <td>
                         <span 
                           className="status-badge" 
-                          style={{ backgroundColor: getStatusColor(conta.status) + '20', color: getStatusColor(conta.status) }}
+                          style={{ backgroundColor: getStatusColor(situacaoDa(conta)) + '20', color: getStatusColor(situacaoDa(conta)) }}
                         >
-                          {conta.status || 'pendente'}
+                          {situacaoDa(conta)}
                         </span>
                       </td>
                       <td>
