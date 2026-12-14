@@ -1,0 +1,9 @@
+*Concluído — motivo obrigatório em mais lançamentos, validade e devolução de EPI*
+_14/12/2026_
+
+1. Motivo da lista obrigatório também no desfazer, no bloqueio, no desbloqueio e na devolução — estimado 1h30 · realizado 1h
+2. Validade de uso do EPI e alerta de troca — estimado 2h30 · realizado 1h
+3. Devolução de EPI — estimado 2h30 · realizado 1h
+
+*Total: estimado 6h30 · realizado 3h*
+_O alerta de troca de EPI aparece na central de Alertas para o administrador e o almoxarife, com a troca vencida ou a vencer em até 7 dias (prazo ajustável nas Configurações Gerais), e não vai por e-mail, porque mostra quem recebeu cada EPI. A devolução é feita pelo botão "Devolver" na ficha do colaborador; o EPI volta bloqueado, para avaliação, e só o administrador ou o gestor liberam. A decisão da não conformidade continua sem exigir o motivo da lista._
