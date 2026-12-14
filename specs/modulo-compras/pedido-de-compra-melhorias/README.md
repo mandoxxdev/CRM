@@ -279,7 +279,9 @@ A tabela "Respostas de 12/12/2026" acima dizia que as perguntas 2 e 6 "**não** 
     nota no lote bloqueado deixava a requisição da Pintura com 0 e a reserva da Pintura com 8; o *Ajustar* OS → Pintura respondia `fila: []`
     e criava reserva nova. Depois: 4 para a requisição nos dois. O teto da fila na chegada continua o que a nota trouxe fora de lote
     impedido (B1454 — provado com 10 de entrada avulsa no estoque: a requisição leva 2, não 4). **Não cobre:** a reserva de outro dono
-    (outro departamento, OS) sobre o lote bloqueado continua contando duas vezes (o limite geral do abono). Plano:
+    (outro departamento, OS) sobre o lote bloqueado continua contando duas vezes (o limite geral do abono). *(Entregue na Etapa 364 —
+    `3ff0d0e3`, B149: a posse de outro dono cuja **nota** está num lote hoje impedido abona, somada à do próprio dono, até o impedido; medido
+    vermelho antes em três cenários, `abonoDeOutroDono.api.test.js`.)* Plano:
     `docs/superpowers/plans/2026-12-12-compras-etapa337-abono-do-departamento.md`.
 - **RN-PC.19 (unidade de compra):** cada item tem **unidade de compra** (`kg`, `pç` ou `m`), **quantidade** e **preço** nessa unidade, e
   **peso total (kg)** obrigatório. Total do item = quantidade × preço. O documento do fornecedor mostra a unidade de compra e o peso.

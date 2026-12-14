@@ -1,5 +1,10 @@
 # 22 — Integrações (Engenharia, Produção, Compras, Projetos e Custos)
 
+> **+ Etapa 364 (2026-12-14, `f1236667` o sistema, `964941bb` a tela; B1801 a B1805): reabrir a OS reserva de novo o material da compra (C427).** O `PUT`
+> da OS que **sai** do conjunto fechado chama `osEncerradaService.reservarDeNovoDaOsReaberta`: o "comprado" (soltas pelo fechamento − refeitas
+> por reaberturas, por material e nota), até o livre, sob `comLockDosMateriais`; a falta vira `aviso`; a resposta ganha `reservas_refeitas`. A
+> seção "Etapa 171" dizia que reabrir não reservava de novo (C427) — valeu até a 363. Ver a seção "Etapa 364", no fim.
+
 > **+ Etapa 355 (2026-12-14, `7787892e`; B1765, B1766): a nota de pedido com OS cujo material de cliente não reservou para a OS (o dono não bate — B1153/B1154) avisa na resposta (`avisos_reserva_os`, só quando há) e na tela (toast persistente)** — fecha a C430 para a nota; a inspeção e a NC continuam só no log (D (355) 1). Seção "Etapa 355" no fim.
 
 > **+ Etapa 354 (2026-12-14, `4171803a`; B1761 a B1764): a requisição escolhe a OS de uma lista e o servidor liga à OS o texto que casa com uma só — a requisição feita pela integração com o número da OS passa a ter `os_id` e a reserva da OS converte por ele. A correção da 172 abaixo ("como obrigatório, contrariaria a RN-A") valia até 14/12; a decisão mudou (C426)** — ver o plano `2026-12-14-almoxarifado-etapa354-os-da-lista-na-requisicao.md`.
@@ -1096,3 +1101,16 @@ Plano: `docs/superpowers/plans/2026-12-14-almoxarifado-etapa355-aviso-do-materia
 Caminho: `reservaDaOs.reservarParaOsSobTrava` (coletor `avisos`) → `reservaChegadaService.distribuirParaOs` (`acc.resultado.avisos_reserva_os`) → `receiptService.reservarChegadaSemFalhar` (devolve a lista; antes descartava). **Fora (D (355) 1, B1766):** a liberação da inspeção e da NC (mesmo `distribuirParaOs`, outras respostas) continua só no log.
 
 Testes: `avisoReservaOsMaterialCliente.api.test.js` (6), `RecebimentosValidadeLote.test.js` (v).
+
+## Etapa 364 — reabrir a OS reserva de novo o material da compra (2026-12-14)
+
+- [x] **Transição** fechada → aberta no `PUT /api/operacional/ordens-servico/:id` (`saiuDoFechado`, o espelho de `entrouNoFechado`) — `f1236667`.
+- [x] **O comprado** (B1802): `LIBERACAO_RESERVA` com o motivo do fechamento (*"… — material volta ao estoque"*) − `RESERVA` com o motivo da
+  reabertura (*"Compra para a OS ⟨n⟩ — OS reaberta"*), por material e nota; a conversão pela requisição não conta — `f1236667`.
+- [x] **Teto e dono** pela régua de `reservaDaOs.reservarParaOsSobTrava` (ganhou `motivo` e `avisoDoDono` opcionais); falta → aviso literal
+  (B1803) — `f1236667`.
+- [x] **Trava** (B1804): `comLockDosMateriais` + `materiaisForaDaSecao`; conta e livre dentro da seção; corrida com gancho
+  (`ganchos.dentroDaReabertura`) — `f1236667`.
+- [x] **Rota** responde `reservas_refeitas` (só nesta transição) e o `aviso` — `f1236667`; **tela** `OSForm` mostra o toast — `964941bb`.
+- Testes: `osReabertaReserva.api.test.js` (13; 6 sabotagens), `osEncerradaRotas` (+2 pela rota; 1 sabotagem), Jest `Etapa171OS` (+2; 2 sabotagens).
+- Fora: **D (364)**. Plano: `docs/superpowers/plans/2026-12-14-almoxarifado-etapa364-os-reaberta-e-lote-bloqueado.md`.

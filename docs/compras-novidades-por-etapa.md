@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 361 (almoxarifado) pôs os Dias de uso do EPI no cadastro do Compras:** em **Compras → Materiais**, o
+> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 364 (almoxarifado) fechou a B141 (3):** a reserva de **outro** departamento ou OS
+> sobre um lote bloqueado deixa de contar duas vezes — a requisição que espera recebe o material bom da nota nova (B149; detalhes em
+> `docs/almoxarifado-novidades-por-etapa.md`, Etapa 364). Antes: **2026-12-14 — Etapa 361 (almoxarifado) pôs os Dias de uso do EPI no cadastro do Compras:** em **Compras → Materiais**, o
 > material EPI ganha *Dias de uso do EPI* ao lado do CA; a ficha do colaborador mostra a data de troca e a central de alertas avisa (B148;
 > detalhes em `docs/almoxarifado-novidades-por-etapa.md`, Etapa 361). Antes: **2026-12-14 — Etapa 359 (almoxarifado) fechou a G9:** em **Configurações**, a barra de módulos segue a
 > regra do servidor — o administrador do sistema que não é Super Administrador nem administrador de módulo vê só a **Geral** (B147; detalhes em
@@ -1275,7 +1277,8 @@
   lote bloqueado): o abono não deixa a requisição levar peça de outra entrada (provado: com 10 de uma Entrada avulsa no estoque e a nota
   trazendo 2 bons e 2 bloqueados, a requisição leva 2). (3) **Só o próprio departamento abona** (como a OS e a aprovação): a reserva da
   *Solda* sobre o lote bloqueado continua tirando da fila da Pintura — limite geral do abono, mantido; descartado: abonar a reserva de
-  qualquer dono (a fila de um departamento passaria a contar a posse de outro como se fosse dela). (4) O abono pode **superestimar** quando a
+  qualquer dono (a fila de um departamento passaria a contar a posse de outro como se fosse dela). *(Desde a Etapa 364 este item (3) está
+  **resolvido** pela **B149**: a posse de outro dono abona quando a nota dela está num lote bloqueado.)* (4) O abono pode **superestimar** quando a
   reserva do departamento está sobre o lote bom e o bloqueado é de outro: o pior caso é a fila levar o que a nota trouxe, que ela levaria sem
   o abono (o teto do item 2); a conta é a mesma aceita para a OS desde a Etapa 230. **Reversível:** tirar `abonoDoSetor` dos dois pontos
   (`distribuirParaSetor` e o ramo do departamento de `distribuirAjusteParaDestinoSobTrava`) volta ao comportamento da 336. `5533cb6c`.
@@ -1384,6 +1387,18 @@
   presa por teste. **Descartado:** alargar o servidor (decisão sua desde a B808 do almoxarifado); trocar a regra do cliente inteira (mexeria no
   menu e nas Propostas, áreas do Matheus). **Limite:** a aba **Geral** tem regra própria e continua aparecendo para quem o servidor recusa ao
   gravar (**D (359)** 3 de `docs/almoxarifado-novidades-por-etapa.md`). Decisão inteira: **B1777** de lá. **Reversível.** `76ba06f7`.
+- **B149 — 14/12/2026 (Etapa 364, item 3 da estimativa de 14/12 à noite — fecha a B141 (3)): a reserva de outro dono sobre o lote bloqueado conta uma
+  vez — o que foi escolhido.** **Medido antes** (o próprio teste da 337 travava o limite, e três cenários novos pela rota ficaram vermelhos):
+  pedido *Solda* 4 / *Pintura* 4, a nota 1 no *L1* bloqueado vai para a Solda, a nota 2 no *L2* bom — a requisição da Pintura ficava com **0** e a
+  *Departamento Pintura* com 4; o mesmo com a reserva de uma **OS** sobre o L1 e a fila da Pintura, e com a reserva da Pintura e a fila da OS.
+  (1) Na fila da OS e na do departamento (chegada, *Ajustar*, liberação do lote), a reserva de posse de **outro** dono (OS ou departamento) **cuja
+  nota trouxe o material num lote hoje bloqueado, reprovado ou vencido** conta como se estivesse no lote impedido, somada ao abono do próprio dono,
+  até o impedido. Agora: a requisição da Pintura leva **4**. (2) **Pela nota da reserva**, não por qualquer posse: a de nota com lote bom continua
+  tirando (o que a 337 recusou fica recusado). (3) **Consequência medida:** numa nota com um lote bom e outro bloqueado dividida OS 4 / Pintura 4, a
+  requisição da Pintura que esperava passa a levar os 4 bons já na chegada (a OS fica com a posse, que a aprovação dela converte sobre o bloqueado,
+  como sempre — **B1381**); o *Ajustar* da posse da OS para a Pintura, depois, só tem o bloqueado a oferecer e vira posse da Pintura. O teste da 337
+  (RN-337.03) foi reescrito para isso. (4) A fila geral continua sem abono. **Reversível:** tirar o bloco "de outro dono" de `distribuirSemLock`.
+  `3ff0d0e3`.
 - **B148 — 14/12/2026 (Etapa 361, item 2 da estimativa de 14/12): os dias de uso do EPI ficam no cadastro do material, no Compras.** Resposta do
   André (14/12): o prazo de troca é cadastro, então mora em **Compras → Materiais**, ao lado do Nº e da Validade do CA, só para material EPI —
   *"Dias de uso do EPI"*, inteiro de 1 a 3650, vazio = sem prazo. O Almoxarifado mostra o campo só para leitura e não o grava (a porta de

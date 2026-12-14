@@ -11,7 +11,13 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-14):** **Etapa 363 fechada** — a devolução de EPI aparece também na aba **Entregas** da tela de EPI
+> **Onde o desenvolvimento está (2026-12-14):** **Etapa 364 fechada** — **(a)** reabrir uma OS cancelada ou concluída (salvar a OS com o status
+> de volta a aberto) **reserva de novo** o material que a compra dela tinha preso, até o que estiver livre; o que não couber vira aviso na tela
+> (fecha a **C427**). **(b)** a reserva de **outro** departamento ou OS sobre um lote bloqueado deixa de contar duas vezes: a requisição que
+> espera recebe o material bom da nota nova (fecha a **B141 (3)** do Compras). Decisões **B1801** a **B1805** (e a **B149** do Compras).
+> **Próxima:** fim do plano da 364.
+>
+> *(Antes:)* **Etapa 363 fechada** — a devolução de EPI aparece também na aba **Entregas** da tela de EPI
 > (coluna **Devolvido em** e o filtro **Situação**: com o colaborador / devolvidas) e no relatório **EPI por colaborador** (coluna **Devolvido em**,
 > também na planilha). Decisões **B1798** a **B1800**. **Próxima:** Etapa 364 (fim do plano da 363).
 >
@@ -5180,7 +5186,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -13060,7 +13066,8 @@ por item (permitiria o pedido misto que a B1086 recusou, e obrigaria a reserva n
 reserva é solta quando o status da OS **passa** de aberto para *cancelado*, *cancelada*, *concluido*, *concluida* ou *encerrada* (sem
 diferença de maiúscula ou espaço) — o mesmo conjunto que recusa compra nova. **Por quê:** a OS concluída não vai mais pedir material; a reserva
 dela prenderia o estoque para sempre (ela não vence — **B1096**). **Descartado:** só cancelada (a decisão 2 do André fala de cancelada; a
-concluída sobraria com material preso). Salvar de novo uma OS já fechada não solta nada; reabrir não reserva de novo (**C427**).
+concluída sobraria com material preso). Salvar de novo uma OS já fechada não solta nada; reabrir não reserva de novo (**C427**). *(Desde a
+Etapa 364, 14/12/2026: a C427 está **resolvida** — reabrir reserva de novo o que o fechamento soltou, até o livre; **B1801** a **B1805**.)*
 **Reversível:** `07d6a8c8`.
 
 **B1091 (NOVA, da Etapa 171; decisão do agente) — excluir uma OS que tem pedido de compra é recusado (409).** *"A OS ⟨n⟩ tem pedido de
@@ -16514,6 +16521,30 @@ vizinha *Entregue em* (vazia se o EPI está com o colaborador), na tela e na pla
 ali uma lista de escolha só existe ligada a um cadastro, e criar uma lista fixa para isto seria molde novo; pelo endereço do relatório
 (`?situacao=DEVOLVIDA`) ele já filtra. **Descartado:** só o dia (destoaria de *Entregue em*); o filtro na tela de Relatórios. **Reversível.**
 `672ba1be`.
+
+**B1801 (NOVA, da Etapa 364; item 2 da estimativa de 14/12 à noite — fecha a C427) — reabrir a OS reserva de novo, só na transição.** Quando o
+status da OS **sai** de *cancelado*, *cancelada*, *concluido*, *concluida* ou *encerrada* para qualquer outro (a mesma lista que solta a reserva,
+**B1090**), o sistema reserva de novo o material da compra dela. Salvar de novo uma OS já aberta não reserva nada. **Descartado:** reservar a cada
+salvamento com status aberto (dobraria a reserva). `f1236667`.
+
+**B1802 (NOVA, da Etapa 364) — o que volta: "o comprado".** Por material e nota de origem: o que os fechamentos da OS soltaram das reservas da
+compra **menos** o que reaberturas anteriores já reservaram de novo. Assim fechar → reabrir → fechar → reabrir deixa a OS com o mesmo de antes (não
+dobra), a reabertura que só conseguiu parte volta inteira na próxima (se houver livre), e a parte que a requisição da OS já tinha tirado da reserva
+antes de fechar **não** volta. A reserva nova é como a da chegada (da OS, da nota, sem prazo) e a movimentação diz *"Compra para a OS ⟨número⟩ — OS
+reaberta"*. **Descartado:** recalcular pelo pedido (recebido − consumido pela OS): outra régua, que olharia requisições e saídas e discordaria do que
+o fechamento soltou. `f1236667`.
+
+**B1803 (NOVA, da Etapa 364) — o teto é o livre de agora; o que faltar, só avisa.** O que outras requisições reservaram enquanto a OS estava
+fechada **não** é tomado de volta. Sem livre (ou com parte), reserva o que couber e a tela da OS mostra: *"A OS ⟨número⟩ foi reaberta, mas nem todo o material comprado para ela voltou a ser reservado — ⟨código⟩: ⟨reservado⟩ de ⟨comprado⟩ ⟨unidade⟩ (o resto não está livre no estoque). Reserve o que faltar pela tela de Reservas do Almoxarifado quando houver saldo."* O material de cliente que não
+casa com o cliente da OS não é reservado (a regra do dono de sempre) e a frase do dono termina com *"— a reserva da OS não foi refeita."*
+**Descartado:** desfazer a reserva de quem pegou (desfaria reserva de requisição aprovada). `f1236667`.
+
+**B1804 (NOVA, da Etapa 364) — sob a trava.** A conta do comprado, o livre e a reserva acontecem dentro da trava dos materiais (provado com a
+corrida: uma reserva manual no meio espera e é recusada; sem a trava ela levava o material e a OS ficava com 0). Falha na reserva não desfaz a OS
+salva: a resposta traz o aviso. `f1236667`.
+
+**B1805 (NOVA, da Etapa 364) — a tela da OS.** Ao salvar a OS reaberta, *"⟨n⟩ reserva(s) de material de compra refeita(s) para a OS"* (informação)
+e, se faltou, o aviso acima (alerta). `964941bb`.
 
 **B1773 (NOVA, da Etapa 359; item 3 da estimativa de 14/12 — fecha a metade (b) do B33) — o Gestor lê a trilha do inventário, só leitura.**
 Ação nova `ler_trilha_inventario` = Administrador e Gestor. A tela de **Auditoria** e as opções dos filtros aceitam quem tem `configurar` (tudo, como
@@ -23715,6 +23746,13 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   **Devolução de material (tela Devoluções)** está marcada (Etapa 360) — ela é de outra tela. (6) EPI que passou a ter controle de série ou lote
   depois da entrega não se devolve (*"EPI ⟨código⟩ com controle de série/lote não é suportado nesta etapa"*). (7) Nenhum clique foi dado
   (**F (362)**).
+- **(364) A OS reaberta e o lote bloqueado, o que ficou de fora.** (1) A reabertura não toma de volta o que outros reservaram enquanto a OS
+  estava fechada — avisa (**B1803**). (2) A requisição da OS que já estava esperando não recebe na hora: a reserva volta como posse da OS e é
+  convertida pela aprovação ou pela liberação do lote, como sempre. (3) A reserva manual feita pela tela de Reservas para a OS (sem nota) não é
+  solta no fechamento e por isso também não volta. (4) O abono da reserva de outro dono olha o lote da **nota** da reserva (impedido hoje), não o
+  lote em que a peça está; numa nota com um lote bom e outro bloqueado, a posse conta como se estivesse no bloqueado — o pior caso é a fila levar
+  o que a nota trouxe, que ela levaria sem a regra (o mesmo de **B141 (4)** do Compras); a fila geral não tem abono (**B149** do Compras). (5)
+  Nenhum clique foi dado (**F (364)**).
 - **(363) A devolução na lista e no relatório, o que ficou de fora.** (1) O filtro **Situação** não aparece na tela de **Relatórios** — só na aba
   **Entregas** (**B1800**). (2) A planilha mostra a data e a hora da devolução, não quem devolveu nem a observação (essas ficam na tabela da
   devolução e na auditoria). (3) Nenhum clique foi dado (**F (363)**).
@@ -25767,6 +25805,14 @@ ainda íntegra; 403 para Produção, Compras e Gestor) e pelas telas (a coluna *
 literal, a troca da devolvida sem *(vencida)*, a linha do PDF e a altura da entrega com ela). Sabotagens: 8 do servidor e 7 das telas, todas
 vermelhas no cenário certo. Suítes medidas: servidor **774/777** arquivos (o rótulo da auditoria, corrigido em `1918b3eb`, e os 2 de Propostas que já
 falhavam), almoxarifado **44/0**, tela **322 suítes / 4011 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 362 no guia.
+
+**(364) Nenhum clique foi dado.** (b) foi reproduzido pela rota antes do conserto (três cenários vermelhos e o teste da 337 que travava o
+limite) e provado depois; (a) pelo serviço (13, com a corrida no molde do gancho) e pela rota de verdade (`index.js` por spawn: o PUT que cancela e
+o que reabre), e a tela pelo Jest. Sabotagens: 3 do (b) (o filtro pelo lote da nota **não** é alcançado pela suíte — declarado no plano), 6 do
+serviço e 1 da rota do (a), 2 da tela — as outras todas vermelhas no cenário certo. Vizinhos: 167 arquivos do (b) e 33 do (a). **Suítes inteiras
+(363 e 364 juntas):** servidor **778/780** arquivos (os 2 de Propostas que já falhavam: `BI-T01` e `propostaPdfExigeLogin`), almoxarifado
+**44/0**, tela **322 suítes / 4015 testes** (rodada em duas metades — a inteira foi parada por falta de memória da máquina), build sem aviso. Vale
+10 minutos: o roteiro da Etapa 364 no guia.
 
 **(363) Nenhum clique foi dado.** A regra foi provada pela rota (a lista com o instante da devolução e `null` nas outras; a ficha sem a coluna
 duplicada; o filtro *Com o colaborador* / *Devolvidas* / inválido, sozinho e com o colaborador; o relatório com a coluna no formato do banco e o
@@ -42662,7 +42708,7 @@ requisição comum, *"Reserva na chegada do recebimento ⟨REC⟩ — requisiç�
 **Reservas**, a reserva da OS fica **Liberada**, com *"Motivo: OS OS-171 cancelado — material volta ao estoque"* (o número e o status como
 estão gravados). O material vai para quem esperava, com a observação *"Reserva na liberação da OS OS-171 encerrada — recebimento ⟨REC⟩ —
 requisição ⟨REQ⟩"*; o que ninguém esperava fica livre. Salvar de novo a OS já cancelada não solta nada de novo (só a passagem de aberta para
-fechada solta). **Reabrir** a OS não traz a reserva de volta (**C427**).
+fechada solta). **Reabrir** a OS não traz a reserva de volta (**C427** — *resolvida na Etapa 364: reabrir reserva de novo, B1801 a B1805*).
 
 **8. OS cancelada no meio do processamento da nota (B1093).** Se a OS for cancelada exatamente enquanto a nota está sendo processada, a reserva
 que a nota criaria para ela nasce já **Liberada** (mesmo motivo do cenário 7) e o material segue para a fila comum. Não fica reserva presa para
@@ -50844,6 +50890,53 @@ devolução (vazia na entrega que não voltou). **Exportar**: a planilha tem a m
 - A planilha não traz quem devolveu nem a observação — **D (363)** 2.
 - Nenhum clique foi dado — **F (363)**.
 
+## Etapa 364 — Reabrir a OS reserva de novo o material dela; a reserva de outro dono sobre lote bloqueado conta uma vez (2026-12-14)
+
+Itens 2 e 3 da estimativa de 14/12 (à noite). **(a)** Quando uma OS com material comprado para ela é cancelada ou concluída, o sistema solta a
+reserva desse material (ele volta ao estoque). Se a OS fosse reaberta — cancelada por engano, serviço retomado —, o material não voltava a ficar
+guardado para ela: alguém precisava reservar à mão. Agora, ao salvar a OS de volta como aberta, o sistema reserva de novo o que estiver livre, e
+avisa o que não couber. **(b)** No Compras, a reserva de um departamento (ou de uma OS) sobre um lote bloqueado fazia a requisição de **outro**
+departamento esperar mesmo com material bom recém-chegado na prateleira — a mesma peça era contada duas vezes. Agora conta uma vez. Decisões do
+agente: **B1801** a **B1805** e a **B149** do Compras.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Reabrir a OS não trazia a reserva da compra de volta (**C427**) | Salvar a OS de cancelada/concluída para aberta reserva de novo o que estiver livre (**B1801**, **B1802**) |
+| — | O que não couber aparece como aviso na tela da OS (**B1803**); a tela diz quantas reservas foram refeitas (**B1805**) |
+| Reserva da *Solda* sobre um lote bloqueado + nota boa da *Pintura* → a requisição da Pintura ficava com 0 | A requisição da Pintura recebe os 4 bons (**B149** do Compras) |
+
+### As regras, com o cenário exato
+
+Preparação para (a): um pedido de compra com uma OS no cabeçalho, recebido e processado (o material fica **reservado para a OS** — **Almoxarifado →
+Reservas**).
+
+**1. Reabrir (RN-364.01).** **Operacional → Ordens de Serviço**, edite a OS e salve com status **Cancelado**: *"1 reserva(s) de material de compra
+liberada(s) para o estoque"*. Edite de novo e salve com **Em andamento**: *"1 reserva(s) de material de compra refeita(s) para a OS"*. Em
+**Reservas**, a reserva da OS está de volta, com a mesma quantidade; em **Movimentações**, a reserva diz *"Compra para a OS ⟨número⟩ — OS
+reaberta"*.
+
+**2. Só a transição (RN-364.02).** Salvar de novo a OS já aberta não mostra nada sobre reserva e não cria outra.
+
+**3. Sem livre (RN-364.03).** Cancele a OS; reserve todo o material para outra coisa (**Reservas → Nova**); reabra a OS: a tela mostra o alerta
+*"A OS ⟨número⟩ foi reaberta, mas nem todo o material comprado para ela voltou a ser reservado — ⟨código⟩: ⟨reservado⟩ de ⟨comprado⟩ ⟨unidade⟩ (o resto não está livre no estoque). Reserve o que faltar pela tela de Reservas do Almoxarifado quando houver saldo."* (ex.: *"… — MAT-01: 0 de 10 PC (o resto …"*). Com parte livre, reserva a parte e o aviso diz *"⟨parte⟩ de ⟨comprado⟩"*.
+
+**4. Não dobra (RN-364.04).** Cancele e reabra duas vezes: a OS fica com a mesma quantidade de antes.
+
+**5. (b) Outro dono sobre o lote bloqueado (RN-364.09).** No Compras, material com *Controle de lote* e *Requer certificado*; pedido de 8 dividido
+*Solda* 4 / *Pintura* 4; requisições da Solda (4) e da Pintura (4) aprovadas, esperando. Receba 4 no lote *L1* (nasce bloqueado): a Solda fica com a
+reserva. Desmarque *Requer certificado* e receba mais 4 no lote *L2*: a requisição da **Pintura** fica **Totalmente Reservada** (antes: esperando,
+e a *Departamento Pintura* ficava com 4).
+
+### O que esta etapa NÃO cobre
+
+- A reabertura não toma de volta o que outros reservaram — **D (364)** 1 (**B1803**).
+- A requisição da OS que já esperava não recebe na hora — **D (364)** 2.
+- A reserva manual para a OS (sem nota) não volta — **D (364)** 3.
+- O abono olha o lote da nota, não o da peça; a fila geral não tem abono — **D (364)** 4.
+- Nenhum clique foi dado — **F (364)**.
+
 
 ## Onde estamos e o que vem a seguir
 
@@ -50852,12 +50945,18 @@ devolução (vazia na entrega que não voltou). **Exportar**: a planilha tem a m
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 364 entregue (2026-12-14):** **(a)** reabrir a OS cancelada ou concluída reserva de novo o material da compra dela, até o livre, e
+  avisa o que não couber (fecha a **C427**, feature 22); **(b)** a reserva de outro departamento ou OS sobre um lote bloqueado conta uma vez (fecha
+  a **B141 (3)** do Compras). Commits `3ff0d0e3` (o lote bloqueado), `f1236667` (a OS reaberta), `964941bb` (a tela da OS) e o fechamento. **O que é seu:** a
+  **B1801** a **B1805** (reversíveis; a **B1802** — o que volta é o que o fechamento soltou — e a **B1803** — não toma de volta de ninguém — são as
+  que pedem olhar) e a **B149** do Compras; a limitação **(364)** em D e a verificação **(364)** em F. Sem consulta antes do deploy. **Próxima:** fim
+  do plano da 364.
 - **Etapa 363 entregue (2026-12-14):** **a devolução de EPI na lista e no relatório** — a aba **Entregas** ganha a coluna **Devolvido em** e o
   filtro **Situação** (com o colaborador / devolvidas); o relatório **EPI por colaborador** ganha a coluna **Devolvido em** (tela e planilha) —
   feature 25, fecha a **D (362)** 3. Commits `672ba1be` (o sistema), `f0ea64f9` (a tela) e o fechamento. **O que é seu:** a **B1798** a **B1800**
   (reversíveis; a **B1800** — o filtro fora da tela de Relatórios — é a que pede olhar); a limitação **(363)** em D e a verificação **(363)** em F.
   Sem consulta antes do deploy. **Próxima:** Etapa 364 — reabrir a OS reserva de novo (**C427**) e a reserva sobre lote bloqueado (**B141 (3)** do
-  Compras) (fim do plano da 363).
+  Compras) (fim do plano da 363). — *entregue, Etapa 364.*
 - **Etapa 362 entregue (2026-12-14):** **a devolução de EPI** — na **Ficha por colaborador**, **Devolver** leva a entrega inteira de volta ao
   estoque **bloqueada (Quarentena)**; a ficha (tela e PDF) marca *"Devolvido em"*; a devolvida sai do cartão **Troca de EPI**; uma vez só, e as
   movimentações da devolução não se estornam pelo livro — feature 25. Commits `7d5c6797` (o sistema), `b8d71d89` (as telas), `1918b3eb` (o rótulo da auditoria) e o fechamento. **O que

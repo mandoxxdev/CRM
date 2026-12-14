@@ -3176,7 +3176,8 @@ para as outras requisições, pela conta acima; as peças que continuam nas rese
 desconta essas peças; para a requisição da OS e para a do departamento, as reservas daquele mesmo destino (de qualquer nota) contam como se
 estivessem nesse lote impedido, até o tamanho dele — a mesma conta que a aprovação faz (9.3). Exemplo: duas notas de 4 da *Pintura*, uma no
 *L1* e outra no *L2*, os dois bloqueados (reserva da *Pintura* 4 + 4); a requisição da *Pintura* espera 4; liberar o *L1* → ela fica com 4 e
-a reserva da *Pintura* da nota do *L2* continua.
+a reserva da *Pintura* da nota do *L2* continua. Desde a Etapa 364, a reserva de **outro** departamento ou OS cuja nota está num lote ainda
+impedido também conta nesse lote (9.3f, "Outro lote do material bloqueado").
 
 **A reserva criada.** Na tela **Reservas**, no nome de quem liberou, com a observação *"Reserva na liberação do lote ⟨L⟩ — requisição ⟨REQ⟩"*.
 A reserva leva a marca da nota de onde vieram as peças: estornar a entrada da nota depois solta a reserva como solta a da chegada
@@ -3299,7 +3300,16 @@ assim mesmo e a tela avisa *"A OS foi atualizada, mas nem todas as reservas de c
 de Reservas do Almoxarifado"*.
 
 - Só a **passagem** de aberta para fechada solta: salvar de novo uma OS já fechada não faz nada.
-- **Reabrir** a OS (voltar para *Pendente* ou *Em Andamento*) **não** refaz a reserva — o material pode já ter ido para outra requisição.
+- **Reabrir** a OS (desde a Etapa 364): salvar a OS mudando o status de um desses valores fechados para outro (*Pendente*, *Em Andamento*…)
+  **reserva de novo** o material da compra dela. Por material e nota, volta o que os fechamentos da OS soltaram menos o que reaberturas
+  anteriores já reservaram de novo (fechar e reabrir duas vezes não dobra), até o que estiver livre agora — o que outras requisições reservaram
+  enquanto a OS estava fechada **não** é tomado de volta. A reserva nova é como a da chegada (da OS, da nota, sem validade), com o motivo
+  *"Compra para a OS ⟨número⟩ — OS reaberta"*. A tela da OS mostra *"⟨n⟩ reserva(s) de material de compra refeita(s) para a OS"* e, se faltou,
+  *"A OS ⟨número⟩ foi reaberta, mas nem todo o material comprado para ela voltou a ser reservado — ⟨código⟩: ⟨reservado⟩ de ⟨comprado⟩
+  ⟨unidade⟩ (o resto não está livre no estoque). Reserve o que faltar pela tela de Reservas do Almoxarifado quando houver saldo."* Material de
+  cliente que não casa com o cliente da OS não é reservado (a frase do dono termina com *"— a reserva da OS não foi refeita."*). A requisição da
+  OS que já esperava não recebe na hora: a reserva volta como da OS, e a aprovação a usa como sempre. Salvar de novo uma OS já aberta não
+  reserva nada. *(Até a Etapa 363 este item dizia que reabrir não refazia a reserva — C427.)*
 
 **Uma OS com pedido de compra não pode ser excluída.** A lixeira da OS é recusada com *"A OS ⟨número⟩ tem pedido de compra vinculado
 (⟨números dos pedidos⟩) — cancele a OS em vez de excluir"*, e nada é apagado. Para encerrar uma OS que teve compra, mude o status para
@@ -3376,7 +3386,11 @@ do departamento fica só com o resto. Exemplo: item de 8 dividido para *Pintura*
 lote *L1* (bloqueado, sem certificado) vira reserva *Departamento Pintura* 4; a nota 2 de 4 no lote *L2* (bom) → a requisição fica com 4
 (**Totalmente Reservada**) e a *Departamento Pintura* continua 4. Na chegada, a requisição recebe no máximo o que **a nota** trouxe fora de
 lote bloqueado — nunca peça de outra entrada: com 10 de uma Entrada avulsa no estoque e a nota 2 trazendo 2 no *L2* e 2 no *L1*, a
-requisição fica com 2 e a *Pintura* com 4 + 2. A reserva de **outro** departamento ou de uma OS sobre o lote bloqueado não entra nesta conta.
+requisição fica com 2 e a *Pintura* com 4 + 2. **A reserva de outro dono** (outro departamento ou uma OS) cuja nota trouxe o material num lote
+hoje bloqueado, reprovado ou vencido também conta como se estivesse nesse lote, somada à do próprio dono, até o tamanho dele — a mesma peça não
+é contada duas vezes (desde a Etapa 364). Exemplo: pedido *Solda* 4 / *Pintura* 4; a nota 1 no *L1* bloqueado vira reserva da *Solda*; a nota 2
+no *L2* bom → a requisição da *Pintura* que esperava fica com 4. A reserva de outro dono de uma nota com lote bom continua tirando do que pode
+sair. A mesma regra vale para a fila da OS (9.3e). *(Até a Etapa 363 este parágrafo dizia que a reserva de outro dono não entrava na conta.)*
 
 **Item que passa por inspeção.** O item de material crítico fica inteiro em inspeção na chegada e nada dele é repartido. O que a
 **inspeção aprova** — e, depois, o que a **não conformidade aceita** do reprovado — é repartido no momento da liberação, pela mesma ordem e

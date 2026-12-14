@@ -5,12 +5,18 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **14/12/2026: Etapa 364 — reabrir a OS reserva de novo; a reserva de outro dono sobre lote bloqueado conta uma vez.** Salvar a OS de
+> cancelada/concluída para aberta (**Operacional → Ordens de Serviço**) reserva de novo o material da compra dela, até o livre, e avisa o que
+> faltar; no Compras, a requisição de um departamento recebe o material bom mesmo com a reserva de outro departamento sobre um lote bloqueado.
+> Roteiro na seção "Etapa 364" abaixo; regras no documento de novidades (Etapa 364, B1801 a B1805; B149 do Compras). **Próxima:** fim do plano da
+> 364.
 >
 > **14/12/2026: Etapa 363 — a devolução de EPI na lista e no relatório.** Em **Almoxarifado → Entrega de EPI → Entregas**, a coluna
 > **Devolvido em** e o filtro **Situação** (*Com o colaborador* / *Devolvidas*); em **Relatórios → EPI por colaborador**, a coluna **Devolvido em**
 > (tela e planilha). Roteiro na seção "Etapa 363" abaixo; regras no documento de novidades (Etapa 363, B1798 a B1800). **Próxima:** Etapa 364 (fim
-> do plano da 363).
+> do plano da 363). *(Entregue na Etapa 364, acima.)*
 >
 > **14/12/2026: Etapa 362 — a devolução de EPI.** Em **Almoxarifado → Entrega de EPI → Ficha por colaborador**, a coluna **Devolução** de cada
 > entrega tem o botão **Devolver**: a entrega inteira volta ao estoque **bloqueada, na Quarentena**, e a ficha (tela e PDF) passa a dizer *"Devolvido
@@ -7973,6 +7979,34 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 364 — Reabrir a OS reserva de novo; a reserva de outro dono sobre lote bloqueado conta uma vez (ENTREGUE — 2026-12-14)
+
+**Em uma frase:** a OS cancelada por engano e reaberta volta a ter o material da compra guardado para ela; e a requisição de um departamento não
+fica mais esperando por causa da reserva de outro departamento sobre um lote bloqueado.
+
+| Antes | Agora |
+|---|---|
+| Reabrir a OS não trazia a reserva da compra de volta | Reserva de novo o que estiver livre; o que faltar vira aviso |
+| A reserva da *Solda* sobre um lote bloqueado deixava a requisição da *Pintura* esperando | A Pintura recebe o material bom da nota nova |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Como Administrador, **Compras → Pedidos → Novo**: um item com a **OS** no cabeçalho; aprove. **Almoxarifado → Recebimentos**: receba e
+   processe. **Reservas**: **Confira:** a reserva da OS.
+2. **Operacional → Ordens de Serviço**: edite a OS, status **Cancelado**, salve. **Confira:** *"1 reserva(s) de material de compra liberada(s) para
+   o estoque"*; em **Reservas**, a da OS saiu.
+3. Edite de novo, status **Em andamento**, salve. **Confira:** *"1 reserva(s) de material de compra refeita(s) para a OS"*; em **Reservas**, a
+   reserva da OS voltou com a mesma quantidade; em **Movimentações**, *"Compra para a OS ⟨número⟩ — OS reaberta"*.
+4. Salve a OS de novo sem mudar o status. **Confira:** nenhuma mensagem de reserva e nenhuma reserva nova.
+5. Cancele a OS; em **Reservas → Nova**, reserve todo o material para outra coisa; reabra a OS. **Confira:** o alerta *"A OS ⟨número⟩ foi reaberta,
+   mas nem todo o material comprado para ela voltou a ser reservado — ⟨código⟩: 0 de ⟨quantidade⟩ ⟨unidade⟩ (o resto não está livre no estoque).
+   Reserve o que faltar pela tela de Reservas do Almoxarifado quando houver saldo."*
+6. (b) O roteiro do item 5 de "As regras" da Etapa 364 no documento de novidades (Solda e Pintura com o lote *L1* bloqueado).
+
+**O que a etapa não cobre:** a reabertura não toma de volta o que outros reservaram; a requisição da OS que já esperava não recebe na hora; a
+reserva manual para a OS (sem nota) não volta; o abono olha o lote da nota — limitação **D (364)** do documento de novidades. Nenhum clique foi dado
+(**F (364)**).
 
 ## Etapa 363 — A devolução de EPI na lista Entregas e no relatório (ENTREGUE — 2026-12-14)
 
