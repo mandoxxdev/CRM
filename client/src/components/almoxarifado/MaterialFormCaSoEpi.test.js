@@ -7,7 +7,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import MaterialAlmoxarifadoForm from './MaterialAlmoxarifadoForm';
-import { ROTAS_COMPRAS } from './rotasCadastroMaterial';
+import { ROTAS_COMPRAS, ROTAS_ALMOXARIFADO_CONSULTA } from './rotasCadastroMaterial';
 import api from '../../services/api';
 
 jest.mock('../../services/api', () => ({
@@ -144,5 +144,89 @@ describe('CA só para EPI — Etapa 238', () => {
     expect(numero()).toBeNull();
     await salvar();
     expect(api.put.mock.calls[0][1].ca_numero).toBe('999');
+  });
+});
+
+/**
+ * Etapa 361 (RN-361.01, RN-361.07; B1783) — os Dias de uso do EPI: ao lado do CA, só para EPI, com a explicação própria; o PUT leva o
+ * digitado (vazio vai null, nunca '') e o lido em `campos_lidos`; na ficha de consulta do Almoxarifado o campo aparece desabilitado.
+ */
+const diasUso = () => container.querySelector('#material-epi-dias-uso');
+const EXPLICACAO_DIAS = 'Dias de uso: em quantos dias o EPI entregue deve ser trocado. A ficha do colaborador mostra a data de troca e a '
+  + 'central de alertas avisa quando ela chega. Vazio, sem prazo de troca.';
+const digitar = async (el, valor) => {
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, valor);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+};
+
+describe('Dias de uso do EPI — Etapa 361', () => {
+  test('[RN-361.01] EPI: o campo aparece depois da Validade do CA, com o rótulo, o gravado e a explicação', async () => {
+    material.tipo_material = 'EPI';
+    material.epi_dias_uso = 180;
+    await abrir();
+    expect(diasUso()).not.toBeNull();
+    expect(diasUso().value).toBe('180');
+    const campo = diasUso().closest('.almox-field');
+    expect(campo.querySelector('.almox-label').textContent).toBe('Dias de uso do EPI');
+    expect(campo.previousElementSibling.querySelector('.almox-label').textContent).toBe('Validade do CA');
+    expect(container.querySelector('#material-epi-dias-explicacao').textContent).toBe(EXPLICACAO_DIAS);
+  });
+
+  test('[RN-361.01] não-EPI: o campo e a explicação não aparecem (o resto do formulário sim)', async () => {
+    material.epi_dias_uso = 30;
+    await abrir();
+    expect(container.querySelector('#material-tipo-material')).not.toBeNull();
+    expect(diasUso()).toBeNull();
+    expect(container.querySelector('#material-epi-dias-explicacao')).toBeNull();
+  });
+
+  test('[RN-361.01] salvar manda o digitado e o lido em campos_lidos', async () => {
+    material.tipo_material = 'EPI';
+    material.epi_dias_uso = 180;
+    await abrir();
+    await digitar(diasUso(), '90');
+    await salvar();
+    expect(api.put.mock.calls[0][1].epi_dias_uso).toBe('90');
+    expect(api.put.mock.calls[0][1].campos_lidos.epi_dias_uso).toBe(180);
+  });
+
+  test('[RN-361.01] apagar os dias gravados manda null no PUT (nunca string vazia, que preservaria o antigo)', async () => {
+    material.tipo_material = 'EPI';
+    material.epi_dias_uso = 180;
+    await abrir();
+    await digitar(diasUso(), '');
+    await salvar();
+    expect(api.put.mock.calls[0][1].epi_dias_uso).toBeNull();
+  });
+
+  test('[RN-361.01] material sem prazo gravado: o campo vem vazio e salvar sem mexer manda null', async () => {
+    material.tipo_material = 'EPI';
+    await abrir();
+    expect(diasUso().value).toBe('');
+    await salvar();
+    expect(api.put.mock.calls[0][1].epi_dias_uso).toBeNull();
+    expect(api.put.mock.calls[0][1].campos_lidos.epi_dias_uso).toBeNull();
+  });
+});
+
+describe('Dias de uso do EPI na consulta do Almoxarifado — Etapa 361', () => {
+  test('[RN-361.07] a ficha "Ver" do Almoxarifado mostra os dias de uso gravados, desabilitado (o cadastro é do Compras)', async () => {
+    material.tipo_material = 'EPI';
+    material.epi_dias_uso = 45;
+    const base = api.get.getMockImplementation();
+    api.get.mockImplementation((url) => (url === '/almoxarifado/materiais/77' ? Promise.resolve({ data: material }) : base(url)));
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={['/almoxarifado/materiais/77']}>
+          <Routes><Route path="/almoxarifado/materiais/:id" element={<MaterialAlmoxarifadoForm rotas={ROTAS_ALMOXARIFADO_CONSULTA} />} /></Routes>
+        </MemoryRouter>,
+      );
+    });
+    await esperar();
+    expect(diasUso()).not.toBeNull();
+    expect(diasUso().value).toBe('45');
+    expect(diasUso().closest('fieldset').disabled).toBe(true);
   });
 });

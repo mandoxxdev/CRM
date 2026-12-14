@@ -643,3 +643,72 @@ describe('Ficha: a tabela cabe na folha (Etapa 185)', () => {
     expect(mockPdf.filter(([n]) => n === 'text').map(([, t]) => t)).toContain('Primeira entrega');
   });
 });
+
+/**
+ * Etapa 361 (RN-361.04/07, B1789) — a troca prevista na ficha (tela) e o prazo na Nova entrega. A coluna "Troca em" so aparece quando
+ * alguma entrega tem data de troca (sem dias de uso, a ficha de antes); "(vencida)" quando a data ja passou (datas fixas longe de hoje:
+ * 2000 e 2099, para nao depender do relogio).
+ */
+describe('Validade de uso do EPI (Etapa 361)', () => {
+  const base = { ...ENTREGAS[0], arquivo_url: null, registro_sha256: HASH, confirmado_por_matricula: 1, user_agent: null };
+  async function abrirFichaCom(entregas) {
+    api.get.mockImplementation((url) => {
+      if (url === '/almoxarifado/aux/colaboradores') return Promise.resolve({ data: COLABORADORES });
+      if (url === '/almoxarifado/materiais') return Promise.resolve({ data: MATERIAIS });
+      if (url === '/almoxarifado/epi/ficha/7') {
+        return Promise.resolve({ data: { colaborador: { id: 7, nome: 'Maria Souza', matricula: 'M-100', setor: 'Caldeiraria',
+          cpf_mascarado: '***.***.***-01', excluido: false }, entregas } });
+      }
+      return Promise.resolve({ data: [] });
+    });
+    await renderizar();
+    await clicar(botao('Ficha por colaborador'));
+    preencher(container.querySelector('select[aria-label="Colaborador da ficha"]'), '7');
+    await esperarEfeitos();
+    const cabecalhos = [...container.querySelectorAll('.almox-epi-ficha-lista thead th')].map((th) => th.textContent.trim());
+    const linhas = [...container.querySelectorAll('.almox-epi-ficha-lista tbody tr')];
+    const celula = (linha, cab) => linhas[linha].querySelectorAll('td')[cabecalhos.indexOf(cab)];
+    return { cabecalhos, linhas, celula };
+  }
+
+  test('[RN-361.07] com troca: a coluna "Troca em" depois de Motivo; vencida em vermelho com "(vencida)", futura sem, sem dias "—"', async () => {
+    const { cabecalhos, linhas, celula } = await abrirFichaCom([
+      { ...base, id: 21, dias_uso: 30, data_troca: '2000-01-31' },
+      { ...base, id: 22, dias_uso: 30, data_troca: '2099-01-31' },
+      { ...base, id: 23, dias_uso: null, data_troca: null },
+    ]);
+    expect(cabecalhos.indexOf('Troca em')).toBe(cabecalhos.indexOf('Motivo') + 1);
+    expect(linhas).toHaveLength(3);
+    expect(celula(0, 'Troca em').textContent).toBe('31/01/2000 (vencida)');
+    expect(celula(0, 'Troca em').className).toBe('almox-epi-troca-vencida');
+    expect(celula(1, 'Troca em').textContent).toBe('31/01/2099');
+    expect(celula(1, 'Troca em').className).toBe('');
+    expect(celula(2, 'Troca em').textContent).toBe('—');
+    expect(celula(0, 'Entregue por').textContent).toBe('Joao Almoxarife');
+  });
+
+  test('[RN-361.07] nenhuma entrega com dias de uso: a ficha de antes, sem a coluna (as outras colunas sim)', async () => {
+    const { cabecalhos, linhas } = await abrirFichaCom([{ ...base, id: 24, dias_uso: null, data_troca: null }]);
+    expect(linhas).toHaveLength(1);
+    expect(cabecalhos).toContain('Motivo');
+    expect(cabecalhos).not.toContain('Troca em');
+  });
+
+  test('[RN-361.07] Nova entrega: o EPI com dias de uso mostra "troca a cada N dias" ao lado do CA; sem dias, como antes', async () => {
+    api.get.mockImplementation((url) => {
+      if (url === '/almoxarifado/aux/colaboradores') return Promise.resolve({ data: COLABORADORES });
+      if (url === '/almoxarifado/materiais') {
+        return Promise.resolve({ data: [{ ...MATERIAIS[0], epi_dias_uso: 180 }, { ...MATERIAIS[1], ca_validade: '2030-01-15' },
+          { ...MATERIAIS[2], ca_numero: '777', epi_dias_uso: 1 }] });
+      }
+      return Promise.resolve({ data: [] });
+    });
+    await renderizar();
+    preencher($('#epi-material'), '3');
+    expect($('.almox-epi-ca').textContent).toBe('CA: 12345 · validade: 31/12/2030 · troca a cada 180 dias');
+    preencher($('#epi-material'), '5');
+    expect($('.almox-epi-ca').textContent).toBe('CA: 777 · validade: — · troca a cada 1 dia');
+    preencher($('#epi-material'), '4');
+    expect($('.almox-epi-ca').textContent).toBe('CA: 55555 · validade: 15/01/2030');
+  });
+});

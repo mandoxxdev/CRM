@@ -2827,6 +2827,8 @@ const TabConfiguracoes = () => {
     // Etapa 182 (T3, RN-182.09): a janela do 16o alerta (caixa separada parada), semeada no schema.js no mesmo passo — chave
     // fora desta lista fixa e ineditavel pela UI (a licao das Etapas 16, 43 e 46).
     { chave: 'alerta_retirada_parada_dias', label: 'Alerta de Retirada Parada (dias)', tipo: 'number', descricao: 'Dias com a requisição liberada para retirada sem ninguém buscar para gerar alerta de caixa parada' },
+    // Etapa 361 (RN-361.05): a janela do 17o alerta (troca de EPI), semeada no schema.js no mesmo passo.
+    { chave: 'alerta_epi_troca_dias', label: 'Alerta de Troca de EPI (dias)', tipo: 'number', descricao: 'Dias de antecedência para alertar a troca do EPI entregue (pelos dias de uso do cadastro)' },
     // Etapa 17 (C3): janela UNICA dos 3 alertas de evento (material reprovado, divergencia de
     // recebimento, divergencia de inventario) — semeada no schema.js e lida pela mesma
     // alertRegistry.resolverDias. O prefixo `alerta_` ja cai no guard do handleSalvar.

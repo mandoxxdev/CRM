@@ -60,10 +60,22 @@ const UTIL_DA_COLUNA = utilDasColunas(COLUNAS);
 // aparar a direita da emenda M1, virou o helper compartilhado com a remessa e a posicao do cliente). Diferente do aparelho
 // (quebrarPorLargura, corte por letra, B1207): ali a juncao das linhas tem de ser o texto literal impresso como prova.
 
+// Etapa 361 (RN-361.04, B1785, B1789): a troca da entrega para a tela e o PDF. `data_troca` (AAAA-MM-DD) e `dias_uso` vem do servidor.
+export function trocaDaEntrega(e, hoje) {
+  const dia = typeof e?.data_troca === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.data_troca) ? e.data_troca : null;
+  if (!dia) return { troca: null, trocaVencida: false, trocaTexto: null };
+  const troca = formatarDataDoBanco(dia, '—', { soData: true });
+  const dias = Number(e.dias_uso);
+  const prazo = Number.isInteger(dias) && dias > 0 ? ` (${dias} ${dias === 1 ? 'dia' : 'dias'} de uso)` : '';
+  return { troca, trocaVencida: dia < hoje, trocaTexto: `Troca prevista em: ${troca}${prazo}` };
+}
+
 /** Descritor da ficha — a moeda entre a tela, o teste e o renderizador. */
 export function montarFichaEpi({ colaborador, entregas = [], geradoEm } = {}) {
   const c = colaborador || {};
   const excluido = !!c.excluido;
+  // Etapa 361 (RN-361.04, B1785): "vencida" = a data de troca e anterior ao dia em que a ficha e gerada (o dia de Brasilia).
+  const hoje = hojeLocalISO(lerInstanteDoBanco(geradoEm) || new Date());
   const linhas = (entregas || []).map((e) => ({
     id: e.id,
     numero: txt(e.numero),
@@ -80,6 +92,9 @@ export function montarFichaEpi({ colaborador, entregas = [], geradoEm } = {}) {
     // Etapa 183 (RN-183.03): a matricula DA ENTREGA (snapshot do ato, no HMAC), nao a do cadastro de hoje (c.matricula).
     matriculaConfirmada: matriculaConfirmadaTexto({ confirmado_por_matricula: e.confirmado_por_matricula }, { matricula: e.matricula }),
     aparelho: textoDoAparelho(e.user_agent),
+    // Etapa 361 (RN-361.04/07, B1789): a troca prevista, calculada no servidor com os dias GRAVADOS na entrega. Sem dias, null (a ficha
+    // e o PDF saem como antes).
+    ...trocaDaEntrega(e, hoje),
   }));
   return {
     titulo: `Ficha de EPI — ${c.nome || 'colaborador'}`,
@@ -95,6 +110,8 @@ export function montarFichaEpi({ colaborador, entregas = [], geradoEm } = {}) {
     cabecalho: ['Data', 'EPI', 'CA', 'Validade CA', 'Qtd', 'Tam.', 'Motivo', 'Entregue por'],
     linhas,
     total: linhas.length,
+    // Etapa 361 (B1789): a tela so mostra a coluna Troca em quando alguma entrega tem data de troca.
+    temTroca: linhas.some((l) => !!l.troca),
   };
 }
 
@@ -171,13 +188,18 @@ export async function gerarFichaEpiPdf(dados, { carregarImagem = carregarImagemC
     const celulas = [l.data, l.epi, l.ca, l.validadeCa, l.quantidade, l.tamanho, l.motivo, l.entreguePor];
     const linhasCelula = celulas.map((c, i) => linhasPorLargura(pdf, String(c), UTIL_DA_COLUNA[i]));
     const n = Math.max(...linhasCelula.map((ls) => ls.length));
-    const altura = 4 * n + 3 * (linhasConfirmacao.length + linhasAparelho.length) + 2 + (imagens[idx] ? 25 : 8);
+    const altura = 4 * n + 3 * (linhasConfirmacao.length + linhasAparelho.length + (l.trocaTexto ? 1 : 0)) + 2 + (imagens[idx] ? 25 : 8);
     if (y + altura > RODAPE) { pdf.addPage(); y = 18; cabecalho(); }
     // cada linha da celula num text proprio (nao text(array)), em y + 4·j; o hash vem depois da celula mais alta
     linhasCelula.forEach((ls, i) => ls.forEach((s, j) => pdf.text(s, COLUNAS[i], y + 4 * j)));
     y += 4 * n;
     pdf.setFontSize(7);
     pdf.text(`Entrega ${l.numero} · registro (HMAC-SHA256): ${l.hash}`, M, y); // Fase 5: o registro e HMAC com segredo do servidor
+    // Etapa 361 (RN-361.07, B1789): a troca prevista, so na entrega com dias de uso (sem eles, o PDF de antes).
+    if (l.trocaTexto) {
+      y += 3;
+      pdf.text(l.trocaTexto, M, y);
+    }
     // Etapa 183 (RN-183.03/04): as provas da evidencia do ato. Passo de 3 mm na fonte 7; o aparelho continua recuado, sem rotulo.
     linhasConfirmacao.forEach((s) => {
       y += 3;

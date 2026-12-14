@@ -106,6 +106,8 @@ const EpiAlmoxarifado = () => {
 
   // Etapa 183: as linhas do descritor da ficha (o mesmo do PDF) — a tela le dele a matricula confirmada e o aparelho.
   const linhasDaFicha = useMemo(() => (ficha ? montarFichaEpi(ficha).linhas : []), [ficha]);
+  // Etapa 361 (B1789): a coluna Troca em so aparece quando alguma entrega da ficha tem data de troca (sem dias de uso, a ficha de antes).
+  const temTroca = linhasDaFicha.some((l) => !!l.troca);
   const epis = useMemo(() => materiais.filter(ehEpi), [materiais]);
   const episFiltrados = useMemo(() => {
     const q = buscaEpi.trim().toLowerCase();
@@ -332,6 +334,8 @@ const EpiAlmoxarifado = () => {
               {epiEscolhido && (
                 <div className="almox-epi-ca" style={{ fontSize: '0.8rem', marginTop: 4 }}>
                   CA: {epiEscolhido.ca_numero || '—'} · validade: {validadeCa(epiEscolhido.ca_validade)}
+                  {/* Etapa 361 (RN-361.07): o prazo de troca do cadastro, que a entrega grava. */}
+                  {Number(epiEscolhido.epi_dias_uso) > 0 ? ` · troca a cada ${Number(epiEscolhido.epi_dias_uso)} ${Number(epiEscolhido.epi_dias_uso) === 1 ? 'dia' : 'dias'}` : ''}
                 </div>
               )}
               {avisoCa && (
@@ -511,7 +515,7 @@ const EpiAlmoxarifado = () => {
                     <thead>
                       <tr>
                         <th>Data</th><th>EPI</th><th>CA</th><th>Validade CA</th><th>Qtd</th><th>Tamanho</th>
-                        <th>Motivo</th><th>Entregue por</th><th>Matrícula confirmada</th><th>Aparelho</th>
+                        <th>Motivo</th>{temTroca && <th>Troca em</th>}<th>Entregue por</th><th>Matrícula confirmada</th><th>Aparelho</th>
                         <th>Assinatura</th><th>Hash do registro</th>
                       </tr>
                     </thead>
@@ -526,6 +530,12 @@ const EpiAlmoxarifado = () => {
                           <td>{Number(e.quantidade || 0)}</td>
                           <td>{e.tamanho || '—'}</td>
                           <td>{e.motivo ? rotuloMotivo(e.motivo) : '—'}</td>
+                          {temTroca && (
+                            <td className={linhasDaFicha[i]?.trocaVencida ? 'almox-epi-troca-vencida' : undefined}
+                              style={linhasDaFicha[i]?.trocaVencida ? { color: '#dc2626', fontWeight: 600 } : undefined}>
+                              {linhasDaFicha[i]?.troca || '—'}{linhasDaFicha[i]?.trocaVencida ? ' (vencida)' : ''}
+                            </td>
+                          )}
                           <td>{e.entregue_por_nome || '—'}</td>
                           <td>{linhasDaFicha[i]?.matriculaConfirmada}</td>
                           <td title={linhasDaFicha[i]?.aparelho}>{resumirAparelho(linhasDaFicha[i]?.aparelho)}</td>

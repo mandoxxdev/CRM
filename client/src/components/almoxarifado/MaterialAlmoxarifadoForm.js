@@ -61,6 +61,8 @@ export const CAMPOS_LIDOS = [
   'ca_numero', 'ca_validade',
   // Etapa 323 (RN-323.01): o IPI do cadastro — a mesma lista do servidor.
   'ipi_percentual',
+  // Etapa 361 (RN-361.01): os dias de uso do EPI — a mesma lista do servidor.
+  'epi_dias_uso',
 ];
 
 // Etapa 110 (RN-11): a frase sob o "Saldo Inicial" no cadastro novo quando o material tem um controle que o cadastro não
@@ -223,6 +225,8 @@ const MaterialAlmoxarifadoForm = ({ rotas = ROTAS_ALMOXARIFADO }) => {
     // ── EPI (Etapa 178, RN-178.01/04): o Certificado de Aprovação que a entrega exige vigente. Vazio vira null no payload. ──
     ca_numero: '',
     ca_validade: '',
+    // Etapa 361 (RN-361.01, B1783): os dias de uso do EPI (a troca prevista na ficha). Vazio vira null no payload.
+    epi_dias_uso: '',
 
     // ── Estoque e reposição ──
     ponto_reposicao: '',
@@ -507,6 +511,7 @@ const MaterialAlmoxarifadoForm = ({ rotas = ROTAS_ALMOXARIFADO }) => {
         ca_numero: m.ca_numero || '',
         // O input date so aceita AAAA-MM-DD; a coluna DATE pode chegar com hora — fica o prefixo.
         ca_validade: typeof m.ca_validade === 'string' ? m.ca_validade.slice(0, 10) : '',
+        epi_dias_uso: m.epi_dias_uso ?? '',
         // Etapa 35: unidade_consumo/fator_conversao_consumo NÃO entram — a tela não os mostra
         // mais e a chave omitida no PUT preserva o que o material já tinha gravado.
       });
@@ -628,6 +633,8 @@ const MaterialAlmoxarifadoForm = ({ rotas = ROTAS_ALMOXARIFADO }) => {
         // Etapa 178 (contrato I4): vazio vira null explicito — '' no PUT cairia no "ausente" e preservaria o CA antigo.
         ca_numero: String(form.ca_numero || '').trim() || null,
         ca_validade: form.ca_validade || null,
+        // Etapa 361 (RN-361.01): vazio vira null explicito — '' no PUT cairia no "ausente" e preservaria o prazo antigo.
+        epi_dias_uso: form.epi_dias_uso === '' || form.epi_dias_uso == null ? null : form.epi_dias_uso,
         // Etapa 323 (RN-323.01): vazio vira null explicito — '' no PUT cairia no "ausente" e preservaria o IPI antigo.
         ipi_percentual: form.ipi_percentual === '' || form.ipi_percentual == null ? null : form.ipi_percentual,
       };
@@ -1009,10 +1016,22 @@ const MaterialAlmoxarifadoForm = ({ rotas = ROTAS_ALMOXARIFADO }) => {
                     <input id="material-ca-validade" className="almox-input" type="date" value={form.ca_validade}
                       onChange={e => set('ca_validade', e.target.value)} aria-describedby="material-ca-explicacao" />
                   </div>
+                  {/* Etapa 361 (RN-361.01, B1783): os dias de uso — a ficha do colaborador mostra a troca prevista (data da entrega + dias). */}
+                  <div className="almox-field">
+                    <label className="almox-label" htmlFor="material-epi-dias-uso">Dias de uso do EPI</label>
+                    <input id="material-epi-dias-uso" data-testid="material-epi-dias-uso" className="almox-input" type="number" min="1"
+                      max="3650" step="1" value={form.epi_dias_uso} onChange={e => set('epi_dias_uso', e.target.value)}
+                      placeholder="Sem prazo de troca" aria-describedby="material-epi-dias-explicacao" />
+                  </div>
                   <p id="material-ca-explicacao" className="almox-form-full"
                     style={{ margin: '-4px 0 4px', fontSize: 12, color: 'var(--text-secondary, #64748b)' }}>
                     CA é o Certificado de Aprovação do EPI (equipamento de proteção individual): o número e a data de validade que constam
                     no certificado. Só vale para material do tipo EPI.
+                  </p>
+                  <p id="material-epi-dias-explicacao" className="almox-form-full"
+                    style={{ margin: '-4px 0 4px', fontSize: 12, color: 'var(--text-secondary, #64748b)' }}>
+                    Dias de uso: em quantos dias o EPI entregue deve ser trocado. A ficha do colaborador mostra a data de troca e a central de
+                    alertas avisa quando ela chega. Vazio, sem prazo de troca.
                   </p>
                 </>)}
                 <TextoAntigoSoLeitura campo="aplicacao" rotulo="Aplicação" valor={form.aplicacao} />

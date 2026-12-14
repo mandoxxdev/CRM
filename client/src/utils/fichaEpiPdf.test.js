@@ -70,6 +70,10 @@ test('a linha da entrega: data no dia de Brasilia (22h30 de 22/10 nao vira 23/10
     // Etapa 183 (T1c, M3): +3 campos — mudanca de contrato intencional. ENTREGA nao tem a evidencia nova -> 'Não registrada'.
     matriculaConfirmada: 'Não registrada',
     aparelho: 'Não registrado',
+    // Etapa 361 (RN-361.04): +3 campos da troca — mudanca de contrato intencional. ENTREGA sem dias de uso -> nada de troca.
+    troca: null,
+    trocaVencida: false,
+    trocaTexto: null,
   });
 });
 
@@ -551,4 +555,52 @@ test('[RN-185.06] o pior caso (8 entregas: aparelho 300 "W", matricula 88, celul
     recortadas.forEach((_, k) => celulasDaEntrega(k).forEach((linhas) => expect(linhas.length).toBeGreaterThan(0)));
     expect(recortadas.some((e) => e.celulas.some((c) => c.pagina === 2))).toBe(true);
   }
+});
+
+/**
+ * Etapa 361 (RN-361.04/07, B1785, B1789) — a troca prevista na ficha. O servidor manda `dias_uso` e `data_troca` (AAAA-MM-DD, dia de
+ * Brasilia da entrega + dias); o descritor so formata, e "vencida" e a data anterior ao dia em que a ficha e gerada. Sem dias, o PDF sai
+ * igual ao de antes (nenhuma linha a mais).
+ */
+describe('Etapa 361 — a troca prevista do EPI', () => {
+  const COM_TROCA = { ...ENTREGA, dias_uso: 30, data_troca: '2026-11-22' };
+  const textos = () => mockChamadas.filter(([n]) => n === 'text').map(([, t]) => t);
+
+  test('[RN-361.04] com dias: troca dd/mm/aaaa, o texto com os dias, e vencida so depois do dia', () => {
+    const antes = montarFichaEpi({ colaborador: COLABORADOR, entregas: [COM_TROCA], geradoEm: '2026-11-22T12:00:00Z' });
+    expect(antes.linhas[0].troca).toBe('22/11/2026');
+    expect(antes.linhas[0].trocaTexto).toBe('Troca prevista em: 22/11/2026 (30 dias de uso)');
+    expect(antes.linhas[0].trocaVencida).toBe(false);
+    expect(antes.temTroca).toBe(true);
+    const depois = montarFichaEpi({ colaborador: COLABORADOR, entregas: [COM_TROCA], geradoEm: '2026-11-23T12:00:00Z' });
+    expect(depois.linhas[0].trocaVencida).toBe(true);
+  });
+
+  test('[RN-361.04] um dia de uso fica no singular; sem data_troca nao ha troca (e temTroca false)', () => {
+    const um = montarFichaEpi({ colaborador: COLABORADOR, entregas: [{ ...ENTREGA, dias_uso: 1, data_troca: '2026-10-23' }] });
+    expect(um.linhas[0].trocaTexto).toBe('Troca prevista em: 23/10/2026 (1 dia de uso)');
+    const sem = montarFichaEpi({ colaborador: COLABORADOR, entregas: [{ ...ENTREGA, dias_uso: null, data_troca: null }] });
+    expect(sem.linhas[0].troca).toBeNull();
+    expect(sem.temTroca).toBe(false);
+  });
+
+  test('[RN-361.07] o PDF imprime a troca prevista logo depois do registro, na fonte 7, dentro da folha', async () => {
+    await gerarFichaEpiPdf({ colaborador: COLABORADOR, entregas: [COM_TROCA] }, { carregarImagem: async () => null });
+    const t = textos();
+    const i = t.indexOf('Troca prevista em: 22/11/2026 (30 dias de uso)');
+    expect(i).toBeGreaterThan(-1);
+    expect(String(t[i - 1])).toMatch(/^Entrega EPI-20261022-0001 · registro/);
+    const chamada = mockChamadas.find(([n, s]) => n === 'text' && s === t[i]);
+    expect(chamada[2]).toBe(14);
+  });
+
+  test('[RN-361.07] sem dias de uso o PDF e o de antes: nenhuma linha de troca e as mesmas chamadas', async () => {
+    await gerarFichaEpiPdf({ colaborador: COLABORADOR, entregas: [ENTREGA] }, { carregarImagem: async () => null });
+    const semDias = mockChamadas.map((c) => JSON.stringify(c));
+    expect(semDias.some((c) => c.includes('Troca prevista'))).toBe(false);
+    mockChamadas.length = 0;
+    await gerarFichaEpiPdf({ colaborador: COLABORADOR, entregas: [{ ...ENTREGA, dias_uso: null, data_troca: null }] },
+      { carregarImagem: async () => null });
+    expect(mockChamadas.map((c) => JSON.stringify(c))).toEqual(semDias);
+  });
 });

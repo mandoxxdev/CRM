@@ -81,6 +81,15 @@ const formatMoeda = (v) => (v === null || v === undefined
 
 const formatNum = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR', { maximumFractionDigits: 4 }));
 
+// Etapa 361 (RN-361.05): a situacao da troca de EPI pelos dias que faltam (negativo = vencida).
+export const situacaoDaTroca = (dias) => {
+  const d = Number(dias);
+  if (!Number.isFinite(d)) return '—';
+  if (d < 0) return `Vencida há ${-d} ${d === -1 ? 'dia' : 'dias'}`;
+  if (d === 0) return 'Troca hoje';
+  return d === 1 ? 'Falta 1 dia' : `Faltam ${d} dias`;
+};
+
 // `linhas` é o objeto CRU da condição e os campos variam por alerta (contrato C1) — o front
 // trata por chave. Cada entrada aqui espelha os campos que o registro do servidor
 // (services/almoxarifado/alertRegistry.js) põe no corpo do e-mail do MESMO alerta, para a
@@ -140,6 +149,15 @@ const COLUNAS_POR_CHAVE = {
     { titulo: 'Itens na caixa', render: (l) => formatNum(l.itens_na_caixa) },
     { titulo: 'Liberada em', render: (l) => formatData(l.pronta_para_retirada_em) },
     { titulo: 'Dias', render: (l) => (l.dias_aguardando ?? '—') },
+  ],
+  // Etapa 361 (RN-361.05/07): a troca de EPI vencida ou proxima. So chega a quem tem `entregar_epi` (o servidor tira o cartao dos outros).
+  // `data_troca` e data PURA (formatData com UTC); `criado_em` e o instante ISO da entrega; `dias_restantes` vem calculado do servidor.
+  EPI_TROCA_VENCENDO: [
+    { titulo: 'Colaborador', render: (l) => `${l.colaborador_nome || '—'}${l.matricula ? ` (${l.matricula})` : ''}` },
+    { titulo: 'EPI', render: (l) => `${l.material_codigo} — ${l.material_nome}` },
+    { titulo: 'Entrega', render: (l) => `${l.numero || `#${l.entrega_id}`} em ${formatData(l.criado_em)}` },
+    { titulo: 'Troca em', render: (l) => formatData(l.data_troca) },
+    { titulo: 'Situação', render: (l) => situacaoDaTroca(l.dias_restantes) },
   ],
   // ── Etapa 17 (C2): as 4 chaves novas. As colunas espelham os campos que o `listar` do
   // servidor REALMENTE devolve (alertRegistry.js, `listarReprovados` /

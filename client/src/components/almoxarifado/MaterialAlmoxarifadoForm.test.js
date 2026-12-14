@@ -1158,7 +1158,9 @@ describe('MaterialAlmoxarifadoForm — RN-08 (Etapa 125): o PUT diz os campos qu
     // Etapa 178 (I4): o CA do EPI
     'ca_numero', 'ca_validade',
     // Etapa 323 (RN-323.01): o IPI do cadastro
-    'ipi_percentual'];
+    'ipi_percentual',
+    // Etapa 361 (RN-361.01): os dias de uso do EPI
+    'epi_dias_uso'];
   // Material com legado: unidade null, marca null, número 0, custo decimal, caixa 1. `ncm` ausente no GET (vai null — Fase 2, M7).
   const CARREGADO = { ...MATERIAL_DO_CLIENTE, id: 90, unidade: null, marca: null, quantidade_minima: 0, custo_unitario: 12.5,
     material_critico: 1, classe_abc: null, localizacao_padrao_id: null };

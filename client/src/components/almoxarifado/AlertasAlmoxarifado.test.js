@@ -706,3 +706,36 @@ test('gate visual: sem ver_alertas o painel de sem-permissao aparece sem nem cha
   expect(texto()).toMatch(/Sem permissão/);
   expect(texto()).not.toMatch(/[Nn]enhum alerta/);
 });
+
+/**
+ * Etapa 361 (RN-361.05/07) — cartao da 17a chave, `EPI_TROCA_VENCENDO` (so chega a quem tem `entregar_epi`): Colaborador · EPI ·
+ * Entrega · Troca em · Situação. `data_troca` e data PURA (31/12/26 no dia certo, sem cair para o anterior); `criado_em` e o instante
+ * ISO da entrega (meio-dia de Brasilia); a situacao vem de `dias_restantes` (negativo = vencida).
+ */
+test('EPI_TROCA_VENCENDO: as 5 colunas, na ordem, e as celulas (vencida, troca hoje, faltam)', async () => {
+  api.get.mockResolvedValue({ data: { alertas: [{
+    chave: 'EPI_TROCA_VENCENDO', titulo: 'Troca de EPI',
+    descricao: 'EPIs entregues com a troca vencida ou nos próximos dias (pelos dias de uso do cadastro).', dias: 7, total: 3,
+    linhas: [
+      { entrega_id: 5, numero: 'EPI-A', colaborador_id: 7, colaborador_nome: 'Maria Souza', matricula: 'M-100', material_id: 3,
+        material_codigo: 'EPI-LUV-01', material_nome: 'Luva de vaqueta', criado_em: '2026-11-01T15:00:00.000Z', dias_uso: 30,
+        data_troca: '2026-12-01', dias_restantes: -2 },
+      { entrega_id: 6, numero: 'EPI-B', colaborador_id: 8, colaborador_nome: 'Pedro Lima', matricula: null, material_id: 4,
+        material_codigo: 'EPI-OCU-01', material_nome: 'Óculos', criado_em: '2026-12-02T15:00:00.000Z', dias_uso: 1,
+        data_troca: '2026-12-03', dias_restantes: 0 },
+      { entrega_id: 7, numero: 'EPI-C', colaborador_id: 9, colaborador_nome: 'Ana Reis', matricula: 'M-3', material_id: 5,
+        material_codigo: 'EPI-CAP-01', material_nome: 'Capacete', criado_em: '2026-01-01T15:00:00.000Z', dias_uso: 364,
+        data_troca: '2026-12-31', dias_restantes: 1 },
+    ],
+  }] } });
+  await renderizar();
+  expect(card('EPI_TROCA_VENCENDO').textContent).toContain('Troca de EPI');
+  expect(badgeTotal('EPI_TROCA_VENCENDO').textContent).toContain('3');
+  await expandir('EPI_TROCA_VENCENDO');
+  expect(cabecalhos('EPI_TROCA_VENCENDO')).toEqual(['Colaborador', 'EPI', 'Entrega', 'Troca em', 'Situação']);
+  expect(celulasTodas('EPI_TROCA_VENCENDO')).toEqual([
+    'Maria Souza (M-100)', 'EPI-LUV-01 — Luva de vaqueta', 'EPI-A em 01/11/26', '01/12/26', 'Vencida há 2 dias',
+    'Pedro Lima', 'EPI-OCU-01 — Óculos', 'EPI-B em 02/12/26', '03/12/26', 'Troca hoje',
+    'Ana Reis (M-3)', 'EPI-CAP-01 — Capacete', 'EPI-C em 01/01/26', '31/12/26', 'Falta 1 dia',
+  ]);
+});
