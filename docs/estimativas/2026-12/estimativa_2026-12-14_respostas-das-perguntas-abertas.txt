@@ -1,0 +1,22 @@
+*Planejamento — respostas das perguntas abertas do Compras*
+_14/12/2026_
+
+*1. Recebimento sugere a quantidade convertida*
+Quando o item foi comprado numa unidade diferente da do estoque (por exemplo, comprado em kg e estocado em peças), o recebimento passa a sugerir a quantidade já convertida pelo peso da compra e pelo peso do material no cadastro. Quem confere pode corrigir antes de salvar. Sem peso para converter, fica só o aviso de hoje.
+Tempo estimado: *1h30*
+
+*2. Aviso de unidade também para par, caixa, litro e outras*
+Material estocado em par, caixa, litro ou outra unidade que não seja peça, kg ou metro, quando comprado em peça, também passa a mostrar o aviso de unidade diferente no recebimento.
+Tempo estimado: *30min*
+
+*3. Unidade de compra e peso na planilha de importação de pedidos*
+A planilha de importação de pedidos passa a aceitar duas colunas opcionais: unidade de compra (kg, peça ou metro) e peso. Quando vierem preenchidas, o pedido nasce com elas; quando não vierem, continua como hoje, com a unidade sugerida pelo cadastro.
+Tempo estimado: *1h*
+
+*4. Número de série e número de controle obrigatórios nas ferramentas*
+No cadastro de ferramentas, o número de série e o número de controle (a etiqueta) passam a ser obrigatórios para as ferramentas novas. As já cadastradas sem esses números continuam aparecendo, com um aviso para completar.
+Tempo estimado: *1h30*
+
+*Total estimado: 4h30*
+_Ficam confirmados como estão: a separação na chegada é registrada no sistema, sem exigir separar fisicamente, e quem aprova o pedido de compra continua sendo o administrador do Compras. Cada resposta fica fácil de mudar depois._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
