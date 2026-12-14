@@ -1,0 +1,26 @@
+*Planejamento — contas e OS vencidas, histórico do inventário, setores e configuração*
+_14/12/2026_
+
+*1. Contas a pagar e a receber marcam as vencidas*
+As listas do Financeiro passam a marcar as contas pendentes com vencimento já passado. Hoje o cartão "Vencido" soma zero, porque nenhuma conta chega a ficar marcada como vencida.
+Tempo estimado: *45min*
+
+*2. OS cancelada sai das vencidas*
+Na lista de Ordens de Serviço, a OS cancelada deixa de contar no cartão e no filtro de vencidas.
+Tempo estimado: *30min*
+
+*3. Gestor consulta o histórico do inventário*
+O gestor do almoxarifado passa a poder consultar o histórico das contagens do inventário, sem poder alterar nada.
+Tempo estimado: *45min*
+
+*4. Setores de requisição sem a contagem para quem não administra*
+A lista de setores de requisição deixa de mostrar quantos materiais cada setor tem para quem não administra o almoxarifado.
+Tempo estimado: *30min*
+
+*5. Mesma regra de quem configura cada módulo na tela e na conferência do sistema*
+A tela de configurações passa a seguir exatamente a mesma regra que o sistema usa para aceitar a gravação, para não mostrar um botão que depois é recusado.
+Tempo estimado: *30min*
+
+*Total estimado: 3h*
+_Itens 8, 9, 26, 27 e 29 do planejamento da semana._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
