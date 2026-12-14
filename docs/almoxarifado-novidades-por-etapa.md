@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-14):** **Etapa 362 fechada** — o colaborador **devolve o EPI**: na **Ficha por colaborador**, o botão
+> **Onde o desenvolvimento está (2026-12-14):** **Etapa 363 fechada** — a devolução de EPI aparece também na aba **Entregas** da tela de EPI
+> (coluna **Devolvido em** e o filtro **Situação**: com o colaborador / devolvidas) e no relatório **EPI por colaborador** (coluna **Devolvido em**,
+> também na planilha). Decisões **B1798** a **B1800**. **Próxima:** Etapa 364 (fim do plano da 363).
+>
+> *(Antes:)* **Etapa 362 fechada** — o colaborador **devolve o EPI**: na **Ficha por colaborador**, o botão
 > **Devolver** leva a entrega inteira de volta ao estoque **bloqueada, na Quarentena** (para inspeção); a ficha (tela e PDF) marca *"Devolvido em
 > dd/mm/aaaa"* e a entrega devolvida sai do cartão **Troca de EPI**. A mesma entrega não se devolve duas vezes, e as movimentações da devolução não
 > se estornam pelo livro. Decisões **B1790** a **B1797**. **Próxima:** fim do plano da 362.
@@ -5176,7 +5180,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16497,6 +16501,20 @@ PDF ganha *"Devolvido em: dd/mm/aaaa"* abaixo do código do registro (e da troca
 devolução da entrega"*: a devolvida sai do cartão **Troca de EPI**. A entrega anterior do mesmo EPI continua substituída pela mais recente, mesmo
 que esta seja devolvida (devolver a troca não ressuscita o alerta da anterior). `7d5c6797`.
 
+**B1798 (NOVA, da Etapa 363; item 1 da estimativa de 14/12 à noite) — a lista Entregas mostra a devolução.** Cada linha da lista traz o instante
+da devolução (ou nada); a tela mostra o dia de Brasília na coluna nova **Devolvido em**, depois de *Entregue por*. **Descartado:** pôr a coluna no
+conjunto que a lista divide com a ficha (a ficha já a lê — sairia duas vezes). `672ba1be`, `f0ea64f9`.
+
+**B1799 (NOVA, da Etapa 363) — o filtro Situação.** *Todas as situações* (padrão), *Com o colaborador* (nenhuma devolução da entrega — a mesma regra
+que tira a devolvida do cartão **Troca de EPI**) ou *Devolvidas*. Valor desconhecido na consulta é ignorado (como o dia inválido). O mesmo filtro
+vale para o relatório **EPI por colaborador**, porque os dois leem a mesma regra de filtros. `672ba1be`, `f0ea64f9`.
+
+**B1800 (NOVA, da Etapa 363) — o relatório EPI por colaborador.** Ganha a 15ª coluna, **Devolvido em**, com **data e hora** de Brasília como a
+vizinha *Entregue em* (vazia se o EPI está com o colaborador), na tela e na planilha. O filtro **Situação** **não** aparece na tela de Relatórios:
+ali uma lista de escolha só existe ligada a um cadastro, e criar uma lista fixa para isto seria molde novo; pelo endereço do relatório
+(`?situacao=DEVOLVIDA`) ele já filtra. **Descartado:** só o dia (destoaria de *Entregue em*); o filtro na tela de Relatórios. **Reversível.**
+`672ba1be`.
+
 **B1773 (NOVA, da Etapa 359; item 3 da estimativa de 14/12 — fecha a metade (b) do B33) — o Gestor lê a trilha do inventário, só leitura.**
 Ação nova `ler_trilha_inventario` = Administrador e Gestor. A tela de **Auditoria** e as opções dos filtros aceitam quem tem `configurar` (tudo, como
 antes) ou a ação nova; com só a nova, o sistema mostra **apenas** as linhas de **Conferência** (quem abriu, contou, concluiu ou cancelou cada
@@ -23692,11 +23710,14 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   (a mesma que decide as Propostas, área do Matheus) e a G9 pedia a barra de módulos. (4) Nenhum clique foi dado (**F (359)**).
 - **(362) A devolução de EPI, o que ficou de fora.** (1) Só a devolução **total** da entrega (**B1793**). (2) A devolução não tem assinatura do
   colaborador nem impressão digital, e não entra na cadeia de integridade (**B1792**). (3) A lista **Entregas** e o relatório **EPI por
-  colaborador** não mostram a devolução — só a ficha (tela e PDF). (4) A devolução registrada por engano não se desfaz pela tela: as movimentações
+  colaborador** não mostram a devolução — só a ficha (tela e PDF). *(Entregue na Etapa 363, **B1798** a **B1800**.)* (4) A devolução registrada por engano não se desfaz pela tela: as movimentações
   *DEVEPI-…* não se estornam (**B1794**); o caminho é o administrador. (5) A devolução de EPI não pede o motivo da lista, nem quando a caixa
   **Devolução de material (tela Devoluções)** está marcada (Etapa 360) — ela é de outra tela. (6) EPI que passou a ter controle de série ou lote
   depois da entrega não se devolve (*"EPI ⟨código⟩ com controle de série/lote não é suportado nesta etapa"*). (7) Nenhum clique foi dado
   (**F (362)**).
+- **(363) A devolução na lista e no relatório, o que ficou de fora.** (1) O filtro **Situação** não aparece na tela de **Relatórios** — só na aba
+  **Entregas** (**B1800**). (2) A planilha mostra a data e a hora da devolução, não quem devolveu nem a observação (essas ficam na tabela da
+  devolução e na auditoria). (3) Nenhum clique foi dado (**F (363)**).
 
 - **(361) A validade de uso do EPI, o que ficou de fora.** (1) O prazo é **por material**, não por colaborador nem por função. (2) O cartão
   **Troca de EPI** não manda e-mail (**B1787**). (3) A devolução de EPI ainda não existe: o EPI sai do cartão pela troca registrada (outra entrega do
@@ -25746,6 +25767,12 @@ ainda íntegra; 403 para Produção, Compras e Gestor) e pelas telas (a coluna *
 literal, a troca da devolvida sem *(vencida)*, a linha do PDF e a altura da entrega com ela). Sabotagens: 8 do servidor e 7 das telas, todas
 vermelhas no cenário certo. Suítes medidas: servidor **774/777** arquivos (o rótulo da auditoria, corrigido em `1918b3eb`, e os 2 de Propostas que já
 falhavam), almoxarifado **44/0**, tela **322 suítes / 4011 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 362 no guia.
+
+**(363) Nenhum clique foi dado.** A regra foi provada pela rota (a lista com o instante da devolução e `null` nas outras; a ficha sem a coluna
+duplicada; o filtro *Com o colaborador* / *Devolvidas* / inválido, sozinho e com o colaborador; o relatório com a coluna no formato do banco e o
+mesmo filtro; a planilha em Brasília e vazia na não devolvida) e pela tela (a coluna depois de *Entregue por*, o dia de Brasília, o traço; as três
+opções do filtro e o que cada uma manda). Sabotagens: 5 do servidor e 4 da tela, todas vermelhas no cenário certo. Suítes inteiras: medidas uma vez
+no fim da Etapa 364 (ver a verificação **(364)** abaixo). Vale 5 minutos: o roteiro da Etapa 363 no guia.
 Vale 10 minutos: o roteiro da Etapa 361 no guia.
 
 **(360) Nenhum clique foi dado.** A regra foi provada pelas rotas (as quatro caixas aceitas e desligadas; o estorno, o bloqueio, o desbloqueio e a
@@ -50783,6 +50810,40 @@ só é registrada pela devolução na ficha de EPI."*
 - A devolução errada não se desfaz pela tela — **D (362)** 4 (**B1794**).
 - Nenhum clique foi dado — **F (362)**.
 
+## Etapa 363 — A devolução de EPI na lista Entregas e no relatório "EPI por colaborador" (2026-12-14)
+
+Item 1 da estimativa de 14/12 (à noite). Na Etapa 362 a devolução de EPI passou a ser registrada, mas só a **ficha** do colaborador mostrava: quem
+procurava pela aba **Entregas** ou tirava o relatório **EPI por colaborador** — o que vai para a auditoria da NR-6 — continuava vendo o EPI como se
+estivesse com o colaborador. Agora a lista e o relatório dizem quando o EPI voltou, e a lista filtra o que ainda está com o colaborador e o que já
+foi devolvido. Decisões do agente: **B1798** a **B1800**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| A aba **Entregas** não dizia se o EPI tinha voltado | Coluna **Devolvido em** (dia da devolução, ou *—*) (**B1798**) |
+| Não dava para separar o que está com o colaborador | Filtro **Situação**: *Todas as situações* / *Com o colaborador* / *Devolvidas* (**B1799**) |
+| O relatório **EPI por colaborador** tinha 14 colunas, sem a devolução | 15ª coluna **Devolvido em** (data e hora), também na planilha (**B1800**) |
+
+### As regras, com o cenário exato
+
+Preparação: duas entregas de EPI ao mesmo colaborador, e uma delas devolvida pela **Ficha por colaborador → Devolver** (Etapa 362).
+
+**1. A coluna (RN-363.01, RN-363.04).** **Almoxarifado → Entrega de EPI → Entregas**: a entrega devolvida mostra o dia da devolução na coluna
+**Devolvido em** (ex.: *14/12/2026*); a outra mostra *—*.
+
+**2. O filtro (RN-363.02, RN-363.04).** No filtro **Situação**, escolha *Devolvidas*: só a devolvida fica na lista. *Com o colaborador*: só a outra.
+*Todas as situações*: as duas. O filtro combina com os outros (colaborador, EPI, De, Até).
+
+**3. O relatório (RN-363.03).** **Almoxarifado → Relatórios → EPI por colaborador**: a última coluna, **Devolvido em**, traz a data e a hora da
+devolução (vazia na entrega que não voltou). **Exportar**: a planilha tem a mesma coluna, no horário de Brasília.
+
+### O que esta etapa NÃO cobre
+
+- O filtro **Situação** não está na tela de Relatórios — **D (363)** 1 (**B1800**).
+- A planilha não traz quem devolveu nem a observação — **D (363)** 2.
+- Nenhum clique foi dado — **F (363)**.
+
 
 ## Onde estamos e o que vem a seguir
 
@@ -50791,12 +50852,18 @@ só é registrada pela devolução na ficha de EPI."*
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 363 entregue (2026-12-14):** **a devolução de EPI na lista e no relatório** — a aba **Entregas** ganha a coluna **Devolvido em** e o
+  filtro **Situação** (com o colaborador / devolvidas); o relatório **EPI por colaborador** ganha a coluna **Devolvido em** (tela e planilha) —
+  feature 25, fecha a **D (362)** 3. Commits `672ba1be` (o sistema), `f0ea64f9` (a tela) e o fechamento. **O que é seu:** a **B1798** a **B1800**
+  (reversíveis; a **B1800** — o filtro fora da tela de Relatórios — é a que pede olhar); a limitação **(363)** em D e a verificação **(363)** em F.
+  Sem consulta antes do deploy. **Próxima:** Etapa 364 — reabrir a OS reserva de novo (**C427**) e a reserva sobre lote bloqueado (**B141 (3)** do
+  Compras) (fim do plano da 363).
 - **Etapa 362 entregue (2026-12-14):** **a devolução de EPI** — na **Ficha por colaborador**, **Devolver** leva a entrega inteira de volta ao
   estoque **bloqueada (Quarentena)**; a ficha (tela e PDF) marca *"Devolvido em"*; a devolvida sai do cartão **Troca de EPI**; uma vez só, e as
   movimentações da devolução não se estornam pelo livro — feature 25. Commits `7d5c6797` (o sistema), `b8d71d89` (as telas), `1918b3eb` (o rótulo da auditoria) e o fechamento. **O que
   é seu:** a **B1790** a **B1797** (reversíveis; a **B1794** — a devolução errada não se desfaz pela tela — e a **B1793** — só a total — são as que
   pedem olhar); a limitação **(362)** em D e a verificação **(362)** em F. Sem consulta antes do deploy (a tabela nova nasce vazia). **Próxima:** a
-  devolução na lista Entregas e no relatório EPI por colaborador (fim do plano da 362).
+  devolução na lista Entregas e no relatório EPI por colaborador (fim do plano da 362). — *entregue, Etapa 363.*
 - **Etapa 361 entregue (2026-12-14):** **a validade de uso do EPI** — o cadastro do EPI, no Compras, ganha os **Dias de uso**; cada entrega
   guarda o prazo do momento; a ficha do colaborador (tela e PDF) mostra a **data de troca**; a central de Alertas ganha o cartão **Troca de EPI**
   (vencida ou nos próximos 7 dias), só para quem entrega EPI e sem e-mail — feature 25. Commits `e0fae98c` (o sistema), `a3824c49` (as telas) e o

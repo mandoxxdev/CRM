@@ -5,12 +5,17 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **14/12/2026: Etapa 363 — a devolução de EPI na lista e no relatório.** Em **Almoxarifado → Entrega de EPI → Entregas**, a coluna
+> **Devolvido em** e o filtro **Situação** (*Com o colaborador* / *Devolvidas*); em **Relatórios → EPI por colaborador**, a coluna **Devolvido em**
+> (tela e planilha). Roteiro na seção "Etapa 363" abaixo; regras no documento de novidades (Etapa 363, B1798 a B1800). **Próxima:** Etapa 364 (fim
+> do plano da 363).
 >
 > **14/12/2026: Etapa 362 — a devolução de EPI.** Em **Almoxarifado → Entrega de EPI → Ficha por colaborador**, a coluna **Devolução** de cada
 > entrega tem o botão **Devolver**: a entrega inteira volta ao estoque **bloqueada, na Quarentena**, e a ficha (tela e PDF) passa a dizer *"Devolvido
 > em dd/mm/aaaa"*; a devolvida sai do cartão **Troca de EPI**. Roteiro na seção "Etapa 362" abaixo; regras no documento de novidades (Etapa 362,
-> B1790 a B1797). **Próxima:** fim do plano da 362.
+> B1790 a B1797). **Próxima:** fim do plano da 362. *(Entregue na Etapa 363, acima.)*
 >
 > **14/12/2026: Etapa 361 — a validade de uso do EPI e o alerta de troca.** Em **Compras → Materiais**, o EPI ganha **Dias de uso do
 > EPI**; cada entrega guarda o prazo do dia, a **ficha do colaborador** (tela e PDF) mostra a **data de troca** e **Almoxarifado → Alertas** ganha o
@@ -7969,6 +7974,29 @@ continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total
 de novidades.
 
 
+## Etapa 363 — A devolução de EPI na lista Entregas e no relatório (ENTREGUE — 2026-12-14)
+
+**Em uma frase:** a aba **Entregas** e o relatório **EPI por colaborador** passam a dizer quando o EPI voltou, e a lista separa o que está com o
+colaborador do que já foi devolvido.
+
+| Antes | Agora |
+|---|---|
+| A aba **Entregas** não dizia se o EPI tinha voltado | Coluna **Devolvido em** (dia, ou *—*) |
+| Não dava para listar só o que está com o colaborador | Filtro **Situação**: *Todas as situações* / *Com o colaborador* / *Devolvidas* |
+| O relatório **EPI por colaborador** não mostrava a devolução | Coluna **Devolvido em** (data e hora), também na planilha |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Como Administrador, **Almoxarifado → Entrega de EPI → Nova entrega**: entregue um EPI duas vezes ao mesmo colaborador (duas entregas).
+2. **Ficha por colaborador**: devolva **uma** das duas (**Devolver**, OK).
+3. **Entregas**. **Confira:** a coluna **Devolvido em** (depois de *Entregue por*) mostra o dia de hoje na devolvida e *—* na outra.
+4. No filtro **Situação**, escolha *Devolvidas*. **Confira:** só a devolvida. Escolha *Com o colaborador*: só a outra. *Todas as situações*: as duas.
+5. **Almoxarifado → Relatórios → EPI por colaborador → Gerar**. **Confira:** a última coluna, **Devolvido em**, com a data e a hora da devolução na
+   devolvida e vazia na outra. **Exportar**: a planilha tem a mesma coluna.
+
+**O que a etapa não cobre:** o filtro **Situação** não está na tela de Relatórios; a planilha não traz quem devolveu nem a observação — limitação
+**D (363)** do documento de novidades. Nenhum clique foi dado (**F (363)**).
+
 ## Etapa 362 — Devolução de EPI (ENTREGUE — 2026-12-14)
 
 **Em uma frase:** o EPI que o colaborador devolve volta ao estoque bloqueado, na Quarentena, e a ficha dele passa a dizer *"Devolvido em"*.
@@ -7998,7 +8026,7 @@ de novidades.
 9. Para liberar o EPI da quarentena: **Inspeções → Desbloquear Material** (Administrador ou Gestor).
 
 **O que a etapa não cobre:** só a devolução total; a devolução não tem assinatura; a lista **Entregas** e o relatório **EPI por colaborador** não
-mostram a devolução; a devolução errada não se desfaz pela tela — limitação **D (362)** do documento de novidades. Nenhum clique foi dado
+mostram a devolução *(entregue na Etapa 363)*; a devolução errada não se desfaz pela tela — limitação **D (362)** do documento de novidades. Nenhum clique foi dado
 (**F (362)**).
 
 ## Etapa 361 — Validade de uso do EPI e alerta de troca (ENTREGUE — 2026-12-14)

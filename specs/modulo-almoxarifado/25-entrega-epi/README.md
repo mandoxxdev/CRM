@@ -34,6 +34,10 @@
 > e o alerta de troca deixa de mostrar a devolvida. Ver a seção "Etapa 362", no fim. O status continua 🟡: o que falta para 🟢 são os formulários da
 > empresa (**B1160**), a âncora externa, a requisição de EPI e série/lote — e a devolução **parcial** (**B1793**). **A devolução de EPI, que as linhas
 > acima dão como falta, foi entregue na 362.**
+>
+> **+ Etapa 363 (2026-12-14, `672ba1be` o sistema, `f0ea64f9` a tela): a devolução na lista Entregas e no relatório *EPI por colaborador*** —
+> `GET /epi/entregas` devolve `devolvido_em` e filtra por `situacao` (COM_O_COLABORADOR | DEVOLVIDA); o relatório ganha a 15ª coluna *Devolvido em*.
+> Ver a seção "Etapa 363", no fim. O status continua 🟡 (o que falta para 🟢 é o mesmo da 362).
 
 ## Por que é uma feature nova (25) e não a 16 nem a 05
 
@@ -89,7 +93,7 @@ A "Requisição de EPI" (5.1) **não** foi feita: fica registrada aqui como item
 - [x] **Fase 5:** as cinco leituras restritas a `entregar_epi` — `4c4bacbf`
 - [x] **Fase 5:** idempotência por `chave_idempotencia` — `d9cd7604`
 - [x] **Fase 5:** tela com a matrícula, a chave, as mensagens e Verificar cadeia — `853a46ce`
-- [x] **Relatório *EPI por colaborador*** lê as entregas (14 colunas, filtros colaborador/EPI/período, `entregar_epi`) — `3ce1d3a2`; a coluna
+- [x] **Relatório *EPI por colaborador*** lê as entregas (14 colunas — 15 desde a Etapa 363, com *Devolvido em* —, filtros colaborador/EPI/período, `entregar_epi`) — `3ce1d3a2`; a coluna
   Assinatura filtra a evidência pelo contexto — `e104df3c` (Etapa 181)
 - [x] **A saída da entrega não diz quem recebeu no histórico** (`Entrega de EPI <numero>`; antigas mascaradas sem `entregar_epi`) — `0e6d5b37`
   (Etapa 181)
@@ -98,6 +102,9 @@ A "Requisição de EPI" (5.1) **não** foi feita: fica registrada aqui como item
   André respondeu em 14/12: **Quarentena**): a rota, a tabela append-only, as duas pernas sob a trava, a referência reservada e a guarda do estorno,
   a ficha com `devolvido_em` e o alerta sem a devolvida — `7d5c6797`; a coluna **Devolução** com o botão, a troca da devolvida sem *(vencida)* e a linha
   do PDF — `b8d71d89`. **Só a devolução total** (**B1793**): a parcial fica fora.
+- [x] **A devolução na lista Entregas e no relatório** (Etapa 363; a 362 a deixou de fora, **D (362)** 3): `devolvido_em` na lista e o filtro
+  `situacao` (a mesma condição do alerta de troca), a 15ª coluna do relatório — `672ba1be`; a coluna **Devolvido em** e o filtro **Situação** na aba
+  Entregas — `f0ea64f9`. O filtro não aparece na tela de Relatórios (**B1800**).
 - [x] **Validade de uso / data de troca / alerta de troca** (Etapa 361): *Dias de uso do EPI* no cadastro do material, gravado pela porta do
   Compras (`materiais_almoxarifado.epi_dias_uso`, 1..3650) — `e0fae98c`; os dias do momento gravados na entrega (`entregas_epi_almoxarifado.dias_uso`,
   no HMAC só quando preenchidos) e a ficha com `dias_uso` e `data_troca` — `e0fae98c`; o alerta `EPI_TROCA_VENCENDO` (só `entregar_epi`, sem
@@ -264,3 +271,17 @@ posição do cliente fora, **B1220**).
   `fichaEpiPdf` (+4), `EpiAlmoxarifado` (+3), 7 sabotagens.
 - Fora: **D (362)**. Plano: `docs/superpowers/plans/2026-12-14-almoxarifado-etapa362-devolucao-de-epi.md`. Novidades: seção "Etapa 362",
   **B1790** a **B1797**.
+
+## Etapa 363 — a devolução na lista Entregas e no relatório (2026-12-14)
+
+- **Lista** `GET /api/almoxarifado/epi/entregas`: cada linha + `devolvido_em` (ISO | `null`) — LEFT JOIN só em `listarEntregas`; `COLUNAS_LISTA`
+  continua a mesma (é da ficha também, que já lê a devolução) (**B1798**). Mudança de contrato da lista: `CHAVES_LISTA` de `epiPontaAPonta` e a lista
+  de chaves de `epiIntegridade`.
+- **Filtro** `situacao` em `filtroDasEntregas` (fonte única da lista e do relatório): `COM_O_COLABORADOR` = `epiTroca.AINDA_COM_O_COLABORADOR_SQL`,
+  `DEVOLVIDA` = `NOT (…)`; outro valor ignorado (**B1799**).
+- **Relatório** `epi-colaborador`: 15 colunas (a última `devolvido_em` / *Devolvido em*, `strftime` como `criado_em`) — o item do checklist da Etapa 181
+  dizia "14 colunas", que valia até a 363 (atualizado lá, **B1800**). O filtro de situação não está nos `params` do registro (o `select` exige `opcoes_url`).
+- **Tela** `EpiAlmoxarifado`, aba Entregas: coluna **Devolvido em** depois de *Entregue por* e o filtro **Situação**.
+- **Testes:** `epiDevolucaoNaLista.api.test.js` (6; 5 sabotagens); `relatorioEpiPorColaborador` 14→15; Jest `EpiAlmoxarifado` (+2; 4 sabotagens).
+- Fora: **D (363)**. Plano: `docs/superpowers/plans/2026-12-14-almoxarifado-etapa363-devolucao-na-lista-e-no-relatorio.md`. Novidades: seção
+  "Etapa 363", **B1798** a **B1800**.

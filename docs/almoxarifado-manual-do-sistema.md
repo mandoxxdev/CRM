@@ -8577,7 +8577,9 @@ O que a verificação **não** pega: quem tiver o banco, os arquivos **e** o seg
 ### 21-bis.5 A lista e a ficha
 
 **Entregas** lista as entregas, das mais recentes para as mais antigas, com número, data (dia de Brasília), colaborador, EPI, CA, quantidade,
-tamanho, motivo, quem entregou e a verificação; filtra por colaborador, EPI e período (**De**/**Até**, dias de Brasília).
+tamanho, motivo, quem entregou, **Devolvido em** (o dia de Brasília em que o EPI foi devolvido pela ficha, ou *—* se ainda está com o colaborador)
+e a verificação; filtra por colaborador, EPI, período (**De**/**Até**, dias de Brasília) e **Situação**: *Todas as situações*, *Com o colaborador*
+(as entregas sem devolução — a mesma regra que tira a entrega do cartão **Troca de EPI**) ou *Devolvidas*. Os filtros se somam.
 
 **Ficha por colaborador** (a aba, ou **Ficha** na linha da lista): nome, matrícula, setor e CPF **mascarado** (*\*\*\*.\*\*\*.\*\*\*-NN*, só os
 dois últimos dígitos; sem CPF ou com menos de dois dígitos, *—*) e as entregas com data, EPI, CA, validade do CA, quantidade, tamanho, motivo,
@@ -9320,7 +9322,8 @@ outros perfis eles não estão no menu; pelo endereço direto, *"Sem permissão 
 **EPI por colaborador** lista as entregas de EPI feitas pela tela **Entrega de EPI** (21-bis), uma linha por entrega, das mais recentes para
 as mais antigas, com: **Entregue em** (data e hora de Brasília), **Número** (*EPI-…*), **Colaborador**, **Matrícula**, **Setor**, **Código**,
 **EPI**, **CA**, **Validade do CA**, **Quantidade**, **Tamanho**, **Motivo** (*Primeira entrega*, *Troca*, *Perda* ou *Dano*), **Entregue
-por** e **Assinatura**. Colaborador, matrícula, setor, EPI, CA e validade são os **gravados na entrega** — o que valia naquele dia, mesmo que o
+por**, **Assinatura** e **Devolvido em** (data e hora de Brasília da devolução do EPI pela ficha; vazia se o EPI está com o colaborador).
+Colaborador, matrícula, setor, EPI, CA e validade são os **gravados na entrega** — o que valia naquele dia, mesmo que o
 cadastro tenha mudado depois.
 
 - **Assinatura** diz *Sim* quando a entrega tem a assinatura registrada e *Não* quando não tem — como toda entrega pela tela grava a
@@ -9331,7 +9334,9 @@ cadastro tenha mudado depois.
   da entrega, a mesma régua da aba **Entregas** (uma entrega às 22h30 de 21/10 é de 21/10).
 - A nota do relatório diz a fonte e que os empréstimos de ferramenta cadastrada como EPI **não** entram nele — esses estão em **Ferramentas
   emprestadas**.
-- **Exportar XLSX** traz as mesmas colunas, com **Entregue em** na hora de Brasília.
+- **Exportar XLSX** traz as mesmas colunas, com **Entregue em** e **Devolvido em** na hora de Brasília.
+- O relatório não tem o filtro de situação da aba **Entregas**: para ver só o que está com o colaborador, use a aba, ou ordene a planilha pela
+  coluna **Devolvido em**.
 
 **Ferramentas emprestadas** lista as ferramentas emprestadas em aberto, de qualquer tipo, com **Patrimônio**, **Ferramenta**,
 **Colaborador**, **Setor**, **Retirada em** e **Status**.
