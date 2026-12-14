@@ -2302,6 +2302,14 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
       }
     });
 
+  // POST /epi/entregas/:id/devolucao — Etapa 362 (RN-362.01 a .09, B1790): a entrega inteira volta para a Quarentena. A mesma acao da
+  // entrega (`entregar_epi` = ADMINISTRADOR, ALMOXARIFE — hoje os mesmos perfis de `movimentar`); o botao mora na ficha, que e so dela.
+  app.post('/api/almoxarifado/epi/entregas/:id/devolucao', auth, requirePermission('entregar_epi'), async (req, res) => {
+    try {
+      res.status(201).json(await epiService.registrarDevolucao(db, req.user, req.params.id, req.body || {}));
+    } catch (e) { handleError(res, e); }
+  });
+
   // Fase 5 (importante 5): as cinco leituras da entrega de EPI exigem `entregar_epi` (ADMINISTRADOR, ALMOXARIFE) — a ficha e a lista
   // trazem nome, matricula, setor, CPF mascarado e a URL da assinatura; a matricula passou a confirmar a entrega. Ate a Fase 5
   // eram do portao do modulo (PRODUCAO, o fallback de quem nao tem perfil, lia tudo).

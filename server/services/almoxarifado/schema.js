@@ -437,7 +437,25 @@ async function ensureEntregaEpi(db) {
   await safeAlter(db, 'ALTER TABLE evidencias_assinatura_almoxarifado ADD COLUMN user_agent TEXT');
   await dbRun(db, `CREATE UNIQUE INDEX IF NOT EXISTS ux_evidencias_assinatura_sequencia
     ON evidencias_assinatura_almoxarifado (sequencia)`);
-  for (const tabela of ['entregas_epi_almoxarifado', 'evidencias_assinatura_almoxarifado']) {
+  // Etapa 362 (RN-362.02 a .04, B1792): a devolucao de EPI — tabela propria, append-only como a entrega (os mesmos triggers), gravada DEPOIS
+  // das duas pernas da quarentena (ENTRADA_DEVOLUCAO + BLOQUEIO, `referencia = numero`), por `INSERT … WHERE NOT EXISTS`. `entrega_id` UNIQUE:
+  // a mesma entrega nao e devolvida duas vezes (so a devolucao total). Sem FK, pela razao da entrega (nenhum UPDATE em cascata toca a linha).
+  await dbRun(db, `CREATE TABLE IF NOT EXISTS devolucoes_epi_almoxarifado (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    numero TEXT UNIQUE NOT NULL,
+    entrega_id INTEGER NOT NULL UNIQUE,
+    entrega_numero TEXT NOT NULL,
+    colaborador_id INTEGER NOT NULL,
+    material_id INTEGER NOT NULL,
+    quantidade REAL NOT NULL,
+    movimentacao_entrada_id INTEGER NOT NULL,
+    movimentacao_bloqueio_id INTEGER NOT NULL,
+    observacao TEXT,
+    devolvido_por INTEGER,
+    devolvido_por_nome TEXT,
+    devolvido_em TEXT NOT NULL
+  )`);
+  for (const tabela of ['entregas_epi_almoxarifado', 'evidencias_assinatura_almoxarifado', 'devolucoes_epi_almoxarifado']) {
     for (const [nome, evento] of [['sem_update', 'UPDATE'], ['sem_delete', 'DELETE']]) {
       await dbRun(db, `CREATE TRIGGER IF NOT EXISTS trg_${tabela}_${nome} BEFORE ${evento} ON ${tabela}
         BEGIN SELECT RAISE(ABORT, 'evidencia de assinatura nao pode ser alterada'); END`);

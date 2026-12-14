@@ -1514,6 +1514,12 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
     throw Object.assign(new Error(`A referência ${String(referencia).trim()} é reservada às devoluções — a entrada de devolução `
       + 'com essa referência só é registrada pela tela de Devoluções.'), { status: 400 });
   }
+  // Etapa 362 (RN-362.07, B1794): a referencia `DEVEPI-…` so nasce da devolucao de EPI (`epiService.registrarDevolucao`, opcao
+  // `daDevolucaoEpi`) — e por ela, gravada no MESMO INSERT da perna, que o estorno reconhece as pernas da devolucao (cancelarMovimentacao).
+  if (/^DEVEPI-/i.test(String(referencia || '').trim()) && opcoes.daDevolucaoEpi !== true) {
+    throw Object.assign(new Error(`A referência ${String(referencia).trim()} é reservada às devoluções de EPI — ela só é registrada `
+      + 'pela devolução na ficha de EPI.'), { status: 400 });
+  }
   // quantidade 0 só é aceita para AJUSTE com localização (zera aquela localização e recalcula
   // o total do material — espelha o superRefine de MovimentacaoSchema) OU para AJUSTE_INVENTARIO
   // (Etapa 10, achado da revisão final de branch): a conclusão da conferência manda o valor
@@ -3221,6 +3227,8 @@ async function contarSeriesDaSaida(db, movimentoId) {
 const MSG_SERIES_REENTRARAM = 'estorno de saida recusado: series desta saida ja reentraram no estoque — a devolucao ja repos o material';
 // Etapa 178 (C2): a saida de entrega de EPI nao se estorna pelo livro (a literal do plano).
 const MSG_ESTORNO_SAIDA_EPI = 'Saída de entrega de EPI não pode ser estornada pelo livro — a ficha do colaborador continuaria dizendo que recebeu';
+// Etapa 362 (RN-362.07, B1794).
+const MSG_ESTORNO_DEVOLUCAO_EPI = 'Movimento da devolução de EPI não pode ser estornado pelo livro — a ficha do colaborador continuaria dizendo que devolveu';
 
 // Etapa 116 (Fase 5, revisor 1): a devolucao "viva" — desde a 117 (C236) a regua mora em `devolucaoViva.js`, comum as cinco
 // contas do que ja voltou de uma saida (ver la).
@@ -3589,6 +3597,14 @@ async function cancelarMovimentacao(db, user, movimentoId, motivo, opcoesEstorno
   if (opcoesEstorno.compensacao !== true
     && await dbGet(db, 'SELECT 1 AS v FROM entregas_epi_almoxarifado WHERE movimentacao_id = ?', [movimentoId])) {
     throw Object.assign(new Error(MSG_ESTORNO_SAIDA_EPI), { status: 400 });
+  }
+  // Etapa 362 (RN-362.07, B1794): as pernas da devolucao de EPI (ENTRADA_DEVOLUCAO + BLOQUEIO da quarentena) nao se estornam pelo livro — a
+  // ficha (append-only) continuaria dizendo que devolveu. Casa pela REFERENCIA da propria perna (reservada no motor, gravada no mesmo INSERT
+  // do livro), NAO pela tabela da devolucao: ela e gravada depois das pernas, e o claim abaixo roda fora da trava — um estorno reivindicado
+  // nessa janela esperaria a trava e debitaria o fisico com o bloqueio de pe. Tirar o EPI da quarentena e o Desbloqueio. So a compensacao
+  // da propria devolucao (a gravacao falhou depois das pernas) passa.
+  if (opcoesEstorno.compensacao !== true && /^DEVEPI-/i.test(String(mov.referencia || '').trim())) {
+    throw Object.assign(new Error(MSG_ESTORNO_DEVOLUCAO_EPI), { status: 400 });
   }
 
   // SEGUNDA declaracao de tiposSaida deste arquivo (a outra esta em registrarMovimentacao). Sao

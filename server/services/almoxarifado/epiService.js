@@ -18,7 +18,7 @@
  * sem retry — a colisao e ~0 (2,8e12 sufixos por ms) e, se acontecer, o UNIQUE derruba a transacao e a compensacao cobre.
  */
 const path = require('path');
-const { dbGet, dbAll } = require('./db');
+const { dbGet, dbAll, dbRun } = require('./db');
 const Q = require('./quantidade');
 const stockService = require('./stockService');
 const { gerarNumeroDocumento } = require('./numeroDoc');
@@ -29,6 +29,8 @@ const { DEVOLUCAO_VIVA_SQL } = require('./devolucaoViva');
 const diaLocal = require('../diaLocal');
 // Etapa 361 (B1785): a data de troca do EPI — a regra mora num lugar so.
 const epiTroca = require('./epiTroca');
+// Etapa 362 (B1791): as duas pernas da devolucao de EPI sob uma trava do material (o molde da devolucao comum para a Quarentena, Etapa 97).
+const trava = require('./travaPorMaterial');
 // Etapa 180 (T1): a identificacao do colaborador mora num modulo comum — o termo de ferramenta usa a mesma regua.
 const { colaboradorAtivo, conferirMatricula, conferirPng, chaveIdempotencia } = require('./identificacaoColaborador');
 
@@ -38,7 +40,9 @@ const MOTIVOS = ['PRIMEIRA_ENTREGA', 'TROCA', 'PERDA', 'DANO'];
 // Ganchos de teste (pelo OBJETO do modulo, como os monkeypatch de reservaChegadaService): `antesDaGravacao` roda depois da
 // saida e antes da transacao — o teste da compensacao o usa para fazer a transacao falhar de verdade.
 // Fase 5: `depoisDaGravacao` roda depois do COMMIT (o teste do M3 a usa para provar que o PNG nao e apagado dali em diante).
-const ganchos = { antesDaGravacao: null, depoisDaGravacao: null };
+// Etapa 362: `antesDaGravacaoDaDevolucao` roda dentro da trava, depois das duas pernas e antes do INSERT da devolucao (os testes de corrida
+// e da compensacao o usam: o gancho so sinaliza e segura; o gesto concorrente e disparado do contexto do teste).
+const ganchos = { antesDaGravacao: null, depoisDaGravacao: null, antesDaGravacaoDaDevolucao: null };
 
 const erro = (msg, status = 400) => Object.assign(new Error(msg), { status });
 
@@ -385,6 +389,114 @@ INSERT INTO evidencias_assinatura_almoxarifado (contexto_id, registro_sha256, ${
   };
 }
 
+/**
+ * Etapa 362 (RN-362.02 a .09; B1790 a B1795) — a devolucao de EPI: a entrega INTEIRA volta para a QUARENTENA.
+ *
+ * A ORDEM, toda dentro de UMA `naTravaDoMaterial` (o molde da devolucao comum para a Quarentena, Etapa 97 — entre as pernas, uma separacao
+ * levaria o que a entrada acabou de creditar):
+ *   1. relida dentro da secao: a entrega ja devolvida -> 409 (nada se move; a segunda devolucao concorrente espera a trava e cai aqui);
+ *   2. ENTRADA_DEVOLUCAO + BLOQUEIO da quantidade da entrega, `referencia` = o numero `DEVEPI-…` (reservado no motor, `daDevolucaoEpi`) —
+ *      e por ela que o estorno recusa as pernas (B1794), sem depender da linha de baixo;
+ *   3. a linha append-only por `INSERT … WHERE NOT EXISTS` (e o UNIQUE de `entrega_id`) — sem linha, ou com erro, a compensacao estorna as
+ *      pernas que entraram (BLOQUEIO primeiro), AINDA dentro da secao: quem desfaz subtraindo o que acabou de creditar desfaz sob a trava.
+ * O motor e o estorno chamados daqui pegam `naTravaDoMaterial` e passam direto (o mesmo contexto); nenhum recalculo de requisicao
+ * (`comLockDosMateriais`) roda sem requisicao.
+ */
+async function registrarDevolucao(db, user, entregaId, dados = {}) {
+  const id = Number(entregaId);
+  const naoEncontrada = () => erro(`Entrega de EPI #${entregaId} não encontrada`, 404);
+  if (!Number.isInteger(id) || id <= 0) throw naoEncontrada();
+  const observacao = evidencia.textoLimpo(dados && dados.observacao);
+  if (observacao !== null && observacao.length > 500) throw erro('Observação deve ter no máximo 500 caracteres');
+  const entrega = await dbGet(db, 'SELECT * FROM entregas_epi_almoxarifado WHERE id = ?', [id]);
+  if (!entrega) throw naoEncontrada();
+  const material = await dbGet(db, 'SELECT id, codigo, controle_serie, controle_lote FROM materiais_almoxarifado WHERE id = ?',
+    [entrega.material_id]);
+  if (!material) throw erro(`Material #${entrega.material_id} não encontrado`);
+  // A entrega nunca tem serie/lote (recusado na entrega, I3 da 178); o material ligado DEPOIS pediria serie/lote na entrada — fora (B1161).
+  if (Number(material.controle_serie) === 1 || Number(material.controle_lote) === 1) {
+    throw erro(`EPI ${material.codigo} com controle de série/lote não é suportado nesta etapa`);
+  }
+
+  const numero = gerarNumeroDocumento('DEVEPI');
+  const autorNome = evidencia.textoLimpo(user && (user.nome || user.email));
+  const quantidade = Q.qtd(Number(entrega.quantidade));
+  let gravada = null;
+
+  await trava.naTravaDoMaterial(entrega.material_id, async () => {
+    const ja = await dbGet(db, 'SELECT devolvido_em FROM devolucoes_epi_almoxarifado WHERE entrega_id = ?', [id]);
+    if (ja) throw erro(`A entrega ${entrega.numero} já foi devolvida em ${dataBr(diaLocal.hojeLocalISO(new Date(ja.devolvido_em)))}`, 409);
+
+    const comum = { material_id: entrega.material_id, quantidade, referencia: numero, documento_vinculado: entrega.numero };
+    const entrada = await stockService.registrarMovimentacao(db, user, {
+      ...comum, tipo: 'ENTRADA_DEVOLUCAO', motivo: 'Devolução de EPI',
+      // Etapa 181: so o numero da entrega — o historico e de qualquer usuario do modulo, quem recebeu e da ficha (`entregar_epi`).
+      justificativa: `Devolução de EPI ${entrega.numero}`,
+    }, { daDevolucaoEpi: true });
+    let bloqueio = null;
+    const devolvidoEm = new Date().toISOString();
+    try {
+      bloqueio = await stockService.registrarMovimentacao(db, user, {
+        ...comum, tipo: 'BLOQUEIO', motivo: 'Devolução de EPI para quarentena',
+        justificativa: 'EPI devolvido em quarentena para inspeção',
+      }, { daDevolucaoEpi: true });
+      if (typeof ganchos.antesDaGravacaoDaDevolucao === 'function') {
+        await ganchos.antesDaGravacaoDaDevolucao({ entregaId: id, numero, movimentacaoEntradaId: entrada.id, movimentacaoBloqueioId: bloqueio.id });
+      }
+      const linha = {
+        numero, entrega_id: id, entrega_numero: entrega.numero, colaborador_id: entrega.colaborador_id, material_id: entrega.material_id,
+        quantidade, movimentacao_entrada_id: entrada.id, movimentacao_bloqueio_id: bloqueio.id, observacao,
+        devolvido_por: user && user.id != null ? Number(user.id) : null, devolvido_por_nome: autorNome, devolvido_em: devolvidoEm,
+      };
+      const cols = Object.keys(linha);
+      const r = await dbRun(db, `INSERT INTO devolucoes_epi_almoxarifado (${cols.join(', ')})
+        SELECT ${cols.map(() => '?').join(', ')}
+        WHERE NOT EXISTS (SELECT 1 FROM devolucoes_epi_almoxarifado WHERE entrega_id = ?)`, [...cols.map((c) => linha[c]), id]);
+      if (!r.changes) throw erro(`A entrega ${entrega.numero} foi devolvida enquanto esta devolução era gravada`, 409);
+      gravada = { id: r.lastID, ...linha };
+    } catch (e) {
+      // A compensacao (RN-362.08): as pernas que entraram voltam, BLOQUEIO primeiro (o estorno do bloqueio solta; o da entrada debita).
+      const desfazer = [bloqueio, entrada].filter(Boolean);
+      try {
+        for (const mov of desfazer) {
+          await stockService.cancelarMovimentacao(db, user, mov.id,
+            `Compensação: a devolução de EPI ${numero} não foi gravada`, { compensacao: true });
+        }
+      } catch (eComp) {
+        console.error(`[almoxarifado-epi] COMPENSACAO DA DEVOLUCAO FALHOU: ${numero} (entrega ${entrega.numero}) — confira as movimentacoes `
+          + `com a referencia ${numero}. Erro: ${eComp.message}`);
+        throw erro(`Não foi possível gravar a devolução de EPI e o estoque NÃO pôde ser desfeito: as movimentações ${numero} ficaram `
+          + `registradas sem a devolução. Avise o administrador antes de devolver de novo. (${e.message}; ${eComp.message})`, 500);
+      }
+      if (e.status === 409) throw e;
+      throw erro('Não foi possível gravar a devolução de EPI — nada foi gravado: o EPI voltou a constar como entregue. '
+        + `Pode tentar de novo. (${e.message})`, 500);
+    }
+  });
+
+  await registrarAuditoriaDoAto(db, {
+    entidade: 'entrega_epi',
+    entidade_id: id,
+    acao: 'DEVOLUCAO_EPI',
+    usuario_id: user && user.id,
+    usuario_nome: autorNome,
+    dados_novos: {
+      numero, entrega_numero: entrega.numero, quantidade,
+      movimentacao_entrada_id: gravada.movimentacao_entrada_id, movimentacao_bloqueio_id: gravada.movimentacao_bloqueio_id,
+    },
+  });
+  return {
+    id: gravada.id,
+    numero,
+    entrega_id: id,
+    entrega_numero: entrega.numero,
+    quantidade,
+    devolvido_em: gravada.devolvido_em,
+    movimentacao_entrada_id: gravada.movimentacao_entrada_id,
+    movimentacao_bloqueio_id: gravada.movimentacao_bloqueio_id,
+  };
+}
+
 const COLUNAS_LISTA = `e.id, e.numero, e.criado_em, e.colaborador_id, e.colaborador_nome, e.matricula, e.material_id,
   e.material_codigo, e.material_nome, e.ca_numero, e.ca_validade, e.quantidade, e.tamanho, e.motivo, e.entregue_por_nome`;
 
@@ -425,9 +537,10 @@ async function fichaDoColaborador(db, colaboradorId) {
   const naoEncontrado = () => erro(`Colaborador #${colaboradorId} não encontrado`, 404);
   if (!Number.isInteger(id) || id <= 0) throw naoEncontrado();
   const entregas = await dbAll(db, `SELECT ${COLUNAS_LISTA}, v.arquivo, v.registro_sha256, v.cpf AS cpf_snapshot, e.setor AS setor_snapshot,
-    v.confirmado_por_matricula, v.user_agent, e.dias_uso
+    v.confirmado_por_matricula, v.user_agent, e.dias_uso, dv.devolvido_em
     FROM entregas_epi_almoxarifado e
     LEFT JOIN evidencias_assinatura_almoxarifado v ON v.contexto = ? AND v.contexto_id = e.id
+    LEFT JOIN devolucoes_epi_almoxarifado dv ON dv.entrega_id = e.id
     WHERE e.colaborador_id = ? ORDER BY e.criado_em DESC, e.id DESC`, [CONTEXTO, id]);
   const cadastro = await dbGet(db, 'SELECT id, nome, matricula, setor, cpf FROM colaboradores WHERE id = ?', [id]);
   if (!cadastro && entregas.length === 0) throw naoEncontrado();
@@ -448,6 +561,8 @@ async function fichaDoColaborador(db, colaboradorId) {
       // Etapa 361 (RN-361.04): os dias gravados na entrega e a data de troca (dia de Brasilia da entrega + dias); sem dias, os dois null.
       dias_uso: linha.dias_uso == null ? null : Number(linha.dias_uso),
       data_troca: epiTroca.dataDeTroca(linha.criado_em, linha.dias_uso),
+      // Etapa 362 (RN-362.04, B1796): o instante da devolucao (a tabela propria, append-only); nao devolvida -> null.
+      devolvido_em: linha.devolvido_em ?? null,
     })),
   };
 }
@@ -522,5 +637,5 @@ async function listarColaboradoresAtivos(db) {
 
 module.exports = {
   CONTEXTO, MOTIVOS, ganchos, ehEpiSql, camposDoRegistro,
-  registrarEntrega, listarEntregas, filtroDasEntregas, fichaDoColaborador, verificarEntrega, verificarCadeia, listarColaboradoresAtivos,
+  registrarEntrega, registrarDevolucao, listarEntregas, filtroDasEntregas, fichaDoColaborador, verificarEntrega, verificarCadeia, listarColaboradoresAtivos,
 };

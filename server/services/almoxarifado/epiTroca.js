@@ -13,10 +13,10 @@ const { dbAll } = require('./db');
 const diaLocal = require('../diaLocal');
 
 /**
- * B1788 — a entrega ainda esta com o colaborador (alias `e`). HOJE e sempre verdadeira: a devolucao de EPI e a Etapa 362, que troca esta
- * condicao pela da devolucao (ex.: `e.devolvido_em IS NULL`) — o alerta e quem mais a usar passam a respeitar a devolucao sem outra mudanca.
+ * B1788 — a entrega ainda esta com o colaborador (alias `e`). Ate a 361 era sempre verdadeira ('1 = 1'); desde a Etapa 362 (RN-362.05, B1797)
+ * e "nenhuma devolucao da entrega" (`devolucoes_epi_almoxarifado`, append-only) — o alerta de troca deixa de mostrar a devolvida.
  */
-const AINDA_COM_O_COLABORADOR_SQL = '1 = 1';
+const AINDA_COM_O_COLABORADOR_SQL = 'NOT EXISTS (SELECT 1 FROM devolucoes_epi_almoxarifado dv WHERE dv.entrega_id = e.id)';
 
 /** O instante gravado (ISO com `Z`, ou `AAAA-MM-DD HH:MM:SS` UTC do SQLite) como Date; ilegivel -> null. */
 function lerInstante(valor) {
