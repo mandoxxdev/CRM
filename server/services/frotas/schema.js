@@ -270,6 +270,8 @@ async function initSchema(db) {
   await safeAlter(db, 'ALTER TABLE frotas_veiculos ADD COLUMN horimetro_atual REAL DEFAULT 0');
   await safeAlter(db, 'ALTER TABLE frotas_veiculos ADD COLUMN tipo_medicao TEXT DEFAULT \'km\'');
   await safeAlter(db, 'ALTER TABLE frotas_veiculos ADD COLUMN consumo_medio_esperado REAL');
+  // Etapa 357 (D12, RN-357.07): o consumo esperado da maquina em litros por hora (opcional; sem ele, sem alerta de consumo da maquina)
+  await safeAlter(db, 'ALTER TABLE frotas_veiculos ADD COLUMN consumo_lh_esperado REAL');
   await safeAlter(db, 'ALTER TABLE frotas_manutencoes ADD COLUMN requisicao_almox_id INTEGER');
   await safeAlter(db, 'ALTER TABLE frotas_motoristas ADD COLUMN perfil_frota TEXT');
 

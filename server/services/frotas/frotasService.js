@@ -318,6 +318,21 @@ async function getVeiculo(db, id) {
   return dbGet(db, `${VEICULO_JOIN} WHERE v.id = ?`, [id]);
 }
 
+/**
+ * Etapa 357 (D12, RN-357.07): o consumo esperado da maquina (L/h). Ausente -> `undefined` (o PUT mantem); null/'' -> null (nao informado,
+ * e apaga no PUT); numero > 0 (ou texto so com digitos e ponto) -> numero; o resto -> 400. Diferente do `consumo_medio_esperado` (km/L),
+ * que no PUT nao apaga (`!= null ? Number : current`).
+ */
+const MSG_CONSUMO_LH_INVALIDO = 'Consumo esperado (L/h) inválido';
+function lerConsumoLhEsperado(v) {
+  if (v === undefined) return undefined;
+  if (v === null || v === '') return null;
+  const textoTorto = typeof v === 'string' && !/^\d+(\.\d+)?$/.test(v.trim());
+  const n = typeof v === 'boolean' || textoTorto || (typeof v !== 'number' && typeof v !== 'string') ? NaN : Number(v);
+  if (!Number.isFinite(n) || n <= 0) throw erro(400, MSG_CONSUMO_LH_INVALIDO);
+  return n;
+}
+
 async function createVeiculo(db, userOrData, maybeData) {
   const data = maybeData || userOrData;
   const placa = normalizePlaca(data.placa);
@@ -335,8 +350,8 @@ async function createVeiculo(db, userOrData, maybeData) {
   const r = await dbRun(db, `INSERT INTO frotas_veiculos
     (placa, modelo, marca, ano, tipo_id, tipo_texto, status, km_atual, horimetro_atual, tipo_medicao,
      combustivel, consumo_medio_esperado, setor_responsavel, centro_custo, motorista_id,
-     cor, chassi, renavam, observacoes, uso_funcionarios)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [
+     cor, chassi, renavam, observacoes, uso_funcionarios, consumo_lh_esperado)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [
     placa, data.modelo || null, data.marca || null, data.ano || null,
     data.tipo_id || null, data.tipo_texto || null, lerStatusDoVeiculo(data.status) ?? 'ativo', // Frota Etapa 13 (RN-F13.07)
     lerKmDoGestor(data.km_atual) ?? 0, lerKmDoGestor(data.horimetro_atual, MSG_HORIMETRO_INVALIDO) ?? 0, data.tipo_medicao || 'km', // Frota Etapa 12 (RN-F12.02): km e horimetro tortos -> 400
@@ -344,6 +359,7 @@ async function createVeiculo(db, userOrData, maybeData) {
     data.setor_responsavel || null, data.centro_custo || null, data.motorista_id || null,
     data.cor || null, data.chassi || null, data.renavam || null, data.observacoes || null,
     bit01(data.uso_funcionarios), // Frota Etapa 8 (RN-F8.15): carro liberado para funcionarios
+    lerConsumoLhEsperado(data.consumo_lh_esperado) ?? null, // Etapa 357 (D12, RN-357.07)
   ]);
   return getVeiculo(db, r.lastID);
 }
@@ -499,6 +515,7 @@ async function updateVeiculo(db, id, data) {
       throw err;
     }
   }
+  const consumoLh = lerConsumoLhEsperado(data.consumo_lh_esperado); // Etapa 357 (RN-357.07): 400 antes de gravar
   // Frota Etapa 11 (C15): km e horimetro pela regra das leituras lidas (RN-F11.01..06)
   const leituras = planoDasLeituras(data, lidas, current);
   // Frota Etapa 13 (C29): o Status pela mesma regra (RN-F13.02..08), depois do 400 do km
@@ -510,7 +527,7 @@ async function updateVeiculo(db, id, data) {
   const r = await dbRun(db, `UPDATE frotas_veiculos SET
     placa=?, modelo=?, marca=?, ano=?, tipo_id=?, tipo_texto=?, ${st.set.join(', ')}, ${leituras.set.join(', ')},
     tipo_medicao=?, combustivel=?, consumo_medio_esperado=?, setor_responsavel=?, centro_custo=?,
-    motorista_id=?, cor=?, chassi=?, renavam=?, observacoes=?, uso_funcionarios=?,
+    motorista_id=?, cor=?, chassi=?, renavam=?, observacoes=?, uso_funcionarios=?, consumo_lh_esperado=?,
     updated_at=CURRENT_TIMESTAMP WHERE id=?${leituras.where.map((w) => ` AND ${w}`).join('')}`, [
     placa, data.modelo ?? current.modelo, data.marca ?? current.marca, data.ano ?? current.ano,
     data.tipo_id ?? current.tipo_id, data.tipo_texto ?? current.tipo_texto,
@@ -523,7 +540,9 @@ async function updateVeiculo(db, id, data) {
     data.cor ?? current.cor, data.chassi ?? current.chassi, data.renavam ?? current.renavam,
     data.observacoes ?? current.observacoes,
     // Frota Etapa 8 (RN-F8.15, ponto 5): ausente mantem; a pagina generica manda sempre 0/1
-    data.uso_funcionarios === undefined ? bit01(current.uso_funcionarios) : bit01(data.uso_funcionarios), id, ...leituras.whereParams,
+    data.uso_funcionarios === undefined ? bit01(current.uso_funcionarios) : bit01(data.uso_funcionarios),
+    consumoLh === undefined ? (current.consumo_lh_esperado ?? null) : consumoLh, // Etapa 357 (RN-357.07): ausente mantem; null apaga
+    id, ...leituras.whereParams,
   ]);
   if (!r.changes) {
     // RN-F11.06: um lancamento mudou a leitura entre a conferencia acima e o UPDATE — nada gravado; o 409 com o numero de agora
@@ -1887,6 +1906,22 @@ const REVISAO_VIGENTE_SQL = `m.id = (SELECT m2.id FROM frotas_manutencoes m2
   ORDER BY CASE WHEN m2.status = 'agendada' THEN 1 ELSE 0 END, substr(COALESCE(m2.data_manutencao, ''), 1, 10) DESC, m2.id DESC
   LIMIT 1)`;
 
+/**
+ * Etapa 357 (D12, RN-357.08): a regra do consumo baixo da maquina, NUMA funcao so (trocar o limiar e trocar uma constante). O L/h de um
+ * abastecimento abaixo de LIMIAR_CONSUMO_MAQUINA (50%) do esperado alerta; sem o esperado (ou sem L/h calculado), nao. Abaixo, e nao
+ * acima: litros por hora muito menores que o normal costumam ser horimetro ou litros digitados errado, ou combustivel que nao foi para
+ * a maquina — decisao registrada na B123.
+ */
+const LIMIAR_CONSUMO_MAQUINA = 0.5;
+function consumoMaquinaAbaixoDoEsperado(litrosPorHoraDoAbastecimento, esperado) {
+  if (litrosPorHoraDoAbastecimento == null || esperado == null) return false;
+  const l = Number(litrosPorHoraDoAbastecimento);
+  const e = Number(esperado);
+  if (!Number.isFinite(l) || !Number.isFinite(e) || e <= 0) return false;
+  return l < e * LIMIAR_CONSUMO_MAQUINA;
+}
+const duasCasasBR = (n) => Number(n).toFixed(2).replace('.', ',');
+
 async function getAlertas(db, hoje = hojeLocalISO()) {
   const alertas = [];
 
@@ -2014,6 +2049,29 @@ async function getAlertas(db, hoje = hojeLocalISO()) {
       descricao: `Média recente ${Number(c.consumo_recente).toFixed(1)} km/L${c.consumo_medio_esperado ? ` (esperado ${c.consumo_medio_esperado} km/L)` : ''}`,
       referencia_id: c.veiculo_id,
       veiculo_id: c.veiculo_id,
+    });
+  });
+
+  // Etapa 357 (D12, RN-357.08): a maquina com consumo esperado em L/h — um alerta por abastecimento dos ultimos 60 dias (a janela do km/L)
+  // com o L/h abaixo do limiar. O L/h e o da lista do gestor (comLitrosPorHora: o anterior entre todas as linhas da maquina).
+  const abastecimentosDeMaquina = await dbAll(db, `SELECT a.id, a.veiculo_id, a.data_abastecimento, v.placa, v.consumo_lh_esperado
+    FROM frotas_abastecimentos a
+    JOIN frotas_veiculos v ON a.veiculo_id = v.id
+    WHERE a.horimetro_abastecimento IS NOT NULL AND v.ativo = 1 AND v.consumo_lh_esperado IS NOT NULL
+    AND a.data_abastecimento >= date(?, '-60 days')
+    ORDER BY a.data_abastecimento DESC, a.id DESC`, [hoje]);
+  (await comLitrosPorHora(db, abastecimentosDeMaquina)).forEach((a) => {
+    if (!consumoMaquinaAbaixoDoEsperado(a.consumo_litros_hora, a.consumo_lh_esperado)) return;
+    const dia = String(a.data_abastecimento || '').slice(0, 10).split('-').reverse().join('/');
+    alertas.push({
+      tipo: 'consumo',
+      severidade: 'medio',
+      titulo: `Consumo baixo — ${a.placa}`,
+      descricao: `Abastecimento de ${dia}: ${duasCasasBR(a.consumo_litros_hora)} L/h (esperado ${duasCasasBR(a.consumo_lh_esperado)} L/h)`,
+      data: a.data_abastecimento,
+      referencia_id: a.veiculo_id,
+      veiculo_id: a.veiculo_id,
+      abastecimento_id: a.id,
     });
   });
 
@@ -2169,7 +2227,7 @@ module.exports = {
   listDocumentos, createDocumento, updateDocumento, deleteDocumento,
   listViagens, createViagem, updateViagem, aprovarViagem, deleteViagem,
   listChecklists, createChecklist, deleteChecklist,
-  getDashboard, getAlertas, diasAte,
+  getDashboard, getAlertas, diasAte, consumoMaquinaAbaixoDoEsperado, LIMIAR_CONSUMO_MAQUINA, // Etapa 357 (D12)
   relatorioCustosPorVeiculo, relatorioConsumo, lerPeriodo, lerKmDoGestor,
   // Frota Etapa 4
   litrosPorHora, comLitrosPorHora, filtroDoPeriodo, diaDaMultaSql,
