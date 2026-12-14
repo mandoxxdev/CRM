@@ -913,6 +913,13 @@ const NaoConformidadesAlmoxarifado = () => {
                                 <strong>Justificativa da decisão:</strong> {nc.justificativa}
                               </p>
                             )}
+                            {/* Etapa 353 (RN-353.05, B1760): o motivo da lista escolhido ao aceitar (Etapa 348), que o servidor lê do
+                                lançamento da liberação — só quando há. */}
+                            {nc.motivo_da_lista && (
+                              <p style={{ margin: '0 0 8px', fontSize: '0.85rem' }}>
+                                <strong>Motivo da lista:</strong> {nc.motivo_da_lista}
+                              </p>
+                            )}
                             {nc.motivo_cancelamento && (
                               <p style={{ margin: '0 0 8px', fontSize: '0.85rem' }}>
                                 <strong>Motivo do cancelamento:</strong> {nc.motivo_cancelamento}

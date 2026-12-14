@@ -317,7 +317,14 @@ const CAMPOS_LISTA = `nc.id, nc.numero, nc.origem, nc.referencia_tipo, nc.refere
   nc.execucao_observacoes, nc.execucao_movimentacao_id,
   CASE WHEN nc.status = 'DECIDIDA' AND nc.execucao_em IS NULL
     AND nc.decisao = 'DEVOLVER' AND COALESCE(m.controle_serie, 0) = 1 AND nc.aberto_automaticamente = 1
-    AND nc.origem = 'INSPECAO' AND nc.referencia_tipo = 'INSPECAO' THEN 1 ELSE 0 END AS execucao_recusada_por_serie`;
+    AND nc.origem = 'INSPECAO' AND nc.referencia_tipo = 'INSPECAO' THEN 1 ELSE 0 END AS execucao_recusada_por_serie,
+  mml.id AS motivo_da_lista_id,
+  CASE WHEN mml.id IS NULL THEN NULL
+       ELSE mml.nome || CASE WHEN COALESCE(mml.ativo, 1) = 0 THEN ' (desativado)' ELSE '' END END AS motivo_da_lista`;
+// ⚠️ Etapa 353 (B1757, B1758, B1760, RN-353.03): o motivo da lista da decisao (Etapa 348) mora so no DESBLOQUEIO da liberacao — lido de la,
+// sem coluna na NC. A liberacao nao e estornavel (B1736): ha no maximo uma linha. `material_id` primeiro (o indice `idx_mov_almox_material_tipo`;
+// nao ha indice em `documento_vinculado`), e o `motivo` fixo da liberacao separa do desbloqueio avulso do mesmo material. O nome e o do cadastro
+// HOJE, com "(desativado)" — a regua dos relatorios por motivo. Etapa 353: o JOIN `mml` esta em FROM_LISTA.
 // ⚠️ Etapa 245 (RN-245.04): `execucao_recusada_por_serie` e o nivel 6 (RN-13) de `efeitoExecucaoPrevisto` dito na leitura, para a
 // janela de execucao avisar ANTES (Fase 5: so em DECIDIDA sem execucao — os niveis 2 e 3 vem antes do 6) (a tela nao recalcula a regua — cabecalho de NaoConformidadesAlmoxarifado.js). Os niveis 4 e 5
 // (so DEVOLVER; so a NC automatica da inspecao) entram na condicao porque vem antes do 6. Mudou a precedencia? Mude aqui junto — o
@@ -330,7 +337,10 @@ const CAMPOS_LISTA = `nc.id, nc.numero, nc.origem, nc.referencia_tipo, nc.refere
  */
 const FROM_LISTA = `FROM nao_conformidades_almoxarifado nc
   LEFT JOIN materiais_almoxarifado m ON m.id = nc.material_id
-  LEFT JOIN recebimentos_material_almoxarifado r ON r.id = nc.recebimento_id`;
+  LEFT JOIN recebimentos_material_almoxarifado r ON r.id = nc.recebimento_id
+  LEFT JOIN motivos_movimentacao_almoxarifado mml ON mml.id = (SELECT mv.motivo_id FROM movimentacoes_almoxarifado mv
+    WHERE mv.material_id = nc.material_id AND mv.tipo = 'DESBLOQUEIO' AND mv.documento_vinculado = nc.numero
+      AND mv.motivo = '${MOTIVO_LIBERACAO}' AND mv.motivo_id IS NOT NULL ORDER BY mv.id LIMIT 1)`;
 
 /** Le o item de recebimento com o que a NC precisa congelar. */
 /**
