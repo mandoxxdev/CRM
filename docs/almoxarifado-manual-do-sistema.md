@@ -358,7 +358,7 @@ A regra é condicional e vale em ambos os sentidos, criação e edição:
 
 > Se **Como é comprado** estiver preenchido, o **número da frase** é obrigatório e precisa ser **maior que zero**. Escolher a unidade e deixar o número em branco ou em zero faz o cadastro ser recusado na própria tela, com a mensagem *"Informe quantas UN há em 1 CX"* (com as unidades que você escolheu).
 
-**O número é só informação.** Ele registra a equivalência para quem faz o pedido de compra e para quem lê a ficha. Nenhuma entrada ou saída é convertida: ao receber 2 caixas de um material cuja frase diz "1 CX contém 12 UN", você lança **24 UN**, não "2 CX". Foi decisão do cliente (resposta à dúvida D-35b em `compras-novidades-por-etapa.md`): o sistema **não converte**, e a tela deixou de usar a expressão "fator de conversão", que o time não entendeu.
+**O número é só informação.** Ele registra a equivalência para quem faz o pedido de compra e para quem lê a ficha. Nenhuma entrada ou saída é convertida por ela (a única conversão do sistema é a do recebimento pelo pedido, pelo peso — 14.1c): ao receber 2 caixas de um material cuja frase diz "1 CX contém 12 UN", você lança **24 UN**, não "2 CX". Foi decisão do cliente (resposta à dúvida D-35b em `compras-novidades-por-etapa.md`): o sistema **não converte**, e a tela deixou de usar a expressão "fator de conversão", que o time não entendeu.
 
 > **Como era até a Etapa 37.** O mesmo número aparecia num campo chamado *Fator de conversão*, com a ajuda "Quantas UN há em 1 CX" e o exemplo "1 CX = 12 UN" — a Etapa 38 trocou o campo pela frase e tirou a palavra "fator" da tela. Nada mudou no que é gravado: é a mesma coluna, com o mesmo valor; material cadastrado antes aparece com a frase montada a partir do que já estava salvo.
 
@@ -4595,22 +4595,48 @@ Quando a forma é **Pedido de compra**, o recebimento deixa de ser uma digitaç�
 
 **Item comprado numa unidade diferente da do estoque.** O Compras escolhe, em cada item do pedido, a **unidade de compra** — kg, pç ou m
 (14b) —, mas o recebimento conta sempre na unidade do **estoque** do material, a que aparece ao lado do campo. Quando as duas não são da
-mesma família, a linha mostra, em laranja, abaixo do código e do saldo:
+mesma família, a linha mostra um aviso em laranja, abaixo do código e do saldo, e — se houver peso para fazer a conta — **já converte**.
 
-> *"Comprado em kg (350 kg) — o estoque conta em PC: confira a quantidade em PC antes de salvar."*
+**A conversão é pelo peso.** O sistema calcula quantos quilos vale uma unidade de compra (1 em kg; em pç ou m, o *Peso total* do item
+dividido pela quantidade comprada) e quantos quilos vale uma unidade do estoque (1 em KG; nas outras, o **Peso Unitário (kg)** do cadastro
+do material), e divide um pelo outro:
 
-Item comprado em pç ou m traz também o peso: *"Comprado em pç (12 pç, 480,5 kg) — o estoque conta em KG: confira a quantidade em KG antes de
-salvar."*. O número é a quantidade **comprada** (não o saldo) e o peso total informado no pedido; a unidade do estoque é a do cadastro do
-material **hoje**.
+> **quantidade no estoque = quantidade na compra × (kg por unidade de compra ÷ kg por unidade do estoque)**
+
+Exemplos: chapa estocada em **PC** com *Peso Unitário* **7 kg**, comprada em **350 kg** → **50 PC**; barra estocada em **KG** comprada em
+**12 pç** com **480,5 kg** → **480,5 KG**; luva estocada em **PAR** com **1 kg** por par, comprada em **10 pç** com **5 kg** → **5 PAR**.
+Unidade de peça (UN, UND, UNID, UNIDADE, PC, PÇ, PCS, PEÇA e plurais) arredonda **para cima** ao inteiro: 350 kg a 7,3 kg/PC = 47,95 →
+**48 PC**; as outras ficam com até 6 casas.
+
+Com a conversão, o campo da linha **nasce na quantidade convertida** — é o saldo do pedido levado à unidade do estoque, e o *"Saldo
+pendente"* da linha também aparece convertido — e o aviso diz de onde veio a conta:
+
+> *"Comprado em kg (350 kg) — o estoque conta em PC: a quantidade sugerida foi convertida pelo peso (7 kg por PC no cadastro do material). Confira antes de salvar."*
+
+Comprado em pç ou m, o aviso cita o peso do pedido: *"Comprado em pç (12 pç, 480,5 kg) — o estoque conta em KG: a quantidade sugerida foi
+convertida pelo peso (480,5 kg no pedido). Confira antes de salvar."*; quando a conta usa os dois pesos: *"(5 kg no pedido, 1 kg por PAR no
+cadastro do material)"*. O número pode ser trocado antes de salvar — vale o que for digitado. O limite de excedente (abaixo) é medido na
+unidade do estoque: na chapa acima, 51 PC é recusado com *"Quantidade recebida (51) maior que o saldo do pedido (50) para o material
+⟨código⟩ — a autorização de excedente é de Compras ou do Administrador"*.
+
+**O pedido conta na unidade em que foi comprado.** Quando a nota é processada e o material entra no estoque, o pedido registra o recebido
+**convertido de volta**: entraram 50 PC de 7 kg → o pedido marca 350 kg recebidos e fica *Recebido*. O estorno da entrada desconta os 350 kg
+e o pedido reabre. O preço que o item herda do pedido também é convertido (R$ 10,00 por kg com 7 kg por peça → R$ 70,00 por peça). A conta
+usa os pesos **do momento**: se o *Peso Unitário* do cadastro mudar entre a entrada e o estorno, o estorno desconta pelo peso novo.
+
+**Sem peso, só o aviso.** Se faltar o *Peso Unitário* no cadastro (estoque fora de KG) ou o *Peso total* do item (comprado em pç ou m), não
+há conversão: o campo traz o saldo do pedido na unidade da linha e o aviso pede para conferir: *"Comprado em kg (70 kg) — o estoque conta em
+PC: confira a quantidade em PC antes de salvar."*. Quem recebe digita o que chegou **na unidade do estoque**.
 
 - **Quando aparece:** a unidade do estoque é classificada em **quilo** (KG), **metro** (M, MT, MTS, METRO, METROS) ou **peça** (qualquer
-  outra: UN, PC, PAR, CX, L, G, M²…), e o aviso aparece quando a unidade de compra não é dessa família. Exemplos: estoque PC comprado em kg,
-  estoque KG comprado em pç ou m, estoque M comprado em kg, estoque G comprado em kg, estoque M² comprado em m.
-- **Quando não aparece:** a unidade de compra é da mesma família (UN, PC, PAR, CX… comprados em pç; KG em kg; M ou MT em m); o item foi
-  lançado sem unidade de compra (pedido antigo); ou o recebimento é por nota fiscal, sem pedido. O pedido gerado de cotação ou importado de
-  planilha nasce com a unidade sugerida, que é sempre da mesma família da unidade do estoque — só avisa se o comprador trocar a unidade.
-- **É só um aviso:** ele **não bloqueia** o salvar e **não converte** nada. O campo continua sugerindo o saldo do pedido na unidade da linha,
-  e quem recebe digita a quantidade que realmente chegou **na unidade do estoque** (ex.: as peças da chapa, não os quilos).
+  outra), e o aviso aparece quando a unidade de compra não é dessa família. Comprado em **pç**, só as unidades de peça (UN, UND, UNID,
+  UNIDADE, PC, PÇ, PCS, PEÇA e plurais) contam como a mesma coisa: estoque em **PAR, CX, L, G, M², JG, ROLO** etc. comprado em pç **avisa**.
+  Exemplos: estoque PC comprado em kg, estoque KG comprado em pç ou m, estoque M comprado em kg, estoque G comprado em kg, estoque M²
+  comprado em m, estoque PAR comprado em pç.
+- **Quando não aparece:** UN, PC, PÇ, PCS… comprados em pç; KG em kg; M ou MT em m; o item foi lançado sem unidade de compra (pedido
+  antigo); ou o recebimento é por nota fiscal, sem pedido. O pedido gerado de cotação ou importado de planilha nasce com a unidade sugerida
+  (pç para tudo que não é KG nem metro) — avisa só se a unidade do estoque não for de peça ou se o comprador trocar a unidade.
+- **Não bloqueia:** com ou sem conversão, o botão **Registrar Recebimento** continua habilitado; o que vale é o número do campo.
 
 **Recebimento parcial é o caso normal.** Digite em cada linha **a quantidade que realmente chegou**. Se um material do pedido não veio nesta carga, **deixe o campo vazio** — campo vazio significa *"esta linha não chegou"*, e a linha simplesmente não entra no recebimento. Ela **não** é registrada como zero. O que faltou continua como saldo do pedido e pode ser recebido depois, em outro documento.
 
@@ -5147,8 +5173,8 @@ mesma regra do item novo: KG → kg, com o peso igual à quantidade; M, MT, MTS,
 **vazio** — a cotação e a planilha não trazem peso. Eles são gravados assim mesmo; o peso passa a ser exigido quando o pedido é salvo pela
 tela de edição (*"Itens sem peso: ⟨códigos⟩ — informe o peso total (kg) de cada item."*). Aprovar pela lista não exige o peso, e informar
 o peso depois, sem trocar a unidade, não devolve o pedido aprovado para aprovação. A unidade do **estoque** do material não muda:
-o recebimento (14) continua contando na unidade do material, sem converter (comprado em kg e estocado em peça, a linha do recebimento avisa
-e pede para conferir a quantidade na unidade do estoque — 14.1c). Trocar a unidade de compra de um pedido *Aprovado* conta como mudança de quantidade e o devolve para aprovação (14b.4d).
+o recebimento (14) conta na unidade do material e, quando há peso para a conta, converte pelo peso (comprado em kg e estocado em peça com
+Peso Unitário no cadastro, a linha do recebimento já sugere as peças e diz a conta — 14.1c). Trocar a unidade de compra de um pedido *Aprovado* conta como mudança de quantidade e o devolve para aprovação (14b.4d).
 
 **O IPI do item vem do cadastro do material.** Se o material tem **IPI (%)** no cadastro (2.4, *Dados Técnicos*), o item entra com essa
 alíquota, e a linha mostra, por exemplo, **IPI 6,5% do cadastro** — inclusive o 0% de material isento. Material sem IPI no cadastro

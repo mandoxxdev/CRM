@@ -33,6 +33,9 @@
 > sem converter; `b7db8a77` rota, `3a4e0e3b` tela; B142, D-338). A conversão continua na D-330.
 > Na Etapa 339 (12/12/2026): **o pedido gerado da cotação e o importado de planilha nascem com a unidade de compra sugerida** (RN-PC.19,
 > a outra metade da D-330; `f00378a6`; B143): KG → kg com peso = quantidade, M/MT → m, o resto → pç; pç/m sem peso, exigido ao salvar pela tela.
+> Na Etapa 349 (14/12/2026): **o recebimento converte pelo peso** (RN-PC.19, D-330 respondida pelo André; `13340f2a` servidor, `55fcede0`
+> tela; B144) e **par, caixa e litro comprados em pç avisam** (D-338 respondida). Perguntas 2 e 6 respondidas: continua como está (seção
+> "Respostas de 14/12/2026"). A separação física, que este cabeçalho listava como "pergunta 2 sem resposta", foi respondida: não há.
 > Antes (até a 335) esta linha dizia: "Falta (RN-PC.18 continua 🟡): o estorno da nota depois da conversão na aprovação (limite, B137)". A pergunta foi respondida em 12/12/2026 (seção "Respostas de 12/12/2026"); a reaprovação (RN-PC.13b) foi feita na Etapa 329, a unidade de compra (RN-PC.19) na 330 e a tela de departamentos (RN-PC.20) na 331. Estimativa:
 > `docs/estimativas/2026-12/estimativa_2026-12-10_pedido-de-compra-e-anexos-do-material.md` (itens 1, 2 e 4 a 19).
 > Fonte: `pedido-2026-12-10/GMP_Solicitacao_Melhorias_Compras.pdf` (7 pedidos, 10 sugestões, fluxo e rateio) e
@@ -192,6 +195,22 @@ resposta: não são duas quantidades livres; é uma quantidade na unidade de com
 total do item sempre informado. O "não precisa ser obrigatório" do peso (texto do modelo Tecnopar, RN-PC.01) passa a valer só para o
 documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/12/2026).
 
+## Respostas de 14/12/2026 (André — "respondido pelo André (14/12/2026), caminho reversível")
+
+Pedido do André em 14/12/2026: *"Essas perguntas que ficaram abertas, vamos responder por nós mesmos. Faça de um jeito que a gente consiga
+entregar e que, se precisar mudar, fique fácil."* Estimativa: `docs/estimativas/2026-12/estimativa_2026-12-14_respostas-das-perguntas-abertas.md`.
+
+| Pergunta | Resposta (respondido pelo André, 14/12/2026, caminho reversível) | Onde |
+|---|---|---|
+| D-330 — o recebimento converte a unidade de compra para a do estoque? | **Sim, pelo peso** (peso total do item do pedido e *Peso Unitário* do cadastro do material), como **sugestão** editável; sem peso, só o aviso. | Etapa 349 (B144) |
+| D-338 — par, caixa, litro comprados em pç: "1 pç" é "1 par"? | **Não necessariamente: avisa.** Só UN, UND, UNID, UNIDADE, PC, PÇ, PCS, PEÇA (e plurais) contam como peça. | Etapa 349 (B144) |
+| D-339 — colunas de unidade/peso na cotação e na planilha? | Só a **planilha** ganha as colunas, opcionais; a cotação continua com a unidade sugerida (B143). | Etapa 350 (a fazer) |
+| Linha 9 do mapa — nº de série e de controle obrigatórios na ferramenta | Obrigatórios para ferramenta **nova**; as antigas ficam com aviso. | Etapa 351 (a fazer) |
+| 2 — O Almoxarifado separa fisicamente na chegada? | **Não: a separação continua lógica** (reserva por destino), como está. Sem código. | só registro (B144b) |
+| 6 — Quem aprova o pedido? | **O administrador do Compras** (ou do sistema), como está (régua da Etapa 320, D-320). Sem código. | só registro (B144b) |
+
+A tabela "Respostas de 12/12/2026" acima dizia que as perguntas 2 e 6 "**não** foram respondidas" — valia até 14/12/2026.
+
 ### Regras novas
 
 - **RN-PC.13b (reaprovação):** pedido `aprovado` que é salvo com mudança de **valor total**, **quantidade** de algum item (ou item
@@ -277,7 +296,8 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
     do material agora) e `unidade_difere` (régua por classe: KG → kg; M/MT/MTS/METRO/METROS → m; o resto → pç), sem preço.
   - [x] (`3a4e0e3b`) RN-338.05 — a linha do pedido no recebimento mostra *"Comprado em kg (350 kg) — o estoque conta em PC: confira a
     quantidade em PC antes de salvar."* (pç/m com peso: *"(12 pç, 480,5 kg)"*); não bloqueia, não converte.
-  - [ ] **Conversão** no recebimento — fora de propósito: depende da resposta da D-330 (pelo peso? por fator do cadastro?).
+  - [x] **Conversão** no recebimento — feita na Etapa 349 (abaixo). Esta linha dizia "fora de propósito: depende da resposta da D-330
+    (pelo peso? por fator do cadastro?)"; a resposta veio em 14/12/2026: pelo peso.
   - [x] Cotação e importação de planilha com unidade de compra — feito na Etapa 339 (abaixo). Esta linha dizia "fora: a outra metade da
     D-330, também sem resposta"; o caminho reversível foi seguido sem a resposta (B143).
   Plano: `docs/superpowers/plans/2026-12-12-compras-etapa338-aviso-de-unidade-no-recebimento.md`.
@@ -291,6 +311,21 @@ documento antigo: no item novo o peso é obrigatório (decisão do Compras, 12/1
   - [ ] Unidade de compra e peso **na cotação** (colunas em `itens_cotacao`, tela e comparativo) — descartado na B143 (maior; reversível depois).
   - [ ] Coluna de peso/unidade na **planilha** — fora: não há coluna combinada (D-339).
   Plano: `docs/superpowers/plans/2026-12-12-compras-etapa339-unidade-de-compra-na-cotacao-e-planilha.md`.
+  **Conversão pelo peso e aviso de par/caixa/litro — Etapa 349 (14/12/2026, B144, D-330 e D-338 respondidas):**
+  **Correção:** o RN-PC.19 acima diz "Não cobre: conversão no recebimento" e a 338 "não converte" — **valia até a 348 e deixou de valer**.
+  - [x] (`13340f2a`) RN-349.01 — só UN, UND, UNID, UNIDADE(S), PC, PÇ, PCS, PÇS, PEÇA(S), PECA(S) contam como peça; PAR, CX, L e o resto da
+    família pç comprados em pç avisam. A unidade sugerida (tela, cotação, planilha) não muda.
+  - [x] (`13340f2a`) RN-349.02 — `conversaoPeloPeso` (uma função): kg por unidade de compra (1 em kg; peso total ÷ quantidade em pç/m) ÷ kg
+    por unidade do estoque (1 em KG; *Peso Unitário* do cadastro); faltou um dos dois → sem conversão (só o aviso).
+  - [x] (`13340f2a`) RN-349.03/04 — na linha com conversão, o recebimento enxerga o saldo na unidade do estoque (peça para cima ao inteiro):
+    sugestão, esperada, excedente e rateio; o preço herdado vira por unidade do estoque; a -aux devolve `conversao` e continua sem preço.
+  - [x] (`13340f2a`) RN-349.05 — a entrada física baixa na linha do pedido a quantidade ÷ fator (o pedido conta na unidade de compra e fecha);
+    o estorno desconta igual.
+  - [x] (`55fcede0`) RN-349.06 — a tela: o campo nasce no convertido, editável; o aviso diz a conta (*"a quantidade sugerida foi convertida
+    pelo peso (7 kg por PC no cadastro do material)"*); sem conversão, o aviso da 338.
+  - [ ] Fator lido na hora (mudar o peso do cadastro entre a entrada e o estorno muda o desconto) e recebimento aberto antes da 349 com a
+    esperada antiga — limites declarados (B144), não pendências.
+  Plano: `docs/superpowers/plans/2026-12-14-compras-etapa349-conversao-sugerida-e-aviso-de-unidade.md`.
 - **RN-PC.20 (departamentos):** a lista de departamentos é a de `setores_requisicao_almoxarifado` (já nasce com os módulos do sistema e
   setores de fábrica). Uma tela **Compras → Departamentos** cadastra, renomeia e desativa departamentos extras; os ligados a um módulo
   não são apagados nem renomeados. Cadastro no Compras pela regra "cadastro é do Compras".

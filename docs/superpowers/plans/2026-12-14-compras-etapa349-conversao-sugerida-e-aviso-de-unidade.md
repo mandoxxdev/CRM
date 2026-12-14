@@ -105,3 +105,88 @@ Sem conversão: a literal da 338, igual.
   conferir/fiscal (comparam contagem × esperada, ambas no estoque) → processar (baixa ÷ fator; fechamento SQL na unidade de compra) →
   estorno (÷ fator; reabre). Nenhum passo recusa o que o anterior aceitou. Ponto anotado: o recebimento **já aberto** antes do deploy numa
   linha convertida tem a esperada antiga (na unidade de compra) — a conferência compararia a contagem com ela (letra C).
+
+## Estado (14/12/2026)
+
+1. [x] (`13340f2a`) `tronco` — regra: `UNIDADES_DE_PECA`, `ehUnidadeDePeca`, `unidadeDeCompraDifereDoEstoque` com a lista, `conversaoPeloPeso`,
+   `quantidadeNoEstoque`, `quantidadeNaCompra` em `server/services/compras/unidadeDeCompra.js`.
+2. [x] (`13340f2a`) `tronco` — servidor: `carregarItensPedidoCompra` lê `m.peso_unitario`; `conversaoDaLinhaDoPedido`/`conversaoDaLinhaPorId`;
+   `saldoDasLinhasDoPedido` converte saldo e preço; a -aux devolve `conversao` e o saldo convertido; entrada física e estorno dividem pelo
+   fator. Teste `recebimentoConversaoPeloPeso.api.test.js` **7/7** (vermelho antes: 1/7 — o (349f) mostrou o 400 de excedente da barra em
+   KG, a consequência medida na Fase 0). `recebimentoAvisoDeUnidade`: 338a (saldo 350 → 234, a fixture tem 1,5 kg/PC) e 338c (PAR em pç
+   false → true) afirmavam o comportamento antigo e foram atualizados com o motivo no próprio teste.
+3. [x] (`55fcede0`) `tronco` — tela: `conversao` mapeada; `avisoDeUnidadeDaLinha` monta a conta. Teste `RecebimentosConversaoSugerida.test.js`
+   **2/2** (vermelho antes: (349-a), o aviso sem a conta; o (349-b) já passava antes porque o campo nasce no saldo que o servidor manda —
+   ele guarda o payload, e a sabotagem C4 provou que cai).
+4. [x] Integração: (349e) e (349f) cruzam `POST /compras/pedidos` → -aux → `POST /recebimentos` → conferir → workflow → fiscal → processar →
+   `POST /movimentacoes/:id/cancelar`, tudo pelas rotas reais. A tela é testada contra o contrato (mock só na fronteira HTTP).
+5. [x] Fechamento (docs) — ver o commit de fechamento.
+
+**Divergências do plano:** nenhuma de regra. A medição da Fase 0 mudou o tamanho: a estimativa previa "tela + rota" (1h30 + 30min); a
+conversão teve de valer no saldo e nas duas escritas da linha do pedido (entrada e estorno), porque só o campo daria um salvar recusado
+(medido no teste vermelho). O preço herdado também foi convertido (achado da leitura: R$/kg virava R$/peça no custo médio).
+
+## Controles positivos (cópia + md5; restaurados por cópia, md5 conferido igual ao pós-conserto)
+
+Servidor (`recebimentoConversaoPeloPeso`), md5 pós-conserto `14909e18…` (`unidadeDeCompra.js`) e `20118da7…` (`receiptService.js`) — 9
+sabotagens, **9 caíram**: S1 toda a família pç conta como peça → 349a/b/c/f; S2 ignora o peso do cadastro → 349b/c/d/e; S3 sem arredondar a
+peça → 349d; S4 entrada física sem conversão → 349e/f; S5 estorno sem conversão → 349e; S6 saldo sem conversão → 349c/d/e/f; S7 preço sem
+conversão → 349e; S8 a -aux com o saldo da linha → 349c/d/e/f; S9 sem o campo `conversao` → 349c.
+Tela (`RecebimentosConversaoSugerida` + `RecebimentosAvisoUnidade`), md5 pós-conserto `f1f55777…` — 5 sabotagens, **5 caíram**: C1 sem mapear
+`conversao` → 349-a; C2 sem a parte do cadastro → 349-a; C3 sem a parte do pedido → 349-a; C4 o `POST` leva `conversao` → 349-b; C5 nunca
+monta a conta → 349-a.
+
+## Revisão adversarial (Fase 5, própria)
+
+Cenários procurados e o resultado: (1) duas linhas do mesmo material, uma convertida e outra não — o saldo por material soma as duas já na
+unidade do estoque (cada linha converte a sua) — sem defeito; (2) ruído de ponto flutuante no saldo de peça (349,99999999 kg recebidos) — a
+folga de 1e-6 no arredondamento para cima dá 0, não 1 — sem defeito; (3) a outra porta que escreve na linha do pedido — só as duas
+(`grep "UPDATE itens_pedido_compra"`: entrada e estorno), ambas convertidas; (4) quem mais lê o saldo das linhas — só o `POST` e a -aux;
+(5) o fechamento SQL e o `?pendentes=1` seguem na unidade de compra, coerentes com a baixa ÷ fator (349e prova o `recebido`). Achados reais: 0.
+Pontos anotados como limite (B144): recebimento aberto antes da 349, fator lido na hora, duas linhas do mesmo material em unidades de compra
+diferentes no fechamento SQL (dívida da 330).
+
+## Próxima tarefa detalhada — Etapa 350: colunas opcionais de unidade de compra e peso na planilha de importação (D-339, item 3 da estimativa de 14/12)
+
+Escolhida pelo item 3 da estimativa `estimativa_2026-12-14_respostas-das-perguntas-abertas` (1h, "servidor"). Resposta do André (14/12):
+só a **planilha** ganha as colunas, **opcionais**; a cotação continua com a unidade sugerida (B143).
+
+- **Medido (14/12/2026):** `importarPedidos` (`server/services/compras/pedidoCompraService.js:~1697`) lê cada linha por listas de chaves
+  sem caixa (`CHAVES_CODIGO`, `CHAVES_QUANTIDADE`, `CHAVES_VALOR`, `CHAVES_IPI :1543`, `CHAVES_OS_DO_ITEM :1556`…), devolve `ignorados`
+  (linha recusada) e `avisos` (campo não reconhecido, linha aceita — o molde de `AVISO_IPI_NAO_RECONHECIDO`) e chama `criarPedido(…, {
+  sugerirUnidadeDeCompra: true })` (B143): sem `unidade_compra` no item, a linha nasce com a sugerida e, em pç/m, sem peso.
+- **Caminho reversível sugerido:** `CHAVES_UNIDADE_COMPRA` (`unidade de compra`, `unidade_compra`, `un compra`) e `CHAVES_PESO_TOTAL`
+  (`peso`, `peso total`, `peso_total`, `peso (kg)`); valor reconhecido (`normalizarUnidadeDeCompra` → kg/pc/m; peso > 0 com
+  `numeroDaPlanilha`) vai no item; não reconhecido → **aviso** (linha aceita, unidade sugerida), nunca `ignorados`. Unidade vinda da planilha
+  em pç/m **sem** peso: a isenção da 339 vale só para a sugerida (`aplicarUnidadeDeCompra` recusaria) — decidir: tratar como sugerida (aviso
+  "sem peso") em vez de derrubar o lote. Coluna ausente = comportamento da 339.
+- **Pontos de atenção:** (1) a isenção `sugerida` está em `aplicarUnidadeDeCompra` (`unidadeDeCompra.js`) por linha — a unidade vinda da
+  planilha **não** é sugerida e exigiria o peso (400 derruba o pedido inteiro do grupo); (2) `comprasPedidoImportar` (13 cenários) e
+  `comprasPedidoUnidadeSugerida` (339b) afirmam as linhas — acrescentar, sem afrouxar; (3) o modelo/exportação da planilha (`Exportar
+  Excel`) pode ganhar as colunas para a ida e volta — medir se a tela exporta; (4) a conversão da 349 passa a valer para o importado com
+  peso (um pedido importado em kg de material em PC com peso no cadastro já chega convertido no recebimento).
+- **Já pronto, não reabrir:** a unidade de compra no pedido (330), o aviso (338), a sugerida na cotação/planilha (339), a conversão pelo peso
+  e a lista de peça (349).
+
+## Testes medidos (14/12/2026)
+
+- `recebimentoConversaoPeloPeso` **7/7**; `RecebimentosConversaoSugerida` **2/2**.
+- Vizinhos do servidor, um a um (todos saída 0 depois da correção do 338): recebimentoAvisoDeUnidade 6/6, pedidosCompraSaldoAux 8,
+  comprasPedidoUnidadeDeCompra 10, recebimentoContraPedidoIntegracao 5, comprasPedidoIntegracao 7, pedidoReabreIntegracao 10,
+  comprasCotacaoPedidoIntegracao 3, comprasPedidoImportar 13, comprasPedidoUnidadeSugerida 5/5 (339a-e). Vizinhos da tela: `Recebimentos*`
+  8 arquivos, **68/68**.
+- `npm run test:api`: **758/760 arquivos OK**; os 2 que falham são `propostaBilingueTemplate` (BI-T01) e `propostaPdfExigeLogin` (rotas /api
+  abertas divergem da lista), de Propostas, já falhando antes desta etapa (não tocados).
+- `npm run test:almoxarifado`: **44/44**.
+- Jest do client completo (`--maxWorkers=2`): **NÃO VERIFICADO** — o processo foi parado pelo Claude Code por falta de memória na máquina
+  (não é falha do teste; não relançado por instrução). Os arquivos de Recebimentos (os que a etapa toca) passaram: 8 arquivos, 68/68.
+- Build (`CI=true npx react-scripts build`): **NÃO VERIFICADO** — não rodado depois de a máquina parar o Jest por memória. Rodar antes do
+  deploy: `cd client && CI=true npx react-scripts build`.
+- **Não rodados:** validation/safealter/sqlite — nada do schema mudou (só um alias num `SELECT`).
+
+## Retro em 4 números
+
+- Rodadas de correção até verde: 1 (o código entrou verde contra os testes escritos antes; o 338 precisou de 2 expectativas novas).
+- Achados da revisão própria: 0 reais; 1 decisão de escopo vinda da medição (a conversão no saldo e nas escritas, não só no campo).
+- Paralelismo: 0 galhos (instrução: sem subagentes).
+- Defeito que escapou: preencher na etapa seguinte. (Da 348: nenhum achado nesta etapa.)

@@ -5,7 +5,13 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-12 — Etapa 339 concluída:** o pedido **gerado da cotação** e o **importado de planilha** nascem
+> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 349 concluída (itens 1 e 2 da estimativa de 14/12, respostas do André):** no
+> **recebimento pelo pedido**, o item comprado numa unidade diferente da do estoque já vem com a quantidade **convertida pelo peso** no campo
+> (chapa em PC comprada em 350 kg, com 7 kg/PC no cadastro → **50**; barra em KG comprada em 12 pç com 480,5 kg → **480,5**), editável, e o
+> aviso diz de onde veio a conta; o pedido baixa na unidade em que foi comprado e fecha quando chega o convertido. Material em **par, caixa,
+> litro** etc. comprado em pç passa a avisar (B144). Próximo: item 3 da estimativa de 14/12 (colunas opcionais de unidade de compra e peso
+> na planilha de importação, D-339, Etapa 350). Antes: **2026-12-12 — Etapa 339 concluída:** o pedido **gerado da cotação** e o **importado de planilha** nascem
+
 > com a **unidade de compra** sugerida pela unidade do material (KG → kg, M → m, o resto → pç); em pç ou m o peso fica vazio e é pedido ao
 > salvar pela tela (B143). Não resta pendência do Compras fora do que espera resposta (D-330 conversão, D-338, D-339 e o nº de série/controle,
 > linha 9 do mapa). Antes: **2026-12-12 — Etapa 338 concluída:** no **recebimento pelo pedido**, a linha do item comprado numa unidade
@@ -1292,6 +1298,39 @@
   para *Linhas ignoradas*; (c) **deixar como estava** — o pedido escapava da regra do peso para sempre; (d) um **campo no envio** do pedido
   ("sugerir") — qualquer chamador pularia a regra do peso. **Reversível:** tirar o `{ sugerirUnidadeDeCompra: true }` das duas chamadas
   (`gerarPedidoDaCotacao` e `importarPedidos`) volta ao comportamento da 338. `f00378a6`.
+- **B144 — 14/12/2026 (Etapa 349): D-330 e D-338 respondidas pelo André (14/12/2026), caminho reversível — o que foi escolhido.** Pedido
+  dele: *"vamos responder por nós mesmos. Faça de um jeito que a gente consiga entregar e que, se precisar mudar, fique fácil."*
+  (1) **D-338 — quem conta como peça é uma lista:** UN, UND, UNID, UNIDADE, UNIDADES, PC, PÇ, PCS, PÇS, PECA, PEÇA, PECAS, PEÇAS (sem caixa,
+  aparadas). Unidade de estoque fora dela (PAR, CX, L, G, M², JG, BR, ROLO, SACO…) comprada em **pç** passa a **avisar** no recebimento. A
+  unidade **sugerida** no pedido (tela, cotação e planilha) não muda: PAR e CX continuam sugeridos em pç. Medido antes no banco local: UN
+  17, PC 9, PAR 1, KG 1. **Descartado:** tirar PAR/CX da família pç (mudaria a sugestão da cotação e da planilha, B143, sem ninguém pedir).
+  (2) **D-330 — converte pelo peso, numa função só** (`conversaoPeloPeso`, `server/services/compras/unidadeDeCompra.js`): quilos por unidade
+  de compra (1 em kg; peso total ÷ quantidade em pç/m) ÷ quilos por unidade do estoque (1 em KG; o **Peso Unitário (kg)** do cadastro do
+  material). Faltou um dos dois → **não converte**, fica só o aviso da 338. Ex.: PC comprado em 350 kg com 7 kg/PC → 50; KG comprado em 12 pç
+  com 480,5 kg → 480,5; PAR comprado em 10 pç com 5 kg e 1 kg/PAR → 5. **Descartado:** um fator gravado no cadastro (outro campo para o
+  Compras preencher — o material tem *fator de conversão* sem uso) e o peso unitário copiado na linha do pedido (o André disse "o peso do
+  cadastro").
+  (3) **A conversão vale para o saldo, não só para o campo.** Medido na Fase 0: o saldo do pedido no recebimento misturava a quantidade
+  comprada (kg) com a recebida (peças); só sugerir no campo faria o **salvar recusar** a barra em KG (480,5 contra um saldo de 12 — o teste
+  vermelho mostrou o 400 de excedente) e o pedido da chapa em kg **nunca fechar**. Por isso, na linha com conversão, o recebimento enxerga o
+  saldo na unidade do estoque (é dele que saem a sugestão, a esperada, a barreira de excedente e o rateio) e a entrada física **baixa no
+  pedido a quantidade ÷ fator** (50 PC → 350 kg); o estorno desconta do mesmo jeito. O pedido continua contando na unidade em que foi
+  comprado, e o fechamento automático, as listas de pendentes e a tela do Compras não mudaram. **Descartado:** (a) só preencher o campo; (b)
+  gravar a linha do pedido na unidade do estoque (mudaria o fechamento, as listas e a tela do Compras).
+  (4) **Peça arredonda para cima** ao inteiro: 350 kg a 7,3 kg/PC = 47,95 → 48 (recebidos os 48, o pedido baixa 350,4 kg e fecha). Outras
+  unidades: 6 casas. **Descartado:** o mais próximo (sobra de menos de meia peça deixaria o pedido aberto com nada a receber).
+  (5) **O preço** herdado do pedido vira por unidade do estoque (R$ 10/kg com 7 kg/PC → R$ 70/PC; o total é o mesmo). A rota de itens do
+  recebimento continua sem preço.
+  (6) **Nada é gravado sem a pessoa ver:** a sugestão só preenche o campo, editável, e o aviso diz a conta (*"a quantidade sugerida foi
+  convertida pelo peso (7 kg por PC no cadastro do material)"*). **Reversível:** `conversaoPeloPeso` devolvendo sempre `null` volta ao
+  comportamento da 338 (só o aviso); `ehUnidadeDePeca` devolvendo `true` para toda a família pç volta a régua da 338. `13340f2a`, `55fcede0`.
+  **Limites (D):** o fator é lido na hora — mudar o peso do cadastro entre a entrada e o estorno faz o estorno descontar um pouco diferente;
+  um **recebimento já aberto antes desta etapa** numa linha convertida guarda a quantidade esperada antiga (na unidade de compra) e a
+  conferência compara a contagem com ela — feche ou recrie esses documentos antes; um material com duas linhas do mesmo pedido em unidades
+  de compra diferentes continua somando as duas no fechamento do pedido (dívida da 330).
+- **B144b — 14/12/2026: perguntas 2 e 6 da spec `pedido-de-compra-melhorias` respondidas pelo André, sem código.** Pergunta 2 (o
+  Almoxarifado separa fisicamente na chegada?): **não — a separação continua lógica** (reserva por destino), como está. Pergunta 6 (quem
+  aprova o pedido?): **o administrador do Compras** (ou do sistema), como está (B127, D-320). Registrado na spec.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1329,7 +1368,7 @@
 
 - **D-320** — Para o Compras (Etapa 320, B127): **quem aprova** o pedido de compra? Hoje é o administrador do Compras (a marca no cadastro
   do usuário) ou do sistema. E, depois de aprovado, **editar** o pedido (preço, quantidade, fornecedor) deve devolvê-lo para nova
-  aprovação? Hoje não devolve: o pedido continua aprovado. **Respondida em 12/12/2026 (Compras, pergunta 7): devolve, quando muda valor, quantidade ou fornecedor — feito na Etapa 329 (B133); "Hoje não devolve" valia até a 328.** Quem aprova segue sem resposta. Também não é obrigatório passar pela aprovação antes de *Enviado*.
+  aprovação? Hoje não devolve: o pedido continua aprovado. **Respondida em 12/12/2026 (Compras, pergunta 7): devolve, quando muda valor, quantidade ou fornecedor — feito na Etapa 329 (B133); "Hoje não devolve" valia até a 328.** Quem aprova seguia sem resposta até 14/12/2026: **respondida pelo André (14/12/2026): o administrador do Compras (ou do sistema), como está** (B144b). Também não é obrigatório passar pela aprovação antes de *Enviado*.
 
 - **D-323** — Para o Compras (Etapa 323, B130): o pedido diz *"IPI — sugerir alíquota do cadastro fiscal, com ajuste autorizado"*. **Quem**
   pode trocar o IPI sugerido no item? Hoje qualquer comprador que edita o pedido troca, como antes. Se for só um perfil (ou com motivo),
@@ -1348,10 +1387,12 @@
   **Desde a Etapa 338 (B142)** a linha do recebimento **avisa** quando a unidade de compra é diferente da do estoque, com a unidade e o peso
   da compra — a pergunta da conversão continua aberta (o aviso não converte). **Desde a Etapa 339 (B143)** o pedido gerado de cotação e o
   importado de planilha nascem com a unidade de compra **sugerida** e exigem o peso ao salvar pela tela (a segunda pergunta, respondida
-  pelo caminho reversível — se o Compras quiser outra coisa, ver B143).
+  pelo caminho reversível — se o Compras quiser outra coisa, ver B143). **Respondida pelo André em 14/12/2026 (caminho reversível, B144):
+  converte pelo peso** (peso total do pedido e peso unitário do cadastro), como sugestão editável; sem peso, só o aviso — feito na Etapa 349.
 - **D-338** — Para o Almoxarifado (Etapa 338, B142): material contado em **par, caixa, litro, rolo** etc. e comprado em **pç** — "1 pç" é
   "1 par/1 caixa"? Hoje o aviso trata pç como "uma unidade do estoque" e não avisa nesses casos; se não for, o aviso precisa de uma régua
-  por unidade.
+  por unidade. **Respondida pelo André em 14/12/2026 (caminho reversível, B144): avisa** — só UN, UND, UNID, PC, PÇ, PCS, PEÇA (e plurais)
+  contam como peça; feito na Etapa 349 ("Hoje o aviso trata pç…" valia até a 348).
 - **D-339** — Para o Compras (Etapa 339, B143): a **planilha** de importação deve ganhar colunas de **unidade de compra** e **peso**? Hoje
   ela não tem: cada linha nasce com a unidade sugerida pela unidade do material e, em pç ou m, sem peso (o peso é pedido ao salvar o pedido
   pela tela). E a **cotação** deve ter unidade de compra e peso próprios (o fornecedor cota por kg e o pedido sairia por peça)? Hoje não tem.
@@ -1509,6 +1550,68 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+## Etapa 349 — O recebimento sugere a quantidade convertida pelo peso e avisa par, caixa e litro comprados em pç (2026-12-14)
+
+**Em uma frase.** Desde a Etapa 338 o recebimento **avisava** que a chapa contada em peças tinha sido comprada em quilos, mas deixava a
+conta para quem recebe — e, quando a pessoa digitava a quantidade certa em quilos para uma barra comprada em peças, o sistema recusava por
+"passar do saldo do pedido". Agora a linha já vem com a quantidade **convertida pelo peso**, o aviso diz de onde veio a conta, o salvar
+aceita e o pedido de compra fecha quando chega tudo. E o item contado em **par, caixa, litro** (e outras unidades que não são peça)
+comprado em pç passa a avisar.
+
+### O que há de novo (visível para o usuário)
+- **Almoxarifado → Recebimentos → Novo Recebimento → Por Pedido de Compra:** na linha do item comprado em outra unidade, o campo de
+  quantidade já vem com a conta feita (ex.: **50** para a chapa em PC comprada em 350 kg com 7 kg por peça no cadastro), e o aviso laranja
+  diz: *"Comprado em kg (350 kg) — o estoque conta em PC: a quantidade sugerida foi convertida pelo peso (7 kg por PC no cadastro do
+  material). Confira antes de salvar."*. O número pode ser trocado antes de salvar.
+- Material em **PAR, CX, L** e outras unidades que não são peça, comprado em **pç**, passa a mostrar o aviso de unidade.
+- Sem peso para converter (cadastro sem *Peso Unitário* ou item sem peso), o aviso é o de antes e o campo continua o saldo do pedido.
+
+### Por baixo do capô
+- A conta mora num lugar só: quilos por unidade de compra ÷ quilos por unidade do estoque (B144).
+- O pedido continua contando na unidade em que foi comprado: entraram 50 peças de 7 kg → o pedido registra 350 kg recebidos e fecha. O
+  estorno da entrada desconta os 350 kg e o pedido reabre.
+- O preço que o recebimento herda do pedido vira por unidade do estoque (R$ 10/kg → R$ 70/peça).
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| Chapa em PC comprada em 350 kg: o campo vinha com **350** e o aviso mandava conferir | O campo vem com **50** (7 kg/PC no cadastro) e o aviso diz a conta |
+| Barra em KG comprada em 12 pç / 480,5 kg: digitar 480,5 era recusado (*"maior que o saldo do pedido (12)"*) | O campo vem com **480,5** e o salvar aceita |
+| Entraram 50 peças da chapa: o pedido ficava com 300 "kg" a receber, para sempre | O pedido registra 350 kg recebidos e fecha |
+| Luva em PAR comprada em pç: sem aviso | Avisa (e converte se houver peso no pedido e no cadastro) |
+| — | Sem peso, nada muda: só o aviso da 338 |
+
+### As regras, com o cenário exato
+- **Chapa (estoque PC, Peso Unitário 7 kg) comprada em 350 kg** → campo **50**; aviso *"Comprado em kg (350 kg) — o estoque conta em PC: a
+  quantidade sugerida foi convertida pelo peso (7 kg por PC no cadastro do material). Confira antes de salvar."*. Digitar **51** e salvar →
+  *"Quantidade recebida (51) maior que o saldo do pedido (50) para o material ⟨código⟩ — a autorização de excedente é de Compras ou do
+  Administrador"*. Com **50** → registra; processada a nota, o pedido fica *Recebido*.
+- **Barra (estoque KG) comprada em 12 pç com 480,5 kg** → campo **480,5**; aviso *"Comprado em pç (12 pç, 480,5 kg) — o estoque conta em KG:
+  a quantidade sugerida foi convertida pelo peso (480,5 kg no pedido). Confira antes de salvar."*. Recebendo 120,125 kg, o pedido baixa 3 pç
+  e a linha seguinte sugere 360,375.
+- **Luva (estoque PAR, 1 kg por par) comprada em 10 pç com 5 kg** → campo **5**; aviso *"… a quantidade sugerida foi convertida pelo peso (5
+  kg no pedido, 1 kg por PAR no cadastro do material). Confira antes de salvar."*.
+- **Peça arredonda para cima:** 350 kg a 7,3 kg/PC → **48**.
+- **Chapa sem Peso Unitário no cadastro, comprada em 70 kg** → campo **70** e o aviso de antes: *"Comprado em kg (70 kg) — o estoque conta em
+  PC: confira a quantidade em PC antes de salvar."*.
+- **Parafuso em UN comprado em pç** → sem aviso, sem conversão (UN, UND, PC, PÇ, PCS, PEÇA contam como peça).
+
+### Roteiro de teste manual (clicável)
+1. **Compras → Materiais**: um material em **PC** com *Peso Unitário (kg)* **7**; outro em **KG**; outro em **PAR**.
+2. **Compras → Pedidos → Novo**: o PC com *Unidade de compra* **kg**, quantidade **350**; o KG em **pç**, quantidade **12**, *Peso total*
+   **480,5**; o PAR em **pç** com peso. Salve e aprove.
+3. **Almoxarifado → Recebimentos** (`/almoxarifado/recebimentos`) → **Novo Recebimento** → *Forma de recebimento*: **Por Pedido de
+   Compra** → escolha o pedido.
+4. Confira: PC com **50** e o aviso com *7 kg por PC no cadastro do material*; KG com **480,5** e *480,5 kg no pedido*; PAR com o aviso.
+5. Troque o 50 por 51 e clique em **Registrar Recebimento**: recusa de excedente. Volte para 50 e registre.
+6. Leve o recebimento até **Processar**: o estoque do PC sobe 50 e, em **Compras → Pedidos**, o pedido fica *Recebido*.
+
+### O que a etapa NÃO cobre
+- Sem *Peso Unitário* no cadastro (ou sem peso no item em pç/m), não há conversão: só o aviso (decisão do André).
+- O recebimento **por nota fiscal**, sem pedido, não converte (não há unidade de compra).
+- Recebimento criado **antes** desta etapa numa linha convertida guarda a esperada antiga (B144, limites).
+- A planilha de importação ainda não tem colunas de unidade de compra e peso (D-339, próxima etapa).
 
 
 ## Etapa 339 — O pedido gerado da cotação e o importado de planilha nascem com a unidade de compra (2026-12-12)
