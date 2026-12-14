@@ -1,0 +1,11 @@
+*Concluído — contas e OS vencidas, histórico do inventário, setores e configuração*
+_14/12/2026_
+
+1. Contas a pagar e a receber marcam as vencidas — estimado 45min · realizado 45min
+2. OS cancelada sai das vencidas — estimado 30min · realizado 30min
+3. Gestor consulta o histórico do inventário — estimado 45min · realizado 30min
+4. Setores de requisição sem a contagem para quem não administra — estimado 30min · realizado 30min
+5. Mesma regra de quem configura cada módulo na tela e na conferência do sistema — estimado 30min · realizado 30min
+
+*Total: estimado 3h · realizado 2h45*
+_No Financeiro, o filtro "Pendente" passa a trazer só as contas ainda dentro do prazo; as atrasadas ficam em "Vencido". Na lista de Ordens de Serviço, também a OS concluída ou encerrada sai das vencidas. O gestor abre o histórico pelo botão "Histórico" da tela de Conferência._
