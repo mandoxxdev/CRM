@@ -29,7 +29,7 @@ import api from '../../services/api';
 import { useAlmoxPermissoes } from '../../hooks/useAlmoxPermissoes';
 import { useCategoriasMaterial } from '../../hooks/useCategoriasMaterial';
 import { ROTAS_COMPRAS } from '../almoxarifado/rotasCadastroMaterial';
-import { FiltrosMateriais, TabelaMateriais, estaInativo, paramsDaBusca, estaACompletar } from '../almoxarifado/TabelaMateriais';
+import { FiltrosMateriais, TabelaMateriais, estaInativo, paramsDaBusca, estaACompletar, filtrarPorStatus } from '../almoxarifado/TabelaMateriais';
 import '../almoxarifado/Almoxarifado.css';
 
 // Etapa 193 (RN-193.03): quem cadastra é SÓ o administrador do módulo Compras (cadastro de usuário) e os administradores do
@@ -186,7 +186,7 @@ const MateriaisCompras = () => {
             onLimpar={() => { setSearch(''); setCategoria(''); setFamiliaFilter(''); setStatusFilter(''); setACompletar(false); }}
           />
           <TabelaMateriais
-            materiais={materiais}
+            materiais={filtrarPorStatus(materiais, statusFilter)}
             loading={carregando}
             mostrarCadastroACompletar
             renderAcoes={(m) => (

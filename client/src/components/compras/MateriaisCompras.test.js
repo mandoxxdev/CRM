@@ -288,7 +288,7 @@ describe('Compras → Materiais — Inativar e Reativar (RN-193.04)', () => {
   const filtrarInativos = async () => {
     const select = container.querySelector('[data-testid="filtro-situacao"]');
     expect([...select.options].map((o) => [o.value, o.textContent])).toEqual(
-      [['', 'Todos status'], ['ok', 'OK'], ['critico', 'Crítico'], ['zerado', 'Zerado'], ['inativo', 'Inativos']]);
+      [['', 'Todos status'], ['ok', 'OK'], ['baixo', 'Baixo'], ['critico', 'Crítico'], ['zerado', 'Zerado'], ['inativo', 'Inativos']]); // Etapa 355: + Baixo
     preencher(select, 'inativo');
     await esperar();
   };
@@ -608,5 +608,28 @@ describe('Compras → Materiais — anexos do material (Etapa 310, RN-AM.01 a 04
     expect(secao().querySelector('[data-testid="anexo-baixar-5"]')).not.toBeNull();
     expect(secao().querySelector('[data-testid="anexo-enviar"]')).toBeNull();
     expect(secao().querySelector('[data-testid="anexo-remover-5"]')).toBeNull();
+  });
+});
+
+// Etapa 355 (b), C398 (RN-355.04/05): a mesma lista do Almoxarifado — o filtro Baixo filtra na tela, pela régua do selo, sem mandar status.
+describe('Compras → Materiais — o filtro Baixo (Etapa 355)', () => {
+  const BAIXO = { ...MATERIAL, id: 31, codigo: 'VLV-BX', nome: 'Valvula baixa', quantidade_atual: 15, quantidade_minima: 10 };
+  const OK = { ...MATERIAL, id: 32, codigo: 'VLV-OK', nome: 'Valvula ok', quantidade_atual: 50, quantidade_minima: 10 };
+  beforeEach(() => {
+    const base = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => (url === '/compras/materiais/cadastro' && !cfg?.params?.a_completar
+      ? Promise.resolve({ data: [OK, BAIXO] })
+      : base(url, cfg)));
+  });
+
+  test('escolher Baixo mostra só a linha Baixo e não manda status ao servidor', async () => {
+    await renderizar('/compras/materiais');
+    expect(container.querySelector('[data-testid="inativar-material-32"]')).not.toBeNull();
+    preencher(container.querySelector('[data-testid="filtro-situacao"]'), 'baixo');
+    await esperar();
+    expect(container.querySelector('[data-testid="inativar-material-31"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="inativar-material-32"]')).toBeNull();
+    const chamadas = api.get.mock.calls.filter(([u, cfg]) => u === '/compras/materiais/cadastro' && !cfg?.params?.a_completar);
+    expect(chamadas[chamadas.length - 1][1]?.params?.status).toBeUndefined();
   });
 });

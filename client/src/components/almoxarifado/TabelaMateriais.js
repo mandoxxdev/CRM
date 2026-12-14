@@ -23,13 +23,22 @@ import './Almoxarifado.css';
 // Etapa 113 (RN-08): `ativo` 0 ou NULL e inativo (a regua do servidor); ausente na linha = ativo.
 export const estaInativo = (m) => m.ativo === 0 || m.ativo === null;
 
+// Etapa 355 (RN-355.04, B1767; C398): a régua do selo é também a do filtro "Status" — `situacao` é o valor do filtro. Uma função só: o
+// filtro ia ao servidor, que tinha outra régua ("OK" pegava o "Baixo"; "Crítico" pegava o zerado com mínimo).
 export const getStatus = (m) => {
-  if (estaInativo(m)) return { label: 'Inativo', cls: 'zerado' };
-  if (m.quantidade_atual === 0) return { label: 'Zerado', cls: 'zerado' };
-  if (m.quantidade_minima > 0 && m.quantidade_atual <= m.quantidade_minima) return { label: 'Crítico', cls: 'critico' };
-  if (m.quantidade_minima > 0 && m.quantidade_atual <= m.quantidade_minima * 1.5) return { label: 'Baixo', cls: 'baixo' };
-  return { label: 'OK', cls: 'ok' };
+  if (estaInativo(m)) return { label: 'Inativo', cls: 'zerado', situacao: 'inativo' };
+  if (m.quantidade_atual === 0) return { label: 'Zerado', cls: 'zerado', situacao: 'zerado' };
+  if (m.quantidade_minima > 0 && m.quantidade_atual <= m.quantidade_minima) return { label: 'Crítico', cls: 'critico', situacao: 'critico' };
+  if (m.quantidade_minima > 0 && m.quantidade_atual <= m.quantidade_minima * 1.5) return { label: 'Baixo', cls: 'baixo', situacao: 'baixo' };
+  return { label: 'OK', cls: 'ok', situacao: 'ok' };
 };
+
+// Etapa 355 (RN-355.04/05): OK, Baixo, Crítico e Zerado filtram NA TELA, pela situação do selo; "Inativos" vai ao servidor (os inativos só vêm
+// com `status=inativo`) e não filtra aqui. Vazio = todos.
+export const statusParaOServidor = (statusFilter) => (statusFilter === 'inativo' ? 'inativo' : undefined);
+export const filtrarPorStatus = (materiais, statusFilter) => (!statusFilter || statusFilter === 'inativo'
+  ? materiais
+  : materiais.filter((m) => getStatus(m).situacao === statusFilter));
 
 // Etapa 223 (RN-223.08, B1482; Fase 2 I1): o numero e a regua da aprovacao, que tira o ja bloqueado no material — a dica diz isso e
 // aponta o extrato (que mostra os dois cartoes). Campo ausente, nulo ou nao numerico = nada na tela.
@@ -74,7 +83,8 @@ export function paramsDaBusca({ search, categoria, familiaFilter, statusFilter }
       params.familia_id = familiaFilter;
     }
   }
-  if (statusFilter) params.status = statusFilter;
+  const status = statusParaOServidor(statusFilter); // Etapa 355 (RN-355.05): só "Inativos" vai ao servidor
+  if (status) params.status = status;
   return params;
 }
 
@@ -120,6 +130,7 @@ export function FiltrosMateriais({
         data-testid="filtro-situacao" aria-label="Status">
         <option value="">Todos status</option>
         <option value="ok">OK</option>
+        <option value="baixo">Baixo</option>
         <option value="critico">Crítico</option>
         <option value="zerado">Zerado</option>
         <option value="inativo">Inativos</option>

@@ -14,7 +14,7 @@ import AnexosModal from './AnexosModal';
 import ExtratoMaterialModal from './ExtratoMaterialModal';
 import EtiquetasPdfModal from './EtiquetasPdfModal';
 import PlanoInspecaoModal from './PlanoInspecaoModal';
-import { FiltrosMateriais, TabelaMateriais, estaInativo } from './TabelaMateriais';
+import { FiltrosMateriais, TabelaMateriais, estaInativo, filtrarPorStatus, statusParaOServidor } from './TabelaMateriais';
 import { AVISO_CADASTRO_NO_COMPRAS, ROTAS_ALMOXARIFADO_CONSULTA } from './rotasCadastroMaterial';
 import { montarEtiquetaMaterial } from '../../utils/etiquetasPdf';
 import { numeroPtBr } from './quantidadeDoMovimento'; // Etapa 298 (RN-298.04, B1702): a fracao com virgula
@@ -131,7 +131,8 @@ const MateriaisAlmoxarifado = () => {
           params.familia_id = familiaFilter;
         }
       }
-      if (statusFilter) params.status = statusFilter;
+      // Etapa 355 (RN-355.05): só "Inativos" vai ao servidor; OK/Baixo/Crítico/Zerado filtram na tela pelo selo (`filtrarPorStatus`)
+      if (statusParaOServidor(statusFilter)) params.status = statusParaOServidor(statusFilter);
       // Etapa 223 (RN-223.08, B1481): o numero em lote impedido de cada linha vem so com este pedido (opt-in do servidor). Aqui, e nao
       // no `paramsDaBusca` compartilhado: a lista do Compras nao pede (RN-223.09).
       params.com_lote_impedido = 1;
@@ -247,7 +248,8 @@ const MateriaisAlmoxarifado = () => {
     }
   };
 
-  const materiaisVisiveis = qrMaterialId === null ? materiais : materiais.filter((m) => m.id === qrMaterialId);
+  // Etapa 355 (RN-355.04): o filtro Status pela régua do selo
+  const materiaisVisiveis = filtrarPorStatus(qrMaterialId === null ? materiais : materiais.filter((m) => m.id === qrMaterialId), statusFilter);
 
   return (
     <div className="almox-page">
