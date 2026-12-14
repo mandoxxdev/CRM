@@ -20,8 +20,13 @@
 const { dbGet, dbAll } = require('./db');
 const stockService = require('./stockService');
 const reservaChegadaService = require('./reservaChegadaService');
+const reservaDaOs = require('./reservaDaOs');
+const trava = require('./travaPorMaterial');
+const Q = require('./quantidade');
+const { numeroPtBr } = require('./quantidadeDoMovimento');
 
 const EPS = 1e-9;
+const num = (v) => Number(v) || 0;
 
 // Predicado congelado da "reserva da OS" (revisao da Fase 2 do plano da 171): a T2 cria, a T3 e a aprovacao consomem.
 // Etapa 176 (RN-176.06, M5): UMA definicao so — a de `reservaDaOs.js` (`PREDICADO_RESERVA_DA_OS_SQL`), reexportada aqui com o
@@ -109,6 +114,98 @@ async function liberarReservasDaOs(db, user, osId, statusNovo) {
   return liberadas;
 }
 
+/** Etapa 364 (RN-364.02, B1801): so a TRANSICAO de dentro para fora do conjunto fechado reserva de novo (o espelho de `entrouNoFechado`). */
+function saiuDoFechado(statusAnterior, statusNovo) {
+  return osFechada(statusAnterior) && !osFechada(statusNovo);
+}
+
+// Etapa 364 (B1802): as marcas no livro. O fechamento solta com `motivoDaLiberacao` (termina assim); a reabertura cria com o sufixo abaixo.
+const FIM_DO_MOTIVO_DO_FECHAMENTO = ' — material volta ao estoque';
+const SUFIXO_DA_REABERTURA = ' — OS reaberta';
+const motivoDaReabertura = (numeroOs) => `${reservaDaOs.motivoReservaDaOs(numeroOs)}${SUFIXO_DA_REABERTURA}`;
+const avisoDaReabertura = (numeroOs, faltas) => `A OS ${numeroOs} foi reaberta, mas nem todo o material comprado para ela voltou a ser `
+  + `reservado — ${faltas.join('; ')} (o resto não está livre no estoque). Reserve o que faltar pela tela de Reservas do Almoxarifado `
+  + 'quando houver saldo.';
+
+/** Os testes de corrida (molde do CLAUDE.md): chamado DENTRO da secao, antes de reservar. So sinaliza e segura. */
+const ganchos = { dentroDaReabertura: null };
+
+/**
+ * Etapa 364 (RN-364.01 a .06; C427, B1801 a B1804) — a OS que SAIU do conjunto fechado reserva de novo o que a compra dela tinha preso.
+ *
+ * "O comprado" (B1802), por material e nota de origem: o que os fechamentos soltaram das reservas de compra da OS (`LIBERACAO_RESERVA`
+ * com o motivo do fechamento — inclusive a de `soltarSeOsFechou`, que usa o mesmo motivo) MENOS o que reaberturas anteriores ja reservaram
+ * de novo (`RESERVA` com o motivo da reabertura). Fecha certo em fechar -> reabrir -> fechar -> reabrir e com a parte ja convertida pela
+ * requisicao da OS (a conversao solta com outro motivo e nao conta).
+ *
+ * Teto = o livre de caixa AGORA, pela regua de `reservarParaOsSobTrava` (o dono confere; a OS relida depois de criar). Nao toma de volta o
+ * que outro reservou (B1803): o que faltar vira aviso. Sob `comLockDosMateriais` dos materiais, com a conta e o livre lidos DENTRO da secao
+ * (B1804): duas reaberturas juntas nao reservam duas vezes. Quem chama nao pode estar numa secao da trava (ela nao e reentrante).
+ * Nunca lanca: falha vira aviso (a OS ja foi gravada).
+ * @returns {Promise<{ reservas_refeitas: number, avisos: string[] }>}
+ */
+async function reservarDeNovoDaOsReaberta(db, user, osId) {
+  const avisos = [];
+  let refeitas = 0;
+  try {
+    const os = await reservaDaOs.osAbertaPorId(db, osId);
+    if (!os) return { reservas_refeitas: 0, avisos };
+    // As SOLTAS (nao as ATIVAS do predicado congelado, que mora so em reservaDaOs — RN-176.06): com nota (`recebimento_id > 0`), porque a
+    // reserva nova leva a marca da nota e so assim volta a ser "reserva da OS".
+    const pares = await dbAll(db, `SELECT DISTINCT r.material_id, r.recebimento_id
+      FROM movimentacoes_almoxarifado mv JOIN reservas_material_almoxarifado r ON r.id = mv.reserva_id
+      WHERE r.os_id = ? AND r.origem = 'MANUAL' AND r.recebimento_id > 0 AND mv.tipo = 'LIBERACAO_RESERVA'
+        AND COALESCE(mv.cancelado, 0) = 0 AND mv.motivo LIKE ?
+      ORDER BY r.material_id, r.recebimento_id`, [osId, `%${FIM_DO_MOTIVO_DO_FECHAMENTO}`]);
+    if (!pares.length) return { reservas_refeitas: 0, avisos };
+    const materiais = [...new Set(pares.map((p) => Number(p.material_id)))];
+    await trava.comLockDosMateriais(materiais, async () => {
+      const fora = trava.materiaisForaDaSecao(materiais);
+      if (fora.length) {
+        throw Object.assign(new Error(`trava incompleta na reabertura da OS ${os.numero_os} (materiais ${fora.join(', ')})`),
+          { status: 409, code: 'TRAVA_INCOMPLETA' });
+      }
+      if (typeof ganchos.dentroDaReabertura === 'function') await ganchos.dentroDaReabertura({ osId: Number(osId), materiais });
+      const faltas = new Map(); // material -> { codigo, unidade, reservado, comprado }
+      for (const p of pares) {
+        // eslint-disable-next-line no-await-in-loop
+        const conta = await dbGet(db, `SELECT
+            COALESCE(SUM(CASE WHEN mv.tipo = 'LIBERACAO_RESERVA' AND mv.motivo LIKE ? THEN mv.quantidade ELSE 0 END), 0) AS solto,
+            COALESCE(SUM(CASE WHEN mv.tipo = 'RESERVA' AND mv.motivo LIKE ? THEN mv.quantidade ELSE 0 END), 0) AS refeito
+          FROM movimentacoes_almoxarifado mv JOIN reservas_material_almoxarifado r ON r.id = mv.reserva_id
+          WHERE r.os_id = ? AND r.origem = 'MANUAL' AND r.material_id = ? AND r.recebimento_id = ? AND COALESCE(mv.cancelado, 0) = 0`,
+        [`%${FIM_DO_MOTIVO_DO_FECHAMENTO}`, `%${SUFIXO_DA_REABERTURA}`, osId, p.material_id, p.recebimento_id]);
+        const comprado = Q.qtd(Math.max(0, num(conta && conta.solto) - num(conta && conta.refeito)));
+        if (!(comprado > EPS)) continue; // eslint-disable-line no-continue
+        const avisosDoDono = [];
+        // eslint-disable-next-line no-await-in-loop
+        const r = await reservaDaOs.reservarParaOsSobTrava(db, user, {
+          materialId: p.material_id, quantidade: comprado, os, recebimentoId: p.recebimento_id, avisos: avisosDoDono,
+          motivo: motivoDaReabertura(os.numero_os),
+          avisoDoDono: (problema) => `${problema} — a reserva da OS não foi refeita.`,
+        });
+        avisos.push(...avisosDoDono);
+        const q = r && !r.solta_os_fechada ? Q.qtd(num(r.quantidade)) : 0;
+        if (q > EPS) refeitas += 1;
+        // eslint-disable-next-line no-await-in-loop
+        const m = faltas.get(p.material_id) || { ...(await dbGet(db, 'SELECT codigo, unidade FROM materiais_almoxarifado WHERE id = ?',
+          [p.material_id])), reservado: 0, comprado: 0 };
+        m.reservado = Q.qtd(m.reservado + q);
+        m.comprado = Q.qtd(m.comprado + comprado);
+        faltas.set(p.material_id, m);
+      }
+      const lista = [...faltas.values()].filter((f) => f.comprado - f.reservado > EPS)
+        .map((f) => `${f.codigo}: ${numeroPtBr(f.reservado)} de ${numeroPtBr(f.comprado)}${f.unidade ? ` ${f.unidade}` : ''}`);
+      if (lista.length) avisos.push(avisoDaReabertura(os.numero_os, lista));
+    });
+  } catch (e) {
+    console.warn(`[almoxarifado-os] reabertura da OS ${osId}: a reserva nao foi refeita: ${e.message}`);
+    avisos.push(`A OS foi reaberta, mas a reserva do material comprado para ela não foi refeita (${e.message}) — reserve-o pela tela de `
+      + 'Reservas do Almoxarifado.');
+  }
+  return { reservas_refeitas: refeitas, avisos };
+}
+
 /** Os numeros dos pedidos de compra vinculados a OS (RN-171.10), na ordem de criacao. */
 async function pedidosDaOs(db, osId) {
   const linhas = await dbAll(db, 'SELECT id, numero FROM pedidos_compra WHERE os_id = ? ORDER BY id', [osId]);
@@ -124,6 +221,10 @@ module.exports = {
   pedidosDaOs,
   recusaExclusaoComPedido,
   entrouNoFechado,
+  saiuDoFechado,
+  reservarDeNovoDaOsReaberta,
+  motivoDaReabertura,
+  ganchos,
   motivoDaLiberacao,
   PREDICADO_RESERVA_DA_OS,
 };

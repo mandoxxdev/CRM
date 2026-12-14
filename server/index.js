@@ -21142,6 +21142,12 @@ app.put('/api/operacional/ordens-servico/:id', authenticateToken, checkModulePer
             resposta.reservas_liberadas = Number(e.liberadas) || 0;
             resposta.aviso = `A OS foi atualizada, mas nem todas as reservas de compra dela foram liberadas (${e.message}) — libere-as pela tela de Reservas do Almoxarifado`;
           }
+        } else if (osEncerradaService.saiuDoFechado(anterior && anterior.status, statusNovo)) {
+          // Etapa 364 (RN-364.01/.07, C427, B1801 a B1805): a OS REABERTA reserva de novo o que a compra dela tinha preso, ate o livre; o que
+          // faltar vira `aviso`. Nunca lanca (o UPDATE da OS ja foi gravado). A chave `reservas_refeitas` so existe nesta transicao.
+          const { reservas_refeitas: refeitas, avisos } = await osEncerradaService.reservarDeNovoDaOsReaberta(db, req.user, Number(id));
+          resposta.reservas_refeitas = refeitas;
+          if (avisos.length) resposta.aviso = avisos.join(' ');
         }
         res.json(resposta);
       });

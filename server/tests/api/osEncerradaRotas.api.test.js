@@ -151,6 +151,37 @@ test('[RN-171.09] pendente -> em_andamento: reservas_liberadas 0, nada solta', a
   assert.strictEqual((await get('SELECT status FROM reservas_material_almoxarifado WHERE id = ?', [res])).status, 'ATIVA');
 });
 
+// Etapa 364 (RN-364.07, C427): a OS REABERTA reserva de novo o que o fechamento soltou; a chave so existe nesta transicao.
+test('[RN-364.07] PUT cancelado -> PUT em_andamento: reservas_refeitas 1 e a reserva da compra volta (ATIVA, os_id, a nota, motivo da reabertura)', async () => {
+  const o = await novaOs('em_andamento');
+  const { mat, rec } = await materialComReservaDaOs(o.id, 5);
+  const [s1, x1] = await j('PUT', `/operacional/ordens-servico/${o.id}`, ctx.T, corpoDaOs(o, 'cancelado'));
+  assert.deepStrictEqual([s1, x1.reservas_liberadas, 'reservas_refeitas' in x1], [200, 1, false], JSON.stringify(x1));
+  const [s, x] = await j('PUT', `/operacional/ordens-servico/${o.id}`, ctx.T, corpoDaOs(o, 'em_andamento'));
+  assert.strictEqual(s, 200, JSON.stringify(x));
+  assert.deepStrictEqual(x, { message: 'Ordem de Serviço atualizada com sucesso', reservas_liberadas: 0, reservas_refeitas: 1 });
+  const r = await get(`SELECT r.quantidade, r.recebimento_id, r.expira_em, m.motivo FROM reservas_material_almoxarifado r
+    JOIN movimentacoes_almoxarifado m ON m.reserva_id = r.id AND m.tipo = 'RESERVA'
+    WHERE r.os_id = ? AND r.status = 'ATIVA' AND r.origem = 'MANUAL'`, [o.id]);
+  assert.ok(r, 'nenhuma reserva ATIVA da OS');
+  assert.deepStrictEqual({ ...r, quantidade: Number(r.quantidade) },
+    { quantidade: 5, recebimento_id: rec, expira_em: null, motivo: `Compra para a OS ${o.numero} — OS reaberta` });
+  assert.strictEqual(Number((await get('SELECT quantidade_reservada r FROM materiais_almoxarifado WHERE id = ?', [mat])).r), 5);
+});
+
+test('[RN-364.07] reabrir sem livre: 200 com reservas_refeitas 0 e o aviso literal', async () => {
+  const o = await novaOs('em_andamento');
+  const { mat } = await materialComReservaDaOs(o.id, 2);
+  const [s1] = await j('PUT', `/operacional/ordens-servico/${o.id}`, ctx.T, corpoDaOs(o, 'cancelado'));
+  assert.strictEqual(s1, 200);
+  await run('UPDATE materiais_almoxarifado SET quantidade_atual = 0 WHERE id = ?', [mat]);
+  const codigo = (await get('SELECT codigo FROM materiais_almoxarifado WHERE id = ?', [mat])).codigo;
+  const [s, x] = await j('PUT', `/operacional/ordens-servico/${o.id}`, ctx.T, corpoDaOs(o, 'pendente'));
+  assert.deepStrictEqual([s, x], [200, { message: 'Ordem de Serviço atualizada com sucesso', reservas_liberadas: 0, reservas_refeitas: 0,
+    aviso: `A OS ${o.numero} foi reaberta, mas nem todo o material comprado para ela voltou a ser reservado — ${codigo}: 0 de 2 PC (o resto `
+      + 'não está livre no estoque). Reserve o que faltar pela tela de Reservas do Almoxarifado quando houver saldo.' }]);
+});
+
 test('[RN-171.09] PUT de OS inexistente continua 404 (a leitura do status anterior nao muda isso)', async () => {
   const [s, x] = await j('PUT', '/operacional/ordens-servico/987654', ctx.T, { numero_os: 'NAO-EXISTE-171', tipo_os: 'producao', status: 'cancelado', data_abertura: '2026-10-22' });
   assert.deepStrictEqual([s, x], [404, { error: 'Ordem de Serviço não encontrada' }]);

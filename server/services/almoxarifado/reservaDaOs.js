@@ -189,9 +189,12 @@ function liberarDaOsFechada(db, user, reservaId, motivo) {
  * I1: teto = min(quantidade, livre de caixa do material agora). Nunca lanca: falhou, `console.warn` e devolve null.
  * Fase 5: se a OS fechou no meio, a reserva sai ja LIBERADA e o retorno traz `solta_os_fechada: true`.
  * Etapa 355 (C430): `avisos` (array, opcional) recebe a frase do dono que impediu a reserva, para a resposta da nota.
+ * Etapa 364 (B1802): `motivo` (opcional) troca o motivo da reserva (a reabertura da OS marca o seu); `avisoDoDono(p)` (opcional) troca a
+ * frase do aviso do dono (a da nota diz que o material "entrou livre", o que na reabertura nao e verdade).
  * @returns {Promise<{reserva_id, material_id, os_id, quantidade, solta_os_fechada?}|null>}
  */
-async function reservarParaOsSobTrava(db, user, { materialId, quantidade, os, recebimentoId, avisos = null }) {
+async function reservarParaOsSobTrava(db, user, { materialId, quantidade, os, recebimentoId, avisos = null, motivo: motivoDado = null,
+  avisoDoDono = null }) {
   if (!(num(quantidade) > EPS) || !os) return null;
   try {
     const m = await dbGet(db, `SELECT codigo, proprietario_cliente_id, ${caixaSql.livreDeCaixaSql()} AS livre
@@ -210,11 +213,12 @@ async function reservarParaOsSobTrava(db, user, { materialId, quantidade, os, re
         + `${problemas.join('; ')}`);
       // Etapa 355 (RN-355.01, B1765; C430): quem chama pode coletar o aviso para a resposta da nota (antes so este log).
       if (Array.isArray(avisos)) {
-        problemas.forEach((p) => avisos.push(`${p} — o material entrou livre, sem reserva para a OS ${os.numero_os}.`));
+        problemas.forEach((p) => avisos.push(typeof avisoDoDono === 'function' ? avisoDoDono(p)
+          : `${p} — o material entrou livre, sem reserva para a OS ${os.numero_os}.`));
       }
       return null;
     }
-    const motivo = motivoReservaDaOs(os.numero_os);
+    const motivo = motivoDado || motivoReservaDaOs(os.numero_os);
     const r = await stockService.criarReservaSemTrava(db, user, {
       material_id: materialId, quantidade: q, os_id: os.id, os_referencia: os.numero_os, observacoes: motivo,
     }, { sistema: true, recebimento_id: recebimentoId, motivo, semExpiracao: true });
