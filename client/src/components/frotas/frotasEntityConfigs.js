@@ -464,9 +464,12 @@ export const ENTITY_CONFIGS = {
   checklists: {
     endpoint: 'checklists',
     title: 'Checklist Diário',
-    subtitle: 'Inspeção de segurança: pneus, óleo, luzes, freios e EPIs',
+    // Etapa 356 (C5, RN-356.03, B118): o "Novo Checklist" (7 itens sim/nao, sem avarias) saiu da tela — o registro novo e o do portal
+    // (12 itens, avarias, foto). A lista, o Tratar pendencia, as Fotos e a planilha continuam com os antigos; a rota POST /checklists fica.
+    subtitle: 'Registros de saída, retorno e inspeção feitos pelo Portal do motorista',
     breadcrumb: 'Checklist',
     newLabel: 'Novo Checklist',
+    semNovo: true,
     searchPlaceholder: 'Buscar por placa...',
     readOnlyEdit: true,
     // Frota Etapa 6 (RN-F6.06): Tratar pendência / Desfazer tratamento na linha (so ADMIN_FROTA — o componente confere).

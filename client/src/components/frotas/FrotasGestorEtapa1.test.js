@@ -132,9 +132,12 @@ describe('Checklist: Tipo, KM e Situacao', () => {
     expect(linhas[2].querySelector('.frotas-badge-situacao-ok').textContent).toBe('OK');
   });
 
-  test('"Novo Checklist" do gestor continua', async () => {
+  // Etapa 356 (C5, RN-356.03, B118): este teste dizia "o Novo Checklist do gestor continua" (B10, Etapa 1). A regra mudou: o botao
+  // saiu (o registro novo e o do portal); os registros antigos continuam na lista. A assercao virou a nova regra, com a metade positiva.
+  test('"Novo Checklist" do gestor saiu; os registros continuam na lista (RN-356.03)', async () => {
     await render(<FrotasEntityPage entityKey="checklists" />);
-    expect([...container.querySelectorAll('button')].some((b) => b.textContent.includes('Novo Checklist'))).toBe(true);
+    expect(container.querySelectorAll('tbody tr').length).toBe(3);
+    expect([...container.querySelectorAll('button')].some((b) => b.textContent.includes('Novo Checklist'))).toBe(false);
   });
 });
 

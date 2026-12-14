@@ -217,7 +217,8 @@ const FrotasEntityPage = ({ entityKey }) => {
         title={config.title}
         subtitle={config.subtitle}
         breadcrumbs={[{ label: config.breadcrumb }]}
-        actions={podeAlterar ? (
+        /* Etapa 356 (C5, RN-356.03): a entidade sem botao de criar (o Checklist: o registro novo e o do portal) */
+        actions={podeAlterar && !config.semNovo ? (
           <button type="button" className="frotas-btn frotas-btn-primary" onClick={openNew}>
             <FiPlus /> {config.newLabel}
           </button>
