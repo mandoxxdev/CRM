@@ -1,0 +1,18 @@
+*Planejamento — entrega com prateleira bloqueada e peças já separadas*
+_14/12/2026_
+
+*1. Entrega automática deixa de tirar peça de prateleira bloqueada*
+Quando o material foi separado de uma prateleira que depois foi bloqueada, a entrega passa a tirar as peças das outras prateleiras liberadas; se não houver o suficiente, recusa antes de baixar qualquer coisa. O botão de entrega com um clique fica apagado nesse caso.
+Tempo estimado: *1h45*
+
+*2. "Sai de" escolhido à mão desconta o que outro item já separou*
+Na entrega, quando a pessoa escolhe de qual prateleira o material sai, o sistema passa a descontar as peças que outro item da mesma requisição já separou naquela prateleira.
+Tempo estimado: *1h30*
+
+*3. Saída por número de série respeita as peças separadas em outras prateleiras*
+Na entrega de material com número de série, a escolha das séries passa a respeitar as peças já separadas em outras prateleiras.
+Tempo estimado: *1h30*
+
+*Total estimado: 4h45*
+_Itens 12 a 15 do planejamento da semana._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
