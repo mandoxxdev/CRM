@@ -2115,7 +2115,7 @@ lugar —, e o administrador pode torná-la **obrigatória** em tipos escolhidos
 **O cadastro.** Em **Almoxarifado → Configurações → aba "Motivos de Movimentação"**, quem tem perfil **Administrador**
 do módulo cria (**Novo Motivo**), edita, desativa e reativa motivos. Cada motivo tem um **nome** e os **tipos de
 movimentação para os quais vale** (**"Vale para os tipos"**, ao menos um, entre os tipos da movimentação comum, o
-estorno, o bloqueio e o desbloqueio, mostrados pelo código: ENTRADA, SAIDA, AJUSTE, AJUSTE_POSITIVO, AJUSTE_NEGATIVO, PERDA, TRANSFERENCIA…, ESTORNO, BLOQUEIO, DESBLOQUEIO). O tipo é comparado
+estorno, o bloqueio, o desbloqueio e o ajuste de inventário, mostrados pelo código: ENTRADA, SAIDA, AJUSTE, AJUSTE_POSITIVO, AJUSTE_NEGATIVO, PERDA, TRANSFERENCIA…, ESTORNO, BLOQUEIO, DESBLOQUEIO, AJUSTE_INVENTARIO). O tipo é comparado
 exato: um motivo marcado só para AJUSTE não vale para AJUSTE_POSITIVO. Ler a lista é liberado a qualquer usuário do
 módulo — a tela de movimentação precisa dela; quem abre Configurações sem o perfil Administrador vê a aba sem
 **Novo Motivo** e sem a coluna **Ações**, e o servidor recusa a gravação com *"Sem permissão para esta operação"*.
@@ -2124,7 +2124,7 @@ módulo — a tela de movimentação precisa dela; quem abre Configurações sem
 |---|---|
 | Nome vazio (ou só espaços / caracteres invisíveis) | *"Nome é obrigatório"* |
 | Nenhum tipo marcado | *"Informe ao menos um tipo de movimentação"* |
-| Tipo que não é da movimentação comum, nem ESTORNO, nem BLOQUEIO, nem DESBLOQUEIO | *"Tipo de movimentação inválido para motivo: ⟨tipo⟩"* |
+| Tipo que não é da movimentação comum, nem ESTORNO, nem BLOQUEIO, nem DESBLOQUEIO, nem AJUSTE_INVENTARIO | *"Tipo de movimentação inválido para motivo: ⟨tipo⟩"* |
 | Já existe um motivo com o mesmo nome | *"Já existe um motivo com este nome"* |
 | …e o existente está desativado | *"Já existe um motivo desativado com este nome — reative-o"* |
 
@@ -2168,19 +2168,21 @@ Escolhem da lista a **Nova Movimentação**, a janela rápida de **Materiais**, 
 Material** e **Desbloquear Material** da tela de Inspeções (15.3) e, pela API, a transferência. Na tela de **Devoluções** (12.1) o motivo da lista é
 um **complemento opcional** do motivo de sempre (Sobra de projeto, Não utilizado…), que continua obrigatório; ali valem os motivos marcados para
 DEVOLUCAO. Na decisão da **não conformidade** que libera o material (15b.4), o motivo da lista é um **complemento opcional** da justificativa, que
-continua obrigatória; ali valem os motivos marcados para DESBLOQUEIO. O inventário continua com o texto que o próprio processo grava.
+continua obrigatória; ali valem os motivos marcados para DESBLOQUEIO. Na conclusão da **conferência de inventário** com ajustes (13.5), o motivo da
+lista é um **complemento** da justificativa do ajuste, que continua obrigatória; ali valem os motivos marcados para AJUSTE_INVENTARIO.
 
 **Escolha da lista obrigatória.** No alto da mesma aba, o bloco **"Escolha da lista obrigatória"** diz em que tipos de
 movimentação o motivo **tem de** vir da lista: *"Desligada: em todos os tipos o motivo pode ser escolhido da lista ou
 digitado."* (como vem) ou *"Obrigatória nas movimentações feitas à mão de: ⟨tipos⟩. Nesses tipos o motivo digitado é
 recusado."*. Quem tem perfil **Administrador** do módulo clica **Alterar**, marca os tipos (os mesmos de **"Vale para os
 tipos"**; desmarcar todos desliga) e **Salvar obrigatórios** (*"Escolha da lista obrigatória salva"*); os demais veem só o
-resumo. O ESTORNO, o BLOQUEIO e o DESBLOQUEIO não aparecem entre os tipos que podem ser marcados: no estorno, no **Bloquear Material** e no **Desbloquear Material** a lista é sempre opcional. Marcar **DEVOLUCAO** vale para a movimentação feita à mão com o tipo Devolução; a tela de **Devoluções** (12.1) não passa a exigir o motivo da lista. Um tipo marcado que não tem nenhum motivo **ativo** valendo para ele aparece com o aviso *"⟨tipo⟩: sem motivo ativo
+resumo. O ESTORNO, o BLOQUEIO e o DESBLOQUEIO não aparecem entre os tipos que podem ser marcados (o AJUSTE_INVENTARIO aparece: marcado, vale na conclusão da conferência com ajustes, 13.5): no estorno, no **Bloquear Material** e no **Desbloquear Material** a lista é sempre opcional. Marcar **DEVOLUCAO** vale para a movimentação feita à mão com o tipo Devolução; a tela de **Devoluções** (12.1) não passa a exigir o motivo da lista. Um tipo marcado que não tem nenhum motivo **ativo** valendo para ele aparece com o aviso *"⟨tipo⟩: sem motivo ativo
 — a movimentação feita à mão deste tipo fica recusada até um motivo ser cadastrado."* — marcar é permitido, e a recusa vale
 até alguém cadastrar ou reativar um motivo. A mudança fica na auditoria (configuração).
 
 A regra vale **só para as movimentações feitas à mão**: a **Nova Movimentação** (inclusive a transferência), a janela de
-**entrada e saída rápidas** de **Materiais** e, pela API, a transferência. Nessas telas, no tipo marcado:
+**entrada e saída rápidas** de **Materiais** e, pela API, a transferência — e, com AJUSTE_INVENTARIO marcado, a conclusão da conferência
+**com** ajustes (13.5). Nas telas de movimentação, no tipo marcado:
 
 - o campo **Motivo** ganha o asterisco e a lista mostra só *"Selecionar motivo..."* e os motivos — **sem** *"Outro (digitar)"*;
 - o texto digitado antes de a lista chegar é apagado e o campo fica em *"Selecionar motivo..."*;
@@ -4429,6 +4431,22 @@ Ao concluir, existe o marcador **"Aplicar ajustes automáticos ao concluir (sald
 recusa é imediata, antes de tocar em qualquer material:
 
 > `Justificativa deve ter pelo menos 5 caracteres`
+
+**O motivo da lista.** Com **Aplicar ajustes** marcado e motivos **ativos** marcados para **AJUSTE_INVENTARIO** na lista de motivos (6.4b),
+a janela **Concluir Conferência** mostra também **"Motivo da lista (opcional)"** (*"Nenhum"* e os motivos). Escolhido um motivo, **cada**
+movimentação de ajuste da conferência guarda qual foi usado, o motivo do lançamento continua `Ajuste de conferência INV-…` e a justificativa
+fica *"⟨nome⟩ — ⟨justificativa⟩"*; a conferência guarda a justificativa como foi digitada. A justificativa continua obrigatória. Sem **Aplicar
+ajustes** o campo não aparece — pela integração, mandar o motivo da lista sem aplicar ajustes é recusado com *"O motivo da lista só vale ao aplicar
+os ajustes"* — e o motivo inválido recebe as recusas de 6.4b com o tipo AJUSTE_INVENTARIO (*"O motivo "⟨nome⟩" não serve para movimentação do
+tipo AJUSTE_INVENTARIO"*…). Nenhuma dessas recusas conclui a conferência nem mexe em saldo; a justificativa curta e a falta de permissão para
+ajustar são conferidas antes.
+
+Se o administrador marcou **AJUSTE_INVENTARIO** na *Escolha da lista obrigatória* (6.4b), o campo se chama **"Motivo da lista \*"**, começa em
+*"Selecionar motivo..."* (sem *"Nenhum"*) e **Confirmar** só fica disponível com um motivo escolhido; sem nenhum motivo ativo para o tipo, no
+lugar do campo aparece *"Movimentação do tipo AJUSTE_INVENTARIO exige escolher o motivo da lista, mas não há motivo ativo para este tipo —
+cadastre um em Configurações → Motivos de Movimentação"* e **Confirmar** fica desabilitado. Pela integração, concluir com ajustes sem o motivo
+da lista é recusado com *"Movimentação do tipo AJUSTE_INVENTARIO exige escolher o motivo da lista de motivos cadastrados"* (ou a mensagem
+anterior, quando não há motivo ativo). A conclusão **sem** aplicar ajustes não é afetada.
 
 **A permissão é dupla:** fechar a contagem exige o perfil de **inventário**; **aplicar os ajustes** exige, **além disso**, o perfil que pode **ajustar estoque** (Administrador e Gestor). Sem ele, a recusa é *"Sem permissão para aplicar ajustes de estoque na conclusão do inventário"*.
 
@@ -9331,8 +9349,9 @@ diferentes) e **Último em**, do maior número de ajustes para o menor:
 - **Origem "Cadastro"** — ajustes feitos escolhendo um motivo da lista (6.4b). O motivo aparece
   pelo **nome atual**: renomear um motivo junta as linhas antigas a ele (o livro continua com o
   nome da época); motivo desativado aparece com *"(desativado)"*.
-- **Origem "Inventário"** — os ajustes da conclusão de uma conferência de inventário, na linha
-  *"Ajuste de conferência de inventário"* (o inventário não usa a lista de motivos).
+- **Origem "Inventário"** — os ajustes da conclusão de uma conferência de inventário feitos **sem** motivo da lista, na linha
+  *"Ajuste de conferência de inventário"*. O ajuste de inventário concluído com um motivo da lista (13.5) conta na origem
+  **Cadastro**, no nome do motivo.
 - **Origem "Texto livre"** — todos os outros, juntos em *"Sem motivo do cadastro"* — **mesmo que
   o texto digitado seja igual ao nome de um motivo** da lista.
 
@@ -9361,10 +9380,11 @@ Material** e **Desbloquear Material**, 15.3):
 
 Do maior número de lançamentos para o menor; empate, pelo nome do motivo e depois pelo código do tipo. **Só entram as
 movimentações em que se escolheu um motivo da lista**: as de motivo digitado e as que nascem de outros processos
-(requisições, recebimentos, inventário) ficam fora — mesmo quando o texto digitado é igual ao nome de um motivo — e
+(requisições, recebimentos, o inventário concluído sem motivo da lista) ficam fora — mesmo quando o texto digitado é igual ao nome de um motivo — e
 continuam no **Histórico de movimentações**. A devolução feita em **Devoluções** com um motivo da lista (12.1) entra, com
 os lançamentos que levam o motivo (*Entrada por devolução*, *Sucata*, *Retrabalho*); a liberação da **não conformidade** decidida com um
-motivo da lista (15b.4) entra na linha *Desbloqueio*. Também ficam fora as movimentações estornadas, a linha do próprio estorno e os
+motivo da lista (15b.4) entra na linha *Desbloqueio*; o ajuste da conferência de inventário concluída com um motivo da lista (13.5) entra na linha
+*Ajuste (inventário)*. Também ficam fora as movimentações estornadas, a linha do próprio estorno e os
 materiais de **clientes**; material inativado conta. A quantidade não é somada (cada material tem sua unidade). Com o mesmo
 filtro, a soma das linhas de ajuste de um motivo é o número **Ajustes** da linha *Cadastro* desse motivo em **Ajustes por
 motivo**, e a linha de *Perda* é o número **Lançamentos** de **Perdas por motivo**. As datas comparam o dia no horário de

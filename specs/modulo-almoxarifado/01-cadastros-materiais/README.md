@@ -1,5 +1,13 @@
 # 01 — Cadastros de Materiais
 
+> **+ Etapa 352 (2026-12-14, `3602a256`, `923e7b13`; B1752 a B1756): a conclusão da contagem do inventário aceita o motivo da lista** — a última
+> fatia da D (341) 1. `AJUSTE_INVENTARIO` entra no cadastro de motivos (`/tipos` com 19) **e** na *"Escolha da lista obrigatória"* (marcado, a
+> conclusão com `aplicar_ajustes` sem `motivo_id` → 400 com as literais da 342); o `motivo_id` é julgado na rota depois do 403 e da justificativa,
+> antes de ler a conferência e da `comLockDosMateriais`; **cada** AJUSTE_INVENTARIO grava o id pelo 4º argumento e *"Nome — justificativa"*, com o
+> `motivo` fixo *"Ajuste de conferência ⟨número⟩"*; `motivo_id` sem `aplicar_ajustes` → 400 *"O motivo da lista só vale ao aplicar os ajustes"*. O
+> modal **Concluir** ganhou *"Motivo da lista (opcional)"* (`#inv-motivo-lista`; com a obrigatória, *"Motivo da lista *"* e Confirmar travado).
+> *Ajustes por motivo* passa a contar o ajuste de inventário com motivo no nome do motivo (B1755).
+
 > **+ Etapa 348 (2026-12-13, `31b1706a`, `cb97e8aa`; B1744 a B1748): a decisão da não conformidade aceita o motivo da lista na
 > liberação — complemento opcional da justificativa, só em ACEITAR / ACEITAR_SOB_DESVIO (nas outras, 400 *"O motivo da lista só vale para Aceitar ou
 > Aceitar sob desvio"*), julgado contra DESBLOQUEIO (já tipo do cadastro desde a 346 — o cadastro não muda) antes de ler a NC e da trava; o
@@ -220,8 +228,16 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
     continua recusado — `31b1706a` (B1747); [x] o Histórico filtrado e o *Movimentações por motivo* trazem a liberação — `31b1706a`; [x] o modal
     Decidir com o campo opcional, só com Aceitar / Aceitar sob desvio numa NC automática de inspeção — `cb97e8aa` (B1748). Ficou de fora, de
     propósito: guardar o motivo na própria NC (sem coluna nova; o id fica no lançamento) e a aceitação que não libera (não há lançamento);
-  - [ ] inventário — continua com o texto que o processo grava (*"Ajuste de conferência ⟨número⟩"*) + a justificativa da conclusão — D (341) 1, a
-    próxima fatia. *Esta linha dizia "inventário e NC — os tipos deles não estão na rota genérica"; para a NC isso **não impedia**: a liberação é um
+  - [x] inventário — **feito na Etapa 352 (2026-12-14)**, como **complemento** da justificativa da conclusão (que continua obrigatória): [x]
+    `AJUSTE_INVENTARIO` no cadastro (`/tipos` com 19) — `3602a256` (B1752); [x] e na *"Escolha da lista obrigatória"*, conferida na conclusão com
+    `aplicar_ajustes` — `3602a256` (B1753); [x] `PUT /conferencias/:id/concluir` com `motivo_id`, as literais da Etapa 66 antes de ler a conferência e
+    da trava, e a recusa sem `aplicar_ajustes` — `3602a256` (B1754); [x] cada AJUSTE_INVENTARIO com o id (4º argumento), *"Nome — justificativa"* e o
+    `motivo` fixo — `3602a256` (B1754); [x] o Histórico filtrado, o *Movimentações por motivo* e o *Ajustes por motivo* (no nome do motivo) trazem o
+    ajuste — `3602a256` (B1755); [x] o modal Concluir com o campo, opcional ou obrigatório — `923e7b13` (B1756). *O plano da 348 dizia que o tipo
+    devia "ficar **fora** da Escolha da lista obrigatória"; o pedido da Etapa 352 foi o contrário — a regra por tipo vale (B1753).* Ficou de fora, de
+    propósito: guardar o motivo na própria conferência (o id fica nos lançamentos) e a conclusão sem ajustes (não há lançamento).
+    *Antes da 352 esta linha dizia: "[ ] inventário — continua com o texto que o processo grava (*"Ajuste de conferência ⟨número⟩"*) + a
+    justificativa da conclusão — D (341) 1, a próxima fatia."* *Esta linha dizia "inventário e NC — os tipos deles não estão na rota genérica"; para a NC isso **não impedia**: a liberação é um
     DESBLOQUEIO, tipo do cadastro desde a 346. Para o inventário vale: `AJUSTE_INVENTARIO` é tipo dedicado e precisa entrar no cadastro (medido na
     Etapa 348).*
   - [ ] regra própria por motivo de ajuste (ex.: dupla aprovação por motivo) — feature 06;
@@ -265,6 +281,7 @@ Cadastro completo de materiais com todos os campos da spec, famílias/subfamíli
 | Movimentação com `motivo_id`: grava nome da época + id; 5 recusas literais nas três portas (v2, `/transferencias`, serviço); v1 ignora (Etapa 66) | `motivosMovimentacaoUso.api.test.js` (11 cenários) |
 | Motivo da lista obrigatório por tipo: desligado por padrão, a configuração (gate, recusas, ordem, auditoria, valor corrompido falha aberto), as três portas manuais recusam o tipo marcado sem `motivo_id`, o motor e o estorno não, o `PUT /configuracoes` recusa a chave (Etapa 342) | `motivoDaListaObrigatorio.api.test.js` (8 cenários) |
 | O motivo da lista no bloqueio avulso: o cadastro aceita BLOQUEIO (e a escolha obrigatória não), o bloqueio com `motivo_id` grava id, *"Bloqueio avulso"* e o texto, as recusas da Etapa 66 sem bloquear, sem `motivo_id` como antes, o Histórico e o *Movimentações por motivo* trazem o BLOQUEIO (Etapa 345) | `motivoDoBloqueio.api.test.js` (8 cenários); a janela em `InspecoesBloqueioMotivo.test.js` (9); a aba em `MotivosObrigatoriosConfig.test.js` |
+| O motivo da lista na conclusão do inventário (Etapa 352): o cadastro aceita AJUSTE_INVENTARIO (`/tipos` com 19); cada ajuste grava id, *"Ajuste de conferência ⟨número⟩"* e *"Nome — justificativa"*; as recusas da Etapa 66 e o motivo sem `aplicar_ajustes`, sem concluir nem ajustar; sem `motivo_id` como antes; a obrigatória marcada em AJUSTE_INVENTARIO recusa a conclusão com ajustes sem `motivo_id` e não a sem ajustes; o Histórico, o *Movimentações por motivo* e o *Ajustes por motivo* trazem o ajuste | `motivoDoInventario.api.test.js` (6 cenários); tela: `ConferenciaMotivoDaLista.test.js` (8) |
 | O motivo da lista na decisão da não conformidade (Etapa 348): Aceitar e Aceitar sob desvio com `motivo_id` gravam id, *"Liberação por não conformidade"* e *"Nome — justificativa"*; o estorno continua recusado; as recusas da Etapa 66 e a decisão que não libera, sem decidir nem liberar; sem `motivo_id` como antes; a NC manual julga e não grava; o Histórico e o *Movimentações por motivo* trazem a liberação | `motivoDaNaoConformidade.api.test.js` (7 cenários); tela: `NaoConformidadesMotivoDaLista.test.js` (7) |
 | O motivo da lista na devolução (Etapa 347): o cadastro já aceita DEVOLUCAO e o `/tipos` continua com 18; a obrigatória em DEVOLUCAO não vale para a tela de Devoluções; ESTOQUE grava id, o código no motivo e *"Nome — observações"*; QUARENTENA (o BLOQUEIO sem o id), SUCATA e RETRABALHO; as recusas da Etapa 66 sem gravar nada; sem `motivo_id` como antes; o Histórico e o *Movimentações por motivo* trazem as pernas | `motivoDaDevolucao.api.test.js` (11 cenários); tela: `DevolucoesMotivoDaLista.test.js` (7) |
 | O motivo da lista no desbloqueio avulso: o cadastro aceita DESBLOQUEIO (e a escolha obrigatória não), o desbloqueio com `motivo_id` grava id, *"Desbloqueio avulso"* e o texto (também com lote), as recusas da Etapa 66 sem desbloquear, sem `motivo_id` como antes, o Histórico e o *Movimentações por motivo* trazem o DESBLOQUEIO, o motivo com o nome da liberação por NC continua estornável (Etapa 346) | `motivoDoDesbloqueio.api.test.js` (10 cenários); a janela em `InspecoesDesbloqueioMotivo.test.js` (8); a aba em `MotivosObrigatoriosConfig.test.js` |

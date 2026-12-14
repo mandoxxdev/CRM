@@ -5,7 +5,14 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **14/12/2026: Etapa 352 — a conclusão da contagem do inventário aceita o motivo da lista.** Em **Almoxarifado → Conferência** (`/almoxarifado/conferencias`), abra uma
+> conferência e clique **Concluir Conferência** com **Aplicar ajustes** marcado: quando há motivos cadastrados para **AJUSTE_INVENTARIO**, aparece
+> **"Motivo da lista (opcional)"**; a justificativa continua obrigatória, e o motivo fica guardado em cada lançamento de ajuste. Na aba **Motivos de
+> Movimentação** de Configurações, **AJUSTE_INVENTARIO** pode ser marcado na *"Escolha da lista obrigatória"*: aí o campo vira **"Motivo da lista
+> *"** e o **Confirmar** só libera com um motivo escolhido. Roteiro na seção "Etapa 352" abaixo; regras no documento de novidades (Etapa 352, B1752
+> a B1756). **Próxima:** fim do plano da 352 (a Etapa 353: a coluna na lista de devoluções e o motivo no documento da não conformidade).
 >
 > **14/12/2026: Etapa 351 — nº de série e nº de controle (etiqueta) obrigatórios na ferramenta nova.** Em **Almoxarifado → Ferramentas →
 > Nova ferramenta**, o **Número de série** passa a ser obrigatório (*"Informe o número de série da ferramenta"*) e o código diz *"Código de
@@ -7911,6 +7918,42 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 352 — A conclusão da contagem do inventário aceita o motivo da lista (ENTREGUE — 2026-12-14)
+
+**Em uma frase:** ao concluir uma conferência **aplicando os ajustes**, dá para escolher um **"Motivo da lista"** entre os motivos de ajuste de
+inventário cadastrados; ele fica guardado em cada lançamento de ajuste, junto com a justificativa — e pode ser exigido.
+
+| Antes | Agora |
+|---|---|
+| **"Vale para os tipos"** não tinha o ajuste de inventário | Tem a caixa **AJUSTE_INVENTARIO** |
+| A janela **Concluir Conferência** tinha só a **Justificativa do ajuste** | Com **Aplicar ajustes** e motivos cadastrados, ganha **"Motivo da lista (opcional)"** (*"Nenhum"* + os motivos) |
+| Os ajustes do inventário guardavam só *"Ajuste de conferência ⟨número⟩"* e a justificativa | Com o motivo da lista: guardam qual motivo foi usado, e a justificativa fica *"⟨nome⟩ — ⟨justificativa⟩"* |
+| A *"Escolha da lista obrigatória"* não pegava o inventário | **AJUSTE_INVENTARIO** pode ser marcado: o campo vira **"Motivo da lista \*"** e o **Confirmar** só libera com um motivo |
+| O Histórico filtrado por motivo, o *Movimentações por motivo* e o *Ajustes por motivo* nunca traziam o ajuste de inventário por motivo | Trazem o ajuste feito com aquele motivo |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Entre como **administrador**. **Almoxarifado → Configurações → aba "Motivos de Movimentação" → Novo Motivo**: nome *Erro de contagem*, marque
+   **AJUSTE_INVENTARIO** → salvar.
+2. **Almoxarifado → Conferência** (`/almoxarifado/conferencias`) → **Nova Conferência** → criar. **Abrir** a conferência e digite, num material,
+   uma contagem diferente do sistema (por exemplo, 1 a menos).
+3. Com **Aplicar ajustes automáticos ao concluir** marcado, clique **Concluir Conferência**. **Confira:** abaixo da **Justificativa do ajuste** aparece
+   **"Motivo da lista (opcional)"** com *"Nenhum"* e *Erro de contagem*. Desmarque **Aplicar ajustes** e abra de novo: o campo não aparece.
+4. Marque de novo, escolha *Erro de contagem*, escreva *recontado no turno* e **Confirmar** → *"Conferência concluída! Ajustes aplicados: 1 —
+   impacto financeiro: …"*. Em **Almoxarifado → Movimentações**, o **Ajuste de inventário** do material tem o motivo *"Ajuste de conferência
+   ⟨número⟩"* e a justificativa *"Erro de contagem — recontado no turno"*.
+5. **Relatórios → Histórico de movimentações**, filtro *Motivo (cadastro)* = *Erro de contagem* → a linha aparece; **Relatórios → Movimentações por
+   motivo** → *Erro de contagem* / *Ajuste de inventário*; **Relatórios → Ajustes por motivo** → *Erro de contagem*, origem *Cadastro*.
+6. **Configurações → Motivos de Movimentação → "Escolha da lista obrigatória" → Alterar**: marque **AJUSTE_INVENTARIO** → **Salvar
+   obrigatórios**. Numa conferência nova com divergência, **Concluir Conferência**: o campo diz **"Motivo da lista \*"**, começa em *"Selecionar
+   motivo..."* e o **Confirmar** fica cinza até escolher um motivo (mesmo com a justificativa escrita).
+7. Ainda obrigatório, desative *Erro de contagem* e abra **Concluir Conferência** de novo: no lugar do campo aparece *"Movimentação do tipo
+   AJUSTE_INVENTARIO exige escolher o motivo da lista, mas não há motivo ativo para este tipo — cadastre um em Configurações → Motivos de
+   Movimentação"* e o **Confirmar** fica cinza. Sem **Aplicar ajustes**, a conclusão continua livre. Ao terminar, desmarque AJUSTE_INVENTARIO.
+
+**O que a etapa não cobre:** o motivo não fica guardado na própria conferência (só nos lançamentos de ajuste); a conclusão sem ajustes não guarda
+motivo; os ajustes antigos não são convertidos — limitação **D (352)** do documento de novidades. Nenhum clique foi dado (**F (352)**).
 
 ## Etapa 351 — Número de série e número de controle obrigatórios na ferramenta nova (ENTREGUE — 2026-12-14)
 

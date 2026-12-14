@@ -11,7 +11,12 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-14):** **Etapa 351 fechada** — em **Almoxarifado → Ferramentas**, a **ferramenta nova** exige o
+> **Onde o desenvolvimento está (2026-12-14):** **Etapa 352 fechada** — em **Almoxarifado → Conferência**, a janela **Concluir Conferência** com
+> **Aplicar ajustes** oferece um **"Motivo da lista"** com os motivos cadastrados para **AJUSTE_INVENTARIO** (tipo novo do cadastro), guardado em cada
+> lançamento de ajuste; a justificativa continua obrigatória e o lançamento continua *"Ajuste de conferência ⟨número⟩"*; AJUSTE_INVENTARIO pode ser
+> marcado na *"Escolha da lista obrigatória"* (feature 01, **D (341) 1, 6ª e última fatia**; decisões **B1752** a **B1756**; limitação **D (352)**;
+> verificação **F (352)**; sem consulta antes do deploy). **Próxima:** a Etapa 353 (fim do plano da 352).
+> Antes: **Etapa 351 fechada** — em **Almoxarifado → Ferramentas**, a **ferramenta nova** exige o
 > **número de série** e o **código de patrimônio**, que passa a se dizer o **nº de controle da etiqueta**; a série gravada não se apaga; as
 > ferramentas já cadastradas sem série continuam, com o selo **Completar**, a faixa com a contagem e o filtro **Sem número de série** (linha 9
 > do mapa do Compras, respondida pelo André; feature 16; decisão **B1751**; limitação **D (351)**; verificação **F (351)**; sem consulta antes do
@@ -5130,7 +5135,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16316,6 +16321,38 @@ lista vazia ou que não carrega → a janela de antes. Diferente do estorno, do 
 de sempre continua obrigatório (*"Informe o motivo da devolução"*) e as **Observações** já são o texto livre — que vira o complemento.
 **Descartado:** a escolha obrigatória com *"Outro (digitar)"* das três etapas anteriores. **Reversível.** `834c8947`.
 
+**B1752 (NOVA, da Etapa 352; decisão do agente) — o motivo da lista do inventário é de um tipo próprio, AJUSTE_INVENTARIO.** É o tipo do
+lançamento que a conclusão da conferência grava; ele entra no cadastro de motivos (a caixa **AJUSTE_INVENTARIO** em **"Vale para os tipos"**) e a
+movimentação comum continua sem poder usá-lo (é tipo do inventário). **Descartado:** usar os motivos de AJUSTE (o motivo do ajuste avulso valeria
+para o inventário sem ninguém escolher, e marcar AJUSTE na escolha obrigatória passaria a travar o inventário). **Reversível.** `3602a256`.
+
+**B1753 (NOVA, da Etapa 352; pedido desta etapa: "a regra de obrigatoriedade por tipo vale") — AJUSTE_INVENTARIO pode ser marcado na *"Escolha da
+lista obrigatória"*.** Marcado, a conclusão da conferência **com** *Aplicar ajustes* sem o motivo da lista é recusada (as mensagens da Etapa 342 com o
+tipo AJUSTE_INVENTARIO) e a tela trava o **Confirmar** até a escolha. O gatilho é a marca *Aplicar ajustes* — o mesmo da justificativa, que também é
+exigida quando, no fim, nenhum item diverge. A conclusão **sem** ajustes não é afetada (não há lançamento). ESTORNO, BLOQUEIO e DESBLOQUEIO
+continuam fora. **Descartado:** deixar o inventário fora da obrigatória, como o plano da 348 previa e as Etapas 344 a 348 fizeram com os seus tipos
+(contra o pedido); exigir só quando há divergência (a tela não conhece a divergência na contagem cega). **Reversível:** desmarcar na aba desliga.
+`3602a256`, `923e7b13`.
+
+**B1754 (NOVA, da Etapa 352; decisão do agente) — o motivo da lista complementa a justificativa e vai a cada lançamento de ajuste.** A
+justificativa continua obrigatória (≥ 5 caracteres) e a conferência a guarda como foi digitada; cada *Ajuste (inventário)* guarda o motivo e a
+justificativa *"⟨nome⟩ — ⟨justificativa⟩"*, e o motivo do lançamento continua *"Ajuste de conferência ⟨número⟩"* (o número da conferência fica no
+livro). O motivo é conferido logo depois da permissão e da justificativa, antes de a conferência ser lida e de os materiais serem travados: nenhuma
+recusa conclui nem ajusta. Mandado sem *Aplicar ajustes*, é recusado (*"O motivo da lista só vale ao aplicar os ajustes"*) em vez de sumir.
+**Descartado:** gravar o nome do motivo como motivo do lançamento (o número da conferência sumiria); guardar o motivo na conferência (campo novo
+— **D (352)** 1). **Reversível.** `3602a256`.
+
+**B1755 (NOVA, da Etapa 352; decisão do agente) — no *Ajustes por motivo*, o ajuste de inventário com motivo da lista conta no nome do motivo.**
+Vai para a origem **Cadastro**, junto com os ajustes avulsos do mesmo motivo; sem motivo da lista, continua na origem **Inventário** (*"Ajuste de
+conferência de inventário"*). **Descartado:** manter todo ajuste de inventário na origem Inventário (o motivo escolhido sumiria do relatório que
+existe para contá-lo). **Reversível.** `3602a256`.
+
+**B1756 (NOVA, da Etapa 352; decisão do agente) — na janela Concluir Conferência, o campo aparece só onde pode ser usado.** **"Motivo da lista
+(opcional)"** (*"Nenhum"* + os motivos ativos de AJUSTE_INVENTARIO) aparece abaixo da justificativa só com **Aplicar ajustes** marcado e quando há
+motivo cadastrado; lista vazia ou que não carrega → a janela de antes. Com a obrigatória: *"Motivo da lista \*"*, *"Selecionar motivo..."* e
+**Confirmar** travado até escolher; sem motivo ativo, o aviso no lugar do campo e **Confirmar** travado; se a lista não carrega, não trava (o
+servidor confere). **Descartado:** *"Outro (digitar)"* (a justificativa já é o texto livre). **Reversível.** `923e7b13`.
+
 **B1751 (NOVA, da Etapa 351; linha 9 do mapa do Compras respondida pelo André em 14/12/2026, caminho reversível) — nº de série e nº de
 controle (etiqueta) obrigatórios na ferramenta nova; as antigas com aviso.** A pergunta do pedido de 12/11 (img4, não salva): *"Teremos um
 campo para informar o número de série do equipamento e nosso número de controle (etiqueta)? Campos obrigatórios."* Medido na Fase 0: o
@@ -23312,7 +23349,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   (**F (340)**). *(O item 3 diminuiu na Etapa 341: a entrada e a saída rápidas da tela de Materiais passam a ter o motivo da lista — **B1718**.)*
 - **(341) O motivo da lista na movimentação rápida, o que ficou de fora.** (1) Bloqueio e desbloqueio, inventário, estorno, não conformidade e
   devolução continuam com motivo de texto (cada um tem tela e regra próprias; não foram tocados nesta etapa). *(**O estorno foi resolvido na Etapa
-  344** — `8dcfb3ca`, `24a5afbe`: a janela de estorno oferece o motivo da lista, **B1727** a **B1730**; **o bloqueio, na Etapa 345** — `112737b6`, `3cb6ecda`, **B1731** a **B1734**; **o desbloqueio, na Etapa 346** — `6371efa4`, `93b722a6`, **B1735** a **B1738**; **a devolução, na Etapa 347, como complemento opcional do motivo de sempre** — `084060c0`, `834c8947`, **B1739** a **B1743**; **a não conformidade, na Etapa 348, como complemento da justificativa** — `31b1706a`, `cb97e8aa`, **B1744** a **B1748**; o inventário continua.)* (2) Escolher da lista continua **opcional** em
+  344** — `8dcfb3ca`, `24a5afbe`: a janela de estorno oferece o motivo da lista, **B1727** a **B1730**; **o bloqueio, na Etapa 345** — `112737b6`, `3cb6ecda`, **B1731** a **B1734**; **o desbloqueio, na Etapa 346** — `6371efa4`, `93b722a6`, **B1735** a **B1738**; **a devolução, na Etapa 347, como complemento opcional do motivo de sempre** — `084060c0`, `834c8947`, **B1739** a **B1743**; **a não conformidade, na Etapa 348, como complemento da justificativa** — `31b1706a`, `cb97e8aa`, **B1744** a **B1748**; **o inventário, na Etapa 352, como complemento da justificativa do ajuste** — `3602a256`, `923e7b13`, **B1752** a **B1756**. O item fechou.)* (2) Escolher da lista continua **opcional** em
   toda tela (o *"Outro (digitar)"* fica). *(Desde a Etapa 342 pode ficar obrigatório por tipo, configurável — **B1721**.)* (3) As movimentações rápidas antigas, de texto, não são convertidas para o cadastro. (4) Nenhum clique foi
   dado (**F (341)**).
 - **(342) A escolha da lista obrigatória, o que ficou de fora.** (1) **As telas de movimentação ainda mostram *"Outro (digitar)"* no tipo
@@ -23347,7 +23384,12 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
 - **(348) O motivo da lista na não conformidade, o que ficou de fora.** (1) O motivo não fica guardado no **documento** da não conformidade — só
   no lançamento que libera o material (**B1746**). (2) A aceitação que não libera nada não guarda o motivo (não há lançamento). (3) O
   **inventário** continua com o texto que o processo grava — a última fatia da **D (341) 1** (**B1744**). (4) A *"Escolha da lista obrigatória"*
-  não vale para a não conformidade. (5) As liberações antigas não são convertidas. (6) Nenhum clique foi dado (**F (348)**).
+  não vale para a não conformidade. (5) As liberações antigas não são convertidas. (6) Nenhum clique foi dado (**F (348)**). *(O item 3 foi
+  resolvido na Etapa 352: a conclusão do inventário com ajustes aceita o motivo da lista — `3602a256`, `923e7b13`, **B1752** a **B1756**.)*
+- **(352) O motivo da lista no inventário, o que ficou de fora.** (1) O motivo não fica guardado na **conferência** — só em cada lançamento de
+  ajuste (**B1754**). (2) A conclusão sem ajustes não guarda motivo (não há lançamento). (3) A obrigatória marcada em AJUSTE_INVENTARIO pega a
+  conclusão com *Aplicar ajustes* mesmo quando, no fim, nenhum item diverge — como a justificativa (**B1753**). (4) A configuração é lida ao abrir a
+  janela Concluir (como na 343). (5) Os ajustes de inventário antigos não são convertidos. (6) Nenhum clique foi dado (**F (352)**).
 - **(326) A série de lote esvaziado na mesma entrega, o que ficou de fora.** (1) A janela só conta os itens acima que saem pelo lote das séries no
   automático: o item acima com **Sai de** numa prateleira escolhida, ou com a parte da separação (que sai da prateleira da separação), não apaga a
   série no item de baixo — a entrega continua recusando antes de tirar qualquer peça, como antes. Não medido quantas vezes isso acontece. (2) A
@@ -25338,6 +25380,15 @@ portas manuais recusando o tipo marcado sem motivo da lista, com as duas mensage
 o valor ilegível tratado como desligado) e o bloco da aba pelo teste da tela (resumo, aviso *"sem motivo ativo"*, **Alterar** só com permissão, o que é
 gravado, a mensagem do servidor, a leitura que falha). Suítes medidas: servidor **752/754** arquivos (os 2 de Propostas que já falhavam), almoxarifado
 **44/0**, tela **304 suítes / 3867 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 342 no guia.
+
+**(352) Nenhum clique foi dado.** O motivo da lista no inventário foi provado pela rota (o cadastro aceitando AJUSTE_INVENTARIO e o `/tipos` com
+19; a conclusão com dois materiais gravando em cada ajuste o id, *"Ajuste de conferência ⟨número⟩"* e *"Nome — justificativa"*, com a justificativa
+da conferência como digitada; as cinco recusas da Etapa 66 e a do motivo sem *Aplicar ajustes*, sem concluir nem ajustar, depois da justificativa e
+do 403; a conclusão sem motivo como antes; a obrigatória aceitando AJUSTE_INVENTARIO e recusando ESTORNO, recusando a conclusão com ajustes sem
+motivo — e sem motivo ativo — e não a sem ajustes; o Histórico filtrado, o *Movimentações por motivo* e o *Ajustes por motivo* na origem Cadastro)
+e a janela pelo teste da tela (a busca de AJUSTE_INVENTARIO, o campo só com *Aplicar ajustes*, o envio com e sem o motivo, a lista vazia, a busca
+que falha, a obrigatória com e sem motivo ativo e com a busca falhando), com 9 + 8 sabotagens vermelhas. As suítes inteiras foram medidas uma vez,
+no fim da Etapa 353 (números no plano da 353 e na **(353)** desta lista). Vale 10 minutos: o roteiro da Etapa 352 no guia.
 
 **(351) Nenhum clique foi dado.** A série obrigatória foi provada pela rota (a nova sem série e com o código só de espaços recusadas sem gravar;
 série e código gravados aparados; a antiga sem série editando sem ela e se completando; a série gravada sem poder ser apagada; o filtro *Sem número
@@ -49856,6 +49907,76 @@ emprestando e medindo como antes.
 - A série não é única (dois fabricantes podem repetir) — **D (351)** 3.
 - As antigas não são obrigadas a completar; a faixa conta só a lista mostrada — **D (351)** 4 e 5.
 
+## Etapa 352 — A conclusão da contagem do inventário aceita o motivo da lista (2026-12-14)
+
+Escolhida pelo fim do plano da Etapa 348 (a última fatia da D (341) 1) e pedida nesta rodada. Quando o inventário encontra diferença e o
+administrador aplica os ajustes, cada material ajustado ganha um lançamento *"Ajuste de conferência ⟨número⟩"* com a justificativa digitada — e o
+porquê ficava só no texto: o relatório *Ajustes por motivo* juntava todo ajuste de inventário numa linha só. Agora, se o administrador cadastrou
+motivos de ajuste de inventário (*"Erro de contagem"*, *"Perda não lançada"*…), a janela **Concluir Conferência** oferece um **"Motivo da lista"**,
+que fica guardado em cada lançamento de ajuste — e, se a empresa quiser, pode ser exigido. Com esta etapa, todo lugar que movimenta estoque aceita
+o motivo da lista. Decisões do agente: **B1752** a **B1756**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| **"Vale para os tipos"** não tinha o ajuste de inventário | Tem a caixa **AJUSTE_INVENTARIO** (**B1752**) |
+| A janela **Concluir Conferência** tinha só a **Justificativa do ajuste** | Com **Aplicar ajustes** e motivos de AJUSTE_INVENTARIO cadastrados, ganha **"Motivo da lista (opcional)"** (*"Nenhum"* + os motivos) |
+| Um motivo da lista mandado pela integração era ignorado em silêncio | É conferido (as recusas da Etapa 66) antes de a conferência ser lida; sem *Aplicar ajustes*, é recusado |
+| Cada ajuste do inventário guardava só o motivo fixo e a justificativa | Com o motivo da lista, guarda também qual motivo foi usado, e a justificativa fica *"⟨nome⟩ — ⟨justificativa⟩"*; o motivo continua *"Ajuste de conferência ⟨número⟩"* |
+| A *"Escolha da lista obrigatória"* não pegava o inventário | **AJUSTE_INVENTARIO** pode ser marcado: a conclusão com ajustes exige o motivo da lista (**B1753**) |
+| O Histórico filtrado por motivo, o *Movimentações por motivo* e o *Ajustes por motivo* nunca traziam o ajuste de inventário por motivo | Trazem; no *Ajustes por motivo*, na origem **Cadastro**, no nome do motivo (**B1755**) |
+
+### As regras, com o cenário exato
+
+Preparação: administrador. **Almoxarifado → Conferência** (`/almoxarifado/conferencias`): uma conferência aberta com um material contado com 1 a
+menos que o sistema.
+
+**1. Cadastrar motivo de ajuste de inventário (RN-352.01, B1752).** **Almoxarifado → Configurações → aba "Motivos de Movimentação" → Novo Motivo**:
+nome *Erro de contagem*, marque **AJUSTE_INVENTARIO** em **"Vale para os tipos"** → salvar.
+
+**2. O campo novo (RN-352.07, B1756).** Na conferência, **Concluir Conferência** com **Aplicar ajustes automáticos ao concluir** marcado: abaixo da
+**Justificativa do ajuste** aparece **"Motivo da lista (opcional)"** com *"Nenhum"* e *Erro de contagem*. Desmarque **Aplicar ajustes** e abra de
+novo: não há campo.
+
+**3. Concluir com o motivo da lista (RN-352.02).** Escolha *Erro de contagem*, escreva *recontado no turno* e **Confirmar** → *"Conferência concluída!
+Ajustes aplicados: 1 — impacto financeiro: ⟨valor⟩"*. Em **Movimentações**, o **Ajuste (inventário)** do material tem o motivo *"Ajuste de
+conferência ⟨número⟩"* e a justificativa *"Erro de contagem — recontado no turno"*.
+
+**4. Os relatórios encontram o ajuste (RN-352.06, B1755).** **Relatórios → Histórico de movimentações**, filtro *Motivo (cadastro)* = *Erro de
+contagem* → a linha aparece. **Relatórios → Movimentações por motivo** → *Erro de contagem* / *Ajuste (inventário)*. **Relatórios → Ajustes por
+motivo** → *Erro de contagem*, origem *Cadastro*.
+
+**5. A escolha obrigatória (RN-352.05, B1753).** **Configurações → Motivos de Movimentação → "Escolha da lista obrigatória" → Alterar** → marque
+**AJUSTE_INVENTARIO** → **Salvar obrigatórios**. Numa conferência nova com divergência, **Concluir Conferência**: *"Motivo da lista \*"*, começando em
+*"Selecionar motivo..."*, e **Confirmar** cinza até escolher. Desative *Erro de contagem*: no lugar do campo, *"Movimentação do tipo
+AJUSTE_INVENTARIO exige escolher o motivo da lista, mas não há motivo ativo para este tipo — cadastre um em Configurações → Motivos de
+Movimentação"*, e **Confirmar** cinza. Desmarcando **Aplicar ajustes**, a conclusão fica livre. (Ao terminar, desmarque AJUSTE_INVENTARIO.)
+
+**Pela integração (RN-352.03, RN-352.04, RN-352.05)** — `PUT /api/almoxarifado/conferencias/:id/concluir` com o corpo de sempre e `motivo_id`
+opcional; nenhuma recusa conclui a conferência nem ajusta saldo:
+
+| Situação | Mensagem |
+|---|---|
+| Sem permissão de ajustar / justificativa curta (vêm primeiro) | *"Sem permissão para aplicar ajustes de estoque na conclusão do inventário"* / *"Justificativa deve ter pelo menos 5 caracteres"* |
+| `motivo_id` sem `aplicar_ajustes` | *"O motivo da lista só vale ao aplicar os ajustes"* |
+| `motivo_id` não é inteiro positivo | *"motivo_id deve ser um número inteiro positivo"* |
+| Motivo inexistente | *"Motivo de movimentação não encontrado"* |
+| Motivo desativado | *"O motivo "⟨nome⟩" está desativado"* |
+| Motivo que não vale para AJUSTE_INVENTARIO | *"O motivo "⟨nome⟩" não serve para movimentação do tipo AJUSTE_INVENTARIO"* |
+| AJUSTE_INVENTARIO obrigatório, com ajustes e sem `motivo_id` | *"Movimentação do tipo AJUSTE_INVENTARIO exige escolher o motivo da lista de motivos cadastrados"* |
+| …e sem motivo ativo para o tipo | *"Movimentação do tipo AJUSTE_INVENTARIO exige escolher o motivo da lista, mas não há motivo ativo para este tipo — cadastre um em Configurações → Motivos de Movimentação"* |
+
+Sem `motivo_id`, a conclusão é como sempre.
+
+### O que esta etapa NÃO cobre
+
+- O motivo não fica guardado na conferência, só nos lançamentos de ajuste — **D (352)** 1, **B1754**.
+- A conclusão sem ajustes não guarda motivo — **D (352)** 2.
+- A obrigatória pega a conclusão com *Aplicar ajustes* mesmo sem divergência — **D (352)** 3, **B1753**.
+- Os ajustes antigos não são convertidos — **D (352)** 5.
+- Nenhum clique foi dado — **F (352)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -49863,6 +49984,12 @@ emprestando e medindo como antes.
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 352 entregue (2026-12-14):** **a conclusão da contagem do inventário aceita o motivo da lista** (a janela **Concluir Conferência**
+  oferece um **"Motivo da lista"** com os motivos de AJUSTE_INVENTARIO, que entrou no cadastro; a justificativa continua obrigatória; o motivo fica
+  em cada lançamento de ajuste, que continua *"Ajuste de conferência ⟨número⟩"*; AJUSTE_INVENTARIO pode ser marcado na *"Escolha da lista
+  obrigatória"*) — feature 01, D (341) 1, 6ª e última fatia. Commits `3602a256` (o sistema), `923e7b13` (a janela) e o fechamento. **O que é
+  seu:** a **B1752** a **B1756** (reversíveis; a **B1753** seguiu o pedido de que a regra por tipo valesse); a limitação **(352)** em D e a
+  verificação **(352)** em F. Sem consulta antes do deploy. **Próxima:** a Etapa 353 (fim do plano da 352).
 - **Etapa 351 entregue (2026-12-14):** **nº de série e nº de controle (etiqueta) obrigatórios na ferramenta nova** (a linha 9 do mapa do
   Compras, respondida pelo André; o cadastro da ferramenta continua em **Almoxarifado → Ferramentas**; o nº de controle é o código de
   patrimônio; as antigas sem série com selo *Completar*, faixa e filtro) — feature 16. Commits `fd9a40eb` (o sistema), `111eee1f` (a tela) e
