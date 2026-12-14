@@ -1,5 +1,7 @@
 # 13 — Materiais Pertencentes a Clientes
 
+> **+ Etapa 355 (2026-12-14, `7787892e`; B1765): a nota de pedido com material de cliente que entra livre porque o cliente da OS não bate (B1153/B1154) agora avisa na tela ao processar** — a C430; ver a spec 22, seção "Etapa 355". O status não muda.
+
 > **+ Etapa 235 (2026-11-13, `ec512062`, tela `94a094ef`, Fase 5 `69ce32d3`): a devolução ao cliente de material com série confere e grava o
 > lote das séries, e a janela lista as séries (B1535–B1538, C540, C541)** — ver a seção "Etapa 235", no fim. **Esta spec (e o manual) dizia
 > que a devolução tinha lote, série e localização de origem "conforme o controle do material": estava errado na tela** — ver a seção. O status

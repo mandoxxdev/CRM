@@ -11,7 +11,13 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-14):** **Etapa 354 fechada** — em **Requisições (almox.) → Nova Requisição** e em **Comercial → Solicitar
+> **Onde o desenvolvimento está (2026-12-14):** **Etapa 355 fechada** — **(a)** em **Almoxarifado → Recebimentos → Processar Nota**, a nota de
+> material de um cliente num pedido da OS de outro cliente (ou da OS sem cliente) entra livre como antes e agora **avisa**: *"Material ⟨código⟩
+> pertence ao cliente ⟨A⟩, mas a OS ⟨n⟩ é do cliente ⟨B⟩ — o material entrou livre, sem reserva para a OS ⟨n⟩."* (fecha a **C430**); **(b)** em
+> **Materiais** (Almoxarifado e Compras), o filtro **Status** ganha **Baixo** e cada opção mostra exatamente o selo da linha (fecha a **C398**).
+> Decisões **B1765** a **B1768**. **Próxima:** fim do plano da 355.
+>
+> *(Antes:)* **Etapa 354 fechada** — em **Requisições (almox.) → Nova Requisição** e em **Comercial → Solicitar
 > Material**, a OS é escolhida da **lista de OS cadastradas** (campo **OS \***, como no pedido de compra); o campo de texto saiu. A requisição
 > antiga, com o número digitado, continua mostrando o texto, com *"(digitada)"*. Quem cria pela integração só com o número da OS fica ligado a ela
 > quando o número casa com uma só (feature 04 e 22, fecha a **C426**; decisões **B1761** a **B1764**). **Próxima:** Etapa 355 (o aviso da nota de
@@ -5145,7 +5151,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -13290,6 +13296,8 @@ proteger (a nota entra como estoque, como na 171). **Descartado:** conferir com 
 entra livre.** Na versão da T1 a conferência valia também para o pedido, e o recebimento de pedido cuja OS fechou ou ficou sem cliente
 **parava de processar** — e o pedido já parcialmente recebido não se edita (ficava travado para sempre). Agora, com pedido, o material de
 cliente com OS de outro cliente ou sem cliente entra **livre** e a reserva da OS não nasce (**B1154**); a tela **não avisa** (**C430**).
+*(Desde a Etapa 355, 14/12/2026: a **C430** está **resolvida** para a nota — a tela avisa ao processar (**B1765**); a inspeção e a não
+conformidade continuam sem o aviso, **D (355)** 1.)*
 **Descartado:** (1) manter a recusa de "outro cliente" na criação com pedido, como a revisão recomendava — a segunda nota de um pedido
 parcialmente recebido cairia na mesma trava; (2) recusar a OS sem cliente com pedido. **Pede um olhar:** se vocês preferem a recusa (e
 aceitam corrigir o pedido por fora quando acontecer), é uma condição no servidor. **Reversível:** `cf451bed`.
@@ -16332,6 +16340,26 @@ campo **"Motivo da lista (opcional)"** (*"Nenhum"* + os motivos ativos de DEVOLU
 lista vazia ou que não carrega → a janela de antes. Diferente do estorno, do bloqueio e do desbloqueio, aqui a lista não substitui nada: o Motivo
 de sempre continua obrigatório (*"Informe o motivo da devolução"*) e as **Observações** já são o texto livre — que vira o complemento.
 **Descartado:** a escolha obrigatória com *"Outro (digitar)"* das três etapas anteriores. **Reversível.** `834c8947`.
+
+**B1765 (NOVA, da Etapa 355; item 2 da projeção da semana) — a nota de material de cliente que não reservou para a OS avisa na tela.** A nota de
+pedido com OS cujo material é de outro cliente (ou a OS sem cliente) entra livre e a reserva da OS não nasce (**B1153**, **B1154**) — e até aqui
+isso só ia para o registro do servidor. Agora, ao processar a nota (**Processar Nota**, e também o **Aprovar** do recebimento), a tela mostra um
+aviso amarelo que não some sozinho: *"Material ⟨código⟩ pertence ao cliente ⟨A⟩, mas a OS ⟨n⟩ é do cliente ⟨B⟩ — o material entrou livre, sem
+reserva para a OS ⟨n⟩."* (ou *"… mas a OS ⟨n⟩ não tem cliente — …"*). Sem o problema, nada muda. **Descartado:** guardar o aviso no recebimento
+(coluna nova — o aviso é do momento) e uma notificação (quem processa está na tela). **Reversível.** `7787892e`.
+
+**B1766 (NOVA, da Etapa 355) — o aviso é só da nota.** Quando a inspeção ou a não conformidade libera o material e a OS trocou de cliente no meio,
+a reserva da OS também não nasce — e isso continua só no registro do servidor (**D (355)** 1). **Descartado:** levar o aviso às duas respostas agora
+(outras telas; o caso é raro). **Reversível.** `7787892e`.
+
+**B1767 (NOVA, da Etapa 355; régua do P.O. respondida na projeção da semana) — o filtro *Status* dos Materiais é o selo.** O filtro ganha
+**Baixo** (entre **OK** e **Crítico**), e **OK**, **Baixo**, **Crítico** e **Zerado** mostram exatamente as linhas com aquele selo (Baixo = até
+1,5 vez o mínimo). Até aqui o filtro usava outra régua: **OK** mostrava material com selo *Baixo* e **Crítico** mostrava o zerado com mínimo (que o
+selo chama *Zerado*) — a **C398**. **Inativos** continua como era. Nas duas telas: **Almoxarifado → Materiais** e **Compras → Materiais**.
+**Descartado:** uma segunda régua no servidor (duas réguas divergiriam de novo — é a C398). **Reversível.** `742f1356`.
+
+**B1768 (NOVA, da Etapa 355) — a busca pela integração não muda.** Quem pede a lista de materiais pela integração com `status=ok`, `critico` ou
+`zerado` continua recebendo a régua antiga (**D (355)** 2). **Reversível.** `742f1356`.
 
 **B1761 (NOVA, da Etapa 354; decisão do agente — PEDE UM OLHAR) — o servidor não passa a exigir OS cadastrada; ele liga o número à OS quando
 casa com uma só.** A tela passou a escolher a OS só da lista (**B1762**), mas quem manda a requisição pela integração continua podendo mandar só o
@@ -23449,6 +23477,11 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   resolvido na Etapa 352: a conclusão do inventário com ajustes aceita o motivo da lista — `3602a256`, `923e7b13`, **B1752** a **B1756**.)* *(O item 1
   foi resolvido na Etapa 353 pelo lado da leitura: o documento — o painel de detalhes — mostra o motivo, lido do lançamento da liberação, sem
   guardá-lo na não conformidade — `e90fa8a9`, **B1757**, **B1760**.)*
+- **(355) O aviso do material de cliente e o filtro Baixo, o que ficou de fora.** (1) O aviso aparece só ao processar a **nota** (e no **Aprovar**
+  do recebimento): a liberação pela **inspeção** e pela **não conformidade**, quando a OS trocou de cliente no meio, continua sem avisar na tela
+  (**B1766**). (2) A busca de materiais pela integração com `status=ok|critico|zerado` continua com a régua antiga — **OK** pega o *Baixo*
+  (**B1768**); só as duas telas seguem o selo. (3) O aviso não fica guardado: quem fechar o aviso não o vê de novo (o material aparece livre em
+  **Reservas**, sem a reserva da OS). (4) Nenhum clique foi dado (**F (355)**).
 - **(354) A OS da lista na requisição, o que ficou de fora.** (1) A integração continua aceitando o número digitado: sem OS cadastrada que
   case com ele (ou com duas), a requisição fica só com o texto, como antes — *42* × *OS-042* continua sem ligar por esse caminho (**B1761**).
   (2) O **rascunho** salvo antes desta etapa só com o número continua sendo enviado com ele e não liga à OS (**B1764**); as requisições já enviadas
@@ -25453,6 +25486,11 @@ portas manuais recusando o tipo marcado sem motivo da lista, com as duas mensage
 o valor ilegível tratado como desligado) e o bloco da aba pelo teste da tela (resumo, aviso *"sem motivo ativo"*, **Alterar** só com permissão, o que é
 gravado, a mensagem do servidor, a leitura que falha). Suítes medidas: servidor **752/754** arquivos (os 2 de Propostas que já falhavam), almoxarifado
 **44/0**, tela **304 suítes / 3867 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 342 no guia.
+
+**(355) Nenhum clique foi dado.** O aviso foi provado pela rota (as três portas que processam a nota e o ramo direto do **Aprovar**; a OS de outro
+cliente, a OS sem cliente; sem aviso quando o material é do mesmo cliente ou próprio) e pela tela (o aviso amarelo persistente depois do
+*"Nota processada"*); o filtro pela tela (a opção **Baixo**, cada opção mostrando só o seu selo, só **Inativos** indo ao servidor, nas duas telas),
+com 5 sabotagens do servidor e 5 da tela, todas vermelhas no cenário certo. Vale 10 minutos: o roteiro da Etapa 355 no guia.
 
 **(354) Nenhum clique foi dado.** A ligação do número à OS foi provada pela rota (as duas rotas de criação, o rascunho, a cópia da antiga, a OS
 concluída, o número que não casa, o *42* com a *OS-042*, o que casa com duas, sem a tabela de OS, e a aprovação que converte a reserva da OS depois
@@ -41666,6 +41704,7 @@ opção a mais, com o texto gravado. Cliente sem segmento: *"Selecione..."*. Sal
 2. **As outras listas** da Fábrica e do Almoxarifado ainda podem mostrar a resposta de um pedido anterior ao trocar o filtro depressa
    (**C396**, de antes); as datas padrão e o filtro de data das Movimentações seguem o dia em UTC (**C397**, de antes).
 3. **O filtro Status dos Materiais** (*"OK"* mostra material com selo *"Baixo"*) é régua de negócio (**C398**, de antes — do P.O.).
+   *(Resolvida na Etapa 355, 14/12/2026: o filtro ganhou **Baixo** e segue o selo — **B1767**.)*
 4. **Selects incompletos** (os tipos das Movimentações, os eventos das Notificações, os fornecedores do recebimento cortados em 50, o material
    de cliente nas Reservas/Inspeções, o setor dos Colaboradores) e as **sobras menores** (o QR da etiqueta, as opções da Auditoria, a busca das
    OPs sem a descrição da OS) ficam registrados (**C399**, **C400**, de antes).
@@ -50167,6 +50206,50 @@ reserva da OS convertida — a requisição está ligada à OS, não ao texto.
 - A lista mostra as 300 OS mais recentes (fora do Almoxarifado, só as abertas) — **D (354)** 3.
 - Nenhum clique foi dado — **F (354)**.
 
+## Etapa 355 — O aviso do material de cliente que não reservou para a OS e o filtro Baixo em Materiais (2026-12-14)
+
+Itens 2 e 3 da projeção da semana. **(a)** Quando chega a nota de um pedido feito para uma OS, o material é guardado (reservado) para aquela OS. Se
+o material é **de um cliente** e a OS é de **outro** cliente (ou não tem cliente), o sistema não reserva — o material fica livre no estoque. Até
+aqui isso acontecia **em silêncio** (só no registro do servidor, aviso **C430**); agora a tela avisa na hora em que a nota é processada.
+**(b)** Em **Materiais**, o filtro **Status** ganha a opção **Baixo** e passa a mostrar exatamente o selo da linha: até aqui, escolher **OK**
+mostrava também os materiais com selo *Baixo* (aviso **C398**). Decisões do agente: **B1765** a **B1768**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Nota de material do cliente A num pedido da OS do cliente B: entrava livre **sem aviso** (**C430**) | Entra livre como antes, e a tela mostra *"Material ⟨código⟩ pertence ao cliente ⟨A⟩, mas a OS ⟨n⟩ é do cliente ⟨B⟩ — o material entrou livre, sem reserva para a OS ⟨n⟩."* (**B1765**) |
+| A OS sem cliente: o mesmo silêncio | *"… mas a OS ⟨n⟩ não tem cliente — o material entrou livre, sem reserva para a OS ⟨n⟩."* |
+| Filtro **Status**: *Todos*, *OK*, *Crítico*, *Zerado*, *Inativos* | Ganha **Baixo**, entre *OK* e *Crítico* (**B1767**) |
+| **OK** mostrava material com selo *Baixo*; **Crítico** mostrava o zerado com mínimo | Cada opção mostra só as linhas com aquele selo |
+
+### As regras, com o cenário exato
+
+Preparação: dois clientes (*Metalúrgica X* e *Indústria Y*); uma OS aberta de *Indústria Y* (ex.: *OS-2026-090*); um material **do cliente**
+*Metalúrgica X* (ex.: *MC-01*); um pedido de compra de *MC-01* com a OS *OS-2026-090*, recebido e levado até **Entrada da NF**.
+
+**1. O aviso (RN-355.01).** **Almoxarifado → Recebimentos**, abra o recebimento, **Processar Nota** → **Confirmar**: *"Nota processada — estoque
+atualizado!"* e, junto, o aviso amarelo *"Material MC-01 pertence ao cliente Metalúrgica X, mas a OS OS-2026-090 é do cliente Indústria Y — o
+material entrou livre, sem reserva para a OS OS-2026-090."*, que fica até ser fechado. Em **Reservas**, nenhuma reserva para a *OS-2026-090*.
+
+**2. A OS sem cliente.** O mesmo com uma OS sem cliente: *"… mas a OS ⟨n⟩ não tem cliente — o material entrou livre, sem reserva para a OS ⟨n⟩."*
+
+**3. Sem problema, sem aviso (RN-355.02).** Material do mesmo cliente da OS (ou material da empresa): só *"Nota processada…"*; a reserva da OS
+aparece em **Reservas**, como antes.
+
+**4. O filtro Baixo (RN-355.04).** **Almoxarifado → Materiais** (ou **Compras → Materiais**), um material com mínimo 10 e saldo 15 (selo
+*Baixo*) e outro com saldo 50 (selo *OK*). Filtro **Status** → **Baixo**: só o de saldo 15. **OK**: só o de saldo 50. Um material com mínimo 10 e
+saldo 0 aparece em **Zerado**, não em **Crítico**.
+
+**5. Inativos (RN-355.05).** **Status → Inativos**: os materiais inativos, como antes.
+
+### O que esta etapa NÃO cobre
+
+- A liberação pela inspeção e pela não conformidade continua sem o aviso na tela — **D (355)** 1, **B1766**.
+- A busca pela integração com `status=ok` continua com a régua antiga — **D (355)** 2, **B1768**.
+- O aviso não fica guardado no recebimento — **D (355)** 3.
+- Nenhum clique foi dado — **F (355)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -50174,6 +50257,10 @@ reserva da OS convertida — a requisição está ligada à OS, não ao texto.
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 355 entregue (2026-12-14):** **(a)** a nota de material de cliente que não reservou para a OS (o dono não bate com o cliente da OS)
+  **avisa na tela** ao processar; **(b)** o filtro **Status** dos Materiais ganha **Baixo** e mostra exatamente o selo — features 22 e 01, fecham a
+  **C430** e a **C398**. Commits `7787892e` (aviso), `742f1356` (filtro) e o fechamento. **O que é seu:** a **B1765** a **B1768** (reversíveis); a
+  limitação **(355)** em D e a verificação **(355)** em F. Sem consulta antes do deploy. **Próxima:** fim do plano da 355.
 - **Etapa 354 entregue (2026-12-14):** **a requisição escolhe a OS de uma lista** (Nova Requisição e Solicitar Material; o texto livre saiu; a antiga
   mostra *"(digitada)"*; o texto que casa com uma só OS vira o vínculo) — features 04 e 22, fecha a C426. Commits `4171803a` (código) e o
   fechamento. **O que é seu:** a **B1761** a **B1764** (reversíveis; a **B1761** — o servidor liga o texto em vez de recusar — é a que pede olhar); a

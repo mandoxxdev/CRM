@@ -1,5 +1,7 @@
 # 22 — Integrações (Engenharia, Produção, Compras, Projetos e Custos)
 
+> **+ Etapa 355 (2026-12-14, `7787892e`; B1765, B1766): a nota de pedido com OS cujo material de cliente não reservou para a OS (o dono não bate — B1153/B1154) avisa na resposta (`avisos_reserva_os`, só quando há) e na tela (toast persistente)** — fecha a C430 para a nota; a inspeção e a NC continuam só no log (D (355) 1). Seção "Etapa 355" no fim.
+
 > **+ Etapa 354 (2026-12-14, `4171803a`; B1761 a B1764): a requisição escolhe a OS de uma lista e o servidor liga à OS o texto que casa com uma só — a requisição feita pela integração com o número da OS passa a ter `os_id` e a reserva da OS converte por ele. A correção da 172 abaixo ("como obrigatório, contrariaria a RN-A") valia até 14/12; a decisão mudou (C426)** — ver o plano `2026-12-14-almoxarifado-etapa354-os-da-lista-na-requisicao.md`.
 
 > **+ Etapa 174 (2026-10-22, `4b8945a1`..`c3655b0f`): a saída da entrega grava a OS da requisição e o Consumo por OS enxerga as requisições; com projeto e OS de clientes diferentes, só o projeto (B1115). A emenda I5 da 172 ESTAVA ERRADA (não havia recusa nova)** — ver a seção "Etapa 174", no fim. O status não muda.
@@ -1082,3 +1084,15 @@ material de cliente sem pedido) ganha `os_id` opcional; a OS efetiva é `reserva
   OS da entrada; a troca de cliente da OS depois de a reserva nascer não a solta.
 
 **Falta para 🟢 (não mudou):** Engenharia/BOM e Produção/OP.
+
+## Etapa 355 — o aviso da nota de material de cliente que não reservou para a OS (2026-12-14)
+
+Plano: `docs/superpowers/plans/2026-12-14-almoxarifado-etapa355-aviso-do-material-de-cliente-e-filtro-baixo.md`. Commit `7787892e`. Fonte: C430.
+
+- [x] **RN-355.01** — `POST /recebimentos/:id/processar`, `/workflow` (`processar`) e `/aprovar` (os dois ramos): com o material de cliente cuja OS do pedido é de outro cliente ou sem cliente, a resposta traz `avisos_reserva_os: ["<frase de ownerRules.problemasDoDonoComOs> — o material entrou livre, sem reserva para a OS <n>."]`. `7787892e`
+- [x] **RN-355.02** — sem o problema, a resposta é a de antes (sem a chave). `7787892e`
+- [x] **RN-355.03** — `RecebimentosAlmoxarifado`: cada aviso em `toast.warn(…, { autoClose: false })`, depois do sucesso. `7787892e`
+
+Caminho: `reservaDaOs.reservarParaOsSobTrava` (coletor `avisos`) → `reservaChegadaService.distribuirParaOs` (`acc.resultado.avisos_reserva_os`) → `receiptService.reservarChegadaSemFalhar` (devolve a lista; antes descartava). **Fora (D (355) 1, B1766):** a liberação da inspeção e da NC (mesmo `distribuirParaOs`, outras respostas) continua só no log.
+
+Testes: `avisoReservaOsMaterialCliente.api.test.js` (6), `RecebimentosValidadeLote.test.js` (v).

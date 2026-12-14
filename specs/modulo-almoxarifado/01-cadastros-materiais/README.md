@@ -1,5 +1,7 @@
 # 01 — Cadastros de Materiais
 
+> **+ Etapa 355 (2026-12-14, `742f1356`; B1767, B1768): o filtro *Status* da lista de Materiais ganha *Baixo* e segue o selo da linha** (`getStatus` → `situacao`, `filtrarPorStatus`; só *Inativos* vai ao servidor) — a C398 abaixo, que esta spec dava como "fica", **foi resolvida** (a régua do P.O. respondida na projeção da semana: *"até 1,5 × o mínimo"*). Seção "Etapa 355" no fim. O status da feature não muda.
+
 > **+ Etapa 353 (2026-12-14, `f4c5a69f`, `e90fa8a9`; B1757 a B1760): o motivo da lista aparece na lista de devoluções e no documento da não
 > conformidade**, lido do lançamento (sem coluna nem índice novos): `GET /devolucoes` e `GET /nao-conformidades` (e `/:id`) ganham
 > `motivo_da_lista_id` e `motivo_da_lista` (o nome do cadastro hoje, com *"(desativado)"*); a tela de Devoluções ganha a coluna *"Motivo da lista"* e o
@@ -733,7 +735,7 @@ Almoxarifado (nenhuma rota ignora uma chave que a tela manda; o defeito estava n
 
 - [x] **RN-160.04 (C393, B1019)** — `GET /api/almoxarifado/materiais?search=` pela `condicaoDeBusca` (nome, código, descrição, fornecedor — as colunas de antes); não texto/só espaços = sem filtro — `eaf682e9`.
 - [x] **RN-160.06 (C395)** — a lista de Materiais descarta a resposta (e a falha) de um pedido que não é o último; o filtro *"Filtrar materiais..."* dos Estoques mínimos pela `casaBusca` — `d5cd52ea`, asserções da Fase 5 `ff3e7d78`.
-- [ ] **O filtro *Status* (*"OK"* × o selo *"Baixo"*)** — fica: é régua de negócio (C398, do P.O.).
+- [x] **O filtro *Status* (*"OK"* × o selo *"Baixo"*)** — ~~fica: é régua de negócio (C398, do P.O.)~~ **resolvido na Etapa 355** (`742f1356`, B1767): o filtro ganhou *Baixo* e segue o selo.
 
 ## Etapa 161 — o QR da etiqueta abre só aquele material (2026-10-19)
 
@@ -762,3 +764,14 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa302-virgula-no-resto
 - [x] **RN-302.02** — *"Não é possível inativar o material ⟨c⟩: o saldo físico é 2,5 (bloqueado 0,5)"*; *"há 0,3 sem lote atribuído"*; *"o físico é 0,4 e há 0 série(s) em estoque"*; *"… e o físico é 0,5"*; o cadastro de séries (*"passaria o fisico (2,5)"*) — `858b12a0`.
 
 Testes: `virgulaNoRestoDasMensagens.api.test.js`, `situacaoMaterial`, `controleComSaldo`, `controleSobATravaSabotagem` passam a ler a vírgula.
+
+## Etapa 355 — o filtro Status segue o selo e ganha Baixo (2026-12-14)
+
+Plano: `docs/superpowers/plans/2026-12-14-almoxarifado-etapa355-aviso-do-material-de-cliente-e-filtro-baixo.md`. Commit `742f1356`. Fonte: C398.
+
+- [x] **RN-355.04** — o filtro *Status* tem *Todos status*, *OK*, *Baixo*, *Crítico*, *Zerado*, *Inativos*; *OK*/*Baixo*/*Crítico*/*Zerado* mostram as linhas cujo `getStatus(m).situacao` é essa (Baixo = mínimo > 0 e saldo até 1,5 × o mínimo). `742f1356`
+- [x] **RN-355.05** — só *Inativos* manda `status=inativo` ao servidor; as outras filtram na tela (`statusParaOServidor`). Nas duas telas (`MateriaisAlmoxarifado`, `compras/MateriaisCompras`). `742f1356`
+
+**Fora (D (355) 2, B1768):** o `?status=ok|critico|zerado` de `GET /almoxarifado/materiais` e de `GET /compras/materiais/cadastro` continua com a régua antiga em SQL (para a integração).
+
+Testes: `MateriaisFiltroBaixo.test.js` (4) e `MateriaisCompras.test.js` (a lista congelada de opções ganhou *Baixo*; cenário novo do filtro).

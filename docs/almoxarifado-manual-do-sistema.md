@@ -615,9 +615,10 @@ O "Inativar" e o "Reativar" ficam no histórico do cadastro (2.9): o primeiro co
 selo do dono, quando é material de cliente, e os fornecedores embaixo — veja abaixo), **Família**, **Categoria**, **Quantidade** (a barra, o
 saldo, a unidade e *"Mín: … · Máx: …"*), **Localização**, **Status** e **Ações**, e os mesmos filtros: busca, **Todas categorias**,
 **Todas famílias** (cada família seguida das suas subfamílias; escolher uma subfamília mostra só os materiais dela) e **Todos status**
-(*OK*, *Crítico*, *Zerado*, *Inativos*), com **Limpar filtros** quando algum está em uso. Sem filtro de status, a lista mostra os
+(*OK*, *Baixo*, *Crítico*, *Zerado*, *Inativos*), com **Limpar filtros** quando algum está em uso. Sem filtro de status, a lista mostra os
 materiais ativos. O status de cada linha é *Inativo* para material inativado, *Zerado* com saldo 0, *Crítico* com saldo até o mínimo,
-*Baixo* até uma vez e meia o mínimo e *OK* no resto. O que muda entre as duas telas são os botões de cada linha: no **Compras**, **Editar**
+*Baixo* até uma vez e meia o mínimo e *OK* no resto — e o filtro segue exatamente esse selo: **OK** mostra só as linhas *OK* (não as *Baixo*),
+**Crítico** não mostra o zerado (que é *Zerado*), e **Inativos** traz os inativados. O que muda entre as duas telas são os botões de cada linha: no **Compras**, **Editar**
 e **Inativar** (ou **Reativar**, no material inativo); no **Almoxarifado**, os da operação — extrato, requisitar, ver no mapa, etiqueta,
 plano de inspeção, entrada e saída rápida, anexos — e **Ver**, que abre a ficha só para leitura.
 
@@ -3200,7 +3201,8 @@ OS do recebimento.
 
 **Material de cliente só fica reservado para a OS do próprio cliente.** Na hora de reservar (na chegada, na inspeção, na não conformidade), o
 sistema confere o proprietário do material e o cliente da OS como estão **naquele instante**; se não casam (a OS é de outro cliente ou não tem
-cliente — inclusive porque o cliente da OS foi trocado depois da chegada), a reserva da OS **não** nasce e o material fica livre. Uma reserva da
+cliente — inclusive porque o cliente da OS foi trocado depois da chegada), a reserva da OS **não** nasce e o material fica livre. Na chegada pela nota, a tela avisa ao processar (o aviso amarelo de 14.1e); na
+inspeção e na não conformidade, não há aviso na tela. Uma reserva da
 OS que já existia **não** é solta se o cliente da OS for trocado depois — libere-a em **Reservas** (9.6).
 
 **A requisição "da OS".** A requisição ligada a uma **OS cadastrada** (7.2 — toda requisição feita pela tela é) é da OS escolhida — e só
@@ -4753,8 +4755,10 @@ cliente. A mesma conferência roda de novo no **Processar Nota** (o proprietári
 processar), com a frase precedida de *"Nao foi possivel dar entrada no estoque: "*, e nada entra.
 
 Num recebimento **de pedido**, a conferência **não recusa**: o material de cliente cuja OS do pedido é de outro cliente, ou não tem cliente,
-**entra normalmente, mas livre** — sem reserva para a OS e sem aviso na tela. Depois de processar uma nota de pedido com material de cliente,
-confira em **Reservas** se a reserva da OS apareceu.
+**entra normalmente, mas livre** — sem reserva para a OS. Ao processar a nota (**Processar Nota** ou **Aprovar**), um aviso amarelo, que fica na
+tela até ser fechado, diz qual material e por quê: *"Material ⟨código⟩ pertence ao cliente ⟨A⟩, mas a OS ⟨número⟩ é do cliente ⟨B⟩ — o material
+entrou livre, sem reserva para a OS ⟨número⟩."* (ou *"… mas a OS ⟨número⟩ não tem cliente — …"*). O aviso não fica guardado: depois de
+fechá-lo, o material aparece livre em **Reservas**, sem a reserva da OS.
 
 **Outras recusas** (para quem registra pela integração, já que a tela só oferece OS abertas): OS que não existe — *"OS #⟨n⟩ não
 encontrada"*; OS fechada numa nota sem pedido — *"A OS ⟨número⟩ está ⟨situação⟩ — não aceita entrada nova"*; OS diferente da do pedido —

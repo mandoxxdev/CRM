@@ -5,7 +5,13 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **14/12/2026: Etapa 355 — o aviso do material de cliente que não reservou para a OS, e o filtro Baixo em Materiais.** Em **Almoxarifado →
+> Recebimentos → Processar Nota**, a nota de material de um cliente num pedido da OS de outro cliente (ou da OS sem cliente) entra livre como antes
+> e agora **avisa** na tela que entrou sem reserva para a OS. Em **Materiais** (Almoxarifado e Compras), o filtro **Status** ganha **Baixo**, e cada
+> opção mostra exatamente o selo da linha (**OK** deixou de mostrar os *Baixo*). Roteiro na seção "Etapa 355" abaixo; regras no documento de
+> novidades (Etapa 355, B1765 a B1768). **Próxima:** fim do plano da 355.
 >
 > **14/12/2026: Etapa 354 — a requisição escolhe a OS de uma lista.** Em **Requisições (almox.) → Nova Requisição**
 > (`/almoxarifado/requisicoes/nova`) e na cesta **Solicitar Material** dos outros módulos, os campos *OS cadastrada* e *Número da OS* viraram um
@@ -7931,6 +7937,36 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 355 — O aviso do material de cliente sem reserva para a OS e o filtro Baixo em Materiais (ENTREGUE — 2026-12-14)
+
+**Em uma frase:** quando o material de um cliente chega num pedido feito para a OS de outro cliente, o sistema agora avisa que ele entrou livre,
+sem reserva para a OS; e o filtro de **Status** dos Materiais ganha **Baixo** e passa a bater com o selo de cada linha.
+
+| Antes | Agora |
+|---|---|
+| A nota de material do cliente A num pedido da OS do cliente B entrava livre **sem nenhum aviso** | Entra livre como antes, e um aviso amarelo diz que o material entrou sem reserva para a OS, e por quê |
+| Filtro **Status**: *OK*, *Crítico*, *Zerado*, *Inativos* | Ganha **Baixo** |
+| **OK** mostrava também material com selo *Baixo* | Cada opção mostra só as linhas com aquele selo |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Tenha dois clientes (ex.: *Metalúrgica X* e *Indústria Y*), uma OS aberta de *Indústria Y* e um material **do cliente** *Metalúrgica X*.
+2. **Compras → Pedidos de Compra:** faça um pedido desse material com a OS de *Indústria Y* e envie.
+3. **Almoxarifado → Recebimentos:** receba o pedido e leve até a entrada da nota (conferência, compras, faturamento, dados fiscais).
+4. **Processar Nota** → **Confirmar**. **Confira:** *"Nota processada — estoque atualizado!"* e, junto, o aviso amarelo *"Material ⟨código⟩
+   pertence ao cliente Metalúrgica X, mas a OS ⟨n⟩ é do cliente Indústria Y — o material entrou livre, sem reserva para a OS ⟨n⟩."* — ele só some
+   quando você fecha.
+5. **Almoxarifado → Reservas:** **Confira:** nenhuma reserva desse material para a OS.
+6. Repita com um material da empresa (sem cliente): **Confira:** só *"Nota processada…"*, sem aviso, e a reserva da OS aparece em **Reservas**.
+7. **Almoxarifado → Materiais:** escolha um material com estoque mínimo 10 e saldo 15 (selo *Baixo*) e outro com saldo 50 (selo *OK*). No filtro
+   **Status**, escolha **Baixo**. **Confira:** aparece só o de saldo 15. Escolha **OK**: só o de saldo 50.
+8. Um material com mínimo 10 e saldo 0: **Confira:** aparece em **Zerado**, não em **Crítico**.
+9. **Compras → Materiais:** o mesmo filtro **Baixo**, com o mesmo resultado.
+
+**O que a etapa não cobre:** quando o material é liberado pela inspeção ou pela não conformidade e a OS trocou de cliente no meio, continua sem o
+aviso na tela; quem pede a lista de materiais pela integração com *status=ok* continua recebendo os *Baixo* junto; o aviso não fica guardado no
+recebimento — limitação **D (355)** do documento de novidades. Nenhum clique foi dado (**F (355)**).
 
 ## Etapa 354 — A requisição escolhe a OS de uma lista (ENTREGUE — 2026-12-14)
 
