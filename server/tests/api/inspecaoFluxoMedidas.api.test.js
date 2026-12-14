@@ -146,7 +146,7 @@ const LITERAL_VIRGULA = (car) => `Valor medido inválido para "${car}": informe 
 
     const criarFerr = async (rotulo) => {
       const r = await request(app).post('/api/almoxarifado/ferramentas').send({
-        codigo_patrimonio: `FLX-${rotulo}-${sufixo}`, nome: `${rotulo} ${sufixo}`, tipo: 'MEDICAO', exige_calibracao: true,
+        codigo_patrimonio: `FLX-${rotulo}-${sufixo}`, nome: `${rotulo} ${sufixo}`, tipo: 'MEDICAO', exige_calibracao: true, numero_serie: `NS-${rotulo}-${sufixo}`,
       });
       assert.strictEqual(r.status, 201, `POST ferramenta ${rotulo} falhou: ${r.status} ${JSON.stringify(r.body)}`);
       assert.ok(r.body.id, `o 201 da ferramenta ${rotulo} nao trouxe id: ${JSON.stringify(r.body)}`);

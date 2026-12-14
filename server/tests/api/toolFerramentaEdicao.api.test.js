@@ -23,7 +23,7 @@ let seq = 0;
 async function novaFerramenta(app, extra = {}) {
   seq += 1;
   const r = await request(app).post('/api/almoxarifado/ferramentas')
-    .send({ codigo_patrimonio: `PAT-EDIT-${seq}`, nome: `Ferramenta ${seq}`, ...extra })
+    .send({ codigo_patrimonio: `PAT-EDIT-${seq}`, nome: `Ferramenta ${seq}`, numero_serie: `NS-EDIT-${seq}`, ...extra })
     .expect(201);
   return r.body.id;
 }
@@ -58,9 +58,9 @@ async function novaFerramenta(app, extra = {}) {
   await test('POST duplicando codigo_patrimonio devolve 409 com a mensagem literal do contrato', async () => {
     const { app, close } = await createTestApp();
     await request(app).post('/api/almoxarifado/ferramentas')
-      .send({ codigo_patrimonio: 'PAT-DUP-1', nome: 'Primeira' }).expect(201);
+      .send({ codigo_patrimonio: 'PAT-DUP-1', nome: 'Primeira', numero_serie: 'NS-DUP-1' }).expect(201);
     const r = await request(app).post('/api/almoxarifado/ferramentas')
-      .send({ codigo_patrimonio: 'PAT-DUP-1', nome: 'Segunda' }).expect(409);
+      .send({ codigo_patrimonio: 'PAT-DUP-1', nome: 'Segunda', numero_serie: 'NS-DUP-2' }).expect(409);
     assert.strictEqual(r.body.error, 'Código de patrimônio já cadastrado');
     await close();
   });
@@ -91,6 +91,7 @@ async function novaFerramenta(app, extra = {}) {
     await close();
   });
 
+  // Etapa 351 (RN-351.04, B1751): a serie deixou de ser opcional — o null nela recusa (ferramentaSerieObrigatoria); aqui ela fica.
   await test('RN-175.07: null nos opcionais limpa o gravado, e o PUT nao muda o status', async () => {
     const { app, db, close } = await createTestApp();
     const a = await novaFerramenta(app, {
@@ -98,12 +99,12 @@ async function novaFerramenta(app, extra = {}) {
     });
     await request(app).post(`/api/almoxarifado/ferramentas/${a}/bloquear`).send({ justificativa: 'teste' }).expect(200);
     await request(app).put(`/api/almoxarifado/ferramentas/${a}`).send({
-      tipo: null, setor_responsavel: null, numero_serie: null, localizacao_id: null, material_id: null, observacoes: null,
+      tipo: null, setor_responsavel: null, localizacao_id: null, material_id: null, observacoes: null,
     }).expect(200);
     const l = await dbGet(db, 'SELECT * FROM ferramentas_almoxarifado WHERE id = ?', [a]);
     assert.strictEqual(l.tipo, null);
     assert.strictEqual(l.setor_responsavel, null);
-    assert.strictEqual(l.numero_serie, null);
+    assert.strictEqual(l.numero_serie, 'SN-9');
     assert.strictEqual(l.localizacao_id, null);
     assert.strictEqual(l.observacoes, null);
     assert.strictEqual(l.status, 'BLOQUEADA');

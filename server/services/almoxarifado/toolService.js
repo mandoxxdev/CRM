@@ -4,8 +4,16 @@ const { STATUS } = require('./toolStateMachine');
 const { condicaoDeBusca } = require('../buscaSemCaixa');
 const diaLocal = require('../diaLocal');
 
+// Etapa 351 (RN-351.01/02, B1751): o numero de serie e o numero de controle da etiqueta (o codigo de patrimonio) sao obrigatorios na
+// ferramenta NOVA, aparados — "   " nao conta. Aqui (e nao no Zod) para a frase literal sem o "Dados invalidos —" e valer para quem chamar.
+const aparado = (v) => (v == null ? '' : String(v).trim());
+const patrimonioEmBranco = () => Object.assign(new Error('Informe o código de patrimônio'), { status: 400 });
+
 async function criarFerramenta(db, user, data) {
-  const r = await dbRun(db, `INSERT INTO ferramentas_almoxarifado
+  if (!aparado(data.codigo_patrimonio)) throw patrimonioEmBranco();
+  if (!aparado(data.numero_serie)) throw Object.assign(new Error('Informe o número de série da ferramenta'), { status: 400 });
+  data = { ...data, codigo_patrimonio: aparado(data.codigo_patrimonio), numero_serie: aparado(data.numero_serie) };
+  const r = await dbRun(db,`INSERT INTO ferramentas_almoxarifado
     (codigo_patrimonio, nome, tipo, setor_responsavel, status, material_id, numero_serie,
      localizacao_id, exige_calibracao, observacoes)
     VALUES (?,?,?,?,?,?,?,?,?,?)`, [
@@ -49,6 +57,18 @@ async function atualizarFerramenta(db, user, id, data) {
   if (!atual) throw Object.assign(new Error('Ferramenta não encontrada'), { status: 404 });
   // Etapa 187 (RN-187.02, B1242): antes do corpo vazio (que saia 200) e antes do 409 do patrimonio (que so nasce no UPDATE)
   if (atual.status === STATUS.BAIXADA) throw baixadaNao('editada', atual.nome);
+  // Etapa 351 (RN-351.03/04/05, B1751): a serie so e exigida na NOVA — a antiga sem serie edita sem ela (e com valor se completa); a
+  // gravada nao se apaga (senao a regra se contornava criando e apagando). Patrimonio em branco recusa. Os dois aparados.
+  data = { ...data };
+  if (Object.prototype.hasOwnProperty.call(data, 'codigo_patrimonio')) {
+    if (!aparado(data.codigo_patrimonio)) throw patrimonioEmBranco();
+    data.codigo_patrimonio = aparado(data.codigo_patrimonio);
+  }
+  if (Object.prototype.hasOwnProperty.call(data, 'numero_serie')) {
+    if (aparado(data.numero_serie)) data.numero_serie = aparado(data.numero_serie);
+    else if (aparado(atual.numero_serie)) throw Object.assign(new Error('O número de série não pode ficar em branco'), { status: 400 });
+    else data.numero_serie = null;
+  }
 
   const sets = [];
   const params = [];
@@ -515,6 +535,10 @@ async function listarFerramentas(db, filters = {}) {
     || filters.exige_calibracao === 0 || filters.exige_calibracao === 1) {
     sql += ' AND exige_calibracao = ?';
     params.push(Number(filters.exige_calibracao));
+  }
+  // Etapa 351 (RN-351.06, B1751): as antigas sem numero de serie (nulo ou em branco), para a tela achar o que completar
+  if (filters.sem_numero_serie === '1' || filters.sem_numero_serie === 1) {
+    sql += " AND (numero_serie IS NULL OR TRIM(numero_serie) = '')";
   }
   sql += ' ORDER BY nome';
   const ferramentas = await dbAll(db, sql, params);

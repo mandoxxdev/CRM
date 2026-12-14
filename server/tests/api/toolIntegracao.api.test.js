@@ -25,7 +25,7 @@ function test(name, fn) {
 
     // 1. cria ferramenta exigindo calibracao
     const criar = await request(app).post('/api/almoxarifado/ferramentas')
-      .send({ codigo_patrimonio: 'FER-INT-1', nome: 'Furadeira de Impacto', exige_calibracao: 1 })
+      .send({ codigo_patrimonio: 'FER-INT-1', nome: 'Furadeira de Impacto', numero_serie: 'NS-INT-1', exige_calibracao: 1 })
       .expect(201);
     const fid = criar.body.id;
     assert.ok(fid, 'esperava {id} na criacao da ferramenta');
