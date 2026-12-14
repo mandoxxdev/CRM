@@ -5151,7 +5151,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16341,6 +16341,31 @@ lista vazia ou que não carrega → a janela de antes. Diferente do estorno, do 
 de sempre continua obrigatório (*"Informe o motivo da devolução"*) e as **Observações** já são o texto livre — que vira o complemento.
 **Descartado:** a escolha obrigatória com *"Outro (digitar)"* das três etapas anteriores. **Reversível.** `834c8947`.
 
+**B1769 (NOVA, da Etapa 358; núcleo/Financeiro, item 1 da estimativa de 14/12) — a conta vencida é calculada pelo servidor, a cada consulta, e não é
+gravada.** Em **Financeiro → Contas a Pagar** e **Contas a Receber**, a conta **pendente** (ou sem status, que a tela já mostrava como *pendente*)
+com o vencimento **anterior a hoje** (o dia de Brasília — a mesma régua do painel do Financeiro) aparece com o selo *vencido*, entra no cartão
+**Vencido** e sai do cartão **Pendente** / **A Receber**; a coluna *Status* da planilha leva o mesmo. O banco continua com *pendente*: quando a conta
+for paga, a situação segue o status. **Muda:** o cartão *Vencido*, que somava **zero sempre** (nenhum caminho grava o status *vencido*), passa a
+somar as atrasadas; o cartão *Pendente* **cai** no valor delas. **Descartado:** calcular só na tela (o filtro do servidor continuaria sem achar
+nada, e a régua ficaria em dois lugares); gravar *vencido* na conta (viraria dado velho no dia seguinte e pediria uma rotina). **Reversível.**
+`08d8a30c`.
+
+**B1770 (NOVA, da Etapa 358; núcleo/Financeiro) — o filtro de status filtra pela situação.** **Vencido** traz só as atrasadas; **Pendente** traz só
+as pendentes **em dia** (a atrasada aparece como *vencido*, e mostrá-la no filtro *Pendente* com o selo *vencido* confundiria); *Pago*, *Recebido* e
+*Cancelado* como antes. **Descartado:** *Pendente* incluir as atrasadas. **Reversível** (uma linha). `08d8a30c`.
+
+**B1771 (NOVA, da Etapa 358; núcleo/Financeiro) — a conta *parcial* não vira *vencido* na lista.** O pedido foi "a pendente com vencimento antes de
+hoje"; o painel do Financeiro conta a *parcial* atrasada entre as vencidas. Nenhum caminho do sistema grava *parcial* hoje (medido: só o
+processamento da nota cria conta, sempre *pendente*), então a diferença só aparece com dado posto por fora. **Descartado:** incluir a *parcial* —
+uma linha, se o Financeiro pedir. **Reversível.** `08d8a30c`.
+
+**B1772 (NOVA, da Etapa 358; núcleo/Comercial, item 2 da estimativa de 14/12) — a OS fechada não é vencida: sai a cancelada, e a concluída já
+saía.** Em **Comercial → Ordens de Serviço → Ordens de Serviço**, a OS cancelada com a data prevista passada deixa de contar no cartão *Vencidas*,
+de aparecer no filtro **Vencidas** e de ganhar o ⚠️. O conjunto de "fechada" é o que o servidor já usa no Quadro de Produção: *concluido*,
+*concluida*, *cancelado*, *cancelada* e *encerrada*, sem diferença de maiúscula e espaço. **Muda:** o número do cartão *Vencidas* **pode cair**.
+**Descartado:** só *cancelado* (a variante feminina, que a Fábrica grava, ficaria de fora); tirar também a *pausada* (ela vai voltar a andar).
+**Reversível.** `65972ca7`.
+
 **B1765 (NOVA, da Etapa 355; item 2 da projeção da semana) — a nota de material de cliente que não reservou para a OS avisa na tela.** A nota de
 pedido com OS cujo material é de outro cliente (ou a OS sem cliente) entra livre e a reserva da OS não nasce (**B1153**, **B1154**) — e até aqui
 isso só ia para o registro do servidor. Agora, ao processar a nota (**Processar Nota**, e também o **Aprovar** do recebimento), a tela mostra um
@@ -23477,6 +23502,9 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   resolvido na Etapa 352: a conclusão do inventário com ajustes aceita o motivo da lista — `3602a256`, `923e7b13`, **B1752** a **B1756**.)* *(O item 1
   foi resolvido na Etapa 353 pelo lado da leitura: o documento — o painel de detalhes — mostra o motivo, lido do lançamento da liberação, sem
   guardá-lo na não conformidade — `e90fa8a9`, **B1757**, **B1760**.)*
+- **(358) As contas vencidas e a OS cancelada, o que ficou de fora.** (1) A conta *parcial* atrasada continua *parcial* na lista; o painel a conta
+  entre as vencidas (**B1771**). (2) O painel do Financeiro não mudou. (3) A OS *pausada* com a data passada continua vencida. (4) Nenhum clique foi
+  dado (**F (358)**).
 - **(355) O aviso do material de cliente e o filtro Baixo, o que ficou de fora.** (1) O aviso aparece só ao processar a **nota** (e no **Aprovar**
   do recebimento): a liberação pela **inspeção** e pela **não conformidade**, quando a OS trocou de cliente no meio, continua sem avisar na tela
   (**B1766**). (2) A busca de materiais pela integração com `status=ok|critico|zerado` continua com a régua antiga — **OK** pega o *Baixo*
@@ -24357,7 +24385,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   saldo foi tocado.
 - **(169) As datas das Aprovações, das OS e das Tarefas, o que ficou de fora.** O resto da **C421** (o Chat, Compras, o Almoxarifado, os
   PDFs de remessa e de posição do cliente). O PDF já guardado de uma OS só muda ao gerar de novo. Quatro datas do formulário da OS não são
-  gravadas (**C423**, de antes). A OS cancelada como vencida (**C424**) e o que a *Data Aprovação* mostra (**C425**) ficam para o produto. Uma
+  gravadas (**C423**, de antes). A OS cancelada como vencida (**C424** — **resolvida em 2026-12-14 na Etapa 358**, `65972ca7`, B1772) e o que a *Data Aprovação* mostra (**C425**) ficam para o produto. Uma
   data impossível com hora gravada pela integração (*30/02* com hora) ainda é lida rolando para março nas Aprovações e na criação das Tarefas
   (o banco nunca grava assim — Fase 5 r1). Nenhuma porta de permissão mudou; nenhum valor gravado mudou; nenhuma consulta do servidor mudou.
 - **(168) A hora de criação no relógio de Brasília, o que ficou de fora.** As outras telas medidas que ainda leem a data no fuso universal
@@ -24382,7 +24410,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   gravado com hora (só pela integração) conta pelo dia escrito nele. A data de emissão já impressa em PDFs enviados não é congelada (**B1057**).
   Nenhuma porta de permissão mudou; nenhum valor gravado antes mudou.
 - **(164) Os vencimentos de Frotas e do Financeiro, o que ficou de fora.** Os lembretes e a validade das propostas (**C410**); a situação
-  *vencido* na lista do Financeiro (**C411**); a revisão antiga que continua alertando (**C412** — **resolvida em 2026-12-14 na Etapa 356 da
+  *vencido* na lista do Financeiro (**C411** — **resolvida em 2026-12-14 na Etapa 358**, `08d8a30c`: a lista calcula a situação, B1769); a revisão antiga que continua alertando (**C412** — **resolvida em 2026-12-14 na Etapa 356 da
   Frota**, `dfafd27d`: vale só a revisão mais recente de cada veículo; decisão na B119 de `docs/frotas/novidades-por-etapa.md`). O mês fora de 1 a 12 no painel do Financeiro
   continua aceito como antes (o 13 dá um painel vazio). Uma data gravada com hora e fuso (só possível pela integração) é contada pelo dia que
   está escrito nela, no horário universal — como o banco a conta. O ano padrão do painel do Financeiro foi lido no código, não provado na
@@ -25487,6 +25515,12 @@ portas manuais recusando o tipo marcado sem motivo da lista, com as duas mensage
 o valor ilegível tratado como desligado) e o bloco da aba pelo teste da tela (resumo, aviso *"sem motivo ativo"*, **Alterar** só com permissão, o que é
 gravado, a mensagem do servidor, a leitura que falha). Suítes medidas: servidor **752/754** arquivos (os 2 de Propostas que já falhavam), almoxarifado
 **44/0**, tela **304 suítes / 3867 testes**, build sem aviso. Vale 10 minutos: o roteiro da Etapa 342 no guia.
+
+**(358) Nenhum clique foi dado.** A conta vencida foi provada pela rota (as duas listas, às 23h30 de Brasília com o dia UTC já no seguinte; o filtro
+*Vencido* e *Pendente*; nada gravado; a busca e o período juntos) e pelo **servidor de verdade** subido numa pasta vazia (a fiação do registro: com
+ele comentado, 404); a tela pelo teste (selo, os três cartões, a planilha, o filtro mandando `status=vencido`); a OS pela régua e pela tela (contador,
+filtro e ⚠️). Sabotagens: 4 do servidor, 1 da fiação, 4 da tela do Financeiro e 3 da OS, todas vermelhas no cenário certo. Vale 5 minutos: o roteiro
+da Etapa 358 no guia.
 
 **(355) Nenhum clique foi dado.** O aviso foi provado pela rota (as três portas que processam a nota e o ramo direto do **Aprovar**; a OS de outro
 cliente, a OS sem cliente; sem aviso quando o material é do mesmo cliente ou próprio) e pela tela (o aviso amarelo persistente depois do
@@ -50251,6 +50285,49 @@ saldo 0 aparece em **Zerado**, não em **Crítico**.
 - O aviso não fica guardado no recebimento — **D (355)** 3.
 - Nenhum clique foi dado — **F (355)**.
 
+## Etapa 358 — As contas vencidas no Financeiro e a OS cancelada fora das vencidas (2026-12-14)
+
+Núcleo (Financeiro e Comercial), itens 1 e 2 da estimativa de 14/12. **(a)** Nas listas de **Contas a pagar** e **Contas a receber**, a conta
+atrasada aparecia como *pendente* e o cartão **Vencido** mostrava sempre **R$ 0,00** — nada no sistema marcava uma conta como vencida (aviso
+**C411**). Agora a conta pendente com o vencimento antes de hoje aparece **vencida**, o cartão soma essas contas e o filtro **Vencido** as encontra.
+Nada é gravado na conta: a situação é calculada cada vez que a lista abre. **(b)** Na lista de **Ordens de Serviço** do Comercial, a OS **cancelada**
+com a data prevista passada contava como vencida (aviso **C424**); agora sai do cartão, do filtro e do aviso, como a concluída. Decisões do agente:
+**B1769** a **B1772**.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Conta pendente com vencimento ontem: selo *pendente* | Selo *vencido* (vermelho) (**B1769**) |
+| Cartão **Vencido**: sempre R$ 0,00 | A soma das contas pendentes atrasadas |
+| Cartão **Pendente** / **A Receber**: todas as pendentes | Só as pendentes em dia |
+| Filtro **Vencido**: lista vazia | Só as atrasadas; o filtro **Pendente**, só as em dia (**B1770**) |
+| Planilha: *Status* = o gravado | *Status* = o mesmo do selo |
+| OS cancelada com a prevista passada: no cartão *Vencidas*, no filtro e com ⚠️ | Fora dos três, como a concluída (**B1772**) |
+
+### As regras, com o cenário exato
+
+Preparação: três contas a pagar *pendentes*, com vencimento **ontem** (R$ 100), **hoje** (R$ 30) e **amanhã** (R$ 20), e uma *paga* (R$ 7).
+
+**1. A vencida (RN-358.01).** **Financeiro → Contas a Pagar** (`/financeiro/contas-pagar`), *Período* **Todos**: a de ontem com o selo *vencido*;
+as de hoje e de amanhã com *pendente* (a de hoje vence só amanhã); a paga com *pago*. Cartões: **Pendente** *R$ 50,00*, **Pago** *R$ 7,00*, **Vencido**
+*R$ 100,00*. O mesmo em **Contas a Receber**, com o cartão **A Receber**.
+
+**2. O filtro (RN-358.02).** Filtro de status → **Vencido**: só a de ontem. **Pendente**: as de hoje e de amanhã. **Pago**: a paga.
+
+**3. Nada gravado.** Pague a de ontem por fora (ou mude o status dela): ela deixa de ser vencida — a situação segue o status de agora.
+
+**4. A planilha.** **Exportar Excel**: a coluna *Status* diz *vencido* na de ontem.
+
+**5. A OS cancelada (RN-358.04).** **Comercial → Ordens de Serviço**, aba **Ordens de Serviço**: com uma OS *pendente* e uma *cancelada*, as duas com a
+*Data Prevista* de ontem, o cartão *Vencidas* conta **1**; o filtro **Vencidas** mostra só a pendente; só ela tem o ⚠️.
+
+### O que esta etapa NÃO cobre
+
+- A conta *parcial* atrasada continua *parcial* na lista — **D (358)** 1, **B1771**.
+- A OS *pausada* com a data passada continua vencida — **D (358)** 3.
+- Nenhum clique foi dado — **F (358)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -50258,6 +50335,11 @@ saldo 0 aparece em **Zerado**, não em **Crítico**.
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 358 entregue (2026-12-14):** núcleo, não é feature deste mapa — **(a)** as listas de Contas a pagar e a receber do Financeiro marcam a
+  conta pendente atrasada como *vencido* (calculado na consulta, nada gravado), o cartão **Vencido** soma essas contas e o filtro as encontra (fecha a
+  **C411**); **(b)** a OS cancelada sai do cartão, do filtro e do aviso de vencidas do Comercial (fecha a **C424**). Commits `08d8a30c`, `65972ca7` e o
+  fechamento. **O que é seu:** a **B1769** a **B1772** (reversíveis); a limitação **(358)** em D e a verificação **(358)** em F. Sem consulta antes do
+  deploy. **Próxima:** Etapa 359 (fim do plano da 358).
 - **Etapa 355 entregue (2026-12-14):** **(a)** a nota de material de cliente que não reservou para a OS (o dono não bate com o cliente da OS)
   **avisa na tela** ao processar; **(b)** o filtro **Status** dos Materiais ganha **Baixo** e mostra exatamente o selo — features 22 e 01, fecham a
   **C430** e a **C398**. Commits `7787892e` (aviso), `742f1356` (filtro) e o fechamento. **O que é seu:** a **B1765** a **B1768** (reversíveis); a

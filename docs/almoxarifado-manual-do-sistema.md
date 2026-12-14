@@ -9687,7 +9687,12 @@ O sistema guarda o instante de cada registro no horário universal (três horas 
   *Novo Abastecimento* e *Novo Checklist* abrem com a data de hoje. No **Financeiro**, as *vencidas* dos cartões *Contas a receber* e *Contas
   a pagar* do painel são as pendentes ou parciais com vencimento **antes** de hoje; a receita do gráfico soma as recebidas e as pendentes com
   vencimento até hoje; o *Período* *Este Mês*, *Este Trimestre* e *Este Ano* das listas começa no dia 1 do mês, do trimestre e do ano de
-  Brasília; e as datas (vencimento, pagamento, recebimento, fluxo de caixa) aparecem no dia gravado, na tela e na planilha.
+  Brasília; e as datas (vencimento, pagamento, recebimento, fluxo de caixa) aparecem no dia gravado, na tela e na planilha. Nas listas
+  **Contas a pagar** e **Contas a receber**, a conta **pendente** (ou sem status) com vencimento **anterior a hoje** (o dia de Brasília) aparece
+  com o selo *vencido*: o sistema calcula a situação a cada vez que a lista abre e não grava nada na conta — se ela for paga, deixa de ser
+  vencida pelo status. O cartão **Vencido** soma essas contas; o cartão **Pendente** (e o **A Receber**) soma só as pendentes em dia; a coluna
+  *Status* da planilha leva a mesma situação do selo. No filtro de status, **Vencido** mostra só as atrasadas e **Pendente** só as em dia; a
+  conta *parcial* continua *parcial* na lista (o painel a conta entre as vencidas).
 - **No Comercial,** o lembrete e a validade da proposta são datas sem hora e contam o *hoje* de Brasília:
   - no **sino** do painel do Comercial, o lembrete de antes de hoje sai *Vencido*, o de hoje sai *Hoje* (os dois contam no número vermelho)
     e os de amanhã até hoje + 7 saem *Próximos 7 dias*; os de depois não aparecem. A lista vem na ordem da data;
@@ -9746,9 +9751,11 @@ O sistema guarda o instante de cada registro no horário universal (três horas 
     **Ver Detalhes**, na lista de **Fábrica → Ordens de Serviço**, na prévia ao criar a OS (**Ver Preview**) e no cartão do **Quadro de
     Produção**; sem data (ou com um valor que não é data), *-*. Na aba **Propostas Aprovadas**, a *Data Aprovação* é o dia de Brasília da
     última alteração da proposta;
-  - uma OS é **vencida** quando a *Data Prevista* é **anterior a hoje** (o dia de Brasília) e a OS não está concluída: no dia previsto ela
+  - uma OS é **vencida** quando a *Data Prevista* é **anterior a hoje** (o dia de Brasília) e a OS não está fechada: no dia previsto ela
     ainda está no prazo; no dia seguinte, vence. É a mesma régua do cartão *Vencidas*, do filtro **Vencidas** e do ⚠️ com o destaque do
-    cartão. A OS sem data prevista nunca é vencida; a cancelada com a data passada conta como vencida;
+    cartão. A OS sem data prevista nunca é vencida, e a OS fechada também não: a concluída e a cancelada (o status gravado *concluido*, *concluida*,
+    *cancelado*, *cancelada* ou *encerrada*, em maiúsculas ou minúsculas) não contam no cartão *Vencidas*, não aparecem no filtro **Vencidas** e não
+    ganham o ⚠️;
   - o **PDF da OS** imprime a abertura no dia cadastrado; a *DATA DE ENTREGA PREVISTA* é a *Data Entrega* do formulário da OS e, se ela estiver
     em branco, a *Data Prevista*; a data do rodapé de conferência é a *Data Conferência* do formulário e, se ela estiver em branco, o dia de
     Brasília em que o PDF foi gerado. O rodapé leva também o *Conferente (Nome Legível)* e o *Responsável (Assinatura)* como foram digitados,

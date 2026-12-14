@@ -5,7 +5,12 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **14/12/2026: Etapa 358 — as contas vencidas no Financeiro e a OS cancelada fora das vencidas** (núcleo). Em **Financeiro → Contas a Pagar** e
+> **Contas a Receber**, a conta pendente com o vencimento antes de hoje aparece **vencida**, o cartão **Vencido** soma essas contas e o filtro
+> **Vencido** as encontra. Em **Comercial → Ordens de Serviço**, a OS cancelada sai do cartão *Vencidas*, do filtro e do ⚠️. Roteiro na seção
+> "Etapa 358" abaixo; regras no documento de novidades (Etapa 358, B1769 a B1772). **Próxima:** Etapa 359.
 >
 > **14/12/2026: Etapa 355 — o aviso do material de cliente que não reservou para a OS, e o filtro Baixo em Materiais.** Em **Almoxarifado →
 > Recebimentos → Processar Nota**, a nota de material de um cliente num pedido da OS de outro cliente (ou da OS sem cliente) entra livre como antes
@@ -7938,6 +7943,35 @@ continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total
 de novidades.
 
 
+## Etapa 358 — As contas vencidas no Financeiro e a OS cancelada fora das vencidas (ENTREGUE — 2026-12-14)
+
+**Em uma frase:** nas listas de contas do Financeiro, a conta pendente que passou do vencimento aparece como **vencida** e entra no cartão
+**Vencido** (que antes mostrava sempre zero); e, na lista de Ordens de Serviço do Comercial, a OS cancelada deixa de contar como vencida.
+*(Fora do Almoxarifado — núcleo; está aqui porque este guia também registra o núcleo.)*
+
+| Antes | Agora |
+|---|---|
+| Conta pendente com vencimento ontem: selo *pendente* | Selo *vencido* |
+| Cartão **Vencido**: sempre R$ 0,00 | A soma das pendentes atrasadas |
+| Cartão **Pendente** / **A Receber**: todas as pendentes | Só as pendentes em dia |
+| Filtro **Vencido**: lista vazia | As atrasadas (e **Pendente**, só as em dia) |
+| OS cancelada com a prevista passada: no cartão *Vencidas*, no filtro e com ⚠️ | Fora dos três, como a concluída |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Tenha três contas a pagar *pendentes*, com vencimento **ontem** (R$ 100), **hoje** (R$ 30) e **amanhã** (R$ 20), e uma *paga* (R$ 7).
+2. **Financeiro → Contas a Pagar**, *Período* **Todos**. **Confira:** a de ontem com o selo *vencido*; as de hoje e de amanhã com *pendente*; a
+   paga com *pago*. Cartões: **Pendente** *R$ 50,00*, **Pago** *R$ 7,00*, **Vencido** *R$ 100,00*.
+3. No filtro de status, escolha **Vencido**. **Confira:** só a de ontem. Escolha **Pendente**: as de hoje e de amanhã.
+4. **Exportar Excel**. **Confira:** a coluna *Status* diz *vencido* na de ontem.
+5. Repita em **Financeiro → Contas a Receber**, com o cartão **A Receber**.
+6. **Comercial → Ordens de Serviço**, aba **Ordens de Serviço**: tenha uma OS *pendente* e uma *cancelada*, as duas com a *Data Prevista* de ontem.
+   **Confira:** o cartão *Vencidas* conta **1**; o filtro **Vencidas** mostra só a pendente; só ela tem o ⚠️.
+
+**O que a etapa não cobre:** a conta *parcial* atrasada continua *parcial* na lista (o painel a conta entre as vencidas); a OS *pausada* com a data
+passada continua vencida; nada é gravado na conta — a situação é calculada cada vez que a lista abre — limitação **D (358)** do documento de
+novidades. Nenhum clique foi dado (**F (358)**).
+
 ## Etapa 355 — O aviso do material de cliente sem reserva para a OS e o filtro Baixo em Materiais (ENTREGUE — 2026-12-14)
 
 **Em uma frase:** quando o material de um cliente chega num pedido feito para a OS de outro cliente, o sistema agora avisa que ele entrou livre,
@@ -13109,7 +13143,7 @@ adiantada.
    clique no cartão: *Criada em: <hoje>, <hora do relógio>*.
 
 **O que esta etapa NÃO cobre.** O *Data Entrega*/*Data Conferência* do formulário da OS não são gravados (**C423**, de antes); a OS cancelada
-conta como vencida (**C424**) e a *Data Aprovação* é a da última alteração (**C425**) — perguntas de produto; o PDF já guardado de uma OS só
+conta como vencida (**C424** — **resolvida na Etapa 358**: a cancelada saiu das vencidas) e a *Data Aprovação* é a da última alteração (**C425**) — perguntas de produto; o PDF já guardado de uma OS só
 muda ao **Gerar PDF** de novo; o resto da **C421** (o Chat, partes de Compras e do Almoxarifado, os PDFs de remessa e de posição do
 cliente). Nenhuma porta de permissão mudou; nenhum valor gravado mudou; nenhuma consulta do servidor mudou; o documento da proposta não mudou.
 
@@ -13317,7 +13351,7 @@ o painel contava como vencida, à noite, a conta que vence hoje; e o *Lucro Líq
    conta. Em **Frotas → Painel**, um checklist com a data de hoje conta em *Checklists hoje*.
 
 **O que esta etapa NÃO cobre.** Os lembretes e a validade das propostas do Comercial (**C410** — a próxima). A lista do Financeiro não marca
-as vencidas — o cartão *Vencido* da lista e o filtro *Vencido* ficam vazios (**C411**, produto). A revisão antiga de Frotas continua
+as vencidas — o cartão *Vencido* da lista e o filtro *Vencido* ficam vazios (**C411**, produto — **resolvida na Etapa 358**: a lista marca as vencidas). A revisão antiga de Frotas continua
 alertando depois da nova (**C412**, produto). Nenhuma porta de permissão mudou; nenhum valor de dinheiro gravado mudou.
 
 *Nenhum clique no navegador foi dado nesta etapa*: o roteiro acima é o que os testes automáticos (as rotas pelo servidor de verdade no fuso
