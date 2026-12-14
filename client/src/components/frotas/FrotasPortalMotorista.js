@@ -27,6 +27,7 @@ import {
   FotosAntesDeSalvar, MiniaturasFotos, BotaoMaisFoto, enviarFotosDoLancamento, avisoDeFalhaDasFotos, anexosDe, MSG_FALHA_FOTO_GENERICA,
 } from './FotosFrota';
 import { NovoDestinoBloco, rotuloDestino, MSG_FALHA_DESTINO as MSG_FALHA_NOVO_DESTINO } from './EnderecoDestinoCampos';
+import { fmtConsumo } from './frotasEntityConfigs'; // Etapa 356 (D13): o mesmo formato da lista do gestor
 import './Frotas.css';
 import './FrotasPortalMotorista.css';
 
@@ -766,6 +767,10 @@ function MeusRegistros({ dados, podeRegistrar, onMudou }) {
                     ? ` · ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(a.valor_total)}`
                     : ''}
                 </div>
+                {/* Etapa 356 (D13, RN-356.04): o consumo, como o gestor ve — km/L no veiculo, L/h na maquina; sem calculo, nada. */}
+                {fmtConsumo(a) !== '-' && (
+                  <div className="portal-lista-sub" data-testid="consumo-abastecimento">{`Consumo: ${fmtConsumo(a)}`}</div>
+                )}
                 {/* Etapa 8 (RN-F8.13): o abastecimento nao ganha "+ Foto"; as fotos antigas (e o Remover) continuam enquanto houver. */}
                 {anexosDe(a).length > 0 && (
                   <div className="frota-fotos-do-lancamento">

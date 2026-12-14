@@ -382,7 +382,9 @@ async function meusRegistros(db, user, { limite } = {}) {
     JOIN frotas_veiculos v ON v.id = a.veiculo_id
     WHERE a.motorista_id = ?
     ORDER BY a.data_abastecimento DESC, a.id DESC LIMIT ?`, [m.id, n]);
-  return { registros: registros.map(frotasService.registroComItens), abastecimentos };
+  // Etapa 356 (D13, RN-356.04): o consumo de cada abastecimento — km/L e o gravado (consumo_medio, RN-F1.11); L/h e o calculo do gestor
+  // (comLitrosPorHora, RN-F4.05: o anterior e procurado entre TODAS as linhas do veiculo, nao so as deste motorista).
+  return { registros: registros.map(frotasService.registroComItens), abastecimentos: await frotasService.comLitrosPorHora(db, abastecimentos) };
 }
 
 module.exports = { inicio, registrar, registrarAbastecimento, meusRegistros, horaLocalHHMM };
