@@ -905,3 +905,22 @@ describe('ConferenciaEstoque — Etapa 299 (Fase 5): a contada da conferência c
     expect(linha.textContent).toContain('2,25 UN');
   });
 });
+
+// Etapa 359 (B33 b, RN-359.05, B1775): o botao Historico leva o Gestor a trilha do inventario (o item Auditoria do menu e so de administrador).
+describe('[RN-359.05] ConferenciaEstoque — o botao Historico abre a trilha do inventario', () => {
+  test('com ler_trilha_inventario: o link para /almoxarifado/auditoria?entidade=conferencia', async () => {
+    mockPode = (acao) => acao !== 'configurar'; // o Gestor: le a trilha, nao configura
+    await renderizar();
+    const link = container.querySelector('[data-testid="conferencias-historico"]');
+    expect(link).not.toBeNull();
+    expect(link.getAttribute('href')).toBe('/almoxarifado/auditoria?entidade=conferencia');
+    expect(link.textContent).toContain('Histórico');
+  });
+
+  test('sem ler_trilha_inventario: sem o botao (o Atualizar continua — a tela montou)', async () => {
+    mockPode = (acao) => acao !== 'ler_trilha_inventario';
+    await renderizar();
+    expect(botao('Atualizar')).toBeTruthy();
+    expect(container.querySelector('[data-testid="conferencias-historico"]')).toBeNull();
+  });
+});

@@ -380,8 +380,10 @@ test('403 de perfil renderiza painel de sem-permissao — NUNCA "nenhum registro
   expect(container.querySelector('[data-testid^="auditoria-linha-"]')).toBeNull();
 });
 
-test('gate visual: sem `configurar` o painel de sem-permissao aparece sem nem chamar a rota', async () => {
-  mockPode = (acao) => acao !== 'configurar';
+// Etapa 359 (B33 b): o gate da tela passou a ser `configurar` OU `ler_trilha_inventario` — o cenario nega as DUAS (antes negava so a
+// primeira, que era o gate inteiro).
+test('gate visual: sem `configurar` e sem `ler_trilha_inventario` o painel de sem-permissao aparece sem nem chamar a rota', async () => {
+  mockPode = (acao) => acao !== 'configurar' && acao !== 'ler_trilha_inventario';
   await renderizar();
 
   expect(api.get).not.toHaveBeenCalled();
@@ -460,4 +462,43 @@ test('[A4] "Anteriores" volta uma pagina e nunca passa de zero', async () => {
   expect(ultimaBusca()[1].params.offset).toBe(0);
   expect(texto()).toContain('1–200 de 450');
   expect(botaoPorTexto(/Anteriores/).disabled).toBe(true);
+});
+
+// ── Etapa 359 (B33 b, RN-359.05, B1773/B1775): o Gestor le so a trilha do inventario ─────────────────────────────────────────────
+async function renderizarEm(url) {
+  await act(async () => {
+    root.render(<MemoryRouter initialEntries={[url]}><AuditoriaAlmoxarifado /></MemoryRouter>);
+  });
+  await esperarEfeitos();
+}
+
+test('[RN-359.05] so ler_trilha_inventario (o Gestor): a busca vai com entidade=conferencia, o filtro fica fixo e o texto diz trilha do inventario', async () => {
+  mockPode = (acao) => acao !== 'configurar';
+  await renderizarEm('/almoxarifado/auditoria?entidade=material'); // a URL nao abre outra entidade
+  expect(ultimaBusca()).not.toBeUndefined();
+  expect(ultimaBusca()[1].params.entidade).toBe('conferencia');
+  const filtro = porTestId('filtro-entidade');
+  expect(filtro.disabled).toBe(true);
+  expect([...filtro.options].map((o) => o.textContent)).toEqual(['Conferência']);
+  expect(porTestId('auditoria-so-inventario').textContent).toMatch(/Trilha do inventário/);
+  expect(linha(101)).not.toBeNull(); // a lista aparece (a metade positiva)
+  await clicar(porTestId('auditoria-limpar'));
+  expect(ultimaBusca()[1].params.entidade).toBe('conferencia'); // Limpar nao solta o filtro
+});
+
+test('[RN-359.05] com configurar: a URL ?entidade=conferencia comeca filtrada, e o filtro continua livre', async () => {
+  mockPode = () => true;
+  await renderizarEm('/almoxarifado/auditoria?entidade=conferencia');
+  expect(ultimaBusca()[1].params.entidade).toBe('conferencia');
+  const filtro = porTestId('filtro-entidade');
+  expect(filtro.disabled).toBe(false);
+  expect([...filtro.options].map((o) => o.textContent)).toContain('Todas as entidades');
+  expect(porTestId('auditoria-so-inventario')).toBeNull();
+});
+
+test('[RN-359.05] com configurar e sem a entidade na URL: a busca vai sem entidade (como antes)', async () => {
+  mockPode = () => true;
+  await renderizarEm('/almoxarifado/auditoria');
+  expect(ultimaBusca()).not.toBeUndefined();
+  expect(ultimaBusca()[1].params.entidade).toBeUndefined();
 });

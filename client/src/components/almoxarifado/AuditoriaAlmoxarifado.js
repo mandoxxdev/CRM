@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
 import { FiShield, FiRefreshCw, FiChevronDown, FiChevronUp, FiAlertTriangle } from 'react-icons/fi';
@@ -109,6 +110,8 @@ const valorAuditoria = (v) => {
 };
 
 const LIMITE = 200; // default do C1 (1..1000)
+// Etapa 359 (B33 b): a trilha do inventario = as linhas desta entidade (a mesma constante do servidor, routes/almoxarifado/extended.js).
+const ENTIDADE_TRILHA_INVENTARIO = 'conferencia';
 const FILTROS_VAZIOS = { entidade: '', usuario_id: '', acao: '', data_inicio: '', data_fim: '' };
 
 const AuditoriaAlmoxarifado = () => {
@@ -116,10 +119,17 @@ const AuditoriaAlmoxarifado = () => {
   // Gate VISUAL apenas — a decisão de verdade é o `requirePermission('configurar')` do servidor
   // (RN-01). O hook falha ABERTO de propósito: se a carga de permissões falhou, deixa buscar e
   // o 403 cai no painel de erro acima.
-  const podeVer = pode('configurar');
+  // Etapa 359 (B33 b, RN-359.05, B1773): quem tem so `ler_trilha_inventario` (o Gestor) ve SO a trilha do inventario — o servidor forca a
+  // entidade `conferencia` e recusa outra; aqui o filtro de entidade fica fixo nela, para a tela nao oferecer o que o servidor recusa.
+  const podeTudo = pode('configurar');
+  const soInventario = !podeTudo && pode('ler_trilha_inventario');
+  const podeVer = podeTudo || soInventario;
+  // O botao Historico da tela de Conferencias abre esta com `?entidade=conferencia`: o filtro comeca com o da URL.
+  const [searchParams] = useSearchParams();
+  const entidadeDaUrl = searchParams.get('entidade') || '';
 
   const [opcoes, setOpcoes] = useState({ entidades: [], acoes: [], usuarios: [] });
-  const [filtros, setFiltros] = useState(FILTROS_VAZIOS);
+  const [filtros, setFiltros] = useState(() => ({ ...FILTROS_VAZIOS, entidade: entidadeDaUrl }));
   const [offset, setOffset] = useState(0);
   const [dados, setDados] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -155,14 +165,15 @@ const AuditoriaAlmoxarifado = () => {
 
   const params = useMemo(() => {
     const p = { limite: LIMITE, offset };
-    if (filtros.entidade) p.entidade = filtros.entidade;
+    if (soInventario) p.entidade = ENTIDADE_TRILHA_INVENTARIO;
+    else if (filtros.entidade) p.entidade = filtros.entidade;
     if (filtros.usuario_id) p.usuario_id = filtros.usuario_id;
     if (filtros.data_inicio) p.data_inicio = filtros.data_inicio;
     if (filtros.data_fim) p.data_fim = filtros.data_fim;
     // STRING com vírgulas — NUNCA array (achado A5, ver cabeçalho).
     if (verbosAcao) p.acao = verbosAcao;
     return p;
-  }, [filtros.entidade, filtros.usuario_id, filtros.data_inicio, filtros.data_fim, verbosAcao, offset]);
+  }, [filtros.entidade, filtros.usuario_id, filtros.data_inicio, filtros.data_fim, verbosAcao, offset, soInventario]);
 
   useEffect(() => {
     if (permissoesCarregando || !podeVer) { setLoading(false); return undefined; }
@@ -210,7 +221,11 @@ const AuditoriaAlmoxarifado = () => {
       <div className="almox-header">
         <div>
           <h1><FiShield size={20} /> Auditoria</h1>
-          <p>Trilha de auditoria do almoxarifado — quem mexeu em quê, quando, e o que mudou. Somente leitura (RN-09).</p>
+          {soInventario ? (
+            <p data-testid="auditoria-so-inventario">Trilha do inventário — quem abriu, contou, concluiu ou cancelou cada conferência, e quando. Somente leitura.</p>
+          ) : (
+            <p>Trilha de auditoria do almoxarifado — quem mexeu em quê, quando, e o que mudou. Somente leitura (RN-09).</p>
+          )}
         </div>
         <div className="almox-header-actions">
           <button className="btn-almox-secondary" onClick={() => setReload((t) => t + 1)} disabled={semPermissao}>
@@ -231,11 +246,13 @@ const AuditoriaAlmoxarifado = () => {
             <select
               className="almox-select"
               data-testid="filtro-entidade"
-              value={filtros.entidade}
+              value={soInventario ? ENTIDADE_TRILHA_INVENTARIO : filtros.entidade}
               onChange={(e) => mudarFiltro('entidade', e.target.value)}
+              disabled={soInventario}
             >
-              <option value="">Todas as entidades</option>
-              {opcoes.entidades.map((en) => (
+              {soInventario && <option value={ENTIDADE_TRILHA_INVENTARIO}>Conferência</option>}
+              {!soInventario && <option value="">Todas as entidades</option>}
+              {!soInventario && opcoes.entidades.map((en) => (
                 <option key={en.valor} value={en.valor}>{en.rotulo}</option>
               ))}
             </select>

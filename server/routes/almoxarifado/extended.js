@@ -2586,6 +2586,9 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
   });
 
   // ── Auditoria ──
+  // Etapa 359 (B33 b): a trilha do inventario = as linhas desta entidade (gravadas pelas rotas da conferencia em routes/almoxarifado.js).
+  const ENTIDADE_TRILHA_INVENTARIO = 'conferencia';
+  const LITERAL_SO_TRILHA_INVENTARIO = 'Seu perfil lê só a trilha do inventário (conferências)';
   //
   // Etapa 18 (RN-06, C5): a rota tinha SO `auth` — qualquer usuario com acesso ao modulo lia o
   // log inteiro, inclusive `dados_anteriores/novos` de material, custo e requisicao. Isso e
@@ -2594,11 +2597,21 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
   // administracao; se um dia o Gestor precisar ler auditoria, abre-se o gate para ele — nao se
   // deixa aberto para todos. Verificado antes de fechar: nenhuma tela do client e nenhuma rota
   // interna consomem esta rota.
-  app.get('/api/almoxarifado/auditoria', auth, requirePermission('configurar'), async (req, res) => {
+  //
+  // Etapa 359 (B33 b, RN-359.01..04, B1773/B1774): quem tem `configurar` le tudo; quem tem so `ler_trilha_inventario` (o Gestor) le SO a
+  // trilha do inventario — a entidade `conferencia` e FORCADA aqui, e pedir outra e 403 (lista vazia pareceria prova de que nada aconteceu).
+  // O 403 de quem nao tem nenhuma das duas continua nomeando `configurar` (a primeira da lista).
+  app.get('/api/almoxarifado/auditoria', auth, requireAlgumaPermissao(['configurar', 'ler_trilha_inventario']), async (req, res) => {
     try {
       let sql = 'SELECT * FROM auditoria_log_almoxarifado WHERE 1=1';
       const params = [];
-      if (req.query.entidade) { sql += ' AND entidade = ?'; params.push(req.query.entidade); }
+      const soInventario = !can(req.user, 'configurar');
+      if (soInventario) {
+        if (req.query.entidade && req.query.entidade !== ENTIDADE_TRILHA_INVENTARIO) {
+          return res.status(403).json({ error: LITERAL_SO_TRILHA_INVENTARIO });
+        }
+        sql += ' AND entidade = ?'; params.push(ENTIDADE_TRILHA_INVENTARIO);
+      } else if (req.query.entidade) { sql += ' AND entidade = ?'; params.push(req.query.entidade); }
       if (req.query.entidade_id) { sql += ' AND entidade_id = ?'; params.push(req.query.entidade_id); }
       // ── Etapa 22, Task 2 (C1): os quatro filtros novos ──
       if (req.query.usuario_id) { sql += ' AND usuario_id = ?'; params.push(req.query.usuario_id); }
@@ -2687,21 +2700,28 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
   // etapas 18-20 criaram seis entidades novas, e um select que envelhece oferece filtro que nao
   // acha nada. Nao ha colisao com a rota acima: `app.get('/api/almoxarifado/auditoria')` casa
   // caminho EXATO, em qualquer ordem de registro (verificado na revisao da Fase 2).
-  app.get('/api/almoxarifado/auditoria/opcoes', auth, requirePermission('configurar'), async (req, res) => {
+  // Etapa 359 (RN-359.03): para quem le so a trilha do inventario, as tres listas saem SO das linhas de conferencia — a lista de quem mexeu
+  // no modulo inteiro e das entidades tocadas ja e informacao de auditoria.
+  app.get('/api/almoxarifado/auditoria/opcoes', auth, requireAlgumaPermissao(['configurar', 'ler_trilha_inventario']), async (req, res) => {
     try {
+      const soInventario = !can(req.user, 'configurar');
+      const so = soInventario ? ' AND entidade = ?' : '';
+      const soB = soInventario ? ' AND b.entidade = ?' : '';
+      const soA = soInventario ? ' AND a.entidade = ?' : '';
+      const p = soInventario ? [ENTIDADE_TRILHA_INVENTARIO] : [];
       const [entidades, acoes, usuarios] = await Promise.all([
         dbAll(db, `SELECT DISTINCT entidade FROM auditoria_log_almoxarifado
-                   WHERE entidade IS NOT NULL AND entidade <> '' ORDER BY entidade`),
+                   WHERE entidade IS NOT NULL AND entidade <> ''${so} ORDER BY entidade`, p),
         dbAll(db, `SELECT DISTINCT acao FROM auditoria_log_almoxarifado
-                   WHERE acao IS NOT NULL AND acao <> '' ORDER BY acao`),
+                   WHERE acao IS NOT NULL AND acao <> ''${so} ORDER BY acao`, p),
         // `usuario_id` e NULL-avel (ha atos sem `req.user`): sem o filtro, o select da tela
         // ganharia uma opcao `{ id: null }` que nao filtra nada.
         // Etapa 161 (RN-161.10, C400, B1030): o nome e retrato de cada linha — o usuario renomeado aparecia duas vezes (a mesma `key` na
         // tela, e o filtro manda o id: as duas davam o mesmo resultado). Uma opcao por id, com o nome da linha mais recente dele.
         dbAll(db, `SELECT a.usuario_id, a.usuario_nome FROM auditoria_log_almoxarifado a
-                   WHERE a.usuario_id IS NOT NULL
-                     AND a.id = (SELECT MAX(b.id) FROM auditoria_log_almoxarifado b WHERE b.usuario_id = a.usuario_id)
-                   ORDER BY a.usuario_nome, a.usuario_id`),
+                   WHERE a.usuario_id IS NOT NULL${soA}
+                     AND a.id = (SELECT MAX(b.id) FROM auditoria_log_almoxarifado b WHERE b.usuario_id = a.usuario_id${soB})
+                   ORDER BY a.usuario_nome, a.usuario_id`, soInventario ? [ENTIDADE_TRILHA_INVENTARIO, ENTIDADE_TRILHA_INVENTARIO] : []),
       ]);
 
       // RN-06: sinonimo nao divide a lista — `CRIACAO` e `CRIAR` viram UMA opcao "Criação" com

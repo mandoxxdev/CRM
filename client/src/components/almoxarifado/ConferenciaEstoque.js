@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
 import { FiPlus, FiRefreshCw, FiCheckCircle, FiXCircle, FiEye, FiClipboard } from 'react-icons/fi';
@@ -25,7 +26,7 @@ const TOLERANCIA_DEFAULT_PLACEHOLDER = '2';
 const formatMoeda = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 const ConferenciaEstoque = () => {
-  const { bloquearSeNaoPode } = useAlmoxPermissoes();
+  const { bloquearSeNaoPode, pode } = useAlmoxPermissoes();
   const { categorias } = useCategoriasMaterial();
   const [conferencias, setConferencias] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -578,6 +579,18 @@ const ConferenciaEstoque = () => {
           <button className="btn-almox-secondary" onClick={loadConferencias}>
             <FiRefreshCw size={13} /> Atualizar
           </button>
+          {/* Etapa 359 (B33 b, RN-359.05, B1775): a trilha do inventario (quem abriu, contou, concluiu ou cancelou) para quem pode le-la — o
+              Gestor entra por aqui (o item Auditoria do menu e so de administrador). O servidor decide; o botao so evita o 403. */}
+          {pode('ler_trilha_inventario') && (
+            <Link
+              className="btn-almox-secondary"
+              data-testid="conferencias-historico"
+              to="/almoxarifado/auditoria?entidade=conferencia"
+              title="Quem abriu, contou, concluiu ou cancelou cada conferência, e quando"
+            >
+              <FiClipboard size={13} /> Histórico
+            </Link>
+          )}
           <button
             className="btn-almox-secondary"
             onClick={(e) => { if (!bloquearSeNaoPode('inventario', e)) return; handleAbrirAcuracidade(); }}

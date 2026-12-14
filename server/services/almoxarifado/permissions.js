@@ -128,6 +128,11 @@ const ACAO_PERFIS = {
   liberar_reserva_requisicao: [PERFIS.ADMINISTRADOR, PERFIS.ALMOXARIFE],
   inventario: [PERFIS.ADMINISTRADOR, PERFIS.ALMOXARIFE, PERFIS.GESTOR],
   configurar: [PERFIS.ADMINISTRADOR],
+  // Etapa 359 (B33 b, B1773): LER a trilha do INVENTARIO (as linhas `entidade = 'conferencia'` da auditoria), so leitura. O Gestor conduz
+  // e conclui o inventario (`inventario`, `ajustar_estoque`) e nao via o proprio registro, porque a trilha inteira exige `configurar`.
+  // Acao propria, e nao `configurar` para o Gestor (abriria a configuracao inteira) nem a trilha inteira (custo, requisicao, controle de
+  // acesso): as rotas `/auditoria` e `/auditoria/opcoes` aceitam `configurar` (tudo) OU esta (forcam a entidade `conferencia`).
+  ler_trilha_inventario: [PERFIS.ADMINISTRADOR, PERFIS.GESTOR],
   // Etapa 27 (C4): cadastrar o PLANO DE INSPECAO (caracteristica, nominal e os dois desvios) e
   // acao propria pelo mesmo criterio ja escrito acima (linhas 35-51): quando a operacao muda a
   // NATUREZA DO RISCO, ela ganha acao em vez de pegar carona num gate existente. Aqui o risco e

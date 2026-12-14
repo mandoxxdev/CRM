@@ -54,7 +54,9 @@ const PERFIL_USERS = [
   { perfil: 'COMPRAS', user: { id: 62, nome: 'Compras', role: 'usuario', perfil_almoxarifado: 'COMPRAS', email: 'compras@test.com' }, esperado: 403 },
   { perfil: 'PRODUCAO', user: { id: 63, nome: 'Producao', role: 'usuario', perfil_almoxarifado: 'PRODUCAO', email: 'prod@test.com' }, esperado: 403 },
   { perfil: 'ENGENHARIA', user: { id: 64, nome: 'Engenharia', role: 'usuario', perfil_almoxarifado: 'ENGENHARIA', email: 'eng@test.com' }, esperado: 403 },
-  { perfil: 'GESTOR', user: { id: 65, nome: 'Gestor', role: 'usuario', perfil_almoxarifado: 'GESTOR', email: 'gestor@test.com' }, esperado: 403 },
+  // Etapa 359 (B33 b, B1773): o GESTOR passou a ler a trilha do INVENTARIO (so as linhas de conferencia) — era 403 ate a 359. O recorte por
+  // entidade e provado em trilhaInventarioGestor.api.test.js.
+  { perfil: 'GESTOR', user: { id: 65, nome: 'Gestor', role: 'usuario', perfil_almoxarifado: 'GESTOR', email: 'gestor@test.com' }, esperado: 200 },
   { perfil: 'CONSULTA', user: { id: 66, nome: 'Consulta', role: 'usuario', perfil_almoxarifado: 'CONSULTA', email: 'consulta@test.com' }, esperado: 403 },
   // 8o caso: sem perfil nenhum => getPerfilFromUser cai no fallback PRODUCAO (nao e "sem acesso",
   // e chao de fabrica) — tem de tomar 403 igual.
