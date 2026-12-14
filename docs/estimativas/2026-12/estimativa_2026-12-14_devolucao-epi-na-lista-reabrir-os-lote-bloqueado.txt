@@ -1,0 +1,18 @@
+*Planejamento — devolução de EPI na lista, OS reaberta e reserva em lote bloqueado*
+_14/12/2026_
+
+*1. Devolução de EPI na lista de entregas e no relatório*
+A lista de entregas de EPI e o relatório "EPI por colaborador" passam a mostrar a data da devolução, e a lista ganha um filtro para separar o que ainda está com o colaborador do que já foi devolvido.
+Tempo estimado: *1h30*
+
+*2. OS reaberta reserva de novo o material*
+Quando uma OS cancelada ou concluída é reaberta, o material comprado para ela volta a ser reservado, até o que estiver livre no estoque. Se não houver material livre, a tela avisa.
+Tempo estimado: *1h30*
+
+*3. Reserva sobre lote bloqueado deixa de ser contada duas vezes*
+Quando um lote é bloqueado e há reserva de outro destino sobre ele, a quantidade deixa de ser descontada duas vezes do disponível.
+Tempo estimado: *1h*
+
+*Total estimado: 4h*
+_Itens 16 e 17 do planejamento da semana, e o complemento da devolução de EPI._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
