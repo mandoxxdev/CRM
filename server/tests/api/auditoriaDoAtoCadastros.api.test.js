@@ -73,7 +73,7 @@ const PNG = Buffer.from('89504E470D0A1A0A0000000D4948445200000001000000010806000
     return id;
   }
   const ferramenta = async (pat) => {
-    const r = await request(app).post(`${api}/ferramentas`).send({ codigo_patrimonio: pat, nome: pat });
+    const r = await request(app).post(`${api}/ferramentas`).send({ codigo_patrimonio: pat, nome: pat, numero_serie: `NS-${pat}` });
     assert.strictEqual(r.status, 201, corpo(r));
     return r.body.id;
   };
@@ -89,7 +89,7 @@ const PNG = Buffer.from('89504E470D0A1A0A0000000D4948445200000001000000010806000
 
   await test('[RN-12a] ferramenta: criar, editar, emprestar, devolver, bloquear e desbloquear com a Auditoria falhando -> o status de sempre, o ato uma vez', async () => {
     const r1 = await comAuditoriaFalhando('ferramenta', 'CRIACAO',
-      () => request(app).post(`${api}/ferramentas`).send({ codigo_patrimonio: 'PAT-ADA-1', nome: 'Furadeira' }));
+      () => request(app).post(`${api}/ferramentas`).send({ codigo_patrimonio: "PAT-ADA-1", nome: "Furadeira", numero_serie: "NS-ADA-1" }));
     assert.strictEqual(r1.status, 201, `criar: ${corpo(r1)}`);
     assert.strictEqual((await dbGet(db, "SELECT COUNT(*) n FROM ferramentas_almoxarifado WHERE codigo_patrimonio = 'PAT-ADA-1'")).n, 1);
     const f = r1.body.id;
