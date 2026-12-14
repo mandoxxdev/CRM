@@ -17,8 +17,8 @@ Régua: Etapas 334 a 348 (0,6 a 1,4 h cada).
 
 | # | Tarefa | Execução estimada | Régua horas.js | Informado | Etapa/plano | Régua usada | Execução medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Conversão sugerida no recebimento (D-330) | 1h30 | Etapa 338 (~0,8 h) + conta | 1h30 | Etapa 349 | tela + rota | — | — | — |
-| 2 | Aviso para par/caixa/litro (D-338) | 30min | régua da 338 | 30min | Etapa 349 | ajuste de regra | — | — | — |
+| 1 | Conversão sugerida no recebimento (D-330) | 1h30 | Etapa 338 (~0,8 h) + conta | 1h30 | Etapa 349 | tela + rota | ~0,65 h (rateio dos 0,9 h da 349) | 45min | `13340f2a`, `55fcede0`, `f915f2fb` |
+| 2 | Aviso para par/caixa/litro (D-338) | 30min | régua da 338 | 30min | Etapa 349 | ajuste de regra | ~0,25 h (rateio) | 30min | `13340f2a` |
 | 3 | Colunas de unidade e peso na planilha (D-339) | 1h | Etapa 339 (~0,6 h) | 1h | Etapa 350 | servidor | — | — | — |
 | 4 | Série e controle obrigatórios na ferramenta (linha 9) | 1h30 | Etapas 340-348 | 1h30 | Etapa 351 | rota + tela | — | — | — |
 
