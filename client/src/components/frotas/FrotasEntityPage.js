@@ -169,7 +169,7 @@ const FrotasEntityPage = ({ entityKey }) => {
       Object.keys(payload).forEach((k) => {
         if (payload[k] === '') payload[k] = null;
       });
-      ['veiculo_id', 'motorista_id', 'tipo_id', 'ano', 'alerta_dias_antes', 'pontos', 'requisicao_almox_id', 'consumo_medio_esperado', 'horimetro_atual', 'usuario_id',
+      ['veiculo_id', 'motorista_id', 'tipo_id', 'ano', 'alerta_dias_antes', 'pontos', 'requisicao_almox_id', 'consumo_medio_esperado', 'consumo_lh_esperado', 'horimetro_atual', 'usuario_id',
         // Frota Etapa 9 (A3): o id do destino escolhido na Viagem vai como numero (o servidor tambem aceita string de digitos).
         'destino_id'].forEach((k) => {
         if (payload[k] != null && payload[k] !== '') payload[k] = Number(payload[k]);
@@ -385,6 +385,7 @@ const FrotasEntityPage = ({ entityKey }) => {
                         ) : (
                           <input
                             type={field.type || 'text'}
+                            step={field.step}
                             value={form[field.key] ?? ''}
                             required={field.required}
                             onChange={(e) => setForm((f) => ({ ...f, [field.key]: e.target.value }))}

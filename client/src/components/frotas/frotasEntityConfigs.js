@@ -125,7 +125,7 @@ export const ENTITY_CONFIGS = {
     ],
     getDefaultForm: (meta) => ({
       placa: '', modelo: '', marca: '', ano: '', tipo_id: '', status: 'ativo',
-      km_atual: 0, horimetro_atual: 0, tipo_medicao: 'km', consumo_medio_esperado: '',
+      km_atual: 0, horimetro_atual: 0, tipo_medicao: 'km', consumo_medio_esperado: '', consumo_lh_esperado: '',
       combustivel: 'diesel', setor_responsavel: '', centro_custo: '', motorista_id: '',
       cor: '', chassi: '', renavam: '', observacoes: '', uso_funcionarios: 0,
     }),
@@ -140,7 +140,10 @@ export const ENTITY_CONFIGS = {
       { key: 'combustivel', label: 'Combustível', type: 'select', options: (meta?.combustiveis || []).map((c) => ({ value: c, label: c })) },
       { key: 'km_atual', label: 'KM Atual', type: 'number' },
       { key: 'horimetro_atual', label: 'Horímetro Atual', type: 'number' },
-      { key: 'consumo_medio_esperado', label: 'Consumo esperado (km/L)', type: 'number' },
+      // Etapa 357: step 'any' — sem ele o navegador recusava a casa decimal (8,5 km/L) no campo numerico
+      { key: 'consumo_medio_esperado', label: 'Consumo esperado (km/L)', type: 'number', step: 'any' },
+      // Etapa 357 (D12, RN-357.07): o da maquina, em litros por hora; vazio = sem alerta de consumo baixo
+      { key: 'consumo_lh_esperado', label: 'Consumo esperado (L/h, máquina)', type: 'number', step: 'any' },
       { key: 'motorista_id', label: 'Condutor responsável', type: 'select', options: [{ value: '', label: '—' }, ...(meta?.motoristas || []).map((m) => ({ value: m.id, label: m.nome }))] },
       // Frota Etapa 8 (RN-F8.25): a marca vai sempre no corpo (0/1) — o formulario generico manda o form inteiro (ponto 6 do plano).
       { key: '_uso', label: 'Uso', type: 'checks', items: [
