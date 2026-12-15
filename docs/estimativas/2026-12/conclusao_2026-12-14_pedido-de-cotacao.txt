@@ -1,0 +1,8 @@
+*Concluído — pedido de cotação no Compras*
+_14/12/2026_
+
+1. Pedido de cotação com nome e prazo — estimado 1h15 · realizado 30min
+2. Ver e comparar as cotações do mesmo pedido — estimado 1h15 · realizado 30min
+
+*Total: estimado 2h30 · realizado 1h*
+_Em Compras → Cotações, o botão Pedidos de cotação abre a lista de pedidos, com o selo Prazo vencido. A aba Cotações filtra por pedido e compara todas as cotações dele com um clique, até 6 de uma vez (as mais recentes, com aviso). Um pedido com cotações ligadas não pode ser excluído: o sistema diz quantas estão ligadas._
