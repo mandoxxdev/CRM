@@ -2699,18 +2699,37 @@ function guardaQueConta(g, saiuDaOrigemPorItem, parteQueFicaPorItem) {
  * A regua da 206/207 (`guardaQueConta`), nada baixado ainda (`saiu` vazio): o irmao desta entrega vale pelo que fica (`parteQueFicaPorItem`
  * — o que ele pede da origem ja esta no `ja` da E1), o que nao entrega pela parte do banco. So le; dentro das duas travas da entrega.
  * -> { q, n } (n = irmaos com guarda > folga, para o plural).
+ * Etapa 366 (D (284) 1, B1807): com `pedidoNoPar` (itemId -> o que o irmao pede DESTE par pelo "Sai de" nesta entrega), entram tambem as
+ * OUTRAS prateleiras do irmao (`partesEfetivas`, Etapa 270) no par, menos esse pedido (ele ja esta no `ja` de quem chama: contar a parte
+ * inteira contaria duas vezes). O irmao que entrega no automatico leva a parte pela '2p' nesta mesma entrega: conta inteira. Sem
+ * `pedidoNoPar` (a frase do C497, so texto), so as origens, como antes.
  */
-async function guardaDosIrmaosNoPar(db, requisicaoId, itemId, materialId, origemId, loteId, parteQueFicaPorItem) {
+async function guardaDosIrmaosNoPar(db, requisicaoId, itemId, materialId, origemId, loteId, parteQueFicaPorItem, pedidoNoPar) {
   const rows = await dbAll(db, `SELECT ir.id, ${PARTE_ORIGEM_SQL} as q FROM itens_requisicao_almoxarifado ir
     WHERE ir.requisicao_id = ? AND ir.id <> ? AND ir.material_id = ? AND ir.origem_separacao_id = ? AND ir.lote_separacao_id IS ?`,
   [requisicaoId, itemId, materialId, origemId, loteId]);
   const saiu = new Map();
-  let q = 0; let n = 0;
+  const porIrmao = new Map();
   for (const g of rows) {
     const conta = guardaQueConta(g, saiu, parteQueFicaPorItem);
-    if (conta > Q.QTD_FOLGA) { q += conta; n += 1; }
+    if (conta > Q.QTD_FOLGA) porIrmao.set(Number(g.id), conta);
   }
-  return { q: Q.qtd(q), n };
+  if (typeof pedidoNoPar === 'function') {
+    const irmaos = await dbAll(db, `SELECT id, quantidade_separada, quantidade_entregue, quantidade_atendida, origem_separacao_id,
+        quantidade_origem_separacao FROM itens_requisicao_almoxarifado WHERE requisicao_id = ? AND id <> ? AND material_id = ?`,
+    [requisicaoId, itemId, materialId]);
+    const partes = await lerPartesDaSeparacao(db, irmaos.map((i) => i.id));
+    const lote = loteId == null ? null : Number(loteId);
+    for (const i of irmaos) {
+      const noPar = partesEfetivas(i, partes.get(Number(i.id)) || [])
+        .filter((p) => Number(p.localizacao_id) === Number(origemId) && (p.lote_id == null ? null : Number(p.lote_id)) === lote)
+        .reduce((s, p) => s + p.quantidade, 0);
+      const conta = Q.qtd(Math.max(0, noPar - (Number(pedidoNoPar(Number(i.id))) || 0)));
+      if (conta > Q.QTD_FOLGA) porIrmao.set(Number(i.id), Q.qtd((porIrmao.get(Number(i.id)) || 0) + conta));
+    }
+  }
+  const q = [...porIrmao.values()].reduce((s, x) => s + x, 0);
+  return { q: Q.qtd(q), n: porIrmao.size };
 }
 
 /**
@@ -3000,9 +3019,11 @@ async function fatiasSemLoteParaOAutomatico(db, materialId, quantidade, saiuDaOr
  * ali do que a linha sem lote (a transferencia move a linha e deixa a serie). Antes a serie B1 saia da maior linha (A), levando a peca que
  * o irmao separou de A e deixando A com 2 linhas e 3 series (o irmao, num clique: "nao serve mais"). So le; dentro das duas travas da entrega.
  */
-async function fatiasDaSerieSemLote(db, materialId, serieIds, saiuDaOrigemPorItem, parteQueFicaPorItem) {
+async function fatiasDaSerieSemLote(db, materialId, serieIds, saiuDaOrigemPorItem, parteQueFicaPorItem, requisicaoId) {
   if (!serieIds.length) return null;
-  const base = await claimSemLoteLevaGuarda(db, materialId, serieIds.length, saiuDaOrigemPorItem, parteQueFicaPorItem);
+  // Etapa 366 (D (284) 2, B1808): com a requisicao, a guarda le tambem as OUTRAS prateleiras das outras requisicoes (`itensEPartesSql`, a
+  // regua da 284) — antes so as origens: a serie de C saia de B, a outra prateleira de R1 (B ia a 1 e a entrega de R1 tirava do automatico).
+  const base = await claimSemLoteLevaGuarda(db, materialId, serieIds.length, saiuDaOrigemPorItem, parteQueFicaPorItem, undefined, requisicaoId);
   if (!base) return null;
   const series = await dbAll(db, `SELECT id, localizacao_id, lote_id FROM series_almoxarifado
     WHERE material_id = ? AND id IN (${serieIds.map(() => '?').join(',')})`, [materialId, ...serieIds]);
@@ -4023,8 +4044,11 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     // eslint-disable-next-line no-await-in-loop
     const outras = await outrasDoPar(c.item.material_id, c.origemId, c.loteId);
     const outrasQ = Number(outras.q) || 0;
+    // Etapa 366 (D (284) 1, B1807): e as outras prateleiras dos irmaos no par, menos o que cada um pede dele pelo "Sai de" (ja no `ja`)
     // eslint-disable-next-line no-await-in-loop
-    const irm = await guardaDosIrmaosNoPar(db, requisicaoId, c.item.id, c.item.material_id, c.origemId, c.loteId, ficaDosIrmaos);
+    const irm = await guardaDosIrmaosNoPar(db, requisicaoId, c.item.id, c.item.material_id, c.origemId, c.loteId, ficaDosIrmaos,
+      (id) => { const o = origemPorItem.get(id); return o && Number(o.origemId) === Number(c.origemId)
+        && (o.loteId == null ? null : Number(o.loteId)) === (c.loteId == null ? null : Number(c.loteId)) ? num(o.qtdComOrigem) : 0; });
     if (outrasQ + irm.q <= 1e-9) continue;
     // eslint-disable-next-line no-await-in-loop
     const s = await dbGet(db, `SELECT COALESCE(SUM(quantidade), 0) as q FROM estoque_saldo_almoxarifado
@@ -4789,7 +4813,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
             const idsDaBaixa = plano.seriesRestantes.slice(0, baixa.quantidade);
             // eslint-disable-next-line no-await-in-loop
             const fs = idsDaBaixa.length === Math.round(baixa.quantidade)
-              ? await fatiasDaSerieSemLote(db, item.material_id, idsDaBaixa, saiuDaOrigemPorItem(), parteQueFicaPorItem()) : null;
+              ? await fatiasDaSerieSemLote(db, item.material_id, idsDaBaixa, saiuDaOrigemPorItem(), parteQueFicaPorItem(), requisicaoId) : null;
             if (fs) {
               // as series da baixa, agrupadas por endereco (a `baixar` tira as primeiras N de `seriesRestantes`)
               plano.seriesRestantes.splice(0, idsDaBaixa.length, ...fs.flatMap((f) => f.serie_ids));
@@ -5536,6 +5560,7 @@ module.exports = {
   parteDaOrigem, // Etapa 196 (T0)
   parteOrigemSql, // Etapa 196 (T0)
   partesEfetivas, lerPartesDaSeparacao, anotarPartesDaSeparacao, // Etapa 270 (RN-270.03/04)
+  itensEPartesSql, // Etapa 366 (B1808): a saida avulsa pela serie le as outras prateleiras
   parteGuardadaDeOutrasPorPar, // Etapa 201 (T1)
   parteGuardadaDeOutras, // Etapa 201 (T1): exportada para a prova de equivalencia
   dividirPorLotes, // Etapa 197 (T0)

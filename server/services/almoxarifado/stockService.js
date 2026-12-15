@@ -1099,15 +1099,17 @@ async function fatiasDaSerieNaSaida(db, material, serieIds, loteId) {
     // Saida de S3 levava B a 0 e a entrega recusava "a origem da separacao (B) nao serve mais"). O saldo menos a parte guardada tem de
     // cobrir as series dali; senao, como antes. A regua da parte (`parteOrigemSql`) e da caixa viva (`STATUS_COM_CAIXA`) da Etapa 196/198.
     // eslint-disable-next-line global-require
-    const { parteOrigemSql } = require('./requisitionService'); // lazy: requisitionService requer este modulo
+    const { parteOrigemSql, itensEPartesSql } = require('./requisitionService'); // lazy: requisitionService requer este modulo
     // eslint-disable-next-line global-require
     const { STATUS_COM_CAIXA } = require('./requisitionStateMachine');
     // eslint-disable-next-line no-await-in-loop
     const guardada = await dbGet(db, `SELECT COALESCE(SUM(${parteOrigemSql('ir')}), 0) AS q
-      FROM itens_requisicao_almoxarifado ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
+      FROM ${itensEPartesSql()} ir JOIN requisicoes_almoxarifado r ON r.id = ir.requisicao_id
       WHERE ir.material_id = ? AND ir.origem_separacao_id = ? AND ir.lote_separacao_id IS ?
         AND COALESCE(r.ativo, 1) = 1 AND r.status IN (${STATUS_COM_CAIXA.map(() => '?').join(',')})`,
     [material.id, loc, loteDaSaida, ...STATUS_COM_CAIXA]);
+    // Etapa 366 (D (284) 2, B1808): `itensEPartesSql` — a parte guardada inclui as OUTRAS prateleiras das caixas (Etapa 270/284); antes so a
+    // origem: a serie B1 saia de B com as 2 de B separadas por R1 como outra prateleira (B ia a 1).
     if (Number(linhas[0].quantidade) - Number(guardada.q) + EPS < n) return null;
     fatias.push({ localizacao_id: loc, codigo: lc.codigo, saldo_id: Number(linhas[0].id), n });
   }
