@@ -176,7 +176,7 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     } finally { await desbloquearTudo(); }
   });
 
-  await test('[RN-289.05] controle (nada de recusa nova): B01 livre; L1 tambem em X09 livre; o lote que comeca numa livre; saldo negativo', async () => {
+  await test('[RN-289.05] controle (nada de recusa nova): B01 livre; L1 tambem em X09 livre; saldo negativo — e (c), reescrito na Etapa 365: o lote que comeca numa livre recusa antes de baixar (antes saia inteiro, 1 de B01 — o C571)', async () => {
     const a = await montarBase();
     await ok(entregar(a.R, a.payload));
     assert.deepStrictEqual((await livro(a.R)).map((x) => [x[1], x[2]]), [['L2', 2], ['L1', 1]]);
@@ -186,7 +186,8 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
       await ok(entregar(b.R, b.payload));
       assert.deepStrictEqual((await livro(b.R)).map((x) => [x[1], x[2]]), [['L2', 2], ['L1', 1]]);
     } finally { await desbloquearTudo(); }
-    // (c) um so lote de 2, o L1 1 em A01 e 1 em B01 bloqueada: o lote comeca numa livre e sai inteiro (C571, como antes)
+    // (c) um so lote de 2, o L1 1 em A01 e 1 em B01 bloqueada: ate a Etapa 365 o lote comecava numa livre e saia inteiro (o C571); agora so 1
+    // esta fora da bloqueada — recusa antes de baixar (B1806)
     const m = await material();
     await entrar(m, C03.id, 2, 'L2'); await entrar(m, A01.id, 1, 'L1'); await entrar(m, B01.id, 1, 'L1');
     const c = await reqDireta([[m.id, 2], [m.id, 2]]);
@@ -194,8 +195,8 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     await separar(c.R, [{ item_id: c.ids[1], quantidade_separada: 2 }]);
     await bloquearLoc(B01, 1);
     try {
-      await ok(entregar(c.R, [{ item_id: c.ids[0], quantidade_atendida: 2 }, { item_id: c.ids[1], quantidade_atendida: 2, lote_id: await loteId(m, 'L1') }]));
-      assert.deepStrictEqual((await livro(c.R)).map((x) => [x[1], x[2]]), [['L2', 2], ['L1', 2]]);
+      await recusa(c.R, m, [{ item_id: c.ids[0], quantidade_atendida: 2 }, { item_id: c.ids[1], quantidade_atendida: 2, lote_id: await loteId(m, 'L1') }],
+        BLOQ(m, B01));
     } finally { await desbloquearTudo(); }
     // (d) material que aceita saldo negativo: o motor nao confere o endereco do lote
     const d = await montarBase({ negativo: 1 });

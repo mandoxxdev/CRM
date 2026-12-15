@@ -2642,9 +2642,13 @@ async function separarSemTrava(db, requisicaoId, itensSeparados = [], user) {
 function dividirPorLotes(lotes, quantidade) {
   const fatias = [];
   let resto = Q.qtd(quantidade);
+  const tirado = new Map();
   for (const l of lotes || []) {
     if (resto <= Q.QTD_FOLGA) break;
-    const saldo = Number(l.saldo) || 0;
+    // Etapa 365 (C571, B1806): o lote sem guarda com prateleira bloqueada cede so o que tem fora dela (o lote sai em pedacos: as livres dele
+    // e o resto dos lotes seguintes)
+    const saldo = l.semBloqueada != null ? Math.min(Number(l.saldo) || 0, Number(l.semBloqueada) || 0) : (Number(l.saldo) || 0);
+    if (l.semBloqueada != null) tirado.set(l, Math.max(0, Math.min(resto, saldo)));
     if (saldo <= Q.QTD_FOLGA) continue;
     const q = Q.qtd(Math.min(resto, saldo));
     if (q <= Q.QTD_FOLGA) continue;
@@ -2664,6 +2668,18 @@ function dividirPorLotes(lotes, quantidade) {
       falta = Q.qtd(falta - t);
       resto = Q.qtd(resto - t);
     }
+  }
+  // Etapa 365 (B1806): o que nenhum lote cobre fora das bloqueadas vai ao primeiro lote que ainda tem peca na bloqueada, como antes ia (o lote
+  // inteiro): drenadas as livres dele pela fatia de cima, o motor recusa ("Localizacao X esta bloqueada"). A conferencia antes da baixa (Etapa
+  // 283, `simularAteABloqueada`) recusa antes; isto so vale onde ela nao roda (a '2p' que ela nao simula). Nunca vai ao resto sem lote.
+  for (const l of lotes || []) {
+    if (resto <= Q.QTD_FOLGA) break;
+    if (l.semBloqueada == null) continue;
+    const sobra = Q.qtd((Number(l.saldo) || 0) - (tirado.get(l) || 0));
+    if (sobra <= Q.QTD_FOLGA) continue;
+    const q = Q.qtd(Math.min(resto, sobra));
+    fatias.push({ lote_id: l.lote_id, quantidade: q });
+    resto = Q.qtd(resto - q);
   }
   return { fatias, resto: resto <= Q.QTD_FOLGA ? 0 : resto };
 }
@@ -2759,13 +2775,28 @@ async function lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQu
   // parte bloqueada do saldo — o que o lote nao cobria ia para o resto SEM lote (linha sem lote -3 e o lote inflado com o fisico em 0).
   // Assim, so quando nenhum outro lote cobre o motor recusa com o codigo do endereco ("X esta bloqueada"), sem baixar nada desse lote.
   const comLivre = new Set();
+  // Etapa 365 (C571, B1806): o fisico do lote sem guarda FORA das prateleiras bloqueadas (a linha sem endereco conta como livre, como no claim)
+  // e se ele tem alguma linha numa bloqueada
+  const foraDaBloqueada = new Map();
+  const comBloqueada = new Set();
   const semGuarda = lotes.map((l) => Number(l.id)).filter((id) => !lotesComGuarda.has(id));
   if (semGuarda.length) {
-    const rows = await dbAll(db, `SELECT DISTINCT s.lote_id
+    const rows = await dbAll(db, `SELECT s.lote_id, COALESCE(lc.bloqueada, 0) AS b, SUM(s.quantidade) AS q
       FROM estoque_saldo_almoxarifado s LEFT JOIN localizacoes_almoxarifado lc ON lc.id = s.localizacao_id
       WHERE s.material_id = ? AND s.lote_id IN (${semGuarda.map(() => '?').join(',')}) AND s.quantidade > ${Q.QTD_FOLGA}
-        AND COALESCE(lc.bloqueada, 0) = 0`, [materialId, ...semGuarda]);
-    for (const r of rows) comLivre.add(Number(r.lote_id));
+      GROUP BY s.lote_id, COALESCE(lc.bloqueada, 0)`, [materialId, ...semGuarda]);
+    for (const r of rows) {
+      if (Number(r.b) === 1) { comBloqueada.add(Number(r.lote_id)); continue; }
+      comLivre.add(Number(r.lote_id));
+      foraDaBloqueada.set(Number(r.lote_id), num(r.q));
+    }
+  }
+  // Etapa 365: o material que aceita saldo negativo fica como antes (o motor nao confere o endereco do lote nele — Etapas 283/289/292)
+  let pulaBloqueada = false;
+  if (comBloqueada.size) {
+    const mat = await dbGet(db, 'SELECT permite_saldo_negativo FROM materiais_almoxarifado WHERE id = ?', [materialId]);
+    const glob = await dbGet(db, "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
+    pulaBloqueada = !!mat && Number(mat.permite_saldo_negativo) !== 1 && !(glob && glob.valor === '1');
   }
   const soBloqueado = (id) => !lotesComGuarda.has(id) && !comLivre.has(id);
   const ordenados = [...lotes.filter((l) => !soBloqueado(Number(l.id))), ...lotes.filter((l) => soBloqueado(Number(l.id)))];
@@ -2773,7 +2804,14 @@ async function lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQu
     const loteId = Number(l.id);
     const insp = (inspecao.get(loteId) || 0) + (retido.get(loteId) || 0); // Etapa 217: o retido desconta junto da inspecao
     // Sem parte guardada no lote: como na T0 — uma fatia pelo lote, o claim escolhe a linha (o livro sem endereco, D (51)).
-    if (!lotesComGuarda.has(loteId)) return { lote_id: loteId, saldo: Q.qtd(Number(l.saldo) - insp) };
+    // Etapa 365 (C571, B1806; RN-365.01..07): com linha numa prateleira bloqueada, `semBloqueada` = o que a fatia pelo lote pode levar sem tocar
+    // nela (o menor entre o livre do lote e o fisico fora da bloqueada) — o claim do motor drena as livres primeiro e so chega a bloqueada se
+    // a fatia passar disso. `dividirPorLotes` limita a fatia a ele e passa o resto ao lote seguinte.
+    if (!lotesComGuarda.has(loteId)) {
+      const saldo = Q.qtd(Number(l.saldo) - insp);
+      if (!pulaBloqueada || !comBloqueada.has(loteId)) return { lote_id: loteId, saldo };
+      return { lote_id: loteId, saldo, semBloqueada: Q.qtd(Math.max(0, Math.min(saldo, foraDaBloqueada.get(loteId) || 0))) };
+    }
     // Com parte guardada: o livre de cada linha = saldo da linha - a parte guardada NAQUELE (lote, endereco); a inspecao desconta no
     // nivel do lote (nao se sabe em que linha esta). Ordem: a do claim (padrao primeiro, depois a maior), pulando o livre 0. Fica de
     // fora a linha SEM endereco (a origem estrita precisa de um) e a de endereco BLOQUEADO (o motor recusa a origem bloqueada e
@@ -2908,6 +2946,8 @@ async function soLoteAteABloqueada(db, planos, origemPorItem, seriesPorItem = ne
     let falta = pd.quantidade;
     for (const x of comSaldo) { // ja na ordem do claim: livres primeiro, depois as bloqueadas
       if (falta <= Q.QTD_FOLGA) break;
+      // Etapa 365 (C571, D (292) 1, B1806): as livres nao cobrem o pedaco -> o claim chegaria a bloqueada; recusa antes de baixar (antes tirava dela)
+      if (x.bloqueada) return `${plano.item.material_nome}: Localização ${x.codigo} está bloqueada`;
       const t = Math.min(falta, x.quantidade);
       x.quantidade = Q.qtd(x.quantidade - t);
       falta = Q.qtd(falta - t);
@@ -3245,21 +3285,29 @@ function baixarNaSimulacao(lotes, quantidade) {
   const porVencimento = (a, b) => num(a.fefo) - num(b.fefo);
   const ordem = [...lotes.filter((l) => l.cap > Q.QTD_FOLGA && l.livre > Q.QTD_FOLGA).sort(porVencimento),
     ...lotes.filter((l) => l.cap > Q.QTD_FOLGA && l.livre <= Q.QTD_FOLGA).sort(porVencimento)];
+  // Etapa 365 (C571, B1806): cada lote cede so o livre (fora da prateleira bloqueada) — antes cedia ate o `cap`, e o lote que comecava numa
+  // livre saia inteiro, levando a bloqueada. A sobra que nenhum livre cobre, com algum lote ainda na bloqueada, e a recusa: o primeiro na
+  // ordem (a mesma em que `dividirPorLotes` manda a sobra ao motor).
   for (const l of ordem) {
     if (resta <= Q.QTD_FOLGA) break;
-    if (l.livre <= Q.QTD_FOLGA) return l.lote_id;
-    const t = Math.min(resta, l.cap);
+    if (l.livre <= Q.QTD_FOLGA) continue;
+    const t = Math.min(resta, l.cap, l.livre);
     l.livre = Math.max(0, l.livre - t);
     l.cap = Math.max(0, l.cap - t);
     resta = Q.qtd(resta - t);
+  }
+  if (resta > Q.QTD_FOLGA) {
+    const presa = ordem.find((l) => l.cap > Q.QTD_FOLGA);
+    if (presa) return presa.lote_id;
   }
   return null;
 }
 
 /** Etapa 283 — o que UMA baixa automatica alcanca antes do lote so na bloqueada (o teto do detalhe e da Fila), ou null (nao ha esse lote). */
 function cabeNumaBaixaAteABloqueada(lotes) {
-  if (!lotes.some((l) => l.cap > Q.QTD_FOLGA && l.livre <= Q.QTD_FOLGA)) return null;
-  return Q.qtd(lotes.filter((l) => l.livre > Q.QTD_FOLGA).reduce((s, l) => s + l.cap, 0));
+  // Etapa 365 (B1806): o lote que tem peca na bloqueada cede so o livre dele (antes so o lote INTEIRO na bloqueada limitava)
+  if (!lotes.some((l) => l.cap > l.livre + Q.QTD_FOLGA)) return null;
+  return Q.qtd(lotes.reduce((s, l) => s + Math.max(0, Math.min(l.cap, l.livre)), 0));
 }
 
 /**
@@ -3296,7 +3344,13 @@ async function tetoAteABloqueada(db, item) {
     if (parte > Q.QTD_FOLGA) {
       const lo = await dbGet(db, 'SELECT COALESCE(bloqueada, 0) b, COALESCE(ativo, 1) a FROM localizacoes_almoxarifado WHERE id = ?',
         [item.origem_separacao_id]);
-      if (!lo || Number(lo.b) || !Number(lo.a)) return null;
+      if (!lo || Number(lo.b) || !Number(lo.a)) {
+        // Etapa 365 (C571, B1806; RN-365.08): o numero de antes (null) era o que o automatico aceitava tirando da prateleira bloqueada da origem;
+        // agora o automatico nao tira de la — o teto e o do item todo no automatico (como a janela o manda), o que os lotes tem fora da bloqueada.
+        const r0 = await lotesAteABloqueada(db, item.material_id, new Map(), new Map([[Number(item.id), 0]]), new Map(), item.requisicao_id);
+        const c0 = r0 ? cabeNumaBaixaAteABloqueada(r0.lotes) : null;
+        return c0 === null ? null : { teto: c0, proprio: 0 };
+      }
     }
     const tiradoPar = new Map(); const tiradoLote = new Map(tirado);
     if (parte > Q.QTD_FOLGA) tiradoPar.set(`${Number(item.origem_separacao_id)}|${Number(item.lote_separacao_id)}`, parte);

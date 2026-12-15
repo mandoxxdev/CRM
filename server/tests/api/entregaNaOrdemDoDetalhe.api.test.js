@@ -230,38 +230,51 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
     await entrar(r.m, B01.id, 1, 'L1');
     return r;
   };
+  // Etapa 365 (C571, B1806): o automatico nao tira mais da prateleira bloqueada — no T6 ele so alcanca as 2 do L2 em A01, a divisao do teto
+  // somado ja da o que a porta aceita (2 e 0) e o campo nao vem. O cenario em que o campo ainda vem: L2 4 em A01 (e 3 em B01), itens 3 e 3 -> 3 e 1.
+  const montarCampo = async () => {
+    const r = await montarLotes({ l2: 4, l2b01: 3, semLote: 2, itens: [3, 3] });
+    await entrar(r.m, B01.id, 1, 'L1');
+    return r;
+  };
   // o pre-preenchimento que a tela manda no um clique: cada item com o campo, os > 0
   const preenchido = (det) => det.filter((x) => typeof x.naOrdem === 'number' && x.naOrdem > 1e-9)
     .map((x) => ({ item_id: x.id, quantidade_atendida: x.naOrdem }));
 
-  await test('[RN-285.01] o T6 (itens 4 e 3, L1 so em B01 bloqueada): o detalhe traz na ordem 4 e 0; o entregavel do item sozinho continua 4 e 3; o que ele traz entrega', async () => {
-    const { m, R } = await montarT6();
+  await test('[RN-285.01] (reescrito na Etapa 365) o T6: o automatico so alcanca as 2 do L2 em A01 — item sozinho 2 e 2, Fila 2 e 0, sem o campo (antes 4 e 0, com 2 de B01); com L2 4 em A01 e itens 3 e 3 o detalhe traz na ordem 3 e 1, e o que ele traz entrega', async () => {
+    const { m, R, ids } = await montarT6();
+    const c = await montarCampo();
     await bloquearLoc(B01, 1);
     try {
       const det = await doDetalhe(R);
-      assert.deepStrictEqual(det.map((x) => x.naOrdem), [4, 0]);
-      assert.deepStrictEqual(det.map((x) => x.entregavel), [4, 3], 'o item sozinho (como a RN-283.13)');
-      await ok(entregar(R, preenchido(det)));
-      assert.deepStrictEqual(await livro(R, m), [['SAIDA', null, 'L2', 4]]);
+      assert.deepStrictEqual(det.map((x) => [x.entregavel, x.naOrdem]), [[2, 'sem'], [2, 'sem']]);
+      assert.deepStrictEqual(await filaDe(R), [2, 0]);
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 2 }]));
+      assert.deepStrictEqual(await livro(R, m), [['SAIDA', null, 'L2', 2]]);
+      const detC = await doDetalhe(c.R);
+      assert.deepStrictEqual(detC.map((x) => x.naOrdem), [3, 1]);
+      assert.deepStrictEqual(detC.map((x) => x.entregavel), [3, 3], 'o item sozinho');
+      await ok(entregar(c.R, preenchido(detC)));
+      assert.deepStrictEqual(await livro(c.R, c.m), [['SAIDA', null, 'L2', 3], ['SAIDA', null, 'L2', 1]]);
     } finally { await bloquearLoc(B01, 0); }
   });
 
-  await test('[RN-285.02] o caso da RN-283.08 (itens 1 e 2): o detalhe traz na ordem 1 e 0; entregar 1 do primeiro passa', async () => {
+  await test('[RN-285.02] (reescrito na Etapa 365) o caso da RN-283.08 (itens 1 e 2): a Fila mostra 1 e 0 e o detalhe nao precisa do campo (a divisao ja da 1 e 0); entregar 1 do primeiro passa', async () => {
     const { m, R, ids } = await montarLotes({ l2: 1, l2b01: 2, itens: [1, 2] });
     await bloquearLoc(B01, 1);
     try {
-      assert.deepStrictEqual(await naOrdem(R), [1, 0]);
+      assert.deepStrictEqual(await naOrdem(R), ['sem', 'sem']);
+      assert.deepStrictEqual(await filaDe(R), [1, 0]);
       await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 1 }]));
       assert.deepStrictEqual(await livro(R, m), [['SAIDA', null, 'L2', 1]]);
     } finally { await bloquearLoc(B01, 0); }
   });
 
   await test('[RN-285.03] o numero do detalhe e o da Fila, item a item, nos dois cenarios', async () => {
-    const a = await montarT6();
-    const b = await montarLotes({ l2: 1, l2b01: 2, itens: [1, 2] });
+    const a = await montarCampo(); // Etapa 365: o T6 e a RN-283.08 nao trazem mais o campo (RN-285.01/.02)
     await bloquearLoc(B01, 1);
     try {
-      for (const { R } of [a, b]) {
+      for (const { R } of [a]) {
         // eslint-disable-next-line no-await-in-loop
         const [det, fila] = [await naOrdem(R), await filaDe(R)];
         assert.deepStrictEqual(det, fila, `requisicao ${R}`);
@@ -271,8 +284,8 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
   });
 
   await test('[RN-285.04] o campo nao vem quando a regra nao vale: B01 livre; um item so; sem controle de lote; um item de duas prateleiras', async () => {
-    // (a) B01 livre
-    const a = await montarT6();
+    // (a) B01 livre (Etapa 365: o cenario do campo)
+    const a = await montarCampo();
     assert.deepStrictEqual(await naOrdem(a.R), ['sem', 'sem'], '(a) B01 livre');
     // (b) um item so (o S4 da 283)
     const b = await montarLotes({ l2: 2 });
@@ -298,34 +311,35 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
       assert.deepStrictEqual(await naOrdem(d.R), ['sem', 'sem'], '(d) item de duas prateleiras');
       assert.ok((await doDetalhe(d.R)).every((x) => x.entregavel > 0), "premissa do (d): os dois itens com entregavel");
       // metade positiva: o mesmo T6 com B01 bloqueada traz o campo
-      assert.deepStrictEqual(await naOrdem(a.R), [4, 0], 'controle: o (a) com B01 bloqueada');
+      assert.deepStrictEqual(await naOrdem(a.R), [3, 1], 'controle: o (a) com B01 bloqueada');
     } finally { await bloquearLoc(B01, 0); }
   });
 
-  await test('[RN-285.07] integracao pela rota: detalhe -> o que ele pre-preenche -> entregar 200; a conta antiga (4 e 1) recusava antes de baixar; depois o item 2 mostra 0 sem o campo', async () => {
-    const { m, R, ids } = await montarT6();
+  await test('[RN-285.07] (cenario trocado na Etapa 365) integracao pela rota: detalhe -> o que ele pre-preenche -> entregar 200; o item sozinho somado (3 e 3) recusa antes de baixar; depois o item 2 mostra 0 sem o campo', async () => {
+    const { m, R, ids } = await montarCampo();
     await bloquearLoc(B01, 1);
     try {
-      await recusa(R, m, [{ item_id: ids[0], quantidade_atendida: 4 }, { item_id: ids[1], quantidade_atendida: 1 }], BLOQ(m));
+      await recusa(R, m, [{ item_id: ids[0], quantidade_atendida: 3 }, { item_id: ids[1], quantidade_atendida: 3 }], BLOQ(m));
       const det = await doDetalhe(R);
-      assert.deepStrictEqual(preenchido(det), [{ item_id: ids[0], quantidade_atendida: 4 }]);
+      assert.deepStrictEqual(preenchido(det), [{ item_id: ids[0], quantidade_atendida: 3 }, { item_id: ids[1], quantidade_atendida: 1 }]);
       await ok(entregar(R, preenchido(det)));
       const depois = await doDetalhe(R);
       assert.deepStrictEqual(depois.map((x) => [x.entregavel, x.naOrdem]), [[0, 'sem'], [0, 'sem']]);
       assert.deepStrictEqual(await filaDe(R), [0], "a Fila so lista o item 2 (o 1 foi todo entregue)");
+      assert.strictEqual(Number((await dbGet(db, 'SELECT COALESCE(SUM(quantidade), 0) q FROM estoque_saldo_almoxarifado WHERE material_id = ? AND localizacao_id = ?', [m.id, B01.id])).q), 5, 'nada saiu de B01 (L1 2 e L2 3)');
     } finally { await bloquearLoc(B01, 0); }
     assert.strictEqual(await negativas(m), 0);
   });
 
   await test('[RN-285.08] (Fase 2, achado 1) a conta falhou: o detalhe abre (200) sem o campo, com o entregavel do item sozinho', async () => {
-    const { R } = await montarT6();
+    const { R } = await montarCampo(); // Etapa 365: o cenario em que o campo vem
     const original = requisitionService.anotarEntregavelNaOrdem;
     requisitionService.anotarEntregavelNaOrdem = async (db2, itens) => { itens.forEach((i) => { i.saldo_entregavel_na_ordem = 99; }); throw new Error('sonda 285'); };
     const erro = console.error; console.error = () => {};
     await bloquearLoc(B01, 1);
     try {
       const det = await doDetalhe(R);
-      assert.deepStrictEqual(det.map((x) => [x.entregavel, x.naOrdem]), [[4, 'sem'], [3, 'sem']]);
+      assert.deepStrictEqual(det.map((x) => [x.entregavel, x.naOrdem]), [[3, 'sem'], [3, 'sem']]);
     } finally { requisitionService.anotarEntregavelNaOrdem = original; console.error = erro; await bloquearLoc(B01, 0); }
   });
 

@@ -254,13 +254,16 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
   });
 
   // ---------------------------------------------------------------- RN-283.04 (S2, controle)
-  await test('[RN-283.04] L2 2 em A01 + 1 em B01 bloqueada (comeca livre) e L1 so em B01: mostra 3 e entrega 3 do L2 (como antes)', async () => {
+  // Etapa 365 (C571, B1806): reescrito — este cenario travava o C571 (entregava 3 do L2, 1 delas de B01 bloqueada). Agora o automatico tira
+  // so as 2 do L2 em A01: mostra 2; entregar 3 recusa antes de baixar; 2 sai do L2.
+  await test('[RN-283.04] (reescrito na Etapa 365) L2 2 em A01 + 1 em B01 bloqueada (comeca livre) e L1 so em B01: mostra 2; entregar 3 recusa antes de baixar (antes: 3 do L2, 1 de B01); 2 sai do L2', async () => {
     const { m, R, ids } = await montarLotes({ l2: 2, l2b01: 1 });
     await bloquearLoc(B01, 1);
     try {
-      assert.deepStrictEqual(await mostra(R, ids[0]), [3, 3, 3]);
-      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 3 }]));
-      assert.deepStrictEqual(await livro(R, m), [['SAIDA', null, 'L2', 3]]);
+      assert.deepStrictEqual(await mostra(R, ids[0]), [2, 2, 2]);
+      await recusa(R, m, [{ item_id: ids[0], quantidade_atendida: 3 }], BLOQ(m));
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 2 }]));
+      assert.deepStrictEqual(await livro(R, m), [['SAIDA', null, 'L2', 2]]);
     } finally { await bloquearLoc(B01, 0); }
   });
 
@@ -298,7 +301,7 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
       await recusa(R, m, [{ item_id: ids[0], quantidade_atendida: 1 }, { item_id: ids[1], quantidade_atendida: 2 }], BLOQ(m));
     } finally { await bloquearLoc(B01, 0); }
   });
-  await test('[RN-283.08b] (achado 1) so o L2, 1 em A01 e 2 em B01 (nenhum lote so na bloqueada de saida); dois itens (1 e 2): recusa antes de baixar; um item de 3 entrega', async () => {
+  await test('[RN-283.08b] (achado 1; reescrito na Etapa 365) so o L2, 1 em A01 e 2 em B01 (nenhum lote so na bloqueada de saida); dois itens (1 e 2): recusa antes de baixar; um item de 3 tambem (antes entregava, 2 de B01), e 1 sai', async () => {
     const m = await material();
     await entrar(m, A01.id, 1, 'L2'); await entrar(m, B01.id, 2, 'L2');
     const a = await reqDireta([[m.id, 1], [m.id, 2]]);
@@ -310,9 +313,11 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
     await bloquearLoc(B01, 1);
     try {
       await recusa(a.R, m, [{ item_id: a.ids[0], quantidade_atendida: 1 }, { item_id: a.ids[1], quantidade_atendida: 2 }], BLOQ(m));
-      assert.deepStrictEqual(await mostra(b.R, b.ids[0]), [3, 3, 3]);
-      await ok(entregar(b.R, [{ item_id: b.ids[0], quantidade_atendida: 3 }]));
-      assert.deepStrictEqual(await livro(b.R, m2), [['SAIDA', null, 'L2', 3]]);
+      // Etapa 365 (C571, B1806): reescrito — o item de 3 entregava as 3 do L2, 2 de B01 bloqueada. Agora mostra 1 e recusa 3 antes de baixar.
+      assert.deepStrictEqual(await mostra(b.R, b.ids[0]), [1, 1, 1]);
+      await recusa(b.R, m2, [{ item_id: b.ids[0], quantidade_atendida: 3 }], BLOQ(m2));
+      await ok(entregar(b.R, [{ item_id: b.ids[0], quantidade_atendida: 1 }]));
+      assert.deepStrictEqual(await livro(b.R, m2), [['SAIDA', null, 'L2', 1]]);
     } finally { await bloquearLoc(B01, 0); }
   });
   await test('[RN-283.09] (achado 2) o caso da RN-283.02 com o material aceitando saldo negativo: como antes — mostra 3 e entrega 3 (o motor nao confere o endereco do lote)', async () => {
@@ -368,20 +373,22 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
       assert.deepStrictEqual((await livro(R, m)).map((x) => x.join('/')).sort(), ['SAIDA/Z274A-01/L2/2', 'SAIDA/Z274C-01//1'].sort());
     } finally { await bloquearLoc(B01, 0); }
   });
-  await test('[RN-283.13] (Fase 5, T6) dois itens (4 e 3): L1 2 so em B01, L2 2 em A01 e 3 em B01, 2 sem lote — a Fila mostra 4 e 0 (antes 4 e 1, e os dois juntos recusavam); o que ela mostra entrega', async () => {
+  // Etapa 365 (C571, B1806): reescrito — a Fila mostrava 4 e 0 e a entrega de 4 tirava 2 de B01 bloqueada. Agora o automatico so alcanca as 2
+  // do L2 em A01: a Fila mostra 2 e 0; 4 recusa antes de baixar; 2 entrega.
+  await test('[RN-283.13] (Fase 5, T6; reescrito na Etapa 365) dois itens (4 e 3): L1 2 so em B01, L2 2 em A01 e 3 em B01, 2 sem lote — a Fila mostra 2 e 0 (antes 4 e 0, 2 delas de B01); o que ela mostra entrega', async () => {
     const { m, R, ids } = await montarLotes({ l2: 2, l2b01: 3, semLote: 2, itens: [4, 3] });
     await entrar(m, B01.id, 1, 'L1'); // o L1 fica com 2, so em B01
     await bloquearLoc(B01, 1);
     try {
-      assert.deepStrictEqual(await filaDe(R), [4, 0]);
-      assert.deepStrictEqual(await detalhe(R, ids[1]), [3, 3], 'o detalhe mostra o item sozinho');
-      await recusa(R, m, [{ item_id: ids[0], quantidade_atendida: 4 }, { item_id: ids[1], quantidade_atendida: 1 }], BLOQ(m));
-      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 4 }]));
-      assert.deepStrictEqual(await livro(R, m), [['SAIDA', null, 'L2', 4]]);
+      assert.deepStrictEqual(await filaDe(R), [2, 0]);
+      assert.deepStrictEqual(await detalhe(R, ids[1]), [2, 2], 'o detalhe mostra o item sozinho');
+      await recusa(R, m, [{ item_id: ids[0], quantidade_atendida: 4 }], BLOQ(m));
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 2 }]));
+      assert.deepStrictEqual(await livro(R, m), [['SAIDA', null, 'L2', 2]]);
       assert.strictEqual((await naFila(R, ids[1])).entregavel, 0);
     } finally { await bloquearLoc(B01, 0); }
   });
-  await test('[RN-283.13b] (Fase 5, T6) o caso da RN-283.08 (itens 1 e 2): a Fila mostra 1 e 0; so o segundo, sozinho, entrega 2', async () => {
+  await test('[RN-283.13b] (Fase 5, T6; reescrito na Etapa 365) o caso da RN-283.08 (itens 1 e 2): a Fila mostra 1 e 0; o segundo, sozinho, recusa 2 antes de baixar (antes entregava, 1 de B01) e entrega 1', async () => {
     const { m, R, ids } = await montarLotes({ l2: 1, l2b01: 2, itens: [1, 2] });
     await bloquearLoc(B01, 1);
     try {
@@ -392,8 +399,9 @@ valueApprovalService.notificarAprovadoresValor = async (db, req) => { notificado
     const n = await montarLotes({ l2: 1, l2b01: 2, itens: [1, 2] });
     await bloquearLoc(B01, 1);
     try {
-      await ok(entregar(n.R, [{ item_id: n.ids[1], quantidade_atendida: 2 }]));
-      assert.deepStrictEqual(await livro(n.R, n.m), [['SAIDA', null, 'L2', 2]]);
+      await recusa(n.R, n.m, [{ item_id: n.ids[1], quantidade_atendida: 2 }], BLOQ(n.m));
+      await ok(entregar(n.R, [{ item_id: n.ids[1], quantidade_atendida: 1 }]));
+      assert.deepStrictEqual(await livro(n.R, n.m), [['SAIDA', null, 'L2', 1]]);
     } finally { await bloquearLoc(B01, 0); }
   });
   await test('[RN-283.14] (Fase 5, T5) o lote so na bloqueada em OUTRA prateleira (C01): L1 1 so em C01 (vence antes), L2 1 em A01 e 2 em B01, as duas bloqueadas; itens 1 e 2 juntos: a recusa nomeia C01 (a do motor), nada baixado', async () => {

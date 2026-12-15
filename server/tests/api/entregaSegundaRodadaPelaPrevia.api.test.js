@@ -136,13 +136,15 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     return { m, R, ids };
   };
 
-  await test('[RN-287.01] (C569) segunda rodada com B01 bloqueada: o que o detalhe traz na ordem a entrega aceita (antes 3 e 2, recusado com nada baixado)', async () => {
+  // Etapa 365 (C571, B1806): reescrito — com o automatico sem a prateleira bloqueada, a divisao do teto somado ja da o que a porta aceita (3 e 0)
+  // e o campo nao vem neste cenario; ele vem no da RN-287.01b (mais 1 do L1 em A01). Continua: 3 e 2 e 3 e 1 recusam antes de baixar; 3 e 0 passa.
+  await test('[RN-287.01] (C569; reescrito na Etapa 365) segunda rodada com B01 bloqueada: 3 e 2 e 3 e 1 recusam com nada baixado; a divisao do detalhe (3 e 0) passa sem o campo', async () => {
     const { m, R, ids } = await montarSegundaRodada();
     await bloquearLoc(B01, 1);
     try {
       const det = await doDetalhe(R);
-      const campo = det.map((x) => x.naOrdem);
-      assert.ok(campo.every((x) => typeof x === 'number'), `premissa: a regra da 285 vale aqui (o campo vem) — ${JSON.stringify(campo)}`);
+      assert.deepStrictEqual(det.map((x) => x.naOrdem), ['sem', 'sem'], 'a divisao ja basta (Etapa 365)');
+      const campo = [3, 0];
       // a combinacao de antes (3 e 2) a porta recusa, nada baixado
       const antes = await foto(R, m);
       const r = await entregar(R, [{ item_id: ids[0], quantidade_atendida: 3 }, { item_id: ids[1], quantidade_atendida: 2 }]);
@@ -154,7 +156,7 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
       assert.strictEqual(r31.status, 400, `3 e 1 recusado — ${JSON.stringify(r31.body)}`);
       assert.deepStrictEqual(await foto(R, m), antes, 'premissa: nada baixado na recusa de 3 e 1');
       assert.ok(campo[0] + campo[1] > 0, `metade positiva: algo a entregar — ${JSON.stringify(campo)}`);
-      await ok(entregar(R, preenchido(det)));
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 3 }])); // Etapa 365: a divisao (3 e 0), sem o campo
       const depois = await foto(R, m);
       assert.ok(depois.livro.length > antes.livro.length, 'a entrega baixou');
     } finally { await bloquearLoc(B01, 0); }
@@ -175,25 +177,26 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     } finally { await bloquearLoc(B01, 0); }
   });
 
-  await test('[RN-287.02] a previa passa de primeira: o campo e o da 285 (o T6, itens 4 e 3 na primeira rodada: 4 e 0; igual a Fila)', async () => {
+  // Etapa 365 (C571, B1806): cenario trocado — no T6 (L2 2 em A01) o automatico so alcanca 2 e o campo nao vem; com L2 4 em A01 e itens 3 e 3, 3 e 1.
+  await test('[RN-287.02] (cenario trocado na Etapa 365) a previa passa de primeira: o campo e o da 285 (L2 4 em A01 e 3 em B01, itens 3 e 3: 3 e 1; igual a Fila)', async () => {
     const m = await material();
-    await entrar(m, B01.id, 2, 'L1'); await entrar(m, A01.id, 2, 'L2'); await entrar(m, B01.id, 3, 'L2');
+    await entrar(m, B01.id, 2, 'L1'); await entrar(m, A01.id, 4, 'L2'); await entrar(m, B01.id, 3, 'L2');
     await dbRun(db, 'INSERT INTO estoque_saldo_almoxarifado (material_id, localizacao_id, lote_id, quantidade) VALUES (?,?,NULL,2)', [m.id, A01.id]);
     await dbRun(db, 'UPDATE materiais_almoxarifado SET quantidade_atual = quantidade_atual + 2 WHERE id = ?', [m.id]);
-    const { R, ids } = await reqDireta([[m.id, 4], [m.id, 3]]);
-    await separar(R, [{ item_id: ids[0], quantidade_separada: 4 }]);
+    const { R, ids } = await reqDireta([[m.id, 3], [m.id, 3]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 3 }]);
     await separar(R, [{ item_id: ids[1], quantidade_separada: 3 }]);
     await bloquearLoc(B01, 1);
     try {
-      assert.deepStrictEqual(await naOrdem(R), [4, 0]);
+      assert.deepStrictEqual(await naOrdem(R), [3, 1]);
       const fila = await ok(como('ALMOX').get(`${API}/fila-separacao`));
       const f = fila.body.find((l) => Number(l.id) === Number(R));
-      assert.deepStrictEqual(f.itens.map((x) => Number(x.entregavel)), [4, 0]);
+      assert.deepStrictEqual(f.itens.map((x) => Number(x.entregavel)), [3, 1]);
     } finally { await bloquearLoc(B01, 0); }
   });
 
   await test('[RN-287.03] a previa do detalhe nao chama a alcada, nao grava nada (status, livro, fisico, entregue)', async () => {
-    const { m, R } = await montarSegundaRodada();
+    const { m, R } = await montarSegundaRodada({ maisL1: 1 }); // Etapa 365: o cenario em que o campo vem
     await bloquearLoc(B01, 1);
     try {
       const antes = await foto(R, m);
@@ -223,7 +226,7 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
   });
 
   await test('[RN-287.05] a previa falhou (erro de leitura): o detalhe abre (200) sem o campo', async () => {
-    const { R } = await montarSegundaRodada();
+    const { R } = await montarSegundaRodada({ maisL1: 1 }); // Etapa 365: o cenario em que o campo vem
     const original = requisitionService.previaDaEntrega;
     assert.strictEqual(typeof original, 'function', 'premissa: a previa e exportada');
     requisitionService.previaDaEntrega = async () => { throw new Error('sonda 287'); };

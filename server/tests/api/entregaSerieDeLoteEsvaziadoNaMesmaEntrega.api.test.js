@@ -164,12 +164,16 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     }
   });
 
-  await test('[RN-326.03] controle: as duas series do L1 no MESMO item passam (o lote comeca na livre, C571); com B01 livre, em dois itens tambem', async () => {
+  // Etapa 365 (C571, B1806): reescrito — as duas series do L1 no mesmo item passavam (o lote comecava na livre e o claim tirava SB de B01
+  // bloqueada). Agora o L1 so tem 1 fora da bloqueada: recusa antes de baixar, como em dois itens.
+  await test('[RN-326.03] (reescrito na Etapa 365) as duas series do L1 no MESMO item recusam antes de baixar (antes passavam, SB de B01 bloqueada — o C571); com B01 livre, em dois itens passam', async () => {
     const m = await montar();
     const { R, ids } = await reqDireta([2], m);
     await bloquearLoc(B01, 1);
     try {
-      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 2, serie_ids: [await serieId(m, 'SA'), await serieId(m, 'SB')] }]));
+      const r = await entregar(R, [{ item_id: ids[0], quantidade_atendida: 2, serie_ids: [await serieId(m, 'SA'), await serieId(m, 'SB')] }]);
+      assert.deepStrictEqual([r.status, r.body.error], [400, BLOQ(m)]);
+      assert.strictEqual(Number((await dbGet(db, 'SELECT COUNT(*) n FROM movimentacoes_almoxarifado WHERE requisicao_id = ?', [R])).n), 0, 'nada baixado');
     } finally { await bloquearLoc(B01, 0); }
     const m2 = await montar();
     const d = await reqDireta([1, 1], m2);

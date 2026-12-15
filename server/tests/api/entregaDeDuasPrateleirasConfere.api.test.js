@@ -225,15 +225,18 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     } finally { await desbloquearTudo(); }
   });
 
-  await test('[RN-288.07] o L1 tambem em X09 livre com B02 bloqueada: nenhum lote so na bloqueada -> o numero de antes (5), e 5 passa', async () => {
+  // Etapa 365 (C571, B1806): o teto do item sozinho passa a vir (o L1 tem peca em B02 bloqueada, que o automatico nao alcanca): 3 de A01 + as 3
+  // do L1 em X09 = 6 (antes, sem lote so na bloqueada, nao vinha). O numero da janela continua 5 (o item) e 5 passa sem tocar B02.
+  await test('[RN-288.07] (teto reescrito na Etapa 365) o L1 tambem em X09 livre com B02 bloqueada: o teto e 6 (A01 3 + X09 3, sem B02), o numero e 5, e 5 passa sem tocar B02', async () => {
     const { m, R, ids } = await montarBase({ l1x09: 3 });
     await bloquearLoc(B02, 1);
     try {
       const it = await itemDoDetalhe(R, ids[0]);
-      assert.ok(semTeto(it) || Number(it.saldo_entregavel_lote) === 5, `teto ${it.saldo_entregavel_lote}`);
+      assert.strictEqual(Number(it.saldo_entregavel_lote), 6, `teto ${it.saldo_entregavel_lote}`);
       assert.strictEqual(Number(it.quantidade_entregavel), 5);
       await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 5 }]));
       assert.strictEqual((await livro(R, m)).reduce((s, x) => s + x[2], 0), 5);
+      assert.strictEqual(Number((await dbGet(db, 'SELECT COALESCE(SUM(quantidade), 0) q FROM estoque_saldo_almoxarifado WHERE material_id = ? AND localizacao_id = ?', [m.id, B02.id])).q), 2, 'nada saiu de B02');
     } finally { await desbloquearTudo(); }
   });
 
@@ -325,7 +328,9 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     } finally { await desbloquearTudo(); }
   });
 
-  await test('[RN-288.15] (Fase 5, achado 2) a origem (A01) bloqueada depois: o detalhe nao baixa o numero pela conta da 2p (6, o de antes) e o automatico de 6 passa', async () => {
+  // Etapa 365 (C571, B1806; RN-365.08): reescrito — o automatico de 6 tirava 3 de A01 bloqueada. Agora o numero e o do item todo no automatico
+  // fora da bloqueada (3, de B02), 6 recusa antes de baixar e 3 passa.
+  await test('[RN-288.15] (Fase 5, achado 2; reescrito na Etapa 365) a origem (A01) bloqueada depois: o detalhe mostra 3 (o L0 fora da bloqueada), o automatico de 6 recusa antes de baixar (antes passava, 3 de A01) e o de 3 passa', async () => {
     const m = await material();
     await entrar(m, A01.id, 3, 'L0'); await entrar(m, B02.id, 3, 'L0');
     const { R, ids } = await reqDireta([[m.id, 6]]);
@@ -336,9 +341,11 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     await bloquearLoc(A01, 1);
     try {
       const it = await itemDoDetalhe(R, ids[0]);
-      assert.strictEqual(Number(it.quantidade_entregavel), 6, `entregavel ${it.quantidade_entregavel} teto ${it.saldo_entregavel_lote}`);
-      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 6, origem_automatica: true }]));
-      assert.strictEqual((await livro(R, m)).reduce((s, x) => s + x[2], 0), 6);
+      assert.strictEqual(Number(it.quantidade_entregavel), 3, `entregavel ${it.quantidade_entregavel} teto ${it.saldo_entregavel_lote}`);
+      await recusa(R, m, [{ item_id: ids[0], quantidade_atendida: 6, origem_automatica: true }], BLOQ(m, A01));
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 3, origem_automatica: true }]));
+      assert.strictEqual((await livro(R, m)).reduce((s, x) => s + x[2], 0), 3);
+      assert.strictEqual(Number((await dbGet(db, 'SELECT COALESCE(SUM(quantidade), 0) q FROM estoque_saldo_almoxarifado WHERE material_id = ? AND localizacao_id = ?', [m.id, A01.id])).q), 3, 'nada saiu de A01');
     } finally { await desbloquearTudo(); }
   });
 
