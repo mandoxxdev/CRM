@@ -2269,6 +2269,18 @@ async function initSchemaUmaExecucao(db) {
   // Etapa 213 (RN-213.01): o codigo do fornecedor da cotacao para este material, foto do vinculo no salvar.
   await safeAlter(db, 'ALTER TABLE itens_cotacao ADD COLUMN codigo_fornecedor TEXT');
 
+  // Etapa 367 (RN-367.01, B150): o PEDIDO DE COTACAO — nome e prazo que agrupam as cotacoes da mesma compra. Mora aqui (nao em
+  // `index.js`) pelo mesmo motivo de `itens_cotacao`: chega ao harness com a DDL de producao. A coluna `cotacoes.pedido_cotacao_id`
+  // (sem FK, como o stub) entra no callback do CREATE de `cotacoes` no `index.js` e a mao no stub do harness.
+  await dbRun(db, `CREATE TABLE IF NOT EXISTS pedidos_cotacao (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome TEXT NOT NULL,
+    prazo DATE,
+    observacao TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
+
   // ── Devoluções ──
   await dbRun(db, `CREATE TABLE IF NOT EXISTS devolucoes_material_almoxarifado (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

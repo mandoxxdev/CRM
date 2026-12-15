@@ -174,6 +174,7 @@ async function createTestApp(options = {}) {
     status TEXT DEFAULT 'em_analise',
     observacoes TEXT,
     pedido_id INTEGER, -- Etapa 41 — vínculo com o pedido gerado; sem FK como o resto do stub
+    pedido_cotacao_id INTEGER, -- Etapa 367 — o pedido de cotação (pedidos_cotacao, em schema.js); o ALTER de produção mora no index.js
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`);

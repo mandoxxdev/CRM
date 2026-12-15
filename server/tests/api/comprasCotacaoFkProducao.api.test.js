@@ -89,6 +89,9 @@ const fkCheck = (db) => dbAll(db, 'PRAGMA foreign_key_check');
   await dbRun(db, ddlDe('index.js', 'cotacoes'));
   // O mesmo ALTER de `index.js` (Etapa 41): e ELE que poe a FK `cotacoes.pedido_id -> pedidos_compra`.
   await dbRun(db, 'ALTER TABLE cotacoes ADD COLUMN pedido_id INTEGER REFERENCES pedidos_compra(id)');
+  // Etapa 367: o mesmo ALTER do callback de `cotacoes` no `index.js` (o pedido de cotacao, sem FK) e a tabela-mae, lida do `schema.js`.
+  await dbRun(db, 'ALTER TABLE cotacoes ADD COLUMN pedido_cotacao_id INTEGER');
+  await dbRun(db, ddlDe('services/almoxarifado/schema.js', 'pedidos_cotacao'));
   // Minima, mas com as colunas que `resolverItens` LE (Etapa 39: `ncm`, `peso_unitario`).
   await dbRun(db, `CREATE TABLE materiais_almoxarifado (
     id INTEGER PRIMARY KEY AUTOINCREMENT, codigo TEXT UNIQUE NOT NULL, nome TEXT NOT NULL,

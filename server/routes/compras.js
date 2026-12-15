@@ -88,6 +88,8 @@ const {
 } = require('../services/compras/pedidoDocumentoHtml');
 // Etapa 40, Task 3: a cotacao ganha servico proprio (D9 do design), no molde do pedido.
 const cotacaoService = require('../services/compras/cotacaoService');
+// Etapa 367 (RN-367.01 a 07, B150): o pedido de cotacao — nome e prazo que agrupam as cotacoes.
+const pedidoCotacaoService = require('../services/compras/pedidoCotacaoService');
 // Etapa 38, Task 4: os 5 leitores de planilha sairam do escopo deste registrador para
 // `services/compras/planilhaCompras.js` (movidos VERBATIM, md5 conferido) porque a importacao de
 // PEDIDOS tambem os usa e aqui dentro eles eram inalcancaveis por `require`. A rota de itens do
@@ -609,12 +611,18 @@ app.get('/api/compras/pedidos-aux/ultimos-precos', authenticateToken, checkModul
 // `pedido_id`). A lista NAO carrega itens — quem precisa deles le `GET /cotacoes/:id`.
 app.get('/api/compras/cotacoes', authenticateToken, checkModulePermission('compras'), (req, res) => {
   const { search, status } = req.query;
-  let query = `SELECT c.*, f.razao_social as fornecedor_nome, p.numero AS pedido_numero
+  let query = `SELECT c.*, f.razao_social as fornecedor_nome, p.numero AS pedido_numero, pc.nome AS pedido_cotacao_nome
                FROM cotacoes c
                LEFT JOIN fornecedores f ON c.fornecedor_id = f.id
                LEFT JOIN pedidos_compra p ON p.id = c.pedido_id
+               LEFT JOIN pedidos_cotacao pc ON pc.id = c.pedido_cotacao_id
                WHERE 1=1`;
   const params = [];
+  // Etapa 367 (RN-367.07): so as cotacoes de um pedido de cotacao — a fonte do "Comparar as cotacoes deste pedido".
+  let pedidoCotacaoId;
+  try { pedidoCotacaoId = pedidoCotacaoService.filtroDaLista(req.query.pedido_cotacao_id); }
+  catch (e) { return res.status(e.status || 400).json({ error: e.message }); }
+  if (pedidoCotacaoId !== undefined) { query += ' AND c.pedido_cotacao_id = ?'; params.push(pedidoCotacaoId); }
 
   if (search) {
     // Etapa 192 Fase 5 (X2): a razao social em maiusculas com acento (RN-192.05) — a regua sem caixa.
@@ -626,7 +634,9 @@ app.get('/api/compras/cotacoes', authenticateToken, checkModulePermission('compr
     params.push(status);
   }
 
-  query += ' ORDER BY c.created_at DESC';
+  // Etapa 367 (Fase 2, 10): desempate por id — duas cotacoes no mesmo segundo saiam em ordem variavel, e o "6 mais recentes" do
+  // Comparar as cotacoes deste pedido (RN-367.08) le esta ordem.
+  query += ' ORDER BY c.created_at DESC, c.id DESC';
 
   db.all(query, params, (err, rows) => {
     if (err) {
@@ -679,6 +689,25 @@ app.post('/api/compras/cotacoes/:id/gerar-pedido', authenticateToken, checkModul
 app.delete('/api/compras/cotacoes/:id', authenticateToken, checkModulePermission('compras'), async (req, res) => {
   try { res.json(await cotacaoService.excluirCotacao(db, req.params.id)); }
   catch (e) { respondeErro(res, e); }
+});
+
+// ── Etapa 367 (RN-367.01 a 04, B150) — PEDIDO DE COTACAO. O MESMO portao da cotacao (modulo Compras), nao o `portaCompras` do
+// cadastro: e documento de compra, quem lanca cotacao cria o pedido dela (B150 (3)). ⚠️ POSICAO E COMPORTAMENTO: acima do
+// `app.delete('/api/compras/:tipo/:id')` generico — registrado depois, o DELETE daqui responderia 400 'Tipo inválido' (cenario (8)).
+app.get('/api/compras/pedidos-cotacao', authenticateToken, checkModulePermission('compras'), async (req, res) => {
+  try { res.json(await pedidoCotacaoService.listar(db)); } catch (e) { respondeErro(res, e); }
+});
+app.get('/api/compras/pedidos-cotacao/:id', authenticateToken, checkModulePermission('compras'), async (req, res) => {
+  try { res.json(await pedidoCotacaoService.obter(db, req.params.id)); } catch (e) { respondeErro(res, e); }
+});
+app.post('/api/compras/pedidos-cotacao', authenticateToken, checkModulePermission('compras'), async (req, res) => {
+  try { res.status(201).json(await pedidoCotacaoService.criar(db, req.body)); } catch (e) { respondeErro(res, e); }
+});
+app.put('/api/compras/pedidos-cotacao/:id', authenticateToken, checkModulePermission('compras'), async (req, res) => {
+  try { res.json(await pedidoCotacaoService.atualizar(db, req.params.id, req.body)); } catch (e) { respondeErro(res, e); }
+});
+app.delete('/api/compras/pedidos-cotacao/:id', authenticateToken, checkModulePermission('compras'), async (req, res) => {
+  try { res.json(await pedidoCotacaoService.excluir(db, req.params.id)); } catch (e) { respondeErro(res, e); }
 });
 
 /**

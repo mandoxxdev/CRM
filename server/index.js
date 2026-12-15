@@ -19538,6 +19538,12 @@ db.run(`CREATE TABLE IF NOT EXISTS cotacoes (
   db.run('ALTER TABLE cotacoes ADD COLUMN pedido_id INTEGER REFERENCES pedidos_compra(id)', (e) => {
     if (e && e.message.indexOf('duplicate') === -1) console.error('Erro ao adicionar pedido_id em cotacoes:', e.message);
   });
+  // Etapa 367 (RN-367.06, B150): a cotacao ligada a um PEDIDO DE COTACAO (`pedidos_cotacao`, criada em `schema.js`). Sem FK de
+  // proposito: a tabela-mae nasce em outro arquivo, e a exclusao do pedido ja e condicional (so sem cotacao ligada).
+  db.run('ALTER TABLE cotacoes ADD COLUMN pedido_cotacao_id INTEGER', (e) => {
+    if (e && e.message.indexOf('duplicate') === -1) { console.error('Erro ao adicionar pedido_cotacao_id em cotacoes:', e.message); return; }
+    db.run('CREATE INDEX IF NOT EXISTS idx_cotacoes_pedido_cotacao ON cotacoes(pedido_cotacao_id)');
+  });
 });
 
 // Grupos de fornecedores homologados (ex.: Insumos, Peças, Serviços)

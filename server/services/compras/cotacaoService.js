@@ -32,6 +32,10 @@ const pedidoCompraService = require('./pedidoCompraService');
 const { erro, assertFornecedor, assertFornecedorAtivo, resolverItens } = pedidoCompraService;
 // Etapa 39 (RN-39.02): a cotacao soma pela MESMA calculadora do pedido — ver `somaItens`.
 const { calcularTotaisPedido } = require('./pedidoTotais');
+// Etapa 367 (RN-367.06): o pedido de cotacao da cotacao — ausente no PUT mantem, null desliga (B150).
+// A leitura devolve `pc.id` (nao `c.pedido_cotacao_id`): uma ligacao orfa (pedido apagado numa corrida — a coluna nao tem FK) le como
+// NULL, e o proximo Salvar da tela a limpa em vez de tomar 400 "Pedido de cotação não encontrado" com o id velho (Fase 2, 6).
+const pedidoCotacaoService = require('./pedidoCotacaoService');
 
 const COTACAO_NAO_ENCONTRADA = 'Cotação não encontrada';
 const FORNECEDOR_COM_COTACOES = 'Fornecedor possui cotações — não pode ser excluído';
@@ -52,8 +56,10 @@ const cotacaoJaGerouPedidoEdicao = (numero, pc) => `${cotacaoJaGerouPedido(numer
 const rotuloPedido = (c) => c.pedido_numero || `#${c.pedido_id}`;
 
 const SELECT_LINHA = `SELECT c.id, c.numero, c.fornecedor_id, f.razao_social AS fornecedor_nome, c.valor_total,
-  c.data_cotacao, c.validade, c.status, c.observacoes, c.pedido_id, p.numero AS pedido_numero, c.created_at, c.updated_at
-  FROM cotacoes c LEFT JOIN fornecedores f ON f.id = c.fornecedor_id LEFT JOIN pedidos_compra p ON p.id = c.pedido_id`;
+  c.data_cotacao, c.validade, c.status, c.observacoes, c.pedido_id, p.numero AS pedido_numero,
+  pc.id AS pedido_cotacao_id, pc.nome AS pedido_cotacao_nome, c.created_at, c.updated_at
+  FROM cotacoes c LEFT JOIN fornecedores f ON f.id = c.fornecedor_id LEFT JOIN pedidos_compra p ON p.id = c.pedido_id
+  LEFT JOIN pedidos_cotacao pc ON pc.id = c.pedido_cotacao_id`;
 
 /** As linhas na ordem de lancamento (`ORDER BY id`), com o que a tela de edicao precisa por linha. */
 async function lerItens(db, cotacaoId) {
@@ -119,11 +125,12 @@ async function criarCotacao(db, dados) {
   // linha que o material nao existe deixaria o cabecalho gravado; o cenario (4) conta `cotacoes`.
   const resolvidos = await resolverItens(db, itens, c.fornecedor_id);
   await assertNumeroLivre(db, c.numero, null);
+  const pedidoCotacaoId = (await pedidoCotacaoService.resolverDaCotacao(db, dados)) ?? null;
   if (resolvidos.length) c.valor_total = somaItens(resolvidos);   // RN-F03: o payload e ignorado
   let r;
   try {
-    r = await dbRun(db, `INSERT INTO cotacoes (numero, fornecedor_id, valor_total, data_cotacao, validade, status, observacoes)
-      VALUES (?, ?, ?, ?, ?, ?, ?)`, [c.numero, c.fornecedor_id, c.valor_total, c.data_cotacao, c.validade, c.status, c.observacoes]);
+    r = await dbRun(db, `INSERT INTO cotacoes (numero, fornecedor_id, valor_total, data_cotacao, validade, status, observacoes, pedido_cotacao_id)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [c.numero, c.fornecedor_id, c.valor_total, c.data_cotacao, c.validade, c.status, c.observacoes, pedidoCotacaoId]);
   } catch (e) { throw traduzUnique(e, c.numero); }
   await gravarItens(db, r.lastID, resolvidos);
   return obterCotacao(db, r.lastID);
@@ -139,11 +146,14 @@ async function atualizarCotacao(db, id, dados) {
   await assertFornecedorAtivo(db, c.fornecedor_id, FORNECEDOR_INATIVO_COTACAO, atual.fornecedor_id);
   const resolvidos = await resolverItens(db, itens, c.fornecedor_id);
   await assertNumeroLivre(db, c.numero, id);
+  // Etapa 367 (RN-367.06): chave ausente = o que estava (cliente antigo nao desliga sem querer).
+  const pedidoCotacaoLido = await pedidoCotacaoService.resolverDaCotacao(db, dados);
+  const pedidoCotacaoId = pedidoCotacaoLido === undefined ? atual.pedido_cotacao_id : pedidoCotacaoLido;
   if (resolvidos.length) c.valor_total = somaItens(resolvidos);
   try {
     await dbRun(db, `UPDATE cotacoes SET numero = ?, fornecedor_id = ?, valor_total = ?, data_cotacao = ?, validade = ?,
-      status = ?, observacoes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-    [c.numero, c.fornecedor_id, c.valor_total, c.data_cotacao, c.validade, c.status, c.observacoes, id]);
+      status = ?, observacoes = ?, pedido_cotacao_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+    [c.numero, c.fornecedor_id, c.valor_total, c.data_cotacao, c.validade, c.status, c.observacoes, pedidoCotacaoId, id]);
   } catch (e) { throw traduzUnique(e, c.numero); }
   await gravarItens(db, id, resolvidos);
   return obterCotacao(db, id);
