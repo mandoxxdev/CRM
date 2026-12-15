@@ -11,7 +11,14 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-14):** **Etapa 366 fechada** — as peças que uma requisição separou de **outra prateleira** (a segunda
+> **Onde o desenvolvimento está (2026-12-14):** **Etapas 368 e 369 fechadas** — **(368)** a entrega que vai ser recusada é recusada antes de
+> tirar qualquer peça também em quatro casos que ainda baixavam o primeiro item (a padrão bloqueada com peças de lote, o só lote junto do item de
+> duas prateleiras, o saldo negativo com peça separada num lote, o lote com saldo antigo sem lote) — fecha a **D (278)** 1, **D (288)** 2,
+> **D (325)** 1 e **D (277)** 2 (**B1809** a **B1812**); **(369)** o número para entregar com a prateleira da separação bloqueada (**D (285)** 1,
+> **B1813**) e a janela de entrega apagando a série que não vai sair (**D (326)** 1, **D (365)** 2, **B1814**). A **D (283)** 1 e a **D (288)** 3 não
+> foram reproduzidas. **Próxima:** a **D (368)** 2 (plano da 368).
+>
+> *(Antes:)* **Etapa 366 fechada** — as peças que uma requisição separou de **outra prateleira** (a segunda
 > prateleira de onde o item foi separado) ficam guardadas também **(a)** no **Sai de** escolhido à mão por outro item da **mesma** requisição, na
 > entrega — a recusa vem antes de baixar (fecha a **D (284)** 1) — e **(b)** na saída por **número de série**: a saída avulsa da tela Movimentações e
 > a parte automática da entrega não tiram mais dali (fecha a **D (284)** 2). Decisões **B1807** e **B1808**. **Próxima:** fim do plano da 366.
@@ -5197,7 +5204,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16550,6 +16557,39 @@ valia para a primeira prateleira: a avulsa sai pela regra de sempre (a padrão, 
 recusar a série escolhida (a série que sai é a que está na mão; a Etapa 265 e a 252 já escolheram "como antes" para a primeira prateleira).
 **Reversível.**
 
+**B1809 (NOVA, da Etapa 368 — fecha a D (278) 1) — o material sem controle de lote com linha de lote antiga entra na conferência da padrão.**
+Quando o controle de lote é desligado depois da entrada, o estoque fica com linhas de lote; o **Sai de** com lote (ou o só lote) tirava o material da
+conferência da posição padrão bloqueada, e o outro item, no automático, era recusado com o primeiro já baixado. **Escolhido:** o pedaço que cita lote
+num material sem controle de lote não tira o material da conferência e não conta no que sai das linhas sem lote (ele sai só das linhas do lote).
+**Descartado:** recusar o **Sai de** com lote em material sem controle de lote (a Etapa 207 aceita). **Reversível.**
+
+**B1810 (NOVA, da Etapa 368 — fecha a D (288) 2) — o só lote entra na conta do item separado de duas prateleiras.** Com outro item do mesmo
+material saindo, na mesma entrega, por **só o lote**, o material saía da conferência da outra prateleira e a recusa vinha depois de baixar.
+**Escolhido:** o só lote conta no lote (o que sobra para cada prateleira fica limitado ao que o lote tem); o total por lote é o mesmo da baixa de
+verdade. O só lote confirmado por etiqueta lida continua fora. **Descartado:** adivinhar a prateleira de que o só lote sai. **Reversível.**
+
+**B1811 (NOVA, da Etapa 368 — fecha a D (325) 1) — com saldo negativo e peça separada num lote, a conferência segue a fila dos lotes.** Quando
+as duas contas da Etapa 325 não afirmavam, a recusa pela padrão bloqueada vinha depois de baixar. **Escolhido:** seguir a fila (vencimento, depois
+código) pedaço a pedaço, com o que cada item anterior tira de cada lote e prateleira — só quando todo pedaço com origem do material é prateleira +
+lote e nenhum item sai por outras prateleiras. **Descartado:** baixar e desfazer (sem transação); mudar a regra da saída do estoque. **Reversível.**
+
+**B1812 (NOVA, da Etapa 368 — fecha a D (277) 2 no controle por lote) — o lote que não cobre e o resto sem lote com a padrão bloqueada.** O
+material com lote e saldo antigo sem lote: o que os lotes não cobrem sai sem prateleira e confere a padrão; bloqueada, a recusa vinha com o lote já
+baixado. **Escolhido:** recusar antes, no primeiro automático que passa do que os lotes têm (pela soma, ou seguindo a fila quando há peça guardada).
+**Descartado:** recusar sempre que a padrão está bloqueada (o automático que os lotes cobrem passa hoje). **Reversível.**
+
+**B1813 (NOVA, da Etapa 369 — fecha a D (285) 1 na prateleira bloqueada) — o número para entregar com a prateleira da separação bloqueada.**
+A janela manda esse item no automático, mas o detalhe e a Fila contavam "a parte sai de onde foi separada": mostravam 1 e a entrega recusava.
+**Escolhido:** o número é o do item todo no automático (a regra que a Etapa 365 já usava para o item de várias prateleiras); com saldo sem lote no
+material, o de antes. **Descartado:** conferir cada item pela prévia da entrega a cada abertura do detalhe (custo de leitura). **Reversível.**
+
+**B1814 (NOVA, da Etapa 369 — fecha a D (326) 1 e a D (365) 2) — a janela de entrega apaga a série do lote que já sai inteiro.** A janela
+contava só os itens de cima no automático. **Escolhido:** contar também o item de cima com **Sai de** naquele lote (a quantidade dele) ou com a parte
+da separação no lote, e, no **próprio** item, as outras séries do lote já marcadas; rótulo *" · lote ⟨L⟩ — o que está em prateleira livre já sai
+por outra série deste item: não sai"* e a frase *"Este item já tem marcadas todas as séries que o lote tem em prateleira livre: o resto do lote está
+em prateleira bloqueada. Escolha as outras séries de outro lote."*. No item que já tem a quantidade, as outras continuam apagadas sem rótulo.
+**Descartado:** consultar o servidor a cada marcação (a Etapa 326 já descartou). **Reversível** (só tela).
+
 **B1806 (NOVA, da Etapa 365; decidida pelo André em 14/12 — fecha a C571 e a D (292) 1) — a entrega automática tira o lote só das
 prateleiras liberadas.** Até aqui, um lote que começava numa prateleira livre saía inteiro numa saída — primeiro a livre, depois a **bloqueada** —, e a
 entrega não era coerente: com o lote em pedaços pelas prateleiras, entregar 4 passava tirando peça da bloqueada e entregar 3 era recusado. **Escolhido
@@ -23794,6 +23834,26 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   **Devolução de material (tela Devoluções)** está marcada (Etapa 360) — ela é de outra tela. (6) EPI que passou a ter controle de série ou lote
   depois da entrega não se devolve (*"EPI ⟨código⟩ com controle de série/lote não é suportado nesta etapa"*). (7) Nenhum clique foi dado
   (**F (362)**).
+- **(369) O número da janela e as séries do mesmo lote, o que ficou de fora.** (1) O número com a prateleira da separação bloqueada só muda
+  para o item **sem** outras prateleiras (o de várias prateleiras já seguia a regra desde a 365); com saldo sem lote no material, o teto fica o
+  de antes (a saída automática alcança a linha sem lote). (2) A **D (283)** 1 e a **D (288)** 3 não foram reproduzidas (sonda na **D (288)** 3).
+  (3) A janela conta a planejada escolhida no **Sai de** como a parte da separação (a conta menor): quando a entrega a trata como escolhida
+  inteira, a série de baixo pode não vir apagada e a recusa vem no Confirmar, antes de baixar. (4) A revisão final mediu que, com saldo sem lote
+  no material, o número de antes ainda pode prometer o que a entrega recusa (o lote guardado por outra requisição numa prateleira livre; a padrão
+  também bloqueada) — igual antes desta etapa. (5) Sem teste: a prateleira da separação **inativa** (a regra é a mesma da bloqueada) e dois itens
+  do mesmo material separados da prateleira bloqueada — a Fila (o que sai junto) ainda conta a parte de cada um como saindo de lá. (6) Não
+  reproduzido: o item de cima separado de um lote marcando séries de outro lote apagaria a série de baixo — a janela não chega a esse caminho.
+  (7) Nenhum clique foi dado (**F (369)**).
+- **(368) A recusa antes de baixar, o que ficou de fora.** (1) Na conta pedaço a pedaço da **B1811**, o material com **só o lote**, com a
+  outra prateleira (caixa separada de duas prateleiras) ou com a prateleira escolhida sem lote fica como antes (a recusa pode vir depois de
+  baixar). (2) O material com lote e saldo antigo **sem** lote guardado por outra requisição (guarda sem lote) fica fora da **B1812** — mesmo quando a
+  baixa não chegaria a essa guarda: a revisão final reproduziu dois casos (só saldo sem lote *B* 1 e *A* 4 com 1 de *B* guardado por outra
+  requisição, **Sai de** *A* 1 + automático 1; e o item separado de *X* entregando menos que a caixa), recusa com a peça já baixada, **igual antes
+  e depois** desta etapa. (3) Série, saldo negativo sem lote (com ou sem lote junto, com ou sem guarda sem lote) e o item de duas prateleiras com a
+  parte sem lote ou só o lote continuam como antes (a revisão viu 7 cenários assim, iguais antes e depois). (4) Com dois materiais e a padrão
+  bloqueada, a recusa pode nomear agora o **outro** material (o primeiro, que entrou na conferência pela **B1809**); nada sai nos dois casos. (5) A
+  prévia da janela ainda devolve "sem recusa" no material com lote só com saldo sem lote e a padrão bloqueada, e a entrega recusa antes de baixar
+  (já era assim antes). (6) Nenhuma tela mudou; nenhum clique foi dado (**F (368)**).
 - **(366) As peças da outra prateleira no "Sai de" e na série, o que ficou de fora.** (1) O outro item da mesma requisição que, na mesma entrega,
   escolhe **outro** lugar no **Sai de** conta a outra prateleira dele inteira (depois da entrega ela deixaria de valer): recusa a mais só nesse canto,
   antes de baixar (**B1807**). (2) Na entrega com série, a outra prateleira de outro item da **mesma** requisição não entra na conta da série (a da
@@ -23805,7 +23865,8 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   outro item (e as outras prateleiras da caixa) pode levar antes a parte livre do lote de que sai o item **com** série ou com só o lote — essa
   conferência não as segue (como antes, desde a Etapa 292): nesse caso a saída do item com série ainda pode tirar da bloqueada. (2) A janela de entrega
   deixa marcar, **no mesmo item**, mais séries de um lote do que ele tem fora das prateleiras bloqueadas (a conta da Etapa 326 olha os itens de cima):
-  confirmar é recusado antes de baixar, com a frase da prateleira. (3) A série que sai continua sendo a escolhida, não a da prateleira de que o saldo
+  confirmar é recusado antes de baixar, com a frase da prateleira. *(**Resolvido na Etapa 369** — **B1814**: marcada a série que leva o livre do
+  lote, a outra do mesmo lote vem apagada no próprio item, com o rótulo e a frase novos.)* (3) A série que sai continua sendo a escolhida, não a da prateleira de que o saldo
   sai (a Etapa 366 fez a saída por série respeitar a outra prateleira, **B1808**, e manteve a série escolhida). (4) Material que aceita saldo negativo: como antes. (5) Quando a conferência antes da baixa não roda para o material
   (o item separado de várias prateleiras com outro item saindo por só o lote na mesma entrega — **D (288)** 2), a recusa vem na hora da baixa, como
   antes; a suíte não alcança esse caminho (declarado no plano). (6) Nenhum clique foi dado (**F (365)**).
@@ -23854,13 +23915,17 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   janela Concluir (como na 343). (5) Os ajustes de inventário antigos não são convertidos. (6) Nenhum clique foi dado (**F (352)**).
 - **(326) A série de lote esvaziado na mesma entrega, o que ficou de fora.** (1) A janela só conta os itens acima que saem pelo lote das séries no
   automático: o item acima com **Sai de** numa prateleira escolhida, ou com a parte da separação (que sai da prateleira da separação), não apaga a
-  série no item de baixo — a entrega continua recusando antes de tirar qualquer peça, como antes. Não medido quantas vezes isso acontece. (2) A
+  série no item de baixo — a entrega continua recusando antes de tirar qualquer peça, como antes. Não medido quantas vezes isso acontece.
+  *(**Resolvido na Etapa 369** — **B1814**: a janela conta o **Sai de** e a parte da separação no lote; a recusa da entrega antes de baixar foi
+  provada pela rota na Etapa 368, RN-368.12.)* (2) A
   situação das prateleiras é a da hora em que a lista foi carregada, como antes (**B1687**). (3) Nenhum clique foi dado (**F (326)**).
 - **(325) O saldo negativo com lote e peça separada num lote, com a padrão bloqueada, o que ficou de fora.** (1) A conferência só recusa antes
   quando é **certo** que a parte automática sai sem prateleira (**B1707**). Fica como antes — a recusa pela padrão pode vir depois de baixar — o caso
   que as duas contas não afirmam: um lote sem peça separada com parte do saldo em prateleira bloqueada (pode ir para o fim da fila), ou um lote sem
   peça separada que talvez já tenha sido esvaziado pelos itens anteriores, à frente de lotes com peça separada que cobririam. Não foi medido quantas
-  vezes isso acontece (a comparação de 1500 situações da Etapa 293 não foi refeita). (2) Nesses casos a prévia da janela de entrega não avisa, como
+  vezes isso acontece (a comparação de 1500 situações da Etapa 293 não foi refeita). *(**Resolvido na Etapa 368** — **B1811**: a fila é seguida
+  pedaço a pedaço quando todo pedaço com origem do material é prateleira + lote; com o só lote, a outra prateleira ou a prateleira sem lote no
+  mesmo material fica como antes — **D (368)** 1.)* (2) Nesses casos a prévia da janela de entrega não avisa, como
   antes (**D (287)**). (3) Nenhum clique foi dado (**F (325)**).
 - **(302) A vírgula no resto das mensagens, o que ficou de fora.** (1) O texto **gravado** pelo sistema continua com ponto (**B1706** 2): a
   justificativa automática do retalho (*"Retalho gerado de ⟨c⟩: 0.5 UN baixados …"*) e da transformação da remessa, o motivo e a descrição
@@ -23977,8 +24042,11 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
 - **(288) A peça separada de duas prateleiras conferida antes de baixar, o que ficou de fora.** (1) Dois itens do mesmo material, um deles de duas
   prateleiras: a requisição não ganha o número "o que sai junto" (Etapas 285/287) — cada item mostra o que leva sozinho; juntos, a entrega recusa
   antes de baixar o que não sai (**B1685**). (2) Com outro item do mesmo material saindo, na mesma entrega, por **só o lote** (sem prateleira), o
-  material fica fora da conferência nova, como antes (a recusa pode vir depois de baixar). (3) O número da janela supõe uma saída automática
-  só; quando a reserva divide a saída em duas, o número pode ser recusado — antes de baixar (o mesmo da **D (283)**). (4) Material com série e o que
+  material fica fora da conferência nova, como antes (a recusa pode vir depois de baixar). *(**Resolvido na Etapa 368** — **B1810**: o só lote
+  entra na conta do lote da outra prateleira; o só lote confirmado por etiqueta lida continua fora.)* (3) O número da janela supõe uma saída automática
+  só; quando a reserva divide a saída em duas, o número pode ser recusado — antes de baixar (o mesmo da **D (283)**). *(**Não reproduzido na
+  Etapa 369** — sonda pela rota com reserva 0, 1 e 2 em três montagens e 297 requisições aleatórias: o número foi aceito em todas; desde a Etapa
+  365 cada saída automática cede só a parte livre do lote, e duas saídas tiram o mesmo que uma.)* (4) Material com série e o que
   aceita saldo negativo: como antes. (5) Medido pela revisão final (4 de 1500 cenários): o número do detalhe ficou menor que o de antes, e o de antes
   só passava escolhendo **Qualquer endereço (automático)**, com a saída automática tirando a peça de uma prateleira bloqueada (o lote que começa
   numa prateleira livre sai inteiro numa saída — comportamento anterior); o número novo passa no botão de um clique. (6) Com a prateleira da origem
@@ -23999,7 +24067,9 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
 - **(285) A janela de entrega com o que sai junto, o que ficou de fora.** (1) A conta supõe que a peça separada de um endereço sai de lá; quando a
   janela abre o item em **"Qualquer endereço (automático)"** (o lote da separação não cobre, o endereço sumiu da lista, ou a quantidade passa da
   parte separada de lá), a saída automática é maior que a simulada e a entrega pode recusar antes de baixar — a Fila tem o mesmo limite (revisão
-  do plano, lido no código). (2) O limite do campo continua o do item sozinho (**B1674**). (3) Numa segunda rodada de entrega o número da janela
+  do plano, lido no código). *(**Resolvido na Etapa 369** o caso da prateleira da separação **bloqueada** — **B1813**: o número é o do item todo no
+  automático; o lote que não cobre e o endereço que sumiu não foram montados — a sonda aleatória da 369, com a prateleira bloqueada e a guarda de
+  outra requisição, não achou outra divergência.)* (2) O limite do campo continua o do item sozinho (**B1674**). (3) Numa segunda rodada de entrega o número da janela
   pode diferir do da Fila (a Fila conta só a caixa) e **pode ser recusado** junto, antes de baixar — o **C569** (a revisão final mediu; a
   revisão do plano tinha escrito que a entrega aceitava, e **estava errado**) — *resolvido na Etapa 287 (**B1680**/**B1681**): o número é
   conferido pela própria entrega*. (4) Item separado de várias prateleiras, item com série e
@@ -24018,7 +24088,8 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   revisão final; é a regra que já valia para a primeira prateleira (**B1672**).
 - **(283) O lote só em prateleira bloqueada, o que ficou de fora.** (1) O item cuja parte automática sai em duas saídas (a parte da reserva e a que
   passa dela): o número da tela conta uma saída só e pode mostrar mais do que a entrega aceita quando a primeira saída esvazia a parte livre de um
-  lote; a entrega confere as duas e recusa antes de baixar (medido na revisão: a requisição mostra 3 e a entrega de 3 recusa, nada sai). (2) Item
+  lote; a entrega confere as duas e recusa antes de baixar (medido na revisão: a requisição mostra 3 e a entrega de 3 recusa, nada sai). *(**Não
+  reproduzido na Etapa 369** — o mesmo da **D (288)** 3: desde a Etapa 365 as duas saídas tiram o mesmo que uma.)* (2) Item
   separado de várias prateleiras da caixa, item com número de série e material que aceita saldo negativo: sem a conferência nova e com o número de
   antes na requisição e na Fila (como antes; o caso das várias prateleiras tem teste desde a revisão — a primeira versão da etapa mostrava 2 onde a
   entrega aceitava 3, e foi corrigida) — *o item de várias prateleiras **resolvido na Etapa 288** (`ea304a0e`, **B1683**/**B1684**): a conferência
@@ -24047,7 +24118,9 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   A-01 → a-01. Reimprima."*; material e retalho (só números nos valores) abrem certo.
 - **(278) A posição padrão bloqueada na entrega com Sai de, o que ainda ficou de fora.** (1) O material com a padrão bloqueada que tem, na mesma
   entrega, item com prateleira escolhida **com lote**, item só com lote escolhido, ou caixa separada de várias prateleiras: a conferência não o
-  simula e a recusa ainda pode vir depois de baixar (como antes da 278; não medido se acontece na operação). (2) Só o **primeiro** item no
+  simula e a recusa ainda pode vir depois de baixar (como antes da 278; não medido se acontece na operação). *(**Resolvido na Etapa 368** —
+  **B1809**: reproduzido pela rota no material **sem** controle de lote com linha de lote antiga (o **Sai de** com lote e o só lote); o com lote
+  entrou pela **B1812**, a caixa de várias prateleiras desde a 288.)* (2) Só o **primeiro** item no
   automático do material é conferido; um segundo item no automático do mesmo material ainda pode ser recusado na hora da baixa dele (vem da 277;
   reproduzido pela revisão final da 278, igual antes e depois: **Sai de** *B-01* 1, automático 4 que sai por prateleira, automático 1 que sai sem
   prateleira → recusa com 1 e 4 já entregues). *(**Resolvido na Etapa 293** — `e9f56877`, `b6a4aefb` (**B1697**): todos os automáticos do material, cada um com o que os anteriores tiram; recusa antes, nada sai.)*
@@ -24055,7 +24128,8 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
 - **(277) A posição padrão bloqueada na entrega, o que ficou de fora.** (1) O material com a padrão bloqueada que tem, na mesma entrega, item com
   prateleira escolhida ou separada e item no automático — a recusa pode vir depois de baixar (**C562**). (2) Material com número de série ou com
   controle por lote: não entram na conferência nova (o automático deles sai por lote ou pelas séries; o resto sem lote só aparece quando os lotes
-  não cobrem) — não medido. (3) A saída avulsa não mudou: com a padrão bloqueada, a Saída sem prateleira continua recusada.
+  não cobrem) — não medido. *(**Resolvido na Etapa 368** o controle por lote — **B1812**: medido e reproduzido (o resto sem lote sai sem
+  prateleira e a padrão bloqueada recusava com o lote já baixado); recusa antes. A série continua fora.)* (3) A saída avulsa não mudou: com a padrão bloqueada, a Saída sem prateleira continua recusada.
 - **(275) O sucateamento depois do "Sem lote" e a entrega dos dois itens, o que ficou de fora.** (1) Depois de entregar só o primeiro item, o
   segundo (a última peça do lote está na prateleira bloqueada, sem nenhuma peça separada no lote) aparece com **1** para entregar no detalhe e na
   Fila, e a entrega recusa com *"Localização B-01 está bloqueada"*, sem baixar nada — a regra da prateleira bloqueada da Etapa 239; o número da
@@ -25870,6 +25944,16 @@ ainda íntegra; 403 para Produção, Compras e Gestor) e pelas telas (a coluna *
 literal, a troca da devolvida sem *(vencida)*, a linha do PDF e a altura da entrega com ela). Sabotagens: 8 do servidor e 7 das telas, todas
 vermelhas no cenário certo. Suítes medidas: servidor **774/777** arquivos (o rótulo da auditoria, corrigido em `1918b3eb`, e os 2 de Propostas que já
 falhavam), almoxarifado **44/0**, tela **322 suítes / 4011 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 362 no guia.
+
+**(369) Nenhum clique foi dado.** O número foi reproduzido pela rota antes do conserto (3 de 4 cenários de `entregaNumeroDaJanela369.api.test.js`
+vermelhos) e as séries pela tela (4 de 5 de `RequisicoesEntregaSerieDoLoteSaiDeEMesmoItem.test.js`); depois 5/5 e 5/5. Sabotagens: 3 do servidor e 3
+da tela, cada uma vermelha no cenário certo. A revisão final achou uma regressão (o número caía a 0 com saldo sem lote) — corrigida e travada no
+RN-369.04b antes do commit. Vale 5 minutos: o roteiro da Etapa 369 no guia (passos 3 e 4: a série apagada com o motivo ao lado).
+
+**(368) Nenhum clique foi dado.** Nenhuma tela mudou: a recusa é a mesma frase; o que muda é que **nada sai** do estoque. Reproduzido pela rota
+antes do conserto (9 de 15 cenários de `entregaRecusaAntesDeBaixar368.api.test.js` vermelhos, todos na asserção "nada baixado"), 15/15 depois; 9
+sabotagens, cada uma vermelha no cenário certo; revisão com 2.700 cenários antes × depois, nenhuma recusa nova. Vizinhos da entrega: 213/213.
+Vale 5 minutos: o roteiro da Etapa 368 no guia (conferir em **Movimentações** que nada novo aparece depois da recusa).
 
 **(366) Nenhum clique foi dado.** Os dois defeitos foram reproduzidos pela rota antes do conserto (4 dos 8 cenários de
 `pecasSeparadasEmOutraPrateleira.api.test.js` vermelhos: o "Sai de" do irmão, sozinho e na mesma entrega; a série avulsa; a série na entrega) e
@@ -51108,6 +51192,81 @@ Com *B-01* livre (sem a requisição 1), a mesma saída tira de *B-01*. A série
   dela não tem livre — **D (366)** 5.
 - Nenhum clique foi dado — **F (366)**.
 
+## Etapa 368 — A entrega recusa antes de baixar nos casos que ficavam de fora (2026-12-14)
+
+Itens 1 e 2 da estimativa de 14/12. Quando a entrega de uma requisição vai ser recusada, a regra é recusar **antes** de tirar qualquer peça do
+estoque. Quatro casos ainda recusavam com a frase certa, mas **depois** de o primeiro item já ter saído: o histórico ficava com uma saída e a
+requisição com um item entregue pela metade. Agora nada sai (**B1809** a **B1812**). Nenhuma tela nova: a frase é a mesma.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Material que já teve lote (controle desligado), padrão *P-01* bloqueada; item 1 **Sai de** *A-01 — L1*, item 2 sem escolher: *"Localização P-01 está bloqueada"* com 1 de *A-01* já baixado | A mesma frase, nada sai |
+| Item separado de *A-01* e *B-01* no *L1*, outro item por só o lote *L1*, *X-01* bloqueada: recusa com 2 já baixadas | Nada sai |
+| Saldo negativo, peça separada num lote, padrão bloqueada: recusa com 1 já baixada | Nada sai |
+| Material com lote e saldo antigo sem lote, padrão bloqueada; **Sai de** *A-01 — L1* 2 + automático 2: o *L1* saía e o resto era recusado | Nada sai; com a padrão livre, 2 de *A-01 — L1* e 2 sem endereço |
+
+### As regras, com o cenário exato
+
+**1. O material que já teve lote (RN-368.01 a .03).** Sem controle de lote, padrão bloqueada; *A-01* 2 no *L1* (de quando tinha lote), *B-01* 3. Item 1
+**Sai de** *A-01 — L1* 1 (ou só o lote *L1*), item 2 automático 1 → *"⟨material⟩: Localização ⟨padrão⟩ está bloqueada"*, nada sai. Só o item 1 → sai.
+
+**2. O só lote e a outra prateleira (RN-368.04, .05, .10).** Com lote: *L1* 1 em *A-01* e 1 em *B-01*, *L2* 2 em *X-01*. Item 1 de 3 separado 1 de
+*A-01 — L1*, 1 de *B-01 — L1* e 1 no automático; item 2 de 1 por só o lote *L1*. *X-01* bloqueada → *"… X-01 está bloqueada"*, nada sai. Com *X-01*
+livre, sai.
+
+**3. Saldo negativo com peça separada num lote (RN-368.06 a .09, .11).** Padrão bloqueada; os lotes que a regra automática alcança são seguidos na
+ordem de vencimento, com o que cada item anterior tira de cada lote: quando o automático chega a sair sem prateleira, recusa antes. Controles: os
+lotes cobrem → sai.
+
+**4. Lote com saldo antigo sem lote (RN-368.13 a .15).** *A-01* 2 no *L1*, *B-01* 3 sem lote, padrão bloqueada. **Sai de** *A-01 — L1* 2 + automático
+2 → recusa, nada sai; um item só de 2 com o *L1* só com 1 → recusa; automático 1 (o lote cobre) → sai.
+
+### O que esta etapa NÃO cobre
+
+- A conta da regra 3 não roda com só o lote, a outra prateleira ou prateleira sem lote no mesmo material — **D (368)** 1.
+- O saldo sem lote guardado por outra requisição; série; saldo negativo sem lote — **D (368)** 2 e 3 (a revisão viu, iguais antes e depois).
+- Nenhum clique foi dado — **F (368)**.
+
+### O que a revisão encontrou
+
+Revisor fresco, 2.700 cenários comparando antes e depois: **nenhum** que passava passou a ser recusado; 33 recusas que vinham depois de baixar vêm
+antes; 11 continuam depois de baixar, iguais a antes (D (368) 2 e 3).
+
+## Etapa 369 — O número da janela de entrega e as séries do mesmo lote (2026-12-14)
+
+Itens 3 e 4 da estimativa de 14/12. **(a)** O item separado de uma prateleira que depois foi **bloqueada** mostrava, no detalhe e na Fila, um
+número que a entrega recusava (**B1813**). **(b)** A janela de entrega deixava marcar uma série que a entrega ia recusar: a do lote cujas peças em
+prateleira livre já saem por outra série do **mesmo** item, ou pelo item de cima com **Sai de** ou separado daquele lote (**B1814**).
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| *L1* 2 só em *X-01*; item de 1 separado de *X-01 — L1*; *X-01* bloqueada: detalhe e Fila **1**, a entrega recusava | **0** |
+| *X-01* 2 (*L1*), *A-01* 1 (*L2*), item de 2 separado de *X-01*, bloqueada: **2**, a entrega de 2 recusava | **1**, e o 1 sai |
+| Item de 2; *L1* com SA livre e SB numa bloqueada: marcada SA, dava para marcar SB | SB apagada: *"· lote L1 — o que está em prateleira livre já sai por outra série deste item: não sai"* |
+| Item de cima com **Sai de** *A-01 — L1* e SA: no de baixo, SB marcável | SA e SB apagadas: *"· lote L1 — … já sai por um item acima: não sai"* |
+
+### As regras, com o cenário exato
+
+**1. O número (RN-369.01 a .04).** Material com lote. *L1* 2 só em *X-01*; item de 1 separado de *X-01 — L1*. *X-01* livre: **1**. Bloqueada: detalhe
+**0**, Fila **0**; a entrega de 1 é recusada. Com o resto do *L1* guardado por outra requisição: **0**. *X-01* 2 (*L1*) e *A-01* 1 (*L2*), item de
+2: **1**; entregar 2 é recusado, entregar 1 sai. Com saldo sem lote no material: o número de antes (**1**), e sai — e o número não cai a 0
+(*L1* 2 só em *X-01* bloqueada + 2 sem lote na padrão livre: a entrega de 1 sai; achado da revisão, corrigido antes do commit).
+
+**2. As séries (RN-369.05 a .09).** *L1*: SA livre, SB numa prateleira bloqueada (livre 1 de 2); *L2*: S1, S2. Item de 2: marcada SA, SB apagada com o
+rótulo novo e, embaixo, *"Este item já tem marcadas todas as séries que o lote tem em prateleira livre: o resto do lote está em prateleira
+bloqueada. Escolha as outras séries de outro lote."*; desmarcada, volta. Dois itens de 1: o de cima com **Sai de** *A-01 — L1* (ou separado de
+*A-01 — L1*) e SA → no de baixo, SA e SB apagadas; com **Sai de** *C-03 — L2*, o *L1* volta. Com livre 2 de 3, ou sem peça bloqueada, nada apaga.
+
+### O que esta etapa NÃO cobre
+
+- Com saldo sem lote no material, o número é o de antes; a planejada escolhida no **Sai de** conta como a parte — **D (369)** 1 e 3.
+- A reserva que divide a saída em duas (**D (283)** 1, **D (288)** 3): **não reproduzida** — sonda em 9 montagens e 297 requisições aleatórias.
+- Nenhum clique foi dado — **F (369)**.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -51115,9 +51274,14 @@ Com *B-01* livre (sem a requisição 1), a mesma saída tira de *B-01*. A série
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapas 368 e 369 entregues (2026-12-14):** a recusa antes de baixar em mais quatro casos (fecha a **D (278)** 1, **D (288)** 2, **D (325)** 1 e
+  **D (277)** 2) e o número da janela e as séries do mesmo lote (fecha a **D (285)** 1 no caso da prateleira bloqueada, a **D (326)** 1 e a **D (365)**
+  2). Commits `5d3381fc` (368), `fbd92ef4` (369) e o fechamento. **O que é seu:** a **B1809** a **B1814** (reversíveis); as limitações **(368)** e
+  **(369)** em D e as verificações **(368)** e **(369)** em F. Sem consulta antes do deploy. **Próxima:** a **D (368)** 2 — a guarda sem lote (plano
+  da 368).
 - **Etapa 366 entregue (2026-12-14):** as peças separadas de **outra prateleira** ficam guardadas também no **Sai de** de outro item da mesma
   requisição (fecha a **D (284)** 1) e na saída por **número de série**, avulsa e na entrega (fecha a **D (284)** 2). **O que é seu:** a **B1807** e a
-  **B1808** (reversíveis); a limitação **(366)** em D e a verificação **(366)** em F. Sem consulta antes do deploy. **Próxima:** fim do plano da 366.
+  **B1808** (reversíveis); a limitação **(366)** em D e a verificação **(366)** em F. Sem consulta antes do deploy. **Próxima:** fim do plano da 366. — *entregue, Etapa 369 (a D (365) 2).*
 - **Etapa 365 entregue (2026-12-14):** a entrega automática não tira peça de prateleira bloqueada (fecha a **C571** e a **D (292)** 1); a **C570**
   marcada resolvida (Etapa 287). Commits `192aaf1f` e `f475f590`. **O que é seu:** a **B1806** (decidida por você em 14/12); a limitação **(365)** em
   D e a verificação **(365)** em F.

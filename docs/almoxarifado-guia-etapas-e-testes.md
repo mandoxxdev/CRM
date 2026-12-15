@@ -5,11 +5,22 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
 >
 > **14/12/2026: Etapa 367 (Compras) — pedido de cotação.** Em **Compras → Cotações → Pedidos de cotação**, um nome e um prazo agrupam as
 > cotações da mesma compra; a aba Cotações filtra pelo pedido e **Comparar as cotações deste pedido** abre a comparação com todas (até 6).
 > Nada é enviado ao fornecedor. Seção, regras e roteiro em `docs/compras-novidades-por-etapa.md`, Etapa 367 (decisão B150 de lá); manual 14c.11.
+>
+> **14/12/2026: Etapa 369 — o número da janela de entrega e as séries do mesmo lote.** O item separado de uma prateleira que depois foi
+> bloqueada mostra, no detalhe e na Fila, só o que a entrega aceita (antes mostrava 1 e o Confirmar recusava). Na janela **Completar Entrega**, a
+> série de um lote cujas peças em prateleira livre já saem — pelo item de cima (com **Sai de** ou separado daquele lote) ou por outra série do
+> **mesmo** item — vem apagada, com o motivo ao lado. Roteiro na seção "Etapa 369" abaixo; regras no documento de novidades (Etapa 369, B1813 e
+> B1814). **Próxima:** fim do plano da 369.
+>
+> **14/12/2026: Etapa 368 — a entrega recusa antes de baixar nos casos que ficavam de fora.** Quatro casos de entrega (a posição padrão bloqueada
+> com peças de lote, o "só o lote" junto do item de duas prateleiras, o saldo negativo com peça separada num lote, o material com lote e saldo
+> antigo sem lote) eram recusados com a frase certa, mas **depois** de o primeiro item já ter saído do estoque. Agora nada sai. Nenhuma tela nova.
+> Roteiro na seção "Etapa 368" abaixo; regras no documento de novidades (Etapa 368, B1809 a B1812). **Próxima:** Etapa 369.
 >
 > **14/12/2026: Etapa 366 — as peças separadas de outra prateleira ficam guardadas no "Sai de" e na saída por série.** O item separado de duas
 > prateleiras não perde mais as peças da segunda para outro item da mesma requisição que escolhe aquela prateleira no **Sai de** (recusa antes de
@@ -7995,6 +8006,57 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 369 — O número da janela de entrega e as séries do mesmo lote (ENTREGUE — 2026-12-14)
+
+**Em uma frase:** a requisição não promete o que a entrega recusa quando a prateleira da separação foi bloqueada, e a janela de entrega não
+deixa marcar a série que não vai sair.
+
+| Antes | Agora |
+|---|---|
+| Item separado de *X-01*; *X-01* bloqueada depois; o lote só lá: o detalhe e a Fila mostravam **1**, e o Confirmar recusava | Mostram **0** |
+| Item de 2 com séries: marcada SA (do *L1*, que tem 1 peça livre e 1 em prateleira bloqueada), dava para marcar SB (do *L1*) no mesmo item | SB vem apagada, com *"· lote L1 — o que está em prateleira livre já sai por outra série deste item: não sai"* |
+| O item de cima com **Sai de** *A-01 — L1*: no item de baixo as séries do *L1* continuavam marcáveis | Vêm apagadas, com *"· lote L1 — … já sai por um item acima: não sai"* |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Como Administrador, **Configurações → Localizações**: *A-01*, *X-01* e *C-03*. Um material com **Controle por lote** e **número de série**.
+   **Movimentações → Entrada**: série SA no lote *L1* em *A-01*; SB no *L1* em *X-01*; S1 e S2 no *L2* em *C-03*.
+2. Bloqueie *X-01* (**Localizações**, editar, **Bloqueada**).
+3. **Requisições → Nova**: um item de 2 do material; aprove e separe sem escolher. **Completar Entrega** (ou **Entregar escolhendo de onde
+   sai…**): marque SA. **Confira:** SB fica apagada, com o rótulo e, embaixo, *"Este item já tem marcadas todas as séries que o lote tem em
+   prateleira livre: …"*; S1 continua marcável. Desmarque SA: SB volta.
+4. Requisição com dois itens de 1 do material. Na janela, no item 1, **Sai de** *A-01 — L1* e marque SA. **Confira:** no item 2, SA e SB apagadas
+   (SB com *"… já sai por um item acima: não sai"*). Troque o **Sai de** do item 1 para *C-03 — L2* e marque S1: o item 2 volta a oferecer SB.
+5. (número) Material com lote sem série: entrada de 2 no *L1* em *X-01* (livre). Requisição de 1, separada de *X-01 — L1*. Bloqueie *X-01*.
+   **Confira:** no detalhe da requisição e na **Fila de Separação**, o item mostra **0** para entregar.
+
+**O que a etapa não cobre:** o número com saldo sem lote no material; a planejada escolhida no **Sai de** conta como a parte; a reserva que divide a
+saída em duas não foi reproduzida — limitação **D (369)** do documento de novidades. Nenhum clique foi dado (**F (369)**).
+
+## Etapa 368 — A entrega recusa antes de baixar nos casos que ficavam de fora (ENTREGUE — 2026-12-14)
+
+**Em uma frase:** quando a entrega vai ser recusada, ela é recusada antes de tirar qualquer peça do estoque — também nestes quatro casos.
+
+| Antes | Agora |
+|---|---|
+| Posição padrão bloqueada; item 1 **Sai de** *A-01 — L1* (material que já teve lote), item 2 sem escolher: recusa *"Localização P-01 está bloqueada"* com o item 1 já baixado | A mesma recusa, nada sai |
+| Item de duas prateleiras e outro item por só o lote, prateleira do lote bloqueada: recusa com 2 peças já baixadas | Nada sai |
+| Saldo negativo com peça separada num lote, padrão bloqueada: recusa com 1 peça já baixada | Nada sai |
+| Material com lote e saldo antigo sem lote, padrão bloqueada: o lote saía e o resto era recusado | Nada sai |
+
+**Roteiro de teste manual (≈8 min):**
+
+1. Como Administrador, **Configurações → Localizações**: *A-01*, *B-01* e a localização padrão *P-01* do material. Material com **Controle por
+   lote**: **Movimentações → Entrada** de 2 no lote *L1* em *A-01*. Desligue o **Controle por lote** (Compras → Materiais), dê entrada de 3 em
+   *B-01* (sem lote) e ligue de novo.
+2. Bloqueie *P-01*. **Requisições → Nova**: item 1 de 2 e item 2 de 2, do material; aprove e separe sem escolher.
+3. **Entregar escolhendo de onde sai…**: item 1 **Sai de** *A-01 — L1*, item 2 sem escolher; **Confirmar**. **Confira:** *"⟨material⟩:
+   Localização P-01 está bloqueada"*; em **Movimentações**, nada novo; *A-01* continua com 2.
+4. Desbloqueie *P-01* e entregue de novo: **Confira:** 2 de *A-01 — L1* e 2 sem endereço.
+
+**O que a etapa não cobre:** com só o lote, a outra prateleira ou prateleira sem lote no mesmo material, a conta pedaço a pedaço não roda; série e
+saldo negativo sem guarda continuam como antes — limitação **D (368)** do documento de novidades. Nenhum clique foi dado (**F (368)**).
 
 ## Etapa 366 — As peças separadas de outra prateleira no "Sai de" e na saída por série (ENTREGUE — 2026-12-14)
 

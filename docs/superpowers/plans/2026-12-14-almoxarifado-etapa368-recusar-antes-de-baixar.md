@@ -85,7 +85,7 @@ por material). Nenhuma trava nova, nenhuma gravacao nova.
 
 ## Tasks (todas `tronco`: mexem na mesma conferencia do motor da entrega)
 
-- [x] **T1** — teste vermelho (Fase 0 acima), conserto (B1809–B1812), controle positivo por sabotagem.
+- [x] **T1** (`5d3381fc`) — teste vermelho (Fase 0 acima), conserto (B1809–B1812), controle positivo por sabotagem.
 - [x] **T2** — vizinhos da entrega.
 - [x] **T3** — Fase 2 (revisor fresco sobre plano e codigo) e Fase 5 (revisor fresco adversarial com sonda diferencial antes × depois).
 - [x] **T4** — fechamento (`fechar-etapa`, sem 7¼, 7½ e 8).

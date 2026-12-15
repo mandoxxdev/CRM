@@ -72,8 +72,8 @@ Tela (`client/src/components/almoxarifado/RequisicoesEntregaSerieDoLoteSaiDeEMes
 
 ## Tasks
 
-- [x] **T1 (tronco, servidor)** — teto do item com a origem bloqueada (B1813), teste, controle positivo.
-- [x] **T2 (galho, tela)** — a janela conta o "Sai de", a parte da separacao e as series do proprio item (B1814), teste Jest, controle positivo.
+- [x] **T1 (tronco, servidor)** (`fbd92ef4`) — teto do item com a origem bloqueada (B1813), teste, controle positivo.
+- [x] **T2 (galho, tela)** (`fbd92ef4`) — a janela conta o "Sai de", a parte da separacao e as series do proprio item (B1814), teste Jest, controle positivo.
 - [x] **T3** — vizinhos, revisao (Fase 5) e fechamento.
 
 ## Pontos de atencao
