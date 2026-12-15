@@ -6307,6 +6307,47 @@ aberta: as outras telas imprimem como sempre.
 
 ---
 
+### 14c.11 Pedidos de cotação — agrupar as cotações da mesma compra
+
+Um **pedido de cotação** é um nome e um prazo para a compra que está sendo cotada (por exemplo *"Rolamentos do motor W22 — dezembro"*,
+prazo 20/12). Cada cotação recebida pode ser ligada a ele, e a lista de cotações filtra e compara as do mesmo pedido. **Nada é enviado ao
+fornecedor**: o sistema não convida nem manda e-mail; o comprador continua lançando as cotações que recebe (14c.7).
+
+**A tela.** Em **Compras → Cotações**, o botão **Pedidos de cotação** (ao lado dos filtros) abre a tela **"Pedidos de cotação"**. No alto,
+o formulário: **Nome** (obrigatório, até 120 caracteres), **Prazo** (data, opcional) e **Observação** (opcional), com o botão **Criar pedido
+de cotação** — ao salvar, *"Pedido de cotação criado"*. Embaixo, a lista, do mais novo para o mais antigo: **Nome**, **Prazo**, **Cotações**
+(quantas estão ligadas), **Observação** e as ações **Ver cotações** (abre a lista de cotações já filtrada pelo pedido), **Editar** (leva o
+pedido para o formulário, que passa a ter **Salvar alterações** e **Cancelar**; ao salvar, *"Pedido de cotação salvo"*) e **Excluir** (pergunta
+*"Excluir o pedido de cotação ⟨nome⟩?"*; ao confirmar, *"Pedido de cotação excluído"*).
+
+**Prazo vencido.** Prazo **anterior a hoje** ganha o selo **Prazo vencido** na lista; no próprio dia do prazo ainda não. Nos seletores
+(filtro da lista e formulário da cotação) o pedido vencido aparece como *"⟨nome⟩ — prazo vencido"*. O selo só avisa: o pedido vencido
+continua aceitando cotação.
+
+**O que o sistema recusa, e com que mensagem:**
+
+- nome vazio: *"Nome do pedido de cotação é obrigatório"*;
+- nome com mais de 120 caracteres: *"Nome do pedido de cotação deve ter no máximo 120 caracteres"*;
+- data de prazo que não existe: *"Prazo do pedido de cotação inválido (use AAAA-MM-DD)"*;
+- nome igual ao de outro pedido (sem diferenciar maiúsculas de minúsculas, espaços das pontas ignorados — letras acentuadas contam como
+  diferentes: *"Aço"* e *"AÇO"* não se confundem): *"Já existe um pedido de cotação com o nome ⟨nome⟩"*;
+- excluir um pedido que tem cotação ligada: *"O pedido de cotação ⟨nome⟩ tem 1 cotação ligada — tire o pedido da cotação antes de
+  excluir"* (ou *"… tem N cotações ligadas — tire o pedido das cotações antes de excluir"*). Nada é apagado. Para excluir, abra cada
+  cotação e troque o **Pedido de cotação** para *Nenhum*. A cotação que já gerou pedido de compra não se edita (14c.9): enquanto o pedido de
+  compra existir, ela fica ligada e o pedido de cotação não pode ser excluído.
+
+**Ligar a cotação.** No formulário da cotação (14c.7), o campo **Pedido de cotação** (depois do *Status*) traz *Nenhum* e os pedidos
+cadastrados. A cotação criada pela **Nova Cotação** da lista filtrada por um pedido já vem com ele escolhido; depois de salvar, a lista
+volta filtrada pelo pedido da cotação. Na cotação que já gerou pedido o campo fica travado, como o resto do formulário.
+
+**Na lista de cotações** (14c.6): a coluna **Pedido de cotação** (depois do *Fornecedor*) mostra o nome ou *"-"*; o seletor **Todos os
+pedidos de cotação** filtra a lista por um pedido (junto com a busca e o status); e, com um pedido escolhido, aparece o botão **Comparar as
+cotações deste pedido**. Ele abre a tela **Comparar cotações** (14c.10) com **todas** as cotações do pedido — inclusive as que a busca ou o
+filtro de status estão escondendo. Com menos de duas cotações no pedido o botão fica desabilitado e diz *"O pedido precisa de pelo menos 2
+cotações para comparar"*. Com **mais de seis**, a comparação abre as **seis cadastradas por último** e avisa *"O pedido tem N cotações; a
+comparação abriu as 6 mais recentes. Para escolher outras, marque-as na lista e use "Comparar cotações"."* O Excel da lista ganha a coluna
+*Pedido de cotação* no fim.
+
 ## 15. Inspeção e qualidade
 
 ### 15.1 A quarentena

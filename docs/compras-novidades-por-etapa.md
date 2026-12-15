@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 364 (almoxarifado) fechou a B141 (3):** a reserva de **outro** departamento ou OS
+> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 367 (Compras): pedido de cotação.** Em **Compras → Cotações → Pedidos de cotação** o comprador dá um nome e um
+> prazo à compra que está cotando e liga a ele as cotações que recebe; a aba filtra pelo pedido e **Comparar as cotações deste pedido** abre
+> todas de uma vez (até 6). Prazo vencido marcado. Nada é enviado ao fornecedor (B150; seção "Etapa 367" abaixo). Antes: **2026-12-14 — Etapa 364 (almoxarifado) fechou a B141 (3):** a reserva de **outro** departamento ou OS
 > sobre um lote bloqueado deixa de contar duas vezes — a requisição que espera recebe o material bom da nota nova (B149; detalhes em
 > `docs/almoxarifado-novidades-por-etapa.md`, Etapa 364). Antes: **2026-12-14 — Etapa 361 (almoxarifado) pôs os Dias de uso do EPI no cadastro do Compras:** em **Compras → Materiais**, o
 > material EPI ganha *Dias de uso do EPI* ao lado do CA; a ficha do colaborador mostra a data de troca e a central de alertas avisa (B148;
@@ -790,6 +792,7 @@
   fecha, quem aprova), não para comparar as que o comprador escolhe. **Descartado:** criar o "pedido de cotação" agora (cadastro novo do
   Compras com regras que só a compradora sabe — fica para quando ela pedir); comparar sozinho "todas as cotações em análise do material"
   (misturaria pedidos de preço diferentes sem o comprador escolher). **Reversível** (uma tela de consulta). `b799ac77`, `63c20ef1`, `22e43391`.
+  **Atualização (14/12/2026, Etapa 367):** o "pedido de cotação" descartado aqui foi feito na versão simples — **B150**.
 - **B100 — 01/12/2026 (Etapa 304): o destaque "menor preço" tem três cuidados.** (1) Só destaca quando duas ou mais cotações têm preço para
   o material; (2) unidades diferentes entre as que têm preço (ou dentro da mesma cotação) tiram o destaque e a linha avisa *"Unidades
   diferentes — compare com cuidado"*; (3) preço zero ou vazio aparece como *"sem preço"* e fica fora da disputa (o preço é opcional no item, e
@@ -1405,6 +1408,22 @@
   criação da sobra/remessa recusa a chave). Medido: o EPI já era cadastrado só pelo Compras — não há limite a registrar. **Descartado:** o prazo
   no Tipo de Material (luva e capacete têm prazos diferentes). O uso do campo (a data de troca na ficha e o alerta) é do Almoxarifado: **B1783**
   a **B1789** de `docs/almoxarifado-novidades-por-etapa.md`. **Reversível.** `e0fae98c`, `a3824c49`.
+- **B150 — 14/12/2026 (Etapa 367, item 28 da projeção da semana — reabre a B99): o pedido de cotação, versão simples — o que foi escolhido.**
+  A B99 deixou o "pedido de cotação" para quando a compradora pedisse; foi decidido fazer a versão simples, **reversível**. (1) **O que é:**
+  um nome (obrigatório, até 120), um prazo (opcional) e uma observação, em **Compras → Cotações → Pedidos de cotação**; cada cotação liga a um
+  (ou a nenhum) na criação e na edição. **Nada é enviado ao fornecedor**, e não há "quem foi convidado" nem "quem aprova". (2) **Excluir só
+  sem cotação ligada** (409 com a contagem). **Descartado:** desligar as cotações ao excluir — perderia a informação sem volta; recusar é
+  o caminho que não apaga nada. Consequência: com uma cotação que já gerou pedido de compra ligada, o pedido de cotação só sai depois de excluir
+  o pedido de compra (que libera a cotação) e desligá-la. (3) **Portão:** o do módulo Compras, o mesmo da cotação — é documento de compra,
+  quem lança cotação cria o pedido dela. **Descartado:** a porta do cadastro (`portaCompras`, só administrador do Compras) — travaria o
+  comprador que já lança cotações. (4) **Prazo vencido só marca** (selo e *"— prazo vencido"* nos seletores); o pedido continua aceitando
+  cotação (cotação que chega atrasada é cotação). **Descartado:** fechar o pedido no prazo. (5) **Mais de 6 cotações no pedido:** *Comparar
+  as cotações deste pedido* abre as **6 cadastradas por último** e avisa como escolher outras. **Descartado:** recusar (o comprador ficaria
+  sem comparar nada) e escolher pelo menor valor total (cotações com itens diferentes não se comparam pelo total — Etapa 304). (6) **Nome
+  repetido** recusado sem diferenciar maiúsculas (só letras sem acento — G (367)). (7) A tela abre por um botão da aba **Cotações**; o
+  **menu lateral não ganhou item** (não é desta frente). (8) No `PUT` da cotação, a chave ausente **mantém** o pedido de cotação (o resto do
+  `PUT` substitui tudo): um cliente antigo não desliga sem querer. **Reversível:** apagar a tabela, a coluna e as telas não toca em cotação,
+  pedido de compra nem comparação. `9c357cc1`, `91127a0b`, `09feb1fe`, `ce9aab19`.
 
 
 ### D. Dúvidas para você (ou para o P.O.)
@@ -1624,12 +1643,73 @@
   sem `UNIQUE`). A tela nova valida os dígitos só para **consultar**; gravar continua livre, de
   propósito (há CNPJ legado fora do padrão — A2). **Desde a Etapa 305** a ficha **avisa** o dígito errado e o CNPJ já cadastrado em
   outro fornecedor, sem recusar (B103); o servidor continua sem conferir e sem `UNIQUE`.
+- **G (367)** — Pedido de cotação (Etapa 367, B150): (1) o nome repetido compara sem caixa **só nas letras sem acento** (`LOWER` do SQLite) —
+  *"Aço"* e *"AÇO"* passam como diferentes; e não há `UNIQUE` no banco: duas pessoas salvando o mesmo nome no mesmo instante gravam dois
+  (a tela trava o botão enquanto grava, o que cobre o duplo clique de uma pessoa). (2) `cotacoes.pedido_cotacao_id` **sem FK**: uma cotação
+  ligada a um pedido apagado entre a conferência e a gravação (corrida rara; o excluir já é condicional no outro sentido) lê como "sem pedido"
+  e o próximo salvar da cotação a limpa (cenário (11) de `comprasPedidoCotacao`). (3) A lista de cotações passou a ler a tabela de pedidos de cotação, que nasce no schema do
+  almoxarifado (montado no boot sem esperar): num banco **novo**, uma abertura da aba Cotações no primeiro instante do boot, antes do schema
+  terminar, responderia erro — o mesmo que já valia para abrir uma cotação (os itens moram no mesmo schema). Medido: o primeiro boot em pasta
+  vazia cria a tabela, a coluna e o índice sem erro. Fechar os três junto com a migração para o Postgres.
 
 ---
 
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+## Etapa 367 — Pedido de cotação: um nome e um prazo para as cotações da mesma compra (2026-12-14)
+
+**Em uma frase.** O comprador dá um nome e um prazo à compra que está cotando (*"Rolamentos do motor W22 — dezembro"*, prazo 20/12), liga a
+ele as cotações que recebe e, na aba Cotações, filtra e compara as do pedido com um clique — sem marcar uma por uma. Nada é enviado ao
+fornecedor (B150).
+
+### O que há de novo (visível para o usuário)
+- **Compras → Cotações → botão *Pedidos de cotação*:** tela nova com o formulário *Nome / Prazo / Observação* e a lista (nome, prazo, quantas
+  cotações, observação; *Ver cotações*, *Editar*, *Excluir*). Prazo anterior a hoje ganha o selo **Prazo vencido**.
+- **Formulário da cotação:** campo *Pedido de cotação* (depois do *Status*), com *Nenhum* e os pedidos.
+- **Aba Cotações:** seletor *Todos os pedidos de cotação*, coluna *Pedido de cotação* e, com um pedido escolhido, o botão **Comparar as
+  cotações deste pedido**. *Nova Cotação* com o filtro ligado já nasce no pedido. O Excel da lista ganha a coluna no fim.
+
+### Por baixo do capô
+- Tabela nova de pedidos de cotação e a ligação na cotação; o filtro da lista de cotações por pedido; a exclusão só sem cotação ligada, feita
+  de forma que uma ligação que chegue no meio vira recusa, nunca uma cotação apontando para nada.
+
+### Antes → Agora
+| Antes | Agora |
+|---|---|
+| As cotações da mesma compra ficavam soltas na lista | Ligadas a um pedido de cotação com nome e prazo |
+| Para comparar, marcar de 2 a 6 cotações uma por uma | *Comparar as cotações deste pedido* abre todas de uma vez (até 6) |
+| Nenhum prazo para receber os preços | Prazo no pedido, com o selo *Prazo vencido* |
+
+### As regras, com o cenário exato
+1. **Criar (RN-367.01).** Cotações → *Pedidos de cotação* → Nome *"Rolamentos W22"*, Prazo ontem → *Criar pedido de cotação* →
+   *"Pedido de cotação criado"*; a linha mostra **Prazo vencido**. Nome vazio → *"Nome do pedido de cotação é obrigatório"*; o mesmo nome em
+   maiúsculas → *"Já existe um pedido de cotação com o nome ROLAMENTOS W22"*.
+2. **Prazo de hoje não vence (RN-367.05).** Editar → Prazo hoje → *Salvar alterações* → *"Pedido de cotação salvo"*, sem o selo.
+3. **Ligar a cotação (RN-367.06).** *Ver cotações* → *Nova Cotação*: o campo *Pedido de cotação* já vem com *Rolamentos W22*; salve; a lista
+   volta filtrada pelo pedido, com o nome na coluna.
+4. **Comparar o pedido (RN-367.08).** Com uma cotação só, o botão *Comparar as cotações deste pedido* fica cinza e diz *"O pedido precisa de
+   pelo menos 2 cotações para comparar"*. Com duas ou mais, abre a tela Comparar cotações com todas (mesmo com o filtro *Rejeitado* ligado).
+   Com 8, abre 6 e avisa *"O pedido tem 8 cotações; a comparação abriu as 6 mais recentes. Para escolher outras, marque-as na lista e use
+   "Comparar cotações"."*
+5. **Excluir (RN-367.04).** *Excluir* do pedido com 2 cotações → confirme *"Excluir o pedido de cotação Rolamentos W22?"* → *"O pedido de
+   cotação Rolamentos W22 tem 2 cotações ligadas — tire o pedido das cotações antes de excluir"*; nada muda. Troque as duas para *Nenhum* e
+   exclua → *"Pedido de cotação excluído"*.
+
+### Roteiro de teste manual (clicável)
+1. Login → **Compras → Cotações** → botão **Pedidos de cotação** → crie *"Teste W22"* com prazo de ontem → confira o selo **Prazo vencido**.
+2. **Ver cotações** da linha → **Nova Cotação** → número, fornecedor, um item → salvar; repita para uma segunda cotação (outro fornecedor).
+3. Na aba filtrada, confira a coluna *Pedido de cotação* e clique **Comparar as cotações deste pedido** → a tela de comparação abre com as duas.
+4. Volte a **Pedidos de cotação** → **Excluir** *"Teste W22"* → a recusa com *"tem 2 cotações ligadas"*.
+5. Abra cada cotação, troque *Pedido de cotação* para *Nenhum*, salve; exclua o pedido → *"Pedido de cotação excluído"*.
+
+### O que a etapa NÃO cobre
+- Nada é enviado ao fornecedor (e-mail, portal, convite) e não há registro de quem aprova (B150).
+- A cotação que já gerou pedido de compra não se edita — então não entra num pedido de cotação depois (nem sai dele sem excluir o pedido de
+  compra).
+- Sem item novo no menu lateral: a tela abre pelo botão da aba Cotações.
+- Nome repetido com acento e corrida de duas pessoas: G (367).
 
 ## Etapa 361 — Dias de uso do EPI no cadastro do material (2026-12-14)
 

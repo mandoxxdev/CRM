@@ -102,13 +102,56 @@ Tela (literais):
 
 | # | Task | Tipo | Estado |
 |---|---|---|---|
-| T1 | Tabela `pedidos_cotacao` (schema.js), coluna `cotacoes.pedido_cotacao_id` (index.js + stub), `pedidoCotacaoService.js`, rotas, ligação/filtro na cotação; teste `comprasPedidoCotacao.api.test.js` (RN-367.01 a 07 + integração) | tronco | |
-| T2 | Helpers puros `client/src/components/compras/pedidosDeCotacao.js` (prazo vencido, ids para comparar) + tela `PedidosDeCotacao.js` + rota | galho | |
-| T3 | Aba Cotações: filtro, coluna, botão comparar do pedido, botão Pedidos de cotação; formulário da cotação com o select | depende da T2 (Fase 2, 9) | |
-| T4 | Integração cruzando galhos: servidor (criar pedido → 2 cotações ligadas → filtro → comparar ids → excluir recusado → desligar → excluir) e tela (aba filtrada → comparar abre a tela real com os ids do pedido) | tronco | |
+| T1 | Tabela `pedidos_cotacao` (schema.js), coluna `cotacoes.pedido_cotacao_id` (index.js + stub), `pedidoCotacaoService.js`, rotas, ligação/filtro na cotação; teste `comprasPedidoCotacao.api.test.js` (RN-367.01 a 07 + integração) | tronco | **feita** `9c357cc1` — 12/12; 7 sabotagens, todas derrubam o cenário certo |
+| T2 | Helpers puros `client/src/components/compras/pedidosDeCotacao.js` (prazo vencido, ids para comparar) + tela `PedidosDeCotacao.js` + rota | galho | **feita** `91127a0b` — divergência: os helpers moram em `regrasDoPedidoDeCotacao.js` (no Windows `pedidosDeCotacao.js` e `PedidosDeCotacao.js` são o mesmo arquivo — a tela sobrescreveu os helpers na primeira escrita) |
+| T3 | Aba Cotações: filtro, coluna, botão comparar do pedido, botão Pedidos de cotação; formulário da cotação com o select | depende da T2 (Fase 2, 9) | **feita** `09feb1fe` — 4 asserções antigas ajustadas de propósito (colunas da aba, Excel, payload do PUT); 7 sabotagens |
+| T4 | Integração cruzando galhos: servidor (criar pedido → 2 cotações ligadas → filtro → comparar ids → excluir recusado → desligar → excluir) e tela (aba filtrada → comparar abre a tela real com os ids do pedido) | tronco | **feita** — servidor: cenário (10) de `comprasPedidoCotacao` (`9c357cc1`); tela: (367d) de `Compras.test.js` (aba filtrada → botão → tela Comparar real com as 6 primeiras) e (367a) de `CotacaoForm.test.js` (form → aba filtrada) (`09feb1fe`) |
 
 Galhos executados na mesma árvore, em sequência (etapa pequena, máquina com pouca memória — paralelismo não compensa).
 
 ## Próxima tarefa detalhada
 
-(preenchida no fechamento)
+A etapa fecha a feature (🟢 na spec `specs/modulo-compras/pedido-de-cotacao/README.md`); a próxima da fila é escolhida pelo André (a fila
+estimada do `specs/modulo-compras/README.md`). Se a compradora pedir a continuação do pedido de cotação, a extensão natural, sem reabrir nada:
+
+- **O nome do pedido na tela Comparar cotações.** Hoje a comparação aberta pelo botão do pedido não diz de que pedido veio. Contrato já
+  pronto: `GET /api/compras/cotacoes/:id` devolve `pedido_cotacao_id` e `pedido_cotacao_nome`; a tela (`CompararCotacoes.js`) lê as
+  cotações por esse `GET` — basta mostrar o nome quando todas tiverem o mesmo. Ponto de atenção: o título entra também na impressão e na
+  planilha (`planilhaDaComparacao`, folha *Cotações*), que têm testes de colunas exatas.
+- **Fechar o pedido de cotação** (situação *Aberto*/*Fechado*). Hoje o prazo só marca (B150 (4)). Pede coluna nova em `pedidos_cotacao`
+  (`schema.js`, `safeAlter`) e a regra do que o fechado recusa (ligar cotação nova? — decisão da compradora; o caminho reversível é só
+  esconder dos seletores).
+- Não reabrir: o filtro (`?pedido_cotacao_id`, `''` = sem filtro), a ligação (`pedido_cotacao_id` ausente no PUT mantém) e a exclusão
+  condicional estão presos por `comprasPedidoCotacao.api.test.js` (12 cenários).
+
+## Fase 5 — revisão adversarial (um revisor fresco, quatro lentes)
+
+- **Real 1 (tela):** filtro da URL de um pedido que não veio na lista (lista fora do ar ou link guardado de pedido excluído) — o select
+  mostrava *"Todos os pedidos de cotação"* com a lista filtrada, escolher *Todos* não disparava nada, e o botão do pedido ficava cinza com
+  *"precisa de pelo menos 2"*. Corrigido: opção própria *"Pedido de cotação #N"*, e o botão fica ativo quando a contagem é desconhecida (a
+  releitura decide). O mesmo no formulário da cotação (a edição mostrava *Nenhum* com o pedido gravado). Cenários (367h) da aba e (367d) do
+  formulário. `ce9aab19`.
+- **Real 2 (teste):** nenhum cenário provava o portão das 5 rotas novas (o harness libera o módulo por padrão). Cenário (13) com o portão de
+  módulo de verdade: sem Compras, 403 nas cinco.
+- **Real 3 (teste, menor):** o campo travado na cotação convertida sem asserção — entrou no (367d).
+- **Risco sem reprodução:** a lista de cotações passou a depender de uma tabela do schema do almoxarifado (montado no boot sem esperar) —
+  declarado na G (367) (3); o primeiro boot em pasta vazia foi medido sem erro.
+- **Não refutado:** contrato das rotas e mensagens, ordem das rotas, exclusão com corrida, ligação mantida no gerar/excluir pedido, Excel e
+  comparar sem mudança além da coluna.
+
+## Retro (4 números)
+
+- Rodadas de correção até verde: **1** (a Fase 5).
+- Achados da revisão: **3 reais** (1 de tela, 2 de teste) + 1 risco declarado; **0** ruído. Fase 2: 11 achados, 2 que travariam.
+- Paralelismo: **0** galhos em paralelo (etapa pequena, máquina com pouca memória); a T2/T3 eram dependentes (Fase 2, 9).
+- Defeito que escapou: (preencher na etapa seguinte).
+
+## Verificação final (medida, 14/12/2026)
+
+- `cd server && npm run test:api`: **781/783** arquivos — as 2 falhas são as pré-existentes `propostaBilingueTemplate` e
+  `propostaPdfExigeLogin` (nenhum caso falhando em outro arquivo). Rodada antes do `ce9aab19`, que no servidor só acrescentou o cenário (13):
+  `comprasPedidoCotacao` rodado depois, **13/13**.
+- `test:validation` 4/4, `test:safealter` 3/3, `test:sqlite` 16/16.
+- Jest do client (inteiro, depois do `ce9aab19`): **324/324 suítes, 4035/4035 testes**.
+- `CI=true npx react-scripts build`: **Compiled successfully**.
+- Primeiro boot em pasta vazia (`CRM_DATA_DIR`): `cotacoes.pedido_cotacao_id`, `pedidos_cotacao` e o índice criados, sem erro no log.
