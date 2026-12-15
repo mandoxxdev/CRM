@@ -72,6 +72,8 @@ export const FornecedoresDoGrupo = page(() => import('../components/Fornecedores
 export const CotacaoForm = page(() => import('../components/compras/CotacaoForm'));
 // Etapa 304 (RN-304.02): as cotacoes marcadas na aba, lado a lado.
 export const CompararCotacoes = page(() => import('../components/compras/CompararCotacoes'));
+// Etapa 367 (RN-367.01): os pedidos de cotacao (nome e prazo que agrupam as cotacoes).
+export const PedidosDeCotacao = page(() => import('../components/compras/PedidosDeCotacao'));
 // Etapa 192 (RN-192.10): Compras -> Materiais (a lista; o formulario e o MaterialAlmoxarifadoForm com ROTAS_COMPRAS).
 export const MateriaisCompras = page(() => import('../components/compras/MateriaisCompras'));
 // Etapa 211 (RN-211.01): Compras -> Familias.
