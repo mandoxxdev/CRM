@@ -3429,6 +3429,15 @@ async function tetoAteABloqueada(db, item) {
       if (c0 === null && r0) c0 = Q.qtd(r0.lotes.reduce((s, l) => s + Math.max(0, Math.min(l.cap, l.livre)), 0));
       return c0 === null ? null : { teto: c0, proprio: 0 };
     }
+    // Etapa 371 (D (369) 4 e D (369) 1, B1816; RN-371.01..04): COM saldo sem lote no material, o numero de antes ("a parte sai da origem")
+    // prometia o que a entrega recusa — o lote guardado por outra requisicao numa prateleira livre, a padrao tambem bloqueada (o resto sem lote
+    // vai ao motor sem endereco e a padrao recusa), o lote so na bloqueada. O automatico com lotes E saldo sem lote passa por contas que o teto
+    // nao repete (a 207, a 283, a B1812, a 370): o teto e o que a PREVIA da propria entrega aceita para o item sozinho, como a janela o manda
+    // (`origem_automatica`). So neste caso estreito (origem bloqueada ou inativa, sem outras prateleiras, material com lote e saldo sem lote).
+    if (semLote) {
+      const t = await tetoPelaPreviaDaJanela(db, item, caixa);
+      if (t !== null) return { teto: t, proprio: 0 };
+    }
   }
   let doisP = 0;
   if (partes.length) {
@@ -3462,6 +3471,38 @@ async function tetoAteABloqueada(db, item) {
 }
 
 /**
+ * Etapa 371 (B1816) — o maior `q` (ate `caixa`) que a previa da propria entrega aceita para o item SOZINHO, no automatico (`origem_automatica`,
+ * o que a janela manda com a prateleira da separacao bloqueada): primeiro a caixa inteira, depois a bisseccao nas casas decimais da caixa (a
+ * regua da 287, `ajustarNaOrdemPelaPrevia`), ate `MAX_PREVIAS_NA_ORDEM`. null = nao da para medir (requisicao fora de PODE_ENTREGAR, ou a
+ * previa falhou sem 4xx): o chamador fica com o numero de antes. So le.
+ */
+async function tetoPelaPreviaDaJanela(db, item, caixa) {
+  const req = await dbGet(db, 'SELECT status FROM requisicoes_almoxarifado WHERE id = ?', [item.requisicao_id]);
+  if (!req || !PODE_ENTREGAR.includes(req.status) || !(caixa > Q.QTD_FOLGA)) return null;
+  let previas = 0;
+  const passa = async (q) => {
+    previas++;
+    return (await module.exports.previaDaEntrega(db, item.requisicao_id,
+      [{ item_id: Number(item.id), quantidade_atendida: q, origem_automatica: true }])) === null;
+  };
+  try {
+    if (await passa(Q.qtd(caixa))) return Q.qtd(caixa);
+    const casas = Math.min(6, (String(Q.qtd(caixa)).split('.')[1] || '').length);
+    const escala = 10 ** casas;
+    let lo = 0; let hi = Math.round(caixa * escala);
+    while (hi - lo > 1 && previas < MAX_PREVIAS_NA_ORDEM) {
+      const meio = Math.floor((lo + hi) / 2);
+      // eslint-disable-next-line no-await-in-loop
+      if (await passa(Q.qtd(meio / escala))) lo = meio; else hi = meio;
+    }
+    return Q.qtd(lo / escala);
+  } catch (e) {
+    console.error(`[almoxarifado] teto pela previa da janela: item ${item.id}: ${e.message}`);
+    return null;
+  }
+}
+
+/**
  * Etapa 283 (Fase 5, T6) — o entregavel da Fila entre os itens do MESMO material de uma requisicao, pela simulacao da porta
  * (`simularAteABloqueada`): o um clique de cada item tira da guarda dele, e as partes automaticas sao baixas em sequencia, na ordem do
  * pedido — a baixa de um item drena a prateleira livre de um lote e a do seguinte o encontra so na bloqueada. `dividirTetoDoLote` divide um
@@ -3484,8 +3525,23 @@ async function dividirAteABloqueadaNaFila(db, itens, entregavel, simulados) {
     const partes = await lerPartesDaSeparacao(db, doMat.map((i) => i.id));
     if (doMat.some((i) => partesEfetivas(i, partes.get(Number(i.id)) || []).length)) continue;
     const saiu = new Map(); const fica = new Map(); const tirado = new Map(); const comOrigem = new Map();
+    // Etapa 371 (D (369) 5, B1817; RN-371.05/.06): a origem da separacao numa prateleira bloqueada ou inativa — a janela manda o item no
+    // automatico (C570): nada sai da origem, a parte inteira disputa os lotes com os irmaos. Antes contava como saindo da origem (sem tirar dos
+    // lotes simulados) e a Fila mostrava 1 e 1 que, juntos, a entrega recusava. A guarda que fica e a do automatico (`parte - troca`, Etapa 196).
+    const origens = [...new Set(doMat.map((i) => Number(i.origem_separacao_id)).filter((x) => x))];
+    // eslint-disable-next-line no-await-in-loop
+    const origemFora = new Set(origens.length ? (await dbAll(db, `SELECT id FROM localizacoes_almoxarifado
+      WHERE id IN (${origens.map(() => '?').join(',')}) AND (COALESCE(bloqueada, 0) = 1 OR COALESCE(ativo, 1) = 0)`, origens))
+      .map((x) => Number(x.id)) : []);
     for (const i of doMat) {
-      const parte = Q.qtd(Math.min(parteDaOrigem(i), Math.max(0, getSeparado(i) - getEntregue(i))));
+      const caixa = Math.max(0, getSeparado(i) - getEntregue(i));
+      const parte = Q.qtd(Math.min(parteDaOrigem(i), caixa));
+      if (parte > Q.QTD_FOLGA && origemFora.has(Number(i.origem_separacao_id))) {
+        const e = Math.max(0, num(entregavel.get(i.id)));
+        comOrigem.set(i.id, 0);
+        fica.set(Number(i.id), Q.qtd(Math.max(0, parte - Math.max(0, Math.min(e, caixa) - (caixa - parte)))));
+        continue;
+      }
       const co = Q.qtd(Math.min(parte, Math.max(0, num(entregavel.get(i.id)))));
       comOrigem.set(i.id, co);
       fica.set(Number(i.id), Q.qtd(Math.max(0, parte - co)));
