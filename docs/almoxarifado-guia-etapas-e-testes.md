@@ -5,7 +5,14 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **14/12/2026: Etapa 365 — a entrega automática não tira peça de prateleira bloqueada.** Na entrega de requisição pela regra automática (sem
+> escolher de onde sai), um lote com peças numa prateleira livre e noutra **bloqueada** sai só das livres; o que faltar vem dos outros lotes, e se não
+> houver o suficiente a entrega é recusada antes de baixar (*"⟨material⟩: Localização ⟨X⟩ está bloqueada"*). A requisição e a Fila mostram o que sai
+> fora das bloqueadas. O botão de um clique apagado com a prateleira da separação bloqueada (Etapa 287) foi conferido de novo. Roteiro na seção
+> "Etapa 365" abaixo; regras no documento de novidades (Etapa 365, B1806). **Próxima:** Etapa 366 — o "Sai de" e a saída por série respeitam as peças
+> já separadas.
 >
 > **14/12/2026: Etapa 364 — reabrir a OS reserva de novo; a reserva de outro dono sobre lote bloqueado conta uma vez.** Salvar a OS de
 > cancelada/concluída para aberta (**Operacional → Ordens de Serviço**) reserva de novo o material da compra dela, até o livre, e avisa o que
@@ -7979,6 +7986,34 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 365 — A entrega automática não tira peça de prateleira bloqueada (ENTREGUE — 2026-12-14)
+
+**Em uma frase:** prateleira bloqueada não entrega mais nada pela regra automática — o lote sai só das prateleiras livres, e quando elas não bastam
+a entrega é recusada sem mexer no estoque.
+
+| Antes | Agora |
+|---|---|
+| Lote com 2 em *A-01* e 2 em *B-01* (bloqueada): entregar 4 tirava 2 da bloqueada | Recusado antes de baixar; a requisição mostra 2 |
+| Entregar mais passava e entregar menos era recusado | O que passa da parte livre é sempre recusado; o que cabe sai |
+| Série numa prateleira bloqueada saía pela regra automática | Recusado quando as livres do lote não cobrem |
+
+**Roteiro de teste manual (≈5 min):**
+
+1. Como Administrador, **Configurações → Localizações**: tenha duas prateleiras livres, *A-01* e *B-01*.
+2. **Almoxarifado → Movimentações → Entrada** de um material com **Controle por lote**: 2 do lote *L1* em *A-01* e 2 do *L1* em *B-01*.
+3. **Requisições → Nova**: 4 do material; aprove; na **Fila de Separação**, separe as 4 sem escolher prateleira.
+4. **Configurações → Localizações**: bloqueie *B-01*.
+5. Abra a requisição. **Confira:** a entrega mostra **2**. Clique **Entregar**, digite 4 e confirme. **Confira:** *"⟨material⟩: Localização B-01 está
+   bloqueada"*; em **Movimentações**, nenhuma saída nova.
+6. Entregue 2. **Confira:** em **Movimentações**, uma saída de 2 do *L1*; em **Estoque**, *B-01* continua com 2.
+7. (C570) Separe outra requisição escolhendo a prateleira *A-01* (com *B-01* desbloqueada e mais saldo em *A-01*); bloqueie *A-01*. **Confira:** o
+   botão **Confirmar Entrega e Baixar Estoque** vem apagado com a frase da prateleira, e **Entregar** abre o item em *"Escolha de onde sai (a
+   prateleira da separação está bloqueada)"*.
+
+**O que a etapa não cobre:** a parte automática de outro item na mesma entrega não entra na conferência do item com série; a janela deixa marcar no
+mesmo item mais séries do lote do que há fora da bloqueada (recusa ao confirmar); a série que sai continua sendo a escolhida; material que aceita
+saldo negativo como antes — limitação **D (365)** do documento de novidades. Nenhum clique foi dado (**F (365)**).
 
 ## Etapa 364 — Reabrir a OS reserva de novo; a reserva de outro dono sobre lote bloqueado conta uma vez (ENTREGUE — 2026-12-14)
 
