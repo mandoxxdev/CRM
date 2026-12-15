@@ -1,0 +1,14 @@
+*Planejamento — pedido de cotação no Compras*
+_14/12/2026_
+
+*1. Pedido de cotação com nome e prazo*
+O comprador passa a abrir um pedido de cotação (por exemplo "Rolamentos do motor W22 — dezembro") com um prazo para receber os preços. Cada cotação recebida pode ser ligada a esse pedido, na criação ou depois. Um pedido com prazo vencido aparece marcado.
+Tempo estimado: *1h15*
+
+*2. Ver e comparar as cotações do mesmo pedido*
+Na aba Cotações, um filtro mostra só as cotações de um pedido. Um botão abre a comparação de preços com todas elas de uma vez, sem precisar marcar uma por uma.
+Tempo estimado: *1h15*
+
+*Total estimado: 2h30*
+_Item 28 do planejamento da semana. Versão simples: o sistema não convida nem envia nada ao fornecedor; o comprador continua a lançar as cotações que recebe._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
