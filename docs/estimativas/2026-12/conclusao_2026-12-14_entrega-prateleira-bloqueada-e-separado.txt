@@ -1,0 +1,9 @@
+*Concluído — entrega com prateleira bloqueada e peças já separadas*
+_14/12/2026_
+
+1. Entrega automática deixa de tirar peça de prateleira bloqueada — estimado 1h45 · realizado 30min
+2. "Sai de" escolhido à mão desconta o que outro item já separou — estimado 1h30 · realizado 30min
+3. Saída por número de série respeita as peças separadas em outras prateleiras — estimado 1h30 · realizado 30min
+
+*Total: estimado 4h45 · realizado 1h30*
+_Quando o lote está em parte numa prateleira bloqueada, a entrega tira as peças só das prateleiras liberadas e, se não houver o suficiente, recusa antes de baixar qualquer coisa. O botão de entrega com um clique já ficava apagado nesse caso; isso foi conferido de novo._
