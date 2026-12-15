@@ -1,0 +1,9 @@
+*Concluído — entrega com saldo sem lote e fila de separação*
+_15/12/2026_
+
+1. Entrega com saldo sem lote guardado para outra requisição recusa antes de baixar — estimado 1h30 · realizado 30min
+2. Número da janela com saldo sem lote — estimado 1h15 · realizado 30min
+3. Fila de separação com dois itens da mesma prateleira bloqueada — estimado 1h · realizado 30min
+
+*Total: estimado 3h45 · realizado 1h30*
+_Quando a entrega é recusada nesses casos, nenhuma peça sai do estoque. O número para entregar, no detalhe da requisição e na Fila de Separação, passa a ser o que a entrega aceita: onde antes aparecia 2 e só 1 saía, agora aparece 1._
