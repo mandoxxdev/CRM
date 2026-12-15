@@ -3300,13 +3300,16 @@ async function lotesAteABloqueada(db, materialId, saiuSimulado, parteQueFicaPorI
  * que a 283 confere); a fatia pelo lote sem guarda desconta no lote (chave "lote|null").
  */
 async function automaticoSemEnderecoNaFila(db, materialId, autos, tiradoPar0, saiuDaOrigemPorItem, parteQueFicaPorItem, requisicaoId,
-  { soOResto = false } = {}) {
+  { soOResto = false, restos = null } = {}) {
   const tiradoPar = new Map(tiradoPar0);
   for (const a of autos) {
     // eslint-disable-next-line no-await-in-loop
     const fila = await lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQueFicaPorItem, { requisicaoId, tiradoPar });
     const { fatias, resto } = dividirPorLotes(fila, a.q);
-    if (resto > Q.QTD_FOLGA || (!soOResto && fatias.some((f) => !f.localizacao_id))) return a;
+    // Etapa 370 (B1815): com `restos` (um Map), o resto de CADA automatico (o que os lotes nao cobrem) e anotado e a fila segue ate o fim
+    if (restos) {
+      if (resto > Q.QTD_FOLGA) restos.set(a, resto);
+    } else if (resto > Q.QTD_FOLGA || (!soOResto && fatias.some((f) => !f.localizacao_id))) return a;
     for (const f of fatias) {
       // Etapa 368 (`soOResto`): a fatia pelo lote sem guarda (sem endereco) desconta no saldo do lote (chave "lote|null"); o resto e o mesmo
       const k = `${Number(f.lote_id)}|${f.localizacao_id ? Number(f.localizacao_id) : null}`;
@@ -4788,8 +4791,13 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     // eslint-disable-next-line no-await-in-loop
     const glob = await dbGet(db, "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
     if (glob && glob.valor === '1') continue;
+    // Etapa 370 (D (368) 2, B1815; RN-370.01..06): com guarda sem lote que conta, o resto sem lote de cada automatico passa pela conta da
+    // 207 (`fatiasSemLoteParaOAutomatico`) com o que os pedacos com origem sem lote (e a '2p' simulada, e os restos anteriores) tiram de cada
+    // endereco: null = a baixa vai ao motor sem endereco e a padrao recusa; fatias = sai por prateleira (origem estrita), nao chega a padrao.
+    // Antes, qualquer guarda sem lote tirava o material da conferencia, mesmo quando a baixa nao chegava a ela (recusa com o "Sai de" baixado).
     // eslint-disable-next-line no-await-in-loop
-    if ((await guardaSemLotePorEndereco(db, mid, saiuSimuladoDoLote, parteQueFicaPorItem(), requisicaoId)).size) continue;
+    const comGuardaSemLote = (await guardaSemLotePorEndereco(db, mid, saiuSimuladoDoLote, parteQueFicaPorItem(), requisicaoId)).size > 0;
+    const restoDe = comGuardaSemLote ? new Map() : null; // automatico -> o que os lotes nao cobrem (so com guarda sem lote)
     // eslint-disable-next-line no-await-in-loop
     const fila = await lotesParaOAutomatico(db, mid, saiuSimuladoDoLote, parteQueFicaPorItem(), { requisicaoId });
     let semResto = null;
@@ -4806,8 +4814,12 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
       if (d2p) for (const q of d2p.doisPLote.values()) cap -= q;
       let pedido = 0;
       for (const a of autos) {
+        if (restoDe) { // Etapa 370: o resto de cada um (os lotes cedem ate o que sobra da soma)
+          const r = Q.qtd(a.q - Math.max(0, cap - pedido));
+          if (r > Q.QTD_FOLGA) restoDe.set(a, r);
+        }
         pedido += a.q;
-        if (pedido > cap + Q.QTD_FOLGA) { semResto = a; break; }
+        if (!restoDe && pedido > cap + Q.QTD_FOLGA) { semResto = a; break; }
       }
     } else {
       // com guarda num lote: a fila seguida pedaco a pedaco (`automaticoSemEnderecoNaFila`, so o resto), quando todo pedaco com origem e par
@@ -4827,7 +4839,30 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
       }
       // eslint-disable-next-line no-await-in-loop
       if (exata) semResto = await automaticoSemEnderecoNaFila(db, mid, autos, tiradoPar, saiuSimuladoDoLote, parteQueFicaPorItem(), requisicaoId,
-        { soOResto: true });
+        { soOResto: true, restos: restoDe });
+      else if (restoDe) continue; // a fila nao e exata: como antes (sem conferencia)
+    }
+    if (restoDe && restoDe.size) {
+      // Etapa 370: o que sai antes de cada linha sem lote — os pedacos com origem sem lote (endereco sem lote) e a '2p' simulada (sem lote)
+      let tiradoAte = new Map();
+      for (const p of planos) {
+        if (Number(p.item.material_id) !== mid) continue;
+        const og = origemPorItem.get(p.item.id);
+        const q = p.pedacos.filter((pd) => pd.comOrigem && pd.quantidade > Q.QTD_FOLGA).reduce((s, pd) => s + pd.quantidade, 0);
+        if (q <= Q.QTD_FOLGA || !og || !og.origemId || og.loteId) continue;
+        tiradoAte.set(Number(og.origemId), Q.qtd((tiradoAte.get(Number(og.origemId)) || 0) + q));
+      }
+      const d2p = doisP.get(mid);
+      if (d2p) for (const [loc, q] of d2p.doisPLoc) tiradoAte.set(Number(loc), Q.qtd((tiradoAte.get(Number(loc)) || 0) + q));
+      for (const a of autos) {
+        const r = restoDe.get(a);
+        if (!r) continue;
+        // eslint-disable-next-line no-await-in-loop
+        const fs = await fatiasSemLoteParaOAutomatico(db, mid, r, saiuDaOrigemPorItem(), parteQueFicaPorItem(), tiradoAte, requisicaoId);
+        if (!fs) { semResto = a; break; }
+        tiradoAte = new Map(tiradoAte);
+        for (const f of fs) tiradoAte.set(Number(f.localizacao_id), Q.qtd((tiradoAte.get(Number(f.localizacao_id)) || 0) + f.quantidade));
+      }
     }
     if (semResto && !recusasPendentes.has(semResto.pd)) {
       recusasPendentes.set(semResto.pd, `${semResto.plano.item.material_nome}: ${padraoRecusa.message}`);
