@@ -13,7 +13,7 @@
  * tabela de linhas), com `data-testid` prefixados `cotacao-` e SEM `min="0"` nas linhas (F4 da 40).
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { FiArrowLeft, FiPlus, FiSave, FiSearch, FiTrash2 } from 'react-icons/fi';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
@@ -25,6 +25,8 @@ import { useUltimosPrecos, UltimoPreco } from './ultimoPreco';
 import {
   fornecedorInativo, fornecedoresParaEscolha, rotuloDoFornecedor, AVISO_FORNECEDOR_INATIVO_COTACAO,
 } from './fornecedoresParaEscolha';
+// Etapa 367 (RN-367.06): o pedido de cotacao da cotacao.
+import { pedidoDaBusca, urlDaAbaDoPedido, rotuloDoPedidoDeCotacao, hojeLocalISO } from './regrasDoPedidoDeCotacao';
 import '../Compras.css';
 
 // O vocabulario de `STATUS_COTACAO` do servidor, na mesma ordem; rotulos iguais aos do filtro da aba.
@@ -63,6 +65,11 @@ const CotacaoForm = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const edicao = Boolean(id);
+  const { search } = useLocation();
+  // Etapa 367 (RN-367.06): '' = nenhum. Na criacao, `?pedido_cotacao=N` (o "Nova Cotacao" da aba filtrada) pre-escolhe o pedido —
+  // so se ele existir na lista (pedido apagado na URL nao entra no formulario para so recusar no Salvar).
+  const [pedidoCotacaoId, setPedidoCotacaoId] = useState('');
+  const [pedidosCotacao, setPedidosCotacao] = useState([]);
   const [fornecedores, setFornecedores] = useState([]);
   const [numero, setNumero] = useState('');
   const [fornecedorId, setFornecedorId] = useState('');
@@ -102,6 +109,21 @@ const CotacaoForm = () => {
   }, []);
 
   useEffect(() => {
+    let vivo = true;
+    api.get('/compras/pedidos-cotacao')
+      .then((res) => {
+        if (!vivo) return;
+        const lista = Array.isArray(res.data) ? res.data : [];
+        setPedidosCotacao(lista);
+        const daUrl = edicao ? null : pedidoDaBusca(search);
+        if (daUrl && lista.some((p) => p.id === daUrl)) setPedidoCotacaoId(String(daUrl));
+      })
+      .catch(() => { if (vivo) setPedidosCotacao([]); }); // quieta: sem a lista, a cotacao continua sem pedido de cotacao
+    return () => { vivo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
     if (!edicao) return undefined;
     let vivo = true;
     api.get(`/compras/cotacoes/${id}`)
@@ -118,6 +140,7 @@ const CotacaoForm = () => {
         setValorTotal(c.valor_total == null ? '' : String(arredondar2(c.valor_total)));
         setStatus(c.status || 'em_analise');
         setObservacoes(c.observacoes || '');
+        setPedidoCotacaoId(c.pedido_cotacao_id == null ? '' : String(c.pedido_cotacao_id));
         // F5: `pedido_id` preenchido = ja virou pedido (RN-F10); a tela trava e aponta para ele.
         setConvertida(c.pedido_id != null);
         setPedidoGerado({ id: c.pedido_id ?? null, numero: c.pedido_numero || '' });
@@ -190,6 +213,8 @@ const CotacaoForm = () => {
       validade,
       status,
       observacoes,
+      // Etapa 367 (RN-367.06): a chave viaja sempre — null desliga.
+      pedido_cotacao_id: pedidoCotacaoId ? Number(pedidoCotacaoId) : null,
       itens: itens.map((it) => ({
         material_id: Number(it.material_id),
         quantidade: Number(it.quantidade),
@@ -204,7 +229,7 @@ const CotacaoForm = () => {
       if (edicao) await api.put(`/compras/cotacoes/${id}`, payload);
       else await api.post('/compras/cotacoes', payload);
       toast.success('Cotação salva');
-      navigate('/compras/cotacoes');
+      navigate(urlDaAbaDoPedido(pedidoCotacaoId ? Number(pedidoCotacaoId) : null)); // Etapa 367: volta para a aba filtrada pelo pedido
     } catch (err) {
       setErro(mensagemDeErro(err, 'Não foi possível salvar a cotação.'));
     } finally {
@@ -301,6 +326,13 @@ const CotacaoForm = () => {
             <label style={coluna}>Status
               <select data-testid="cotacao-status" value={status} onChange={(ev) => setStatus(ev.target.value)} disabled={convertida} className="filter-select">
                 {STATUS_COTACAO.map((s) => <option key={s.valor} value={s.valor}>{s.label}</option>)}
+              </select>
+            </label>
+            {/* Etapa 367 (RN-367.06): o pedido de cotacao que agrupa esta cotacao (Compras → Cotações → Pedidos de cotação). */}
+            <label style={coluna}>Pedido de cotação
+              <select data-testid="cotacao-pedido-cotacao" value={pedidoCotacaoId} onChange={(ev) => setPedidoCotacaoId(ev.target.value)} disabled={convertida} className="filter-select">
+                <option value="">Nenhum</option>
+                {pedidosCotacao.map((p) => <option key={p.id} value={String(p.id)}>{rotuloDoPedidoDeCotacao(p, hojeLocalISO())}</option>)}
               </select>
             </label>
           </div>

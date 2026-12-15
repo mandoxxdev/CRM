@@ -14,6 +14,11 @@ import { formatarDataDoBanco } from '../utils/dataLocal';
 import { baixarDocumentoPedido } from '../utils/baixarDocumentoPedido';
 import { SkeletonTable } from './SkeletonLoader';
 import { MIN_COMPARAR, MAX_COMPARAR, urlDaComparacao } from './compras/comparacaoDeCotacoes';
+// Etapa 367 (RN-367.05 a 08): o filtro por pedido de cotacao (na URL), o vencido e os ids da comparacao do pedido.
+import {
+  pedidoDaBusca, urlDaAbaDoPedido, rotuloDoPedidoDeCotacao, hojeLocalISO, idsParaComparar,
+  LITERAL_POUCAS_PARA_COMPARAR, LITERAL_COMPARAR_DO_PEDIDO,
+} from './compras/regrasDoPedidoDeCotacao';
 import './Compras.css';
 import './Loading.css';
 
@@ -57,6 +62,11 @@ const Compras = () => {
   const [fornecedores, setFornecedores] = useState([]);
   const [pedidos, setPedidos] = useState([]);
   const [cotacoes, setCotacoes] = useState([]);
+  // Etapa 367 (RN-367.07): os pedidos de cotacao (select do filtro) e o escolhido, que vive na URL (`?pedido_cotacao=N`) para a tela
+  // Pedidos de cotacao e o formulario da cotacao voltarem para a aba ja filtrada. Lixo na URL = sem filtro (nunca o 400 do servidor).
+  const [pedidosCotacao, setPedidosCotacao] = useState([]);
+  const pedidoCotacaoFiltro = activeSection === 'cotacoes' ? pedidoDaBusca(location.search) : null;
+  const [comparandoDoPedido, setComparandoDoPedido] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
@@ -101,7 +111,7 @@ const Compras = () => {
 
   useEffect(() => {
     loadData();
-  }, [activeSection, search, filterStatus, soAtrasados]);
+  }, [activeSection, search, filterStatus, soAtrasados, pedidoCotacaoFiltro]);
 
   const loadData = async () => {
     setLoading(true);
@@ -125,10 +135,20 @@ const Compras = () => {
           setPedidos(pedidosRes.data || []);
           break;
         case 'cotacoes':
+          // Etapa 367: a chave `pedido_cotacao_id` so viaja com um pedido escolhido (mesma ideia do `atrasados` da aba Pedidos).
           const cotacoesRes = await api.get('/compras/cotacoes', {
-            params: { search, status: statusValido }
+            params: pedidoCotacaoFiltro
+              ? { search, status: statusValido, pedido_cotacao_id: pedidoCotacaoFiltro }
+              : { search, status: statusValido }
           });
           setCotacoes(cotacoesRes.data || []);
+          // A lista do select falha QUIETA: sem ela a aba continua funcionando (so sem o filtro).
+          try {
+            const pcRes = await api.get('/compras/pedidos-cotacao');
+            setPedidosCotacao(Array.isArray(pcRes.data) ? pcRes.data : []);
+          } catch (e) {
+            setPedidosCotacao([]);
+          }
           break;
       }
     } catch (error) {
@@ -380,7 +400,9 @@ const Compras = () => {
             'Validade': formatDate(c.validade),
             // Etapa 41 (RN-F14): o numero do pedido gerado, NO FIM — as 6 colunas acima ficam
             // identicas para quem ja tem planilha montada em cima do export.
-            'Pedido': c.pedido_numero || ''
+            'Pedido': c.pedido_numero || '',
+            // Etapa 367: o pedido de cotacao, tambem no fim.
+            'Pedido de cotação': c.pedido_cotacao_nome || ''
           }));
           nomeArquivo = 'cotacoes';
           break;
@@ -600,6 +622,7 @@ const Compras = () => {
               <th aria-label="Comparar"></th>
               <th>Número</th>
               <th>Fornecedor</th>
+              <th>Pedido de cotação</th>
               <th>Valor Total</th>
               <th>Data</th>
               <th>Validade</th>
@@ -611,7 +634,7 @@ const Compras = () => {
           <tbody>
             {cotacoes.length === 0 ? (
               <tr>
-                <td colSpan="9" className="no-data">Nenhuma cotação encontrada</td>
+                <td colSpan="10" className="no-data">Nenhuma cotação encontrada</td>
               </tr>
             ) : (
               cotacoes.map(cotacao => (
@@ -628,6 +651,7 @@ const Compras = () => {
                   </td>
                   <td><strong>{cotacao.numero || `#${cotacao.id}`}</strong></td>
                   <td>{cotacao.fornecedor_nome || '-'}</td>
+                  <td data-testid={`pedido-cotacao-da-${cotacao.id}`}>{cotacao.pedido_cotacao_nome || '-'}</td>
                   <td><strong>{formatCurrency(cotacao.valor_total)}</strong></td>
                   <td>{formatDate(cotacao.data_cotacao)}</td>
                   <td>{formatDate(cotacao.validade)}</td>
@@ -693,6 +717,24 @@ const Compras = () => {
     </div>
   );
 
+  // Etapa 367 (RN-367.08): TODAS as cotacoes do pedido, relidas sem a busca e o status da tela (o filtro "Rejeitado" nao pode esconder
+  // cotacao da comparacao). Mais de 6 -> as 6 mais recentes e o aviso (B150 (5)); menos de 2 -> a literal, sem navegar.
+  const compararDoPedido = async () => {
+    if (!pedidoCotacaoFiltro || comparandoDoPedido) return;
+    setComparandoDoPedido(true);
+    try {
+      const r = await api.get('/compras/cotacoes', { params: { pedido_cotacao_id: pedidoCotacaoFiltro } });
+      const { ids, erro, aviso } = idsParaComparar(r.data);
+      if (erro) { toast.error(erro); return; }
+      if (aviso) toast.info(aviso);
+      navigate(urlDaComparacao(ids));
+    } catch (e) {
+      toast.error((e && e.response && e.response.data && e.response.data.error) || 'Não foi possível carregar as cotações do pedido.');
+    } finally {
+      setComparandoDoPedido(false);
+    }
+  };
+
   const getNewItemPath = () => {
     switch (activeSection) {
       case 'fornecedores':
@@ -700,7 +742,8 @@ const Compras = () => {
       case 'pedidos':
         return '/compras/pedidos/novo';
       case 'cotacoes':
-        return '/compras/cotacoes/nova';
+        // Etapa 367: com um pedido de cotacao no filtro, a cotacao nova ja nasce ligada a ele.
+        return pedidoCotacaoFiltro ? `/compras/cotacoes/nova?pedido_cotacao=${pedidoCotacaoFiltro}` : '/compras/cotacoes/nova';
       default:
         return '#';
     }
@@ -761,6 +804,38 @@ const Compras = () => {
             />
             Só atrasados
           </label>
+        )}
+        {/* Etapa 367 (RN-367.07 e 08): o filtro por pedido de cotacao, a tela dos pedidos e o comparar de todas as do pedido. */}
+        {activeSection === 'cotacoes' && (
+          <>
+            <select
+              data-testid="filtro-pedido-cotacao"
+              aria-label="Pedido de cotação"
+              className="filter-select"
+              value={pedidoCotacaoFiltro ? String(pedidoCotacaoFiltro) : ''}
+              onChange={(e) => navigate(urlDaAbaDoPedido(e.target.value ? Number(e.target.value) : null))}
+            >
+              <option value="">Todos os pedidos de cotação</option>
+              {pedidosCotacao.map((p) => <option key={p.id} value={String(p.id)}>{rotuloDoPedidoDeCotacao(p, hojeLocalISO())}</option>)}
+            </select>
+            {pedidoCotacaoFiltro && (() => {
+              const escolhido = pedidosCotacao.find((p) => p.id === pedidoCotacaoFiltro);
+              const poucas = !escolhido || (escolhido.qtd_cotacoes || 0) < MIN_COMPARAR;
+              return (
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  data-testid="btn-comparar-do-pedido"
+                  disabled={poucas || comparandoDoPedido}
+                  title={poucas ? LITERAL_POUCAS_PARA_COMPARAR : undefined}
+                  onClick={compararDoPedido}
+                >
+                  {LITERAL_COMPARAR_DO_PEDIDO}
+                </button>
+              );
+            })()}
+            <Link to="/compras/cotacoes/pedidos" className="btn-secondary" data-testid="link-pedidos-de-cotacao">Pedidos de cotação</Link>
+          </>
         )}
         {/* Etapa 304 (RN-304.01): so na aba Cotacoes — comparar as marcadas, de 2 a 6. */}
         {activeSection === 'cotacoes' && (

@@ -297,6 +297,7 @@ test('(e) RN-E13 edicao: GET /:id preenche e o PUT manda o cabecalho inteiro', a
   // `itens: []` viaja junto — 8 chaves. Com itens, o (j)/(m) provam que `valor_total` NAO vai.
   expect(api.put.mock.calls[0]).toEqual(['/compras/cotacoes/760', {
     numero: 'COT-2026-760', fornecedor_id: 312, valor_total: 1500.5, data_cotacao: '2026-09-10', validade: '2026-10-10', status: 'aprovado', observacoes: 'frete incluso',
+    pedido_cotacao_id: null, // Etapa 367: a chave viaja sempre (null = sem pedido de cotacao) — 9 chaves
     itens: [],
   }]);
   expect(toast.success).toHaveBeenCalledWith('Cotação salva');
@@ -581,4 +582,49 @@ describe('Etapa 303 — fornecedor inativo na cotacao', () => {
     expect(api.put.mock.calls[0][0]).toBe('/compras/cotacoes/780');
     expect(api.put.mock.calls[0][1].fornecedor_id).toBe(377);
   });
+});
+
+// Etapa 367 (RN-367.06) — o pedido de cotacao no formulario: a lista vem de `GET /compras/pedidos-cotacao`, a criacao pre-escolhe o da
+// URL (so se existir), o payload leva `pedido_cotacao_id` e o Salvar volta para a aba filtrada pelo pedido.
+describe('Etapa 367 — pedido de cotacao no formulario', () => {
+  const PEDIDOS = [{ id: 41, nome: 'Rolamentos W22', prazo: null, qtd_cotacoes: 0 }, { id: 42, nome: 'Correias', prazo: null, qtd_cotacoes: 1 }];
+  beforeEach(() => {
+    const anterior = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => {
+      if (url === '/compras/pedidos-cotacao') return Promise.resolve({ data: PEDIDOS });
+      if (url === '/compras/cotacoes/760') return Promise.resolve({ data: { ...COTACAO_760, pedido_cotacao_id: 42, pedido_cotacao_nome: 'Correias' } });
+      return anterior(url, cfg);
+    });
+  });
+  const select = () => porTestId('cotacao-pedido-cotacao');
+
+  test('(367a) criacao com ?pedido_cotacao=41: pre-escolhido; o POST leva 41 e volta para a aba filtrada', async () => {
+    await renderizarEm('/compras/cotacoes/nova?pedido_cotacao=41');
+    expect([...select().options].map((o) => o.textContent)).toEqual(['Nenhum', 'Rolamentos W22', 'Correias']);
+    expect(select().value).toBe('41');
+    digitar(porTestId('cotacao-numero'), 'COT-367-1');
+    await selecionar(porTestId('cotacao-fornecedor'), '312');
+    await submeter();
+    expect(api.post).toHaveBeenCalledTimes(1);
+    expect(api.post.mock.calls[0][1].pedido_cotacao_id).toBe(41);
+    await esperarEfeitos();
+    expect(porTestId('filtro-pedido-cotacao').value).toBe('41'); // a aba, filtrada pelo pedido da cotacao salva
+  }, 10000);
+
+  test('(367b) ?pedido_cotacao de pedido que nao existe nao e pre-escolhido (Nenhum -> null no POST)', async () => {
+    await renderizarEm('/compras/cotacoes/nova?pedido_cotacao=999');
+    expect(select().value).toBe('');
+    digitar(porTestId('cotacao-numero'), 'COT-367-2');
+    await selecionar(porTestId('cotacao-fornecedor'), '312');
+    await submeter();
+    expect(api.post.mock.calls[0][1].pedido_cotacao_id).toBeNull();
+  }, 10000);
+
+  test('(367c) edicao carrega o pedido gravado; trocar para Nenhum manda null no PUT', async () => {
+    await renderizarEm('/compras/cotacoes/editar/760');
+    expect(select().value).toBe('42');
+    await selecionar(select(), '');
+    await submeter();
+    expect(api.put.mock.calls[0][1].pedido_cotacao_id).toBeNull();
+  }, 10000);
 });

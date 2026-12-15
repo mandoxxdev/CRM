@@ -44,6 +44,8 @@ jest.mock('../routes/lazyModules', () => {
     PedidoCompraForm: require('./compras/PedidoCompraForm').default,
     // Etapa 304: a tela de comparacao vem REAL — o (304d) entra pela aba e confere a tela montada pela rota.
     CompararCotacoes: require('./compras/CompararCotacoes').default,
+    // Etapa 367: a tela dos pedidos de cotacao vem REAL — o (367g) entra pelo botao da aba e confere a rota do App.js.
+    PedidosDeCotacao: require('./compras/PedidosDeCotacao').default,
     Layout: () => ReactMock.createElement(Outlet),
   };
   const vazios = {};
@@ -445,9 +447,9 @@ test('(j) RN-F14 coluna Pedido: "-" sem pedido, link PC- com pedido; botao Gerar
   await renderizarEm('/compras/cotacoes');
 
   expect([...container.querySelectorAll('thead th')].map((th) => th.textContent))
-    .toEqual(['', 'Número', 'Fornecedor', 'Valor Total', 'Data', 'Validade', 'Status', 'Pedido', 'Ações']); // Etapa 304: a 1a coluna e a caixa de comparar
-  expect(celulasDaLinha(0)[7].textContent).toBe('-');
-  const link = celulasDaLinha(1)[7].querySelector('a');
+    .toEqual(['', 'Número', 'Fornecedor', 'Pedido de cotação', 'Valor Total', 'Data', 'Validade', 'Status', 'Pedido', 'Ações']); // Etapa 304: a 1a coluna e a caixa de comparar; Etapa 367: 'Pedido de cotação' depois do fornecedor (os indices abaixo andaram 1)
+  expect(celulasDaLinha(0)[8].textContent).toBe('-');
+  const link = celulasDaLinha(1)[8].querySelector('a');
   expect(link.textContent).toBe('PC-2026-650');
   expect(link.getAttribute('href')).toBe('/compras/pedidos/editar/650');
   expect(container.querySelector('[data-testid="gerar-pedido-770"]')).not.toBeNull();
@@ -497,7 +499,7 @@ test('(l) RN-F14 409 do servidor -> toast.error com a literal, sem navegar; expo
   expect(arquivo).toBe('cotacoes');
   expect(linhas).toHaveLength(3);
   // ORDEM congelada: as 6 colunas da aba continuam identicas e `Pedido` entra NO FIM.
-  expect(Object.keys(linhas[0])).toEqual(['Número', 'Fornecedor', 'Valor', 'Status', 'Data', 'Validade', 'Pedido']);
+  expect(Object.keys(linhas[0])).toEqual(['Número', 'Fornecedor', 'Valor', 'Status', 'Data', 'Validade', 'Pedido', 'Pedido de cotação']); // Etapa 367: no fim
   expect(linhas[1].Pedido).toBe('PC-2026-650');
   expect(linhas[0].Pedido).toBe(''); // sem pedido: '' e nao null/'-' (mesma razao do (i))
 }, 10000);
@@ -564,9 +566,9 @@ describe('Etapa 281 — lixeira da cotacao', () => {
     expect(container.querySelector('[data-testid="excluir-cotacao-772"]')).not.toBeNull(); // rejeitada, sem pedido
     expect(container.querySelector('[data-testid="excluir-cotacao-773"]')).not.toBeNull(); // cancelada, sem pedido
     // Nenhuma lixeira "solta" sem testid na linha da convertida (o seletor acima nao pode ser cego).
-    expect(celulasDaLinha(1)[8].querySelectorAll('button.btn-danger')).toHaveLength(0);
-    expect(celulasDaLinha(1)[8].querySelector('a[title="Editar"]').getAttribute('href')).toBe('/compras/cotacoes/editar/771');
-    expect(celulasDaLinha(0)[8].querySelectorAll('button.btn-danger')).toHaveLength(1);
+    expect(celulasDaLinha(1)[9].querySelectorAll('button.btn-danger')).toHaveLength(0);
+    expect(celulasDaLinha(1)[9].querySelector('a[title="Editar"]').getAttribute('href')).toBe('/compras/cotacoes/editar/771');
+    expect(celulasDaLinha(0)[9].querySelectorAll('button.btn-danger')).toHaveLength(1);
   }, 10000);
 
   test('(281b) RN-281.02 a lixeira que aparece confirma, faz DELETE na URL da cotacao e mostra a literal do servidor no erro', async () => {
@@ -908,4 +910,128 @@ describe('Etapa 304 — comparar cotacoes na aba', () => {
     expect(container.querySelector('input[data-testid^="comparar-cotacao-"]')).toBeNull();
     expect(container.querySelector('[data-testid="filtro-status"]')).not.toBeNull();
   }, 10000);
+});
+
+// Etapa 367 (RN-367.05, 07 e 08; B150) — o pedido de cotacao na aba Cotacoes: filtro (na URL), coluna, "Comparar as cotacoes deste
+// pedido" (todas, relidas sem busca e status; mais de 6 -> as 6 mais recentes e o aviso) e o botao para a tela dos pedidos.
+describe('Etapa 367 — pedido de cotacao na aba Cotacoes', () => {
+  const dia = (delta) => {
+    const d = new Date(); d.setDate(d.getDate() + delta);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const PEDIDOS = () => [
+    { id: 31, nome: 'Rolamentos W22', prazo: dia(-1), observacao: null, qtd_cotacoes: 8 },
+    { id: 32, nome: 'Correias', prazo: dia(0), observacao: null, qtd_cotacoes: 1 },
+  ];
+  const oito = Array.from({ length: 8 }, (_, i) => ({
+    id: 9100 + i, numero: `COT-91${i}`, fornecedor_nome: `Forn ${i}`, valor_total: 1, data_cotacao: '2026-12-10', validade: null,
+    status: i === 0 ? 'rejeitado' : 'em_analise', pedido_id: null, pedido_numero: null, pedido_cotacao_id: 31, pedido_cotacao_nome: 'Rolamentos W22',
+  }));
+  let chamadasCotacoes;
+  beforeEach(() => {
+    chamadasCotacoes = [];
+    api.get.mockImplementation((url, cfg) => {
+      if (url === '/compras/pedidos-cotacao') return Promise.resolve({ data: PEDIDOS() });
+      if (url === '/compras/cotacoes') {
+        const params = (cfg && cfg.params) || {};
+        chamadasCotacoes.push(params);
+        const st = params.status;
+        return Promise.resolve({ data: oito.filter((c) => (!params.pedido_cotacao_id || c.pedido_cotacao_id === params.pedido_cotacao_id) && (!st || c.status === st)) });
+      }
+      const m = /^\/compras\/cotacoes\/(\d+)$/.exec(url);
+      if (m) return Promise.resolve({ data: { ...oito.find((c) => c.id === Number(m[1])), itens: [] } });
+      if (url === '/compras/fornecedores' || url === '/compras/pedidos') return Promise.resolve({ data: [] });
+      return Promise.reject(new Error(`URL inesperada no teste: ${url}`));
+    });
+  });
+  const filtro = () => container.querySelector('[data-testid="filtro-pedido-cotacao"]');
+  const botaoDoPedido = () => container.querySelector('[data-testid="btn-comparar-do-pedido"]');
+  async function escolher(select, valor) {
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+    await act(async () => { setter.call(select, valor); select.dispatchEvent(new Event('change', { bubbles: true })); });
+    await esperarEfeitos();
+    await esperarEfeitos(); // a aba le duas portas (cotacoes e pedidos de cotacao) antes de sair do "carregando"
+  }
+
+  test('(367a) RN-367.05/07 o select lista os pedidos (o vencido marcado, o do dia nao); escolher filtra pela URL e manda pedido_cotacao_id', async () => {
+    await renderizarEm('/compras/cotacoes');
+    expect([...filtro().options].map((o) => o.textContent))
+      .toEqual(['Todos os pedidos de cotação', 'Rolamentos W22 — prazo vencido', 'Correias']);
+    expect('pedido_cotacao_id' in chamadasCotacoes[chamadasCotacoes.length - 1]).toBe(false);
+    expect(botaoDoPedido()).toBeNull();
+    await escolher(filtro(), '31');
+    expect(chamadasCotacoes[chamadasCotacoes.length - 1]).toEqual({ search: '', status: '', pedido_cotacao_id: 31 });
+    expect(filtro().value).toBe('31');
+    expect(container.querySelector('[data-testid="pedido-cotacao-da-9101"]').textContent).toBe('Rolamentos W22');
+    // "Nova Cotação" leva o pedido para o formulario
+    expect(container.querySelector('a.btn-premium').getAttribute('href')).toBe('/compras/cotacoes/nova?pedido_cotacao=31');
+    await escolher(filtro(), '');
+    expect('pedido_cotacao_id' in chamadasCotacoes[chamadasCotacoes.length - 1]).toBe(false);
+  }, 20000);
+
+  test('(367b) RN-367.07 lixo na URL e sem filtro (nunca vai ao servidor)', async () => {
+    await renderizarEm('/compras/cotacoes?pedido_cotacao=abc');
+    expect(chamadasCotacoes.length).toBeGreaterThan(0);
+    expect(chamadasCotacoes.every((p) => !('pedido_cotacao_id' in p))).toBe(true);
+    expect(filtro().value).toBe('');
+  }, 10000);
+
+  test('(367c) RN-367.08 pedido com 1 cotacao: botao desabilitado com o title', async () => {
+    await renderizarEm('/compras/cotacoes?pedido_cotacao=32');
+    expect(botaoDoPedido().textContent).toBe('Comparar as cotações deste pedido');
+    expect(botaoDoPedido().disabled).toBe(true);
+    expect(botaoDoPedido().getAttribute('title')).toBe('O pedido precisa de pelo menos 2 cotações para comparar');
+  }, 10000);
+
+  test('(367d) RN-367.08 integracao: com 8 (uma rejeitada e o filtro de status ligado) abre a comparacao REAL com as 6 primeiras e avisa', async () => {
+    await renderizarEm('/compras/cotacoes?pedido_cotacao=31');
+    await escolher(container.querySelector('[data-testid="filtro-status"]'), 'em_analise');
+    expect(botaoDoPedido().disabled).toBe(false);
+    expect(botaoDoPedido().getAttribute('title')).toBeNull();
+    await clicar(botaoDoPedido());
+    await esperarEfeitos();
+    expect(chamadasCotacoes[chamadasCotacoes.length - 1]).toEqual({ pedido_cotacao_id: 31 }); // relida SEM busca e status
+    expect(toast.info).toHaveBeenCalledWith('O pedido tem 8 cotações; a comparação abriu as 6 mais recentes. '
+      + 'Para escolher outras, marque-as na lista e use "Comparar cotações".');
+    expect(container.querySelector('[data-testid="comparar-cotacoes"]')).not.toBeNull();
+    expect([...container.querySelectorAll('thead th')].map((th) => th.getAttribute('data-testid')))
+      .toEqual([null, 'coluna-9100', 'coluna-9101', 'coluna-9102', 'coluna-9103', 'coluna-9104', 'coluna-9105']);
+  }, 20000);
+
+  test('(367e) RN-367.08 a releitura volta com 1 (lista de pedidos velha): toast com a literal, sem navegar', async () => {
+    await renderizarEm('/compras/cotacoes?pedido_cotacao=31');
+    oito.splice(1); // sobra so a 9100
+    try {
+      await clicar(botaoDoPedido());
+      await esperarEfeitos();
+      expect(toast.error).toHaveBeenCalledWith('O pedido precisa de pelo menos 2 cotações para comparar');
+      expect(container.querySelector('[data-testid="comparar-cotacoes"]')).toBeNull();
+      expect(filtro()).not.toBeNull();
+    } finally {
+      for (let i = 1; i < 8; i += 1) {
+        oito.push({ ...oito[0], id: 9100 + i, numero: `COT-91${i}`, fornecedor_nome: `Forn ${i}`, status: 'em_analise' });
+      }
+    }
+  }, 20000);
+
+  test('(367f) a lista de pedidos falha quieta: a aba carrega, sem toast de erro', async () => {
+    const anterior = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => (url === '/compras/pedidos-cotacao' ? Promise.reject(new Error('caiu')) : anterior(url, cfg)));
+    await renderizarEm('/compras/cotacoes');
+    expect(toast.error).not.toHaveBeenCalled();
+    expect([...filtro().options].map((o) => o.textContent)).toEqual(['Todos os pedidos de cotação']);
+    expect(container.querySelector('[data-testid="comparar-cotacao-9100"]')).not.toBeNull();
+  }, 10000);
+
+  test('(367g) RN-367.01 o botao "Pedidos de cotação" abre a tela pela rota do App.js, com o selo do vencido', async () => {
+    await renderizarEm('/compras/cotacoes');
+    const link = container.querySelector('[data-testid="link-pedidos-de-cotacao"]');
+    expect(link.getAttribute('href')).toBe('/compras/cotacoes/pedidos');
+    await clicar(link);
+    await esperarEfeitos();
+    expect(container.querySelector('h1').textContent).toBe('Pedidos de cotação');
+    expect(container.querySelector('[data-testid="prazo-vencido-31"]').textContent).toBe('Prazo vencido');
+    expect(container.querySelector('[data-testid="prazo-vencido-32"]')).toBeNull();
+    expect(container.querySelector('[data-testid="ver-cotacoes-31"]').getAttribute('href')).toBe('/compras/cotacoes?pedido_cotacao=31');
+  }, 20000);
 });
