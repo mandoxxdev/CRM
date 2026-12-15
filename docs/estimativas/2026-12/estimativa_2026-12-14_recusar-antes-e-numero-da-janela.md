@@ -14,3 +14,4 @@ Medir: `horas.js --desde 2026-12-14 --ate 2026-12-19 --autor "Andre Melo" --grup
 
 Fechamento (14/12/2026): Etapas 368 e 369 mediram 0,7 h juntas (0,6 + 0,1), rateadas pela estimativa; cada item ficou no minimo de 30 min. Realizado: 2h de 6h estimadas. Item 3: a divisao da saida em duas (D (283) 1, D (288) 3) nao se reproduziu e ficou registrada; o caso da separacao em prateleira bloqueada (D (285) 1) foi corrigido.
 Verificacao depois das etapas (15/12/2026): test:api 783/785 (as 2 de Propostas que ja existiam), test:almoxarifado 44/44. Jest da tela e build NAO rodaram: o processo foi parado por falta de memoria na maquina; ficam pendentes.
+Verificacao completada (15/12/2026): Jest da tela 325/325 suites, 4040/4040 testes; build "Compiled successfully".
