@@ -5,7 +5,7 @@
  *  (b) dois itens do mesmo material separados da prateleira bloqueada (D (369) 5, B1817) — a Fila contava a parte de cada um como saindo
  *      de la; agora a parte disputa os lotes (o automatico), como na entrega.
  *
- * Cobre: RN-371.01 a RN-371.06.
+ * Cobre: RN-371.01 a RN-371.09.
  * Plano: docs/superpowers/plans/2026-12-15-almoxarifado-etapa371-numero-com-saldo-sem-lote-e-fila.md
  * Executar: cd server && node tests/api/entregaNumeroComSaldoSemLote371.api.test.js
  */
@@ -186,6 +186,51 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     await comBloqueio([PX], async () => {
       assert.deepStrictEqual((await numeros(x.R)).fila, [1, 1]);
       await ok(entregar(x.R, x.ids.map((id) => pelaJanela(id, 1))));
+    });
+  });
+
+  // ── Fase 5 (revisao, reproduzido): itens de 2 — cada um segura parte da caixa no automatico (`parte - troca`) e o L1 sai da fila ──────────
+  await test('[RN-371.07] (Fase 5) dois itens de 2 separados de (X, L1), L1 X 4, L2 A 1, X bloqueada: a Fila mostra 1 e 0 (antes: 1 e 1) e os dois juntos recusam', async () => {
+    const m = await montar([], [[PX, 4, 'L1'], [PA, 1, 'L2']]);
+    const L1 = await loteId(m, 'L1');
+    const { R, ids } = await reqDireta([[m, 2], [m, 2]]);
+    await separar(R, ids.map((id) => ({ item_id: id, quantidade_separada: 2, localizacao_origem_id: PX.id, lote_id: L1 })));
+    await comBloqueio([PX], async () => {
+      const n = await numeros(R);
+      assert.deepStrictEqual(n.naOrdem, [1, 0], 'o detalhe (na ordem)');
+      assert.deepStrictEqual(n.fila, [1, 0]);
+      assert.strictEqual((await entregar(R, ids.map((id) => pelaJanela(id, 1)))).status, 400, 'os dois juntos: recusado');
+    });
+  });
+
+  // ── Fase 5 (revisao, reproduzido — regressao no detalhe): o item de X cai a 0 e o irmao no automatico ficava sozinho, fora da conta "na ordem"
+  // 1 sem lote na padrao P; L1 X 3; item 1 de 2 separado de (X, L1), item 2 de 1 sem origem; X e P bloqueadas -> a entrega nao aceita nada.
+  await test('[RN-371.08] (Fase 5) o irmao no automatico continua conferido pela previa: o detalhe na ordem mostra 0 e 0 (a entrega nao aceita nada)', async () => {
+    const m = await montar([[PP, 1]], [[PX, 3, 'L1']]);
+    const L1 = await loteId(m, 'L1');
+    const { R, ids } = await reqDireta([[m, 2], [m, 1]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 2, localizacao_origem_id: PX.id, lote_id: L1 }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
+    await comBloqueio([PX, PP], async () => {
+      const n = await numeros(R);
+      assert.deepStrictEqual(n.naOrdem, [0, 0], 'o detalhe na ordem (o que a janela pre-preenche)');
+      assert.strictEqual((await entregar(R, [{ item_id: ids[1], quantidade_atendida: 1 }])).status, 400, 'premissa: o irmao sozinho e recusado');
+    });
+  });
+
+  // ── controle: com saldo sem lote no material (padrao livre) o automatico o alcanca — a Fila nao limita pelos lotes ─────────────────────
+  // L1 X 3, L2 A 1, 2 sem lote na padrao livre. Item 1 de 2 separado de (X, L1) (mostra 1: entregando 1 a guarda que fica tira o L1 da fila),
+  // item 2 de 1 no automatico. Juntos: o item 1 leva L2, o item 2 vai ao sem lote -> 1 e 1 saem. Limitar pelos lotes daria 1 e 0.
+  await test('[RN-371.09] (controle) com saldo sem lote na padrao livre a Fila nao limita pelos lotes: 1 e 1, e os dois juntos saem', async () => {
+    const m = await montar([[PP, 2]], [[PX, 3, 'L1'], [PA, 1, 'L2']]);
+    const L1 = await loteId(m, 'L1');
+    const { R, ids } = await reqDireta([[m, 2], [m, 1]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 2, localizacao_origem_id: PX.id, lote_id: L1 }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
+    await comBloqueio([PX], async () => {
+      const n = await numeros(R);
+      assert.deepStrictEqual(n.fila, [1, 1], JSON.stringify(n));
+      await ok(entregar(R, [pelaJanela(ids[0], 1), { item_id: ids[1], quantidade_atendida: 1 }]));
     });
   });
 

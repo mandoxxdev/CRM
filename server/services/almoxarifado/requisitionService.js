@@ -3520,12 +3520,9 @@ async function dividirAteABloqueadaNaFila(db, itens, entregavel, simulados) {
     porMaterial.get(k).push(i);
   }
   for (const [mid, doMat] of porMaterial) {
-    if (doMat.filter((i) => num(entregavel.get(i.id)) > Q.QTD_FOLGA).length < 2) continue;
-    // eslint-disable-next-line no-await-in-loop
-    const partes = await lerPartesDaSeparacao(db, doMat.map((i) => i.id));
-    if (doMat.some((i) => partesEfetivas(i, partes.get(Number(i.id)) || []).length)) continue;
-    const saiu = new Map(); const fica = new Map(); const tirado = new Map(); const comOrigem = new Map();
-    // Etapa 371 (D (369) 5, B1817; RN-371.05/.06): a origem da separacao numa prateleira bloqueada ou inativa — a janela manda o item no
+    const positivos = doMat.filter((i) => num(entregavel.get(i.id)) > Q.QTD_FOLGA).length;
+    if (positivos < 1 || doMat.length < 2) continue;
+    // Etapa 371 (D (369) 5, B1817; RN-371.05..08): a origem da separacao numa prateleira bloqueada ou inativa — a janela manda o item no
     // automatico (C570): nada sai da origem, a parte inteira disputa os lotes com os irmaos. Antes contava como saindo da origem (sem tirar dos
     // lotes simulados) e a Fila mostrava 1 e 1 que, juntos, a entrega recusava. A guarda que fica e a do automatico (`parte - troca`, Etapa 196).
     const origens = [...new Set(doMat.map((i) => Number(i.origem_separacao_id)).filter((x) => x))];
@@ -3533,6 +3530,15 @@ async function dividirAteABloqueadaNaFila(db, itens, entregavel, simulados) {
     const origemFora = new Set(origens.length ? (await dbAll(db, `SELECT id FROM localizacoes_almoxarifado
       WHERE id IN (${origens.map(() => '?').join(',')}) AND (COALESCE(bloqueada, 0) = 1 OR COALESCE(ativo, 1) = 0)`, origens))
       .map((x) => Number(x.id)) : []);
+    const deOrigemFora = (i) => origemFora.has(Number(i.origem_separacao_id))
+      && Q.qtd(Math.min(parteDaOrigem(i), Math.max(0, getSeparado(i) - getEntregue(i)))) > Q.QTD_FOLGA;
+    // Fase 5 (achado 2, reproduzido — RN-371.08): o item da origem bloqueada que caiu a 0 (B1816) continua contando como irmao — senao o irmao
+    // no automatico ficava sozinho, fora da conta (e da conferencia pela previa do detalhe, 287), e a janela pre-preenchia o que a entrega recusa.
+    if (positivos < 2 && !doMat.some((i) => num(entregavel.get(i.id)) <= Q.QTD_FOLGA && deOrigemFora(i))) continue;
+    // eslint-disable-next-line no-await-in-loop
+    const partes = await lerPartesDaSeparacao(db, doMat.map((i) => i.id));
+    if (doMat.some((i) => partesEfetivas(i, partes.get(Number(i.id)) || []).length)) continue;
+    const saiu = new Map(); const fica = new Map(); const tirado = new Map(); const comOrigem = new Map();
     for (const i of doMat) {
       const caixa = Math.max(0, getSeparado(i) - getEntregue(i));
       const parte = Q.qtd(Math.min(parteDaOrigem(i), caixa));
@@ -3554,10 +3560,21 @@ async function dividirAteABloqueadaNaFila(db, itens, entregavel, simulados) {
     const r = await lotesAteABloqueada(db, mid, saiu, fica, tirado, doMat[0].requisicao_id);
     if (!r) continue;
     if (simulados) simulados.add(mid); // Etapa 285 (C566): o detalhe anota so os materiais simulados
+    // Fase 5 (achado 1, reproduzido — RN-371.07): com item da origem bloqueada, a guarda que fica (`parte - troca`) pode tirar da fila o lote da
+    // bloqueada e nenhum lote limita (`cabeNumaBaixaAteABloqueada` null): o que os lotes dao fora dela — so sem saldo sem lote no material (com
+    // ele o automatico o alcanca: fica como antes, a regra da 369).
+    let pelosLotes = false;
+    if (doMat.some(deOrigemFora)) {
+      // eslint-disable-next-line no-await-in-loop
+      const sl = await dbGet(db, `SELECT COALESCE(SUM(quantidade), 0) q FROM estoque_saldo_almoxarifado
+        WHERE material_id = ? AND lote_id IS NULL AND quantidade > ${Q.QTD_FOLGA}`, [mid]);
+      pelosLotes = !(num(sl && sl.q) > Q.QTD_FOLGA);
+    }
     for (const i of doMat) {
       const co = comOrigem.get(i.id);
       let auto = Q.qtd(Math.max(0, num(entregavel.get(i.id)) - co));
-      const cabe = cabeNumaBaixaAteABloqueada(r.lotes);
+      let cabe = cabeNumaBaixaAteABloqueada(r.lotes);
+      if (cabe === null && pelosLotes) cabe = Q.qtd(r.lotes.reduce((s, l) => s + Math.max(0, Math.min(l.cap, l.livre)), 0));
       if (cabe !== null) auto = Q.qtd(Math.min(auto, cabe));
       if (auto > Q.QTD_FOLGA) baixarNaSimulacao(r.lotes, auto);
       entregavel.set(i.id, Q.qtd(co + auto));
