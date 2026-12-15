@@ -5,7 +5,7 @@
  * sempre levaria a guarda; senao ao motor sem endereco, que confere a padrao. Ate a Etapa 369 a conferencia antes da baixa (B1812) ficava de
  * fora sempre que havia guarda sem lote — mesmo quando a baixa nao chegava a ela — e a recusa vinha com o "Sai de" ja baixado.
  *
- * Cobre: RN-370.01 a RN-370.08.
+ * Cobre: RN-370.01 a RN-370.09.
  * Plano: docs/superpowers/plans/2026-12-15-almoxarifado-etapa370-guarda-sem-lote-na-padrao.md
  * Executar: cd server && node tests/api/entregaGuardaSemLoteNaPadrao370.api.test.js
  */
@@ -277,6 +277,26 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     }));
     await comBloqueio(PX, () => ok(entregar(R, payload))); // controle: a padrao livre passa (o 2o sai sem endereco)
     assert.deepStrictEqual((await livro(R))[0], [PC.codigo, null, 1]);
+  });
+
+  // ── (i) Fase 5 (revisao, reproduzido): o que as outras prateleiras da caixa ('2p') tiram da linha sem lote conta antes das fatias. B 2 e
+  // C 2 sem lote (C guardado por R2), L1 A 1. Item 1 separado de A — L1 1 e de B 1 (sem lote), entrega 2; item 2 automatico 1. A '2p' tira 1
+  // de B; depois dela o claim comecaria por C (a maior) e levaria a guarda -> a fatia sai de B. Lido sem a '2p', B 2 viria primeiro (desempate
+  // pelo id) sem levar guarda -> recusaria uma entrega que passa.
+  await test('[RN-370.09] (controle) a outra prateleira sem lote da caixa conta antes das fatias: 200 com a padrao bloqueada', async () => {
+    const m = await montar([[PB, 2], [PC, 2]], [[PA, 1, 'L1']]);
+    const L1 = await loteId(m, 'L1');
+    await guardarSemLote(m, PC, 2);
+    const { R, ids } = await reqDireta([[m, 2], [m, 1]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1, localizacao_origem_id: PA.id, lote_id: L1 }]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1, localizacao_origem_id: PB.id }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
+    const payload = [{ item_id: ids[0], quantidade_atendida: 2 }, { item_id: ids[1], quantidade_atendida: 1 }];
+    await comBloqueio(PP, async () => {
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), null, 'a previa nao recusa');
+      await ok(entregar(R, payload));
+    });
+    assert.deepStrictEqual(await livro(R), [[PA.codigo, 'L1', 1], [PB.codigo, null, 1], [PB.codigo, null, 1]]);
   });
 
   terminou = true;
