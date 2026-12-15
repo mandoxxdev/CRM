@@ -1034,4 +1034,15 @@ describe('Etapa 367 — pedido de cotacao na aba Cotacoes', () => {
     expect(container.querySelector('[data-testid="prazo-vencido-32"]')).toBeNull();
     expect(container.querySelector('[data-testid="ver-cotacoes-31"]').getAttribute('href')).toBe('/compras/cotacoes?pedido_cotacao=31');
   }, 20000);
+
+  test('(367h) Fase 5 (1) filtro da URL com a lista de pedidos fora do ar: o select mostra o pedido (#id), nao "Todos", e o botao fica ativo', async () => {
+    const anterior = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => (url === '/compras/pedidos-cotacao' ? Promise.reject(new Error('caiu')) : anterior(url, cfg)));
+    await renderizarEm('/compras/cotacoes?pedido_cotacao=31');
+    expect(filtro().value).toBe('31');
+    expect(filtro().options[filtro().selectedIndex].textContent).toBe('Pedido de cotação #31');
+    expect(botaoDoPedido().disabled).toBe(false);
+    await escolher(filtro(), '');
+    expect('pedido_cotacao_id' in chamadasCotacoes[chamadasCotacoes.length - 1]).toBe(false);
+  }, 20000);
 });

@@ -627,4 +627,18 @@ describe('Etapa 367 — pedido de cotacao no formulario', () => {
     await submeter();
     expect(api.put.mock.calls[0][1].pedido_cotacao_id).toBeNull();
   }, 10000);
+
+  test('(367d) Fase 5 a convertida trava o campo; com a lista fora do ar a edicao mostra o pedido gravado (#id), nao "Nenhum"', async () => {
+    await renderizarEm('/compras/cotacoes/editar/771');
+    expect(select().disabled).toBe(true);
+    await act(async () => { root.unmount(); });
+    container.remove(); container = document.createElement('div'); document.body.appendChild(container); root = createRoot(container);
+    const anterior = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => (url === '/compras/pedidos-cotacao' ? Promise.reject(new Error('caiu')) : anterior(url, cfg)));
+    await renderizarEm('/compras/cotacoes/editar/760');
+    expect(select().value).toBe('42');
+    expect(select().options[select().selectedIndex].textContent).toBe('Pedido de cotação #42');
+    await submeter();
+    expect(api.put.mock.calls[0][1].pedido_cotacao_id).toBe(42);
+  }, 10000);
 });

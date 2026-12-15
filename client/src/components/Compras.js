@@ -816,11 +816,17 @@ const Compras = () => {
               onChange={(e) => navigate(urlDaAbaDoPedido(e.target.value ? Number(e.target.value) : null))}
             >
               <option value="">Todos os pedidos de cotação</option>
+              {/* Fase 5 (1): o pedido da URL que nao esta na lista (a lista falhou, ou link guardado de pedido excluido) ganha uma opcao
+                  propria — sem ela o select mostraria "Todos" com a lista filtrada, e escolher "Todos" nao dispararia o onChange. */}
+              {pedidoCotacaoFiltro && !pedidosCotacao.some((p) => p.id === pedidoCotacaoFiltro) && (
+                <option value={String(pedidoCotacaoFiltro)}>{`Pedido de cotação #${pedidoCotacaoFiltro}`}</option>
+              )}
               {pedidosCotacao.map((p) => <option key={p.id} value={String(p.id)}>{rotuloDoPedidoDeCotacao(p, hojeLocalISO())}</option>)}
             </select>
             {pedidoCotacaoFiltro && (() => {
               const escolhido = pedidosCotacao.find((p) => p.id === pedidoCotacaoFiltro);
-              const poucas = !escolhido || (escolhido.qtd_cotacoes || 0) < MIN_COMPARAR;
+              // Fora da lista: a contagem e desconhecida — o botao fica ativo e a releitura decide (RN-367.08).
+              const poucas = Boolean(escolhido) && (escolhido.qtd_cotacoes || 0) < MIN_COMPARAR;
               return (
                 <button
                   type="button"

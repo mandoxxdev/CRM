@@ -251,6 +251,26 @@ const BASE = '/api/compras/pedidos-cotacao';
     assert.deepStrictEqual(r.body.map((c) => c.id), [...ids].reverse());
   });
 
+  await test('(13) portao: sem o modulo Compras as 5 rotas respondem 403 (o mesmo portao da cotacao); com ele, 200/201', async () => {
+    const checkModulo = (modulo) => (req, res, next) => (((req.user && req.user.modulos) || []).includes(modulo)
+      ? next() : res.status(403).json({ error: 'MODULO', modulo }));
+    const SEM = { id: 367, nome: 'Sem Compras E367', role: 'user', email: 'sem367@test.com', modulos: ['almoxarifado'] };
+    const outro = await createTestApp({ user: SEM, checkModulePermission: checkModulo });
+    try {
+      const a = outro.app;
+      for (const r of [request(a).get(BASE), request(a).get(`${BASE}/1`), request(a).post(BASE).send({ nome: 'X' }),
+        request(a).put(`${BASE}/1`).send({ nome: 'X' }), request(a).delete(`${BASE}/1`)]) {
+        const resp = await r;
+        assert.strictEqual(resp.status, 403, `${resp.req.method} ${resp.req.path} -> ${resp.status}`);
+        assert.strictEqual(resp.body.modulo, 'compras');
+      }
+      outro.setUser({ ...SEM, modulos: ['compras'] });
+      const ok = await request(a).post(BASE).send({ nome: 'Com Compras E367' });
+      assert.strictEqual(ok.status, 201, JSON.stringify(ok.body));
+      assert.strictEqual((await request(a).get(BASE)).status, 200);
+    } finally { await outro.close(); }
+  });
+
   await close();
   console.log(`\n${passed} passaram, ${failed} falharam`);
   process.exit(failed ? 1 : 0);

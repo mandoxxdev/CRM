@@ -333,6 +333,10 @@ const CotacaoForm = () => {
               <select data-testid="cotacao-pedido-cotacao" value={pedidoCotacaoId} onChange={(ev) => setPedidoCotacaoId(ev.target.value)} disabled={convertida} className="filter-select">
                 <option value="">Nenhum</option>
                 {pedidosCotacao.map((p) => <option key={p.id} value={String(p.id)}>{rotuloDoPedidoDeCotacao(p, hojeLocalISO())}</option>)}
+                {/* Fase 5 (1): o pedido gravado que nao veio na lista (a lista falhou) aparece como "#id" — o select nao finge "Nenhum". */}
+                {pedidoCotacaoId && !pedidosCotacao.some((p) => String(p.id) === pedidoCotacaoId) && (
+                  <option value={pedidoCotacaoId}>{`Pedido de cotação #${pedidoCotacaoId}`}</option>
+                )}
               </select>
             </label>
           </div>
