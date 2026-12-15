@@ -5,7 +5,13 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-14 (Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-15 (Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **15/12/2026: Etapas 370 e 371 — a entrega com saldo sem lote.** (370) Com a localização padrão bloqueada, a entrega que vai ser recusada é
+> recusada antes de tirar qualquer peça também quando há peça sem lote separada para outra requisição. (371) O item separado de uma prateleira
+> que depois foi bloqueada, num material que também tem saldo sem lote, mostra no detalhe e na Fila só o que a entrega aceita; e a Fila não
+> promete a dois itens dessa prateleira o que só um leva. Roteiros nas seções "Etapa 370" e "Etapa 371" abaixo; regras no documento de novidades
+> (B1815 a B1817). **Próxima:** a limitação **D (370)** 1 (o item separado de duas prateleiras sem lote, num material com lote).
 >
 > **14/12/2026: Etapa 367 (Compras) — pedido de cotação.** Em **Compras → Cotações → Pedidos de cotação**, um nome e um prazo agrupam as
 > cotações da mesma compra; a aba Cotações filtra pelo pedido e **Comparar as cotações deste pedido** abre a comparação com todas (até 6).
@@ -8006,6 +8012,53 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 371 — O número para entregar com saldo sem lote e a Fila com dois itens da prateleira bloqueada (ENTREGUE — 2026-12-15)
+
+**Em uma frase:** o detalhe e a Fila não prometem o que a entrega recusa quando a prateleira da separação foi bloqueada e o material tem saldo
+sem lote, nem quando dois itens saíram da mesma prateleira bloqueada.
+
+| Antes | Agora |
+|---|---|
+| *L1* 2 em *X-01* (bloqueada), 1 do *L1* em *A-01* separado para outra requisição, 1 sem lote em *B-01*; item de 2 separado de *X-01 — L1*: **2**, e entregar 2 era recusado | **1** |
+| Dois itens de 1 separados de *X-01 — L1* (bloqueada), *L2* 1 em *A-01*: Fila **1 e 1**, juntos recusava | **1 e 0** |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Como Administrador, **Configurações → Localizações**: *A-01*, *B-01*, *X-01*. Um material **sem** Controle por lote: **Movimentações →
+   Entrada** de 1 em *B-01*. Ligue o **Controle por lote** (Compras → Materiais) e dê entrada de 2 no lote *L1* em *X-01* e de 1 no *L1* em *A-01*.
+2. **Requisições → Nova** (R2): 1 do material; aprove e separe escolhendo *A-01 — L1*.
+3. **Requisições → Nova** (R1): 2 do material; aprove e separe escolhendo *X-01 — L1*. Bloqueie *X-01*.
+4. **Confira:** no detalhe de R1 e na **Fila de Separação**, o item mostra **1** para entregar. **Completar Entrega** de 2 é recusado; de 1 sai.
+5. (Fila) Outro material com lote: 2 no *L1* em *X-01* e 1 no *L2* em *A-01*. Requisição com dois itens de 1, cada um separado de *X-01 — L1*.
+   Bloqueie *X-01*. **Confira:** na **Fila de Separação**, **1** e **0** para entregar.
+
+**O que a etapa não cobre:** o número próprio do item no automático com saldo sem lote e a padrão bloqueada; a fração (caixa de 1 kg mostra 0
+quando a entrega aceitaria 0,5); o tempo das perguntas à entrega na Fila — limitação **D (371)** do documento de novidades. Nenhum clique foi dado
+(**F (371)**).
+
+## Etapa 370 — A peça sem lote separada não tira mais a entrega da conferência da padrão (ENTREGUE — 2026-12-15)
+
+**Em uma frase:** com a localização padrão bloqueada, a entrega que vai ser recusada é recusada antes de tirar qualquer peça — também quando há
+peça sem lote separada para outra requisição.
+
+| Antes | Agora |
+|---|---|
+| Material com lote e saldo antigo sem lote; *B-01* 1 separada para outra requisição, *A-01* 4; padrão bloqueada; item 1 **Sai de** *A-01* 1, item 2 sem escolher: recusa com 1 de *A-01* já baixado | A mesma recusa, nada sai |
+| *B-01* 2 separadas para outra requisição e *C-01* 1; item de 1 sem escolher, padrão bloqueada | Continua saindo de *C-01* |
+
+**Roteiro de teste manual (≈8 min):**
+
+1. Como Administrador, **Configurações → Localizações**: *A-01*, *B-01* e a localização padrão *P-01* do material. Um material **sem** Controle por
+   lote: **Movimentações → Entrada** de 1 em *B-01* e de 4 em *A-01*. Ligue o **Controle por lote** (Compras → Materiais).
+2. **Requisições → Nova** (R2): 1 do material; aprove e separe escolhendo *B-01*.
+3. **Requisições → Nova** (R1): dois itens de 1 do material; aprove e separe sem escolher. Bloqueie *P-01*.
+4. Em R1, **Entregar escolhendo de onde sai…**: item 1 **Sai de** *A-01*, item 2 sem escolher; **Confirmar**. **Confira:** *"⟨material⟩:
+   Localização P-01 está bloqueada"*; em **Movimentações**, nada novo; *A-01* continua com 4.
+5. Desbloqueie *P-01* e entregue de novo: **Confira:** sai.
+
+**O que a etapa não cobre:** o item separado de duas prateleiras com a segunda sem lote, num material com lote, continua como antes — limitação
+**D (370)** do documento de novidades. Nenhum clique foi dado (**F (370)**).
 
 ## Etapa 369 — O número da janela de entrega e as séries do mesmo lote (ENTREGUE — 2026-12-14)
 

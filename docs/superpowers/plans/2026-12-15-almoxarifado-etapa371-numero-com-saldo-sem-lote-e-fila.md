@@ -72,7 +72,7 @@ So le. A previa (`previaDaEntrega`) roda **sem** trava, como a da 287 (quem entr
 
 - [x] **T1** (`a31f2c29`) — sonda (Fase 0), teste vermelho, conserto (B1816, B1817), controle positivo.
 - [x] **T2** — vizinhos (entrega, Fila, detalhe): 65/65 antes da Fase 5 e de novo depois do fix-round.
-- [x] **T3** — Fase 2 e Fase 5 (um revisor fresco); fix-round dos achados 1 e 2 (RN-371.07/.08/.09) no commit seguinte.
+- [x] **T3** — Fase 2 e Fase 5 (um revisor fresco); fix-round dos achados 1 e 2 (RN-371.07/.08/.09), `edda2b38`.
 - [x] **T4** — fechamento (`fechar-etapa`, sem 7¼, 7½ e 8).
 
 ## Pontos de atencao
