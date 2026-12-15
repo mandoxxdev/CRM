@@ -1,0 +1,10 @@
+*Concluído — entrega que recusa antes de baixar e número certo na janela*
+_14/12/2026_
+
+1. Entrega com prateleira e lote escolhidos confere tudo antes de baixar (1ª parte) — estimado 1h45 · realizado 30min
+2. Entrega com saldo negativo e com número de série confere tudo antes de baixar (2ª parte) — estimado 1h45 · realizado 30min
+3. O número da janela de entrega conta as duas saídas do item — estimado 1h15 · realizado 30min
+4. A janela não deixa marcar números de série a mais — estimado 1h15 · realizado 30min
+
+*Total: estimado 6h · realizado 2h*
+_Nos casos corrigidos, quando a entrega é recusada, nenhuma peça sai do estoque. Na janela de entrega, a série que não pode sair junto aparece apagada, com o motivo ao lado. No item 3, a saída dividida em duas não se repetiu em nenhuma das montagens testadas e ficou só registrada; o caso da peça separada numa prateleira bloqueada depois foi corrigido._
