@@ -1,0 +1,18 @@
+*Planejamento — entrega com saldo sem lote e fila de separação*
+_15/12/2026_
+
+*1. Entrega com saldo sem lote guardado para outra requisição recusa antes de baixar*
+Quando o material tem lote e também um saldo antigo sem lote guardado para outra requisição, a entrega passa a conferir tudo antes de tirar qualquer peça. Hoje, nesse caso, a recusa pode vir com uma peça já baixada.
+Tempo estimado: *1h30*
+
+*2. Número da janela com saldo sem lote*
+Com saldo sem lote no material, o número que a janela de entrega mostra passa a ser o que a entrega aceita de fato, também quando o lote está guardado para outra requisição ou a posição padrão está bloqueada.
+Tempo estimado: *1h15*
+
+*3. Fila de separação com dois itens da mesma prateleira bloqueada*
+Na Fila de Separação, quando dois itens do mesmo material foram separados de uma prateleira que depois foi bloqueada, o número do que sai junto deixa de contar a parte deles como saindo de lá.
+Tempo estimado: *1h*
+
+*Total estimado: 3h45*
+_Continuação das correções da entrega desta semana. Cada caso é reproduzido antes de ser corrigido; o que não se reproduzir fica só registrado._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
