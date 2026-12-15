@@ -1,0 +1,18 @@
+*Planejamento — análise de segurança e atualização dos pacotes*
+_15/12/2026_
+
+*1. Pacotes atualizados*
+Conferência de todos os pacotes que o sistema usa, nas telas e no motor, contra a lista pública de falhas conhecidas. Os pacotes com atualização segura são atualizados e o sistema inteiro é testado de novo. Os que exigem mudança grande (troca de versão principal) ficam listados, com o risco de cada um, para decidir depois.
+Tempo estimado: *1h30*
+
+*2. Segurança — entrada no sistema e permissões*
+Conferência de que cada uma das cerca de 1.000 portas do sistema exige login e respeita o perfil de quem pede, e de que ninguém vê ou altera dado de outra área sem permissão. Também a validade do login, a troca de senha e o que fica guardado no navegador.
+Tempo estimado: *2h*
+
+*3. Segurança — dados digitados, arquivos e configuração*
+Conferência de que nada digitado em formulário, busca ou planilha importada consegue alterar o banco ou rodar código na tela de outra pessoa; de que os arquivos enviados (anexos, fotos, PDFs) não podem ser trocados por outros perigosos nem lidos por quem não deve; e de que senhas e chaves não estão expostas no código.
+Tempo estimado: *2h*
+
+*Total estimado: 5h30*
+_O resultado é um relatório com cada problema encontrado, a gravidade e o que fazer. Problemas simples são corrigidos dentro desse tempo; os maiores ganham estimativa própria antes de serem corrigidos._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
