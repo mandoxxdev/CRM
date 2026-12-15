@@ -3409,6 +3409,25 @@ async function tetoAteABloqueada(db, item) {
   // `dividirTetoDoLote` dava 5 e 2 e a porta recusava os dois juntos; contada como automatico, 5 e 0). Origem sem lote em material com lote:
   // null (a porta deixa esse material de fora — o endereco sem lote tira de linhas que a simulacao nao sabe).
   const partes = partesEfetivas(item, (await lerPartesDaSeparacao(db, [item.id])).get(Number(item.id)) || []);
+  // Etapa 369 (D (285) 1, B1813; RN-369.01..04): a mesma regra da 365 para o item SEM outras prateleiras — a origem da separacao numa
+  // prateleira bloqueada ou inativa: a janela manda o item no automatico (C570) e a conta "a parte sai da origem" prometia o que a entrega
+  // recusa (medido: o lote so na X bloqueada, o detalhe mostrava 1 e o Confirmar recusava; X 2 + 1 livre noutro lote, mostrava 2 e passava 1).
+  // O teto e o do item todo no automatico. Quando nenhum lote da fila tem peca na bloqueada (o lote so na bloqueada saiu da fila porque o livre
+  // dele e guarda de outra caixa), o que os lotes dao fora dela. Fase 5 (revisao, reproduzido): com saldo SEM lote no material a regra nao vale
+  // (o automatico o alcanca: L0 2 so na X bloqueada + 2 sem lote na padrao livre mostrava 0 e a entrega aceitava 1) — fica o numero de antes.
+  if (!partes.length && parte > Q.QTD_FOLGA) {
+    const lo = await dbGet(db, 'SELECT COALESCE(bloqueada, 0) b, COALESCE(ativo, 1) a FROM localizacoes_almoxarifado WHERE id = ?',
+      [item.origem_separacao_id]);
+    const semLote = (!lo || Number(lo.b) || !Number(lo.a)) ? await dbGet(db, `SELECT COALESCE(SUM(quantidade), 0) q
+      FROM estoque_saldo_almoxarifado WHERE material_id = ? AND lote_id IS NULL AND quantidade > ${Q.QTD_FOLGA}`, [item.material_id]) : null;
+    if (semLote && !(num(semLote.q) > Q.QTD_FOLGA)) {
+      const r0 = await lotesAteABloqueada(db, item.material_id, new Map(), new Map([[Number(item.id), 0]]), new Map(), item.requisicao_id);
+      let c0 = r0 ? cabeNumaBaixaAteABloqueada(r0.lotes) : null;
+      if (c0 === null && r0) c0 = Q.qtd(r0.lotes.reduce((s, l) => s + Math.max(0, Math.min(l.cap, l.livre)), 0));
+      return c0 === null ? null : { teto: c0, proprio: 0 };
+    }
+  }
+  let doisP = 0;
   if (partes.length) {
     if (parte > Q.QTD_FOLGA && !item.lote_separacao_id) return null;
     // Fase 5 (achado 2, reproduzido): a origem numa prateleira bloqueada ou inativa — a janela manda o item no automatico (C570) e a conta
