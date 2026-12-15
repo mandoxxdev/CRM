@@ -1,0 +1,22 @@
+*Planejamento — entrega que recusa antes de baixar e número certo na janela*
+_14/12/2026_
+
+*1. Entrega com prateleira e lote escolhidos confere tudo antes de baixar (1ª parte)*
+Na entrega em que um item escolhe a prateleira com o lote, ou só o lote, e outro item do mesmo material sai no automático, o sistema passa a conferir todos antes de tirar qualquer peça. Hoje, nesses casos raros, a recusa pode vir com parte do material já baixada.
+Tempo estimado: *1h45*
+
+*2. Entrega com saldo negativo e com número de série confere tudo antes de baixar (2ª parte)*
+O mesmo cuidado vale para o material que aceita saldo negativo, com lote e posição padrão bloqueada, e para o número de série de um lote que outro item da mesma entrega esvazia.
+Tempo estimado: *1h45*
+
+*3. O número da janela de entrega conta as duas saídas do item*
+Quando a saída de um item se divide em duas (a parte reservada e o que passa dela), o número mostrado na janela e na fila passa a ser o que a entrega aceita de fato. Hoje a tela pode mostrar 3 e a entrega de 3 ser recusada.
+Tempo estimado: *1h15*
+
+*4. A janela não deixa marcar números de série a mais*
+Na janela de entrega, o item deixa de aceitar mais números de série de um lote do que ele tem fora da prateleira bloqueada. Hoje a recusa só aparece ao confirmar.
+Tempo estimado: *1h15*
+
+*Total estimado: 6h*
+_Itens 18 e 19 do planejamento da semana. Cada caso é reproduzido antes de ser corrigido; o que não se reproduzir fica só registrado._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
