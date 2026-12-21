@@ -141,6 +141,34 @@ for (const tipo of ['busy', 'outro']) {
   });
 }
 
+test('[senha trocada] banco com erro no handshake: relido, o token da senha antiga sai; o atual entra na sala do usuario', async () => {
+  await run('ALTER TABLE usuarios ADD COLUMN senha_versao INTEGER');
+  await run('UPDATE usuarios SET senha_versao = 1 WHERE id = 2');
+  let velho; let novo;
+  sonda.falha = 'busy';
+  try { velho = await abreConectado({ id: 2 }); novo = await abreConectado({ id: 2, sv: 1 }); } finally { sonda.falha = null; }
+  await chat.emitNewMessage(1, { conversa_id: 1, conteudo: 'S-senha-0' });
+  await pausa(200);
+  assert.deepStrictEqual([velho, novo].map((c) => c.recebeu('conversa_atualizada').length), [0, 0], 'sem conferencia, nada chega');
+  assert.ok(await ate(() => velho.desconectadoPeloServidor, 4000), 'o antigo devia cair sozinho');
+  assert.strictEqual(velho.recebeu('sessao_encerrada')[0][1].code, 'SENHA_TROCADA');
+  await chat.emitNewMessage(1, { conversa_id: 1, conteudo: 'S-senha-1' });
+  assert.ok(await ate(() => novo.recebeu('conversa_atualizada').length === 1), 'o atual recebe');
+  novo.fechar();
+});
+
+test('[senha trocada] join_conversa e typing releem a versao da senha', async () => {
+  for (const [evento, corpo] of [['join_conversa', 1], ['typing', { conversa_id: 1, typing: true }]]) {
+    await run('UPDATE usuarios SET senha_versao = 1 WHERE id = 2');
+    const c = await abreConectado({ id: 2, sv: 1 });
+    await run('UPDATE usuarios SET senha_versao = 2 WHERE id = 2');
+    c.emit(evento, corpo);
+    assert.ok(await ate(() => c.desconectadoPeloServidor), evento);
+    assert.strictEqual(c.recebeu('sessao_encerrada')[0][1].code, 'SENHA_TROCADA', evento);
+  }
+  await run('UPDATE usuarios SET senha_versao = NULL WHERE id = 2');
+});
+
 // ── RN-02 — join_conversa ─────────────────────────────────────────────────────────────────
 test('[RN-02] socket aberto antes de desativar: join -> sessao_encerrada + desconectado, nao recebe; o ativo recebe', async () => {
   await run('UPDATE usuarios SET ativo = 1 WHERE id = 8');

@@ -17,23 +17,30 @@ function lerLinhaAtiva(db, userId) {
   });
 }
 
-// join_conversa e typing: a linha ativa e a participacao numa leitura so.
+// join_conversa e typing: a linha ativa (com a versao da senha) e a participacao numa leitura so.
 function lerSituacaoNaConversa(db, conversaId, userId) {
   return new Promise((resolve, reject) => {
     db.get(
-      `SELECT
-         EXISTS (SELECT 1 FROM usuarios WHERE id = ? AND ativo = 1) AS ativo,
-         EXISTS (SELECT 1 FROM chat_participantes WHERE conversa_id = ? AND usuario_id = ?) AS participa`,
-      [userId, conversaId, userId],
-      (err, row) => (err ? reject(err) : resolve({ ativo: !!(row && row.ativo), participa: !!(row && row.participa) }))
+      `SELECT u.*, EXISTS (SELECT 1 FROM chat_participantes WHERE conversa_id = ? AND usuario_id = u.id) AS participa
+         FROM usuarios u WHERE u.id = ? AND u.ativo = 1`,
+      [conversaId, userId],
+      (err, row) => (err ? reject(err) : resolve({ linha: row || null, participa: !!(row && row.participa) }))
     );
   });
 }
 
-function encerrarSocket(socket) {
-  socket.emit('sessao_encerrada', PAYLOAD_SESSAO_ENCERRADA);
+/** O aviso para o socket que nao vale mais (sem linha ativa, ou aberto com a senha de antes); null = vale. */
+function avisoDeSaida(user, linha) {
+  if (!linha) return PAYLOAD_SESSAO_ENCERRADA;
+  return tokenDaSenhaAtual(user, linha) ? null : PAYLOAD_SENHA_TROCADA;
+}
+
+function encerrarSocket(socket, aviso) {
+  socket.emit('sessao_encerrada', aviso);
   socket.disconnect(true);
 }
+
+const RELER_MS = [1000, 3000, 10000, 30000]; // a ultima se repete
 
 /**
  * Etapa 84 (RN-84.05): o token do handshake vem so do `auth` (o que o client manda,
@@ -70,19 +77,20 @@ function criarAuthSocket(jwtSecret, db) {
         e.data = { code };
         return next(e);
       };
-      const encerrada = () => recusar(PAYLOAD_SESSAO_ENCERRADA);
-      if (!user || !idDoTokenValido(user.id)) return encerrada();
+      if (!user || !idDoTokenValido(user.id)) return recusar(PAYLOAD_SESSAO_ENCERRADA);
       lerLinhaAtiva(db, user.id).then((linha) => {
-        if (!linha) return encerrada();
-        if (!tokenDaSenhaAtual(user, linha)) return recusar(PAYLOAD_SENHA_TROCADA);
+        const aviso = avisoDeSaida(user, linha);
+        if (aviso) return recusar(aviso);
         socket.user = user;
         return next();
       }, (dbErr) => {
         // Etapa 132 (RN-01): banco com erro (BUSY ou outro) -> conecta, como antes. Recusar aqui deixaria um usuario ATIVO
         // sem tempo real ate o proximo clique no chat (o socket.io-client nao reconecta depois de recusa no middleware).
         // O conteudo continua atras do join_conversa, que rele a linha e nao deixa o desativado entrar.
+        // Ate a linha ser lida o socket nao recebe nada (nem a sala do usuario): ver `conferirDepois`.
         console.warn('[chat socket] handshake:', dbErr && dbErr.message);
         socket.user = user;
+        socket.semConferencia = true;
         return next();
       });
     });
@@ -103,7 +111,21 @@ function initChatSocket(httpServer, db, jwtSecret) {
   io.on('connection', (socket) => {
     const userId = socket.user.id;
     // Etapa 132 (M5): a sala pelo numero, a mesma chave de encerrarSocketsDoUsuario.
-    socket.join(`user:${Number(userId)}`);
+    const entrarNaSala = () => socket.join(`user:${Number(userId)}`);
+
+    // O handshake passou com o banco em erro: rele ate conseguir; so entao entra na sala, ou sai com o aviso.
+    const conferirDepois = (vez) => {
+      setTimeout(async () => {
+        if (!socket.connected) return;
+        try {
+          const aviso = avisoDeSaida(socket.user, await lerLinhaAtiva(db, userId));
+          if (aviso) encerrarSocket(socket, aviso); else entrarNaSala();
+        } catch (e) {
+          conferirDepois(vez + 1);
+        }
+      }, RELER_MS[Math.min(vez, RELER_MS.length - 1)]).unref();
+    };
+    if (socket.semConferencia) conferirDepois(0); else entrarNaSala();
 
     socket.on('join_conversa', async (conversaId) => {
       try {
@@ -111,8 +133,9 @@ function initChatSocket(httpServer, db, jwtSecret) {
         if (!id) return;
         // Etapa 132 (RN-02): rele a linha — o socket pode ter passado no handshake antes de o usuario ser desativado
         // (ou com o banco ocupado). Sem linha ativa: sessao_encerrada e fora, sem entrar.
-        const { ativo, participa } = await lerSituacaoNaConversa(db, id, userId);
-        if (!ativo) return encerrarSocket(socket);
+        const { linha, participa } = await lerSituacaoNaConversa(db, id, userId);
+        const aviso = avisoDeSaida(socket.user, linha);
+        if (aviso) return encerrarSocket(socket, aviso);
         if (participa) socket.join(`conversa:${id}`);
       } catch (e) {
         console.error('[chat socket] join_conversa:', e.message);
@@ -129,8 +152,9 @@ function initChatSocket(httpServer, db, jwtSecret) {
         const { conversa_id, typing } = payload || {};
         const id = Number(conversa_id);
         if (!id) return;
-        const { ativo, participa } = await lerSituacaoNaConversa(db, id, userId);
-        if (!ativo) return encerrarSocket(socket);
+        const { linha, participa } = await lerSituacaoNaConversa(db, id, userId);
+        const aviso = avisoDeSaida(socket.user, linha);
+        if (aviso) return encerrarSocket(socket, aviso);
         if (!participa) return;
         socket.to(`conversa:${id}`).emit('typing', {
           conversa_id: id,
