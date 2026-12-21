@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-21):** **Etapa 373 (Financeiro) fechada** — a conta da nota vence pela condição de pagamento do pedido, uma
+> **Onde o desenvolvimento está (2026-12-21):** **Etapa 374 (Fábrica) fechada** — hora extra se corrige e se rejeita, presença e atividade se corrigem, a OS
+> da ordem vem de uma lista, o quadro mostra o histórico do item e os relatórios viram planilha (**B1838** a **B1845**; a **B1839** e a **B1841** pedem
+> resposta). **Próxima da Fábrica:** tirar a máquina da ordem de produção (plano da 374).
+>
+> *(Antes, no mesmo dia:)* **Etapa 373 (Financeiro) fechada** — a conta da nota vence pela condição de pagamento do pedido, uma
 > por parcela; fluxo de caixa e bancos se criam e se editam; Relatórios com planilha (**B1832** a **B1837**; a **B1832** e a **B1834** pedem
 > resposta). **Próxima do Financeiro:** a baixa lançar no fluxo de caixa, se for o caso, ou a baixa parcial (plano da 373).
 >
@@ -5215,7 +5219,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16676,6 +16680,36 @@ o painel já soma pelo mês da baixa). **Reversível** (`f26f8a3f`).
 somar. As de Contas a Pagar, Contas a Receber e Bancos continuam com *R$ 1.500,00* em texto, para não mudar um arquivo que alguém já use.
 **Reversível** (`fc8f3376`).
 
+**B1838 (NOVA, da Etapa 374; da Fábrica) — quem corrige.** Corrigir e rejeitar hora extra, e corrigir presença, é do administrador do sistema ou do
+Operacional (a mesma régua do CPF e do salário, **B1822**). Aprovar continua com quem tem o módulo. Cada correção fica em **Logs**, com o antes e o
+depois. **Descartado:** liberar para todo o Operacional (mexe em pagamento). **Reversível** (`1ad199bb`).
+
+**B1839 (NOVA, da Etapa 374) — hora extra decidida não muda mais. Pede sua resposta.** Só a pendente se corrige, se aprova ou se rejeita; quem chega
+depois é recusado. **Pergunta:** o administrador deve poder **reabrir** uma aprovada ou rejeitada por engano? **Opções:** (a) não, como está: registra-se
+outra; (b) sim, com motivo. **Reversível** (`1ad199bb`).
+
+**B1840 (NOVA, da Etapa 374) — registrar a presença de novo no mesmo dia só completa.** Entrada de manhã e saída à tarde continuam pelo mesmo botão. O que
+já está gravado não se troca por ali: é correção, do administrador. Antes, o segundo registro apagava o primeiro. **Descartado:** proibir o segundo
+registro (quebraria o uso normal). **Reversível** (`1ad199bb`).
+
+**B1841 (NOVA, da Etapa 374) — as horas da presença descontam o almoço. Pede sua resposta.** O sistema **somava** o almoço: 8h às 17h com 1h de almoço dava
+10h trabalhadas e 2h extras; agora dá 8h e nenhuma. Os registros antigos ficam como estão até alguém abri-los em **Editar** e salvar. **Pergunta:**
+refazer todos de uma vez? Não fiz porque alguém pode já ter usado aqueles números. **Reversível** (`1ad199bb`).
+
+**B1842 (NOVA, da Etapa 374) — turno que passa da meia-noite.** 22h às 6h vale 8 horas, na data da entrada. Acima de 13 horas é recusado: a causa mais
+comum é horário trocado (17h às 8h daria 15). **Descartado:** recusar toda saída menor que a entrada. **Reversível** (`1ad199bb`).
+
+**B1843 (NOVA, da Etapa 374; fecha a C408) — atividade em andamento se corrige por quem tem o módulo.** Colaborador, OS, início e horas previstas; é registro
+de trabalho em curso, sem dinheiro. Depois de finalizada, não. O início não pode ser no futuro. Trocar a OS solta o item. **Descartado:** exigir
+administrador; deixar mudar a finalizada. **Reversível** (`1ad199bb`).
+
+**B1844 (NOVA, da Etapa 374) — a lista de OS da ordem de produção.** É a do pedido de material: as abertas, com número e situação, sem cliente nem valor,
+até as 300 mais novas. A OS que já está na ordem continua escolhida mesmo encerrada. Dá para deixar sem OS (antes, uma vez posta, não saía).
+**Descartado:** abrir a lista completa de OS para quem só tem Produção. **Reversível** (`63196a94`, `7aacdca1`).
+
+**B1845 (NOVA, da Etapa 374) — o histórico do item diz quem registrou.** Além do responsável, que é opcional, fica guardado quem estava logado. Os
+apontamentos de antes aparecem sem esse nome. **Reversível** (`1ad199bb`, `7aacdca1`).
+
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
 tentativas ao mesmo tempo do mesmo endereço recebem *"Muitas tentativas de login ao mesmo tempo. Aguarde alguns segundos e tente de novo."*.
@@ -23957,6 +23991,12 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   **Devolução de material (tela Devoluções)** está marcada (Etapa 360) — ela é de outra tela. (6) EPI que passou a ter controle de série ou lote
   depois da entrega não se devolve (*"EPI ⟨código⟩ com controle de série/lote não é suportado nesta etapa"*). (7) Nenhum clique foi dado
   (**F (362)**).
+- **(374) A Fábrica, o que ficou de fora.** (1) Hora extra aprovada ou rejeitada não reabre (**B1839**). (2) As presenças antigas com almoço continuam
+  com as horas a mais até serem salvas de novo (**B1841**); para listá-las: `SELECT id, colaborador_id, data, horas_trabalhadas FROM controle_presenca
+  WHERE hora_entrada_almoco IS NOT NULL AND hora_saida_almoco IS NOT NULL`. (3) Não há excluir para hora extra, presença nem atividade. (4) Tirar a
+  **máquina** de uma ordem de produção não funciona: escolher vazio mantém a antiga (já era assim). (5) Quem está com *Atraso* hoje aparece como
+  *Ausente* em Colaboradores quando não está numa atividade (já era assim). (6) A lista de OS para na 300ª aberta mais nova. (7) Os apontamentos
+  antigos não dizem quem registrou. (8) Nenhum clique foi dado (**F (374)**).
 - **(373) O segundo grupo do Financeiro, o que ficou de fora.** (1) A baixa não lança no fluxo de caixa nem no saldo do banco (**B1834**). (2) Os
   vencimentos escritos na própria nota não são lidos: vale a condição do pedido. (3) Estornar a nota continua sem cancelar as contas; com parcelas, são
   várias para o Financeiro excluir. (4) Corrigir a condição do pedido depois de processar a nota não muda as contas já lançadas. (5) *Conferir o
@@ -24972,7 +25012,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   virada do ano. O deslocamento do fuso é o de agora (sem horário de verão desde 2019). Nenhuma porta de permissão mudou; nenhum valor de
   dinheiro gravado mudou.
 - **(163) A atividade editada e as validades, o que ficou de fora.** A edição de atividade continua sem tela, e o servidor continua sem
-  gravar a OS, o início, as horas previstas e o colaborador (**C408**); reabrir uma atividade não marca o colaborador ocupado; o fim gravado
+  gravar a OS, o início, as horas previstas e o colaborador (**C408** — **✅ RESOLVIDO NA ETAPA 374**, **B1843**); reabrir uma atividade não marca o colaborador ocupado; o fim gravado
   pelo *Finalizar* continua no padrão universal. As réguas de data de Frotas e do Financeiro (**C409**). A separação da requisição com lote
   usa a mesma régua da saída e não tem cenário próprio às 22h. Ficam como estavam (achados da revisão, de antes da etapa): as horas reais
   iguais a 0 enviadas como número são gravadas vazias; a data de referência da consulta de remessas vencidas não é conferida (um texto que não
@@ -26095,6 +26135,10 @@ ainda íntegra; 403 para Produção, Compras e Gestor) e pelas telas (a coluna *
 literal, a troca da devolvida sem *(vencida)*, a linha do PDF e a altura da entrega com ela). Sabotagens: 8 do servidor e 7 das telas, todas
 vermelhas no cenário certo. Suítes medidas: servidor **774/777** arquivos (o rótulo da auditoria, corrigido em `1918b3eb`, e os 2 de Propostas que já
 falhavam), almoxarifado **44/0**, tela **322 suítes / 4011 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 362 no guia.
+
+**(374) Nenhum clique foi dado.** As regras foram provadas pela rota (16 cenários, com o portão real do módulo), pelo servidor de verdade em pasta vazia
+(5 cenários de ponta a ponta) e por testes de tela (32). 22 sabotagens, todas vermelhas. **Não foi visto:** a janela *Apontar produção* com um histórico
+longo no celular, a cor das situações e a planilha aberta no Excel. Vale 7 minutos: o roteiro da Etapa 374 no guia.
 
 **(373) Nenhum clique foi dado.** As regras foram provadas pela rota (28 cenários) e por testes de tela (20, e 1 no Recebimento); o servidor de verdade foi
 aberto em pasta vazia e as telas de Relatórios, Fluxo de Caixa e Conta Bancária, fotografadas (Relatórios também em tamanho de celular). 14 sabotagens,
@@ -42607,6 +42651,7 @@ meia-noite; a de ontem tem, e entra no aviso por e-mail.
 ### O que esta etapa NÃO cobre
 
 - A edição de atividade continua sem tela, e o servidor não grava a OS, o início, as horas previstas nem o colaborador (**C408**).
+  **✅ RESOLVIDO NA ETAPA 374.**
 - As réguas de data de Frotas e do Financeiro (**C409**).
 - Nenhuma porta de permissão mudou; a saída e a separação de lote mudaram só na data (as guardas, as mensagens e a trava são as de antes).
 
@@ -51519,6 +51564,53 @@ Revisor fresco, 180 cenários antes e depois: o item sozinho que prometia mais q
 (itens de 2; e o irmão no automático que deixava de ser conferido no detalhe — uma regressão desta etapa), corrigidos e travados (RN-371.07 e
 .08) antes do fechamento; e dois registrados (**D (371)** 2 e 3).
 
+## Etapa 374 — Fábrica: corrigir registros, OS em lista, histórico e planilhas (2026-12-21)
+
+*(Fora do Almoxarifado — Fábrica: Operacional e Produção.)* Hora extra lançada errada não tinha conserto nem recusa, presença também não, e a ordem de
+produção pedia o número interno da OS.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Hora extra só se aprovava | **Rejeitar**, com motivo, e **Editar** (**B1838**) |
+| Presença errada ficava errada | **Editar** na linha; as horas se refazem |
+| Horas trabalhadas somavam o almoço | Descontam (**B1841**) |
+| Registrar a saída à tarde apagava a entrada da manhã | Completa o mesmo registro (**B1840**) |
+| Atividade em andamento só se finalizava | **Editar** colaborador, OS e início (**B1843**) |
+| *OS vinculada (ID)*: digitar um número interno | Lista das OS abertas, pelo número (**B1844**) |
+| O quadro não contava o que já foi feito no item | **Histórico do item** na janela de apontar (**B1845**) |
+| Relatórios de produção só na tela | **Exportar planilha** nas três visões |
+| *2026-12-18*, *em_uso*, *ferias* | *18/12/2026*, *Em uso*, *Férias* |
+| Colaboradores mostrava como ausente quem estava numa atividade | *Trabalhando* |
+
+### As regras, com o cenário exato
+
+1. **Rejeitar.** **Fábrica → Horas Extras**, numa pendente, **Rejeitar** sem escrever nada: *"Informe o motivo da rejeição."*. Com o motivo: *"Hora extra
+   rejeitada"*; na linha, *Rejeitado*, o motivo e quem rejeitou.
+2. **Editar** a pendente e salvar: *"Hora extra atualizada"*, e o total muda. Horas negativas: *"Informe a quantidade de horas, maior que zero."*; mais de
+   24: *"Um dia tem no máximo 24 horas extras."*.
+3. **Duas pessoas.** Uma aprova, a outra, com a lista aberta de antes, rejeita: *"Esta hora extra já foi aprovada e não pode ser rejeitada. Atualize a
+   lista."*. Se só foi corrigida: *"Esta hora extra foi alterada enquanto estava aberta aqui. Atualize a lista e tente de novo."*.
+4. **Presença → Editar.** 8h às 17h, almoço das 12h às 13h: *8h*. Saída às 19h: *10h* e *2h* extras. Saída antes da entrada: *"A saída está antes da
+   entrada. Confira os horários; um turno que passa da meia-noite pode ter até 13 horas."*. Almoço trocado: *"O retorno do almoço precisa ser depois da
+   saída para o almoço."*.
+5. **Registrar Presença** outra vez no mesmo dia mudando a entrada: *"Este colaborador já tem um registro de presença neste dia. Só o que está em branco
+   pode ser completado; para mudar o resto, peça ao administrador do sistema ou do Operacional."*.
+6. **Atividades → Editar** (só *Em andamento*). Início amanhã: *"O início da atividade não pode ser no futuro."*. **Finalizar** uma com o início depois de
+   agora: *"O início desta atividade está depois do fim. Corrija o início antes de finalizar."*.
+7. **Ordens de Produção → Nova OP → OS vinculada:** a lista com *— Sem OS —* e *OS-… (Em andamento)*. Se ela não abrir: *"Não foi possível carregar a lista de
+   OS. A ordem pode ser salva assim mesmo."*.
+8. **Kanban OS (legado)**, no menu da Fábrica, clique num item: abaixo do formulário, o **Histórico do item**. Sem nada: *"Nenhum apontamento registrado neste item."*.
+9. **Relatórios → Exportar planilha:** *"Planilha exportada"*; sem linhas: *"Não há dados neste período para exportar."*.
+
+### O que esta etapa NÃO cobre
+
+Reabrir hora extra decidida; refazer as horas antigas de presença; excluir um registro; tirar a máquina da ordem — **D (374)**. Nenhum clique foi dado —
+**F (374)**.
+
+Commits: `63196a94` (OS da ordem), `1ad199bb` (servidor), `7aacdca1` (telas) e o fechamento. Specs: `specs/modulo-fabrica/01` e `02`.
+
 ## Etapa 373 — Financeiro: vencimento da nota, fluxo de caixa, bancos e relatórios (2026-12-21)
 
 *(Fora do Almoxarifado — Financeiro; o vencimento muda o aviso ao processar a nota.)* A conta que nascia da nota vencia no dia da entrada, e no dia
@@ -51667,6 +51759,11 @@ Commits: `a5b03efc` a `ed7f882d` (6 commits).
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 374 entregue (2026-12-21, Fábrica):** corrigir e rejeitar hora extra, corrigir presença e atividade, OS em lista, histórico do item, planilhas,
+  datas e situações por extenso. Commits `63196a94`, `1ad199bb`, `7aacdca1` e o fechamento. **O que é seu:** responder a **B1839** (reabrir hora extra
+  decidida?) e a **B1841** (refazer as horas antigas de presença?); as demais, **B1838** a **B1845**, são reversíveis; a limitação **(374)** em D e a
+  verificação **(374)** em F. No deploy, as colunas novas (`motivo_rejeicao`, `rejeitado_por`, `usuario_id`) são criadas sozinhas. **Próxima da
+  Fábrica:** plano da 374.
 - **Etapa 373 entregue (2026-12-21, Financeiro):** a conta da nota pela condição de pagamento do pedido, com parcelas; criar e editar fluxo de caixa e
   bancos; relatórios e planilhas. Commits `0a935f7b`, `f26f8a3f`, `fc8f3376`, `1e9b00f5` e o fechamento. **O que é seu:** responder a **B1832** (os dias contam da
   emissão ou da entrada?) e a **B1834** (a baixa lança no fluxo de caixa?); as **B1833**, **B1835** a **B1837** são reversíveis; a limitação **(373)** em

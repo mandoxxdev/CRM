@@ -1557,10 +1557,29 @@ hoje —, as *concluídas no mês* e a disponibilidade de hoje) e o *presente ho
 colaborador *"Disponível"* ou *"Parado"*; sem ela, *"Ausente"*). Os formulários de **Presença**, **Hora extra**, **Ordem de serviço**
 (também a aberta pelo Comercial a partir de uma proposta), **Ordem de produção** e **Atividade** vêm com a data de hoje (a atividade, com a
 hora de agora), e a ordem de produção criada sem data planejada recebe a de hoje. A coluna *Data* da Presença e das Horas Extras mostra o
-dia lançado. Em **Atividades**, o botão **Finalizar** conclui a atividade com a hora de agora; não há edição de atividade pela tela, e salvar
-uma atividade (pelas integrações) muda só os campos enviados — a concluída não volta a *em andamento* nem perde o fim e as horas reais.
+dia lançado. Em **Atividades**, o botão **Finalizar** conclui a atividade com a hora de agora, e
+**Editar** corrige a que está em andamento.
 Em **Colaboradores**, o seletor *Setor* oferece todos os setores que a tela já mostrou (não encolhe ao filtrar), e o filtro
 *Trabalho* filtra a lista na tela, sem pedir de novo.
+
+**Corrigir horas extras, presença e atividades.** Quem tem o Operacional registra os três, aprova hora extra e corrige a atividade em andamento. Corrigir e
+rejeitar hora extra, e corrigir presença, é do administrador do sistema ou do Operacional; os outros não veem esses botões. Cada correção fica em
+**Logs**, com o valor de antes e o de depois.
+
+- **Hora extra.** Só a pendente muda. **Rejeitar** pede o motivo (*"Informe o motivo da rejeição."*), que aparece na linha com o nome de quem rejeitou. A
+  já decidida recusa: *"Esta hora extra já foi aprovada e não pode ser corrigida. Atualize a lista."*. São no máximo 24 horas por dia.
+- **Presença.** É um registro por colaborador e dia. As horas trabalhadas são da entrada à saída, menos o almoço; o que passa de 8 é hora extra. O turno
+  pode passar da meia-noite, até 13 horas. **Registrar Presença** de novo no mesmo dia completa o que está em branco (a saída, por exemplo); trocar o que
+  já está gravado é pelo **Editar**.
+- **Atividade.** **Editar** muda o colaborador, a OS, o início e as horas previstas enquanto ela está em andamento. O início não pode ser no futuro. O
+  colaborador que sai fica disponível, se não tiver outra atividade, e o que entra fica trabalhando.
+
+Se duas pessoas abrem o mesmo registro, a segunda a salvar é avisada: *"Esta hora extra foi alterada enquanto estava aberta aqui. Atualize a lista e tente
+de novo."*.
+
+**OS da ordem de produção, histórico e planilhas.** Na ordem de produção, **OS vinculada** é uma lista das OS abertas, pelo número; é opcional. No quadro
+**Kanban OS (legado)**, clicar num item abre o apontamento e, abaixo dele, o **Histórico do item**: quando, etapa, percentual, quantidade, responsável e quem
+registrou. Nos **Relatórios da produção**, **Exportar planilha** baixa a visão aberta (Produção, Eficiência ou Paradas) com o período escolhido.
 
 ### 5.2d-bis Login e troca de senha
 

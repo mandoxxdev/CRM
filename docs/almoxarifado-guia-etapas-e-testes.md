@@ -5,7 +5,11 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-21 (Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-21 (Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **21/12/2026: Etapa 374 (Fábrica) — corrigir registros, OS em lista, histórico e planilhas.** Hora extra ganhou **Rejeitar** e **Editar**; presença e
+> atividade, **Editar**; a ordem de produção escolhe a OS pelo número; o quadro mostra o **Histórico do item**; os relatórios têm **Exportar planilha**.
+> Roteiro na seção "Etapa 374" abaixo; regras no documento de novidades (B1838 a B1845). **Próxima da Fábrica:** plano da 374.
 >
 > **21/12/2026: Etapa 373 (Financeiro) — vencimento da nota, fluxo de caixa, bancos e relatórios.** A conta que nasce da nota vence pela condição de
 > pagamento do pedido, uma por parcela; **Novo Lançamento** e **Nova Conta Bancária** abrem formulário; **Relatórios** agrupa as contas, com planilha.
@@ -8353,6 +8357,32 @@ oferecer ao administrador do sistema módulos que ele não consegue gravar.
 **O que a etapa não cobre:** o item **Auditoria** do menu continua só de administrador (o Gestor entra pelo botão **Histórico**); o resto da trilha
 continua só do Administrador; a aba **Geral** de Configurações continua com a regra dela — limitação **D (359)** do documento de novidades. Nenhum
 clique foi dado (**F (359)**).
+
+## Etapa 374 — Fábrica: corrigir registros, OS em lista, histórico e planilhas (ENTREGUE — 2026-12-21)
+
+**Em uma frase:** o que foi lançado errado na Fábrica passa a ter conserto, e o que já foi produzido passa a aparecer.
+
+| Antes | Agora |
+|---|---|
+| Hora extra só se aprovava | Também se rejeita, com motivo, e se corrige |
+| Presença e atividade não se corrigiam | **Editar** na linha |
+| A OS da ordem era um número interno | Uma lista pelo número da OS |
+| Relatórios só na tela | **Exportar planilha** |
+
+**Roteiro de teste manual (≈7 min), como administrador:**
+
+1. **Fábrica → Horas Extras → Nova Hora Extra**: 2 horas, valor 30. No lápis, mude para 3. **Confira:** o total vai de R$ 60,00 a R$ 90,00.
+2. **Rejeitar** sem motivo (*"Informe o motivo da rejeição."*) e depois com motivo. **Confira:** *Rejeitado*, o motivo e o seu nome; os botões somem.
+3. **Presença → Registrar Presença**: só a entrada, 08:00. Registre de novo o mesmo colaborador com almoço 12:00/13:00 e saída 17:00. **Confira:** uma linha
+   só, *8h*. No lápis, saída 19:00: *10h* e *2h*.
+4. **Atividades → Nova Atividade** para um colaborador. No lápis, troque o colaborador e a OS. **Confira** em **Colaboradores**: o novo está *Trabalhando*.
+5. **Ordens de Produção → Nova OP**: escolha a **OS vinculada** e salve; edite e deixe *— Sem OS —*.
+6. **Kanban OS (legado)**, no menu da Fábrica: clique num item, registre um apontamento com quantidade e clique nele de novo. **Confira:** o **Histórico do item** com o seu nome.
+7. **Relatórios**: **Exportar planilha** em Produção, Eficiência e Paradas; some uma coluna de números.
+8. Entre com um usuário que só tem o Operacional, sem ser administrador. **Confira:** em Horas Extras só há **Aprovar**; em Presença não há **Ações**.
+
+**O que a etapa não cobre:** reabrir hora extra decidida; refazer as horas antigas de presença; excluir registro — limitação **D (374)**. Nenhum clique
+foi dado (**F (374)**).
 
 ## Etapa 373 — Financeiro: vencimento da nota, fluxo de caixa, bancos e relatórios (ENTREGUE — 2026-12-21)
 
