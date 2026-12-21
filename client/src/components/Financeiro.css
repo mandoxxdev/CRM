@@ -329,27 +329,6 @@
   color: var(--gmp-text-light);
 }
 
-.financeiro-relatorios-placeholder {
-  text-align: center;
-  padding: 4rem 2rem;
-  color: var(--gmp-text-light);
-  background: var(--gmp-surface);
-  border: 1px dashed var(--gmp-border);
-  border-radius: 12px;
-}
-
-.financeiro-relatorios-placeholder svg {
-  margin-bottom: 1rem;
-  opacity: 0.6;
-}
-
-.financeiro-relatorios-placeholder p {
-  margin: 0;
-  max-width: 400px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
 /* Financeiro 1: Pagar / Receber e Desfazer baixa na linha da conta; o formulario e a janela usam FornecedorForm.css e FornecedorModal.css. */
 .financeiro .btn-baixa {
   display: inline-flex;
@@ -379,7 +358,8 @@
 
 [data-theme="dark"] .financeiro .btn-baixa:not(.btn-baixa-desfazer) { color: #58d68d; }
 
-.fornecedor-form textarea#conta-observacoes {
+.fornecedor-form textarea#conta-observacoes,
+.fornecedor-form textarea#caixa-observacoes {
   width: 100%;
   box-sizing: border-box;
   padding: 9px 12px;
@@ -402,3 +382,45 @@
 
 .baixa-resumo { margin: 0 0 16px; line-height: 1.6; overflow-wrap: anywhere; }
 .baixa-valor { font-size: 1.3rem; font-weight: 800; }
+
+/* Financeiro 2: a ajuda do saldo e a tela de Relatorios */
+.caixa-form-ajuda { margin-top: 6px; color: var(--gmp-text-light, #6a6a6a); }
+
+.relatorio-filtros { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; }
+.relatorio-filtro { display: flex; flex-direction: column; gap: 6px; flex: 1 1 170px; }
+.relatorio-filtro label { font-size: 0.8rem; font-weight: 600; color: var(--gmp-text, #121212); }
+
+.relatorio-filtro select,
+.relatorio-filtro input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 9px 12px;
+  font-size: 0.95rem;
+  color: var(--gmp-text, #121212);
+  background: var(--gmp-bg, #fff);
+  border: 1px solid var(--gmp-border, rgba(0, 0, 0, 0.15));
+  border-radius: 8px;
+}
+
+.relatorio-grupo { margin-bottom: 10px; }
+
+.relatorio-grupo-titulo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  font: inherit;
+  text-align: left;
+  color: var(--gmp-text, #121212);
+  background: var(--gmp-surface, #f6f6f6);
+  border: 1px solid var(--gmp-border, rgba(0, 0, 0, 0.1));
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.relatorio-grupo-titulo:hover { border-color: var(--gmp-primary, #4facfe); }
+.relatorio-grupo-titulo svg { flex: none; }
+.relatorio-grupo-nome { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.relatorio-grupo-titulo strong { white-space: nowrap; }

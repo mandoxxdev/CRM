@@ -9,7 +9,7 @@ import {
 import {
   FiPlus, FiSearch, FiEdit, FiTrash2, FiDownload, FiCheck, FiRotateCcw,
   FiDollarSign, FiTrendingUp, FiTrendingDown, FiCreditCard,
-  FiFilter, FiCalendar, FiBarChart2, FiArrowDown, FiArrowUp, FiGrid
+  FiFilter, FiCalendar, FiArrowDown, FiArrowUp
 } from 'react-icons/fi';
 import { exportToExcel } from '../utils/exportExcel';
 import { formatDateBR } from '../utils/formatDate';
@@ -17,6 +17,10 @@ import { hojeLocalISO } from '../utils/dataLocal';
 import { SkeletonTable } from './SkeletonLoader';
 import ContaForm from './financeiro/ContaForm';
 import BaixaModal from './financeiro/BaixaModal';
+import CaixaForm from './financeiro/CaixaForm';
+import RelatorioContas from './financeiro/RelatorioContas';
+import { TIPOS_DE_CAIXA } from './financeiro/tiposDeCaixa';
+import { exportarFluxoDeCaixa, exportarPainel } from './financeiro/planilhas';
 import { TIPOS_DE_CONTA, fraseDoErro } from './financeiro/tiposDeConta';
 import './Financeiro.css';
 import './Loading.css';
@@ -53,7 +57,8 @@ const Financeiro = () => {
   // Financeiro 1: o formulario da conta (…/contas-pagar/nova, …/contas-pagar/editar/12) abre no lugar da lista, com esta tela montada — a
   // busca e os filtros continuam como estavam ao voltar.
   const rotaDoForm = /\/(contas-pagar|contas-receber)\/(?:nova|editar\/(\d+))\/?$/.exec(location.pathname);
-  const emFormulario = Boolean(rotaDoForm);
+  const rotaDoCaixa = /\/(fluxo-caixa|bancos)\/(?:novo|editar\/(\d+))\/?$/.exec(location.pathname); // Financeiro 2: o mesmo no fluxo de caixa e nos bancos
+  const emFormulario = Boolean(rotaDoForm || rotaDoCaixa);
   const [contasPagar, setContasPagar] = useState([]);
   const [contasReceber, setContasReceber] = useState([]);
   const [fluxoCaixa, setFluxoCaixa] = useState([]);
@@ -79,7 +84,7 @@ const Financeiro = () => {
   }, [activeSection, dashboardMes, dashboardAno]);
 
   useEffect(() => {
-    if (activeSection !== 'dashboard' && !emFormulario) loadData();
+    if (activeSection !== 'dashboard' && activeSection !== 'relatorios' && !emFormulario) loadData();
   }, [activeSection, search, filterStatus, filterPeriodo, emFormulario]);
 
   const loadDashboard = async () => {
@@ -117,13 +122,13 @@ const Financeiro = () => {
           const fluxoRes = await api.get('/financeiro/fluxo-caixa', {
             params: { periodo: filterPeriodo }
           });
-          setFluxoCaixa(fluxoRes.data || []);
+          if (carga === cargaRef.current) setFluxoCaixa(fluxoRes.data || []);
           break;
         case 'bancos':
           const bancosRes = await api.get('/financeiro/bancos', {
             params: { search }
           });
-          setBancos(bancosRes.data || []);
+          if (carga === cargaRef.current) setBancos(bancosRes.data || []);
           break;
       }
     } catch (error) {
@@ -211,6 +216,12 @@ const Financeiro = () => {
 
   const handleExportExcel = () => {
     try {
+      if (activeSection === 'fluxo_caixa') {
+        if (!fluxoCaixa.length) { toast.info('Não há lançamentos para exportar no período escolhido.'); return; }
+        exportarFluxoDeCaixa(fluxoCaixa);
+        toast.success('Exportação realizada com sucesso!');
+        return;
+      }
       let dadosExport = [];
       let nomeArquivo = '';
 
@@ -629,6 +640,15 @@ const Financeiro = () => {
     }
   };
 
+  const exportarDoPainel = () => {
+    try {
+      exportarPainel(dashboardData, MESES[dashboardData.mes - 1]);
+      toast.success('Relatório exportado.');
+    } catch (error) {
+      toast.error('Não foi possível gerar a planilha.');
+    }
+  };
+
   const renderDashboard = () => {
     if (loading || !dashboardData) {
       return (
@@ -661,7 +681,7 @@ const Financeiro = () => {
                 ))}
               </select>
             </div>
-            <button type="button" className="btn-export-report" onClick={() => toast.info('Exportar relatório em desenvolvimento')}>
+            <button type="button" className="btn-export-report" onClick={exportarDoPainel}>
               <FiDownload /> Exportar Relatório
             </button>
           </div>
@@ -791,6 +811,28 @@ const Financeiro = () => {
     );
   };
 
+  if (rotaDoCaixa) {
+    const t = TIPOS_DE_CAIXA[rotaDoCaixa[1]];
+    const voltar = () => navigate(`/financeiro/${t.rota}`);
+    return (
+      <div className="financeiro">
+        <CaixaForm
+          key={location.pathname}
+          tipo={t}
+          id={rotaDoCaixa[2]}
+          onFechar={voltar}
+          onSalvo={(item) => {
+            const inicio = t.rota === 'fluxo-caixa' && inicioDoPeriodo(filterPeriodo);
+            if (inicio && item.data < inicio) {
+              toast.info('A data é anterior ao período escolhido. Para ver o lançamento na lista, mude o período para "Todos".');
+            }
+            voltar();
+          }}
+        />
+      </div>
+    );
+  }
+
   if (emFormulario) {
     const t = TIPOS_DE_CONTA[rotaDoForm[1]];
     const voltar = () => navigate(`/financeiro/${t.rota}`);
@@ -818,20 +860,7 @@ const Financeiro = () => {
   }
 
   if (activeSection === 'relatorios') {
-    return (
-      <div className="financeiro">
-        <div className="page-header">
-          <div>
-            <h1>Relatórios Financeiros</h1>
-            <p>Relatórios e análises do módulo financeiro</p>
-          </div>
-        </div>
-        <div className="financeiro-relatorios-placeholder">
-          <FiBarChart2 size={48} />
-          <p>Relatórios personalizados em desenvolvimento. Use &quot;Exportar Excel&quot; nas telas de Contas a Pagar, Contas a Receber e Bancos.</p>
-        </div>
-      </div>
-    );
+    return <div className="financeiro"><RelatorioContas /></div>;
   }
 
   return (
@@ -851,7 +880,7 @@ const Financeiro = () => {
             </div>
             <span className="btn-premium-text">{activeSection === 'contas_pagar' ? 'Nova Conta a Pagar' :
                      activeSection === 'contas_receber' ? 'Nova Conta a Receber' :
-                     activeSection === 'fluxo_caixa' ? 'Novo Registro' : 'Novo Banco'}</span>
+                     activeSection === 'fluxo_caixa' ? 'Novo Lançamento' : 'Nova Conta Bancária'}</span>
             <div className="btn-premium-shine"></div>
           </Link>
         </div>

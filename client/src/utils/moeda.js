@@ -43,3 +43,11 @@ export function lerValorBR(texto) {
   if (/^\d+\.\d{1,2}$/.test(t)) return Number(t);
   return null;
 }
+
+/** Como `lerValorBR`, aceitando o sinal de menos na frente ("-1.500,00", "- R$ 10", "R$ -10"): o saldo de uma conta bancaria. */
+export function lerSaldoBR(texto) {
+  const m = /^\s*(?:R\$\s*)?[-−](.*)$/i.exec(String(texto == null ? '' : texto));
+  if (!m) return lerValorBR(texto);
+  const v = lerValorBR(m[1]);
+  return v ? -v : v; // null continua null; "-0" vira 0
+}
