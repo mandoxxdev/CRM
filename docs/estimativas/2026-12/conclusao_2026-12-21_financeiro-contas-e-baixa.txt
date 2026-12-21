@@ -1,0 +1,9 @@
+*Concluído — Financeiro: contas e baixa*
+_21/12/2026_
+
+1. Contas a pagar: criar e editar pela tela — estimado 2h · realizado 30min
+2. Contas a receber: criar e editar pela tela — estimado 1h · realizado 30min
+3. Dar baixa: marcar como paga ou recebida — estimado 1h30 · realizado 30min
+
+*Total: estimado 4h30 · realizado 1h30*
+_No painel, a conta recebida em mês diferente do vencimento era somada duas vezes, uma em cada mês. Agora conta uma vez, no mês do recebimento, e os números de meses anteriores podem mudar._

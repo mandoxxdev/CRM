@@ -1,0 +1,21 @@
+*Planejamento — Financeiro: vencimento, caixa e relatórios*
+_21/12/2026_
+
+*1. Conta criada pela nota com o vencimento certo*
+Hoje a conta que nasce da nota vence no dia da entrada e, no dia seguinte, já aparece vencida. O vencimento passa a seguir a condição de pagamento do pedido, como 30 dias ou 30/60/90, com uma conta para cada parcela. Quando não há condição, a tela avisa para conferir a data.
+Tempo estimado: *1h*
+
+*2. Fluxo de caixa e bancos: lançar, cadastrar e editar*
+Os botões de novo registro e de novo banco passam a abrir um formulário.
+Tempo estimado: *1h45*
+
+*3. Relatórios de contas*
+A tela de relatórios do Financeiro passa a mostrar as contas por fornecedor, por vencimento e por categoria, com planilha para baixar. Hoje aparece "em desenvolvimento".
+Tempo estimado: *1h30*
+
+*4. Exportar o fluxo de caixa para planilha*
+O botão de exportar passa a funcionar também nessa tela.
+Tempo estimado: *30min*
+
+*Total estimado: 4h45*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
