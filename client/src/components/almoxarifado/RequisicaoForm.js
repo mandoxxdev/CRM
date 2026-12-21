@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { casaBusca, normalizarBusca } from '../../utils/buscaNoNavegador';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
 import api from '../../services/api';
 import { resolveMaterialPhotoUrl } from '../../utils/resolveMaterialPhotoUrl';
 import { toast } from 'react-toastify';
@@ -36,6 +36,13 @@ const RequisicaoForm = () => {
   const setorReadOnly = !warehouseMode && !!setorFixo;
   const listPath = `${ctx.basePath}/requisicoes-material`;
   const apiPrefix = warehouseMode ? '/almoxarifado/requisicoes' : '/requisicoes-material';
+  // Etapa 377 (D (354) 4, RN-377.06, B1866): o mesmo formulario edita o rascunho (rota /almoxarifado/requisicoes/:id/editar). Carrega a
+  // requisicao, recusa o que nao for mais rascunho e grava com PUT .../rascunho; "Salvar e enviar" grava e depois envia.
+  const { id: editarIdBruto } = useParams();
+  const editarId = warehouseMode && editarIdBruto ? editarIdBruto : null;
+  const [rascunho, setRascunho] = useState(null); // { numero } do rascunho em edicao
+  const [rascunhoErro, setRascunhoErro] = useState(null);
+  const voltarPara = editarId ? `/almoxarifado/requisicoes?id=${editarId}` : null;
 
   const [setores, setSetores] = useState([]);
   const [materiais, setMateriais] = useState([]);
@@ -110,6 +117,41 @@ const RequisicaoForm = () => {
       setProjetoDaOs(false);
     }
   };
+
+  useEffect(() => {
+    if (!editarId) return undefined;
+    let vivo = true;
+    api.get(`/almoxarifado/requisicoes/${editarId}`).then((res) => {
+      if (!vivo) return;
+      const r = res.data || {};
+      if (r.status !== 'RASCUNHO') {
+        setRascunhoErro(`A requisição ${r.numero || `#${editarId}`} não é mais rascunho: não dá para editar.`);
+        return;
+      }
+      setRascunho({ numero: r.numero });
+      setForm((f) => ({
+        ...f,
+        departamento: r.departamento || r.setor || '',
+        os_referencia: r.os_referencia || '',
+        urgencia: r.urgencia || 'NORMAL',
+        observacoes: r.observacoes || '',
+        justificativa_urgencia: r.justificativa_urgencia || '',
+        tipo_requisicao: r.tipo_requisicao || 'CONSUMO',
+        centro_custo_id: r.centro_custo_id ? String(r.centro_custo_id) : '',
+        local_entrega: r.local_entrega || '',
+        justificativa: r.justificativa || '',
+        data_necessidade: r.data_necessidade ? String(r.data_necessidade).slice(0, 10) : '',
+      }));
+      setOsId(r.os_id ? String(r.os_id) : '');
+      setProjetoId(r.projeto_id ? String(r.projeto_id) : '');
+      setItens((r.itens || []).map((i) => ({
+        material_id: i.material_id, material_nome: i.material_nome, material_codigo: i.material_codigo, unidade: i.unidade,
+        tipo_icone: '', quantidade: Number(i.quantidade_solicitada), observacoes: i.observacoes || '',
+        saldo_atual: i.quantidade_atual ?? i.saldo_atual,
+      })));
+    }).catch((err) => { if (vivo) setRascunhoErro(err.response?.data?.error || 'Não foi possível carregar o rascunho'); });
+    return () => { vivo = false; };
+  }, [editarId]);
 
   const refreshDisponibilidade = useCallback(async (itensAtuais) => {
     if (warehouseMode || !itensAtuais.length) return itensAtuais;
@@ -319,6 +361,22 @@ const RequisicaoForm = () => {
           observacoes: i.observacoes
         }))
       };
+      if (editarId) {
+        // Etapa 377 (RN-377.06): grava o rascunho; "Salvar e enviar" envia depois (se o envio falhar, o rascunho ja ficou salvo)
+        const salvo = await api.put(`${apiPrefix}/${editarId}/rascunho`, payload);
+        if (salvarRascunho) {
+          toast.success(`Rascunho ${salvo.data.numero} salvo`);
+        } else {
+          try {
+            const env = await api.post(`${apiPrefix}/${editarId}/enviar`, {});
+            toast.success(`Requisição ${salvo.data.numero} enviada! ${env.data.aprovacao === 'automatica' ? '(Aprovação automática)' : 'Aguardando aprovação do almoxarifado.'}`);
+          } catch (errEnvio) {
+            toast.error(`Rascunho ${salvo.data.numero} salvo, mas não foi enviado: ${errEnvio.response?.data?.error || 'erro ao enviar'}`);
+          }
+        }
+        navigate(voltarPara);
+        return;
+      }
       const res = await api.post(apiPrefix, payload);
       if (salvarRascunho) {
         toast.success(`Rascunho ${res.data.numero} salvo`);
@@ -347,18 +405,29 @@ const RequisicaoForm = () => {
     ? itens.filter(i => i.saldo_atual < i.quantidade)
     : itens.filter(i => i.disponibilidade && i.disponibilidade !== 'em_estoque');
 
+  if (editarId && rascunhoErro) {
+    return (
+      <div className="almox-page">
+        <div className="almox-empty" role="alert">
+          <p>{rascunhoErro}</p>
+          <button type="button" className="btn-almox-secondary" onClick={() => navigate(voltarPara)}>Voltar à requisição</button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="almox-page">
       <div className="almox-header">
         <div>
-          <h1>Nova Requisição de Material</h1>
+          <h1>{editarId ? `Editar rascunho${rascunho ? ` ${rascunho.numero}` : ''}` : 'Nova Requisição de Material'}</h1>
           <p>
             {warehouseMode
               ? 'Solicite materiais do almoxarifado'
               : `Solicitação do setor ${setorFixo || form.departamento || '—'}`}
           </p>
         </div>
-        <button className="btn-almox-secondary" onClick={() => navigate(listPath)}>
+        <button className="btn-almox-secondary" onClick={() => navigate(voltarPara || listPath)}>
           <FiArrowLeft size={14} /> Voltar
         </button>
       </div>
@@ -656,7 +725,7 @@ const RequisicaoForm = () => {
 
             <button type="submit" className="btn-almox-primary" disabled={saving || savingDraft || itens.length === 0}
               style={{ justifyContent: 'center', padding: '12px' }}>
-              <FiSend size={14} /> {saving ? 'Enviando...' : 'Enviar Requisição'}
+              <FiSend size={14} /> {saving ? 'Enviando...' : (editarId ? 'Salvar e enviar' : 'Enviar Requisição')}
             </button>
             {/* Rascunho depende das rotas /enviar e /cancelar, exclusivas do almoxarifado. */}
             {warehouseMode && (
@@ -667,7 +736,7 @@ const RequisicaoForm = () => {
               </button>
             )}
             <button type="button" className="btn-almox-secondary" style={{ justifyContent: 'center' }}
-              onClick={() => navigate(listPath)}>
+              onClick={() => navigate(voltarPara || listPath)}>
               Cancelar
             </button>
           </div>

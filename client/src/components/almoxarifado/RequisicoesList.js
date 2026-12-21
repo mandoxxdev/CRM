@@ -2464,6 +2464,13 @@ const RequisicoesList = () => {
                     <div className="almox-hint-banner" style={{ marginBottom: 12, fontSize: '0.8rem' }}>
                       Rascunho — a requisição só entra no fluxo de aprovação (e-mails, avaliação de valor) depois de enviada.
                     </div>
+                    {/* Etapa 377 (RN-377.06): editar o rascunho no mesmo formulario da Nova Requisicao — quem pode e quem envia */}
+                    {(detalhe.solicitante_id === user?.id || isAdmin) && (
+                      <button className="btn-almox-secondary" style={{ width: '100%', justifyContent: 'center', marginBottom: 8 }}
+                        onClick={() => navigate(`/almoxarifado/requisicoes/${detalhe.id}/editar`)} disabled={saving}>
+                        <FiEdit3 size={14} /> Editar rascunho
+                      </button>
+                    )}
                     {(detalhe.solicitante_id === user?.id || isAdmin) && (
                       <button className="btn-almox-primary" style={{ width: '100%', justifyContent: 'center' }}
                         onClick={() => setConfirmDialog({

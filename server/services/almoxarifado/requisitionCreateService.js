@@ -23,6 +23,7 @@ const approvalRulesService = require('./approvalRulesService');
 // de ninguem.
 const { inserirComNumeroUnico } = require('./numeroDoc');
 const Q = require('./quantidade'); // Etapa 96 (Fase 5, R1)
+const { literalSql } = require('./evidenciaAssinaturaService'); // Etapa 377: o literal do corpo da transacao do rascunho
 const { TIPOS_URGENCIA } = require('./schema');
 const { OS_INVALIDA, normalizarOsIdBruto } = require('../compras/schemas'); // Etapa 172 (RN-172.03)
 
@@ -270,16 +271,19 @@ async function resolverProjetoDaRequisicao(db, projetoIdBruto, osId) {
 
 // eslint-disable-next-line no-unused-vars -- `modulo` faz parte do contrato da interface
 // (identifica a rota chamadora para uso futuro/auditoria); nenhuma regra de Task 1 depende dele.
-async function createRequisicao(db, user, payload, { modulo, skipNotificacoes = false } = {}) {
+/**
+ * Etapa 377 (D (354) 4, RN-377.06): as validacoes da criacao, sem escrever requisicao nem item — a criacao e a edicao do rascunho passam
+ * pelas MESMAS (duas copias divergiriam, e a edicao viraria a porta dos fundos das regras da criacao). Escreve so o `ensureSetoresRequisicao`
+ * (idempotente), como antes. Devolve os campos normalizados e as quantidades arredondadas.
+ */
+async function prepararRequisicao(db, payload, { isRascunho }) {
   const {
     departamento, setor, os_referencia, urgencia, observacoes,
     justificativa_urgencia, itens, modulo_origem,
     tipo_requisicao, centro_custo_id, local_entrega,
     projeto_id, cliente_id, equipamento, prioridade, data_necessidade,
-    justificativa, salvar_rascunho, os_id,
+    justificativa, os_id,
   } = payload;
-
-  const isRascunho = salvar_rascunho === true || salvar_rascunho === 1;
 
   // RN-A cobrada ANTES da validação de itens/setor: o motivo da recusa é a requisição em si,
   // não o que veio na lista de materiais. Com a ordem invertida, quem esquecesse a OS receberia
@@ -362,6 +366,27 @@ async function createRequisicao(db, user, payload, { modulo, skipNotificacoes = 
     throw err;
   }
 
+  return {
+    setorFinal, osFinal, osIdFinal, urgenciaFinal, projetoIdFinal, dataNecessidadeFinal, itensQtd,
+    campos: {
+      observacoes: observacoes || null, justificativa_urgencia: justificativa_urgencia || null, modulo_origem: modulo_origem || null,
+      tipo_requisicao: tipo_requisicao || 'CONSUMO', centro_custo_id: centro_custo_id || null, local_entrega: local_entrega || null,
+      cliente_id: cliente_id || null, equipamento: equipamento || null, prioridade: prioridade || 'NORMAL', justificativa: justificativa || null,
+    },
+  };
+}
+
+async function createRequisicao(db, user, payload, { modulo, skipNotificacoes = false } = {}) {
+  const { itens, salvar_rascunho } = payload;
+  const isRascunho = salvar_rascunho === true || salvar_rascunho === 1;
+  const {
+    setorFinal, osFinal, osIdFinal, urgenciaFinal, projetoIdFinal, dataNecessidadeFinal, itensQtd, campos,
+  } = await prepararRequisicao(db, payload, { isRascunho });
+  const {
+    observacoes, justificativa_urgencia, modulo_origem, tipo_requisicao, centro_custo_id, local_entrega, cliente_id, equipamento,
+    prioridade, justificativa,
+  } = campos;
+
   const statusInicial = isRascunho ? 'RASCUNHO' : 'PENDENTE';
 
   // Etapa 31 (RN-07): o numero nasce DENTRO do gerador, na tentativa que vencer o UNIQUE, e e ele
@@ -414,8 +439,85 @@ async function createRequisicao(db, user, payload, { modulo, skipNotificacoes = 
   };
 }
 
+/**
+ * Etapa 377 (D (354) 4, RN-377.06/.07, B1866) — editar o rascunho: o cabecalho e a lista de itens trocados de uma vez.
+ *
+ * Quem pode: o solicitante ou o administrador do sistema — a regua do envio (`podeMexerNoRascunho`). So em RASCUNHO: o estado e
+ * conferido no comando que grava, nao so na leitura. As validacoes sao as da criacao do rascunho (`prepararRequisicao`, a mesma funcao).
+ *
+ * A troca roda num `exec` so, em transacao (`BEGIN IMMEDIATE` ... `COMMIT`, `db.execEmTransacao`): o primeiro comando confere que a
+ * requisicao continua RASCUNHO e, se nao, para com erro e nada muda — o rascunho nunca fica com metade dos itens. E roda na trava por
+ * requisicao, a mesma do envio (`travaPorRequisicao`): editar e enviar ao mesmo tempo, um espera o outro; o segundo ve o estado do
+ * primeiro e recusa com a frase. Descartado: DELETE e INSERT soltos (a falha no meio deixava o rascunho sem itens).
+ */
+const MSG_RASCUNHO_MUDOU = (numero) => `A requisição ${numero} não é mais rascunho: não dá para editar. Atualize a tela para ver como ela está.`;
+const GUARDA_RASCUNHO = 'rascunho_mudou';
+
+function podeMexerNoRascunho(user, reqRow) {
+  const { isSystemAdmin } = require('../systemPermissions');
+  return Number(reqRow.solicitante_id) === Number(user.id) || isSystemAdmin(user);
+}
+
+async function editarRascunho(db, user, requisicaoId, payload) {
+  const id = Number(requisicaoId);
+  const travaPorRequisicao = require('./travaPorRequisicao');
+  return travaPorRequisicao.serializarNaRequisicao(id, async () => {
+    const reqRow = Number.isInteger(id) && id > 0
+      ? await dbGet(db, 'SELECT id, numero, status, solicitante_id FROM requisicoes_almoxarifado WHERE id = ?', [id]) : null;
+    if (!reqRow) throw comStatus(404, 'Requisição não encontrada');
+    if (!podeMexerNoRascunho(user, reqRow)) throw comStatus(403, 'Apenas o solicitante pode editar o rascunho');
+    if (reqRow.status !== 'RASCUNHO') throw comStatus(409, MSG_RASCUNHO_MUDOU(reqRow.numero));
+    const p = await prepararRequisicao(db, payload, { isRascunho: true });
+    const L = literalSql;
+    const c = p.campos;
+    const itens = payload.itens.map((item, n) => `(${id}, ${L(Number(item.material_id))}, ${L(p.itensQtd[n])}, ${L(item.observacoes || null)})`);
+    if (module.exports.antesDaGravacaoDoRascunho) await module.exports.antesDaGravacaoDoRascunho(id); // gancho de teste
+    try {
+      await execEmTransacao(db, `
+        SELECT CASE WHEN (SELECT status FROM requisicoes_almoxarifado WHERE id = ${id}) = 'RASCUNHO' THEN 1 ELSE json('${GUARDA_RASCUNHO}') END;
+        UPDATE requisicoes_almoxarifado SET departamento = ${L(p.setorFinal)}, setor = ${L(p.setorFinal)}, os_referencia = ${L(p.osFinal)},
+          os_id = ${L(p.osIdFinal)}, urgencia = ${L(p.urgenciaFinal)}, observacoes = ${L(c.observacoes)},
+          justificativa_urgencia = ${L(c.justificativa_urgencia)}, tipo_requisicao = ${L(c.tipo_requisicao)},
+          centro_custo_id = ${L(c.centro_custo_id)}, local_entrega = ${L(c.local_entrega)}, projeto_id = ${L(p.projetoIdFinal)},
+          cliente_id = ${L(c.cliente_id)}, equipamento = ${L(c.equipamento)}, prioridade = ${L(c.prioridade)},
+          data_necessidade = ${L(p.dataNecessidadeFinal)}, justificativa = ${L(c.justificativa)}, updated_at = CURRENT_TIMESTAMP
+          WHERE id = ${id} AND status = 'RASCUNHO';
+        DELETE FROM itens_requisicao_almoxarifado WHERE requisicao_id = ${id};
+        INSERT INTO itens_requisicao_almoxarifado (requisicao_id, material_id, quantidade_solicitada, observacoes) VALUES ${itens.join(', ')};`);
+    } catch (e) {
+      if (/malformed JSON/i.test(String(e && e.message))) throw comStatus(409, MSG_RASCUNHO_MUDOU(reqRow.numero));
+      throw e;
+    }
+    // Ato gravado: a Auditoria falhando nao o derruba (registrarAuditoriaDoAto nao lanca)
+    await require('./audit').registrarAuditoriaDoAto(db, {
+      entidade: 'requisicao', entidade_id: id, acao: 'EDICAO', usuario_id: user.id, usuario_nome: user.nome || user.email,
+      dados_novos: { status: 'RASCUNHO', itens: payload.itens.length },
+    });
+    return { id, numero: reqRow.numero, status: 'RASCUNHO' };
+  });
+}
+
+function comStatus(status, msg) {
+  const e = new Error(msg);
+  e.status = status;
+  return e;
+}
+
+/** `db.execEmTransacao` (sqliteConcurrency, producao). O harness usa a conexao crua: mesma semantica, num `exec` so. */
+function execEmTransacao(db, corpo) {
+  if (typeof db.execEmTransacao === 'function') return db.execEmTransacao(corpo);
+  return new Promise((resolve, reject) => {
+    db.exec(`BEGIN IMMEDIATE;\n${corpo}\nCOMMIT;`, (err) => {
+      if (!err) return resolve();
+      db.exec('ROLLBACK;', () => reject(err));
+    });
+  });
+}
+
 module.exports = {
   // Exportada para a rota /enviar cobrar a MESMA regra no envio do rascunho — duas
   // cópias da condição divergiriam e o rascunho viraria a porta dos fundos da RN-A.
   exigirOS, recusaFracaoDeSerie, createRequisicao, dispararNotificacoesCriacao, FORMATO_DATA_NECESSIDADE,
-  resolverOsDaRequisicao, resolverProjetoDaRequisicao, osCadastradaPeloTexto };
+  resolverOsDaRequisicao, resolverProjetoDaRequisicao, osCadastradaPeloTexto,
+  prepararRequisicao, editarRascunho, podeMexerNoRascunho, MSG_RASCUNHO_MUDOU, // Etapa 377
+  antesDaGravacaoDoRascunho: null };

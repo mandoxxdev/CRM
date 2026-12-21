@@ -279,8 +279,10 @@ const BIA = { id: 7323, nome: 'Bia E73T2', email: 'e73t2b@test.com', perfil_almo
       // eslint-disable-next-line no-await-in-loop
       assert.strictEqual(await disponivel(m), 3, `rodada ${k + 1}: o saldo ficou preso em dobro`);
     }
-    console.log(`    (rodadas em que os dois /enviar passaram do gate do rascunho: ${corridas} de 6)`);
-    assert.ok(corridas > 0, 'nenhuma rodada produziu a corrida - o cenario nao prova o desfazer');
+    // Etapa 377 (RN-377.07): o envio passou a rodar na trava por requisicao e a gravar so se ainda for RASCUNHO — os dois /enviar nao
+    // passam mais juntos (antes esta conta tinha de ser > 0 para o cenario provar o desfazer da reserva). O que este teste ainda prova:
+    // uma reserva so e o disponivel descontado uma vez. O desfazer da reserva perdida continua provado pelo servico, mais abaixo.
+    assert.strictEqual(corridas, 0, `${corridas} rodada(s) com os dois /enviar aceitos`);
   });
   await setConfig('aprovacao_automatica', '0');
 

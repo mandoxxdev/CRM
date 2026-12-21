@@ -4345,7 +4345,28 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
   // -> PENDENTE (seta reservada ao /aprovar-valor no design); aceitá-la aqui permitiria
   // reenviar e-mails/avaliação de valor em loop para uma requisição já pendente de
   // aprovação por valor.
+  // Etapa 377 (D (354) 4, RN-377.06, B1866): PUT /api/almoxarifado/requisicoes/:id/rascunho — editar o rascunho (cabecalho e itens), com
+  // o mesmo corpo e as mesmas validacoes da criacao (RequisicaoSchema + prepararRequisicao); `salvar_rascunho` e ignorado (continua
+  // rascunho). Dono ou administrador, so em RASCUNHO, troca numa transacao e na trava por requisicao (a mesma do envio).
+  app.put('/api/almoxarifado/requisicoes/:id/rascunho', requirePermission('requisitar'), validate(RequisicaoSchema), async (req, res) => {
+    try {
+      res.json(await requisitionCreateService.editarRascunho(db, req.user, req.params.id, req.body));
+    } catch (e) {
+      res.status(e.status || 500).json({ error: e.message });
+    }
+  });
+
+  // Etapa 377 (RN-377.07): o envio roda na trava por requisicao (a mesma da edicao do rascunho) e grava so se ainda for RASCUNHO — enviar
+  // e editar ao mesmo tempo, o segundo ve o primeiro; dois envios juntos, o segundo ouve que a requisicao ja foi enviada (antes os dois
+  // disparavam e-mails e avaliacao de valor).
   app.post('/api/almoxarifado/requisicoes/:id/enviar', async (req, res) => {
+    try {
+      await travaPorRequisicao.serializarNaRequisicao(req.params.id, () => enviarRascunho(req, res));
+    } catch (e) {
+      if (!res.headersSent) res.status(e.status || 500).json({ error: e.message });
+    }
+  });
+  async function enviarRascunho(req, res) {
     try {
       const reqRow = await dbGet(db, 'SELECT * FROM requisicoes_almoxarifado WHERE id = ?', [req.params.id]);
       if (!reqRow) return res.status(404).json({ error: 'Requisição não encontrada' });
@@ -4353,7 +4374,7 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
       // Mesmo gate de dono/admin do /cancelar (linha ~1968) — sem isso, qualquer usuário
       // com acesso ao módulo poderia enviar o rascunho de outro (disparando e-mails,
       // avaliação de valor e possível auto-aprovação em nome do dono).
-      if (reqRow.solicitante_id !== req.user.id && !isSystemAdmin(req.user)) {
+      if (!requisitionCreateService.podeMexerNoRascunho(req.user, reqRow)) { // Etapa 377: a mesma regua da edicao
         return res.status(403).json({ error: 'Apenas o solicitante pode enviar o rascunho' });
       }
 
@@ -4406,13 +4427,17 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
         });
       }
 
-      await dbRun(db,
+      const enviou = await dbRun(db,
         // Etapa 47 (Fase 5, regras, I2): `regras_avaliadas_em = NULL` no mesmo UPDATE - o gate fica
         // FECHADO desde o instante em que a requisicao vira PENDENTE ate o avaliador gravar o carimbo.
         // Sem isto, um rascunho que ja tivesse carimbo (os da migracao) enviado com o avaliador falhando
         // deixava o /aprovar passar por vazio.
-        `UPDATE requisicoes_almoxarifado SET status='PENDENTE', urgencia=?, regras_avaliadas_em=NULL, updated_at=CURRENT_TIMESTAMP WHERE id=?`,
+        `UPDATE requisicoes_almoxarifado SET status='PENDENTE', urgencia=?, regras_avaliadas_em=NULL, updated_at=CURRENT_TIMESTAMP
+          WHERE id=? AND status='RASCUNHO'`, // Etapa 377 (RN-377.07): o estado conferido no comando
         [urgenciaEnvio, req.params.id]);
+      if (!enviou.changes) {
+        return res.status(409).json({ error: `A requisição ${reqRow.numero} não é mais rascunho: não foi enviada de novo. Atualize a tela.` });
+      }
 
       const avaliacaoValor = await requisitionCreateService.dispararNotificacoesCriacao(
         db, req.params.id, req.user.email,
@@ -4439,7 +4464,7 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
     } catch (e) {
       res.status(e.status || 500).json({ error: e.message });
     }
-  });
+  }
 
   // PUT /api/almoxarifado/requisicoes/:id/aprovar — aprovar
   // Duas checagens INDEPENDENTES e cumulativas:

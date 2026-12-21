@@ -590,6 +590,12 @@ export function AppRoutes() {
             <RequisicaoForm />
           </RequisicoesMaterialProvider>
         } />
+        {/* Etapa 377 (RN-377.06): o mesmo formulario edita o rascunho */}
+        <Route path="requisicoes/:id/editar" element={
+          <RequisicoesMaterialProvider override={MODULOS_REQUISICAO.almoxarifado}>
+            <RequisicaoForm />
+          </RequisicoesMaterialProvider>
+        } />
         {/* Etapa 64: a fila de separacao do almoxarife (so leitura; gate separar_emitir no servidor). */}
         <Route path="fila-separacao" element={<FilaSeparacao />} />
         <Route path="requisicoes-material" element={<RequisicoesMaterialListaPage moduloKey="almoxarifado" />} />
