@@ -56,6 +56,7 @@ const path = require('path');
 const fs = require('fs');
 // Etapa 82 (RN-82.06): tipo da imagem base64 so pelo mapa do extensaoSegura.
 const { decodificarImagemBase64 } = require('../services/imagemUpload');
+const { apagarDaPasta, idParaNome } = require('../services/arquivoDaPasta');
 // Etapa 38: os primeiros Zod do modulo core Compras. `validate` vem do almoxarifado por `require`,
 // NAO por copia (decisao 7 do design) — duplicar o formatador daria dois "Dados invalidos" que
 // divergiriam na primeira edicao.
@@ -930,8 +931,7 @@ app.post('/api/compras/grupos/:id/foto', authenticateToken, checkModulePermissio
     db.run('UPDATE grupos_compras SET foto = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [filename, id], (updateErr) => {
       if (updateErr) return res.status(500).json({ error: updateErr.message });
       if (oldFoto) {
-        const oldPath = path.join(uploadsGruposComprasDir, oldFoto);
-        if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+        apagarDaPasta(uploadsGruposComprasDir, oldFoto);
       }
       res.json({ foto: filename, url: '/api/uploads/grupos-compras/' + filename });
     });
@@ -949,7 +949,7 @@ app.post('/api/compras/grupos/:id/foto-base64', authenticateToken, checkModulePe
     const ext = img.ext;
     const buf = img.buf;
     if (!fs.existsSync(uploadsGruposComprasDir)) fs.mkdirSync(uploadsGruposComprasDir, { recursive: true });
-    const filename = 'grupo_compras_' + id + '_' + Date.now() + ext;
+    const filename = 'grupo_compras_' + idParaNome(id) + '_' + Date.now() + ext;
     const filePath = path.join(uploadsGruposComprasDir, filename);
     fs.writeFile(filePath, buf, (err) => {
       if (err) return res.status(500).json({ error: 'Erro ao salvar arquivo: ' + err.message });
@@ -960,8 +960,7 @@ app.post('/api/compras/grupos/:id/foto-base64', authenticateToken, checkModulePe
         db.run('UPDATE grupos_compras SET foto = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [filename, id], (upErr) => {
           if (upErr) return res.status(500).json({ error: upErr.message });
           if (oldFoto) {
-            const oldPath = path.join(uploadsGruposComprasDir, oldFoto);
-            if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+            apagarDaPasta(uploadsGruposComprasDir, oldFoto);
           }
           res.json({ foto: filename, url: '/api/uploads/grupos-compras/' + filename });
         });
@@ -1059,8 +1058,7 @@ app.post('/api/compras/fornecedores/:id/foto', authenticateToken, checkModulePer
     db.run('UPDATE fornecedores SET foto = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [filename, id], (updateErr) => {
       if (updateErr) return res.status(500).json({ error: updateErr.message });
       if (oldFoto) {
-        const oldPath = path.join(uploadsFornecedoresDir, oldFoto);
-        if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+        apagarDaPasta(uploadsFornecedoresDir, oldFoto);
       }
       res.json({ foto: filename, url: '/api/uploads/fornecedores/' + filename });
     });
@@ -1078,7 +1076,7 @@ app.post('/api/compras/fornecedores/:id/foto-base64', authenticateToken, checkMo
     const ext = img.ext;
     const buf = img.buf;
     if (!fs.existsSync(uploadsFornecedoresDir)) fs.mkdirSync(uploadsFornecedoresDir, { recursive: true });
-    const filename = 'fornecedor_' + id + '_' + Date.now() + ext;
+    const filename = 'fornecedor_' + idParaNome(id) + '_' + Date.now() + ext;
     const filePath = path.join(uploadsFornecedoresDir, filename);
     fs.writeFile(filePath, buf, (err) => {
       if (err) return res.status(500).json({ error: 'Erro ao salvar arquivo: ' + err.message });
@@ -1089,8 +1087,7 @@ app.post('/api/compras/fornecedores/:id/foto-base64', authenticateToken, checkMo
         db.run('UPDATE fornecedores SET foto = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [filename, id], (upErr) => {
           if (upErr) return res.status(500).json({ error: upErr.message });
           if (oldFoto) {
-            const oldPath = path.join(uploadsFornecedoresDir, oldFoto);
-            if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+            apagarDaPasta(uploadsFornecedoresDir, oldFoto);
           }
           res.json({ foto: filename, url: '/api/uploads/fornecedores/' + filename });
         });

@@ -362,6 +362,7 @@ const {
 } = require('./config/paths');
 const { gerarHTMLPropostaPremiumV2, substituirPlaceholdersProposta } = require('./templates/propostaPremiumV2');
 // Etapa 81: nosniff + CSP sandbox nos estaticos de /api/uploads (um .html enviado nao executa script).
+const { nomeSimples, arquivoNaPasta, apagarDaPasta, referenciaDeImagemValida, idParaNome } = require('./services/arquivoDaPasta');
 const { cabecalhosUploadSeguro, cabecalhosUploadLogo, extensaoSegura } = require('./services/almoxarifado/urlUpload');
 // Etapa 82 (RN-82.04/05/06): URL assinada de fotos da proposta/avatares e tipo de imagem pelo mapa.
 const { criarAssinadoresCrm } = require('./services/uploadsAssinadosCrm');
@@ -842,7 +843,7 @@ const storage = multer.diskStorage({
     cb(null, uploadsDir);
   },
   filename: (req, file, cb) => {
-    const propostaId = req.params.id;
+    const propostaId = idParaNome(req.params.id);
     const timestamp = Date.now();
     const ext = path.extname(file.originalname);
     const name = path.basename(file.originalname, ext);
@@ -868,7 +869,7 @@ const storagePropostaPdf = multer.diskStorage({
     cb(null, uploadsPropostasPdfDir);
   },
   filename: (req, file, cb) => {
-    const propostaId = req.params.id;
+    const propostaId = idParaNome(req.params.id);
     const timestamp = Date.now();
     const ext = (path.extname(file.originalname) || '.pdf').toLowerCase();
     const name = path.basename(file.originalname, ext);
@@ -896,7 +897,7 @@ const storageComprovantes = multer.diskStorage({
     cb(null, uploadsComprovantesDir);
   },
   filename: (req, file, cb) => {
-    const custoViagemId = req.params.id;
+    const custoViagemId = idParaNome(req.params.id);
     const timestamp = Date.now();
     const ext = path.extname(file.originalname);
     const name = path.basename(file.originalname, ext);
@@ -922,7 +923,7 @@ const storageProdutos = multer.diskStorage({
     cb(null, uploadsProdutosDir);
   },
   filename: (req, file, cb) => {
-    const produtoId = req.params.id || 'temp';
+    const produtoId = idParaNome(req.params.id || 'temp');
     const timestamp = Date.now();
     // Etapa 83 (RN-83.01/03): extensao pelo MIME aceito; o nome original so empresta o miolo.
     const name = path.basename(file.originalname, path.extname(file.originalname));
@@ -946,7 +947,7 @@ const storageMateriaisEscritorio = multer.diskStorage({
     cb(null, uploadsMateriaisEscritorioDir);
   },
   filename: (req, file, cb) => {
-    const materialId = req.params.id || 'temp';
+    const materialId = idParaNome(req.params.id || 'temp');
     const timestamp = Date.now();
     // Etapa 83 (RN-83.01/03): extensao pelo MIME aceito; o nome original so empresta o miolo.
     const name = path.basename(file.originalname, path.extname(file.originalname));
@@ -970,7 +971,7 @@ const storageFamilias = multer.diskStorage({
     cb(null, uploadsFamiliasDir);
   },
   filename: (req, file, cb) => {
-    const familiaId = req.params.id || 'temp';
+    const familiaId = idParaNome(req.params.id || 'temp');
     const timestamp = Date.now();
     // Etapa 83 (RN-83.01/03): extensao pelo MIME aceito; o nome original so empresta o miolo.
     const name = path.basename(file.originalname, path.extname(file.originalname));
@@ -992,7 +993,7 @@ const storageGrupos = multer.diskStorage({
     cb(null, uploadsGruposDir);
   },
   filename: (req, file, cb) => {
-    const grupoId = req.params.id || 'temp';
+    const grupoId = idParaNome(req.params.id || 'temp');
     const timestamp = Date.now();
     // Etapa 83 (RN-83.01/03): extensao pelo MIME aceito; o nome original so empresta o miolo.
     const name = path.basename(file.originalname, path.extname(file.originalname));
@@ -1024,7 +1025,7 @@ const uploadGrupoCompras = multer({
 const storageFornecedor = multer.diskStorage({
   destination: (req, file, cb) => { cb(null, uploadsFornecedoresDir); },
   filename: (req, file, cb) => {
-    const id = req.params.id || 'temp';
+    const id = idParaNome(req.params.id || 'temp');
     const unique = Date.now() + '-' + Math.round(Math.random() * 1E9);
     // Etapa 82 (RN-82.06): extensao pelo MIME aceito, nunca pelo nome original.
     const ext = extensaoSegura(file.mimetype);
@@ -1091,7 +1092,7 @@ const storageClienteLogo = multer.diskStorage({
     cb(null, uploadsLogosDir);
   },
   filename: (req, file, cb) => {
-    const clienteId = req.params.id || 'temp';
+    const clienteId = idParaNome(req.params.id || 'temp');
     const timestamp = Date.now();
     // Etapa 83 (RN-83.01/03): extensao pelo MIME aceito; o nome original so empresta o miolo.
     const name = path.basename(file.originalname, path.extname(file.originalname));
@@ -3807,8 +3808,7 @@ app.post('/api/grupos/:id/foto', authenticateToken, exigirComercialNasPropostas,
     db.run('UPDATE grupos_produto SET foto = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [filename, id], function(updateErr) {
       if (updateErr) return res.status(500).json({ error: updateErr.message });
       if (oldFoto) {
-        var oldPath = path.join(uploadsGruposDir, oldFoto);
-        if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+        apagarDaPasta(uploadsGruposDir, oldFoto);
       }
       res.json({ foto: filename, url: '/api/uploads/grupos-produtos/' + filename });
     });
@@ -3827,7 +3827,7 @@ app.post('/api/grupos/:id/foto-base64', authenticateToken, exigirComercialNasPro
     var ext = img.ext;
     var buf = img.buf;
     if (!fs.existsSync(uploadsGruposDir)) fs.mkdirSync(uploadsGruposDir, { recursive: true });
-    var filename = 'grupo_' + id + '_' + Date.now() + ext;
+    var filename = 'grupo_' + idParaNome(id) + '_' + Date.now() + ext;
     var filePath = path.join(uploadsGruposDir, filename);
     fs.writeFile(filePath, buf, function(err) {
       if (err) return res.status(500).json({ error: 'Erro ao salvar arquivo: ' + err.message });
@@ -3838,8 +3838,7 @@ app.post('/api/grupos/:id/foto-base64', authenticateToken, exigirComercialNasPro
         db.run('UPDATE grupos_produto SET foto = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?', [filename, id], function(upErr) {
           if (upErr) return res.status(500).json({ error: upErr.message });
           if (oldFoto) {
-            var oldPath = path.join(uploadsGruposDir, oldFoto);
-            if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+            apagarDaPasta(uploadsGruposDir, oldFoto);
           }
           res.json({ foto: filename, url: '/api/uploads/grupos-produtos/' + filename });
         });
@@ -4800,8 +4799,8 @@ app.post('/api/familias/:id/clonar', authenticateToken, (req, res) => {
         var duplicarImagem = function (arquivo) {
           if (!arquivo) return null;
           try {
-            var origemCaminho = path.join(uploadsFamiliasDir, arquivo);
-            if (!fs.existsSync(origemCaminho)) return null;
+            var origemCaminho = arquivoNaPasta(uploadsFamiliasDir, arquivo);
+            if (!origemCaminho) return null;
             var ext = path.extname(arquivo);
             var novoNome = 'familia_clone_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + ext;
             fs.copyFileSync(origemCaminho, path.join(uploadsFamiliasDir, novoNome));
@@ -4892,8 +4891,7 @@ function apagarArquivoDeFamiliaSeOrfao(arquivo, pronto) {
       // imagem quebrada na tela do usuario.
       if (err || (linha && linha.n > 0)) return pronto();
       try {
-        var caminho = path.join(uploadsFamiliasDir, arquivo);
-        if (fs.existsSync(caminho)) fs.unlinkSync(caminho);
+        apagarDaPasta(uploadsFamiliasDir, arquivo);
       } catch (_) { /* arquivo ja sumiu, ou sem permissao: nao e motivo para falhar o upload */ }
       pronto();
     }
@@ -4930,7 +4928,7 @@ app.post('/api/familias/:id/foto-base64', authenticateToken, exigirComercialNasP
     var buf = img.buf;
     if (buf.length > 10 * 1024 * 1024) return res.status(400).json({ error: 'Imagem muito grande (máx. 10MB)' });
     if (!fs.existsSync(uploadsFamiliasDir)) fs.mkdirSync(uploadsFamiliasDir, { recursive: true });
-    var filename = 'foto_' + id + '_' + Date.now() + ext;
+    var filename = 'foto_' + idParaNome(id) + '_' + Date.now() + ext;
     var filePath = path.join(uploadsFamiliasDir, filename);
     fs.writeFile(filePath, buf, function(err) {
       if (err) return res.status(500).json({ error: 'Erro ao salvar arquivo: ' + err.message });
@@ -4955,7 +4953,7 @@ app.post('/api/familias/:id/foto-base64', authenticateToken, exigirComercialNasP
 const storageFamiliaEsquematico = multer.diskStorage({
   destination: (req, file, cb) => cb(null, uploadsFamiliasDir),
   filename: (req, file, cb) => {
-    const familiaId = req.params.id || 'temp';
+    const familiaId = idParaNome(req.params.id || 'temp');
     // Etapa 83 (RN-83.01): extensao pelo MIME aceito, nunca pelo nome original.
     const ext = extensaoSegura(file.mimetype);
     cb(null, `esquematico_${familiaId}_${Date.now()}${ext}`);
@@ -4973,8 +4971,8 @@ app.get('/api/familias/:id/esquematico', authenticateToken, exigirComercialNasPr
   db.get('SELECT esquematico FROM familias_produto WHERE id = ?', [id], function(err, row) {
     if (err) return res.status(500).json({ error: err.message });
     if (!row || !row.esquematico) return res.status(404).send();
-    var filePath = path.join(uploadsFamiliasDir, row.esquematico);
-    if (!fs.existsSync(filePath)) return res.status(404).send();
+    var filePath = arquivoNaPasta(uploadsFamiliasDir, row.esquematico);
+    if (!filePath) return res.status(404).send();
     res.sendFile(filePath, { maxAge: '1d' });
   });
 });
@@ -5009,7 +5007,7 @@ app.post('/api/familias/:id/esquematico-base64', authenticateToken, exigirComerc
     var buf = img.buf;
     if (buf.length > 10 * 1024 * 1024) return res.status(400).json({ error: 'Imagem muito grande (máx. 10MB)' });
     if (!fs.existsSync(uploadsFamiliasDir)) fs.mkdirSync(uploadsFamiliasDir, { recursive: true });
-    var filename = 'esquematico_' + id + '_' + Date.now() + ext;
+    var filename = 'esquematico_' + idParaNome(id) + '_' + Date.now() + ext;
     var filePath = path.join(uploadsFamiliasDir, filename);
     fs.writeFile(filePath, buf, function(err) {
       if (err) return res.status(500).json({ error: 'Erro ao salvar arquivo: ' + err.message });
@@ -5490,6 +5488,9 @@ app.put('/api/clientes/:id', authenticateToken, exigirComercialNasPropostas, (re
   if (presente(body, 'razao_social') && (body.razao_social == null || !String(body.razao_social).trim())) {
     return res.status(400).json({ error: 'Razão social é obrigatória' });
   }
+  if (presente(body, 'logo_url') && !referenciaDeImagemValida(body.logo_url)) {
+    return res.status(400).json({ error: 'Logo inválido: envie a imagem pelo botão do logo.' });
+  }
   var mesmo = function (v) { return v; };
   var parcial = montarSetParcial(body, {
     razao_social: toUpper,
@@ -5533,10 +5534,7 @@ app.post('/api/clientes/:id/logo', authenticateToken, exigirComercialNasProposta
   // Deletar logo antigo se existir
   db.get('SELECT logo_url FROM clientes WHERE id = ?', [clienteId], (err, cliente) => {
     if (cliente && cliente.logo_url) {
-      const oldLogoPath = path.join(uploadsLogosDir, cliente.logo_url);
-      if (fs.existsSync(oldLogoPath)) {
-        fs.unlinkSync(oldLogoPath);
-      }
+      apagarDaPasta(uploadsLogosDir, cliente.logo_url);
     }
 
     // Atualizar logo_url do cliente
@@ -14100,8 +14098,8 @@ function gerarHTMLOS(os, osItens = []) {
             const produtoImagem = item.produto_imagem || item.imagem || '';
             if (produtoImagem) {
               try {
-                const imagemPath = path.join(uploadsProdutosDir, produtoImagem);
-                if (fs.existsSync(imagemPath)) {
+                const imagemPath = arquivoNaPasta(uploadsProdutosDir, produtoImagem);
+                if (imagemPath) {
                   const imagemBuffer = fs.readFileSync(imagemPath);
                   const imagemBase64 = imagemBuffer.toString('base64');
                   const imagemExtension = path.extname(produtoImagem).substring(1).toLowerCase() || 'jpg';
@@ -14112,7 +14110,7 @@ function gerarHTMLOS(os, osItens = []) {
                   imagemURL = `data:image/${mimeType};base64,${imagemBase64}`;
                   console.log(`✅ [PDF] Imagem convertida para base64 (fallback): ${produtoImagem}`);
                 } else {
-                  console.warn(`⚠️ [PDF] Arquivo não encontrado no fallback: ${imagemPath}`);
+                  console.warn(`⚠️ [PDF] Arquivo não encontrado no fallback: ${produtoImagem}`);
                 }
               } catch (error) {
                 console.error(`❌ [PDF] Erro no fallback de conversão:`, error.message);
@@ -15159,12 +15157,17 @@ app.get('/api/produtos/codigo/:codigo', authenticateToken, exigirComercialOuOper
   });
 });
 
+const ERRO_IMAGEM_DO_PRODUTO = 'Imagem inválida: envie a foto pelo botão da imagem do produto.';
+
 app.post('/api/produtos', authenticateToken, exigirComercialNasPropostas, (req, res) => {
   var body = req.body || {};
   var codigo = body.codigo;
   var nome = body.nome;
   if (!codigo || !nome) {
     return res.status(400).json({ error: 'Código e nome são obrigatórios' });
+  }
+  if (!referenciaDeImagemValida(body.imagem, { aceitaData: true })) {
+    return res.status(400).json({ error: ERRO_IMAGEM_DO_PRODUTO });
   }
   var classificacao_area = (body.classificacao_area != null && String(body.classificacao_area).trim() !== '') ? toUpper(String(body.classificacao_area).trim()) : null;
   var familiaVal = (body.familia != null && String(body.familia).trim() !== '') ? toUpper(String(body.familia).trim()) : '';
@@ -15290,8 +15293,8 @@ app.post('/api/produtos/:id/clonar', authenticateToken, (req, res) => {
         var imagemClone = null;
         if (origem.imagem) {
           try {
-            var caminhoOrigem = path.join(uploadsProdutosDir, origem.imagem);
-            if (fs.existsSync(caminhoOrigem)) {
+            var caminhoOrigem = arquivoNaPasta(uploadsProdutosDir, origem.imagem);
+            if (caminhoOrigem) {
               var ext = path.extname(origem.imagem);
               imagemClone = 'produto_clone_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + ext;
               fs.copyFileSync(caminhoOrigem, path.join(uploadsProdutosDir, imagemClone));
@@ -15346,6 +15349,9 @@ app.put('/api/produtos/:id', authenticateToken, exigirComercialNasPropostas, (re
     var familia = body.familia !== undefined ? String(body.familia).trim() : (row.familia || '');
     var modelo = body.modelo !== undefined ? body.modelo : row.modelo;
     var especificacoes_tecnicas = body.especificacoes_tecnicas !== undefined ? body.especificacoes_tecnicas : row.especificacoes_tecnicas;
+    if (!referenciaDeImagemValida(body.imagem, { aceitaData: true })) {
+      return res.status(400).json({ error: ERRO_IMAGEM_DO_PRODUTO });
+    }
     var imagem = body.imagem !== undefined ? body.imagem : row.imagem;
     var ativo = body.ativo !== undefined ? body.ativo : row.ativo;
     var classificacao_area = (body.classificacao_area != null && String(body.classificacao_area).trim() !== '') ? toUpper(String(body.classificacao_area).trim()) : (row.classificacao_area || null);
@@ -17020,9 +17026,9 @@ app.get('/api/custos-viagens/:id/comprovante/:anexo_id', authenticateToken, exig
       return res.status(404).json({ error: 'Comprovante não encontrado' });
     }
     
-    const filePath = path.join(uploadsComprovantesDir, anexo.nome_arquivo);
+    const filePath = arquivoNaPasta(uploadsComprovantesDir, anexo.nome_arquivo);
     
-    if (!fs.existsSync(filePath)) {
+    if (!filePath) {
       return res.status(404).json({ error: 'Arquivo não encontrado no servidor' });
     }
     
@@ -17053,8 +17059,6 @@ app.delete('/api/custos-viagens/:id/comprovante/:anexo_id', authenticateToken, e
       return res.status(404).json({ error: 'Comprovante não encontrado' });
     }
     
-    const filePath = path.join(uploadsComprovantesDir, anexo.nome_arquivo);
-    
     // Deletar do banco
     db.run('DELETE FROM custos_viagens_anexos WHERE id = ?', [anexo_id], (err) => {
       if (err) {
@@ -17062,9 +17066,7 @@ app.delete('/api/custos-viagens/:id/comprovante/:anexo_id', authenticateToken, e
       }
       
       // Deletar arquivo físico
-      if (fs.existsSync(filePath)) {
-        fs.unlinkSync(filePath);
-      }
+      apagarDaPasta(uploadsComprovantesDir, anexo.nome_arquivo);
       
       res.json({ message: 'Comprovante deletado com sucesso' });
     });
@@ -18095,10 +18097,7 @@ app.post('/api/produtos/:id/imagem', authenticateToken, exigirComercialNasPropos
     
     // Se já existe uma imagem, deletar o arquivo antigo
     if (produto.imagem) {
-      const oldFilePath = path.join(uploadsProdutosDir, produto.imagem);
-      if (fs.existsSync(oldFilePath)) {
-        fs.unlinkSync(oldFilePath);
-      }
+      apagarDaPasta(uploadsProdutosDir, produto.imagem);
     }
     
     // Atualizar produto com a nova imagem
@@ -18701,8 +18700,7 @@ app.post('/api/engenharia/materiais-escritorio/:id/foto', authenticateToken, che
       return res.status(404).json({ error: 'Material não encontrado' });
     }
     if (row.foto) {
-      const oldPath = path.join(uploadsMateriaisEscritorioDir, row.foto);
-      if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+      apagarDaPasta(uploadsMateriaisEscritorioDir, row.foto);
     }
     const filename = req.file.filename;
     db.run('UPDATE materiais_escritorio SET foto = ? WHERE id = ?', [filename, id], (e2) => {
@@ -21505,10 +21503,10 @@ app.post('/api/operacional/ordens-servico/:id/gerar-pdf', authenticateToken, exi
             
             // Método 1: Tentar ler do sistema de arquivos
             try {
-              const imagemPath = path.join(uploadsProdutosDir, item.produto_imagem);
-              console.log(`🔍 [PDF] Tentando carregar imagem do sistema de arquivos: ${imagemPath}`);
+              const imagemPath = arquivoNaPasta(uploadsProdutosDir, item.produto_imagem);
+              console.log(`🔍 [PDF] Tentando carregar imagem do sistema de arquivos: ${item.produto_imagem}`);
               
-              if (fs.existsSync(imagemPath)) {
+              if (imagemPath) {
                 const imagemBuffer = fs.readFileSync(imagemPath);
                 const imagemBase64 = imagemBuffer.toString('base64');
                 const imagemExtension = path.extname(item.produto_imagem).substring(1).toLowerCase() || 'jpg';
@@ -21525,7 +21523,7 @@ app.post('/api/operacional/ordens-servico/:id/gerar-pdf', authenticateToken, exi
             }
             
             // Método 2: Se não encontrou no sistema de arquivos, tentar buscar via HTTP
-            if (!imagemConvertida) {
+            if (!imagemConvertida && nomeSimples(item.produto_imagem)) {
               try {
                 const http = require('http');
                 const https = require('https');

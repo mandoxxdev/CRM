@@ -9,9 +9,9 @@
  * Fabricas com `db` e pasta injetados para o teste exercitar o mecanismo de verdade
  * (tests/api/uploadsProtegidos.api.test.js) sem subir o index.js inteiro.
  */
-const fs = require('fs');
 const path = require('path');
 const contentDisposition = require('content-disposition');
+const { arquivoNaPasta } = require('./arquivoDaPasta');
 
 const ERRO_PDF_OS = 'PDF da OS não encontrado';
 const ERRO_CONTRATO = 'Contrato não encontrado';
@@ -20,13 +20,7 @@ const ERRO_CONTRATO = 'Contrato não encontrado';
 // prefixa `contrato_<ms>_`; o padrao casa todo nome que ele gera, e nada com barra ou `..` sozinho.
 const NOME_CONTRATO = /^contrato_[\w.\- ]+$/;
 
-/** Arquivo comum dentro de `dir` (sem seguir para fora dela), ou null. */
-function arquivoNaPasta(dir, nome) {
-  if (!nome || nome === '.' || nome === '..') return null;
-  const alvo = path.join(dir, nome);
-  if (path.dirname(alvo) !== path.resolve(dir)) return null;
-  try { return fs.statSync(alvo).isFile() ? alvo : null; } catch (_) { return null; }
-}
+// `arquivoNaPasta` mora em services/arquivoDaPasta.js: a mesma regra das fotos e dos logos.
 
 // Achado da revisao adversarial: sem `cacheControl: false` o sendFile poe `Cache-Control: public,
 // max-age=0` — `public` deixa proxy/cache compartilhado guardar um arquivo que so sai com login.
