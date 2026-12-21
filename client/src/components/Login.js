@@ -16,6 +16,9 @@ const Login = () => {
   // Etapa 131 (B842, RN-10): o servidor recusou o token porque o usuario foi desativado ou removido (401 USUARIO_INATIVO).
   const sessaoEncerrada = searchParams.get('sessao_encerrada') === '1';
 
+  // A senha foi trocada em outro aparelho ou pelo administrador (401 SENHA_TROCADA).
+  const senhaTrocada = searchParams.get('senha_trocada') === '1';
+
   useEffect(() => {
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
@@ -128,6 +131,11 @@ const Login = () => {
           {sessaoEncerrada && (
             <div className="login-sessao-expirada" role="alert">
               <FiAlertCircle size={18} /> Sessão encerrada — o seu usuário foi desativado ou removido. Fale com o administrador do sistema.
+            </div>
+          )}
+          {senhaTrocada && (
+            <div className="login-sessao-expirada" role="alert">
+              <FiAlertCircle size={18} /> A senha desta conta foi trocada. Entre com a senha nova.
             </div>
           )}
           {error && (

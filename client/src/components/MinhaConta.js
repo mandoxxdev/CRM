@@ -79,7 +79,7 @@ export default function MinhaConta() {
     setSalvandoSenha(true);
     try {
       await api.put('/conta/senha', { senha_atual: senha.senha_atual, nova_senha: senha.nova_senha });
-      toast.success('Senha alterada com sucesso!');
+      toast.success('Senha alterada com sucesso! Os outros aparelhos em que esta conta estava aberta vão pedir a senha nova.');
       setSenha({ senha_atual: '', nova_senha: '', confirmar: '' });
     } catch (err) {
       toast.error(err.response?.data?.error || 'Erro ao alterar a senha');

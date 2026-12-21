@@ -1,17 +1,19 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const { LITERAL_SESSAO_ENCERRADA, idDoTokenValido } = require('../systemPermissions');
+const { ALGORITMOS, CODIGO_SENHA_TROCADA, LITERAL_SENHA_TROCADA, tokenDaSenhaAtual } = require('../tokenSessao');
 
 /**
  * Etapa 132 (C271): o que o servidor manda ao socket de quem ficou sem linha ativa (desativado ou apagado) antes de o
  * desconectar — o client (`client/src/services/chatSocket.js`) sai para `/login?sessao_encerrada=1`, como no 401 da 131.
  */
 const PAYLOAD_SESSAO_ENCERRADA = Object.freeze({ error: LITERAL_SESSAO_ENCERRADA, code: 'USUARIO_INATIVO' });
+const PAYLOAD_SENHA_TROCADA = Object.freeze({ error: LITERAL_SENHA_TROCADA, code: CODIGO_SENHA_TROCADA });
 
 // A regua da "linha ativa" e a do enrichUserFromDb (131): ativo = 1 exato — 0, NULL, 'true' e a linha apagada ficam de fora.
 function lerLinhaAtiva(db, userId) {
   return new Promise((resolve, reject) => {
-    db.get('SELECT id FROM usuarios WHERE id = ? AND ativo = 1', [userId], (err, row) => (err ? reject(err) : resolve(!!row)));
+    db.get('SELECT * FROM usuarios WHERE id = ? AND ativo = 1', [userId], (err, row) => (err ? reject(err) : resolve(row || null)));
   });
 }
 
@@ -61,16 +63,18 @@ function criarAuthSocket(jwtSecret, db) {
       return next(new Error('Token não fornecido'));
     }
 
-    jwt.verify(token, jwtSecret, (err, user) => {
+    jwt.verify(token, jwtSecret, { algorithms: ALGORITMOS }, (err, user) => {
       if (err) return next(new Error('Token inválido'));
-      const encerrada = () => {
-        const e = new Error(LITERAL_SESSAO_ENCERRADA);
-        e.data = { code: 'USUARIO_INATIVO' };
+      const recusar = ({ error, code }) => {
+        const e = new Error(error);
+        e.data = { code };
         return next(e);
       };
+      const encerrada = () => recusar(PAYLOAD_SESSAO_ENCERRADA);
       if (!user || !idDoTokenValido(user.id)) return encerrada();
-      lerLinhaAtiva(db, user.id).then((ativo) => {
-        if (!ativo) return encerrada();
+      lerLinhaAtiva(db, user.id).then((linha) => {
+        if (!linha) return encerrada();
+        if (!tokenDaSenhaAtual(user, linha)) return recusar(PAYLOAD_SENHA_TROCADA);
         socket.user = user;
         return next();
       }, (dbErr) => {
@@ -145,8 +149,20 @@ function initChatSocket(httpServer, db, jwtSecret) {
     io.in(sala).disconnectSockets(true);
   }
 
+  /**
+   * A senha foi trocada: derruba os sockets abertos com o token velho. Trocada por OUTRA pessoa (o administrador), com o aviso — a tela
+   * sai para o login. Trocada pela propria, sem ele: a aba que trocou guarda o token novo e volta sozinha; os outros aparelhos tentam
+   * voltar com o velho e o handshake os recusa com SENHA_TROCADA.
+   */
+  function encerrarSocketsDaSenhaAntiga(userId, { avisar }) {
+    const sala = `user:${Number(userId)}`;
+    if (avisar) io.in(sala).emit('sessao_encerrada', PAYLOAD_SENHA_TROCADA);
+    io.in(sala).disconnectSockets(true);
+  }
+
   return {
     io,
+    encerrarSocketsDaSenhaAntiga,
     async emitNewMessage(conversaId, message) {
       io.to(`conversa:${conversaId}`).emit('nova_mensagem', message);
       const participants = await new Promise((resolve, reject) => {

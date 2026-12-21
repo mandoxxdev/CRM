@@ -37,6 +37,11 @@ describe('[RN-10] o aviso de sessao encerrada no login', () => {
     expect(container.querySelector('#email')).not.toBeNull();
   });
 
+  test('com ?senha_trocada=1 so o aviso da senha', () => {
+    abrir('/login?senha_trocada=1');
+    expect(alertas()).toEqual(['A senha desta conta foi trocada. Entre com a senha nova.']);
+  });
+
   test('com ?sessao_expirada=1 so o de sessao expirada', () => {
     abrir('/login?sessao_expirada=1');
     expect(alertas()).toEqual([EXPIRADA]);

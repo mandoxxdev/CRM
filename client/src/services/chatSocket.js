@@ -30,18 +30,26 @@ function getToken() {
   return localStorage.getItem('token') || sessionStorage.getItem('token');
 }
 
+function idDoToken(token) {
+  try { return JSON.parse(atob(String(token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).id; } catch (e) { return null; }
+}
+function mesmaPessoa(a, b) {
+  const id = idDoToken(a);
+  return id != null && id === idDoToken(b);
+}
+
 /**
  * Etapa 132 (C271, RN-07): o servidor recusa no handshake quem ficou sem linha ativa (`connect_error` com
  * `data.code = 'USUARIO_INATIVO'`) e derruba o socket aberto de quem foi desativado ou apagado, avisando antes com
  * `sessao_encerrada`. Sai como o 401 da 131 (`services/api.js`): limpa a sessao e vai para `/login?sessao_encerrada=1`.
  * So se o socket ainda for o da aba — o aviso do socket do usuario anterior nao desloga quem entrou depois.
  */
-function sairPorSessaoEncerrada(tokenDele) {
+function sairPorSessaoEncerrada(tokenDele, code) {
   if (tokenDele !== getToken()) return;
   localStorage.removeItem('token');
   localStorage.removeItem('user');
   sessionStorage.removeItem('token');
-  window.location.href = '/login?sessao_encerrada=1';
+  window.location.href = code === 'SENHA_TROCADA' ? '/login?senha_trocada=1' : '/login?sessao_encerrada=1';
 }
 
 export function connectChatSocket() {
@@ -68,7 +76,7 @@ export function connectChatSocket() {
   tokenDoSocket = token;
   const meu = socket;
   let encerrada = false;
-  socket.on('sessao_encerrada', () => { encerrada = true; sairPorSessaoEncerrada(token); });
+  socket.on('sessao_encerrada', (aviso) => { encerrada = true; sairPorSessaoEncerrada(token, aviso && aviso.code); });
   socket.on('connect', () => { if (conversaAtual) meu.emit('join_conversa', conversaAtual); });
   // Etapa 132 (Fase 5 r1): derrubado pelo servidor SEM o aviso (a releitura do usuario falhou logo depois de o administrador
   // editar o cadastro) -> reconecta sozinho em 1 s; o handshake rele a linha (o desativado leva a recusa e sai). O
@@ -76,11 +84,19 @@ export function connectChatSocket() {
   socket.on('disconnect', (reason) => {
     if (reason !== 'io server disconnect' || encerrada) return;
     setTimeout(() => {
-      if (socket === meu && tokenDoSocket === token && getToken() === token && !meu.connected) meu.connect();
+      if (socket !== meu || tokenDoSocket !== token || meu.connected) return;
+      if (getToken() === token) { meu.connect(); return; }
+      // A propria pessoa trocou a senha: o token da aba e outro. O socket nasce de novo com ele, na mesma conversa.
+      if (mesmaPessoa(token, getToken())) {
+        const conversa = conversaAtual;
+        connectChatSocket();
+        conversaAtual = conversa;
+      }
     }, 1000);
   });
   socket.on('connect_error', (err) => {
-    if (err && err.data && err.data.code === 'USUARIO_INATIVO') sairPorSessaoEncerrada(token);
+    const code = err && err.data && err.data.code;
+    if (code === 'USUARIO_INATIVO' || code === 'SENHA_TROCADA') sairPorSessaoEncerrada(token, code);
   });
 
   return socket;

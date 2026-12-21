@@ -74,10 +74,19 @@ function copiaDaResposta(response) {
   return { ...response, data: JSON.parse(JSON.stringify(response.data)) };
 }
 
+function guardarTokenNovo(response) {
+  const novo = response && response.data && response.data.token_novo;
+  if (typeof novo !== 'string' || !novo) return;
+  localStorage.setItem('token', novo);
+  sessionStorage.setItem('token', novo);
+  if (axios.defaults) axios.defaults.headers.common.Authorization = `Bearer ${novo}`;
+}
+
 // Interceptor para tratar erros de resposta
 api.interceptors.response.use(
   // Etapa 356 (C22, RN-356.06): o perfil do Frota que o servidor aplicou (cabecalho X-Frota-Perfil) — o menu renova se divergir
-  (response) => { avisarPerfilFrota(response); return response; },
+  // Trocar a propria senha encerra as outras sessoes e devolve o token novo desta (`token_novo`): guarda aqui, valha a tela que valer.
+  (response) => { avisarPerfilFrota(response); guardarTokenNovo(response); return response; },
   async (error) => {
     avisarPerfilFrota(error?.response); // o 403 do perfil tambem leva o cabecalho
     // Erro de rede (servidor fora do ar, ou aparelho ainda sem conexão)
@@ -188,9 +197,21 @@ api.interceptors.response.use(
       if (/\/auth\/login\/?$/.test(String(error.config?.url || ''))) {
         return Promise.reject(error);
       }
+      // A senha foi trocada nesta sessao (aqui ou em outra aba) e este pedido saiu com o token de antes: o novo ja chegou ou esta chegando.
+      // Repete uma vez com ele; se nao ha token novo, a troca foi de outro aparelho ou do administrador, e sai para o login.
+      if (error.response?.data?.code === 'SENHA_TROCADA' && error.config && !error.config.__comTokenNovo) {
+        const usado = error.config.headers?.['X-Auth-Token'];
+        if (usado && localStorage.getItem('token') === usado) await new Promise((r) => setTimeout(r, 1000));
+        const atual = localStorage.getItem('token');
+        if (usado && atual && atual !== usado) return api({ ...error.config, __comTokenNovo: true });
+      }
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       sessionStorage.removeItem('token');
+      if (error.response?.data?.code === 'SENHA_TROCADA') {
+        window.location.href = '/login?senha_trocada=1';
+        return Promise.reject(error);
+      }
       // Etapa 131 (B842): o usuario desativado ou removido com o token ainda valido — aviso proprio (nao expirou).
       if (error.response?.data?.code === 'USUARIO_INATIVO') {
         window.location.href = '/login?sessao_encerrada=1';

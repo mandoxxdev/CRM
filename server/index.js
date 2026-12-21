@@ -237,7 +237,6 @@ const http = require('http');
 const cors = require('cors');
 const sqlite3 = require('sqlite3').verbose();
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const path = require('path');
 const fs = require('fs');
 const archiver = require('archiver');
@@ -363,7 +362,7 @@ const {
 const { gerarHTMLPropostaPremiumV2, substituirPlaceholdersProposta } = require('./templates/propostaPremiumV2');
 // Etapa 81: nosniff + CSP sandbox nos estaticos de /api/uploads (um .html enviado nao executa script).
 const contentDisposition = require('content-disposition');
-const { conferirToken } = require('./services/tokenSessao');
+const { conferirToken, emitirToken } = require('./services/tokenSessao');
 const { criarLimiteDeLogin, enderecoDoLogin } = require('./services/limiteDeLogin');
 const { htmlDaSolicitacao } = require('./services/emailMaterialEscritorio');
 const { nomeSimples, arquivoNaPasta, apagarDaPasta, referenciaDeImagemValida, idParaNome } = require('./services/arquivoDaPasta');
@@ -1323,7 +1322,10 @@ function initializeDatabase(onReadyCallback) {
     // Etapa 134 (Fase 2 I1): a regua de "super ativo" do seed (C280) le `ativo` — num banco antigo sem a coluna ela so chegava pelo
     // PRAGMA, mais abaixo, DEPOIS do seed. Garantida aqui tambem, antes; "duplicate column" e ignorado como o de baixo.
     db.run('ALTER TABLE usuarios ADD COLUMN ativo INTEGER DEFAULT 1', () => {
-      db.run('ALTER TABLE usuarios ADD COLUMN is_superadmin INTEGER DEFAULT 0', () => seedAdminInicial());
+      db.run('ALTER TABLE usuarios ADD COLUMN is_superadmin INTEGER DEFAULT 0', () => {
+        // Quantas vezes a senha foi trocada (services/tokenSessao.js). Nula em quem nunca trocou; "duplicate column" segue, como as de cima.
+        db.run('ALTER TABLE usuarios ADD COLUMN senha_versao INTEGER', () => seedAdminInicial());
+      });
     });
   });
 
@@ -3405,11 +3407,7 @@ app.post('/api/auth/login', (req, res) => {
     }
     tentativa.acertou();
 
-    const token = jwt.sign(
-      { id: user.id, email: user.email, role: user.role, is_superadmin: user.is_superadmin || 0 },
-      JWT_SECRET,
-      { expiresIn: '24h' }
-    );
+    const token = emitirToken(user, JWT_SECRET);
 
     buildAuthUserPayload(db, user, (payloadErr, userPayload) => {
       if (payloadErr) {
@@ -3485,19 +3483,27 @@ app.put('/api/conta/senha', authenticateToken, requireContaAcesso, (req, res) =>
   if (!senha_atual || !nova_senha) {
     return res.status(400).json({ error: 'Informe a senha atual e a nova senha' });
   }
-  if (String(nova_senha).length < 6) {
+  if (typeof senha_atual !== 'string' || typeof nova_senha !== 'string') {
+    return res.status(400).json({ error: LITERAL_SENHA_NAO_TEXTO });
+  }
+  if (nova_senha.length < 6) {
     return res.status(400).json({ error: 'A nova senha deve ter pelo menos 6 caracteres' });
   }
-  db.get('SELECT senha FROM usuarios WHERE id = ?', [req.user.id], (err, row) => {
+  db.get('SELECT id, email, role, is_superadmin, senha, senha_versao FROM usuarios WHERE id = ?', [req.user.id], (err, row) => {
     if (err) return res.status(500).json({ error: err.message });
     if (!row) return res.status(404).json({ error: 'Usuário não encontrado' });
-    if (!bcrypt.compareSync(String(senha_atual), row.senha)) {
+    if (!bcrypt.compareSync(senha_atual, row.senha)) {
       return res.status(400).json({ error: 'Senha atual incorreta' });
     }
-    const hash = bcrypt.hashSync(String(nova_senha), 10);
-    db.run('UPDATE usuarios SET senha = ? WHERE id = ?', [hash, req.user.id], (e2) => {
+    const hash = bcrypt.hashSync(nova_senha, 10);
+    const versao = (Number(row.senha_versao) || 0) + 1;
+    // Encerra as outras sessoes (services/tokenSessao.js); quem trocou continua, com o token novo. A senha conferida vai no WHERE: de duas
+    // trocas ao mesmo tempo, a segunda ja nao tem a senha atual.
+    db.run('UPDATE usuarios SET senha = ?, senha_versao = ? WHERE id = ? AND senha = ?', [hash, versao, req.user.id, row.senha], function trocou(e2) {
       if (e2) return res.status(500).json({ error: e2.message });
-      res.json({ message: 'Senha alterada com sucesso' });
+      if (this.changes === 0) return res.status(400).json({ error: 'Senha atual incorreta' });
+      res.json({ message: 'Senha alterada com sucesso', token_novo: emitirToken({ ...row, senha_versao: versao }, JWT_SECRET) });
+      if (chatSocket) chatSocket.encerrarSocketsDaSenhaAntiga(req.user.id, { avisar: false });
     });
   });
 });
@@ -4221,14 +4227,26 @@ app.put('/api/usuarios/:id', authenticateToken, requireManageUsers, (req, res) =
         .catch((syncErr) => console.warn('Sync perfis módulo:', syncErr.message))
         .finally(() => {
           invalidateComercialResponsaveisCache();
-          res.json({ message: 'Usuário atualizado com sucesso' });
+          const resposta = { message: 'Usuário atualizado com sucesso' };
+          // Trocar a senha encerra as sessoes daquele usuario; o administrador que troca a PROPRIA continua, com o token novo.
+          if (!senha) return res.json(resposta);
+          const ehOProprio = Number(req.user.id) === Number(id);
+          if (!ehOProprio) {
+            if (chatSocket) chatSocket.encerrarSocketsDaSenhaAntiga(id, { avisar: true });
+            return res.json(resposta);
+          }
+          db.get('SELECT * FROM usuarios WHERE id = ?', [id], (errV, linha) => {
+            if (errV) console.warn('releitura do usuario depois da troca de senha:', errV.message);
+            res.json(linha ? { ...resposta, token_novo: emitirToken(linha, JWT_SECRET) } : resposta);
+            if (chatSocket) chatSocket.encerrarSocketsDaSenhaAntiga(id, { avisar: false });
+          });
         });
     };
 
     if (senha) {
       const hashedPassword = bcrypt.hashSync(senha, 10);
       db.run(
-        'UPDATE usuarios SET nome = ?, email = ?, cargo = ?, role = ?, ativo = COALESCE(?, ativo), pode_aprovar_descontos = ?, setor = ?, departamento = ?, flag_vendedor = ?, flag_compras = ?, flag_ti = ?, is_superadmin = COALESCE(?, is_superadmin), admin_modulos = COALESCE(?, admin_modulos), pode_editar_conta = COALESCE(?, pode_editar_conta), is_oculto = 0, senha = ? WHERE id = ? AND ' + GUARDA_ULTIMO_SUPER_SQL,
+        'UPDATE usuarios SET nome = ?, email = ?, cargo = ?, role = ?, ativo = COALESCE(?, ativo), pode_aprovar_descontos = ?, setor = ?, departamento = ?, flag_vendedor = ?, flag_compras = ?, flag_ti = ?, is_superadmin = COALESCE(?, is_superadmin), admin_modulos = COALESCE(?, admin_modulos), pode_editar_conta = COALESCE(?, pode_editar_conta), is_oculto = 0, senha = ?, senha_versao = COALESCE(senha_versao, 0) + 1 WHERE id = ? AND ' + GUARDA_ULTIMO_SUPER_SQL,
         [
           nome,
           email,

@@ -17,6 +17,7 @@
  * do pedido, como antes.
  */
 const jwt = require('jsonwebtoken');
+const { ALGORITMOS } = require('./tokenSessao');
 const { tokenDaRequisicao, ERRO_TOKEN_NA_URL } = require('./tokenDaRequisicao');
 
 function criarAuthenticateToken({ jwtSecret, enrich }) {
@@ -35,7 +36,7 @@ function criarAuthenticateToken({ jwtSecret, enrich }) {
       return res.status(401).json({ error: 'Token não fornecido', code: 'NO_TOKEN' });
     }
 
-    jwt.verify(token, jwtSecret, (err, user) => {
+    jwt.verify(token, jwtSecret, { algorithms: ALGORITMOS }, (err, user) => {
       if (err) {
         return res.status(401).json({ error: 'Token inválido ou expirado' });
       }

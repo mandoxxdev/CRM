@@ -5,6 +5,7 @@
 // Etapa 109 (G7): a lista sai de modulosSistema.js (fonte unica do servidor) — mesmos valores e ordem.
 const { chavesComAdminDeModulo } = require('./modulosSistema');
 const { respondDbError } = require('./sqliteConcurrency');
+const { CODIGO_SENHA_TROCADA, LITERAL_SENHA_TROCADA, tokenDaSenhaAtual } = require('./tokenSessao');
 
 const MODULE_ADMIN_KEYS = chavesComAdminDeModulo();
 
@@ -177,11 +178,13 @@ function enrichUserFromDb(db) {
     if (!req.user || !idDoTokenValido(req.user.id)) return encerrada();
 
     db.get(
-      'SELECT id, nome, email, role, is_superadmin, admin_modulos FROM usuarios WHERE id = ? AND ativo = 1',
+      // `*`: a `senha_versao` entra por ALTER e pode ainda nao existir; o nome dela no SELECT derrubaria todo pedido.
+      'SELECT * FROM usuarios WHERE id = ? AND ativo = 1',
       [req.user.id],
       (err, row) => {
         if (err) return respondDbError(res, err, 'auth:enrich');
         if (!row) return encerrada();
+        if (!tokenDaSenhaAtual(req.user, row)) return res.status(401).json({ error: LITERAL_SENHA_TROCADA, code: CODIGO_SENHA_TROCADA });
 
         req.user.nome = row.nome;
         req.user.email = row.email;
