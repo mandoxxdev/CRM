@@ -1,0 +1,29 @@
+*Planejamento — regras de acesso e senhas*
+_21/12/2026_
+
+*1. Usuário novo começa sem acesso a nada*
+Hoje um usuário criado sem nenhuma permissão marcada enxerga a área comercial inteira. Ele passa a não ver nada até o administrador escolher as áreas dele, e o cadastro avisa isso.
+Tempo estimado: *45min*
+
+*2. Quem aprova a hora extra*
+Hoje qualquer pessoa da área operacional lança e aprova hora extra. A aprovação passa a ser só de quem gerencia a área, e ninguém aprova a própria.
+Tempo estimado: *45min*
+
+*3. Comprador não aprova a própria solicitação*
+Quem pediu a compra não pode ser quem aprova. O administrador continua podendo.
+Tempo estimado: *30min*
+
+*4. Senha com pelo menos 8 caracteres*
+As senhas novas e as trocadas passam a ter no mínimo 8 caracteres. As senhas atuais continuam valendo.
+Tempo estimado: *30min*
+
+*5. Rascunho do pedido apagado ao sair*
+O rascunho do pedido de compra guardado no computador é apagado quando a pessoa sai do sistema, para o próximo que usar a mesma máquina não ver.
+Tempo estimado: *30min*
+
+*6. Mensagens de erro sem termos internos*
+As recusas que ainda mostram texto técnico passam a dizer o problema em português simples.
+Tempo estimado: *30min*
+
+*Total estimado: 3h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
