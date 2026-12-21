@@ -16,6 +16,9 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
+> *(Depois, no mesmo dia:)* **Pacotes, 2ª parte** (núcleo, não é etapa do almoxarifado) — publicação no Node 22, gerador de PDF 26, leitor de
+> planilhas do fabricante, sqlite3 6, archiver 8 e react-router 7 (**B1900** a **B1903**; na publicação, a **A118**; seção "Pacotes, 2ª parte").
+>
 > *(Antes, no mesmo dia:)* **Etapa 377 (Almoxarifado) fechada** — filtros de material, OS, fornecedor e período em Movimentações,
 > Devoluções, Inspeções e Remessas; **Editar rascunho** da requisição; a Fila com as duas prateleiras; o histórico de manutenções da ferramenta; o EPI devolvido
 > em parte e o **Desfazer** da devolução; acabamento de textos (**B1862** a **B1877**; nenhuma pede resposta). **Próxima do Almoxarifado:** fim do plano da 377.
@@ -1287,7 +1290,10 @@ Consolidado aqui de propósito, para ser revisado de uma vez. Cada item repete, 
 está detalhado na seção da etapa correspondente e no
 `docs/almoxarifado-guia-etapas-e-testes.md` — **esta é a lista curta; lá está o passo a passo.**
 
-### A. Cento e dezessete itens para rodar em produção ANTES do deploy — cento e doze são consulta, três são ação fora do sistema, um é ação na tela antes de liberar o uso, e um é uma limpeza de disco que roda sozinha
+### A. Cento e dezoito itens para rodar em produção ANTES do deploy — cento e doze são consulta, quatro são ação fora do sistema, um é ação na tela antes de liberar o uso, e um é uma limpeza de disco que roda sozinha
+
+*(**Atualizado em 2026-12-21 (Pacotes, 2ª parte) de cento e dezessete para cento e dezoito**, com a **A118** — a imagem da
+publicação muda de Node. **Ação na publicação**, não é consulta.)*
 
 *(**Atualizado em 2026-11-13 (Etapa 234) de cento e dezesseis para cento e dezessete**, com a **A117** — as saídas antigas de peça com série
 que ficaram "sem lote" com o lote ainda contando a peça. **Somente leitura**; a etapa não tem migration nem acerto automático.)*
@@ -5231,12 +5237,27 @@ desses materiais conta a mais no lote e a menos no "sem lote" — o físico tota
 mesma literal roda no teste da etapa, que prova que ela acha a saída antiga e não acha a nova. Ela lista também peças que saíram por
 **outros** caminhos sem lote — o motor sem a descoberta, como a devolução ao cliente —, que têm o mesmo efeito no saldo por lote.)*
 
+**A118 (NOVA, de 21/12/2026 — ação na publicação, não é consulta) — Pacotes, 2ª parte: a imagem muda de Node.** O que muda ao publicar:
+1. **A imagem passa do Node 20 para o Node 22** (`node:22-alpine`, as duas etapas do `Dockerfile`) e o Chromium do Alpine do 149 para o 159.
+   Nada a configurar no Coolify: as variáveis continuam as mesmas (`PUPPETEER_EXECUTABLE_PATH` já está no `Dockerfile`).
+2. **A primeira construção é mais lenta**: baixa a imagem nova do Node e todos os pacotes de novo (sem cache). Nesta máquina, a construção
+   sem cache levou perto de 2 minutos; no servidor pode levar bem mais.
+3. **Três endereços de fora precisam responder durante a construção:** o registro do npm (como sempre), `cdn.sheetjs.com` (o leitor de
+   planilhas, **B1901**) e o GitHub (o binário pronto do banco, sqlite3 6). Se a construção falhar ao baixar, tente de novo; o sistema no ar
+   continua no ar.
+4. **Conferir depois de subir:** (a) **Compras → um pedido → PDF** (o documento sai, com o logo); (b) **Operacional → uma OS → Gerar PDF**;
+   (c) uma **Proposta → PDF**; (d) qualquer **Exportar Excel** (Relatórios do Almoxarifado, por exemplo); (e) o backup do sistema (a rota de
+   backup que já usam), que deve baixar o `.zip` como antes.
+5. **Como voltar:** reverter os quatro commits (`git revert 27582e1c 965c66d2 fd809aed cd6966d4`) e publicar; ou, no Coolify, publicar o
+   commit anterior a `cd6966d4` (`727020d8`), sabendo que isso volta também o que veio depois. A imagem antiga é reconstruída com o Node 20. O banco não
+   muda de formato com o sqlite3 6 (mesmo arquivo `database.sqlite`), então voltar não pede nada no banco.
+
 **A(107) (remissão — da Etapa 107 de Compras/core) — Categorias (ou tipos de material) em dobro desde a instalação.**
 Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 107). Sinal no log de todo boot:
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16871,6 +16892,32 @@ que já se usa para conferir com o fornecedor). **Reversível** (`e4603974`, `d2
 desconto não pode ser maior que o valor mais os juros."*). O valor que abate a conta é o informado em *Valor do pagamento*; juros e desconto mudam só o que saiu
 (ou entrou) de verdade. Não existe pagamento só de multa (o valor tem de ser maior que zero). A baixa continua **sem** lançar no fluxo de caixa (**B1834** ainda
 pede resposta). **Descartado:** campos separados para juros e multa (o boleto traz os dois somados). **Reversível** (`e4603974`, `d2e07d32`).
+
+**B1900 (NOVA, de 21/12/2026; do núcleo — Pacotes, 2ª parte) — a publicação passa para o Node 22, junto com o gerador de PDF 26.** O Node 20
+saiu de suporte, e o gerador de PDF (puppeteer) a partir da versão 25 só roda no Node 22.12 ou mais novo; os dois vão juntos. A imagem passa a
+usar o Chromium 159 do Alpine (era o 149). A variável que dizia para não baixar o Chrome tinha nome antigo, que o gerador já não lia; agora tem o
+nome certo (`PUPPETEER_SKIP_DOWNLOAD`). Nenhuma linha do gerador da Proposta mudou. **Descartado:** ficar no Node 20 com o gerador 24 (sem
+correções) e usar o Chrome que o gerador baixa no lugar do Chromium do Alpine (não roda na imagem Alpine). **Reversível** (`cd6966d4`): voltar
+as duas linhas `FROM` para `node:20-alpine` **e** o puppeteer para `^24.43.1` (um sem o outro não sobe).
+
+**B1901 (NOVA, de 21/12/2026; do núcleo) — o leitor de planilhas vem do fabricante, não do npm.** O `xlsx` do npm parou na 0.18.5, com duas
+falhas conhecidas que o fabricante só corrigiu na distribuição dele. Servidor e telas instalam o arquivo fixo
+`https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz` (versão estável atual). **Risco aceito:** a publicação passa a depender também do
+endereço do fabricante; se ele estiver fora do ar, a construção da imagem falha (o sistema no ar não é afetado). **Descartado:** ficar na 0.18.5
+e trocar de biblioteca (mexeria no código de todas as planilhas, inclusive na Lista de Preços). **Reversível** (`fd809aed`).
+
+**B1902 (NOVA, de 21/12/2026; do núcleo) — banco (sqlite3) 6 e compactador (archiver) 8.** O sqlite3 6 traz o SQLite 3.52 e o binário pronto
+para o Alpine (a imagem não compila nada, não precisa de python nem make). **Atenção:** na versão 6 o projeto sqlite3 se declarou **sem
+manutenção** — a migração para o Postgres, já planejada, deixa de ser só conveniência. O archiver 8 tirou a forma `archiver('zip')`: a única
+chamada (o zip de backup) passou a usar `new ZipArchive(...)`, com o mesmo filtro do que entra no zip. **Descartado:** trocar o sqlite3 por
+outro driver agora (`better-sqlite3`, `node:sqlite`) — é a troca de todas as consultas, maior que o pacote. **Reversível** (`965c66d2`).
+
+**B1903 (NOVA, de 21/12/2026; do núcleo) — navegação entre telas (react-router) 7.** A troca não pediu mudança em nenhuma tela (nem no
+`Layout.js`, nas Propostas ou na Lista de Preços): o sistema usa o roteador simples (`BrowserRouter`) e todos os links e `navigate` são
+endereços completos (começam com `/`), então a mudança da versão 7 nos links relativos dentro de rotas `*` não alcança nenhum. Só os testes
+das telas precisaram de um ajuste de configuração (o Jest antigo do `react-scripts` não lê o mapa de exportação do pacote:
+`moduleNameMapper` para `react-router/dom`). **Descartado:** ficar na 6 com as opções `future` (a 6 tem falha conhecida, corrigida só na
+7.18.3). **Reversível** (`27582e1c`): voltar o `react-router-dom` para `^6.30.6` e tirar a linha do `moduleNameMapper`.
 
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
@@ -52062,6 +52109,7 @@ corrigido junto; o que é maior ganha estimativa própria. O detalhamento não f
 Versões mínimas atualizadas no `package.json` (é por ele que a publicação instala). E-mail e geração de PDF foram para a versão principal nova.
 Ficam para estimativa própria as trocas grandes: a ferramenta que monta as telas, o gerador de PDF do servidor, o banco, o leitor de planilhas e a
 versão do Node da publicação.
+*(Feitas no mesmo dia, menos a ferramenta que monta as telas: seção "Pacotes, 2ª parte".)*
 
 ### O que ficou de fora
 
@@ -52089,6 +52137,35 @@ as fotos aparecem. (4) **Compras → pedido → PDF**: o documento sai como ante
 Propostas. Nenhum clique foi dado; as provas são pela rota, pelos testes de tela e pelo PDF real do pedido (3 páginas, igual ao de antes).
 
 Commits: `a5b03efc` a `ed7f882d` (6 commits).
+
+## Pacotes, 2ª parte (21/12/2026) — Node da publicação, PDF, planilhas, banco e navegação
+
+Núcleo do sistema, não é etapa do almoxarifado. Ninguém vê diferença na tela: são os programas de terceiros que ficavam para trás. Decisões
+**B1900** a **B1903**; o que fazer na publicação está na **A118**.
+
+| Antes | Agora |
+|---|---|
+| A publicação rodava no Node 20, que não recebe mais correções | Node 22 (**B1900**) |
+| Gerador de PDF na versão 24, Chromium 149 | Versão 26, Chromium 159; o PDF do pedido e o da OS saem iguais (mesmas páginas e imagens) |
+| Leitor de planilhas 0.18.5, com falha conhecida e sem correção no npm | 0.20.3, direto do fabricante (**B1901**) |
+| Banco (sqlite3) 5 e compactador do backup (archiver) 7 | sqlite3 6 (SQLite 3.52) e archiver 8 (**B1902**) |
+| Navegação entre telas (react-router) 6, com falha conhecida | Versão 7, sem mudar nenhuma tela (**B1903**) |
+| Falhas conhecidas nos pacotes: servidor 23, telas 3 | Servidor 4, telas 0 |
+
+**O que foi provado:** o PDF do pedido de compra (60 itens) e o da OS (25 itens) foram gerados pelo servidor inteiro **dentro da imagem do
+`Dockerfile`**, antes e depois: pedido com 3 páginas e 2 imagens (312 080 → 312 069 bytes), OS com 6 páginas e 26 imagens (468 986 bytes nos
+dois). Na mesma imagem, o backup sai como `.zip` íntegro, com o banco e sem o arquivo de segredos. Os testes que abrem o Chromium (propostas,
+OS, pedido), os que leem ou geram planilha (126 do servidor e 7 conjuntos das telas, inclusive os da Lista de Preços), os do banco e do backup
+passam, e as telas compilam.
+
+### O que ficou de fora
+
+- **As 4 falhas que restam no servidor** vêm de dentro do sqlite3 (o `tar` que ele usa ao instalar) e do archiver (o `minimatch` da busca de
+  arquivos): não há versão corrigida desses pacotes. O sqlite3 está **sem manutenção** (**B1902**): a saída é a migração para o Postgres.
+- **A ferramenta que monta as telas** (`react-scripts`) continua: a troca é grande e tem estimativa própria.
+- Nenhum clique foi dado; a conferência pela tela fica na **A118**, item 4.
+
+Commits: `cd6966d4` (Node 22 e PDF), `fd809aed` (planilhas), `965c66d2` (banco e backup), `27582e1c` (navegação).
 
 ## Onde estamos e o que vem a seguir
 
