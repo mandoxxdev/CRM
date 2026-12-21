@@ -554,6 +554,15 @@ function getPuppeteerLaunchOptions() {
 }
 
 const app = express();
+// Em toda resposta: o navegador nao adivinha tipo de arquivo (nosniff), outro site nao abre o sistema dentro de um quadro (SAMEORIGIN — as
+// previas do sistema usam srcDoc e blob, que nao passam por aqui) e a resposta nao diz a tecnologia.
+app.disable('x-powered-by');
+function cabecalhosDeSeguranca(req, res, next) {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  next();
+}
+app.use(cabecalhosDeSeguranca);
 const httpServer = http.createServer(app);
 const PORT = process.env.PORT || 5000;
 const JWT_SECRET = resolveJwtSecret(PERSISTENT_DATA_DIR);

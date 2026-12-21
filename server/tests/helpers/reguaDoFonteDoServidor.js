@@ -43,14 +43,14 @@ function arquivosDoServidor(raiz = SERVER_DIR) {
   return out;
 }
 
-// Medidos (Etapa 151, conferidos de novo na 152): 4 middlewares sem caminho, o router dos modulos (sem prefixo) e um comentario. Etapa 155
+// Medidos (Etapa 151, conferidos de novo na 152): 5 middlewares sem caminho (o quinto, os cabecalhos de seguranca de toda resposta), o router dos modulos (sem prefixo) e um comentario. Etapa 155
 // (RN-155.05): o `.use(` por qualquer receptor acrescentou o middleware de login do socket.io (`io.use`, nao e o Express).
 // E (Fase 5 r1 A1, r2 A1) os 5 `app.use('/api', ...)` — o caminho literal que vale para toda a API.
 const REGISTROS_NAO_LITERAIS_MEDIDOS = [
   `${path.join('services', 'chat', 'socket.js')}: io.use(criarAuthSocket(jwtSecret, db));`,
   "index.js: app.use('/api', rateLimit);", "index.js: app.use('/api', (req, res, next) => {", "index.js: app.use('/api', tratarErroFormatoImagem);",
   "index.js: app.use('/api', tratarArquivoGrandeDemais);", "index.js: app.use('/api', tratarErroGlobalApi);",
-  'index.js: app.use((req, res, next) => {', "index.js: app.use(cors({ exposedHeaders: ['Content-Disposition'] }));",
+  'index.js: app.use(cabecalhosDeSeguranca);', 'index.js: app.use((req, res, next) => {', "index.js: app.use(cors({ exposedHeaders: ['Content-Disposition'] }));",
   "index.js: app.use(express.json({ limit: '15mb' }));", 'index.js: app.use(express.static(clientBuildPath, { etag: true, lastModified: true, maxAge: 0 }));',
   'index.js: app.use(rotasModulos);',
   `${path.join('services', 'almoxarifado', 'origemRequisicao.js')}: * \`authenticateToken\` faz \`req.user = user\`, SUBSTITUINDO o objeto. Um \`app.use(prefixo, ...,`,
