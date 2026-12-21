@@ -39,7 +39,32 @@ testes) verdes; build sem aviso. Sabotagens: 14 no servidor e 9 na tela, todas v
 Rodadas até verde: 2. Achados da revisão: 4 reais, 0 ruído. Galhos em paralelo: nenhum. Defeito que escapou da etapa anterior: nenhum conhecido. Desta: a
 preencher na próxima.
 
-## Próxima tarefa detalhada
+## Continuação feita — Etapa 378 (21/12/2026)
+
+- [x] **Recebido no Excel e filtro "Falta receber" na lista de pedidos** (a próxima tarefa abaixo, como estava escrita) — `e67133e4`. Medido antes: o
+  **Só atrasados** é filtro do **servidor** (`?atrasados=1`, `server/routes/compras.js`, depois de montar a linha), então o *Falta receber* foi para o mesmo
+  ponto: `?falta_receber=1` com `faltaReceber` em `server/services/compras/recebidoDoPedido.js` (`itens > 0`, `completos < itens`, status fora de
+  `cancelado`/`rejeitado`; o `recebido` posto à mão com falta fica). Excel: *Itens*, *Itens completos*, *Recebido* no fim de `linhaExportPedido`.
+  Decisões **B1878**, **B1879**. Testes: `comprasPedidoFaltaReceber.api.test.js` 5/5; `Compras.test.js` 44/44 ((378a-c); (h) e (171c) acompanham a ordem
+  das colunas); vizinhos `comprasRecebidoSolicitacaoAviso` 15/15, `comprasPedidoAtraso` 11/11, `comprasPedidoAtrasoIntegracao` 9/9, `Etapa375Compras`,
+  `Compras.fornecedores`, `datasDoChat…`, `PedidoCompraForm` 164/164; build `CI=true` limpo. 4 sabotagens vermelhas pela asserção certa.
+- A B1852 continua sem resposta: `aprovacaoEmUso` em `server/services/compras/avisoDeAprovacao.js` segue como está.
+
+## Próxima tarefa detalhada (escrita na Etapa 378)
+
+**Quanto chegou e quanto falta de cada item no Excel da lista de pedidos.** A fila do mapa `specs/modulo-compras/README.md` está toda feita (linhas 1 a
+55); a coisa de maior valor que sobra nesta feature é a última caixa aberta do checklist de `recebido-solicitacao-e-avisos/`: hoje o Excel diz *1 de 3 itens*,
+mas não **qual** item falta, e é isso que o comprador manda ao fornecedor. O Excel já é uma linha por item, e cada item já vem do
+`GET /compras/pedidos/:id` com `quantidade` e `quantidade_recebida` na **mesma unidade, a de compra** (B144; conferido no (a1) de
+`comprasRecebidoSolicitacaoAviso.api.test.js`: `aberto.itens[0].quantidade_recebida`). Em `client/src/components/Compras.js`, `linhaExportPedido`: duas
+colunas no fim, depois de *Recebido*: **Recebido do item** (número, `quantidade_recebida`) e **Falta do item** (número, `max(0, quantidade -
+quantidade_recebida)`, arredondado a 3 casas); pedido sem item, as duas vazias. Pontos de atenção: (1) a régua da coluna *Recebido* é **por material**
+(B1847: o mesmo material em duas linhas conta junto) e a do item é por linha — duas linhas do mesmo material podem mostrar 12 e 8 recebidos com o
+pedido "completo"; escrever isso numa decisão B, ou repartir a soma do material pelas linhas; (2) linha sem material (frete, serviço): as duas vazias, como
+a régua da 375; (3) a importação não pode ler as duas (conferir `CHAVES_*` em `pedidoCompraService.js`); (4) testes (h) e (171c) de `Compras.test.js`
+congelam a ordem das colunas. Teste de tela em `Compras.test.js` (molde (378c)); não muda servidor.
+
+## Próxima tarefa detalhada (escrita na Etapa 375 — feita na 378, `e67133e4`)
 
 **Recebido no Excel e filtro "falta receber" na lista de pedidos.** A lista já traz `recebido` (RN-375.01). Em `client/src/components/Compras.js`: três
 colunas no fim da exportação (*Itens*, *Itens completos*, *Recebido*, este com `textoDoRecebido`) e uma caixa *Falta receber* ao lado de *Só atrasados*,

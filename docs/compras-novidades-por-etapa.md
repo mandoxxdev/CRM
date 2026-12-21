@@ -5,9 +5,10 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-21 — Etapa 375 (Compras) fechada:** a lista e o pedido aberto mostram quanto já chegou; a solicitação aprovada
+> **Onde o desenvolvimento está:** **2026-12-21 — Etapa 378 (Compras):** caixa **Falta receber** na lista de pedidos e o recebido no Excel da lista (**B1878**,
+> **B1879**). **Próxima:** quanto chegou e quanto falta de cada item no Excel (plano da 375). Antes: **2026-12-21 — Etapa 375 (Compras) fechada:** a lista e o pedido aberto mostram quanto já chegou; a solicitação aprovada
 > vira pedido com **Gerar pedido**; o recebimento avisa do pedido não aprovado; a comparação mostra o pedido de cotação; o número da OS vem sugerido (**B1846** a
-> **B1855**; a **B1852** pede resposta). **Próxima:** recebido no Excel e filtro do que falta receber (plano da 375). Antes: **2026-12-14 — Etapa 367 (Compras): pedido de cotação.** Em **Compras → Cotações → Pedidos de cotação** o comprador dá um nome e um
+> **B1855**; a **B1852** pede resposta). Antes: **2026-12-14 — Etapa 367 (Compras): pedido de cotação.** Em **Compras → Cotações → Pedidos de cotação** o comprador dá um nome e um
 > prazo à compra que está cotando e liga a ele as cotações que recebe; a aba filtra pelo pedido e **Comparar as cotações deste pedido** abre
 > todas de uma vez (até 6). Prazo vencido marcado. Nada é enviado ao fornecedor (B150; seção "Etapa 367" abaixo). Antes: **2026-12-14 — Etapa 364 (almoxarifado) fechou a B141 (3):** a reserva de **outro** departamento ou OS
 > sobre um lote bloqueado deixa de contar duas vezes — a requisição que espera recebe o material bom da nota nova (B149; detalhes em
@@ -1452,6 +1453,13 @@
 - **B1855 (NOVA, da Etapa 375) — a sugestão não reserva o número.** Quem salva primeiro fica com ele; o outro é recusado com o próximo livre. Maiúsculas e espaços
   não fazem um número diferente. **Descartado:** reservar ao abrir a janela (deixaria buracos na sequência). `b49797ef`.
   **Reversíveis**, todas.
+- **B1878 (NOVA, da Etapa 378) — "Falta receber" é filtro do servidor, com a régua da coluna Recebido.** Fica o pedido com algum item não completo, fora o
+  cancelado e o rejeitado; o *Recebido* posto à mão com item faltando fica (B1847); pedido só com frete ou serviço não entra. Soma com **Só atrasados**, status e
+  busca. **Descartado:** filtrar só na tela (o **Só atrasados** é do servidor, e os dois têm de somar igual) e tirar o status *Recebido* (esconderia a falta
+  real). `e67133e4`.
+- **B1879 (NOVA, da Etapa 378) — o recebido no Excel é do pedido.** *Itens* e *Itens completos* como número, *Recebido* com o texto da tela; repetidos em cada
+  linha de item, no fim, como o *Atrasado*. Sem o resumo: vazios e "-". **Descartado:** percentual (esconde qual item falta) e o recebido de cada item agora
+  (vira a próxima tarefa). `e67133e4`. **Reversíveis**, as duas.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1685,6 +1693,44 @@
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
 
+## Etapa 378 — "Falta receber" na lista de pedidos e o recebido no Excel (2026-12-21)
+
+**Em uma frase.** O comprador marca **Falta receber** e a lista mostra só os pedidos que ainda esperam material; com **Só atrasados** junto, sai a lista de
+quem cobrar do fornecedor. O Excel da lista leva quanto já chegou de cada pedido.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Para achar os pedidos com material faltando, era preciso olhar a coluna **Recebido** linha por linha | Caixa **Falta receber** ao lado de **Só atrasados** (**B1878**) |
+| **Só atrasados** mostrava também o pedido atrasado que já tinha chegado inteiro | Com as duas caixas marcadas, só o atrasado que ainda falta receber |
+| O **Recebido** não ia para o Excel | Três colunas no fim: **Itens**, **Itens completos** e **Recebido** (**B1879**) |
+
+### Por baixo do capô
+- O filtro é feito no servidor, no mesmo ponto do **Só atrasados**, com a mesma conta da coluna **Recebido**; por isso a tela e o filtro nunca discordam.
+
+### As regras, com o cenário exato
+1. **Falta receber.** Pedido de 100 kg com 40 recebidos (*40 de 100 kg*) aparece. Pedido com 2 itens, um completo e outro em parte (*1 de 2 itens (1 em
+   parte)*), aparece. Pedido que chegou inteiro, ou com mais do que o pedido, não aparece.
+2. **Cancelado e rejeitado** nunca aparecem, mesmo com item faltando: deles não se espera mais nada.
+3. **Status *Recebido* posto à mão** com item faltando **aparece**: vale o que entrou pelo Almoxarifado, como na coluna (**B1847**).
+4. **Com Só atrasados.** Previsão vencida e item faltando: aparece. Previsão vencida, tudo já chegou, status *Aprovado*: aparece só no **Só atrasados**
+   sozinho, e some quando **Falta receber** é marcada junto.
+5. **Excel.** Pedido de 2 itens com 40 de 100 kg: *Itens* 2, *Itens completos* 1, *Recebido* "40 de 100 kg", repetidos nas duas linhas do pedido. Pedido sem
+   item de material: *Itens* e *Itens completos* vazios e *Recebido* "-". A importação de planilha não lê as três colunas.
+
+### Roteiro de teste manual (≈3 min)
+1. **Compras → Pedidos:** marque **Falta receber**. Somem os pedidos já recebidos inteiros, os cancelados e os rejeitados.
+2. Marque também **Só atrasados**: ficam só os atrasados com material faltando. Desmarque **Falta receber** e compare.
+3. **Exportar Excel:** confira as colunas **Itens**, **Itens completos** e **Recebido** no fim, iguais à coluna da tela.
+
+### O que a etapa NÃO cobre
+- O Excel traz o recebido **do pedido**, não de cada item (quanto chegou e quanto falta em cada linha): é a próxima tarefa do plano da 375.
+- Nenhum clique foi dado: as regras foram provadas pela rota (5 cenários) e por testes de tela (3, mais 2 que acompanham a ordem das colunas). 4
+  sabotagens, todas vermelhas.
+
+Commits: `e67133e4` e o fechamento. Spec: `specs/modulo-compras/recebido-solicitacao-e-avisos/`.
+
 ## Etapa 375 — Quanto já chegou do pedido, solicitação que vira pedido e avisos (2026-12-21)
 
 **Em uma frase.** O comprador vê na lista quanto já chegou de cada pedido e transforma a solicitação aprovada em pedido sem digitar de novo; quem recebe
@@ -1734,7 +1780,7 @@
 6. Com um usuário que só tem Compras: pedido novo → **+ Nova OS**. O número vem preenchido.
 
 ### O que a etapa NÃO cobre
-- O **Recebido** não vai no Excel da lista. O aviso aparece ao criar o recebimento, não nos já criados. O pedido *Enviado* sem aprovação não avisa.
+- O **Recebido** não vai no Excel da lista *(valeu até a Etapa 378, que o pôs no fim do Excel — B1879)*. O aviso aparece ao criar o recebimento, não nos já criados. O pedido *Enviado* sem aprovação não avisa.
 - Pedido cancelado que volta a valer depois de a solicitação gerar outro fica sem a ligação.
 - Nenhum clique foi dado: as regras foram provadas pela rota (15 cenários), pelo servidor de verdade (4) e por testes de tela (13). 23 sabotagens, todas
   vermelhas. **Não foram vistos** o quadro dos itens no celular nem a folha impressa.

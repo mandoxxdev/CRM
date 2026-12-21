@@ -5188,7 +5188,7 @@ A aba mostra, por pedido: **Número**, **Fornecedor**, **Valor Total**, **Data P
 Entrega**, **Recebido**, **Status**, **OS** (o número da OS para a qual o pedido foi feito, ou `-` no pedido para estoque — 14b.2b) e os botões de
 **editar**, **copiar** (cria um pedido novo a partir deste — 14b.2), **prévia**, **documento** e **cancelar** (14b.4). O pedido cancelado continua na lista, com *Motivo: …* embaixo do status (passando
 o mouse, aparece quem cancelou e quando), e o filtro de status *Cancelado* o acha. O **Exportar Excel** traz a mesma coluna **OS**. Há busca por número do pedido ou razão
-social do fornecedor, filtro por status, a caixa **"Só atrasados"** e o botão **Exportar Excel**. Sem
+social do fornecedor, filtro por status, as caixas **"Só atrasados"** e **"Falta receber"** e o botão **Exportar Excel**. Sem
 nenhum pedido cadastrado — e também quando um filtro não deixa nenhuma linha —, a lista mostra
 *"Nenhum pedido encontrado"*.
 
@@ -5201,7 +5201,16 @@ com previsão `2026-09-16` aparece como **16/09/2026** em qualquer horário e em
 **A coluna Recebido** diz quanto do pedido já entrou pelo Almoxarifado, na unidade em que foi comprado. Com uma unidade só, a soma: *40 de 100 kg*. Com unidades
 diferentes, os itens completos: *1 de 3 itens (1 em parte)*. O que chegou a mais num material não cobre a falta de outro. Item sem material do cadastro (frete,
 serviço) não conta; se não houver outro, aparece `-`. O pedido aberto para editar mostra o mesmo total no alto e uma coluna **Recebido** em cada item, sobre o que
-está gravado. A coluna não vai no Excel. O **Status** é outra coisa: é a declaração do comprador sobre o andamento do pedido.
+está gravado. O **Status** é outra coisa: é a declaração do comprador sobre o andamento do pedido.
+
+**A caixa "Falta receber"** deixa na lista só os pedidos com algum item que ainda não chegou inteiro (os completos da coluna **Recebido** são menos
+que os itens), tirando os *Cancelados* e os *Rejeitados*, de que não se espera mais nada. O pedido marcado *Recebido* à mão que ainda tem item faltando
+continua aparecendo: vale o que entrou pelo Almoxarifado. Pedido só com frete ou serviço não aparece. A caixa soma com as outras: com **"Só atrasados"**
+marcada junto, ficam os pedidos com a previsão vencida **e** item faltando, a lista de quem cobrar do fornecedor. **"Só atrasados"** sozinha olha só a
+previsão: um pedido atrasado que já chegou inteiro mas continua com status *Aprovado* aparece nela e não aparece em **"Falta receber"**.
+
+**No Excel**, as três últimas colunas são **Itens**, **Itens completos** e **Recebido** (o mesmo texto da tela, como *40 de 100 kg*). São do pedido inteiro e
+se repetem em cada linha de item do mesmo pedido, como as colunas de atraso. A importação de planilha não lê as três.
 
 ### 14b.1b Atraso — quando o sistema marca um pedido como atrasado
 

@@ -1,6 +1,6 @@
 # Recebido por pedido, solicitação que vira pedido e avisos (Compras)
 
-> **Status:** 🟢 entregue na Etapa 375 (21/12/2026): `10c95178`, `b49797ef`, `df922ffd`, `d20b362d`. Decisões **B1846** a **B1855** de
+> **Status:** 🟢 entregue na Etapa 375 (21/12/2026): `10c95178`, `b49797ef`, `df922ffd`, `d20b362d`. **Etapa 378** (21/12/2026, `e67133e4`, **B1878**, **B1879**): filtro *Falta receber* e o recebido no Excel da lista. Decisões **B1846** a **B1855** de
 > `docs/compras-novidades-por-etapa.md`. Plano: `docs/superpowers/plans/2026-12-21-compras-etapa375-recebido-solicitacao-avisos.md`.
 
 ## Regras
@@ -15,6 +15,11 @@
 - **RN-375.06 — aviso no recebimento** (`aviso_aprovacao`), sem bloquear; o pendente só avisa com a aprovação em uso (B1851, B1852).
 - **RN-375.07 — pedido de cotação** na comparação, na impressão e na planilha (B1853).
 - **RN-375.08 — número da OS:** a leitura do próximo aceita Comercial, Operacional e Compras; o repetido é recusado com o próximo livre (B1854, B1855).
+- **RN-378.01 — Falta receber.** `GET /compras/pedidos?falta_receber=1` (só a string `1` liga, como `atrasados`) deixa o pedido com `recebido.completos <
+  recebido.itens`, `itens > 0` e status diferente de `cancelado` e `rejeitado` (`faltaReceber` em `server/services/compras/recebidoDoPedido.js`); soma com
+  `atrasados`, `status` e `search`. O status `recebido` com falta fica (B1878).
+- **RN-378.02 — recebido no Excel.** Colunas *Itens*, *Itens completos* e *Recebido* (`textoDoRecebido`) no fim da exportação, do pedido, repetidas por linha
+  de item; sem o resumo, vazias e "-"; a importação não as lê (B1879).
 
 ## Checklist
 
@@ -23,7 +28,9 @@
 - [x] Aviso no recebimento — `df922ffd`
 - [x] Nome e prazo na comparação — `10c95178`
 - [x] Próximo número da OS e repetido — `b49797ef`
-- [ ] Recebido no Excel da lista — não pedido; próxima tarefa do plano.
+- [x] Recebido no Excel da lista (*Itens*, *Itens completos*, *Recebido*) — `e67133e4` (Etapa 378)
+- [x] Caixa *Falta receber* na lista de pedidos — `e67133e4` (Etapa 378)
+- [ ] Quanto chegou e quanto falta **de cada item** no Excel — próxima tarefa do plano da 375.
 - [ ] Aviso na lista de recebimentos já criados — **fora**: ele aparece ao escolher o pedido no *Novo Recebimento*.
 
 ## Limites declarados
