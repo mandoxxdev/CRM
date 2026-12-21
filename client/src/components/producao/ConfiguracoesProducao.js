@@ -3,6 +3,7 @@ import api from '../../services/api';
 import { toast } from 'react-toastify';
 import { FiPlus, FiEdit, FiTrash2, FiX } from 'react-icons/fi';
 import ProducaoPageHeader from './ProducaoPageHeader';
+import { porExtenso } from '../../utils/rotulosFabrica';
 import './Producao.css';
 
 /**
@@ -98,7 +99,7 @@ const ConfiguracoesProducao = ({ embedded = false }) => {
                   <tr key={m.id}>
                     <td>{m.descricao}</td>
                     <td>{m.categoria}</td>
-                    <td><span className={`producao-badge ${m.tipo === 'planejada' ? 'info' : 'warning'}`}>{m.tipo}</span></td>
+                    <td><span className={`producao-badge ${m.tipo === 'planejada' ? 'info' : 'warning'}`}>{porExtenso(m.tipo)}</span></td>
                     <td>
                       <div className="producao-actions">
                         <button type="button" className="producao-icon-btn" onClick={() => { setEditing(m); setForm({ descricao: m.descricao, categoria: m.categoria, tipo: m.tipo }); setShowModal(true); }}>

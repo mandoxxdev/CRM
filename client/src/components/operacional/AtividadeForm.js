@@ -4,9 +4,10 @@ import { toast } from 'react-toastify';
 import { FiX, FiSave } from 'react-icons/fi';
 import './Operacional.css';
 import { agoraLocalParaInput } from '../../utils/dataLocal';
+import { comOGravado } from '../../utils/rotulosFabrica';
 
 // Etapa 161 (RN-161.05, C397): `atividades_colaboradores.data_inicio` e gravado como o TEXTO do datetime-local que esta tela manda
-// (`AAAA-MM-DDTHH:MM`, hora local, sem `Z` — o POST grava o valor como veio; o PUT nem o altera). O antigo
+// (`AAAA-MM-DDTHH:MM`, hora local, sem `Z` — o POST grava o valor como veio; o PUT corrige, desde a Etapa 374). O antigo
 // `new Date(gravado).toISOString().slice(0, 16)` lia esse texto como hora local e o devolvia em UTC: a edicao mostrava a hora 3 h
 // adiantada. O texto nessa forma (ou com espaco no lugar do `T`, com ou sem segundos) e mostrado como esta; so um gravado com fuso
 // (`Z`/deslocamento) passa pelo `Date` e sai na hora local.
@@ -74,7 +75,7 @@ const AtividadeForm = ({ atividade, onClose }) => {
     setLoading(true);
     try {
       if (atividade) {
-        await api.put(`/operacional/atividades-colaboradores/${atividade.id}`, formData);
+        await api.put(`/operacional/atividades-colaboradores/${atividade.id}`, { ...formData, updated_at: atividade.updated_at });
         toast.success('Atividade atualizada');
       } else {
         await api.post('/operacional/atividades-colaboradores', formData);
@@ -100,14 +101,15 @@ const AtividadeForm = ({ atividade, onClose }) => {
             <label>Colaborador *</label>
             <select value={formData.colaborador_id} onChange={(e) => setFormData({ ...formData, colaborador_id: e.target.value })} required>
               <option value="">Selecione...</option>
-              {colaboradores.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
+              {/* o colaborador do registro continua escolhido, mesmo que tenha ficado inativo */}
+              {comOGravado(colaboradores, atividade?.colaborador_id, { nome: atividade?.colaborador_nome }).map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
             </select>
           </div>
           <div className="form-group">
             <label>OS</label>
             <select value={formData.os_id} onChange={(e) => setFormData({ ...formData, os_id: e.target.value })}>
               <option value="">Selecione...</option>
-              {ordensServico.map(os => <option key={os.id} value={os.id}>{os.numero_os}</option>)}
+              {comOGravado(ordensServico, atividade?.os_id, { numero_os: atividade?.numero_os || 'OS excluída' }).map(os => <option key={os.id} value={os.id}>{os.numero_os}</option>)}
             </select>
           </div>
           <div className="form-group">
@@ -129,7 +131,7 @@ const AtividadeForm = ({ atividade, onClose }) => {
           </div>
           <div className="form-group">
             <label>Horas Previstas</label>
-            <input type="number" step="0.5" value={formData.horas_previstas} onChange={(e) => setFormData({ ...formData, horas_previstas: e.target.value })} />
+            <input type="number" min="0" step="any" value={formData.horas_previstas} onChange={(e) => setFormData({ ...formData, horas_previstas: e.target.value })} />
           </div>
         </div>
         <div className="form-group">

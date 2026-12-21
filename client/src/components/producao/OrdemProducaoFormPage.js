@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { rotuloDoStatus } from '../../utils/coresStatus';
+import { comOGravado, porExtenso } from '../../utils/rotulosFabrica';
 import api from '../../services/api';
 import { hojeLocalISO } from '../../utils/dataLocal';
 import { fetchProducaoMeta, STATUS_OP_LABELS, statusOpClass, invalidateProducaoDashboardCache } from '../../utils/producaoApi';
@@ -31,6 +31,10 @@ const OrdemProducaoFormPage = () => {
   const [form, setForm] = useState(defaultForm);
   const [meta, setMeta] = useState(null);
   const [etapas, setEtapas] = useState([]);
+  // Etapa 374 (RN-FB.13): as OS abertas (null = carregando) e a que ja esta na ordem, que pode ter sido encerrada
+  const [ordensServico, setOrdensServico] = useState(null);
+  const [osFalhou, setOsFalhou] = useState(false);
+  const [osDaOp, setOsDaOp] = useState({ id: '', numero_os: '' });
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
 
@@ -54,6 +58,7 @@ const OrdemProducaoFormPage = () => {
           os_id: data.os_id || '',
           observacoes: data.observacoes || '',
         });
+        setOsDaOp({ id: data.os_id || '', numero_os: data.numero_os || 'OS excluída' });
         setEtapas(data.etapas || []);
       } else {
         const { data: num } = await api.get('/producao/ops/proximo-numero');
@@ -67,6 +72,15 @@ const OrdemProducaoFormPage = () => {
   }, [id, isEdit]);
 
   useEffect(() => { load(); }, [load]);
+
+  useEffect(() => {
+    let vivo = true;
+    // a lista enxuta (numero e situacao) que o pedido de material ja usa: basta estar logado
+    api.get('/requisicoes-material/aux/ordens-servico')
+      .then(({ data }) => { if (vivo) setOrdensServico(Array.isArray(data) ? data : []); })
+      .catch(() => { if (vivo) { setOrdensServico([]); setOsFalhou(true); } });
+    return () => { vivo = false; };
+  }, []);
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -144,7 +158,7 @@ const OrdemProducaoFormPage = () => {
             <label>Prioridade</label>
             <select value={form.prioridade} onChange={(e) => set('prioridade', e.target.value)}>
               {(meta?.prioridades || ['baixa', 'normal', 'alta', 'urgente']).map((p) => (
-                <option key={p} value={p}>{p}</option>
+                <option key={p} value={p}>{porExtenso(p)}</option>
               ))}
             </select>
           </div>
@@ -166,8 +180,16 @@ const OrdemProducaoFormPage = () => {
             </select>
           </div>
           <div className="producao-form-group">
-            <label>OS vinculada (ID)</label>
-            <input type="number" value={form.os_id} onChange={(e) => set('os_id', e.target.value)} placeholder="Opcional" />
+            <label htmlFor="op-os">OS vinculada</label>
+            <select id="op-os" value={form.os_id} onChange={(e) => set('os_id', e.target.value)}>
+              <option value="">— Sem OS —</option>
+              {comOGravado(ordensServico, osDaOp.id, { numero_os: osDaOp.numero_os }).map((os) => (
+                <option key={os.id} value={os.id}>{os.numero_os}{os.status ? ` (${porExtenso(os.status)})` : ''}</option>
+              ))}
+            </select>
+            {ordensServico === null && <small>Carregando as OS...</small>}
+            {osFalhou && <small role="alert">Não foi possível carregar a lista de OS. A ordem pode ser salva assim mesmo.</small>}
+            {ordensServico && !osFalhou && ordensServico.length === 0 && <small>Nenhuma OS aberta.</small>}
           </div>
           <div className="producao-form-group full">
             <label>Observações</label>
@@ -190,7 +212,7 @@ const OrdemProducaoFormPage = () => {
                       <td>{et.nome}</td>
                       <td>{et.maquina_codigo || '—'}</td>
                       <td>{et.tempo_previsto_min}</td>
-                      <td><span className="producao-badge info">{rotuloDoStatus(et.status)}</span></td>
+                      <td><span className="producao-badge info">{porExtenso(et.status)}</span></td>
                     </tr>
                   ))}
                 </tbody>

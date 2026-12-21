@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
 import {
   FiRefreshCw, FiSearch, FiClock, FiCheckCircle, FiUser, FiPackage, FiAlertTriangle, FiX,
 } from 'react-icons/fi';
 import './Producao.css';
-import { formatarDataDoBanco } from '../../utils/dataLocal';
+import { dia, porExtenso } from '../../utils/rotulosFabrica';
+import { formatDateTimeBR } from '../../utils/formatDate';
 
 const COL_INICIAR = 'A iniciar';
 const COL_CONCLUIDO = 'Concluído';
@@ -15,6 +16,58 @@ function prioridadeClasse(p) {
   if (v === 'urgente') return 'urgente';
   if (v === 'alta') return 'alta';
   return 'normal';
+}
+
+/**
+ * Etapa 374 (RN-FB.12) — o que ja foi apontado no item: quando, etapa, situacao, quanto, o responsavel e quem registrou. So leitura; se a
+ * consulta falhar, o apontamento continua funcionando.
+ */
+function HistoricoDoItem({ itemId }) {
+  const [linhas, setLinhas] = useState(null);
+  const [falhou, setFalhou] = useState(false);
+  const pedidoRef = useRef(0);
+  const carregar = useCallback(() => {
+    pedidoRef.current += 1;
+    const meu = pedidoRef.current;
+    setLinhas(null); setFalhou(false);
+    api.get(`/operacional/producao/item/${itemId}/historico`)
+      .then(({ data }) => { if (meu === pedidoRef.current) setLinhas(Array.isArray(data) ? data : []); })
+      .catch(() => { if (meu === pedidoRef.current) setFalhou(true); });
+  }, [itemId]);
+  useEffect(() => { carregar(); return () => { pedidoRef.current += 1; }; }, [carregar]);
+
+  return (
+    <section className="producao-historico" aria-label="Histórico do item">
+      <h3>Histórico do item</h3>
+      {falhou && <p role="alert">Não foi possível carregar o histórico. <button type="button" onClick={carregar}>Tentar de novo</button></p>}
+      {!falhou && linhas === null && <p>Carregando o histórico...</p>}
+      {linhas && linhas.length === 0 && <p>Nenhum apontamento registrado neste item.</p>}
+      {linhas && linhas.length > 0 && (
+        <ul>
+          {linhas.map((h) => (
+            <li key={h.id}>
+              <div className="producao-historico-topo">
+                <strong>{h.etapa}</strong>
+                <span>{formatDateTimeBR(h.created_at)}</span>
+              </div>
+              <div>
+                {[
+                  porExtenso(h.status),
+                  `${h.percentual_conclusao || 0}%`,
+                  h.quantidade !== null && h.quantidade !== undefined ? `Quantidade: ${Number(h.quantidade).toLocaleString('pt-BR')}` : 'Sem quantidade',
+                ].join(' · ')}
+              </div>
+              <div>
+                {`Responsável: ${h.colaborador_nome || 'não informado'}`}
+                {h.usuario_nome ? ` · Registrado por ${h.usuario_nome}` : ''}
+              </div>
+              {h.observacoes && <div className="producao-historico-obs">{h.observacoes}</div>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }
 
 export default function Producao() {
@@ -202,7 +255,7 @@ export default function Producao() {
                         <span className="producao-card-os">OS {item.numero_os}</span>
                         <span className={`producao-card-prio ${prioridadeClasse(item.prioridade)}`}>
                           {prioridadeClasse(item.prioridade) === 'urgente' && <FiAlertTriangle />}
-                          {item.prioridade || 'normal'}
+                          {porExtenso(item.prioridade || 'normal')}
                         </span>
                       </div>
                       <div className="producao-card-desc">{item.descricao}</div>
@@ -210,7 +263,7 @@ export default function Producao() {
                       <div className="producao-card-meta">
                         <span><FiPackage /> {item.quantidade} {item.unidade || 'un'}</span>
                         {/* Etapa 169 (RN-169.02, B1074): o prazo da OS e so data — o dia gravado (antes a vespera) */}
-                        {item.data_prevista && <span><FiClock /> {formatarDataDoBanco(item.data_prevista, '-', { soData: true })}</span>}
+                        {item.data_prevista && <span><FiClock /> {dia(item.data_prevista)}</span>}
                       </div>
                       {coluna !== COL_INICIAR && coluna !== COL_CONCLUIDO && (
                         <div className="producao-card-progress">
@@ -297,6 +350,8 @@ export default function Producao() {
                 {salvando ? 'Salvando...' : 'Registrar apontamento'}
               </button>
             </div>
+
+            <HistoricoDoItem itemId={apontar.item.id} />
           </div>
         </div>
       )}

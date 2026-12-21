@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import { FiPlus, FiSearch, FiEdit, FiTrash2, FiPlay, FiCheck } from 'react-icons/fi';
 import ProducaoPageHeader from './ProducaoPageHeader';
 import './Producao.css';
+import { dia, porExtenso } from '../../utils/rotulosFabrica';
 import useUltimoPedido from '../../hooks/useUltimoPedido';
 
 const OrdensProducao = () => {
@@ -120,9 +121,9 @@ const OrdensProducao = () => {
                   </td>
                   <td>{op.quantidade_produzida}/{op.quantidade_planejada}</td>
                   <td>{op.maquina_codigo || '—'}</td>
-                  <td><span className={`producao-badge ${op.prioridade === 'urgente' ? 'danger' : op.prioridade === 'alta' ? 'warning' : 'muted'}`}>{op.prioridade}</span></td>
+                  <td><span className={`producao-badge ${op.prioridade === 'urgente' ? 'danger' : op.prioridade === 'alta' ? 'warning' : 'muted'}`}>{porExtenso(op.prioridade)}</span></td>
                   <td><span className={`producao-badge ${statusOpClass(op.status)}`}>{STATUS_OP_LABELS[op.status] || op.status}</span></td>
-                  <td>{op.data_prevista_fim || '—'}</td>
+                  <td>{dia(op.data_prevista_fim)}</td>
                   <td>
                     <div className="producao-actions">
                       <button type="button" className="producao-icon-btn" title="Editar" onClick={() => navigate(`/fabrica/ordens-producao/editar/${op.id}`)}>

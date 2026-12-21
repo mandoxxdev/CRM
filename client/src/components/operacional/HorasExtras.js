@@ -2,21 +2,27 @@ import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { toast } from 'react-toastify';
-import { FiPlus, FiSearch, FiCheckCircle, FiXCircle, FiFilter } from 'react-icons/fi';
+import { FiPlus, FiSearch, FiCheckCircle, FiXCircle, FiEdit } from 'react-icons/fi';
 import { SkeletonTable } from '../SkeletonLoader';
 import HoraExtraForm from './HoraExtraForm';
 import { casaBusca } from '../../utils/buscaNoNavegador';
-// Etapa 161 (C402): a coluna Data e so o dia ('2026-10-19'): new Date() a lia como meia-noite UTC e mostrava 18/10 no Brasil
-import { formatDateBR } from '../../utils/formatDate';
+import { dia, fraseDoErro, horas, porExtenso } from '../../utils/rotulosFabrica';
+import { useAuth } from '../../context/AuthContext';
+import { isSystemAdmin, isModuleAdmin } from '../../utils/systemPermissions';
+import RejeitarHoraExtraModal from './RejeitarHoraExtraModal';
 import './Operacional.css';
 
 const HorasExtras = () => {
+  // Etapa 374 (B1838): corrigir e rejeitar e do administrador do sistema ou do Operacional; quem decide e o servidor
+  const { user } = useAuth();
+  const administra = isSystemAdmin(user) || isModuleAdmin(user, 'operacional');
   const [horasExtras, setHorasExtras] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [selectedHoraExtra, setSelectedHoraExtra] = useState(null);
+  const [rejeitando, setRejeitando] = useState(null);
 
   useEffect(() => {
     loadHorasExtras();
@@ -44,13 +50,15 @@ const HorasExtras = () => {
     }
   };
 
-  const handleAprovar = async (id) => {
+  const handleAprovar = async (he) => {
     try {
-      await api.put(`/operacional/horas-extras/${id}/aprovar`);
+      // a versao que esta na tela: se alguem corrigiu as horas nesse meio tempo, o servidor recusa
+      await api.put(`/operacional/horas-extras/${he.id}/aprovar`, { updated_at: he.updated_at });
       toast.success('Horas extras aprovadas');
       loadHorasExtras();
     } catch (error) {
-      toast.error('Erro ao aprovar horas extras');
+      toast.error(fraseDoErro(error, 'Erro ao aprovar horas extras'));
+      if (error.response?.status === 409) loadHorasExtras();
     }
   };
 
@@ -59,7 +67,7 @@ const HorasExtras = () => {
   };
 
   // Etapa 160 (RN-160.05, C394): a caixa Buscar nao ia a lugar nenhum — filtra a lista carregada nas colunas mostradas
-  const visiveis = horasExtras.filter((he) => casaBusca(search, he.colaborador_nome, he.tipo_hora_extra));
+  const visiveis = horasExtras.filter((he) => casaBusca(search, he.colaborador_nome, he.tipo_hora_extra, porExtenso(he.tipo_hora_extra), he.motivo_rejeicao));
 
   if (showForm) {
     return <HoraExtraForm horaExtra={selectedHoraExtra} onClose={() => { setShowForm(false); setSelectedHoraExtra(null); loadHorasExtras(); }} />;
@@ -108,16 +116,33 @@ const HorasExtras = () => {
                 visiveis.map((he) => (
                   <tr key={he.id}>
                     <td><strong>{he.colaborador_nome}</strong></td>
-                    <td>{formatDateBR(he.data)}</td>
-                    <td>{he.horas_extras}h</td>
-                    <td>{he.tipo_hora_extra}</td>
+                    <td>{dia(he.data)}</td>
+                    <td>{horas(he.horas_extras)}</td>
+                    <td>{porExtenso(he.tipo_hora_extra)}</td>
                     <td>{formatCurrency(he.valor_total)}</td>
-                    <td><span className={`status-badge status-${he.status}`}>{he.status}</span></td>
+                    <td>
+                      <span className={`status-badge status-${he.status}`}>{porExtenso(he.status)}</span>
+                      {he.motivo_rejeicao && (
+                        <small className="motivo-da-rejeicao">{he.motivo_rejeicao}{he.rejeitador_nome ? ` (${he.rejeitador_nome})` : ''}</small>
+                      )}
+                    </td>
                     <td>
                       {he.status === 'pendente' && (
-                        <button className="btn-icon" onClick={() => handleAprovar(he.id)} title="Aprovar">
-                          <FiCheckCircle />
-                        </button>
+                        <>
+                          <button className="btn-icon" onClick={() => handleAprovar(he)} title="Aprovar" aria-label="Aprovar">
+                            <FiCheckCircle />
+                          </button>
+                          {administra && (
+                            <>
+                              <button className="btn-icon" onClick={() => setRejeitando(he)} title="Rejeitar" aria-label="Rejeitar">
+                                <FiXCircle />
+                              </button>
+                              <button className="btn-icon" onClick={() => { setSelectedHoraExtra(he); setShowForm(true); }} title="Editar" aria-label="Editar">
+                                <FiEdit />
+                              </button>
+                            </>
+                          )}
+                        </>
                       )}
                     </td>
                   </tr>
@@ -126,6 +151,14 @@ const HorasExtras = () => {
             </tbody>
           </table>
         </div>
+      )}
+      {rejeitando && (
+        <RejeitarHoraExtraModal
+          horaExtra={rejeitando}
+          onFechar={() => setRejeitando(null)}
+          onDesatualizada={loadHorasExtras}
+          onFeita={() => { setRejeitando(null); toast.success('Hora extra rejeitada'); loadHorasExtras(); }}
+        />
       )}
     </div>
   );

@@ -531,3 +531,18 @@
     min-width: 100%;
   }
 }
+
+/* Etapa 374: as situacoes que nao tinham cor (hora extra, presenca e equipamento) */
+.operacional-list .status-badge { white-space: nowrap; }
+.operacional-list .status-badge.status-aprovado,
+.operacional-list .status-badge.status-presente,
+.operacional-list .status-badge.status-disponivel { background: #2ecc71; color: white; }
+.operacional-list .status-badge.status-rejeitado,
+.operacional-list .status-badge.status-ausente,
+.operacional-list .status-badge.status-indisponivel { background: #e74c3c; color: white; }
+.operacional-list .status-badge.status-atraso,
+.operacional-list .status-badge.status-manutencao { background: #f39c12; color: white; }
+.operacional-list .status-badge.status-ferias,
+.operacional-list .status-badge.status-licenca,
+.operacional-list .status-badge.status-em_uso { background: #3498db; color: white; }
+.motivo-da-rejeicao { display: block; margin-top: 4px; max-width: 260px; white-space: normal; overflow-wrap: anywhere; }

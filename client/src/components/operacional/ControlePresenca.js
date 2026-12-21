@@ -2,15 +2,19 @@ import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { hojeLocalISO } from '../../utils/dataLocal';
-// Etapa 161 (C402): a coluna Data e so o dia ('2026-10-19'): new Date() a lia como meia-noite UTC e mostrava 18/10 no Brasil
-import { formatDateBR } from '../../utils/formatDate';
+import { dia, horas, porExtenso } from '../../utils/rotulosFabrica';
+import { useAuth } from '../../context/AuthContext';
+import { isSystemAdmin, isModuleAdmin } from '../../utils/systemPermissions';
 import { toast } from 'react-toastify';
-import { FiSearch, FiCalendar, FiClock } from 'react-icons/fi';
+import { FiClock, FiEdit } from 'react-icons/fi';
 import { SkeletonTable } from '../SkeletonLoader';
 import PresencaForm from './PresencaForm';
 import './Operacional.css';
 
 const ControlePresenca = () => {
+  // Etapa 374 (B1838): corrigir e rejeitar e do administrador do sistema ou do Operacional; quem decide e o servidor
+  const { user } = useAuth();
+  const administra = isSystemAdmin(user) || isModuleAdmin(user, 'operacional');
   const [presencas, setPresencas] = useState([]);
   const [loading, setLoading] = useState(true);
   // Etapa 161 (RN-161.05, C397): o filtro padrao e o hoje LOCAL — o toISOString dava o dia UTC (depois das 21h, o de amanha)
@@ -87,23 +91,31 @@ const ControlePresenca = () => {
                 <th>Horas Trabalhadas</th>
                 <th>Horas Extras</th>
                 <th>Status</th>
+                {administra && <th>Ações</th>}
               </tr>
             </thead>
             <tbody>
               {presencas.length === 0 ? (
-                <tr><td colSpan="9" className="no-data">Nenhum registro de presença encontrado</td></tr>
+                <tr><td colSpan={administra ? 10 : 9} className="no-data">Nenhum registro de presença encontrado</td></tr>
               ) : (
                 presencas.map((presenca) => (
                   <tr key={presenca.id}>
                     <td><strong>{presenca.colaborador_nome}</strong></td>
-                    <td>{formatDateBR(presenca.data)}</td>
+                    <td>{dia(presenca.data)}</td>
                     <td>{formatTime(presenca.hora_entrada)}</td>
                     <td>{formatTime(presenca.hora_saida_almoco)}</td>
                     <td>{formatTime(presenca.hora_entrada_almoco)}</td>
                     <td>{formatTime(presenca.hora_saida)}</td>
-                    <td>{presenca.horas_trabalhadas ? `${presenca.horas_trabalhadas.toFixed(2)}h` : '-'}</td>
-                    <td>{presenca.horas_extras ? `${presenca.horas_extras.toFixed(2)}h` : '-'}</td>
-                    <td><span className={`status-badge status-${presenca.status}`}>{presenca.status}</span></td>
+                    <td>{presenca.horas_trabalhadas ? horas(presenca.horas_trabalhadas) : '-'}</td>
+                    <td>{presenca.horas_extras ? horas(presenca.horas_extras) : '-'}</td>
+                    <td><span className={`status-badge status-${presenca.status}`}>{porExtenso(presenca.status)}</span></td>
+                    {administra && (
+                      <td>
+                        <button className="btn-icon" onClick={() => { setSelectedPresenca(presenca); setShowForm(true); }} title="Editar" aria-label="Editar">
+                          <FiEdit />
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import { hojeLocalISO } from '../../utils/dataLocal';
+import { comOGravado } from '../../utils/rotulosFabrica';
 import { toast } from 'react-toastify';
 import { FiX, FiSave } from 'react-icons/fi';
 import './Operacional.css';
@@ -52,7 +53,7 @@ const PresencaForm = ({ presenca, onClose }) => {
     setLoading(true);
     try {
       if (presenca) {
-        await api.put(`/operacional/controle-presenca/${presenca.id}`, formData);
+        await api.put(`/operacional/controle-presenca/${presenca.id}`, { ...formData, updated_at: presenca.updated_at });
         toast.success('Presença atualizada');
       } else {
         await api.post('/operacional/controle-presenca', formData);
@@ -78,7 +79,8 @@ const PresencaForm = ({ presenca, onClose }) => {
             <label>Colaborador *</label>
             <select value={formData.colaborador_id} onChange={(e) => setFormData({ ...formData, colaborador_id: e.target.value })} required>
               <option value="">Selecione...</option>
-              {colaboradores.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
+              {/* o colaborador do registro continua escolhido, mesmo que tenha ficado inativo */}
+              {comOGravado(colaboradores, presenca?.colaborador_id, { nome: presenca?.colaborador_nome }).map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
             </select>
           </div>
           <div className="form-group">
@@ -95,7 +97,8 @@ const PresencaForm = ({ presenca, onClose }) => {
               <option value="licenca">Licença</option>
             </select>
           </div>
-          {formData.status === 'presente' && (
+          {/* quem chegou atrasado tambem trabalhou: tem horario */}
+          {['presente', 'atraso'].includes(formData.status) && (
             <>
               <div className="form-group">
                 <label>Hora Entrada</label>
@@ -117,7 +120,7 @@ const PresencaForm = ({ presenca, onClose }) => {
           )}
           {formData.status !== 'presente' && (
             <div className="form-group">
-              <label>Motivo da Ausência</label>
+              <label>{formData.status === 'atraso' ? 'Motivo do Atraso' : 'Motivo da Ausência'}</label>
               <input type="text" value={formData.motivo_ausencia} onChange={(e) => setFormData({ ...formData, motivo_ausencia: e.target.value })} />
             </div>
           )}

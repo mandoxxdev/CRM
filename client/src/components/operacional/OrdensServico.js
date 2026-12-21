@@ -6,7 +6,7 @@ import { FiPlus, FiSearch, FiEdit, FiTrash2, FiFilter, FiEye } from 'react-icons
 import { SkeletonTable } from '../SkeletonLoader';
 import OSForm from './OSForm';
 import './Operacional.css';
-import { formatarDataDoBanco } from '../../utils/dataLocal';
+import { dia, porExtenso } from '../../utils/rotulosFabrica';
 import { rotuloOrigemOs } from '../../utils/origemDaOs';
 
 const OrdensServico = () => {
@@ -74,7 +74,7 @@ const OrdensServico = () => {
   };
 
   // Etapa 169 (RN-169.02, B1074): abertura e previsao sao so data — o dia gravado (antes a vespera)
-  const formatDate = (date) => formatarDataDoBanco(date, '-', { soData: true });
+  const formatDate = (date) => dia(date, '-');
 
   const formatCurrency = (value) => {
     return new Intl.NumberFormat('pt-BR', {
@@ -179,16 +179,16 @@ const OrdensServico = () => {
                     </td>
                     {/* Etapa 314 (RN-314.06): de onde a OS veio; a antiga sem proposta e "Não informada" */}
                     <td data-testid={`os-origem-${os.id}`}>{rotuloOrigemOs(os.origem)}</td>
-                    <td>{os.tipo_os || '-'}</td>
+                    <td>{porExtenso(os.tipo_os, '-')}</td>
                     <td>
                       {/* Etapa 160 (Fase 2 I1): o gravado e ALTA; o CSS tem .priority-alta */}
                       <span className={`priority-badge priority-${String(os.prioridade || 'normal').trim().toLowerCase()}`}>
-                        {os.prioridade || 'Normal'}
+                        {porExtenso(os.prioridade || 'normal')}
                       </span>
                     </td>
                     <td>
                       <span className={`status-badge status-${os.status}`}>
-                        {os.status}
+                        {porExtenso(os.status)}
                       </span>
                     </td>
                     <td>{formatDate(os.data_abertura)}</td>

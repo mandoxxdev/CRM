@@ -324,3 +324,15 @@
 [data-theme="dark"] .producao-coluna { background: rgba(255, 255, 255, 0.04); }
 [data-theme="dark"] .producao-card { background: var(--gmp-bg-dark, #1f2937); }
 [data-theme="dark"] .producao-modal { background: var(--gmp-bg-dark, #1f2937); color: #e5e7eb; }
+
+/* Etapa 374: o que ja foi apontado no item, dentro da janela de apontar */
+.producao-historico { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--gmp-border, #d1d5db); font-size: 0.82rem; }
+.producao-historico h3 { margin: 0 0 8px; font-size: 0.95rem; }
+.producao-historico p { margin: 0; color: var(--gmp-text-light, #6b7280); }
+.producao-historico p button { background: none; border: none; padding: 0; color: var(--gmp-primary, #0066cc); text-decoration: underline; cursor: pointer; font: inherit; }
+.producao-historico ul { list-style: none; margin: 0; padding: 0; max-height: 240px; overflow-y: auto; }
+.producao-historico li { padding: 8px 0; border-bottom: 1px solid var(--gmp-border, #e5e7eb); line-height: 1.45; }
+.producao-historico li:last-child { border-bottom: none; }
+.producao-historico-topo { display: flex; justify-content: space-between; gap: 10px; }
+.producao-historico-topo span { white-space: nowrap; color: var(--gmp-text-light, #6b7280); }
+.producao-historico-obs { color: var(--gmp-text-light, #6b7280); overflow-wrap: anywhere; }

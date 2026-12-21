@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { toast } from 'react-toastify';
-import { FiPlus, FiSearch, FiFilter, FiPlay, FiCheckCircle, FiClock } from 'react-icons/fi';
+import { FiPlus, FiSearch, FiCheckCircle, FiEdit } from 'react-icons/fi';
 import { SkeletonTable } from '../SkeletonLoader';
 import AtividadeForm from './AtividadeForm';
 import { casaBusca } from '../../utils/buscaNoNavegador';
+import { diaEHora, fraseDoErro, porExtenso } from '../../utils/rotulosFabrica';
 import './Operacional.css';
 
 const AtividadesColaboradores = () => {
@@ -47,24 +48,21 @@ const AtividadesColaboradores = () => {
   const handleFinalizar = async (atividade) => {
     try {
       await api.put(`/operacional/atividades-colaboradores/${atividade.id}`, {
-        ...atividade,
+        // so o que muda: a linha inteira desfaria a correcao que outra pessoa acabou de gravar
         status: 'concluida',
-        data_fim: new Date().toISOString()
+        data_fim: new Date().toISOString(),
+        updated_at: atividade.updated_at
       });
       toast.success('Atividade finalizada');
       loadAtividades();
     } catch (error) {
-      toast.error('Erro ao finalizar atividade');
+      toast.error(fraseDoErro(error, 'Erro ao finalizar atividade'));
+      if (error.response?.status === 409) loadAtividades();
     }
   };
 
-  const formatDate = (date) => {
-    if (!date) return '-';
-    return new Date(date).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  };
-
   // Etapa 160 (RN-160.05, C394): a caixa Buscar nao ia a lugar nenhum — filtra a lista carregada nas colunas mostradas
-  const visiveis = atividades.filter((a) => casaBusca(search, a.colaborador_nome, a.tipo_atividade, a.descricao, a.numero_os));
+  const visiveis = atividades.filter((a) => casaBusca(search, a.colaborador_nome, a.tipo_atividade, porExtenso(a.tipo_atividade), a.descricao, a.numero_os));
 
   if (showForm) {
     return <AtividadeForm atividade={selectedAtividade} onClose={() => { setShowForm(false); setSelectedAtividade(null); loadAtividades(); }} />;
@@ -113,16 +111,21 @@ const AtividadesColaboradores = () => {
                 visiveis.map((atividade) => (
                   <tr key={atividade.id}>
                     <td><strong>{atividade.colaborador_nome}</strong></td>
-                    <td>{atividade.tipo_atividade}</td>
+                    <td>{porExtenso(atividade.tipo_atividade)}</td>
                     <td>{atividade.descricao || '-'}</td>
                     <td>{atividade.numero_os || '-'}</td>
-                    <td><span className={`status-badge status-${atividade.status}`}>{atividade.status}</span></td>
-                    <td>{formatDate(atividade.data_inicio)}</td>
+                    <td><span className={`status-badge status-${atividade.status}`}>{porExtenso(atividade.status)}</span></td>
+                    <td>{diaEHora(atividade.data_inicio)}</td>
                     <td>
                       {atividade.status === 'em_andamento' && (
-                        <button className="btn-icon" onClick={() => handleFinalizar(atividade)} title="Finalizar">
-                          <FiCheckCircle />
-                        </button>
+                        <>
+                          <button className="btn-icon" onClick={() => handleFinalizar(atividade)} title="Finalizar" aria-label="Finalizar">
+                            <FiCheckCircle />
+                          </button>
+                          <button className="btn-icon" onClick={() => { setSelectedAtividade(atividade); setShowForm(true); }} title="Editar" aria-label="Editar">
+                            <FiEdit />
+                          </button>
+                        </>
                       )}
                     </td>
                   </tr>

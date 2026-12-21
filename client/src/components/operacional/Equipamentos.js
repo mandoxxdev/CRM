@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { FiPlus, FiSearch, FiEdit, FiTrash2, FiFilter } from 'react-icons/fi';
 import { SkeletonTable } from '../SkeletonLoader';
 import EquipamentoForm from './EquipamentoForm';
+import { porExtenso } from '../../utils/rotulosFabrica';
 import './Operacional.css';
 
 const Equipamentos = () => {
@@ -104,7 +105,7 @@ const Equipamentos = () => {
                     <td>{eq.tipo || '-'}</td>
                     <td>{eq.fabricante || '-'}</td>
                     <td>{eq.modelo || '-'}</td>
-                    <td><span className={`status-badge status-${eq.status}`}>{eq.status}</span></td>
+                    <td><span className={`status-badge status-${eq.status}`}>{porExtenso(eq.status)}</span></td>
                     <td>
                       <div className="action-buttons">
                         <button className="action-btn edit" onClick={() => { setSelectedEquipamento(eq); setShowForm(true); }} title="Editar">

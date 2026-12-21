@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '../../services/api';
 import { hojeLocalISO } from '../../utils/dataLocal';
+import { comOGravado } from '../../utils/rotulosFabrica';
 import { toast } from 'react-toastify';
 import { FiX, FiSave } from 'react-icons/fi';
 import './Operacional.css';
@@ -48,7 +49,7 @@ const HoraExtraForm = ({ horaExtra, onClose }) => {
     setLoading(true);
     try {
       if (horaExtra) {
-        await api.put(`/operacional/horas-extras/${horaExtra.id}`, formData);
+        await api.put(`/operacional/horas-extras/${horaExtra.id}`, { ...formData, updated_at: horaExtra.updated_at });
         toast.success('Hora extra atualizada');
       } else {
         await api.post('/operacional/horas-extras', formData);
@@ -74,7 +75,8 @@ const HoraExtraForm = ({ horaExtra, onClose }) => {
             <label>Colaborador *</label>
             <select value={formData.colaborador_id} onChange={(e) => setFormData({ ...formData, colaborador_id: e.target.value })} required>
               <option value="">Selecione...</option>
-              {colaboradores.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
+              {/* o colaborador do registro continua escolhido, mesmo que tenha ficado inativo */}
+              {comOGravado(colaboradores, horaExtra?.colaborador_id, { nome: horaExtra?.colaborador_nome }).map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
             </select>
           </div>
           <div className="form-group">
@@ -83,7 +85,7 @@ const HoraExtraForm = ({ horaExtra, onClose }) => {
           </div>
           <div className="form-group">
             <label>Horas Extras *</label>
-            <input type="number" step="0.5" value={formData.horas_extras} onChange={(e) => setFormData({ ...formData, horas_extras: e.target.value })} required />
+            <input type="number" min="0.01" max="24" step="any" value={formData.horas_extras} onChange={(e) => setFormData({ ...formData, horas_extras: e.target.value })} required />
           </div>
           <div className="form-group">
             <label>Tipo</label>
@@ -96,7 +98,7 @@ const HoraExtraForm = ({ horaExtra, onClose }) => {
           </div>
           <div className="form-group">
             <label>Valor por Hora</label>
-            <input type="number" step="0.01" value={formData.valor_hora_extra} onChange={(e) => setFormData({ ...formData, valor_hora_extra: e.target.value })} />
+            <input type="number" min="0" step="0.01" value={formData.valor_hora_extra} onChange={(e) => setFormData({ ...formData, valor_hora_extra: e.target.value })} />
           </div>
         </div>
         <div className="form-group">
