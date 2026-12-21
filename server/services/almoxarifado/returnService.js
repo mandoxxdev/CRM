@@ -7,6 +7,8 @@ const { registrarAuditoriaDoAto } = require('./audit');
 const Q = require('./quantidade');
 const { numeroPtBr } = require('./quantidadeDoMovimento'); // Etapa 301 (RN-301.04..07, B1705): a virgula no texto das recusas
 const diaLocal = require('../diaLocal');
+const { condicaoDeBusca } = require('../buscaSemCaixa');
+const { lerPeriodo, filtroDoPeriodoSql } = require('../periodo');
 // Etapa 97 (Fase 5, item 2): as duas pernas da devolucao (QUARENTENA, SUCATA) sob uma trava do material.
 const trava = require('./travaPorMaterial');
 // Etapa 117 (C236, B759): so a devolucao viva (a entrada nao estornada) conta no que ja voltou da saida.
@@ -567,6 +569,12 @@ async function listarDevolucoes(db, filters = {}) {
     JOIN materiais_almoxarifado m ON d.material_id = m.id WHERE 1=1`;
   const params = [];
   if (filters.material_id) { sql += ' AND d.material_id = ?'; params.push(filters.material_id); }
+  // Etapa 377 (D (353) 3, RN-377.03, B1863): o material pelo codigo ou nome e o periodo (o dia de Brasilia do registro) — no servidor,
+  // sobre todas as devolucoes. Data torta ou periodo invertido -> 400.
+  const busca = condicaoDeBusca(['m.codigo', 'm.nome'], filters.busca, { escapar: true });
+  if (busca.sql) { sql += ` AND ${busca.sql}`; params.push(...busca.params); }
+  const per = filtroDoPeriodoSql('DATE(d.created_at, ?)', lerPeriodo(filters), [diaLocal.modificadorDoFuso()]);
+  sql += per.sql; params.push(...per.params);
   sql += ' ORDER BY d.created_at DESC';
   return dbAll(db, sql, params);
 }

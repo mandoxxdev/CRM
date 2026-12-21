@@ -10,7 +10,15 @@ import { gerarRemessaPDF } from '../../utils/remessaPdf';
 import SeloProprietario, { nomeDoDono, DONO_SEM_NOME } from './SeloProprietario';
 import useBuscaFornecedores from './useBuscaFornecedores';
 import { numeroPtBr } from './quantidadeDoMovimento';
+import { useFiltrosDaLista, FiltrosDaLista } from './FiltrosDaLista'; // Etapa 377 (RN-377.05)
+import { formatarDataDoBanco } from '../../utils/dataLocal';
 import './Almoxarifado.css';
+
+// Etapa 377: o status por extenso (a tela mostrava o codigo, "RETORNO PARCIAL")
+export const ROTULO_STATUS_REMESSA = {
+  ABERTA: 'Aberta', ENVIADA: 'Enviada', RETORNO_PARCIAL: 'Retorno parcial', ENCERRADA: 'Encerrada', CANCELADA: 'Cancelada',
+};
+const rotuloStatus = (s) => ROTULO_STATUS_REMESSA[s] || s;
 
 /**
  * Remessas a Terceiros (Etapa 8b).
@@ -111,16 +119,22 @@ const RemessasTerceirosAlmoxarifado = () => {
   // nunca junto — criar material tem gate PROPRIO (criar_material), diferente do da transformacao.
   const [novoMaterial, setNovoMaterial] = useState(null); // null = fechado; {} = aberto
 
+  // Etapa 377 (RN-377.05, B1865): o terceiro, o material de algum item e o periodo da criacao, filtrados no servidor
+  const filtrosLista = useFiltrosDaLista({ chaveFornecedor: 'terceiro' });
+  const chaveLista = JSON.stringify(filtrosLista.params);
   useEffect(() => {
+    const extra = JSON.parse(chaveLista);
+    if (!extra) return undefined; // periodo invertido: fica a lista de antes, com o aviso
     let cancelado = false;
     setLoading(true);
-    const qs = filtroStatus ? `?status=${filtroStatus}` : '';
-    api.get(`/almoxarifado/remessas-terceiros${qs}`)
+    const params = { ...extra, ...(filtroStatus ? { status: filtroStatus } : {}) };
+    const qs = new URLSearchParams(params).toString();
+    api.get(`/almoxarifado/remessas-terceiros${qs ? `?${qs}` : ''}`)
       .then((r) => { if (!cancelado) setRemessas(Array.isArray(r.data) ? r.data : []); })
-      .catch(() => { if (!cancelado) { setRemessas([]); toast.error('Não foi possível carregar as remessas'); } })
+      .catch((e) => { if (!cancelado) { setRemessas([]); toast.error(e.response?.data?.error || 'Não foi possível carregar as remessas'); } })
       .finally(() => { if (!cancelado) setLoading(false); });
     return () => { cancelado = true; };
-  }, [filtroStatus, reloadToken]);
+  }, [filtroStatus, reloadToken, chaveLista]);
 
   const modalTipo = modal?.tipo || null;
   // Etapa 161 (RN-161.09, C399): o seletor de terceiros procura no servidor (antes: os 50 primeiros, uma vez por abertura). So com o
@@ -506,24 +520,24 @@ const RemessasTerceirosAlmoxarifado = () => {
         </div>
       </div>
 
-      <div className="almox-filters">
-        <select className="almox-select" value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)}>
+      <FiltrosDaLista f={filtrosLista} fornecedor="Terceiro" outrosAtivos={!!filtroStatus} onLimpar={() => setFiltroStatus('')}>
+        <select className="almox-select" aria-label="Filtrar por status" value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)}>
           <option value="">Todos os status</option>
-          {['ABERTA', 'ENVIADA', 'RETORNO_PARCIAL', 'ENCERRADA', 'CANCELADA'].map((s) => (
-            <option key={s} value={s}>{s.replace('_', ' ')}</option>
+          {Object.keys(ROTULO_STATUS_REMESSA).map((s) => (
+            <option key={s} value={s}>{rotuloStatus(s)}</option>
           ))}
         </select>
-      </div>
+      </FiltrosDaLista>
 
       <div className="almox-table-container">
         {loading ? <SkeletonTable rows={6} columns={7} />
           : remessas.length === 0 ? (
-            <div className="almox-empty"><p>Nenhuma remessa a terceiros</p></div>
+            <div className="almox-empty"><p>{filtrosLista.ativo || filtroStatus ? 'Nenhuma remessa com esses filtros.' : 'Nenhuma remessa a terceiros'}</p></div>
           ) : (
             <table className="almox-table almox-remessa-lista">
               <thead>
                 <tr>
-                  <th>Número</th><th>Terceiro</th><th>Serviço</th><th>Prazo</th>
+                  <th>Número</th><th>Criada em</th><th>Terceiro</th><th>Serviço</th><th>Prazo</th>
                   <th>Itens</th><th>Status</th><th>Ações</th>
                 </tr>
               </thead>
@@ -531,6 +545,7 @@ const RemessasTerceirosAlmoxarifado = () => {
                 {remessas.map((r) => (
                   <tr key={r.id}>
                     <td>{r.numero}</td>
+                    <td>{formatarDataDoBanco(r.created_at, '—')}</td>
                     <td>
                       {r.fornecedor_nome || '—'}
                       {/* Selo de propriedade: o MESMO componente da Etapa 8 (SeloProprietario), e
@@ -540,7 +555,7 @@ const RemessasTerceirosAlmoxarifado = () => {
                     </td>
                     <td>{r.tipo_servico || '—'}</td>
                     <td>
-                      {r.prazo_previsto || '—'}
+                      {formatarDataDoBanco(r.prazo_previsto, '—', { soData: true })}
                       {r.vencida ? (
                         <span className="almox-badge almox-badge-vencida" style={{ marginLeft: 6 }}
                           title="O prazo combinado com o terceiro já passou e ainda há material lá fora">Vencida</span>
@@ -548,7 +563,7 @@ const RemessasTerceirosAlmoxarifado = () => {
                     </td>
                     <td>{r.itens_total}</td>
                     <td>
-                      <span className={`almox-badge almox-badge-${String(r.status).toLowerCase()}`}>{r.status}</span>
+                      <span className={`almox-badge almox-badge-${String(r.status).toLowerCase()}`}>{rotuloStatus(r.status)}</span>
                     </td>
                     <td>
                       <div className="almox-actions">

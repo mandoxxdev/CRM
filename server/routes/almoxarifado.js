@@ -13,6 +13,7 @@ const multer = multerComLimiteNoErro(require('multer'));
 // global (services/errosApi.js) responde 400 com ESTE texto (sem isso, 500 generico).
 const { erroComMensagemUsuario } = require('../services/errosApi');
 const { condicaoDeBusca } = require('../services/buscaSemCaixa');
+const { lerPeriodo } = require('../services/periodo'); // Etapa 377 (RN-377.02)
 const fornecedoresDoMaterialSvc = require('../services/compras/fornecedoresDoMaterial'); // Etapa 260 (RN-260.01/02)
 const diaLocal = require('../services/diaLocal');
 // Etapa 192 (RN-192.10): as portas do Compras para o cadastro de material (ver o comentario junto do app.use do modulo).
@@ -1411,7 +1412,12 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
 
   // GET /api/almoxarifado/movimentacoes — listar
   app.get('/api/almoxarifado/movimentacoes',(req, res) => {
-    const { material_id, tipo, data_inicio, data_fim, limit, os_id, projeto_id, centro_custo_id, usuario_id, pendentes_regularizacao } = req.query;
+    const { material_id, tipo, limit, os_id, projeto_id, centro_custo_id, usuario_id, pendentes_regularizacao, busca } = req.query;
+    // Etapa 377 (RN-377.01/.02, B1862): o periodo lido pela regua das listas (data torta ou inicial depois da final -> 400 com a frase da tela);
+    // antes o invertido dava a lista vazia sem aviso.
+    let periodo;
+    try { periodo = lerPeriodo(req.query); } catch (e) { return res.status(e.status || 400).json({ error: e.message }); }
+    const { data_inicio, data_fim } = periodo;
 
     // Etapa 8, Task 9: este SELECT lista as colunas de `ma` UMA A UMA (nao e `ma.*`), entao
     // ate aqui nem `proprietario_cliente_id` chegava ao client — o selo de propriedade do livro
@@ -1428,6 +1434,9 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
     const params = [];
 
     if (material_id) { sql += ` AND m.material_id = ?`; params.push(material_id); }
+    // Etapa 377 (RN-377.01): o material pelo codigo ou pelo nome, sem caixa e sem acento; % e _ valem como texto
+    const buscaMat = condicaoDeBusca(['ma.codigo', 'ma.nome'], busca, { escapar: true });
+    if (buscaMat.sql) { sql += ` AND ${buscaMat.sql}`; params.push(...buscaMat.params); }
     if (tipo) { sql += ` AND m.tipo = ?`; params.push(tipo); }
     // Etapa 161 (RN-161.06, C397, B1025): o dia de Brasilia do `created_at` (CURRENT_TIMESTAMP, UTC) — antes o dia UTC, e o ato das
     // 22h30 entrava no filtro do dia seguinte. Os relatorios e o painel do almoxarifado continuam no dia UTC (C401, B1027).

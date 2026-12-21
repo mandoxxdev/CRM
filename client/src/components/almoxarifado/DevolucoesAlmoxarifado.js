@@ -9,6 +9,8 @@ import { formatarInstanteDoBanco } from './instanteDoBanco';
 import { numeroPtBr } from './quantidadeDoMovimento'; // Etapa 298 (RN-298.03, B1702): a fracao com virgula
 import { tipoDoMovimento } from './tiposDeMovimento'; // Etapa 298 (RN-298.03): o nome do tipo, nao o codigo
 import { useTiposObrigatorios, mensagemMotivoObrigatorio, MARCACAO_DEVOLUCAO } from './motivoObrigatorio'; // Etapa 360 (RN-360.06)
+import { useFiltrosDaLista, FiltrosDaLista } from './FiltrosDaLista'; // Etapa 377 (RN-377.03)
+import useUltimoPedido from '../../hooks/useUltimoPedido';
 import './Almoxarifado.css';
 
 /**
@@ -116,22 +118,34 @@ const DevolucoesAlmoxarifado = () => {
   const precisaSeletorDeLote = materialSelecionado?.controle_lote === 1 && !loteHerdado;
   const aceitaSerie = materialSelecionado?.controle_serie === 1 && DESTINOS_COM_SERIE.includes(form.destino);
 
+  // Etapa 377 (D (353) 3, RN-377.03, B1863): o material pelo codigo ou nome e o periodo, filtrados no servidor. So a resposta do ultimo
+  // filtro mexe na lista; o periodo invertido deixa a lista de antes, com o aviso.
+  const filtrosLista = useFiltrosDaLista();
+  const chaveLista = JSON.stringify(filtrosLista.params);
+  const novoPedidoLista = useUltimoPedido();
   const loadDevolucoes = useCallback(async () => {
+    const params = JSON.parse(chaveLista);
+    if (!params) return;
+    const ehUltimo = novoPedidoLista();
     setLoading(true);
     try {
-      const res = await api.get('/almoxarifado/devolucoes');
+      const res = Object.keys(params).length
+        ? await api.get('/almoxarifado/devolucoes', { params })
+        : await api.get('/almoxarifado/devolucoes');
+      if (!ehUltimo()) return;
       setDevolucoes(res.data || []);
     } catch (e) {
-      toast.error('Erro ao carregar devoluções');
+      if (!ehUltimo()) return;
+      toast.error(e.response?.data?.error || 'Erro ao carregar devoluções');
     } finally {
-      setLoading(false);
+      if (ehUltimo()) setLoading(false);
     }
-  }, []);
+  }, [chaveLista, novoPedidoLista]);
 
   useEffect(() => {
     api.get('/almoxarifado/materiais').then((res) => setMateriais(res.data || [])).catch(() => setMateriais([]));
-    loadDevolucoes();
-  }, [loadDevolucoes]);
+  }, []);
+  useEffect(() => { loadDevolucoes(); }, [loadDevolucoes]);
 
   // Guarda `cancelado` (molde de LotesAlmoxarifado): trocar de material antes da resposta chegar
   // precisa descartá-la, senão a lista de saídas do material anterior pinta a do atual.
@@ -331,9 +345,11 @@ const DevolucoesAlmoxarifado = () => {
         </div>
       </div>
 
+      <FiltrosDaLista f={filtrosLista} />
+
       <div className="almox-table-container">
         {loading ? <SkeletonTable rows={6} columns={10} /> : devolucoes.length === 0 ? (
-          <div className="almox-empty"><p>Nenhuma devolução registrada</p></div>
+          <div className="almox-empty"><p>{filtrosLista.ativo ? 'Nenhuma devolução com esses filtros.' : 'Nenhuma devolução registrada'}</p></div>
         ) : (
           <table className="almox-table">
             <thead>

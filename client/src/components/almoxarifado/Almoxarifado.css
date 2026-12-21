@@ -1911,3 +1911,9 @@
 
 /* No escuro o fundo do aviso tambem escurece; o vermelho claro e o que se le. */
 [data-theme="dark"] .almox-aviso-erro { color: #F87171; }
+
+/* Etapa 377 (RN-377.01 a .05): os filtros das listas — o texto e as datas no tamanho do conteudo, sem ocupar a linha inteira */
+.almox-filtros-da-lista .almox-filtro-texto { width: auto; flex: 1 1 200px; max-width: 280px; }
+.almox-filtro-data { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--gmp-text-light); }
+.almox-filtro-data .almox-input { width: auto; }
+.almox-aviso-periodo { margin: -12px 0 16px; color: #b45309; font-size: 0.85rem; }

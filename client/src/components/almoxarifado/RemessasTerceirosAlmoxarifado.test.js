@@ -178,7 +178,7 @@ describe('RemessasTerceirosAlmoxarifado', () => {
     await renderizar();
     const badge = linhaDe('REM-1').querySelector('.almox-badge-enviada');
     expect(badge).toBeTruthy();
-    expect(badge.textContent).toContain('ENVIADA');
+    expect(badge.textContent).toBe('Enviada'); // Etapa 377: o status por extenso (antes o codigo)
   });
 
   test('as CINCO classes de status (mais a de vencida) existem no Almoxarifado.css, com cor', () => {

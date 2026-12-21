@@ -49,6 +49,9 @@ const trava = require('./travaPorMaterial');
 const motivoMovimentacao = require('./motivoMovimentacao'); // Etapa 345: o motivo do cadastro no bloqueio avulso
 // Etapa 134 (C36): a linha da decisao na Auditoria (pelo objeto, como as outras chamadas novas — ver routes/almoxarifado.js).
 const audit = require('./audit');
+const { condicaoDeBusca } = require('../buscaSemCaixa'); // Etapa 377
+const { lerPeriodo, filtroDoPeriodoSql } = require('../periodo');
+const diaLocal = require('../diaLocal');
 
 const ENCAMINHAMENTOS = ['DEVOLVER', 'ANALISE_ENGENHARIA', 'SUBSTITUICAO'];
 
@@ -622,7 +625,7 @@ function limiteHistorico(valor) {
 
 async function listarHistorico(db, filtros = {}) {
   let sql = `SELECT i.id, i.recebimento_item_id, ri.recebimento_id, r.numero AS recebimento_numero,
-      r.nota_fiscal,
+      r.nota_fiscal, r.fornecedor_nome,
       ri.material_id, m.codigo AS material_codigo, m.nome AS material_nome, m.unidade AS material_unidade,
       i.quantidade_aprovada, i.quantidade_reprovada, i.conforme, i.divergencia_quantidade,
       i.divergencia_dimensional, i.certificado_ausente, i.dano_fisico, i.material_incorreto,
@@ -642,6 +645,11 @@ async function listarHistorico(db, filtros = {}) {
     sql += ' AND ri.material_id = ?';
     params.push(materialId);
   }
+  // Etapa 377 (RN-377.04, B1864): o fornecedor da nota (nome gravado no recebimento) e o periodo (o dia de Brasilia da decisao)
+  const forn = condicaoDeBusca(['r.fornecedor_nome'], filtros.fornecedor, { escapar: true });
+  if (forn.sql) { sql += ` AND ${forn.sql}`; params.push(...forn.params); }
+  const per = filtroDoPeriodoSql('DATE(i.data_inspecao, ?)', lerPeriodo(filtros), [diaLocal.modificadorDoFuso()]);
+  sql += per.sql; params.push(...per.params);
   sql += ' ORDER BY i.data_inspecao DESC, i.id DESC LIMIT ?';
   params.push(limiteHistorico(filtros.limite));
   return dbAll(db, sql, params);

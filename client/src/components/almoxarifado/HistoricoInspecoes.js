@@ -8,6 +8,7 @@ import AnexosDocumento from './AnexosDocumento';
 import useUltimoPedido from '../../hooks/useUltimoPedido';
 import { formatarInstanteDoBanco } from './instanteDoBanco';
 import { numeroPtBr } from './quantidadeDoMovimento';
+import { useFiltrosDaLista, FiltrosDaLista } from './FiltrosDaLista'; // Etapa 377 (RN-377.04)
 import './Almoxarifado.css';
 
 /**
@@ -65,12 +66,17 @@ const HistoricoInspecoes = ({ materialFilter }) => {
 
   // Etapa 161 (RN-161.02, C396): trocar o filtro de material com a lista em voo — so a resposta do ultimo pedido mexe na tela
   const novoPedidoLista = useUltimoPedido();
+  // Etapa 377 (RN-377.04, B1864): o fornecedor da nota e o periodo, filtrados no servidor (o material continua o seletor da tela-mae)
+  const filtrosLista = useFiltrosDaLista();
+  const chaveLista = JSON.stringify(filtrosLista.params);
   const loadHistorico = useCallback(async () => {
+    const extra = JSON.parse(chaveLista);
+    if (!extra) { setLoading(false); return; }
     const ehUltimo = novoPedidoLista();
     setLoading(true);
     setErro(null);
     try {
-      const params = {};
+      const params = { ...extra };
       if (materialFilter) params.material_id = materialFilter;
       const res = await api.get('/almoxarifado/inspecoes/historico', { params });
       if (!ehUltimo()) return;
@@ -84,7 +90,7 @@ const HistoricoInspecoes = ({ materialFilter }) => {
     } finally {
       if (ehUltimo()) setLoading(false);
     }
-  }, [materialFilter, novoPedidoLista]);
+  }, [materialFilter, novoPedidoLista, chaveLista]);
 
   useEffect(() => { loadHistorico(); }, [loadHistorico]);
 
@@ -111,10 +117,12 @@ const HistoricoInspecoes = ({ materialFilter }) => {
     }
   };
 
-  if (loading) return <div className="almox-table-container"><SkeletonTable rows={6} columns={6} /></div>;
+  const filtros = <FiltrosDaLista f={filtrosLista} material={false} fornecedor="Fornecedor" />;
+  if (loading) return <>{filtros}<div className="almox-table-container"><SkeletonTable rows={6} columns={6} /></div></>;
 
   if (erro) {
     return (
+      <>{filtros}
       <div className="almox-table-container">
         <div className="almox-empty">
           <p>Não foi possível carregar o histórico de inspeções.</p>
@@ -122,14 +130,19 @@ const HistoricoInspecoes = ({ materialFilter }) => {
           <button className="btn-almox-secondary" onClick={loadHistorico}>Tentar de novo</button>
         </div>
       </div>
+      </>
     );
   }
 
   if (historico.length === 0) {
-    return <div className="almox-table-container"><div className="almox-empty"><p>Nenhuma inspeção decidida ainda.</p></div></div>;
+    // Etapa 377: com filtro, a lista vazia diz que o filtro nao achou — nao que nao ha historico
+    const filtrado = filtrosLista.ativo || materialFilter;
+    return (<>{filtros}<div className="almox-table-container"><div className="almox-empty">
+      <p>{filtrado ? 'Nenhuma inspeção com esses filtros.' : 'Nenhuma inspeção decidida ainda.'}</p></div></div></>);
   }
 
   return (
+    <>{filtros}
     <div className="almox-table-container">
       <table className="almox-table">
         <thead>
@@ -263,6 +276,7 @@ const HistoricoInspecoes = ({ materialFilter }) => {
         </tbody>
       </table>
     </div>
+    </>
   );
 };
 

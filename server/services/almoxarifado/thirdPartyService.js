@@ -27,6 +27,8 @@ const Q = require('./quantidade');
 // Etapa 300 (D (299) 3, B1704): a fracao com virgula no TEXTO da recusa da remessa (o sufixo da caixa ja sai com virgula).
 const { numeroPtBr } = require('./quantidadeDoMovimento');
 const diaLocal = require('../diaLocal');
+const { condicaoDeBusca } = require('../buscaSemCaixa'); // Etapa 377
+const { lerPeriodo, filtroDoPeriodoSql } = require('../periodo');
 
 const DESTINOS_ENCERRAMENTO = ['PERDA_NO_TERCEIRO', 'CONSUMIDO_NO_PROCESSO'];
 /** destino do encerramento -> tipo de movimento que o executa (Task 4). */
@@ -353,6 +355,17 @@ async function listarRemessas(db, filtros = {}) {
   const params = [referencia];
   if (filtros.status) { sql += ' AND r.status = ?'; params.push(filtros.status); }
   if (filtros.fornecedor_id) { sql += ' AND r.fornecedor_id = ?'; params.push(Number(filtros.fornecedor_id)); }
+  // Etapa 377 (RN-377.05, B1865): o terceiro pelo nome, o material de algum item (codigo ou nome) e o periodo (o dia de Brasilia da criacao)
+  const terceiro = condicaoDeBusca(['r.fornecedor_nome'], filtros.terceiro, { escapar: true });
+  if (terceiro.sql) { sql += ` AND ${terceiro.sql}`; params.push(...terceiro.params); }
+  const mat = condicaoDeBusca(['mi.codigo', 'mi.nome'], filtros.busca, { escapar: true });
+  if (mat.sql) {
+    sql += ` AND EXISTS (SELECT 1 FROM itens_remessa_terceiro_almoxarifado it JOIN materiais_almoxarifado mi ON mi.id = it.material_id
+      WHERE it.remessa_id = r.id AND ${mat.sql})`;
+    params.push(...mat.params);
+  }
+  const per = filtroDoPeriodoSql('DATE(r.created_at, ?)', lerPeriodo(filtros), [diaLocal.modificadorDoFuso()]);
+  sql += per.sql; params.push(...per.params);
   if (String(filtros.vencidas) === '1') {
     sql += " AND r.prazo_previsto IS NOT NULL AND r.status IN ('ENVIADA','RETORNO_PARCIAL')"
       + ' AND date(r.prazo_previsto) < date(?)';

@@ -19,7 +19,11 @@ import { fraseDoLoteDasSeries } from '../../utils/loteDasSeries';
 import { quantidadeDoMovimento, numeroPtBr } from './quantidadeDoMovimento'; // Etapa 295 (RN-295.05): o Ajuste diz o que tirou, nao o novo total
 import { TIPOS_DO_LIVRO, tipoDoMovimento } from './tiposDeMovimento'; // Etapa 296 (RN-296.01, B1700): a lista dos tipos, uma so com o painel
 import { useTiposObrigatorios, mensagemMotivoObrigatorio } from './motivoObrigatorio'; // Etapa 343 (RN-343.01 a .06): a escolha da lista obrigatoria
+import { useFiltrosDaLista, FiltrosDaLista } from './FiltrosDaLista'; // Etapa 377 (RN-377.01/.02)
 import './Almoxarifado.css';
+
+// Etapa 377 (RN-377.02): a lista traz as mais recentes do filtro ate este limite (o servidor filtra antes de cortar)
+const LIMITE_DA_LISTA = 200;
 
 // SUCATA e PERDA foram isentos da guarda de vencimento na Task 3 (Etapa 6) justamente para que
 // material vencido pudesse ser descartado — mas até a Task 9 nenhum dos dois era selecionável
@@ -175,8 +179,11 @@ const MovimentacoesAlmoxarifado = () => {
   // Etapa 161 (RN-161.02, C396): a abertura e a troca de filtro disparam pedidos que podem se cruzar — so o ultimo mexe na lista
   const novoPedidoLista = useUltimoPedido();
   const [tipoFilter, setTipoFilter] = useState('');
-  const [dataInicio, setDataInicio] = useState('');
-  const [dataFim, setDataFim] = useState('');
+  // Etapa 377 (RN-377.01/.02, B1862): o material pelo codigo ou nome, a OS da lista e o periodo — filtrados no servidor, antes do limite
+  const [osFilter, setOsFilter] = useState('');
+  const filtrosLista = useFiltrosDaLista();
+  const paramsLista = filtrosLista.params;
+  const chaveLista = JSON.stringify(paramsLista);
   const [showModal, setShowModal] = useState(false);
   const [centrosCusto, setCentrosCusto] = useState([]);
   const [ordensServico, setOrdensServico] = useState([]);
@@ -277,7 +284,7 @@ const MovimentacoesAlmoxarifado = () => {
   useEffect(() => {
     const t = setTimeout(loadMovimentacoes, 300);
     return () => clearTimeout(t);
-  }, [tipoFilter, dataInicio, dataFim]);
+  }, [tipoFilter, osFilter, chaveLista]);
 
   // Lote só é escolhido (não digitado) numa saída do formulário (SAIDA/PERDA — SUCATA saiu na
   // Etapa 9 Task 5) ou numa TRANSFERENCIA — é onde o motor decide de qual lote consumir/mover, e
@@ -578,10 +585,10 @@ const MovimentacoesAlmoxarifado = () => {
     const ehUltimo = novoPedidoLista();
     setLoading(true);
     try {
-      const params = { limit: 200 };
+      if (!paramsLista) { setLoading(false); return; } // periodo invertido: fica a lista do ultimo filtro valido, com o aviso
+      const params = { limit: LIMITE_DA_LISTA, ...paramsLista };
       if (tipoFilter) params.tipo = tipoFilter;
-      if (dataInicio) params.data_inicio = dataInicio;
-      if (dataFim) params.data_fim = dataFim;
+      if (osFilter) params.os_id = osFilter;
       const res = await api.get('/almoxarifado/movimentacoes', { params });
       if (!ehUltimo()) return;
       setMovimentacoes(res.data);
@@ -863,29 +870,29 @@ const MovimentacoesAlmoxarifado = () => {
       </div>
 
       {/* Filtros */}
-      <div className="almox-filters">
-        <select className="almox-select" value={tipoFilter} onChange={e => setTipoFilter(e.target.value)}>
+      <FiltrosDaLista f={filtrosLista} outrosAtivos={!!(tipoFilter || osFilter)} onLimpar={() => { setTipoFilter(''); setOsFilter(''); }}>
+        <select className="almox-select" aria-label="Filtrar por tipo" value={tipoFilter} onChange={e => setTipoFilter(e.target.value)}>
           <option value="">Todos os tipos</option>
           {TIPOS.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
         </select>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <input type="date" className="almox-input" style={{ width: 'auto' }}
-            value={dataInicio} onChange={e => setDataInicio(e.target.value)} />
-          <span style={{ color: 'var(--gmp-text-light)', fontSize: '0.8rem' }}>até</span>
-          <input type="date" className="almox-input" style={{ width: 'auto' }}
-            value={dataFim} onChange={e => setDataFim(e.target.value)} />
-        </div>
-        {(tipoFilter || dataInicio || dataFim) && (
-          <button className="btn-almox-secondary" onClick={() => { setTipoFilter(''); setDataInicio(''); setDataFim(''); }}>
-            Limpar
-          </button>
-        )}
-      </div>
+        {/* Etapa 377 (RN-377.01): a OS so da lista (a mesma do formulario e da requisicao, Etapa 354) */}
+        <select className="almox-select" aria-label="Filtrar por OS" value={osFilter} onChange={e => setOsFilter(e.target.value)}>
+          <option value="">Todas as OS</option>
+          {ordensServico.map(os => (
+            <option key={os.id} value={os.id}>{os.numero_os || `OS #${os.id}`}{os.cliente_nome ? ` — ${os.cliente_nome}` : ''}</option>
+          ))}
+        </select>
+      </FiltrosDaLista>
+      {!loading && movimentacoes.length >= LIMITE_DA_LISTA && (
+        <p className="almox-hint" data-testid="limite-da-lista" style={{ margin: '-12px 0 12px' }}>
+          Mostrando as {LIMITE_DA_LISTA} movimentações mais recentes deste filtro. Para ver as anteriores, estreite o período ou escolha o material.
+        </p>
+      )}
 
       {/* Tabela */}
       <div className="almox-table-container">
         {loading ? <SkeletonTable rows={10} columns={10} /> : movimentacoes.length === 0 ? (
-          <div className="almox-empty"><p>Nenhuma movimentação encontrada</p></div>
+          <div className="almox-empty"><p>{filtrosLista.ativo || tipoFilter || osFilter ? 'Nenhuma movimentação com esses filtros.' : 'Nenhuma movimentação encontrada'}</p></div>
         ) : (
           <table className="almox-table">
             <thead>
