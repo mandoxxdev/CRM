@@ -1,18 +1,41 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 import api from '../../services/api';
 import { fetchFrotasMeta } from '../../utils/frotasApi';
 import { toast } from 'react-toastify';
 import { FiPlus, FiSearch, FiEdit, FiTrash2, FiX, FiCheck } from 'react-icons/fi';
 import FrotasPageHeader from './FrotasPageHeader';
 import { ENTITY_CONFIGS } from './frotasEntityConfigs';
+import { avisoDoPeriodoInvertido, dataPronta } from './periodo';
 import { mascararTelefoneDigitando, mascararTelefoneCompleto } from '../../utils/telefone';
 import { useAuth } from '../../context/AuthContext';
 import { getEffectiveUser } from '../../services/permissionsCache';
 import { perfilFrota, PERFIS_FROTA } from '../../utils/systemPermissions';
 import './Frotas.css';
 
+/**
+ * Etapa 376 (RN-376.02/03): os filtros que o endereco pede (o alerta do painel abre /frota/viagens?veiculo_id=5&status=em_andamento). So as
+ * chaves que a tela tem, e so valor que o campo mostra: um filtro invisivel deixaria a lista menor sem ninguem saber por que.
+ */
+export function filtrosDoEndereco(config, search) {
+  const q = new URLSearchParams(search || '');
+  const filtros = {};
+  (config?.filters || []).forEach((f) => {
+    const v = q.get(f.key);
+    if (v && f.options.some((o) => String(o.value) === v)) filtros[f.key] = v;
+  });
+  if (config?.filtroVeiculoPeriodo) {
+    if (/^[1-9]\d*$/.test(q.get('veiculo_id') || '')) filtros.veiculo_id = q.get('veiculo_id');
+    ['data_inicio', 'data_fim'].forEach((k) => {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(q.get(k) || '')) filtros[k] = q.get(k);
+    });
+  }
+  return filtros;
+}
+
 const FrotasEntityPage = ({ entityKey }) => {
   const config = ENTITY_CONFIGS[entityKey];
+  const { search: endereco } = useLocation();
   const { user } = useAuth();
   // Frota Etapa 2 (RN-F2.14): CONSULTA so le — sem Novo, Editar, Aprovar e Excluir (ate aqui via os botoes e levava 403 ao salvar).
   // A regua e a do servidor (perfilFrota); quem decide continua sendo ele.
@@ -26,7 +49,17 @@ const FrotasEntityPage = ({ entityKey }) => {
   const [destinos, setDestinos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [filters, setFilters] = useState({});
+  const [filters, setFilters] = useState(() => filtrosDoEndereco(config, endereco));
+  // Etapa 376: o endereco mudou com a tela aberta (o menu volta para a lista inteira; outro alerta abre a viagem dele)
+  const enderecoRef = useRef(endereco);
+  useEffect(() => {
+    if (enderecoRef.current === endereco) return;
+    enderecoRef.current = endereco;
+    setFilters(filtrosDoEndereco(config, endereco));
+  }, [config, endereco]);
+  // o ano pela metade nao filtra nem acusa periodo invertido
+  const periodo = { data_inicio: dataPronta(filters.data_inicio), data_fim: dataPronta(filters.data_fim) };
+  const periodoInvertido = avisoDoPeriodoInvertido(periodo);
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
@@ -62,18 +95,25 @@ const FrotasEntityPage = ({ entityKey }) => {
     } catch (_) { /* fica a lista que estava */ }
   }, []);
 
+  // Etapa 376: a resposta de um filtro velho que chega depois da do novo e descartada (como nos Relatorios)
+  const carga = useRef(0);
   const loadRows = useCallback(async () => {
+    const minha = ++carga.current;
+    const datas = { data_inicio: dataPronta(filters.data_inicio), data_fim: dataPronta(filters.data_fim) };
+    if (avisoDoPeriodoInvertido(datas)) { setLoading(false); return; } // fica a lista do ultimo periodo valido, com o aviso
     setLoading(true);
     try {
-      const params = { search, ...filters };
+      const params = { search, ...filters, ...datas };
       Object.keys(params).forEach((k) => { if (!params[k]) delete params[k]; });
       const res = await api.get(`/frotas/${config.endpoint}`, { params });
+      if (minha !== carga.current) return;
       setRows(res.data || []);
     } catch (err) {
+      if (minha !== carga.current) return;
       toast.error(err.response?.data?.error || 'Erro ao carregar dados');
       setRows([]);
     } finally {
-      setLoading(false);
+      if (minha === carga.current) setLoading(false);
     }
   }, [config.endpoint, search, filters]);
 
@@ -263,8 +303,48 @@ const FrotasEntityPage = ({ entityKey }) => {
               ))}
             </select>
           ))}
+          {/* Etapa 376 (RN-376.03): o filtro vale no servidor, sobre a lista inteira */}
+          {config.filtroVeiculoPeriodo && (
+            <>
+              <select
+                className="frotas-filter-select"
+                aria-label="Filtrar por veículo"
+                value={filters.veiculo_id || ''}
+                onChange={(e) => setFilters((prev) => ({ ...prev, veiculo_id: e.target.value }))}
+              >
+                <option value="">Todos os veículos</option>
+                {veiculos.map((v) => <option key={v.id} value={v.id}>{v.placa}</option>)}
+                {filters.veiculo_id && !veiculos.some((v) => String(v.id) === String(filters.veiculo_id)) && (
+                  // o excluido saiu do cadastro, mas a viagem aberta dele ainda chega pelo alerta do painel
+                  <option value={filters.veiculo_id}>
+                    {rows.find((r) => String(r.veiculo_id) === String(filters.veiculo_id))?.placa || 'Veículo fora do cadastro'}
+                  </option>
+                )}
+              </select>
+              {[['data_inicio', 'De'], ['data_fim', 'Até']].map(([k, rotulo]) => (
+                <label key={k} className="frotas-filtro-data">
+                  {rotulo}
+                  <input
+                    type="date"
+                    className="frotas-filter-select"
+                    value={filters[k] || ''}
+                    onChange={(e) => setFilters((prev) => ({ ...prev, [k]: e.target.value }))}
+                  />
+                </label>
+              ))}
+              {(search || Object.values(filters).some(Boolean)) && (
+                <button type="button" className="frotas-btn frotas-btn-secondary frotas-btn-sm"
+                  onClick={() => { setSearch(''); setFilters({}); }}>
+                  Limpar filtros
+                </button>
+              )}
+            </>
+          )}
         </div>
       </div>
+      {periodoInvertido && (
+        <p className="frotas-aviso-linha frotas-periodo-invertido" role="alert" data-testid="periodo-invertido">{periodoInvertido}</p>
+      )}
 
       <div className="frotas-section">
         <div className="frotas-table-wrap">

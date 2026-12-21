@@ -171,6 +171,14 @@
   font-size: 0.9rem;
 }
 
+.frotas-filtro-data {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--gmp-text-light);
+}
+
 .frotas-filter-select {
   padding: 8px 12px;
   border-radius: 8px;
@@ -182,6 +190,7 @@
 
 .frotas-btn {
   display: inline-flex;
+  text-decoration: none; /* o botao que e link (Ver viagem, Etapa 376) */
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
@@ -518,6 +527,9 @@
   .frotas-page { padding: 16px; }
   .frotas-toolbar { flex-direction: column; align-items: stretch; }
   .frotas-search { max-width: none; }
+  .frotas-toolbar .frotas-filter-select { max-width: 100%; min-height: 44px; }
+  .frotas-filtro-data { flex: 1 1 140px; }
+  .frotas-filtro-data input { flex: 1; min-width: 0; }
   .frotas-kpis { grid-template-columns: 1fr 1fr; }
 }
 

@@ -5,23 +5,18 @@ import { FiBarChart2, FiRefreshCw, FiPrinter, FiDownload } from 'react-icons/fi'
 import { baixarPlanilhaFrota, mensagemDoServidor } from '../../utils/frotasApi';
 import FrotasPageHeader from './FrotasPageHeader';
 import { consumoKmL, consumoLh, horas } from './frotasEntityConfigs';
+import { avisoDoPeriodoInvertido, dataBr } from './periodo';
 import './Frotas.css';
 
-// Frota Etapa 4 (RN-F4.12): texto do periodo aplicado. A data do <input type="date"> vem AAAA-MM-DD; vira DD/MM/AAAA pelo texto
-// (sem new Date, que no fuso de Brasilia voltaria um dia).
-const dataBr = (iso) => String(iso).slice(0, 10).split('-').reverse().join('/');
+// Etapa 376: o aviso do periodo invertido mudou-se para ./periodo (as listas tambem o usam); reexportado para quem ja o importa daqui
+export { avisoDoPeriodoInvertido };
+
+// Frota Etapa 4 (RN-F4.12): texto do periodo aplicado
 function textoDoPeriodo({ data_inicio: ini, data_fim: fim } = {}) {
   if (ini && fim) return `Período: ${dataBr(ini)} a ${dataBr(fim)}`;
   if (ini) return `Período: a partir de ${dataBr(ini)}`;
   if (fim) return `Período: até ${dataBr(fim)}`;
   return 'Período: tudo';
-}
-
-// Frota Etapa 12 (E15, RN-F12.08): as duas datas e a inicial depois da final -> o aviso (o mesmo texto do servidor, RN-F12.06); senao ''.
-// Compara o texto AAAA-MM-DD do <input type="date"> (a ordem do texto e a do calendario).
-export function avisoDoPeriodoInvertido({ data_inicio: ini, data_fim: fim } = {}) {
-  if (!ini || !fim || ini <= fim) return '';
-  return `A data inicial (${dataBr(ini)}) é depois da data final (${dataBr(fim)}). Corrija o período.`;
 }
 
 // Frota Etapa 4 (RN-F4.04, achado 7): a maquina mostra o horimetro em horas, o carro o km; nulo, "-".

@@ -3,6 +3,7 @@
  */
 
 import { hojeLocalISO } from '../../utils/dataLocal';
+import { dia, diaEHora } from '../../utils/rotulosFabrica';
 import { ColunaFotos } from './FotosFrota';
 import { AcoesDaPendencia, SituacaoTratadaGestor, pendenciaTratada } from './TratarPendencia';
 import {
@@ -82,6 +83,16 @@ export function avisosDoVeiculo(resposta) {
   return avisos;
 }
 
+/**
+ * Etapa 376 (RN-376.05): as datas das listas em dd/mm/aaaa (a saida da viagem, com a hora quando ha). A data gravada e lida como texto do
+ * dia: nao passa pelo fuso. So a exibicao muda — a ordem da lista e a planilha continuam pelo valor gravado.
+ */
+export function dataDaLista(v) {
+  if (v == null || String(v).trim() === '') return '-';
+  return /^\d{4}-\d{2}-\d{2}[T ]\d/.test(String(v).trim()) ? diaEHora(v) : dia(v, '-');
+}
+const colunaData = (key, label) => ({ key, label, format: (r) => dataDaLista(r[key]) });
+
 const fmtBrl = (v) =>new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
 
 export const ENTITY_CONFIGS = {
@@ -142,7 +153,7 @@ export const ENTITY_CONFIGS = {
       { key: 'horimetro_atual', label: 'Horímetro Atual', type: 'number' },
       // Etapa 357: step 'any' — sem ele o navegador recusava a casa decimal (8,5 km/L) no campo numerico
       { key: 'consumo_medio_esperado', label: 'Consumo esperado (km/L)', type: 'number', step: 'any' },
-      // Etapa 357 (D12, RN-357.07): o da maquina, em litros por hora; vazio = sem alerta de consumo baixo
+      // Etapa 357 (D12, RN-357.07): o da maquina, em litros por hora; vazio = sem alerta de consumo (baixo ou alto)
       { key: 'consumo_lh_esperado', label: 'Consumo esperado (L/h, máquina)', type: 'number', step: 'any' },
       { key: 'motorista_id', label: 'Condutor responsável', type: 'select', options: [{ value: '', label: '—' }, ...(meta?.motoristas || []).map((m) => ({ value: m.id, label: m.nome }))] },
       // Frota Etapa 8 (RN-F8.25): a marca vai sempre no corpo (0/1) — o formulario generico manda o form inteiro (ponto 6 do plano).
@@ -174,7 +185,7 @@ export const ENTITY_CONFIGS = {
       { key: 'nome', label: 'Nome', bold: true },
       { key: 'cnh_numero', label: 'CNH' },
       { key: 'cnh_categoria', label: 'Categoria' },
-      { key: 'cnh_validade', label: 'Validade CNH' },
+      colunaData('cnh_validade', 'Validade CNH'),
       { key: 'setor', label: 'Setor' },
       { key: 'telefone', label: 'Telefone' },
       { key: 'status', label: 'Status', badge: true },
@@ -235,14 +246,15 @@ export const ENTITY_CONFIGS = {
     breadcrumb: 'Manutenções',
     newLabel: 'Nova Manutenção',
     searchPlaceholder: 'Buscar por descrição, oficina, placa...',
+    filtroVeiculoPeriodo: true, // Etapa 376 (RN-376.03): pela data da manutencao
     columns: [
-      { key: 'data_manutencao', label: 'Data' },
+      colunaData('data_manutencao', 'Data'),
       { key: 'placa', label: 'Placa', bold: true },
       { key: 'tipo', label: 'Tipo', badge: true },
       { key: 'descricao', label: 'Descrição' },
       { key: 'oficina', label: 'Oficina' },
       { key: 'custo', label: 'Custo', format: (r) => fmtBrl(r.custo) },
-      { key: 'proxima_revisao_data', label: 'Próx. Revisão' },
+      colunaData('proxima_revisao_data', 'Próx. Revisão'),
       { key: 'status', label: 'Status', format: (r) => STATUS_MANUTENCAO[r.status] || r.status || '-' }, // Frota Etapa 14 (RN-F14.10)
     ],
     avisosDaResposta: avisosDoVeiculo, // Frota Etapa 14 (RN-F14.09/12)
@@ -284,8 +296,9 @@ export const ENTITY_CONFIGS = {
     breadcrumb: 'Abastecimentos',
     newLabel: 'Novo Abastecimento',
     searchPlaceholder: 'Buscar por placa, posto...',
+    filtroVeiculoPeriodo: true, // Etapa 376 (RN-376.03): pela data do abastecimento
     columns: [
-      { key: 'data_abastecimento', label: 'Data' },
+      colunaData('data_abastecimento', 'Data'),
       { key: 'placa', label: 'Placa', bold: true },
       { key: 'litros', label: 'Litros', format: (r) => `${r.litros} L` },
       { key: 'valor_total', label: 'Valor', format: (r) => fmtBrl(r.valor_total) },
@@ -323,13 +336,13 @@ export const ENTITY_CONFIGS = {
     newLabel: 'Nova Multa',
     searchPlaceholder: 'Buscar por placa, descrição...',
     columns: [
-      { key: 'data_infracao', label: 'Data' },
+      colunaData('data_infracao', 'Data'),
       { key: 'placa', label: 'Placa', bold: true },
       { key: 'descricao', label: 'Infração' },
       { key: 'valor', label: 'Valor', format: (r) => fmtBrl(r.valor) },
       { key: 'pontos', label: 'Pontos' },
       { key: 'status_pagamento', label: 'Pagamento', badge: true },
-      { key: 'data_vencimento', label: 'Vencimento' },
+      colunaData('data_vencimento', 'Vencimento'),
     ],
     filters: [
       { key: 'status_pagamento', label: 'Status', options: [
@@ -371,7 +384,7 @@ export const ENTITY_CONFIGS = {
       { key: 'tipo', label: 'Tipo', badge: true },
       { key: 'descricao', label: 'Descrição' },
       { key: 'numero_documento', label: 'Nº Documento' },
-      { key: 'data_vencimento', label: 'Vencimento' },
+      colunaData('data_vencimento', 'Vencimento'),
       { key: 'valor', label: 'Valor', format: (r) => fmtBrl(r.valor) },
       { key: 'status', label: 'Status', badge: true },
     ],
@@ -402,8 +415,9 @@ export const ENTITY_CONFIGS = {
     breadcrumb: 'Viagens',
     newLabel: 'Nova Viagem',
     searchPlaceholder: 'Buscar por destino, placa...',
+    filtroVeiculoPeriodo: true, // Etapa 376 (RN-376.03): pela saida; sem ela, pelo dia do lancamento
     columns: [
-      { key: 'data_saida', label: 'Saída' },
+      colunaData('data_saida', 'Saída'),
       { key: 'placa', label: 'Placa', bold: true },
       { key: 'motorista_nome', label: 'Motorista' },
       // Frota Etapa 8 (RN-F8.25): quem dirigiu um carro liberado para funcionarios (texto da saida); "-" quando nao houve.
@@ -478,7 +492,7 @@ export const ENTITY_CONFIGS = {
     // Frota Etapa 6 (RN-F6.06): Tratar pendência / Desfazer tratamento na linha (so ADMIN_FROTA — o componente confere).
     AcoesDaLinha: AcoesDaPendencia,
     columns: [
-      { key: 'data_checklist', label: 'Data' },
+      colunaData('data_checklist', 'Data'),
       { key: 'placa', label: 'Placa', bold: true },
       { key: 'tipo_registro', label: 'Tipo', format: (r) => TIPO_REGISTRO[r.tipo_registro] || '-' },
       { key: 'motorista_nome', label: 'Motorista' },

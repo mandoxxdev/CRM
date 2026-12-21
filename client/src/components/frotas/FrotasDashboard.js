@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { fetchFrotasDashboard, baixarPlanilhaFrota, mensagemDoServidor } from '../../utils/frotasApi';
+import {
+  fetchFrotasDashboard, baixarPlanilhaFrota, mensagemDoServidor, invalidateFrotasDashboardCache,
+} from '../../utils/frotasApi';
+import { dia } from '../../utils/rotulosFabrica';
 import { useAuth } from '../../context/AuthContext';
 import { getEffectiveUser } from '../../services/permissionsCache';
 import { perfilFrota, PERFIS_FROTA } from '../../utils/systemPermissions';
@@ -27,6 +30,9 @@ const QUICK_LINKS = [
   { to: '/frota/motorista', icon: FiSmartphone, label: 'Portal do motorista' },
 ];
 
+// Etapa 376 (C19, RN-376.06): o painel abre com os primeiros (o servidor ja manda os criticos na frente); o botao mostra o resto
+export const ALERTAS_NO_PAINEL = 15;
+
 const PainelDoGestor = () => {
   const { user, refreshUser } = useAuth();
   const userRef = React.useRef(user);
@@ -38,6 +44,7 @@ const PainelDoGestor = () => {
   const [error, setError] = useState(null);
   // Frota Etapa 6 (RN-F6.07): o alerta de checklist com pendencia aberto na janela de tratar (so o ADMIN_FROTA ve o botao).
   const [tratando, setTratando] = useState(null);
+  const [verTodos, setVerTodos] = useState(false);
   const ehGestor = perfilFrota(getEffectiveUser(user)) === PERFIS_FROTA.ADMIN_FROTA;
 
   const load = useCallback(async (force = false) => {
@@ -91,6 +98,9 @@ const PainelDoGestor = () => {
   };
 
   const fmt = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0);
+
+  const alertas = data?.alertas || [];
+  const alertasNaTela = verTodos ? alertas : alertas.slice(0, ALERTAS_NO_PAINEL);
 
   if (loading) {
     return (
@@ -197,18 +207,18 @@ const PainelDoGestor = () => {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 20 }}>
         <div className="frotas-section">
           <h2><FiAlertTriangle /> Alertas e vencimentos</h2>
-          {!data?.alertas?.length ? (
+          {!alertas.length ? (
             <div className="frotas-empty">Nenhum alerta no momento.</div>
           ) : (
             <div className="frotas-alert-list">
-              {data.alertas.map((a, i) => (
+              {alertasNaTela.map((a, i) => (
                 <div key={i} className={`frotas-alert-item ${a.severidade}`}>
                   <div>
                     <div className="frotas-alert-title">{a.titulo}</div>
                     <div className="frotas-alert-desc">{a.descricao}</div>
                     {/* Fase5-11: checklist com pendencia nao vence — mostra a data do registro */}
                     {a.tipo === 'checklist' ? (
-                      a.data && <div className="frotas-alert-desc">Registrado em {a.data.split('-').reverse().join('/')}</div>
+                      a.data && <div className="frotas-alert-desc">Registrado em {dia(a.data)}</div>
                     ) : a.dias_restantes != null && (
                       <div className="frotas-alert-desc">
                         {a.dias_restantes < 0 ? `Vencido há ${Math.abs(a.dias_restantes)} dia(s)` : `${a.dias_restantes} dia(s) restantes`}
@@ -219,9 +229,22 @@ const PainelDoGestor = () => {
                         Tratar pendência
                       </button>
                     )}
+                    {/* Etapa 376 (C4, RN-376.02): ha uma viagem em andamento por veiculo, entao o filtro mostra exatamente ela. Limpa o
+                        cache do painel: concluida a viagem, a volta nao mostra o alerta velho. */}
+                    {a.tipo === 'viagem' && (
+                      <Link to={`/frota/viagens?veiculo_id=${a.veiculo_id}&status=em_andamento`} onClick={invalidateFrotasDashboardCache}
+                        className="frotas-btn frotas-btn-secondary frotas-btn-pendencia">
+                        Ver viagem
+                      </Link>
+                    )}
                   </div>
                 </div>
               ))}
+              {alertas.length > ALERTAS_NO_PAINEL && (
+                <button type="button" className="frotas-btn frotas-btn-secondary" aria-expanded={verTodos} onClick={() => setVerTodos((v) => !v)}>
+                  {verTodos ? `Mostrar só os ${ALERTAS_NO_PAINEL} primeiros` : `Ver todos (${alertas.length})`}
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -268,7 +291,7 @@ const PainelDoGestor = () => {
               <tbody>
                 {data.ultimosAbastecimentos.map((a) => (
                   <tr key={a.id}>
-                    <td>{a.data_abastecimento}</td>
+                    <td>{dia(a.data_abastecimento, '-')}</td>
                     <td><strong>{a.placa}</strong></td>
                     <td>{a.litros} L</td>
                     <td>{fmt(a.valor_total)}</td>
