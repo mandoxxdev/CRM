@@ -128,6 +128,7 @@ const { aplicarUnidadeDeCompra } = require('./unidadeDeCompra');
 // Etapa 39 (RN-39.02): a conta do documento e a de `pedidoTotais.js` — implementador UNICO da
 // RN-03/04/05 da Etapa 32, restaurado IGUAL de `b3abc723` com os 22 testes. Ninguem soma por fora.
 const { calcularTotaisPedido } = require('./pedidoTotais');
+const { resumirRecebido } = require('./recebidoDoPedido');
 const { avisoDeAprovacao } = require('./avisoDeAprovacao');
 // Etapa 171 (I6): a MESMA literal e a MESMA normalizacao da porta HTTP, para quem chama o servico direto.
 const { OS_INVALIDA, normalizarOsIdBruto } = require('./schemas');
@@ -954,6 +955,16 @@ async function criarPedido(db, dados, user, { sugerirUnidadeDeCompra = false } =
   return pedido;
 }
 
+/** Etapa 375 (B1848): a solicitacao do setor (material de escritorio) que gerou o pedido, ou null. */
+async function solicitacaoDoPedido(db, pedidoId) {
+  try {
+    return await dbGet(db, 'SELECT id, setor FROM solicitacoes_compra WHERE pedido_id = ?', [pedidoId]) || null;
+  } catch (e) {
+    if (/no such table/i.test(e.message)) return null; // banco so com as tabelas do almoxarifado (os testes de servico)
+    throw e;
+  }
+}
+
 /**
  * RN-C06 — le UM pedido, com o fornecedor resolvido e as linhas. E o que a tela de edicao carrega.
  *
@@ -998,6 +1009,9 @@ async function obterPedido(db, pedidoId) {
     ...pedido,
     itens: itens.map((it) => ({ ...it, material_ativo: ativos.get(Number(it.material_id)) === 1 ? 1 : 0 })),
     teve_recebimento: (linhaRecebida || documentoVinculado) ? 1 : 0,
+    // Etapa 375 (B1846): o mesmo resumo da lista.
+    recebido: resumirRecebido(itens),
+    solicitacao_setor: await solicitacaoDoPedido(db, pedido.id),
   };
 }
 

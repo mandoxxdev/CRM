@@ -693,18 +693,18 @@ describe('Etapa 171 — coluna OS na aba Pedidos', () => {
     await renderizarEm('/compras/pedidos');
 
     expect([...container.querySelectorAll('thead th')].map((th) => th.textContent))
-      .toEqual(['Número', 'Fornecedor', 'Valor Total', 'Data Pedido', 'Previsão Entrega', 'Status', 'OS', 'Ações']);
-    expect(celulasDaLinha(0)[6].textContent).toBe('OS-2026-057');
-    expect(celulasDaLinha(1)[6].textContent).toBe('OS #58');
-    expect(celulasDaLinha(2)[6].textContent).toBe('-');
+      .toEqual(['Número', 'Fornecedor', 'Valor Total', 'Data Pedido', 'Previsão Entrega', 'Recebido', 'Status', 'OS', 'Ações']);
+    expect(celulasDaLinha(0)[7].textContent).toBe('OS-2026-057');
+    expect(celulasDaLinha(1)[7].textContent).toBe('OS #58');
+    expect(celulasDaLinha(2)[7].textContent).toBe('-');
   }, 10000);
 
-  test('(171b) a lista vazia ocupa as 8 colunas', async () => {
+  test('(171b) a lista vazia ocupa as 9 colunas', async () => {
     pedidosDoBanco = [];
 
     await renderizarEm('/compras/pedidos');
 
-    expect(container.querySelector('td.no-data').getAttribute('colspan')).toBe('8');
+    expect(container.querySelector('td.no-data').getAttribute('colspan')).toBe('9');
   }, 10000);
 
   test('(171c) o Excel leva a OS no fim: numero, OS #id ou vazio', async () => {
@@ -731,8 +731,8 @@ describe('Etapa 192 — OS digitada na aba Pedidos', () => {
     pedidosDoBanco = PEDIDOS_TEXTO;
 
     await renderizarEm('/compras/pedidos');
-    expect(celulasDaLinha(0)[6].textContent).toBe('OS 4471 (cliente)');
-    expect(celulasDaLinha(1)[6].textContent).toBe('OS-2026-057');
+    expect(celulasDaLinha(0)[7].textContent).toBe('OS 4471 (cliente)');
+    expect(celulasDaLinha(1)[7].textContent).toBe('OS-2026-057');
 
     await clicar(botaoPorTexto('Exportar Excel'));
     const [linhas] = exportToExcel.mock.calls[0];

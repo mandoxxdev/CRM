@@ -1,7 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import api from '../services/api';
 import { toast } from 'react-toastify';
-import { FiCheckCircle, FiXCircle, FiSearch, FiFilter, FiEye } from 'react-icons/fi';
+import { Link } from 'react-router-dom';
+import { FiCheckCircle, FiXCircle, FiSearch, FiFilter, FiEye, FiShoppingCart } from 'react-icons/fi';
+import { rotuloDoPedido, urlDoPedidoNovo } from './compras/solicitacaoParaPedido';
 import './ComprasSolicitacoesCompra.css';
 
 export default function ComprasSolicitacoesCompra() {
@@ -62,6 +64,11 @@ export default function ComprasSolicitacoesCompra() {
       await load();
     } catch (e) {
       toast.error(e.response?.data?.error || 'Erro ao registrar decisão');
+      // Etapa 375: outra pessoa decidiu antes — a lista volta com a decisão dela.
+      if (e.response?.status === 409) {
+        setDecision({ open: false, acao: null, motivo: '' });
+        await load();
+      }
     }
   };
 
@@ -139,11 +146,17 @@ export default function ComprasSolicitacoesCompra() {
                   <div>
                     <span className={`csc-status ${r.status}`}>{statusLabel(r.status)}</span>
                     {r.decisor_nome ? <div className="csc-muted">por {r.decisor_nome}</div> : null}
+                    {r.pedido_id ? <div data-testid={`pedido-da-solicitacao-${r.id}`}><Link to={`/compras/pedidos/editar/${r.pedido_id}`}>{rotuloDoPedido(r)}</Link></div> : null}
                   </div>
                   <div className="csc-actions">
                     <button className="csc-iconbtn" type="button" onClick={() => openDetails(r)} title="Ver detalhes">
                       <FiEye />
                     </button>
+                    {r.pode_gerar_pedido === 1 ? (
+                      <Link className="csc-iconbtn ok" to={urlDoPedidoNovo(r.id)} title="Gerar pedido" aria-label={`Gerar pedido da solicitação ${r.id}`} data-testid={`gerar-pedido-solicitacao-${r.id}`}>
+                        <FiShoppingCart />
+                      </Link>
+                    ) : null}
                     {r.status === 'pendente' ? (
                       <>
                         <button
@@ -185,7 +198,13 @@ export default function ComprasSolicitacoesCompra() {
                 <div className="k">Setor</div><div className="v">{details.solicitacao.setor}</div>
                 <div className="k">Solicitante</div><div className="v">{details.solicitacao.solicitante_nome}</div>
                 <div className="k">Status</div><div className="v">{statusLabel(details.solicitacao.status)}</div>
+                {details.solicitacao.pedido_id ? (
+                  <><div className="k">Pedido</div><div className="v"><Link to={`/compras/pedidos/editar/${details.solicitacao.pedido_id}`}>{rotuloDoPedido(details.solicitacao)}</Link></div></>
+                ) : null}
               </div>
+              {details.solicitacao.pode_gerar_pedido === 1 ? (
+                <Link className="csc-btn csc-btn--primary" to={urlDoPedidoNovo(details.solicitacao.id)} style={{ display: 'inline-block', marginTop: 10, textDecoration: 'none' }}>Gerar pedido</Link>
+              ) : null}
               {details.solicitacao.observacoes ? (
                 <div className="csc-note">
                   <div className="csc-strong">Observações</div>

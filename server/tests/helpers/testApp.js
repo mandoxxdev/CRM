@@ -160,6 +160,21 @@ async function createTestApp(options = {}) {
     cancelado_em DATETIME
   )`);
 
+  // Etapa 375: as solicitacoes de compra dos setores sao tabelas CORE (index.js). Mesma forma de producao, sem as FKs, como as vizinhas.
+  await dbRun(db, `CREATE TABLE IF NOT EXISTS solicitacoes_compra (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, solicitante_usuario_id INTEGER NOT NULL, setor TEXT NOT NULL, titulo TEXT, observacoes TEXT,
+    status TEXT DEFAULT 'pendente', created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, pedido_id INTEGER
+  )`);
+  await dbRun(db, `CREATE TABLE IF NOT EXISTS solicitacoes_compra_itens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, solicitacao_id INTEGER NOT NULL, material_tipo TEXT DEFAULT 'escritorio', material_id INTEGER,
+    nome TEXT NOT NULL, descricao TEXT, unidade TEXT, quantidade REAL NOT NULL, valor_unitario REAL, foto_url TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
+  await dbRun(db, `CREATE TABLE IF NOT EXISTS solicitacoes_compra_decisoes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, solicitacao_id INTEGER NOT NULL, decisor_usuario_id INTEGER NOT NULL, acao TEXT NOT NULL, motivo TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
+
   // `cotacoes` é tabela CORE (`server/index.js:19244`). Entra no harness na Etapa 40 porque a
   // etapa cria as portas de escrita dela; até aqui só `comprasPedidoEditarExcluir.api.test.js:93-108`
   // a declarava, com DDL local — que vira no-op com este stub (mesma forma: SEM a FK para
@@ -289,6 +304,8 @@ async function createTestApp(options = {}) {
   require('../../routes/financeiroContas')(app, db, fakeAuth, checkModuloDoHarness);
   // Etapa 374: apontamento do item, atividades, presenca e horas extras (as tabelas sao core: cada teste cria as suas)
   require('../../routes/operacionalPessoas')(app, db, fakeAuth, checkModuloDoHarness);
+  // Etapa 375: as solicitacoes de compra dos setores (as tabelas nascem acima; usuarios e materiais_escritorio, cada teste cria)
+  require('../../routes/solicitacoesCompra')(app, db, fakeAuth, checkModuloDoHarness, assinadoresDoHarness);
 
   // Etapa 86: o Router dos modulos montado DEPOIS de Compras e imediatamente antes dos handlers —
   // a mesma posicao do `index.js`.

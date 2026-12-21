@@ -95,6 +95,8 @@ import {
   apagarRascunho, gravarRascunho, lerRascunho, rascunhoTemConteudo, literalRascunho, LITERAL_RASCUNHO_AJUDA, DEBOUNCE_RASCUNHO_MS,
 } from './rascunhoDoPedido';
 import { pedidoParaCopia, literalCopia, LITERAL_FALHA_COPIA } from './copiaDoPedido';
+import { recebidoDe, textoDoRecebido } from './recebidoDoPedido';
+import { avisosDeUnidade, quantidadePedida, LITERAL_FALHA_SOLICITACAO } from './solicitacaoParaPedido';
 // Etapa 324 (RN-324.07, B131): o item dividido entre destinos (OS, departamento, estoque geral).
 import EditorDeDivisao from './EditorDeDivisao';
 // Etapa 329 (RN-PC.13b): o aviso de que o pedido aprovado volta para aprovação ao mudar valor, quantidade ou fornecedor.
@@ -183,6 +185,7 @@ const unidadeDeCompraGravada = (v) => {
   if (u === 'pç') return 'pc';
   return UNIDADES_DE_COMPRA.some((x) => x.valor === u) ? u : '';
 };
+const rotuloDaUnidade = (it) => (UNIDADES_DE_COMPRA.find((u) => u.valor === unidadeDeCompraGravada(it.unidade_compra)) || {}).rotulo || it.unidade;
 const pesoTotalDaLinha = (it) => (it.unidade_compra === 'kg' ? it.quantidade : it.peso_total);
 const semPeso = (it) => it.unidade_compra !== '' && it.unidade_compra !== undefined && it.unidade_compra !== 'kg'
   && !(Number(it.peso_total) > 0);
@@ -571,6 +574,14 @@ const PedidoCompraForm = () => {
   // módulo Compras: `GET /api/compras/solicitacoes-compra/:id` é a tabela `solicitacoes_compra` do
   // CORE, outra tabela, que traria o registro errado em silêncio.
   const solicitacaoId = params.get('solicitacao');
+  // Etapa 375 (B1848): a solicitação de um setor (material de escritório, tabela do CORE) que o Compras aprovou e vira este pedido. Outro
+  // parâmetro, para nunca se confundir com o da Reposição acima. O id vai no salvar mesmo se a leitura falhar: quem recusa é o servidor.
+  const solicitacaoSetorId = !edicao && /^\d+$/.test(params.get('solicitacao_setor') || '') ? params.get('solicitacao_setor') : null;
+  const [solicitacaoSetor, setSolicitacaoSetor] = useState(null);
+  // Os itens da solicitação sem material no cadastro: o comprador escolhe um a um. `itemAlvo` é o que recebe o próximo material incluído.
+  const [itensSemMaterial, setItensSemMaterial] = useState([]);
+  const [itemAlvo, setItemAlvo] = useState(null);
+  const [recebido, setRecebido] = useState(null);
 
   /**
    * ── Etapa 321 (RN-321.01 a 06, B128) — o rascunho do pedido NOVO, no navegador ─────────────────────────────────────────────
@@ -581,7 +592,7 @@ const PedidoCompraForm = () => {
    * (o rascunho antigo não é atropelado pelo que se digita antes de escolher). Salvo o pedido, o rascunho é apagado.
    */
   const usuarioId = useUsuarioId();
-  const reposicao = Boolean(params.get('material') || solicitacaoId);
+  const reposicao = Boolean(params.get('material') || solicitacaoId || solicitacaoSetorId);
   const rascunhoAtivo = !edicao && !reposicao && usuarioId != null;
   /**
    * Etapa 322 (RN-322.01/03, B129): `?copiar=<id>` — o pedido novo nasce da origem. Na cópia o rascunho guardado NÃO é oferecido
@@ -753,6 +764,8 @@ const PedidoCompraForm = () => {
         setStatus(p.status || 'pendente');
         setStatusGravado(p.status || null);
         setCancelamento(p.status === 'cancelado' ? p : null);
+        setRecebido(p.recebido || null);
+        setSolicitacaoSetor(p.solicitacao_setor || null);
         setObservacoes(p.observacoes || '');
         // `=== 1` estrito: o contrato é NÚMERO 0|1 (o SQLite não tem boolean). Um `Boolean(p.x)`
         // aceitaria a string '0' de um contrato futuro e travaria o formulário de todo pedido.
@@ -788,6 +801,8 @@ const PedidoCompraForm = () => {
           os_texto_gravado: item.os_texto == null ? '' : String(item.os_texto),
           codigo_fornecedor: item.codigo_fornecedor || '',
           destinos: destinosDaOrigem(item.destinos),
+          // Etapa 375: o gravado, para a coluna Recebido (não muda com o que se digita).
+          recebido: recebidoDe(item.quantidade_recebida, item.quantidade, rotuloDaUnidade(item)),
         })));
         // O IPI padrão do pedido aberto é o que a maioria dos itens usa.
         if (itensDoServidor.length) {
@@ -853,42 +868,74 @@ const PedidoCompraForm = () => {
     return () => { ativo = false; clearTimeout(timer); };
   }, [itens, encargos]);
 
-  const buscarMateriais = useCallback(async () => {
+  const buscarMateriaisPor = useCallback(async (termo) => {
     setBuscando(true);
     setErro('');
     try {
-      const res = await api.get('/compras/materiais', { params: { search: termoMaterial } });
+      const res = await api.get('/compras/materiais', { params: { search: termo } });
       setMateriais(res.data || []);
     } catch (e) {
       setErro(mensagemDeErro(e, 'Não foi possível buscar materiais.'));
     } finally {
       setBuscando(false);
     }
-  }, [termoMaterial]);
+  }, []);
+  const buscarMateriais = () => buscarMateriaisPor(termoMaterial);
 
+  // `pedido` (Etapa 375): o item da solicitação que esta linha atende — a quantidade e o preço vêm dele.
+  const linhaDoMaterial = (material, pedido = {}) => novaLinha({
+    material_id: material.id,
+    codigo: material.codigo || '',
+    descricao: material.descricao || '',
+    unidade: material.unidade || 'UN',
+    quantidade: pedido.quantidade ? String(pedido.quantidade) : '1',
+    valor_unitario: pedido.valor_unitario ? String(pedido.valor_unitario) : '',
+    // Etapa 330 (RN-330.07): a unidade de compra nasce da unidade do material (KG → kg, M → m, o resto → pç).
+    unidade_compra: unidadeDeCompraDoMaterial(material.unidade),
+    // Etapa 323 (RN-323.03): o IPI do cadastro do material, quando ele tem; senao o IPI do pedido (como antes). `ipi_cadastro` so
+    // mostra "do cadastro" na linha enquanto o item estiver com ele (nao vai para o servidor nem para o rascunho).
+    ipi_percentual: ipiDoCadastro(material) ?? ipiPadrao,
+    ipi_cadastro: ipiDoCadastro(material),
+    // NCM/peso: os do cadastro, que a busca devolve desde a Etapa 192 (RN-192.09); sem eles, `''` = o servidor completa.
+    // Fase 5 (X4): o cadastro de material nao limita o NCM, e o item do pedido aceita ate 10 caracteres — o NCM mais longo
+    // copiado aqui fazia o salvar do pedido responder 400 "itens.0.ncm: ...". Mais longo que 10 fica `''` (o servidor
+    // completa com o do cadastro, como antes da 192).
+    ...ncmEPesoDoMaterial(material),
+    // Etapa 312 (RN-312.03): o item novo nasce com a OS do cabeçalho (Estoque = sem OS).
+    os_texto: numeroDaOsEscolhida(osId),
+  });
   const adicionarMaterial = (material) => {
-    setItens((atuais) => [...atuais, novaLinha({
-      material_id: material.id,
-      codigo: material.codigo || '',
-      descricao: material.descricao || '',
-      unidade: material.unidade || 'UN',
-      quantidade: '1',
-      valor_unitario: '',
-      // Etapa 330 (RN-330.07): a unidade de compra nasce da unidade do material (KG → kg, M → m, o resto → pç).
-      unidade_compra: unidadeDeCompraDoMaterial(material.unidade),
-      // Etapa 323 (RN-323.03): o IPI do cadastro do material, quando ele tem; senao o IPI do pedido (como antes). `ipi_cadastro` so
-      // mostra "do cadastro" na linha enquanto o item estiver com ele (nao vai para o servidor nem para o rascunho).
-      ipi_percentual: ipiDoCadastro(material) ?? ipiPadrao,
-      ipi_cadastro: ipiDoCadastro(material),
-      // NCM/peso: os do cadastro, que a busca devolve desde a Etapa 192 (RN-192.09); sem eles, `''` = o servidor completa.
-      // Fase 5 (X4): o cadastro de material nao limita o NCM, e o item do pedido aceita ate 10 caracteres — o NCM mais longo
-      // copiado aqui fazia o salvar do pedido responder 400 "itens.0.ncm: ...". Mais longo que 10 fica `''` (o servidor
-      // completa com o do cadastro, como antes da 192).
-      ...ncmEPesoDoMaterial(material),
-      // Etapa 312 (RN-312.03): o item novo nasce com a OS do cabeçalho (Estoque = sem OS).
-      os_texto: numeroDaOsEscolhida(osId),
-    })]);
+    setItens((atuais) => [...atuais, linhaDoMaterial(material, itemAlvo || {})]);
+    if (!itemAlvo) return;
+    const atendido = { ...itemAlvo, material };
+    setItensSemMaterial((atuais) => atuais.filter((it) => it.id !== itemAlvo.id));
+    setAvisosPreenchimento((atuais) => [...atuais, ...avisosDeUnidade([atendido])]);
+    setItemAlvo(null);
   };
+  const escolherMaterialPara = (it) => {
+    setItemAlvo(it);
+    setTermoMaterial(it.nome);
+    buscarMateriaisPor(it.nome);
+  };
+
+  // Etapa 375 (B1848, B1849): a solicitação aprovada abre o pedido preenchido. Nada é gravado até o Salvar.
+  const linhaRef = useRef(linhaDoMaterial);
+  linhaRef.current = linhaDoMaterial;
+  useEffect(() => {
+    if (!solicitacaoSetorId) return undefined;
+    let vivo = true;
+    api.get(`/compras/solicitacoes-compra/${solicitacaoSetorId}/para-pedido`)
+      .then(({ data }) => {
+        if (!vivo) return;
+        const comMaterial = data.itens.filter((it) => it.material);
+        setSolicitacaoSetor(data.solicitacao);
+        setItens(comMaterial.map((it) => linhaRef.current(it.material, it)));
+        setItensSemMaterial(data.itens.filter((it) => !it.material));
+        setAvisosPreenchimento(avisosDeUnidade(comMaterial));
+      })
+      .catch((e) => { if (vivo) setErro(mensagemDeErro(e, LITERAL_FALHA_SOLICITACAO)); });
+    return () => { vivo = false; };
+  }, [solicitacaoSetorId]);
 
   // Etapa 312 (RN-312.03): as OS que o item pode escolher — as mesmas do `<select>` do cabeçalho (a lista aberta e, na edição,
   // a OS gravada no pedido), pelo NÚMERO, que é o que o item grava. Sem número (OS apagada) não entra: não há o que gravar.
@@ -1220,6 +1267,7 @@ const PedidoCompraForm = () => {
     // de propósito (vincular solicitação é ato da criação, e é lá que vive o gate de
     // `gerenciar_reposicao`), então mandá-lo na edição só daria ruído.
     if (!edicao && solicitacaoId) payload.solicitacao_id = Number(solicitacaoId);
+    if (solicitacaoSetorId) payload.solicitacao_setor_id = Number(solicitacaoSetorId);
 
     setSalvando(true);
     try {
@@ -1314,6 +1362,13 @@ const PedidoCompraForm = () => {
           ) : (
             <p>O número do pedido é gerado pelo sistema.</p>
           )}
+          {solicitacaoSetor && (
+            <p data-testid="pedido-da-solicitacao" role="note" style={{ color: '#1f618d', fontWeight: 600 }}>
+              {edicao ? `Pedido gerado da solicitação #${solicitacaoSetor.id} (${solicitacaoSetor.setor}).`
+                : `Itens da solicitação #${solicitacaoSetor.id} (${solicitacaoSetor.setor}): escolha o fornecedor, confira e clique em Salvar pedido — nada foi gravado ainda.`}
+            </p>
+          )}
+          {recebido && recebido.itens > 0 && <p data-testid="pedido-recebido">Recebido: <strong>{textoDoRecebido(recebido)}</strong></p>}
           {/* Etapa 322 (RN-322.02): de onde veio a cópia, e que ela ainda não foi gravada. */}
           {copiarId && copiaPendente && <p data-testid="carregando-copia">Copiando o pedido…</p>}
           {numeroDaOrigem && (
@@ -1645,6 +1700,22 @@ const PedidoCompraForm = () => {
               )}
             </div>
 
+            {itensSemMaterial.length > 0 && (
+              <div data-testid="itens-sem-material" role="note" style={{ background: 'rgba(241, 196, 15, 0.12)', border: '1px solid #f1c40f', borderRadius: 8, padding: '10px 14px', margin: '8px 0' }}>
+                <strong>Itens da solicitação que ainda não estão no pedido</strong>
+                <p style={{ margin: '4px 0 8px' }}>Eles não têm um material com o mesmo nome no cadastro. Escolha o material de cada um; o que ficar nesta lista não entra no pedido.</p>
+                {itensSemMaterial.map((it) => (
+                  <div key={it.id} style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 6, fontWeight: itemAlvo && itemAlvo.id === it.id ? 700 : 400 }}>
+                    <span style={{ flex: 1 }}>{`${it.nome} — ${quantidadePedida(it)}`}</span>
+                    <button type="button" className="btn-secondary" data-testid={`escolher-material-${it.id}`} onClick={() => escolherMaterialPara(it)}>Escolher material</button>
+                  </div>
+                ))}
+                {itemAlvo && (
+                  <p data-testid="item-alvo" style={{ margin: '4px 0 0' }}>{`Clique no + do material que atende "${itemAlvo.nome}" na lista abaixo. Se ele não aparecer, busque por outro nome.`}</p>
+                )}
+              </div>
+            )}
+
             {materiais.length > 0 && (
               <div className="table-container">
                 <table className="data-table">
@@ -1695,12 +1766,12 @@ const PedidoCompraForm = () => {
                 <thead>
                   <tr>
                     <th>Código</th><th>Descrição</th><th title="Unidade em que se compra: a quantidade e o preço são nela">Unidade de compra</th>
-                    <th>Quantidade</th><th>Valor unitário</th><th title="Peso do item inteiro, em kg (em kg é a própria quantidade)">Peso total (kg)</th><th>Subtotal</th><th title="OS que justifica a compra deste item (opcional)">OS</th><th>Detalhes</th><th>Ações</th>
+                    <th>Quantidade</th>{edicao && <th title="Quanto já chegou do que está gravado no pedido">Recebido</th>}<th>Valor unitário</th><th title="Peso do item inteiro, em kg (em kg é a própria quantidade)">Peso total (kg)</th><th>Subtotal</th><th title="OS que justifica a compra deste item (opcional)">OS</th><th>Detalhes</th><th>Ações</th>
                   </tr>
                 </thead>
                 <tbody>
                   {itens.length === 0 ? (
-                    <tr><td colSpan="10" className="no-data">Nenhum item adicionado</td></tr>
+                    <tr><td colSpan={edicao ? 11 : 10} className="no-data">Nenhum item adicionado</td></tr>
                   ) : itens.map((it, idx) => {
                     const aberto = Boolean(detalhesAbertos[it.chave]);
                     const linha = linhas[idx];
@@ -1736,6 +1807,7 @@ const PedidoCompraForm = () => {
                               style={{ width: 90 }}
                             />
                           </td>
+                          {edicao && <td data-testid={`recebido-item-${it.material_id}`}>{it.recebido || '—'}</td>}
                           <td>
                             <input
                               data-testid={`valor-item-${it.material_id}`}
@@ -1850,7 +1922,7 @@ const PedidoCompraForm = () => {
                         </tr>
                         {aberto && (
                           <tr className="pedido-form-item-extra">
-                            <td colSpan="10">
+                            <td colSpan={edicao ? 11 : 10}>
                               <Chips
                                 campo={`ipi-${it.material_id}`}
                                 label="IPI deste item"

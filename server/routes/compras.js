@@ -71,6 +71,8 @@ const {
   PedidoCalcularSchema,
 } = require('../services/compras/schemas');
 const pedidoCompraService = require('../services/compras/pedidoCompraService');
+const { recebidoDosPedidos } = require('../services/compras/recebidoDoPedido');
+const { criarPedidoDaSolicitacao } = require('../services/compras/solicitacaoDoSetor');
 const sectorMaterialService = require('../services/almoxarifado/sectorMaterialService');
 // Etapa 331 (RN-PC.20): Compras -> Departamentos, pela porta do cadastro do Compras.
 const departamentosService = require('../services/compras/departamentosService');
@@ -193,7 +195,14 @@ app.get('/api/compras/pedidos', authenticateToken, checkModulePermission('compra
     } catch (e) {
       return res.status(500).json({ error: e.message });
     }
-    rows = rows.map((r) => ({ ...r, os_numero: r.os_id == null ? null : (numerosOs.get(Number(r.os_id)) ?? null) }));
+    // Etapa 375 (B1846): quanto ja chegou de cada pedido, com uma consulta so para a lista inteira.
+    let recebidos;
+    try {
+      recebidos = await recebidoDosPedidos(db, rows.map((r) => r.id));
+    } catch (e) {
+      return res.status(500).json({ error: e.message });
+    }
+    rows = rows.map((r) => ({ ...r, recebido: recebidos.get(r.id), os_numero: r.os_id == null ? null : (numerosOs.get(Number(r.os_id)) ?? null) }));
     // M2 da revisao da Etapa 39: o `p.*` traz as 10 colunas cruas `snap_fornecedor_*` em toda
     // linha da lista; ninguem as le aqui (o GET /:id resolve o snapshot em `fornecedor{}`). So
     // payload, sem exposicao (gate compras) — mas 10 chaves x N pedidos a cada carregamento.
@@ -321,7 +330,9 @@ app.patch('/api/compras/departamentos/:id/ativo', ...portaCadastroCompras.cadast
 app.post('/api/compras/pedidos', authenticateToken, checkModulePermission('compras'),
   validate(PedidoCompraCreateSchema), async (req, res) => {
     try {
-      res.status(201).json(await pedidoCompraService.criarPedido(db, req.body, req.user));
+      // Etapa 375 (B1848): o pedido gerado da solicitacao de um setor (material de escritorio) nasce ligado a ela.
+      const criar = req.body.solicitacao_setor_id == null ? pedidoCompraService.criarPedido : criarPedidoDaSolicitacao;
+      res.status(201).json(await criar(db, req.body, req.user));
     } catch (e) {
       // `e.status` vem do molde `erro()` do servico (400 nas guardas de fornecedor/material);
       // qualquer outra coisa e defeito nosso e sai 500 com a mensagem, como nas demais rotas.

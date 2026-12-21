@@ -1891,7 +1891,13 @@ function initializeDatabase(onReadyCallback) {
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (solicitante_usuario_id) REFERENCES usuarios(id)
-  )`);
+  )`, (errCriar) => {
+    if (errCriar) return;
+    // Etapa 375 (B1848): o pedido de compra gerado da solicitacao.
+    db.run('ALTER TABLE solicitacoes_compra ADD COLUMN pedido_id INTEGER', (e) => {
+      if (e && !e.message.includes('duplicate')) console.error('Erro ao adicionar pedido_id em solicitacoes_compra:', e.message);
+    });
+  });
 
   db.run(`CREATE TABLE IF NOT EXISTS solicitacoes_compra_itens (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -18936,185 +18942,8 @@ app.post('/api/engenharia/solicitacoes-materiais-escritorio', authenticateToken,
 });
 
 // ========== SOLICITAÇÕES DE COMPRA (GERAL) ==========
-// Criar solicitação (qualquer módulo/setor)
-app.post('/api/solicitacoes-compra', authenticateToken, async (req, res) => {
-  try {
-    const solicitanteId = req.user?.id;
-    const { setor, titulo, observacoes, itens } = req.body || {};
-    if (!solicitanteId) return res.status(401).json({ error: 'Usuário não autenticado' });
-    const s = String(setor || '').trim();
-    if (!s) return res.status(400).json({ error: 'Setor é obrigatório' });
-    if (!Array.isArray(itens) || itens.length === 0) return res.status(400).json({ error: 'Informe itens' });
-
-    const cleanItems = itens.map((it) => ({
-      material_tipo: String(it.material_tipo || 'escritorio'),
-      material_id: it.material_id != null ? parseInt(it.material_id, 10) : null,
-      nome: String(it.nome || '').trim(),
-      descricao: String(it.descricao || '').trim() || null,
-      unidade: String(it.unidade || '').trim() || null,
-      quantidade: Number(it.quantidade),
-      valor_unitario: it.valor_unitario != null ? Number(it.valor_unitario) : null,
-      foto_url: String(it.foto_url || '').trim().split('?')[0] || null, // sem o prazo do endereco: quem le recebe um novo
-    })).filter((it) => it.nome && it.quantidade > 0);
-    if (cleanItems.length === 0) return res.status(400).json({ error: 'Itens inválidos' });
-
-    const solicitacaoId = await new Promise((resolve, reject) => {
-      db.run(
-        'INSERT INTO solicitacoes_compra (solicitante_usuario_id, setor, titulo, observacoes, status) VALUES (?, ?, ?, ?, ?)',
-        [solicitanteId, s, (titulo || '').trim() || null, (observacoes || '').trim() || null, 'pendente'],
-        function (err) { if (err) reject(err); else resolve(this.lastID); }
-      );
-    });
-
-    await new Promise((resolve, reject) => {
-      const stmt = db.prepare(
-        `INSERT INTO solicitacoes_compra_itens
-         (solicitacao_id, material_tipo, material_id, nome, descricao, unidade, quantidade, valor_unitario, foto_url)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      );
-      cleanItems.forEach((it) => {
-        stmt.run([solicitacaoId, it.material_tipo, it.material_id, it.nome, it.descricao, it.unidade, it.quantidade, it.valor_unitario, it.foto_url]);
-      });
-      stmt.finalize((err) => err ? reject(err) : resolve());
-    });
-
-    res.json({ id: solicitacaoId, status: 'pendente' });
-  } catch (e) {
-    console.error('Erro ao criar solicitacao_compra:', e);
-    res.status(500).json({ error: e.message || 'Erro interno' });
-  }
-});
-
-// Minhas solicitações (por usuário)
-app.get('/api/solicitacoes-compra/minhas', authenticateToken, async (req, res) => {
-  try {
-    const userId = req.user?.id;
-    if (!userId) return res.status(401).json({ error: 'Usuário não autenticado' });
-    db.all(
-      `SELECT sc.*,
-        (SELECT u.nome FROM usuarios u
-          JOIN solicitacoes_compra_decisoes d ON d.decisor_usuario_id = u.id
-          WHERE d.solicitacao_id = sc.id
-          ORDER BY d.created_at DESC
-          LIMIT 1) as decisor_nome
-       FROM solicitacoes_compra sc
-       WHERE sc.solicitante_usuario_id = ?
-       ORDER BY sc.id DESC`,
-      [userId],
-      (err, rows) => {
-        if (err) return res.status(500).json({ error: err.message });
-        res.json({ solicitacoes: rows || [] });
-      }
-    );
-  } catch (e) {
-    res.status(500).json({ error: e.message || 'Erro interno' });
-  }
-});
-
-// Compras: listar todas com filtros
-app.get('/api/compras/solicitacoes-compra', authenticateToken, checkModulePermission('compras'), (req, res) => {
-  const userRole = String(req.user?.role || '').toLowerCase();
-  if (userRole !== 'admin') {
-    // Permitir também usuários do módulo compras via permissões, mas manter admin como bypass.
-  }
-  const { setor, status, q, from, to } = req.query || {};
-  const where = [];
-  const params = [];
-  if (setor) { where.push('sc.setor = ?'); params.push(String(setor)); }
-  if (status) { where.push('sc.status = ?'); params.push(String(status)); }
-  // Etapa 210 (RN-210.05): o LOWER do SQLite nao baixa a letra acentuada (LOWER('SÃO') = 'sÃo'); a regua sem caixa acha nas duas caixas
-  if (q) {
-    const buscaSc = condicaoDeBusca(['sc.titulo', 'sc.observacoes'], String(q));
-    if (buscaSc.sql) { where.push(buscaSc.sql); params.push(...buscaSc.params); }
-  }
-  if (from) { where.push("date(sc.created_at) >= date(?)"); params.push(String(from)); }
-  if (to) { where.push("date(sc.created_at) <= date(?)"); params.push(String(to)); }
-  const whereSql = where.length ? ('WHERE ' + where.join(' AND ')) : '';
-  db.all(
-    `SELECT sc.*,
-        u.nome as solicitante_nome,
-        u.email as solicitante_email,
-        (SELECT d.acao FROM solicitacoes_compra_decisoes d WHERE d.solicitacao_id = sc.id ORDER BY d.created_at DESC LIMIT 1) as ultima_acao,
-        (SELECT d.created_at FROM solicitacoes_compra_decisoes d WHERE d.solicitacao_id = sc.id ORDER BY d.created_at DESC LIMIT 1) as decisao_em,
-        (SELECT uu.nome FROM solicitacoes_compra_decisoes d JOIN usuarios uu ON uu.id = d.decisor_usuario_id WHERE d.solicitacao_id = sc.id ORDER BY d.created_at DESC LIMIT 1) as decisor_nome
-     FROM solicitacoes_compra sc
-     JOIN usuarios u ON u.id = sc.solicitante_usuario_id
-     ${whereSql}
-     ORDER BY sc.id DESC
-     LIMIT 500`,
-    params,
-    (err, rows) => {
-      if (err) return res.status(500).json({ error: err.message });
-      res.json({ solicitacoes: rows || [] });
-    }
-  );
-});
-
-// Compras: detalhes + itens
-app.get('/api/compras/solicitacoes-compra/:id', authenticateToken, checkModulePermission('compras'), (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  if (!id) return res.status(400).json({ error: 'ID inválido' });
-  db.get(
-    `SELECT sc.*, u.nome as solicitante_nome, u.email as solicitante_email
-     FROM solicitacoes_compra sc
-     JOIN usuarios u ON u.id = sc.solicitante_usuario_id
-     WHERE sc.id = ?`,
-    [id],
-    (err, row) => {
-      if (err) return res.status(500).json({ error: err.message });
-      if (!row) return res.status(404).json({ error: 'Não encontrada' });
-      db.all(
-        // A foto do material de escritorio e a do cadastro (pelo id), com endereco novo a cada leitura.
-        `SELECT i.*, m.foto AS foto_do_cadastro FROM solicitacoes_compra_itens i
-         LEFT JOIN materiais_escritorio m ON i.material_tipo = 'escritorio' AND m.id = i.material_id
-         WHERE i.solicitacao_id = ? ORDER BY i.id`,
-        [id],
-        (err2, itens) => {
-          if (err2) return res.status(500).json({ error: err2.message });
-          res.json({
-            solicitacao: row,
-            itens: (itens || []).map(({ foto_do_cadastro, ...it }) => (it.material_tipo === 'escritorio'
-              ? { ...it, foto_url: assinadoresCrm.fotoUrlMaterialEscritorio(foto_do_cadastro) } : it)),
-          });
-        }
-      );
-    }
-  );
-});
-
-// Compras: aprovar/rejeitar
-app.post('/api/compras/solicitacoes-compra/:id/decisao', authenticateToken, checkModulePermission('compras'), async (req, res) => {
-  try {
-    const id = parseInt(req.params.id, 10);
-    const decisorId = req.user?.id;
-    const { acao, motivo } = req.body || {};
-    const a = String(acao || '').trim();
-    if (!id) return res.status(400).json({ error: 'ID inválido' });
-    if (!decisorId) return res.status(401).json({ error: 'Usuário não autenticado' });
-    if (a !== 'aprovar' && a !== 'rejeitar') return res.status(400).json({ error: 'Ação inválida' });
-
-    const status = a === 'aprovar' ? 'aprovada' : 'rejeitada';
-    await new Promise((resolve, reject) => {
-      db.run(
-        `UPDATE solicitacoes_compra SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-        [status, id],
-        (err) => err ? reject(err) : resolve()
-      );
-    });
-    await new Promise((resolve, reject) => {
-      db.run(
-        `INSERT INTO solicitacoes_compra_decisoes (solicitacao_id, decisor_usuario_id, acao, motivo) VALUES (?, ?, ?, ?)`,
-        [id, decisorId, a, (motivo || '').trim() || null],
-        (err) => err ? reject(err) : resolve()
-      );
-    });
-
-    res.json({ message: 'Decisão registrada', status });
-  } catch (e) {
-    console.error('Erro ao decidir solicitacao_compra:', e);
-    res.status(500).json({ error: e.message || 'Erro interno' });
-  }
-});
+// Etapa 375: as 5 rotas em arquivo proprio, na mesma posicao e com o mesmo portao, mais a dos dados para gerar o pedido.
+require('./routes/solicitacoesCompra')(app, db, authenticateToken, checkModulePermission, assinadoresCrm);
 
 // Obter configuração específica
 //

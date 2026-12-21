@@ -8,6 +8,7 @@ import {
   FiFilter, FiCalendar, FiTrendingUp, FiTrendingDown, FiPrinter, FiEye, FiCopy
 } from 'react-icons/fi';
 import PreviaPedido from './compras/PreviaPedido';
+import { textoDoRecebido } from './compras/recebidoDoPedido';
 import CancelarPedidoModal, { textoDoCancelamento } from './compras/CancelarPedidoModal';
 import { exportToExcel } from '../utils/exportExcel';
 import { formatarDataDoBanco } from '../utils/dataLocal';
@@ -499,6 +500,7 @@ const Compras = () => {
               <th>Valor Total</th>
               <th>Data Pedido</th>
               <th>Previsão Entrega</th>
+              <th title="Quanto já chegou. Com unidades diferentes no pedido, conta os itens completos.">Recebido</th>
               <th>Status</th>
               <th>OS</th>
               <th>Ações</th>
@@ -507,7 +509,7 @@ const Compras = () => {
           <tbody>
             {pedidos.length === 0 ? (
               <tr>
-                <td colSpan="8" className="no-data">Nenhum pedido encontrado</td>
+                <td colSpan="9" className="no-data">Nenhum pedido encontrado</td>
               </tr>
             ) : (
               pedidos.map(pedido => (
@@ -527,6 +529,7 @@ const Compras = () => {
                       <span className="pedido-atrasado">{rotuloAtraso(pedido.dias_atraso)}</span>
                     )}
                   </td>
+                  <td data-testid={`pedido-recebido-${pedido.id}`}>{textoDoRecebido(pedido.recebido)}</td>
                   <td>
                     <span 
                       className="status-badge" 

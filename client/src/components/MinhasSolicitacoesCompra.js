@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import api from '../services/api';
 import { formatarInstanteDoBanco, COM_SEGUNDOS } from '../utils/dataLocal'; // Etapa 168 (RN-168.01, B1069): a criacao no relogio de Brasilia
 import { toast } from 'react-toastify';
+import { rotuloDoPedido } from './compras/solicitacaoParaPedido';
 import './MinhasSolicitacoesCompra.css';
 
 export default function MinhasSolicitacoesCompra() {
@@ -59,7 +60,7 @@ export default function MinhasSolicitacoesCompra() {
                 <div><span className="msc-pill">#{r.id}</span></div>
                 <div>{r.setor}</div>
                 <div><span className={`msc-status ${r.status}`}>{label(r.status)}</span></div>
-                <div className="msc-muted">{r.decisor_nome ? `por ${r.decisor_nome}` : '—'}</div>
+                <div className="msc-muted">{r.decisor_nome ? `por ${r.decisor_nome}` : '—'}{r.pedido_id ? <div>{rotuloDoPedido(r)}</div> : null}</div>
                 <div className="msc-muted">{formatarInstanteDoBanco(r.created_at, COM_SEGUNDOS)}</div>
               </div>
             ))}
