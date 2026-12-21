@@ -5,6 +5,7 @@
  *   (a) as funcoes: nome simples, arquivo na pasta, apagar, referencia de imagem, id como pedaco de nome
  *   (b) o cadastro do cliente e o do produto recusam valor que nao e nome simples nem endereco http(s)
  *   (c) o que o cadastro aceita continua aceito: nome simples, http(s), vazio
+ *       e o endereco do proprio sistema, que vira o nome simples; o valor antigo IGUAL ao gravado nao impede salvar (a tela reenvia tudo)
  *   (d) valor ruim que ja estava gravado: trocar a imagem nao mexe em nada fora da pasta; clonar nao copia
  *   (e) o caminho normal: trocar a imagem apaga a antiga; clonar copia
  *   (f) o id da URL entra limpo no nome do arquivo gravado
@@ -26,7 +27,7 @@ const test = (n, f) => testes.push([n, f]);
 let S;
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const form = (campo, nome = 'nova.png') => { const f = new FormData(); f.append(campo, new Blob([PNG], { type: 'image/png' }), nome); return f; };
-const RUINS = ['../fora.txt', '..\\fora.txt', '/api/uploads/logos/x.png', 'sub/x.png', '..', 'C:x.png', 12, { a: 1 }];
+const RUINS = ['../fora.txt', '..\\fora.txt', '/api/uploads/outra/x.png', '/api/uploads/logos/../x.png', 'sub/x.png', '..', 'C:x.png', 12, { a: 1 }];
 const achar = (dir, re) => fs.readdirSync(dir).filter((n) => re.test(n));
 function pastaDe(nome) {
   const acha = (d, p) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (!e.isDirectory()) continue; const c = path.join(d, e.name); if (e.name === nome) return c; const r = p > 0 && acha(c, p - 1); if (r) return r; } return null; };
@@ -72,6 +73,23 @@ test('(b)(c) produto', async () => {
   assert.strictEqual(c.status, 200); prod = c.body.id;
   for (const r of RUINS) assert.strictEqual((await S.pedir('PUT', `/api/produtos/${prod}`, { token: S.token, body: { imagem: r } })).status, 400, String(r));
   for (const b of ['y.png', 'https://a.com/b.png', null]) assert.strictEqual((await S.pedir('PUT', `/api/produtos/${prod}`, { token: S.token, body: { imagem: b } })).status, 200, String(b));
+});
+
+test('(c) endereco do proprio sistema e valor antigo reenviado', async () => {
+  const cliente = (body) => S.pedir('PUT', `/api/clientes/${cli}`, { token: S.token, body });
+  const produto = (body) => S.pedir('PUT', `/api/produtos/${prod}`, { token: S.token, body });
+  const L = () => S.get('SELECT logo_url v, telefone t FROM clientes WHERE id = ?', [cli]); const P = () => S.get('SELECT imagem v, ncm t FROM produtos WHERE id = ?', [prod]);
+  assert.strictEqual((await cliente({ logo_url: '/api/uploads/logos/x.png' })).status, 200); assert.strictEqual((await L()).v, 'x.png');
+  assert.strictEqual((await produto({ imagem: '/api/uploads/produtos/y.png' })).status, 200); assert.strictEqual((await P()).v, 'y.png');
+  assert.strictEqual((await cliente({ logo_url: '/api/uploads/produtos/x.png' })).status, 400, 'a pasta do outro cadastro');
+  const novo = await S.pedir('POST', '/api/produtos', { token: S.token, body: { codigo: 'P-A-09', nome: 'P', imagem: '/api/uploads/produtos/z.png' } });
+  assert.strictEqual((await S.get('SELECT imagem v FROM produtos WHERE id = ?', [novo.body.id])).v, 'z.png');
+  const VELHO = '/uploads/antigo/x.png';
+  await S.run('UPDATE clientes SET logo_url = ? WHERE id = ?', [VELHO, cli]); await S.run('UPDATE produtos SET imagem = ? WHERE id = ?', [VELHO, prod]);
+  assert.strictEqual((await cliente({ logo_url: VELHO, telefone: '11' })).status, 200); assert.deepStrictEqual(await L(), { v: VELHO, t: '11' });
+  assert.strictEqual((await produto({ imagem: VELHO, ncm: '22' })).status, 200); assert.deepStrictEqual(await P(), { v: VELHO, t: '22' });
+  assert.strictEqual((await cliente({ logo_url: VELHO + 'x' })).status, 400); assert.strictEqual((await produto({ imagem: VELHO + 'x' })).status, 400);
+  assert.strictEqual((await S.pedir('PUT', '/api/clientes/999999', { token: S.token, body: { logo_url: 'x.png' } })).status, 404);
 });
 
 test('(d) valor ruim ja gravado nao e seguido', async () => {

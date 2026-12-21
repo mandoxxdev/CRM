@@ -365,7 +365,7 @@ const contentDisposition = require('content-disposition');
 const { conferirToken, emitirToken } = require('./services/tokenSessao');
 const { criarLimiteDeLogin, enderecoDoLogin } = require('./services/limiteDeLogin');
 const { htmlDaSolicitacao } = require('./services/emailMaterialEscritorio');
-const { nomeSimples, arquivoNaPasta, apagarDaPasta, referenciaDeImagemValida, idParaNome } = require('./services/arquivoDaPasta');
+const { nomeSimples, arquivoNaPasta, apagarDaPasta, imagemParaGravar, idParaNome } = require('./services/arquivoDaPasta');
 const { cabecalhosUploadSeguro, cabecalhosUploadLogo, extensaoSegura } = require('./services/almoxarifado/urlUpload');
 // Etapa 82 (RN-82.04/05/06): URL assinada de fotos da proposta/avatares e tipo de imagem pelo mapa.
 const { criarAssinadoresCrm } = require('./services/uploadsAssinadosCrm');
@@ -5536,38 +5536,45 @@ app.put('/api/clientes/:id', authenticateToken, exigirComercialNasPropostas, (re
   if (presente(body, 'razao_social') && (body.razao_social == null || !String(body.razao_social).trim())) {
     return res.status(400).json({ error: 'Razão social é obrigatória' });
   }
-  if (presente(body, 'logo_url') && !referenciaDeImagemValida(body.logo_url)) {
-    return res.status(400).json({ error: 'Logo inválido: envie a imagem pelo botão do logo.' });
-  }
-  var mesmo = function (v) { return v; };
-  var parcial = montarSetParcial(body, {
-    razao_social: toUpper,
-    nome_fantasia: toUpper,
-    cnpj: mesmo,
-    segmento: toUpper,
-    telefone: mesmo,
-    email: mesmo,
-    endereco: toUpper,
-    cidade: toUpper,
-    estado: toUpper,
-    cep: mesmo,
-    contato_principal: toUpper,
-    observacoes: toUpper,
-    status: mesmo,
-    logo_url: function (v) { return v || null; }
+  if (!presente(body, 'logo_url')) return gravar(undefined);
+  db.get('SELECT logo_url FROM clientes WHERE id = ?', [id], function (errLogo, atual) {
+    if (errLogo) return res.status(500).json({ error: errLogo.message });
+    var logo = imagemParaGravar(body.logo_url, { pasta: 'logos', gravado: atual && atual.logo_url });
+    if (logo.invalido) return res.status(400).json({ error: 'Logo inválido: envie a imagem pelo botão do logo.' });
+    gravar(logo.valor);
   });
-  db.run(
-    `UPDATE clientes SET ${parcial.sql ? parcial.sql + ', ' : ''}updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-    parcial.params.concat([id]),
-    function (err) {
-      if (err) {
-        return res.status(500).json({ error: err.message });
+
+  function gravar(logoUrl) {
+    var mesmo = function (v) { return v; };
+    var parcial = montarSetParcial(body, {
+      razao_social: toUpper,
+      nome_fantasia: toUpper,
+      cnpj: mesmo,
+      segmento: toUpper,
+      telefone: mesmo,
+      email: mesmo,
+      endereco: toUpper,
+      cidade: toUpper,
+      estado: toUpper,
+      cep: mesmo,
+      contato_principal: toUpper,
+      observacoes: toUpper,
+      status: mesmo,
+      logo_url: function () { return logoUrl; }
+    });
+    db.run(
+      `UPDATE clientes SET ${parcial.sql ? parcial.sql + ', ' : ''}updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+      parcial.params.concat([id]),
+      function (err) {
+        if (err) {
+          return res.status(500).json({ error: err.message });
+        }
+        // Etapa 282 (RN-282.01): o id que nao existe respondia "sucesso" sem gravar nada (D (138)).
+        if (this.changes === 0) return res.status(404).json({ error: 'Cliente não encontrado' });
+        res.json({ message: 'Cliente atualizado com sucesso' });
       }
-      // Etapa 282 (RN-282.01): o id que nao existe respondia "sucesso" sem gravar nada (D (138)).
-      if (this.changes === 0) return res.status(404).json({ error: 'Cliente não encontrado' });
-      res.json({ message: 'Cliente atualizado com sucesso' });
-    }
-  );
+    );
+  }
 });
 
 // Rota para upload de logo de cliente
@@ -15214,7 +15221,8 @@ app.post('/api/produtos', authenticateToken, exigirComercialNasPropostas, (req, 
   if (!codigo || !nome) {
     return res.status(400).json({ error: 'Código e nome são obrigatórios' });
   }
-  if (!referenciaDeImagemValida(body.imagem, { aceitaData: true })) {
+  var imagem = imagemParaGravar(body.imagem, { pasta: 'produtos', aceitaData: true });
+  if (imagem.invalido) {
     return res.status(400).json({ error: ERRO_IMAGEM_DO_PRODUTO });
   }
   var classificacao_area = (body.classificacao_area != null && String(body.classificacao_area).trim() !== '') ? toUpper(String(body.classificacao_area).trim()) : null;
@@ -15230,7 +15238,7 @@ app.post('/api/produtos', authenticateToken, exigirComercialNasPropostas, (req, 
     parseFloat(body.ipi) || 0,
     body.ncm || '',
     body.especificacoes_tecnicas || '',
-    body.imagem || null,
+    imagem.valor,
     body.ativo !== undefined ? body.ativo : 1,
     classificacao_area
   ];
@@ -15397,10 +15405,11 @@ app.put('/api/produtos/:id', authenticateToken, exigirComercialNasPropostas, (re
     var familia = body.familia !== undefined ? String(body.familia).trim() : (row.familia || '');
     var modelo = body.modelo !== undefined ? body.modelo : row.modelo;
     var especificacoes_tecnicas = body.especificacoes_tecnicas !== undefined ? body.especificacoes_tecnicas : row.especificacoes_tecnicas;
-    if (!referenciaDeImagemValida(body.imagem, { aceitaData: true })) {
+    var imagemPedida = imagemParaGravar(body.imagem, { pasta: 'produtos', gravado: row.imagem, aceitaData: true });
+    if (imagemPedida.invalido) {
       return res.status(400).json({ error: ERRO_IMAGEM_DO_PRODUTO });
     }
-    var imagem = body.imagem !== undefined ? body.imagem : row.imagem;
+    var imagem = body.imagem !== undefined ? imagemPedida.valor : row.imagem;
     var ativo = body.ativo !== undefined ? body.ativo : row.ativo;
     var classificacao_area = (body.classificacao_area != null && String(body.classificacao_area).trim() !== '') ? toUpper(String(body.classificacao_area).trim()) : (row.classificacao_area || null);
     var preco_base = body.preco_base !== undefined ? parseFloat(body.preco_base) : row.preco_base;

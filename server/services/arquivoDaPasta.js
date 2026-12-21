@@ -44,9 +44,22 @@ function referenciaDeImagemValida(valor, { aceitaData = false } = {}) {
   return nomeSimples(valor) !== null;
 }
 
+/**
+ * O que gravar na coluna de imagem a partir do corpo do pedido: `{ valor }`, ou `{ invalido: true }` (a rota responde 400).
+ *   - o endereco do proprio sistema (`/api/uploads/<pasta>/x.png`, o que a tela usa para mostrar) vira o nome simples;
+ *   - o valor IGUAL ao que ja esta gravado fica como esta, mesmo fora da regra: a tela reenvia o objeto inteiro ao salvar, e outro campo nao
+ *     pode ficar sem salvar por causa dele (quem le a coluna trata o valor fora da regra como "sem arquivo").
+ */
+function imagemParaGravar(valor, { pasta, gravado, aceitaData = false }) {
+  const prefixo = `/api/uploads/${pasta}/`;
+  const v = typeof valor === 'string' && valor.startsWith(prefixo) && nomeSimples(valor.slice(prefixo.length)) ? valor.slice(prefixo.length) : valor;
+  if (referenciaDeImagemValida(v, { aceitaData })) return { valor: v || null };
+  return typeof gravado === 'string' && v === gravado ? { valor: gravado } : { invalido: true };
+}
+
 /** O id da URL como pedaco de nome de arquivo: so letra, numero, `_` e `-`. */
 function idParaNome(id) {
   return String(id == null ? '' : id).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 40);
 }
 
-module.exports = { nomeSimples, arquivoNaPasta, apagarDaPasta, referenciaDeImagemValida, idParaNome };
+module.exports = { nomeSimples, arquivoNaPasta, apagarDaPasta, referenciaDeImagemValida, imagemParaGravar, idParaNome };
