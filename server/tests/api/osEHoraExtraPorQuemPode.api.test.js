@@ -1,6 +1,6 @@
 /**
  * Quem cria a OS e quem aprova a hora extra (pelo `index.js` de verdade):
- *   (a) criar OS: o Comercial ou o Operacional, pela regua da tela (exigirComercialOuOperacionalNaOS); quem so tem outro modulo -> 403 e
+ *   (a) criar OS: o Comercial, o Operacional ou o Compras (o "+ Nova OS" do pedido de compra), pela regua da tela (exigirQuemCriaOS); quem so tem outro modulo -> 403 e
  *       nada gravado. Antes, todo usuario que nao fosse administrador recebia 500 (C277)
  *   (b) aprovar hora extra grava sempre quem esta logado
  *
@@ -20,12 +20,15 @@ const pessoa = async (k, modulo) => {
   return { id, token: (await S.entrar(email, 'Senha!1')).body.token };
 };
 
-test('(a) criar a OS: Comercial, Operacional e quem a tela admite sem linha', async () => {
-  for (const [k, modulo, status] of [['com', 'comercial', 200], ['ope', 'operacional', 200], ['sem', null, 200], ['eng', 'engenharia', 403], ['cmp', 'compras', 403]]) {
+test('(a) criar a OS: Comercial, Operacional, Compras e quem a tela admite sem linha', async () => {
+  for (const [k, modulo, status] of [['com', 'comercial', 200], ['ope', 'operacional', 200], ['sem', null, 200], ['eng', 'engenharia', 403], ['cmp', 'compras', 200], ['alm', 'almoxarifado', 403]]) {
     const p = await pessoa(k, modulo);
     const r = await S.pedir('POST', '/api/operacional/ordens-servico', { token: p.token, body: { numero_os: `OS-Q-${k}`, tipo_os: 'fabricacao', data_abertura: '2026-12-14' } });
     assert.strictEqual(r.status, status, `${k}: ${JSON.stringify(r.body)}`);
-    if (status === 403) assert.deepStrictEqual(r.body, { error: 'Acesso negado ao módulo', modulo: ['comercial', 'operacional'] });
+    if (status === 403) assert.deepStrictEqual(r.body, { error: 'Acesso negado ao módulo', modulo: ['comercial', 'operacional', 'compras'] });
+    if (k === 'cmp') { // so a criacao: abrir a OS continua do Comercial e do Operacional
+      assert.strictEqual((await S.pedir('GET', `/api/operacional/ordens-servico/${r.body.id}`, { token: p.token })).status, 403);
+    }
     assert.strictEqual((await S.get('SELECT COUNT(*) n FROM ordens_servico WHERE numero_os = ?', [`OS-Q-${k}`])).n, status === 200 ? 1 : 0, k);
   }
 });

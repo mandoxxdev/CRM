@@ -153,9 +153,9 @@ const OUTRAS_DOS_PREFIXOS = ['get /api/operacional/ordens-servico/:id', 'get /ap
   // Etapa 290 (C563): a gravacao das especificacoes do item, pela regua da tela da OS (o osEspecificacoesDoItem a confere)
   'put /api/operacional/ordens-servico/:id/itens/:itemId/especificacoes'];
 const AMOSTRAS_DAS_CAMADAS = camadas.amostrasDasCamadas(ROTAS_DAS_CAMADAS, { neutro: NEUTRO });
-// medido: o POST do mesmo caminho da lista de OS e a criacao, com o portao do Comercial ou Operacional (era outra regua, C277) — authenticateToken e
+// medido: o POST do mesmo caminho da lista de OS e a criacao, com o portao do Comercial, Operacional ou Compras (era outra regua, C277) — authenticateToken e
 // um middleware anonimo; casa a amostra da lista em outro verbo, sem despacho (nenhuma amostra POST nele), entao a cadeia so documenta
-const ALEM_DAS_ROTAS = [{ metodo: 'POST', rota: '/api/operacional/ordens-servico', cadeia: ['authenticateToken', 'portao:comercial|operacional'] }];
+const ALEM_DAS_ROTAS = [{ metodo: 'POST', rota: '/api/operacional/ordens-servico', cadeia: ['authenticateToken', 'portao:comercial|operacional|compras'] }];
 
 const caminhoDe = (r) => r.rota
   .replace('/opcoes/:id', `/opcoes/${ctx.opcao}`)

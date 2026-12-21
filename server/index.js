@@ -3161,6 +3161,8 @@ const exigirComercialNoModeloDaProposta = portaoDasPropostas.exigir('comercial',
 // /fabrica/ordens-servico/editar/:id (Operacional). O gerar-pdf busca por HTTP interno so /api/uploads/produtos (estatico, fora do portao).
 // As 3 do modelo de contrato por familia (C341, RN-148.01, B966) usam o exigirComercialNasPropostas: a tela da familia so existe no Comercial.
 const exigirComercialOuOperacionalNaOS = portaoDasPropostas.exigir(['comercial', 'operacional']);
+// So a CRIACAO da OS aceita tambem o Compras: o "+ Nova OS" do pedido de compra (Etapa 313) foi feito para o comprador.
+const exigirQuemCriaOS = portaoDasPropostas.exigir(['comercial', 'operacional', 'compras']);
 // Etapa 149 (C343, RN-149.01/02, B971/B972): as 21 rotas do cadastro de familia de produto (/api/familias* e os apelidos GET/POST
 // /familias). As 13 que so as telas do Comercial chamam usam o exigirComercialNasPropostas; as 8 que Configuracoes -> Comercial tambem
 // chama (Template de proposta e Opcoes por familia: todas, :id, variaveis, opcoes) aceitam o caminho de Configuracoes da 147
@@ -21043,9 +21045,9 @@ app.get('/api/operacional/ordens-servico/:id', authenticateToken, exigirComercia
   });
 });
 
-// Cria a OS: o Comercial ou o Operacional, pela mesma regua das outras rotas da OS. O portao que havia aqui consultava uma coluna que nao
+// Cria a OS: o Comercial, o Operacional ou o Compras, pela regua da tela. O portao que havia aqui consultava uma coluna que nao
 // existe (gp.modulo — C277): todo mundo que nao fosse administrador recebia 500.
-app.post('/api/operacional/ordens-servico', authenticateToken, exigirComercialOuOperacionalNaOS, (req, res) => {
+app.post('/api/operacional/ordens-servico', authenticateToken, exigirQuemCriaOS, (req, res) => {
   normalizarMaiusculas(req.body, ['tipo_os', 'prioridade', 'descricao', 'observacoes']);
   const { numero_os, projeto_id, cliente_id, tipo_os, prioridade, status, data_abertura, data_prevista, descricao, observacoes, responsavel_id, valor_total } = req.body;
   

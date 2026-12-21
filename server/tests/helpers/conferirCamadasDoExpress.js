@@ -140,6 +140,7 @@ const PORTAO_NO_DESPEJO = {
   exigirComercialOuOperacionalNaProposta: 'portao:comercial|operacional',
   exigirComercialNoModeloDaProposta: 'portao:comercial+configuracoes',
   exigirComercialOuOperacionalNaOS: 'portao:comercial|operacional',
+  exigirQuemCriaOS: 'portao:comercial|operacional|compras',
   exigirComercialNaFamiliaPorConfiguracoes: 'portao:comercial+configuracoes',
   exigirOperacionalNaListaDeOS: 'portao:operacional',
   exigirComercialNasVariaveisTecnicas: 'portao:comercial+configuracoes',
