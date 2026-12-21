@@ -3604,8 +3604,9 @@ async function cancelarMovimentacao(db, user, movimentoId, motivo, opcoesEstorno
   // ficha (append-only) continuaria dizendo que devolveu. Casa pela REFERENCIA da propria perna (reservada no motor, gravada no mesmo INSERT
   // do livro), NAO pela tabela da devolucao: ela e gravada depois das pernas, e o claim abaixo roda fora da trava — um estorno reivindicado
   // nessa janela esperaria a trava e debitaria o fisico com o bloqueio de pe. Tirar o EPI da quarentena e o Desbloqueio. So a compensacao
-  // da propria devolucao (a gravacao falhou depois das pernas) passa.
-  if (opcoesEstorno.compensacao !== true && /^DEVEPI-/i.test(String(mov.referencia || '').trim())) {
+  // da propria devolucao (a gravacao falhou depois das pernas) passa. Etapa 377 (RN-377.14, B1868): e o desfazer da devolucao, que grava o
+  // registro dele na ficha — passa so por esta guarda (`desfazDevolucaoEpi`); a caixa, o material inativo e as outras continuam valendo.
+  if (opcoesEstorno.compensacao !== true && opcoesEstorno.desfazDevolucaoEpi !== true && /^DEVEPI-/i.test(String(mov.referencia || '').trim())) {
     throw Object.assign(new Error(MSG_ESTORNO_DEVOLUCAO_EPI), { status: 400 });
   }
 
@@ -5071,6 +5072,7 @@ async function consultarSaldosPorLocalizacao(db, materialId) {
 }
 
 module.exports = {
+  MOTIVO_LIBERACAO_NC, // Etapa 377: o desfazer da devolucao de EPI separa esta liberacao do desbloqueio avulso
   motivoRecusaEndereco,
   normalizarTipoMaterial,
   areaEspecialDe,

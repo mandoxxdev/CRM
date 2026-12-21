@@ -12,11 +12,17 @@
 const { dbAll } = require('./db');
 const diaLocal = require('../diaLocal');
 
+/** Etapa 377 (RN-377.14) — a devolucao (alias `dv`) vale: ninguem a desfez. */
+const DEVOLUCAO_VALE_SQL = 'NOT EXISTS (SELECT 1 FROM desfazimentos_devolucao_epi_almoxarifado dx WHERE dx.devolucao_id = dv.id)';
+/** Etapa 377 (RN-377.09) — quanto da entrega (alias `e`, ou outra expressao do id) ja voltou, e o instante da ultima volta. */
+const devolvidoSql = (entregaId = 'e.id') => `COALESCE((SELECT SUM(dv.quantidade) FROM devolucoes_epi_almoxarifado dv
+      WHERE dv.entrega_id = ${entregaId} AND ${DEVOLUCAO_VALE_SQL}), 0)`;
+const DEVOLVIDO_EM_SQL = `(SELECT MAX(dv.devolvido_em) FROM devolucoes_epi_almoxarifado dv WHERE dv.entrega_id = e.id AND ${DEVOLUCAO_VALE_SQL})`;
 /**
- * B1788 — a entrega ainda esta com o colaborador (alias `e`). Ate a 361 era sempre verdadeira ('1 = 1'); desde a Etapa 362 (RN-362.05, B1797)
- * e "nenhuma devolucao da entrega" (`devolucoes_epi_almoxarifado`, append-only) — o alerta de troca deixa de mostrar a devolvida.
+ * B1788 — a entrega ainda esta com o colaborador (alias `e`). Desde a Etapa 362 (RN-362.05, B1797) e "nenhuma devolucao da entrega"; desde a
+ * Etapa 377 (RN-377.12, B1867), "falta voltar alguma peca" — a devolvida em parte continua com ele, e a devolucao desfeita nao conta.
  */
-const AINDA_COM_O_COLABORADOR_SQL = 'NOT EXISTS (SELECT 1 FROM devolucoes_epi_almoxarifado dv WHERE dv.entrega_id = e.id)';
+const AINDA_COM_O_COLABORADOR_SQL = `(e.quantidade > ${devolvidoSql()} + 0.000001)`;
 
 /** O instante gravado (ISO com `Z`, ou `AAAA-MM-DD HH:MM:SS` UTC do SQLite) como Date; ilegivel -> null. */
 function lerInstante(valor) {
@@ -50,13 +56,14 @@ function diasEntre(hoje, dia) {
 /**
  * RN-361.05 — as trocas de EPI vencidas ou nos proximos `dias` (a janela da central). `hoje` injetavel (teste). Linha: entrega_id, numero,
  * colaborador_id, colaborador_nome, matricula, material_id, material_codigo, material_nome, criado_em, dias_uso, data_troca,
- * dias_restantes. Mais antiga primeiro.
+ * dias_restantes, quantidade_com_colaborador (Etapa 377: o que falta voltar). Mais antiga primeiro.
  */
 async function listarTrocasDeEpi(db, { dias, hoje = diaLocal.hojeLocalISO() } = {}) {
   const janela = Number.isFinite(Number(dias)) && Number(dias) >= 0 ? Math.floor(Number(dias)) : 7;
   const limite = diaLocal.somarDiasISO(hoje, janela);
   const candidatas = await dbAll(db, `SELECT e.id AS entrega_id, e.numero, e.colaborador_id, e.colaborador_nome, e.matricula,
-      e.material_id, e.material_codigo, e.material_nome, e.criado_em, e.dias_uso
+      e.material_id, e.material_codigo, e.material_nome, e.criado_em, e.dias_uso,
+      ROUND(e.quantidade - ${devolvidoSql()}, 6) AS quantidade_com_colaborador
     FROM entregas_epi_almoxarifado e
     JOIN colaboradores c ON c.id = e.colaborador_id AND LOWER(TRIM(COALESCE(c.status, ''))) = 'ativo'
     WHERE e.dias_uso IS NOT NULL
@@ -73,4 +80,4 @@ async function listarTrocasDeEpi(db, { dias, hoje = diaLocal.hojeLocalISO() } = 
     .sort((a, b) => (a.data_troca < b.data_troca ? -1 : a.data_troca > b.data_troca ? 1 : a.entrega_id - b.entrega_id));
 }
 
-module.exports = { AINDA_COM_O_COLABORADOR_SQL, diasDoCadastro: diasValidos, dataDeTroca, diasEntre, listarTrocasDeEpi };
+module.exports = { AINDA_COM_O_COLABORADOR_SQL, devolvidoSql, DEVOLVIDO_EM_SQL, diasDoCadastro: diasValidos, dataDeTroca, diasEntre, listarTrocasDeEpi };

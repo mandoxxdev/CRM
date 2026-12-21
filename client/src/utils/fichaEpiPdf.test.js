@@ -76,6 +76,7 @@ test('a linha da entrega: data no dia de Brasilia (22h30 de 22/10 nao vira 23/10
     trocaTexto: null,
     // Etapa 362 (RN-362.04): +2 campos da devolucao — mudanca de contrato intencional. ENTREGA nao devolvida -> null.
     devolvidoEm: null,
+    devolvidoEmParte: null,
     devolvidoTexto: null,
   });
 });
@@ -661,5 +662,31 @@ describe('Etapa 362 — a devolucao do EPI na ficha', () => {
       expect([k, conferirRodape()]).toEqual([k, []]);
       expect(textos().filter((s) => s === 'Devolvido em: 24/11/2026')).toHaveLength(3);
     }
+  });
+});
+
+/** Etapa 377 (RN-377.12) — a devolucao em partes na ficha e no PDF: quanto voltou e cada volta; a desfeita nao conta. */
+describe('Etapa 377 — devolucao em partes na ficha', () => {
+  const dev = (id, quantidade, dia, extra = {}) => ({ id, numero: `DEVEPI-${id}`, quantidade, devolvido_em: `${dia}T15:00:00.000Z`, desfeita_em: null, ...extra });
+  const EM_PARTE = { ...ENTREGA, quantidade: 5, dias_uso: 30, data_troca: '2026-11-22', quantidade_devolvida: 2, devolvido_em: '2026-12-02T15:00:00.000Z',
+    devolucoes: [dev(1, 2, '2026-12-01', { desfeita_em: '2026-12-01T16:00:00.000Z' }), dev(2, 2, '2026-12-02')] };
+  const linha = (e) => montarFichaEpi({ colaborador: COLABORADOR, entregas: [e], geradoEm: '2026-12-10T12:00:00Z' }).linhas[0];
+
+  test('[RN-377.12] em parte: a frase com a conta, a desfeita fora, e a troca passada continua vencida', () => {
+    expect(linha(EM_PARTE)).toMatchObject({ devolvidoEm: null, devolvidoEmParte: '2 de 5 em 02/12/2026',
+      devolvidoTexto: 'Devolvido: 2 de 5 (2 em 02/12/2026)', trocaVencida: true });
+  });
+
+  test('[RN-377.12] tudo, em duas vezes: as duas datas, e a troca nao sai vencida', () => {
+    expect(linha({ ...EM_PARTE, quantidade_devolvida: 5, devolucoes: [dev(2, 2, '2026-12-02'), dev(3, 3, '2026-12-04')], devolvido_em: '2026-12-04T15:00:00.000Z' }))
+      .toMatchObject({ devolvidoEm: '04/12/2026', devolvidoTexto: 'Devolvido: 5 de 5 (2 em 02/12/2026, 3 em 04/12/2026)', trocaVencida: false });
+  });
+
+  test('[RN-377.12] o PDF quebra a frase comprida dentro da folha', async () => {
+    const muitas = Array.from({ length: 40 }, (_, i) => dev(i, 1, '2026-12-02'));
+    await gerarFichaEpiPdf({ colaborador: COLABORADOR, entregas: [{ ...EM_PARTE, quantidade: 50, quantidade_devolvida: 40, devolucoes: muitas }] }, { carregarImagem: async () => null });
+    const t = mockChamadas.filter(([n]) => n === 'text').map(([, s]) => s);
+    expect(t.some((s) => s.startsWith('Devolvido: 40 de 50'))).toBe(true);
+    expect(textosForaDaFolha()).toEqual([]);
   });
 });

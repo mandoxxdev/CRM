@@ -25,7 +25,8 @@ const { gerarNumeroDocumento } = require('./numeroDoc');
 const { materialPhotoUrl } = require('./materialPhoto');
 const { registrarAuditoriaDoAto } = require('./audit');
 const evidencia = require('./evidenciaAssinaturaService');
-const { DEVOLUCAO_VIVA_SQL } = require('./devolucaoViva');
+const { DEVOLUCAO_VIVA_SQL, estornoConcluidoSql } = require('./devolucaoViva');
+const { livreDeCaixaSql } = require('./caixaSql');
 const diaLocal = require('../diaLocal');
 // Etapa 361 (B1785): a data de troca do EPI — a regra mora num lugar so.
 const epiTroca = require('./epiTroca');
@@ -42,7 +43,8 @@ const MOTIVOS = ['PRIMEIRA_ENTREGA', 'TROCA', 'PERDA', 'DANO'];
 // Fase 5: `depoisDaGravacao` roda depois do COMMIT (o teste do M3 a usa para provar que o PNG nao e apagado dali em diante).
 // Etapa 362: `antesDaGravacaoDaDevolucao` roda dentro da trava, depois das duas pernas e antes do INSERT da devolucao (os testes de corrida
 // e da compensacao o usam: o gancho so sinaliza e segura; o gesto concorrente e disparado do contexto do teste).
-const ganchos = { antesDaGravacao: null, depoisDaGravacao: null, antesDaGravacaoDaDevolucao: null };
+// Etapa 377: `entreOsEstornosDoDesfazer` e `antesDaGravacaoDoDesfazer`, idem, no desfazer da devolucao.
+const ganchos = { antesDaGravacao: null, depoisDaGravacao: null, antesDaGravacaoDaDevolucao: null, entreOsEstornosDoDesfazer: null, antesDaGravacaoDoDesfazer: null };
 
 const erro = (msg, status = 400) => Object.assign(new Error(msg), { status });
 
@@ -390,56 +392,93 @@ INSERT INTO evidencias_assinatura_almoxarifado (contexto_id, registro_sha256, ${
 }
 
 /**
- * Etapa 362 (RN-362.02 a .09; B1790 a B1795) — a devolucao de EPI: a entrega INTEIRA volta para a QUARENTENA.
+ * Etapa 362 (RN-362.02 a .09; B1790 a B1795) — a devolucao de EPI: a entrega volta para a QUARENTENA, inteira ou em parte (Etapa 377,
+ * RN-377.09 a .11, B1866). `dados.quantidade` ausente = tudo o que falta voltar; `dados.devolvido_antes` = quanto a tela dizia que ja tinha
+ * voltado — se mudou, 409 (dois cliques juntos numa devolucao em parte registrariam duas).
  *
  * A ORDEM, toda dentro de UMA `naTravaDoMaterial` (o molde da devolucao comum para a Quarentena, Etapa 97 — entre as pernas, uma separacao
  * levaria o que a entrada acabou de creditar):
- *   1. relida dentro da secao: a entrega ja devolvida -> 409 (nada se move; a segunda devolucao concorrente espera a trava e cai aqui);
- *   2. ENTRADA_DEVOLUCAO + BLOQUEIO da quantidade da entrega, `referencia` = o numero `DEVEPI-…` (reservado no motor, `daDevolucaoEpi`) —
+ *   1. relido dentro da secao quanto ja voltou: a entrega ja devolvida, ou menos por voltar do que o pedido -> 409 (nada se move; a segunda
+ *      devolucao concorrente espera a trava e cai aqui);
+ *   2. ENTRADA_DEVOLUCAO + BLOQUEIO da quantidade devolvida, `referencia` = o numero `DEVEPI-…` (reservado no motor, `daDevolucaoEpi`) —
  *      e por ela que o estorno recusa as pernas (B1794), sem depender da linha de baixo;
- *   3. a linha append-only por `INSERT … WHERE NOT EXISTS` (e o UNIQUE de `entrega_id`) — sem linha, ou com erro, a compensacao estorna as
+ *   3. a linha append-only por `INSERT … WHERE ja devolvido + esta <= entregue` — sem linha, ou com erro, a compensacao estorna as
  *      pernas que entraram (BLOQUEIO primeiro), AINDA dentro da secao: quem desfaz subtraindo o que acabou de creditar desfaz sob a trava.
  * O motor e o estorno chamados daqui pegam `naTravaDoMaterial` e passam direto (o mesmo contexto); nenhum recalculo de requisicao
  * (`comLockDosMateriais`) roda sem requisicao.
  */
+/** O dia de Brasilia de um instante gravado, em dd/mm/aaaa. */
+const diaBr = (instante) => dataBr(diaLocal.hojeLocalISO(new Date(instante)));
+
+/** Etapa 377 (RN-377.10): a quantidade pedida — ausente = null (tudo o que falta); outra coisa que nao inteiro positivo -> 400. */
+function quantidadeDaDevolucao(dados) {
+  const q = dados ? dados.quantidade : undefined;
+  if (q === undefined) return null;
+  const n = typeof q === 'number' ? q : (typeof q === 'string' && q.trim() !== '' ? Number(q) : NaN);
+  if (!Number.isInteger(n) || n <= 0) throw erro('A quantidade devolvida deve ser um número inteiro maior que zero');
+  return n;
+}
+
+/** O material da devolucao (e do desfazer dela). A entrega nunca tem serie/lote (I3 da 178); ligado DEPOIS, pediria serie/lote na entrada (B1161). */
+async function materialDaDevolucao(db, materialId) {
+  const material = await dbGet(db, 'SELECT id, codigo, controle_serie, controle_lote FROM materiais_almoxarifado WHERE id = ?', [materialId]);
+  if (!material) throw erro(`Material #${materialId} não encontrado`);
+  if (Number(material.controle_serie) === 1 || Number(material.controle_lote) === 1) {
+    throw erro(`EPI ${material.codigo} com controle de série/lote não é suportado nesta etapa`);
+  }
+  return material;
+}
+
+/** As duas pernas da devolucao no livro. O desfazer que falha no meio as refaz por aqui: a mesma referencia, os mesmos textos. */
+const pernaDeEntrada = (db, user, comum) => stockService.registrarMovimentacao(db, user, {
+  ...comum, tipo: 'ENTRADA_DEVOLUCAO', motivo: 'Devolução de EPI',
+  // Etapa 181: so o numero da entrega — o historico e de qualquer usuario do modulo, quem recebeu e da ficha (`entregar_epi`).
+  justificativa: `Devolução de EPI ${comum.documento_vinculado}`,
+}, { daDevolucaoEpi: true });
+const pernaDeBloqueio = (db, user, comum) => stockService.registrarMovimentacao(db, user, {
+  ...comum, tipo: 'BLOQUEIO', motivo: 'Devolução de EPI para quarentena',
+  justificativa: 'EPI devolvido em quarentena para inspeção',
+}, { daDevolucaoEpi: true });
+
 async function registrarDevolucao(db, user, entregaId, dados = {}) {
   const id = Number(entregaId);
   const naoEncontrada = () => erro(`Entrega de EPI #${entregaId} não encontrada`, 404);
   if (!Number.isInteger(id) || id <= 0) throw naoEncontrada();
   const observacao = evidencia.textoLimpo(dados && dados.observacao);
   if (observacao !== null && observacao.length > 500) throw erro('Observação deve ter no máximo 500 caracteres');
+  const pedida = quantidadeDaDevolucao(dados);
   const entrega = await dbGet(db, 'SELECT * FROM entregas_epi_almoxarifado WHERE id = ?', [id]);
   if (!entrega) throw naoEncontrada();
-  const material = await dbGet(db, 'SELECT id, codigo, controle_serie, controle_lote FROM materiais_almoxarifado WHERE id = ?',
-    [entrega.material_id]);
-  if (!material) throw erro(`Material #${entrega.material_id} não encontrado`);
-  // A entrega nunca tem serie/lote (recusado na entrega, I3 da 178); o material ligado DEPOIS pediria serie/lote na entrada — fora (B1161).
-  if (Number(material.controle_serie) === 1 || Number(material.controle_lote) === 1) {
-    throw erro(`EPI ${material.codigo} com controle de série/lote não é suportado nesta etapa`);
-  }
+  await materialDaDevolucao(db, entrega.material_id);
 
   const numero = gerarNumeroDocumento('DEVEPI');
   const autorNome = evidencia.textoLimpo(user && (user.nome || user.email));
-  const quantidade = Q.qtd(Number(entrega.quantidade));
+  const entregue = Q.qtd(Number(entrega.quantidade));
+  if (pedida !== null && pedida > entregue) throw erro(`A entrega ${entrega.numero} foi de ${entregue}: não dá para devolver ${pedida}`);
+  let quantidade = null;
   let gravada = null;
 
   await trava.naTravaDoMaterial(entrega.material_id, async () => {
-    const ja = await dbGet(db, 'SELECT devolvido_em FROM devolucoes_epi_almoxarifado WHERE entrega_id = ?', [id]);
-    if (ja) throw erro(`A entrega ${entrega.numero} já foi devolvida em ${dataBr(diaLocal.hojeLocalISO(new Date(ja.devolvido_em)))}`, 409);
+    const ja = await dbGet(db, `SELECT ${epiTroca.devolvidoSql()} AS quanto, ${epiTroca.DEVOLVIDO_EM_SQL} AS quando
+      FROM entregas_epi_almoxarifado e WHERE e.id = ?`, [id]);
+    const devolvido = Q.qtd(Number(ja.quanto));
+    const falta = Q.qtd(entregue - devolvido);
+    if (falta <= 0) throw erro(`A entrega ${entrega.numero} já foi devolvida em ${diaBr(ja.quando)}`, 409);
+    const antes = dados && dados.devolvido_antes;
+    if (antes !== undefined && antes !== null && Q.qtd(Number(antes)) !== devolvido) {
+      throw erro(`A entrega ${entrega.numero} mudou: já voltaram ${devolvido}. Confira a ficha antes de devolver de novo`, 409);
+    }
+    if (pedida !== null && pedida > falta) {
+      throw erro(`A entrega ${entrega.numero} foi de ${entregue} e já voltaram ${devolvido}: dá para devolver no máximo ${falta}`, 409);
+    }
+    quantidade = pedida === null ? falta : pedida;
 
     const comum = { material_id: entrega.material_id, quantidade, referencia: numero, documento_vinculado: entrega.numero };
-    const entrada = await stockService.registrarMovimentacao(db, user, {
-      ...comum, tipo: 'ENTRADA_DEVOLUCAO', motivo: 'Devolução de EPI',
-      // Etapa 181: so o numero da entrega — o historico e de qualquer usuario do modulo, quem recebeu e da ficha (`entregar_epi`).
-      justificativa: `Devolução de EPI ${entrega.numero}`,
-    }, { daDevolucaoEpi: true });
+    const entrada = await pernaDeEntrada(db, user, comum);
     let bloqueio = null;
     const devolvidoEm = new Date().toISOString();
     try {
-      bloqueio = await stockService.registrarMovimentacao(db, user, {
-        ...comum, tipo: 'BLOQUEIO', motivo: 'Devolução de EPI para quarentena',
-        justificativa: 'EPI devolvido em quarentena para inspeção',
-      }, { daDevolucaoEpi: true });
+      bloqueio = await pernaDeBloqueio(db, user, comum);
       if (typeof ganchos.antesDaGravacaoDaDevolucao === 'function') {
         await ganchos.antesDaGravacaoDaDevolucao({ entregaId: id, numero, movimentacaoEntradaId: entrada.id, movimentacaoBloqueioId: bloqueio.id });
       }
@@ -451,7 +490,7 @@ async function registrarDevolucao(db, user, entregaId, dados = {}) {
       const cols = Object.keys(linha);
       const r = await dbRun(db, `INSERT INTO devolucoes_epi_almoxarifado (${cols.join(', ')})
         SELECT ${cols.map(() => '?').join(', ')}
-        WHERE NOT EXISTS (SELECT 1 FROM devolucoes_epi_almoxarifado WHERE entrega_id = ?)`, [...cols.map((c) => linha[c]), id]);
+        WHERE ${epiTroca.devolvidoSql('?')} + ? <= ? + 0.000001`, [...cols.map((c) => linha[c]), id, quantidade, entregue]);
       if (!r.changes) throw erro(`A entrega ${entrega.numero} foi devolvida enquanto esta devolução era gravada`, 409);
       gravada = { id: r.lastID, ...linha };
     } catch (e) {
@@ -497,6 +536,100 @@ async function registrarDevolucao(db, user, entregaId, dados = {}) {
   };
 }
 
+/**
+ * Etapa 377 (RN-377.13 a .16; B1868 a B1870) — desfazer uma devolucao registrada por engano: o EPI sai da Quarentena e do estoque e volta a
+ * constar com o colaborador. A devolucao fica gravada; o desfazer e outra linha (motivo, quem e quando), numa tabela so de inclusao.
+ *
+ * Toda dentro de UMA `naTravaDoMaterial` (entre um estorno e o outro a peca esta livre — sem a trava, uma saida a levaria):
+ *   1. relida na secao: ja desfeita -> 409; houve desbloqueio do EPI depois da devolucao -> 409. O material e fungivel e o bloqueado e um total
+ *      do material: com outro bloqueio de pe, a conta fecharia e o desfazer tiraria do estoque a peca errada. O caminho e estornar o
+ *      desbloqueio em Movimentacoes. A liberacao por nao conformidade nao conta (ela so solta o que a inspecao reprovou);
+ *   2. estorna o BLOQUEIO e depois a ENTRADA (nessa ordem: bloqueada, a entrada nao teria livre para sair), as vivas da referencia DEVEPI-;
+ *   3. grava a linha. Falhou em 2 ou 3 -> refaz as pernas ja estornadas (ENTRADA, BLOQUEIO), ainda na secao. Por isso as pernas se acham pela
+ *      referencia, nao pelos ids da linha da devolucao: as refeitas tem outros ids.
+ */
+async function desfazerDevolucao(db, user, devolucaoId, dados = {}) {
+  const id = Number(devolucaoId);
+  const motivo = typeof (dados && dados.motivo) === 'string' ? evidencia.textoLimpo(dados.motivo) : null;
+  if (!motivo) throw erro('Informe o motivo para desfazer a devolução');
+  if (motivo.length > 500) throw erro('O motivo deve ter no máximo 500 caracteres');
+  const dev = Number.isInteger(id) && id > 0
+    ? await dbGet(db, 'SELECT * FROM devolucoes_epi_almoxarifado WHERE id = ?', [id]) : null;
+  if (!dev) throw erro(`Devolução de EPI #${devolucaoId} não encontrada`, 404);
+  const material = await materialDaDevolucao(db, dev.material_id);
+  const autorNome = evidencia.textoLimpo(user && (user.nome || user.email));
+  const quantidade = Q.qtd(Number(dev.quantidade));
+  let gravado = null;
+
+  await trava.naTravaDoMaterial(dev.material_id, async () => {
+    const ja = await dbGet(db, 'SELECT desfeito_em FROM desfazimentos_devolucao_epi_almoxarifado WHERE devolucao_id = ?', [id]);
+    if (ja) throw erro(`A devolução ${dev.numero} já foi desfeita em ${diaBr(ja.desfeito_em)}`, 409);
+
+    const pernas = await dbAll(db, `SELECT id, tipo FROM movimentacoes_almoxarifado WHERE referencia = ? AND material_id = ?
+      AND tipo IN ('ENTRADA_DEVOLUCAO', 'BLOQUEIO') AND COALESCE(cancelado, 0) = 0`, [dev.numero, dev.material_id]);
+    const entrada = pernas.find((p) => p.tipo === 'ENTRADA_DEVOLUCAO');
+    const bloqueio = pernas.find((p) => p.tipo === 'BLOQUEIO');
+    const naoDa = (porque) => erro(`Não dá para desfazer a devolução ${dev.numero}: ${porque}`, 409);
+    if (!entrada || !bloqueio) throw naoDa('os lançamentos dela no estoque não foram encontrados. Avise o administrador do sistema');
+    const solto = await dbGet(db, `SELECT 1 AS v FROM movimentacoes_almoxarifado mv WHERE mv.material_id = ? AND mv.tipo = 'DESBLOQUEIO'
+      AND mv.id > ? AND COALESCE(mv.motivo, '') <> ? AND NOT ${estornoConcluidoSql('mv')} LIMIT 1`,
+    [dev.material_id, dev.movimentacao_bloqueio_id, stockService.MOTIVO_LIBERACAO_NC]);
+    if (solto) {
+      throw naoDa(`o EPI ${material.codigo} teve desbloqueio depois dela e a peça pode já ter sido usada. `
+        + 'Se o desbloqueio foi engano, estorne-o em Movimentações e tente de novo');
+    }
+    // Com a caixa de separacao ou um ajuste por cima, o livre pode estar negativo: a entrada nao sairia e o bloqueio nao caberia de volta.
+    const livre = await dbGet(db, `SELECT ${livreDeCaixaSql()} AS n FROM materiais_almoxarifado WHERE id = ?`, [dev.material_id]);
+    if (Q.qtd(Number(livre && livre.n) || 0) < 0) {
+      throw naoDa(`o estoque do EPI ${material.codigo} não cobre mais as ${quantidade} peças devolvidas. Confira o saldo em Movimentações`);
+    }
+
+    const opcoes = { desfazDevolucaoEpi: true };
+    const porque = `Devolução de EPI ${dev.numero} desfeita: ${motivo}`;
+    let bloqueioFora = false; let entradaFora = false;
+    try {
+      await stockService.cancelarMovimentacao(db, user, bloqueio.id, porque, opcoes);
+      bloqueioFora = true;
+      if (typeof ganchos.entreOsEstornosDoDesfazer === 'function') await ganchos.entreOsEstornosDoDesfazer({ devolucaoId: id });
+      await stockService.cancelarMovimentacao(db, user, entrada.id, porque, opcoes);
+      entradaFora = true;
+      if (typeof ganchos.antesDaGravacaoDoDesfazer === 'function') await ganchos.antesDaGravacaoDoDesfazer({ devolucaoId: id });
+      const linha = {
+        devolucao_id: id, devolucao_numero: dev.numero, entrega_id: dev.entrega_id, quantidade, motivo,
+        desfeito_por: user && user.id != null ? Number(user.id) : null, desfeito_por_nome: autorNome, desfeito_em: new Date().toISOString(),
+      };
+      const cols = Object.keys(linha);
+      const r = await dbRun(db, `INSERT INTO desfazimentos_devolucao_epi_almoxarifado (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
+        cols.map((c) => linha[c]));
+      gravado = { id: r.lastID, ...linha };
+    } catch (e) {
+      if (!bloqueioFora) throw e; // nada saiu do lugar: a recusa do motor vale como veio (material inativo)
+      const comum = { material_id: dev.material_id, quantidade, referencia: dev.numero, documento_vinculado: dev.entrega_numero };
+      try {
+        if (entradaFora) await pernaDeEntrada(db, user, comum);
+        await pernaDeBloqueio(db, user, comum);
+      } catch (eComp) {
+        console.error(`[almoxarifado-epi] COMPENSACAO DO DESFAZER FALHOU: ${dev.numero} — confira as movimentacoes com essa referencia. Erro: ${eComp.message}`);
+        throw erro(`Não foi possível desfazer a devolução ${dev.numero} e o estoque NÃO pôde voltar ao que era. Avise o administrador antes de `
+          + `tentar de novo. (${e.message}; ${eComp.message})`, 500);
+      }
+      throw erro('Não foi possível desfazer a devolução de EPI: nada mudou, a devolução continua valendo e o EPI continua na Quarentena. '
+        + `Pode tentar de novo. (${e.message})`, 500);
+    }
+  });
+
+  await registrarAuditoriaDoAto(db, {
+    entidade: 'entrega_epi',
+    entidade_id: dev.entrega_id,
+    acao: 'DESFAZER_DEVOLUCAO_EPI',
+    usuario_id: user && user.id,
+    usuario_nome: autorNome,
+    justificativa: motivo,
+    dados_novos: { numero: dev.numero, entrega_numero: dev.entrega_numero, quantidade },
+  });
+  return gravado;
+}
+
 const COLUNAS_LISTA = `e.id, e.numero, e.criado_em, e.colaborador_id, e.colaborador_nome, e.matricula, e.material_id,
   e.material_codigo, e.material_nome, e.ca_numero, e.ca_validade, e.quantidade, e.tamanho, e.motivo, e.entregue_por_nome`;
 
@@ -524,12 +657,14 @@ function filtroDasEntregas(filtros = {}) {
   return { where, params };
 }
 
+const COLUNAS_DEVOLVIDO = `${epiTroca.devolvidoSql()} AS quantidade_devolvida, ${epiTroca.DEVOLVIDO_EM_SQL} AS devolvido_em`;
+
 /** GET /epi/entregas — filtros opcionais (`filtroDasEntregas`). Mais recentes primeiro. */
 async function listarEntregas(db, filtros = {}) {
   const { where, params } = filtroDasEntregas(filtros);
   // Etapa 363 (RN-363.01, B1798): o instante da devolucao so aqui — COLUNAS_LISTA e da ficha tambem, que ja faz o LEFT JOIN dela.
-  return dbAll(db, `SELECT ${COLUNAS_LISTA}, dv.devolvido_em FROM entregas_epi_almoxarifado e
-    LEFT JOIN devolucoes_epi_almoxarifado dv ON dv.entrega_id = e.id
+  // Etapa 377 (RN-377.12): quanto voltou e a data da ultima volta por subconsulta — com varias devolucoes, o JOIN repetiria a entrega.
+  return dbAll(db, `SELECT ${COLUNAS_LISTA}, ${COLUNAS_DEVOLVIDO} FROM entregas_epi_almoxarifado e
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
     ORDER BY e.criado_em DESC, e.id DESC`, params);
 }
@@ -543,11 +678,15 @@ async function fichaDoColaborador(db, colaboradorId) {
   const naoEncontrado = () => erro(`Colaborador #${colaboradorId} não encontrado`, 404);
   if (!Number.isInteger(id) || id <= 0) throw naoEncontrado();
   const entregas = await dbAll(db, `SELECT ${COLUNAS_LISTA}, v.arquivo, v.registro_sha256, v.cpf AS cpf_snapshot, e.setor AS setor_snapshot,
-    v.confirmado_por_matricula, v.user_agent, e.dias_uso, dv.devolvido_em
+    v.confirmado_por_matricula, v.user_agent, e.dias_uso, ${COLUNAS_DEVOLVIDO}
     FROM entregas_epi_almoxarifado e
     LEFT JOIN evidencias_assinatura_almoxarifado v ON v.contexto = ? AND v.contexto_id = e.id
-    LEFT JOIN devolucoes_epi_almoxarifado dv ON dv.entrega_id = e.id
     WHERE e.colaborador_id = ? ORDER BY e.criado_em DESC, e.id DESC`, [CONTEXTO, id]);
+  // Etapa 377 (RN-377.09, RN-377.14): cada devolucao da entrega, a desfeita com o motivo — a ficha mostra as duas coisas.
+  const devolucoes = await dbAll(db, `SELECT dv.id, dv.entrega_id, dv.numero, dv.quantidade, dv.devolvido_em, dv.devolvido_por_nome,
+      x.desfeito_em AS desfeita_em, x.desfeito_por_nome AS desfeita_por_nome, x.motivo AS desfeita_motivo
+    FROM devolucoes_epi_almoxarifado dv LEFT JOIN desfazimentos_devolucao_epi_almoxarifado x ON x.devolucao_id = dv.id
+    WHERE dv.entrega_id IN (SELECT id FROM entregas_epi_almoxarifado WHERE colaborador_id = ?) ORDER BY dv.id`, [id]);
   const cadastro = await dbGet(db, 'SELECT id, nome, matricula, setor, cpf FROM colaboradores WHERE id = ?', [id]);
   if (!cadastro && entregas.length === 0) throw naoEncontrado();
   const snap = entregas[0];
@@ -567,8 +706,10 @@ async function fichaDoColaborador(db, colaboradorId) {
       // Etapa 361 (RN-361.04): os dias gravados na entrega e a data de troca (dia de Brasilia da entrega + dias); sem dias, os dois null.
       dias_uso: linha.dias_uso == null ? null : Number(linha.dias_uso),
       data_troca: epiTroca.dataDeTroca(linha.criado_em, linha.dias_uso),
-      // Etapa 362 (RN-362.04, B1796): o instante da devolucao (a tabela propria, append-only); nao devolvida -> null.
+      // Etapa 362 (RN-362.04, B1796): o instante da ultima devolucao que vale; nenhuma -> null. Etapa 377: so `quantidade_devolvida` igual a
+      // `quantidade` quer dizer que voltou tudo.
       devolvido_em: linha.devolvido_em ?? null,
+      devolucoes: devolucoes.filter((d) => d.entrega_id === linha.id).map(({ entrega_id: _e, ...d }) => d),
     })),
   };
 }
@@ -643,5 +784,5 @@ async function listarColaboradoresAtivos(db) {
 
 module.exports = {
   CONTEXTO, MOTIVOS, ganchos, ehEpiSql, camposDoRegistro,
-  registrarEntrega, registrarDevolucao, listarEntregas, filtroDasEntregas, fichaDoColaborador, verificarEntrega, verificarCadeia, listarColaboradoresAtivos,
+  registrarEntrega, registrarDevolucao, desfazerDevolucao, listarEntregas, filtroDasEntregas, fichaDoColaborador, verificarEntrega, verificarCadeia, listarColaboradoresAtivos,
 };

@@ -2302,11 +2302,19 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
       }
     });
 
-  // POST /epi/entregas/:id/devolucao — Etapa 362 (RN-362.01 a .09, B1790): a entrega inteira volta para a Quarentena. A mesma acao da
+  // POST /epi/entregas/:id/devolucao — Etapa 362 (RN-362.01 a .09, B1790): a entrega volta para a Quarentena, inteira ou em parte
+  // (`quantidade`, Etapa 377, RN-377.09). A mesma acao da
   // entrega (`entregar_epi` = ADMINISTRADOR, ALMOXARIFE — hoje os mesmos perfis de `movimentar`); o botao mora na ficha, que e so dela.
   app.post('/api/almoxarifado/epi/entregas/:id/devolucao', auth, requirePermission('entregar_epi'), async (req, res) => {
     try {
       res.status(201).json(await epiService.registrarDevolucao(db, req.user, req.params.id, req.body || {}));
+    } catch (e) { handleError(res, e); }
+  });
+
+  // POST /epi/devolucoes/:id/desfazer — Etapa 377 (RN-377.13 a .16, B1868): a devolucao registrada por engano; so o administrador, com motivo.
+  app.post('/api/almoxarifado/epi/devolucoes/:id/desfazer', auth, requirePermission('desfazer_devolucao_epi'), async (req, res) => {
+    try {
+      res.json(await epiService.desfazerDevolucao(db, req.user, req.params.id, req.body || {}));
     } catch (e) { handleError(res, e); }
   });
 

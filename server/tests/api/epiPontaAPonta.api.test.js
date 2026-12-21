@@ -80,7 +80,8 @@ const binario = (res, cb) => { const partes = []; res.on('data', (c) => partes.p
 
 const ADMIN = { id: 1, nome: 'Admin Teste', role: 'admin', is_superadmin: 1, email: 'admin@test.com' };
 const CHAVES_LISTA = ['ca_numero', 'ca_validade', 'colaborador_id', 'colaborador_nome', 'criado_em', 'entregue_por_nome', 'id',
-  'material_codigo', 'material_id', 'material_nome', 'matricula', 'motivo', 'numero', 'quantidade', 'tamanho', 'devolvido_em'].sort(); // Etapa 363 (RN-363.01): +devolvido_em na lista
+  'material_codigo', 'material_id', 'material_nome', 'matricula', 'motivo', 'numero', 'quantidade', 'tamanho', 'devolvido_em',
+  'quantidade_devolvida'].sort(); // Etapa 377 (RN-377.09): +quantidade_devolvida; Etapa 363 (RN-363.01): +devolvido_em
 const ESTORNO_EPI = 'Saída de entrega de EPI não pode ser estornada pelo livro — a ficha do colaborador continuaria dizendo que recebeu';
 
 (async () => {
@@ -198,7 +199,7 @@ const ESTORNO_EPI = 'Saída de entrega de EPI não pode ser estornada pelo livro
     assert.ok(!JSON.stringify(fichaAtiva).includes('123.456.789'), 'CPF completo vazou na ficha');
     assert.strictEqual(fichaAtiva.entregas.length, 1);
     const e = fichaAtiva.entregas[0];
-    assert.deepStrictEqual(Object.keys(e).sort(), [...CHAVES_LISTA, 'arquivo_url', 'registro_sha256', 'confirmado_por_matricula', 'user_agent', 'dias_uso', 'data_troca'].sort()); // Etapa 363: devolvido_em agora vem de CHAVES_LISTA. Etapa 183: +2 chaves (RN-183.01); Etapa 361: +2 (RN-361.04); Etapa 362: +1 (RN-362.04)
+    assert.deepStrictEqual(Object.keys(e).sort(), [...CHAVES_LISTA, 'arquivo_url', 'registro_sha256', 'confirmado_por_matricula', 'user_agent', 'dias_uso', 'data_troca', 'devolucoes'].sort()); // Etapa 363: devolvido_em agora vem de CHAVES_LISTA. Etapa 183: +2 chaves (RN-183.01); Etapa 361: +2 (RN-361.04); Etapa 362: +1 (RN-362.04)
     assert.strictEqual(e.registro_sha256, entrega.evidencia.registro_sha256);
     assert.match(e.arquivo_url, /^\/api\/uploads\/almoxarifado\/assinatura-epi-[^/?]+\.png\?exp=\d+&sig=[0-9a-f]+$/);
   });

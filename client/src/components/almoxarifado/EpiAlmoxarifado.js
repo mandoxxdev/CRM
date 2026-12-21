@@ -11,7 +11,8 @@ import {
   MOTIVOS_EPI, rotuloMotivo, ehEpi, avisoDoCa, erroDaQuantidade, montarFormDataEntrega, codigoVerificacao, seloVerificacao,
   novaChaveIdempotencia, erroDaConfirmacao, mensagemErroEntrega, resumoCadeia,
 } from '../../utils/epiEntrega';
-import { gerarFichaEpiPdf, montarFichaEpi } from '../../utils/fichaEpiPdf';
+import { gerarFichaEpiPdf, montarFichaEpi, devolucaoDaEntrega } from '../../utils/fichaEpiPdf';
+import { DevolverEpiModal, DesfazerDevolucaoEpiModal } from './DevolucaoEpiModais';
 import './Almoxarifado.css';
 
 /**
@@ -53,6 +54,7 @@ const resumirAparelho = (s) => { const t = String(s ?? ''); return t.length > 40
 const EpiAlmoxarifado = () => {
   const { pode, bloquearSeNaoPode } = useAlmoxPermissoes();
   const podeEntregar = pode('entregar_epi');
+  const podeDesfazer = pode('desfazer_devolucao_epi'); // Etapa 377 (RN-377.13): so o administrador
   // Fase 5 (M2): a chave da tentativa de envio. Vale ate a entrega sair ou o servidor responder; se a rede cair sem resposta, o
   // proximo toque reusa a MESMA chave (o servidor devolve a entrega ja gravada). Mexer no formulario ou na assinatura troca.
   const chaveRef = useRef(null);
@@ -259,24 +261,40 @@ const EpiAlmoxarifado = () => {
     }
   };
 
-  // Etapa 362 (RN-362.11, B1790): a devolucao da entrega inteira — o EPI volta ao estoque BLOQUEADO (Quarentena). Confirma antes; a resposta
-  // do servidor (409 ja devolvida, 403, 500 da compensacao) aparece literal. Depois rele a ficha: a coluna vira "Devolvido em".
-  const [devolvendo, setDevolvendo] = useState(null);
-  const devolver = async (entrega, evento) => {
-    if (!bloquearSeNaoPode('entregar_epi', evento)) return;
-    if (!window.confirm(`Registrar a devolução da entrega ${entrega.numero}? O EPI volta ao estoque bloqueado, na Quarentena, para inspeção.`)) return;
-    setDevolvendo(entrega.id);
+  // Etapa 362 (RN-362.11, B1790): a devolucao — o EPI volta ao estoque BLOQUEADO (Quarentena). Etapa 377 (RN-377.09, B1866): a janela pergunta
+  // quantas pecas voltaram (sugere o que falta) e manda o que a ficha mostrava (`devolvido_antes`). A resposta do servidor (409, 403, 500 da
+  // compensacao) aparece literal. Depois rele a ficha.
+  const [devolvendo, setDevolvendo] = useState(null); // a entrega da janela aberta
+  const [desfazendo, setDesfazendo] = useState(null); // { entrega, devolucao }
+  const [gravandoDevolucao, setGravandoDevolucao] = useState(false);
+  const gravarDevolucao = async (chamar, sucesso, falha) => {
+    setGravandoDevolucao(true);
     try {
-      const res = await api.post(`/almoxarifado/epi/entregas/${entrega.id}/devolucao`, {});
-      const numero = res.data?.numero;
-      toast.success(numero ? `Devolução ${numero} registrada — o EPI foi para a Quarentena` : 'Devolução registrada — o EPI foi para a Quarentena');
-      setReloadFicha((t) => t + 1);
-    } catch (err) {
-      toast.error(err.response?.data?.error || 'Não foi possível registrar a devolução do EPI');
-    } finally {
+      const res = await chamar();
+      toast.success(sucesso(res.data || {}));
       setDevolvendo(null);
+      setDesfazendo(null);
+      setReloadFicha((n) => n + 1);
+    } catch (err) {
+      toast.error(err.response?.data?.error || falha);
+      // 409: a ficha mudou por outra mao. Fecha e mostra como ela esta — a janela aberta repetiria a mesma recusa.
+      if (err.response?.status === 409) { setDevolvendo(null); setDesfazendo(null); setReloadFicha((n) => n + 1); }
+    } finally {
+      setGravandoDevolucao(false);
     }
   };
+  const devolver = ({ quantidade, observacao }) => gravarDevolucao(
+    () => api.post(`/almoxarifado/epi/entregas/${devolvendo.id}/devolucao`, {
+      quantidade, devolvido_antes: Number(devolvendo.quantidade_devolvida || 0), ...(observacao ? { observacao } : {}),
+    }),
+    (d) => (d.numero ? `Devolução ${d.numero} registrada — o EPI foi para a Quarentena` : 'Devolução registrada — o EPI foi para a Quarentena'),
+    'Não foi possível registrar a devolução do EPI',
+  );
+  const desfazer = (motivo) => gravarDevolucao(
+    () => api.post(`/almoxarifado/epi/devolucoes/${desfazendo.devolucao.id}/desfazer`, { motivo }),
+    () => `Devolução ${desfazendo.devolucao.numero} desfeita — o EPI voltou a constar com o colaborador`,
+    'Não foi possível desfazer a devolução do EPI',
+  );
 
   const recarregarAtual = () => {
     if (aba === 'ENTREGAS') setReloadEntregas((t) => t + 1);
@@ -486,8 +504,8 @@ const EpiAlmoxarifado = () => {
                           <td>{e.tamanho || '—'}</td>
                           <td>{e.motivo ? rotuloMotivo(e.motivo) : '—'}</td>
                           <td>{e.entregue_por_nome || '—'}</td>
-                          {/* Etapa 363 (RN-363.04): o dia de Brasilia da devolucao (a mesma regua da data da entrega), ou o traco. */}
-                          <td>{diaDaEntrega(e.devolvido_em)}</td>
+                          {/* Etapa 363 (RN-363.04): o dia de Brasilia da devolucao; em parte (Etapa 377), quanto voltou; senao, o traco. */}
+                          <td>{devolucaoDaEntrega(e).devolvidoEmParte || diaDaEntrega(e.devolvido_em)}</td>
                           <td>
                             {selo && !selo.carregando ? (
                               <span className={`almox-badge almox-badge-${selo.ok ? 'ok' : 'critico'} almox-epi-selo`}>{selo.texto}</span>
@@ -564,12 +582,25 @@ const EpiAlmoxarifado = () => {
                               {linhasDaFicha[i]?.troca || '—'}{linhasDaFicha[i]?.trocaVencida ? ' (vencida)' : ''}
                             </td>
                           )}
-                          {/* Etapa 362 (RN-362.11): devolvida -> o dia de Brasilia (o mesmo descritor do PDF); senao, o botao. */}
-                          <td>
-                            {linhasDaFicha[i]?.devolvidoEm ? `Devolvido em ${linhasDaFicha[i].devolvidoEm}` : (
+                          {/* Etapa 362 (RN-362.11): devolvida -> o dia de Brasilia (o mesmo descritor do PDF). Etapa 377 (RN-377.09, .14): cada
+                              devolucao com a quantidade, a desfeita com o motivo, e o botao enquanto falta voltar alguma peca. */}
+                          <td className="almox-epi-devolucao">
+                            {linhasDaFicha[i]?.devolvidoEm ? <div>Devolvido em {linhasDaFicha[i].devolvidoEm}</div> : null}
+                            {linhasDaFicha[i]?.devolvidoEmParte ? <div>Devolvido {linhasDaFicha[i].devolvidoEmParte}</div> : null}
+                            {(e.devolucoes || []).map((d) => (
+                              <div key={d.id} className="almox-epi-devolucao-item">
+                                {Number(d.quantidade)} em {diaDaEntrega(d.devolvido_em)}
+                                {d.desfeita_em ? (
+                                  <span title={`Desfeita por ${d.desfeita_por_nome || '—'} em ${diaDaEntrega(d.desfeita_em)}`}> · desfeita: {d.desfeita_motivo}</span>
+                                ) : podeDesfazer && (
+                                  <button type="button" className="almox-link-btn" onClick={() => setDesfazendo({ entrega: e, devolucao: d })}>Desfazer</button>
+                                )}
+                              </div>
+                            ))}
+                            {!linhasDaFicha[i]?.devolvidoEm && (
                               <button type="button" className="btn-almox-secondary" style={{ padding: '2px 8px', fontSize: '0.75rem' }}
-                                disabled={devolvendo === e.id} onClick={(ev) => devolver(e, ev)}>
-                                {devolvendo === e.id ? 'Devolvendo...' : 'Devolver'}
+                                onClick={(ev) => { if (bloquearSeNaoPode('entregar_epi', ev)) setDevolvendo(e); }}>
+                                Devolver
                               </button>
                             )}
                           </td>
@@ -591,6 +622,12 @@ const EpiAlmoxarifado = () => {
             </div>
           )}
         </>
+      )}
+      {devolvendo && (
+        <DevolverEpiModal entrega={devolvendo} gravando={gravandoDevolucao} onConfirmar={devolver} onFechar={() => setDevolvendo(null)} />
+      )}
+      {desfazendo && (
+        <DesfazerDevolucaoEpiModal {...desfazendo} gravando={gravandoDevolucao} onConfirmar={desfazer} onFechar={() => setDesfazendo(null)} />
       )}
     </div>
   );

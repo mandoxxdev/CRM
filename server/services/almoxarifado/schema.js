@@ -438,12 +438,38 @@ async function ensureEntregaEpi(db) {
   await dbRun(db, `CREATE UNIQUE INDEX IF NOT EXISTS ux_evidencias_assinatura_sequencia
     ON evidencias_assinatura_almoxarifado (sequencia)`);
   // Etapa 362 (RN-362.02 a .04, B1792): a devolucao de EPI — tabela propria, append-only como a entrega (os mesmos triggers), gravada DEPOIS
-  // das duas pernas da quarentena (ENTRADA_DEVOLUCAO + BLOQUEIO, `referencia = numero`), por `INSERT … WHERE NOT EXISTS`. `entrega_id` UNIQUE:
-  // a mesma entrega nao e devolvida duas vezes (so a devolucao total). Sem FK, pela razao da entrega (nenhum UPDATE em cascata toca a linha).
-  await dbRun(db, `CREATE TABLE IF NOT EXISTS devolucoes_epi_almoxarifado (
+  // das duas pernas da quarentena (ENTRADA_DEVOLUCAO + BLOQUEIO, `referencia = numero`). Sem FK, pela razao da entrega (nenhum UPDATE em
+  // cascata toca a linha). Etapa 377 (RN-377.09, B1866): a devolucao pode ser em PARTES — o `UNIQUE` de `entrega_id` saiu
+  // (`permitirDevolucaoDeEpiEmPartes` refaz a tabela de antes) e o teto (entregue - ja devolvido) e conferido no comando que grava.
+  await dbRun(db, `CREATE TABLE IF NOT EXISTS devolucoes_epi_almoxarifado (${COLUNAS_DEVOLUCAO_EPI})`);
+  await permitirDevolucaoDeEpiEmPartes(db);
+  await dbRun(db, `CREATE INDEX IF NOT EXISTS idx_devolucoes_epi_entrega ON devolucoes_epi_almoxarifado (entrega_id)`);
+  // Etapa 377 (RN-377.14, B1868): a devolucao desfeita continua gravada; o desfazer e outra linha, tambem so de inclusao. `devolucao_id` UNIQUE:
+  // uma devolucao se desfaz uma vez.
+  await dbRun(db, `CREATE TABLE IF NOT EXISTS desfazimentos_devolucao_epi_almoxarifado (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    devolucao_id INTEGER NOT NULL UNIQUE,
+    devolucao_numero TEXT NOT NULL,
+    entrega_id INTEGER NOT NULL,
+    quantidade REAL NOT NULL,
+    motivo TEXT NOT NULL,
+    desfeito_por INTEGER,
+    desfeito_por_nome TEXT,
+    desfeito_em TEXT NOT NULL
+  )`);
+  for (const tabela of ['entregas_epi_almoxarifado', 'evidencias_assinatura_almoxarifado', 'devolucoes_epi_almoxarifado',
+    'desfazimentos_devolucao_epi_almoxarifado']) {
+    for (const [nome, evento] of [['sem_update', 'UPDATE'], ['sem_delete', 'DELETE']]) {
+      await dbRun(db, `CREATE TRIGGER IF NOT EXISTS trg_${tabela}_${nome} BEFORE ${evento} ON ${tabela}
+        BEGIN SELECT RAISE(ABORT, 'evidencia de assinatura nao pode ser alterada'); END`);
+    }
+  }
+}
+
+const COLUNAS_DEVOLUCAO_EPI = `
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     numero TEXT UNIQUE NOT NULL,
-    entrega_id INTEGER NOT NULL UNIQUE,
+    entrega_id INTEGER NOT NULL,
     entrega_numero TEXT NOT NULL,
     colaborador_id INTEGER NOT NULL,
     material_id INTEGER NOT NULL,
@@ -453,14 +479,30 @@ async function ensureEntregaEpi(db) {
     observacao TEXT,
     devolvido_por INTEGER,
     devolvido_por_nome TEXT,
-    devolvido_em TEXT NOT NULL
-  )`);
-  for (const tabela of ['entregas_epi_almoxarifado', 'evidencias_assinatura_almoxarifado', 'devolucoes_epi_almoxarifado']) {
-    for (const [nome, evento] of [['sem_update', 'UPDATE'], ['sem_delete', 'DELETE']]) {
-      await dbRun(db, `CREATE TRIGGER IF NOT EXISTS trg_${tabela}_${nome} BEFORE ${evento} ON ${tabela}
-        BEGIN SELECT RAISE(ABORT, 'evidencia de assinatura nao pode ser alterada'); END`);
-    }
-  }
+    devolvido_em TEXT NOT NULL`;
+
+/**
+ * Etapa 377 (RN-377.09, B1866) — o banco de antes tem `entrega_id … UNIQUE` (uma devolucao por entrega), e o SQLite nao tira a restricao de uma
+ * coluna: a tabela e refeita com as mesmas linhas e ids. Tudo numa transacao so — se cair no meio, fica a tabela de antes. O `DROP TABLE` leva
+ * os triggers de so-inclusao; quem chama os cria de novo logo depois. Ja sem o UNIQUE, nao faz nada.
+ */
+async function permitirDevolucaoDeEpiEmPartes(db) {
+  const tab = await dbGet(db, "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'devolucoes_epi_almoxarifado'");
+  if (!tab || !/entrega_id\s+INTEGER\s+NOT\s+NULL\s+UNIQUE/i.test(String(tab.sql))) return;
+  const cols = `id, numero, entrega_id, entrega_numero, colaborador_id, material_id, quantidade, movimentacao_entrada_id, movimentacao_bloqueio_id,
+    observacao, devolvido_por, devolvido_por_nome, devolvido_em`;
+  const corpo = `DROP TABLE IF EXISTS devolucoes_epi_almoxarifado_nova;
+CREATE TABLE devolucoes_epi_almoxarifado_nova (${COLUNAS_DEVOLUCAO_EPI});
+INSERT INTO devolucoes_epi_almoxarifado_nova (${cols}) SELECT ${cols} FROM devolucoes_epi_almoxarifado;
+DROP TABLE devolucoes_epi_almoxarifado;
+ALTER TABLE devolucoes_epi_almoxarifado_nova RENAME TO devolucoes_epi_almoxarifado;`;
+  if (typeof db.execEmTransacao === 'function') { await db.execEmTransacao(corpo); return; }
+  await new Promise((resolve, reject) => {
+    db.exec(`BEGIN IMMEDIATE;\n${corpo}\nCOMMIT;`, (err) => {
+      if (!err) { resolve(); return; }
+      db.exec('ROLLBACK;', () => reject(err));
+    });
+  });
 }
 
 /**
@@ -3336,6 +3378,8 @@ module.exports = {
   // Etapa 45: mesmo motivo — o cenario do backfill precisa roda-la DEPOIS de criar a NC decidida,
   // que e o unico jeito de simular "a NC ja estava decidida no dia do deploy" num banco de teste.
   migrateBackfillExecucaoEstadoNc,
+  // Etapa 377 (RN-377.09): o teste roda a migracao sobre a tabela de antes, com linhas.
+  permitirDevolucaoDeEpiEmPartes,
   // Etapa 122 (C255a): o cenario do legado roda a migracao depois de montar o pedido e as trilhas.
   migrateBackfillPedidoFechadoAutomaticamente,
   migrateBackfillConferenciaFinalizadaEm, // Etapa 122 (C255b), idem

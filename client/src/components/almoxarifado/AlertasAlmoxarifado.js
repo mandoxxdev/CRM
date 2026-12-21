@@ -5,6 +5,7 @@ import { FiAlertTriangle, FiRefreshCw, FiChevronDown, FiChevronUp } from 'react-
 import { SkeletonTable } from '../SkeletonLoader';
 import { useAlmoxPermissoes } from '../../hooks/useAlmoxPermissoes';
 import { formatarErroPermissao } from '../../utils/permissaoErro';
+import { numeroPtBr } from './quantidadeDoMovimento';
 import './Almoxarifado.css';
 
 /**
@@ -155,6 +156,8 @@ const COLUNAS_POR_CHAVE = {
   EPI_TROCA_VENCENDO: [
     { titulo: 'Colaborador', render: (l) => `${l.colaborador_nome || '—'}${l.matricula ? ` (${l.matricula})` : ''}` },
     { titulo: 'EPI', render: (l) => `${l.material_codigo} — ${l.material_nome}` },
+    // Etapa 377 (RN-377.12): devolvida em parte, a troca é só das que ficaram
+    { titulo: 'Com o colaborador', render: (l) => numeroPtBr(l.quantidade_com_colaborador ?? null) },
     { titulo: 'Entrega', render: (l) => `${l.numero || `#${l.entrega_id}`} em ${formatData(l.criado_em)}` },
     { titulo: 'Troca em', render: (l) => formatData(l.data_troca) },
     { titulo: 'Situação', render: (l) => situacaoDaTroca(l.dias_restantes) },

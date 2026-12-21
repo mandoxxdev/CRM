@@ -741,10 +741,6 @@ describe('Devolucao de EPI (Etapa 362)', () => {
   const cabecalhos = () => [...container.querySelectorAll('.almox-epi-ficha-lista thead th')].map((th) => th.textContent.trim());
   const celula = (linha, cab) => [...container.querySelectorAll('.almox-epi-ficha-lista tbody tr')][linha]
     .querySelectorAll('td')[cabecalhos().indexOf(cab)];
-  let confirmar;
-  beforeEach(() => { confirmar = jest.spyOn(window, 'confirm').mockReturnValue(true); });
-  afterEach(() => { confirmar.mockRestore(); });
-
   test('[RN-362.11] a coluna Devolução: a devolvida diz "Devolvido em" no dia de Brasilia; a outra tem o botao Devolver', async () => {
     await abrirFichaCom([
       { ...base, id: 31, devolvido_em: '2026-11-25T01:30:00.000Z', dias_uso: 30, data_troca: '2000-01-31' },
@@ -758,27 +754,70 @@ describe('Devolucao de EPI (Etapa 362)', () => {
     expect(celula(0, 'Troca em').textContent).toBe('31/01/2000');
   });
 
-  test('[RN-362.11] Devolver confirma, chama a rota e rele a ficha; a resposta vira "Devolvido em"', async () => {
-    await abrirFichaCom([{ ...base, id: 33 }]);
-    api.post.mockResolvedValueOnce({ data: { id: 1, numero: 'DEVEPI-MXX1', entrega_id: 33, entrega_numero: base.numero, quantidade: 2,
-      devolvido_em: '2026-12-14T15:00:00.000Z', movimentacao_entrada_id: 90, movimentacao_bloqueio_id: 91 } });
-    fichaAtual = [{ ...base, id: 33, devolvido_em: '2026-12-14T15:00:00.000Z' }];
-    await clicar(celula(0, 'Devolução').querySelector('button'));
-    expect(confirmar).toHaveBeenCalledWith(`Registrar a devolução da entrega ${base.numero}? O EPI volta ao estoque bloqueado, `
-      + 'na Quarentena, para inspeção.');
-    expect(api.post).toHaveBeenCalledWith('/almoxarifado/epi/entregas/33/devolucao', {});
+  const devolverDa = (linha) => [...celula(linha, 'Devolução').querySelectorAll('button')].find((b) => b.textContent.trim() === 'Devolver');
+
+  test('[RN-377.09] Devolver abre a janela com o que falta; registrar chama a rota e rele a ficha', async () => {
+    await abrirFichaCom([{ ...base, id: 33, quantidade: 5, quantidade_devolvida: 0, devolucoes: [] }]);
+    api.post.mockResolvedValueOnce({ data: { id: 1, numero: 'DEVEPI-MXX1', quantidade: 2 } });
+    fichaAtual = [{ ...base, id: 33, quantidade: 5, quantidade_devolvida: 2, devolvido_em: '2026-12-14T15:00:00.000Z',
+      devolucoes: [{ id: 1, numero: 'DEVEPI-MXX1', quantidade: 2, devolvido_em: '2026-12-14T15:00:00.000Z', desfeita_em: null }] }];
+    await clicar(devolverDa(0));
+    expect($('#epi-dev-quantidade').value).toBe('5');
+    preencher($('#epi-dev-quantidade'), '6');
+    expect(container.querySelector('[role="alert"]').textContent).toBe('Dá para devolver no máximo 5');
+    expect(botao('Registrar devolução').disabled).toBe(true);
+    preencher($('#epi-dev-quantidade'), '2');
+    expect(container.textContent).toContain('Ficam 3 com o colaborador.');
+    await clicar(botao('Registrar devolução'));
+    expect(api.post).toHaveBeenCalledWith('/almoxarifado/epi/entregas/33/devolucao', { quantidade: 2, devolvido_antes: 0 });
     expect(toast.success).toHaveBeenCalledWith('Devolução DEVEPI-MXX1 registrada — o EPI foi para a Quarentena');
-    expect(celula(0, 'Devolução').textContent).toBe('Devolvido em 14/12/2026');
+    expect($('#epi-dev-quantidade')).toBeNull();
+    expect(celula(0, 'Devolução').textContent).toContain('Devolvido 2 de 5 em 14/12/2026');
+    expect(devolverDa(0)).toBeTruthy();
   });
 
-  test('[RN-362.11] cancelar a confirmacao nao chama a rota; a recusa do servidor aparece literal', async () => {
-    await abrirFichaCom([{ ...base, id: 34 }]);
-    confirmar.mockReturnValueOnce(false);
-    await clicar(celula(0, 'Devolução').querySelector('button'));
+  test('[RN-377.09] fechar a janela nao chama a rota; a recusa aparece literal e a ficha e relida', async () => {
+    await abrirFichaCom([{ ...base, id: 34, quantidade: 5, quantidade_devolvida: 2, devolvido_em: '2026-12-14T15:00:00.000Z' }]);
+    await clicar(devolverDa(0));
+    expect($('#epi-dev-quantidade').value).toBe('3');
+    await clicar(botao('Cancelar'));
     expect(api.post).not.toHaveBeenCalled();
-    api.post.mockRejectedValueOnce({ response: { status: 409, data: { error: `A entrega ${base.numero} já foi devolvida em 14/12/2026` } } });
-    await clicar(celula(0, 'Devolução').querySelector('button'));
-    expect(toast.error).toHaveBeenCalledWith(`A entrega ${base.numero} já foi devolvida em 14/12/2026`);
+    const recusa = `A entrega ${base.numero} mudou: já voltaram 4. Confira a ficha antes de devolver de novo`;
+    api.post.mockRejectedValueOnce({ response: { status: 409, data: { error: recusa } } });
+    await clicar(devolverDa(0));
+    const lidas = () => api.get.mock.calls.filter(([u]) => u === '/almoxarifado/epi/ficha/7').length;
+    const antes = lidas();
+    await clicar(botao('Registrar devolução'));
+    expect(toast.error).toHaveBeenCalledWith(recusa);
+    expect($('#epi-dev-quantidade')).toBeNull();
+    expect(lidas()).toBe(antes + 1);
+  });
+
+  test('[RN-377.14] Desfazer pede o motivo, chama a rota; a desfeita mostra o motivo e nao tem o botao', async () => {
+    const dev = { id: 9, numero: 'DEVEPI-9', quantidade: 5, devolvido_em: '2026-12-14T15:00:00.000Z', desfeita_em: null };
+    await abrirFichaCom([{ ...base, id: 35, quantidade: 5, quantidade_devolvida: 5, devolvido_em: dev.devolvido_em, devolucoes: [dev] }]);
+    expect(devolverDa(0)).toBeUndefined();
+    await clicar(botao('Desfazer'));
+    expect(botao('Desfazer devolução').disabled).toBe(true);
+    preencher($('#epi-desfazer-motivo'), '  era de outro colaborador ');
+    api.post.mockResolvedValueOnce({ data: { id: 1 } });
+    fichaAtual = [{ ...base, id: 35, quantidade: 5, quantidade_devolvida: 0, devolvido_em: null,
+      devolucoes: [{ ...dev, desfeita_em: '2026-12-15T15:00:00.000Z', desfeita_por_nome: 'Ana', desfeita_motivo: 'era de outro colaborador' }] }];
+    await clicar(botao('Desfazer devolução'));
+    expect(api.post).toHaveBeenCalledWith('/almoxarifado/epi/devolucoes/9/desfazer', { motivo: 'era de outro colaborador' });
+    expect(celula(0, 'Devolução').textContent).toContain('5 em 14/12/2026 · desfeita: era de outro colaborador');
+    expect(celula(0, 'Devolução').textContent).not.toContain('Devolvido');
+    expect(botao('Desfazer')).toBeUndefined();
+    expect(devolverDa(0)).toBeTruthy();
+  });
+
+  test('[RN-377.13] sem a permissao de desfazer, o botao nao aparece (e o de Devolver sim)', async () => {
+    mockPode = (acao) => acao !== 'desfazer_devolucao_epi';
+    await abrirFichaCom([{ ...base, id: 36, quantidade: 5, quantidade_devolvida: 2, devolvido_em: '2026-12-14T15:00:00.000Z',
+      devolucoes: [{ id: 9, numero: 'DEVEPI-9', quantidade: 2, devolvido_em: '2026-12-14T15:00:00.000Z', desfeita_em: null }] }]);
+    expect(celula(0, 'Devolução').textContent).toContain('2 em 14/12/2026');
+    expect(botao('Desfazer')).toBeUndefined();
+    expect(devolverDa(0)).toBeTruthy();
   });
 });
 
@@ -807,6 +846,11 @@ describe('Devolucao na lista Entregas (Etapa 363)', () => {
     expect(cabs.indexOf('Devolvido em')).toBe(cabs.indexOf('Entregue por') + 1);
     expect(celula(0, 'Devolvido em').textContent).toBe('24/11/2026'); // 01:30Z de 25/11 = 22h30 de 24/11
     expect(celula(1, 'Devolvido em').textContent).toBe('—');
+  });
+
+  test('[RN-377.12] a devolvida em parte diz quanto voltou, e nao so a data', async () => {
+    await abrirListaCom([{ ...ENTREGAS[0], quantidade: 5, quantidade_devolvida: 2, devolvido_em: '2026-11-25T01:30:00.000Z' }]);
+    expect(celula(0, 'Devolvido em').textContent).toBe('2 de 5 em 24/11/2026');
   });
 
   test('[RN-363.04] filtro Situação: as tres opcoes; Devolvidas e Com o colaborador mandam situacao, Todas nao manda', async () => {

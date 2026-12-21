@@ -565,6 +565,7 @@ const RELATORIOS = {
       { chave: 'entregue_por_nome', rotulo: 'Entregue por' },
       { chave: 'tem_evidencia', rotulo: 'Assinatura' },
       // Etapa 363 (RN-363.03, B1800): a devolucao (data e hora de Brasilia, como "Entregue em"); vazia se o EPI esta com o colaborador.
+      { chave: 'quantidade_devolvida', rotulo: 'Qtd. devolvida' }, // Etapa 377 (RN-377.12)
       { chave: 'devolvido_em', rotulo: 'Devolvido em' },
     ],
     fn: null,

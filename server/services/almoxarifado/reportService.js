@@ -657,6 +657,7 @@ async function relatorioFerramentasEmprestadas(db) {
  */
 async function relatorioEPIPorColaborador(db, filtros = {}) {
   const { filtroDasEntregas } = require('./epiService');
+  const { devolvidoSql, DEVOLVIDO_EM_SQL } = require('./epiTroca');
   const { where, params } = filtroDasEntregas(filtros || {});
   return dbAll(db, `SELECT strftime('%Y-%m-%d %H:%M:%S', e.criado_em) AS criado_em, e.numero, e.colaborador_nome, e.matricula,
       e.setor, e.material_codigo, e.material_nome, e.ca_numero, e.ca_validade, e.quantidade, e.tamanho,
@@ -666,9 +667,10 @@ async function relatorioEPIPorColaborador(db, filtros = {}) {
       CASE WHEN EXISTS (SELECT 1 FROM evidencias_assinatura_almoxarifado v WHERE v.contexto = 'ENTREGA_EPI' AND v.contexto_id = e.id)
         THEN 'Sim' ELSE 'Não' END AS tem_evidencia,
       -- Etapa 363 (RN-363.03, B1800): o instante da devolucao no formato do banco, como o criado_em (a tela e a planilha levam a Brasilia).
-      strftime('%Y-%m-%d %H:%M:%S', dv.devolvido_em) AS devolvido_em
+      -- Etapa 377 (RN-377.12): em partes, a data e a da ultima volta e a quantidade diz quanto ja voltou — uma linha por entrega, sempre.
+      ${devolvidoSql()} AS quantidade_devolvida,
+      strftime('%Y-%m-%d %H:%M:%S', ${DEVOLVIDO_EM_SQL}) AS devolvido_em
     FROM entregas_epi_almoxarifado e
-    LEFT JOIN devolucoes_epi_almoxarifado dv ON dv.entrega_id = e.id
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''}
     ORDER BY e.criado_em DESC, e.id DESC`, params);
 }

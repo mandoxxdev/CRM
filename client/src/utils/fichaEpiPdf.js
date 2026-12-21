@@ -60,6 +60,10 @@ const UTIL_DA_COLUNA = utilDasColunas(COLUNAS);
 // aparar a direita da emenda M1, virou o helper compartilhado com a remessa e a posicao do cliente). Diferente do aparelho
 // (quebrarPorLargura, corte por letra, B1207): ali a juncao das linhas tem de ser o texto literal impresso como prova.
 
+// Etapa 377 (RN-377.12): voltou tudo? Sem `quantidade_devolvida` (resposta de antes), a data da devolucao basta.
+export const devolvidaInteira = (e) => !!e?.devolvido_em
+  && (e.quantidade_devolvida === undefined || Number(e.quantidade_devolvida) >= Number(e.quantidade));
+
 // Etapa 361 (RN-361.04, B1785, B1789): a troca da entrega para a tela e o PDF. `data_troca` (AAAA-MM-DD) e `dias_uso` vem do servidor.
 export function trocaDaEntrega(e, hoje) {
   const dia = typeof e?.data_troca === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.data_troca) ? e.data_troca : null;
@@ -68,15 +72,25 @@ export function trocaDaEntrega(e, hoje) {
   const dias = Number(e.dias_uso);
   const prazo = Number.isInteger(dias) && dias > 0 ? ` (${dias} ${dias === 1 ? 'dia' : 'dias'} de uso)` : '';
   // Etapa 362 (RN-362.04, B1796): a entrega devolvida nao esta mais com o colaborador — a troca passada nao sai como "vencida".
-  return { troca, trocaVencida: dia < hoje && !e?.devolvido_em, trocaTexto: `Troca prevista em: ${troca}${prazo}` };
+  // Etapa 377 (RN-377.12): a devolvida so em parte ainda esta, e vence.
+  return { troca, trocaVencida: dia < hoje && !devolvidaInteira(e), trocaTexto: `Troca prevista em: ${troca}${prazo}` };
 }
 
 // Etapa 362 (RN-362.04/11, B1796): a devolucao da entrega — `devolvido_em` e o instante da devolucao (UTC), mostrado no dia de Brasilia.
+// Etapa 377 (RN-377.09, RN-377.12): em partes, a frase diz quanto voltou e cada volta; `devolvidoEm` so quando voltou TUDO.
 export function devolucaoDaEntrega(e) {
   const d = e?.devolvido_em ? lerInstanteDoBanco(e.devolvido_em) : null;
-  if (!d) return { devolvidoEm: null, devolvidoTexto: null };
+  if (!d) return { devolvidoEm: null, devolvidoTexto: null, devolvidoEmParte: null };
   const dia = formatarDataDoBanco(hojeLocalISO(d));
-  return { devolvidoEm: dia, devolvidoTexto: `Devolvido em: ${dia}` };
+  const inteira = devolvidaInteira(e);
+  const vezes = (e.devolucoes || []).filter((x) => !x.desfeita_em);
+  const partes = vezes.map((x) => `${Number(x.quantidade)} em ${diaDoInstante(x.devolvido_em)}`);
+  const conta = `${Number(e.quantidade_devolvida)} de ${Number(e.quantidade)}`;
+  return {
+    devolvidoEm: inteira ? dia : null,
+    devolvidoEmParte: inteira ? null : `${conta} em ${dia}`,
+    devolvidoTexto: inteira && vezes.length < 2 ? `Devolvido em: ${dia}` : `Devolvido: ${conta}${partes.length ? ` (${partes.join(', ')})` : ` em ${dia}`}`,
+  };
 }
 
 /** Descritor da ficha — a moeda entre a tela, o teste e o renderizador. */
@@ -192,13 +206,15 @@ export async function gerarFichaEpiPdf(dados, { carregarImagem = carregarImagemC
     const linhasConfirmacao = pdf.splitTextToSize(`Matrícula confirmada pelo colaborador: ${l.matriculaConfirmada}`, LARGURA_UTIL);
     const linhasAparelho = quebrarPorLargura((s) => pdf.getTextWidth(s), l.aparelho,
       { rotulo: 'Aparelho: ', largura: LARGURA_UTIL, larguraDemais: LARGURA_UTIL - RECUO_APARELHO });
+    // Etapa 377 (RN-377.12): a devolucao em varias vezes pode passar da margem — quebra por palavra, como as celulas.
+    const linhasDevolucao = l.devolvidoTexto ? linhasPorLargura(pdf, l.devolvidoTexto, LARGURA_UTIL) : [];
     pdf.setFontSize(9);
     // Etapa 185 (RN-185.01/02/04): as celulas quebram na fonte 9 (medidas DEPOIS do setFontSize(9) — emenda M3), e a altura da entrega
     // conta as linhas da celula mais alta: 4 mm por linha da tabela, no lugar do 4 fixo de uma linha so.
     const celulas = [l.data, l.epi, l.ca, l.validadeCa, l.quantidade, l.tamanho, l.motivo, l.entreguePor];
     const linhasCelula = celulas.map((c, i) => linhasPorLargura(pdf, String(c), UTIL_DA_COLUNA[i]));
     const n = Math.max(...linhasCelula.map((ls) => ls.length));
-    const altura = 4 * n + 3 * (linhasConfirmacao.length + linhasAparelho.length + (l.trocaTexto ? 1 : 0) + (l.devolvidoTexto ? 1 : 0)) + 2 + (imagens[idx] ? 25 : 8);
+    const altura = 4 * n + 3 * (linhasConfirmacao.length + linhasAparelho.length + (l.trocaTexto ? 1 : 0) + linhasDevolucao.length) + 2 + (imagens[idx] ? 25 : 8);
     if (y + altura > RODAPE) { pdf.addPage(); y = 18; cabecalho(); }
     // cada linha da celula num text proprio (nao text(array)), em y + 4·j; o hash vem depois da celula mais alta
     linhasCelula.forEach((ls, i) => ls.forEach((s, j) => pdf.text(s, COLUNAS[i], y + 4 * j)));
@@ -211,10 +227,10 @@ export async function gerarFichaEpiPdf(dados, { carregarImagem = carregarImagemC
       pdf.text(l.trocaTexto, M, y);
     }
     // Etapa 362 (RN-362.11, B1796): a devolucao, so na entrega devolvida (sem ela, o PDF de antes).
-    if (l.devolvidoTexto) {
+    linhasDevolucao.forEach((s) => {
       y += 3;
-      pdf.text(l.devolvidoTexto, M, y);
-    }
+      pdf.text(s, M, y);
+    });
     // Etapa 183 (RN-183.03/04): as provas da evidencia do ato. Passo de 3 mm na fonte 7; o aparelho continua recuado, sem rotulo.
     linhasConfirmacao.forEach((s) => {
       y += 3;
