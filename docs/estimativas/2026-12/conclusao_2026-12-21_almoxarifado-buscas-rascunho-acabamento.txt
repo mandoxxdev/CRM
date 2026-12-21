@@ -1,0 +1,13 @@
+*Concluído — Almoxarifado: buscas, rascunho e acabamento*
+_21/12/2026_
+
+1. Buscar movimentações por material e por OS — estimado 30min · realizado 30min
+2. Busca em devoluções, histórico de inspeções e remessas — estimado 45min · realizado 30min
+3. Editar o rascunho da requisição — estimado 45min · realizado 30min
+4. Todas as prateleiras do item na Fila de Separação — estimado 30min · realizado 30min
+5. Histórico de manutenções da ferramenta — estimado 30min · realizado 30min
+6. Devolução de EPI em parte, e desfazer uma devolução errada — estimado 45min · realizado 30min
+7. Ajustes nas telas — estimado 30min · realizado 30min
+
+*Total: estimado 4h15 · realizado 3h30*
+_Dois cliques seguidos em "Enviar" no mesmo rascunho mandavam a requisição duas vezes. Agora só o primeiro vale._
