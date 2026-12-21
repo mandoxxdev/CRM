@@ -248,12 +248,26 @@ async function aplicarRoteiroOp(db, opId, produtoCodigo) {
   }
 }
 
+/** Etapa 374 (B1844): a OS da ordem vem da lista; vazia = sem OS. A que ja estava gravada nao e conferida de novo (pode ter sido excluida). */
+async function lerOsDaOp(db, osId, gravada = null) {
+  if (osId === null || osId === undefined || osId === '') return null;
+  if (String(osId) === String(gravada)) return gravada;
+  const os = /^\d{1,15}$/.test(String(osId)) ? await dbGet(db, 'SELECT id FROM ordens_servico WHERE id = ?', [Number(osId)]) : null;
+  if (!os) {
+    const err = new Error('OS não encontrada. Escolha uma da lista.');
+    err.status = 400;
+    throw err;
+  }
+  return os.id;
+}
+
 async function createOp(db, user, data) {
   if (!data.produto_descricao) {
     const err = new Error('Descrição do produto é obrigatória');
     err.status = 400;
     throw err;
   }
+  const osId = await lerOsDaOp(db, data.os_id);
   const numero = data.numero_op || await gerarNumeroOp(db);
   const r = await dbRun(db, `INSERT INTO producao_ops
     (numero_op, produto_codigo, produto_descricao, quantidade_planejada, quantidade_produzida, quantidade_refugo,
@@ -264,7 +278,7 @@ async function createOp(db, user, data) {
     Number(data.quantidade_planejada) || 1, 0, 0,
     data.status || 'planejada', data.prioridade || 'normal',
     data.data_planejada || todayISO(), data.data_prevista_fim || null,
-    data.maquina_id || null, data.os_id || null, data.cliente_id || null, data.projeto_id || null,
+    data.maquina_id || null, osId, data.cliente_id || null, data.projeto_id || null,
     data.observacoes || null, user?.id || null, user?.nome || user?.username || null,
   ]);
 
@@ -288,6 +302,8 @@ async function updateOp(db, id, data) {
     err.status = 404;
     throw err;
   }
+  // `null` tira a OS (o `??` a manteria); ausente mantem
+  const osId = data.os_id === undefined ? cur.os_id : await lerOsDaOp(db, data.os_id, cur.os_id);
   await dbRun(db, `UPDATE producao_ops SET
     produto_codigo=?, produto_descricao=?, quantidade_planejada=?, prioridade=?,
     data_planejada=?, data_prevista_fim=?, maquina_id=?, os_id=?, cliente_id=?, projeto_id=?,
@@ -296,7 +312,7 @@ async function updateOp(db, id, data) {
     data.quantidade_planejada != null ? Number(data.quantidade_planejada) : cur.quantidade_planejada,
     data.prioridade ?? cur.prioridade, data.data_planejada ?? cur.data_planejada,
     data.data_prevista_fim ?? cur.data_prevista_fim, data.maquina_id ?? cur.maquina_id,
-    data.os_id ?? cur.os_id, data.cliente_id ?? cur.cliente_id, data.projeto_id ?? cur.projeto_id,
+    osId, data.cliente_id ?? cur.cliente_id, data.projeto_id ?? cur.projeto_id,
     data.observacoes ?? cur.observacoes, id,
   ]);
   return getOp(db, id);
