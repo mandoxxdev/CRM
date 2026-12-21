@@ -1,0 +1,48 @@
+*Planejamento da semana de 20/12 a 26/12/2026*
+_21/12/2026_
+
+*Financeiro*
+1. Contas a pagar: criar e editar pela tela (hoje os botões não abrem o formulário) — *2h*
+2. Contas a receber: criar e editar pela tela — *1h*
+3. Dar baixa: marcar a conta como paga ou recebida, com a data, e o painel passa a somar — *1h30*
+4. Conta criada pela nota com o vencimento certo, pela condição de pagamento do pedido (hoje vence no dia da entrada) — *1h*
+5. Fluxo de caixa e bancos: lançar, cadastrar e editar — *1h45*
+6. Relatórios de contas por fornecedor, vencimento e categoria, na tela e em planilha — *1h30*
+7. Exportar o fluxo de caixa para planilha — *30min*
+
+*Fábrica*
+8. Hora extra: corrigir e rejeitar com motivo — *1h*
+9. Presença: corrigir um registro — *45min*
+10. Atividade do colaborador: editar — *1h*
+11. Ordem de produção escolhe a OS de uma lista — *30min*
+12. Quadro de produção mostra quem apontou, quando e quanto — *45min*
+13. Relatórios de produção em planilha — *30min*
+14. Datas em dia/mês/ano e situações escritas por extenso — *45min*
+
+*Compras*
+15. Quanto já chegou de cada pedido, na lista e no pedido aberto — *1h*
+16. Solicitação de material de escritório aprovada vira pedido de compra — *1h30*
+17. Aviso ao receber um pedido que não passou por aprovação — *45min*
+18. Nome do pedido de cotação na comparação, na impressão e na planilha — *30min*
+19. Número da OS já sugerido para o comprador — *30min*
+
+*Frota*
+20. Alerta de veículo que saiu e não voltou — *45min*
+21. Filtro por veículo e período em abastecimentos, viagens e manutenções — *1h*
+22. Datas em dia/mês/ano — *30min*
+23. Ver todos os alertas do painel — *30min*
+24. Alerta de consumo alto da máquina — *30min*
+
+*Almoxarifado*
+25. Buscar movimentações por material e por OS — *45min*
+26. Busca em devoluções, histórico de inspeções e remessas — *1h*
+27. Editar o rascunho da requisição — *1h15*
+28. Fila e lista de coleta mostram todas as prateleiras do item — *45min*
+29. Histórico de manutenções da ferramenta — *45min*
+30. Devolução de EPI em parte e desfazer uma devolução errada — *1h*
+
+*Acabamento*
+31. Ajustes nas telas: texto cortado, palavras internas do sistema aparecendo e acentos — *45min*
+
+*Total previsto: 28h15, mais 1h para o relatório da semana*
+_O tempo segue o que tarefas parecidas levaram na semana passada. Cada grupo ganha a sua estimativa antes de começar._
