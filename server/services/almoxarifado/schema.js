@@ -439,12 +439,12 @@ async function ensureEntregaEpi(db) {
     ON evidencias_assinatura_almoxarifado (sequencia)`);
   // Etapa 362 (RN-362.02 a .04, B1792): a devolucao de EPI — tabela propria, append-only como a entrega (os mesmos triggers), gravada DEPOIS
   // das duas pernas da quarentena (ENTRADA_DEVOLUCAO + BLOQUEIO, `referencia = numero`). Sem FK, pela razao da entrega (nenhum UPDATE em
-  // cascata toca a linha). Etapa 377 (RN-377.09, B1866): a devolucao pode ser em PARTES — o `UNIQUE` de `entrega_id` saiu
+  // cascata toca a linha). Etapa 377 (RN-377.09, B1872): a devolucao pode ser em PARTES — o `UNIQUE` de `entrega_id` saiu
   // (`permitirDevolucaoDeEpiEmPartes` refaz a tabela de antes) e o teto (entregue - ja devolvido) e conferido no comando que grava.
   await dbRun(db, `CREATE TABLE IF NOT EXISTS devolucoes_epi_almoxarifado (${COLUNAS_DEVOLUCAO_EPI})`);
   await permitirDevolucaoDeEpiEmPartes(db);
   await dbRun(db, `CREATE INDEX IF NOT EXISTS idx_devolucoes_epi_entrega ON devolucoes_epi_almoxarifado (entrega_id)`);
-  // Etapa 377 (RN-377.14, B1868): a devolucao desfeita continua gravada; o desfazer e outra linha, tambem so de inclusao. `devolucao_id` UNIQUE:
+  // Etapa 377 (RN-377.14, B1874): a devolucao desfeita continua gravada; o desfazer e outra linha, tambem so de inclusao. `devolucao_id` UNIQUE:
   // uma devolucao se desfaz uma vez.
   await dbRun(db, `CREATE TABLE IF NOT EXISTS desfazimentos_devolucao_epi_almoxarifado (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -482,7 +482,7 @@ const COLUNAS_DEVOLUCAO_EPI = `
     devolvido_em TEXT NOT NULL`;
 
 /**
- * Etapa 377 (RN-377.09, B1866) — o banco de antes tem `entrega_id … UNIQUE` (uma devolucao por entrega), e o SQLite nao tira a restricao de uma
+ * Etapa 377 (RN-377.09, B1872) — o banco de antes tem `entrega_id … UNIQUE` (uma devolucao por entrega), e o SQLite nao tira a restricao de uma
  * coluna: a tabela e refeita com as mesmas linhas e ids. Tudo numa transacao so — se cair no meio, fica a tabela de antes. O `DROP TABLE` leva
  * os triggers de so-inclusao; quem chama os cria de novo logo depois. Ja sem o UNIQUE, nao faz nada.
  */

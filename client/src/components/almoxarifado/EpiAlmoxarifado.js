@@ -261,7 +261,7 @@ const EpiAlmoxarifado = () => {
     }
   };
 
-  // Etapa 362 (RN-362.11, B1790): a devolucao — o EPI volta ao estoque BLOQUEADO (Quarentena). Etapa 377 (RN-377.09, B1866): a janela pergunta
+  // Etapa 362 (RN-362.11, B1790): a devolucao — o EPI volta ao estoque BLOQUEADO (Quarentena). Etapa 377 (RN-377.09, B1872): a janela pergunta
   // quantas pecas voltaram (sugere o que falta) e manda o que a ficha mostrava (`devolvido_antes`). A resposta do servidor (409, 403, 500 da
   // compensacao) aparece literal. Depois rele a ficha.
   const [devolvendo, setDevolvendo] = useState(null); // a entrega da janela aberta

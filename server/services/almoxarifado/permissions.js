@@ -75,7 +75,7 @@ const ACAO_PERFIS = {
   // natureza diferente de `movimentar`. Concedida hoje aos MESMOS perfis de `movimentar` — o ganho e PODER restringir sem
   // reescrever nada. Entra de graca em GET /almoxarifado/minhas-permissoes.
   entregar_epi: [PERFIS.ADMINISTRADOR, PERFIS.ALMOXARIFE],
-  // Etapa 377 (RN-377.13, B1868): desfazer uma devolucao de EPI tira do estoque o que ela pos e devolve a peca ao nome do colaborador na
+  // Etapa 377 (RN-377.13, B1874): desfazer uma devolucao de EPI tira do estoque o que ela pos e devolve a peca ao nome do colaborador na
   // ficha da NR-6 — so ADMINISTRADOR; quem registra a devolucao (ALMOXARIFE) nao apaga o proprio registro.
   desfazer_devolucao_epi: [PERFIS.ADMINISTRADOR],
   // Etapa 180 (RN-180.02, I4): trocar o TEXTO do termo de responsabilidade (cada troca e uma versao nova que o colaborador

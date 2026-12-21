@@ -20,7 +20,7 @@ const devolvidoSql = (entregaId = 'e.id') => `COALESCE((SELECT SUM(dv.quantidade
 const DEVOLVIDO_EM_SQL = `(SELECT MAX(dv.devolvido_em) FROM devolucoes_epi_almoxarifado dv WHERE dv.entrega_id = e.id AND ${DEVOLUCAO_VALE_SQL})`;
 /**
  * B1788 — a entrega ainda esta com o colaborador (alias `e`). Desde a Etapa 362 (RN-362.05, B1797) e "nenhuma devolucao da entrega"; desde a
- * Etapa 377 (RN-377.12, B1867), "falta voltar alguma peca" — a devolvida em parte continua com ele, e a devolucao desfeita nao conta.
+ * Etapa 377 (RN-377.12, B1873), "falta voltar alguma peca" — a devolvida em parte continua com ele, e a devolucao desfeita nao conta.
  */
 const AINDA_COM_O_COLABORADOR_SQL = `(e.quantidade > ${devolvidoSql()} + 0.000001)`;
 

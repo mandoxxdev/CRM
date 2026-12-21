@@ -2311,7 +2311,7 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
     } catch (e) { handleError(res, e); }
   });
 
-  // POST /epi/devolucoes/:id/desfazer — Etapa 377 (RN-377.13 a .16, B1868): a devolucao registrada por engano; so o administrador, com motivo.
+  // POST /epi/devolucoes/:id/desfazer — Etapa 377 (RN-377.13 a .16, B1874): a devolucao registrada por engano; so o administrador, com motivo.
   app.post('/api/almoxarifado/epi/devolucoes/:id/desfazer', auth, requirePermission('desfazer_devolucao_epi'), async (req, res) => {
     try {
       res.json(await epiService.desfazerDevolucao(db, req.user, req.params.id, req.body || {}));

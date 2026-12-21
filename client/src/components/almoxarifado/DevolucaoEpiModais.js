@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { erroDaQuantidade } from '../../utils/epiEntrega';
 
 /**
- * Etapa 377 (RN-377.09, RN-377.13; B1866, B1868) — as duas janelas da coluna *Devolução* da ficha de EPI: devolver (tudo o que falta ou só
+ * Etapa 377 (RN-377.09, RN-377.13; B1872, B1874) — as duas janelas da coluna *Devolução* da ficha de EPI: devolver (tudo o que falta ou só
  * parte) e desfazer uma devolução registrada por engano. Quem chama o servidor e mostra a resposta é a tela (`EpiAlmoxarifado`).
  */
 function Janela({ titulo, onFechar, gravando, children, rodape }) {

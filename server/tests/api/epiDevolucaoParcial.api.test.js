@@ -1,5 +1,5 @@
 /**
- * Etapa 377 (RN-377.09 a .16; B1866 a B1870; D (362) 1 e 4) — devolver so parte do EPI entregue e desfazer uma devolucao registrada por engano.
+ * Etapa 377 (RN-377.09 a .16; B1872 a B1876; D (362) 1 e 4) — devolver so parte do EPI entregue e desfazer uma devolucao registrada por engano.
  *
  * - `POST /epi/entregas/:id/devolucao` aceita `quantidade` (ausente = tudo o que falta) e `devolvido_antes` (o que a tela mostrava).
  *   O teto e entregue - ja devolvido, conferido na trava do material e de novo no comando que grava.

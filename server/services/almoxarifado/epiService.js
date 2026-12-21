@@ -393,7 +393,7 @@ INSERT INTO evidencias_assinatura_almoxarifado (contexto_id, registro_sha256, ${
 
 /**
  * Etapa 362 (RN-362.02 a .09; B1790 a B1795) — a devolucao de EPI: a entrega volta para a QUARENTENA, inteira ou em parte (Etapa 377,
- * RN-377.09 a .11, B1866). `dados.quantidade` ausente = tudo o que falta voltar; `dados.devolvido_antes` = quanto a tela dizia que ja tinha
+ * RN-377.09 a .11, B1872). `dados.quantidade` ausente = tudo o que falta voltar; `dados.devolvido_antes` = quanto a tela dizia que ja tinha
  * voltado — se mudou, 409 (dois cliques juntos numa devolucao em parte registrariam duas).
  *
  * A ORDEM, toda dentro de UMA `naTravaDoMaterial` (o molde da devolucao comum para a Quarentena, Etapa 97 — entre as pernas, uma separacao
@@ -537,7 +537,7 @@ async function registrarDevolucao(db, user, entregaId, dados = {}) {
 }
 
 /**
- * Etapa 377 (RN-377.13 a .16; B1868 a B1870) — desfazer uma devolucao registrada por engano: o EPI sai da Quarentena e do estoque e volta a
+ * Etapa 377 (RN-377.13 a .16; B1874 a B1876) — desfazer uma devolucao registrada por engano: o EPI sai da Quarentena e do estoque e volta a
  * constar com o colaborador. A devolucao fica gravada; o desfazer e outra linha (motivo, quem e quando), numa tabela so de inclusao.
  *
  * Toda dentro de UMA `naTravaDoMaterial` (entre um estorno e o outro a peca esta livre — sem a trava, uma saida a levaria):
