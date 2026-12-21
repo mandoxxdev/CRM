@@ -78,6 +78,8 @@ const Compras = () => {
   // re-dispara por `search` e `status` — um `param` a mais e uma dependencia a mais, zero
   // refatoracao (`loadData` ja passa params no mesmo `api.get`).
   const [soAtrasados, setSoAtrasados] = useState(false);
+  // Etapa 378 (B1878): "Falta receber" viaja como `params.falta_receber`, do mesmo jeito do `atrasados` (so quando marcado), e soma com ele.
+  const [soFaltaReceber, setSoFaltaReceber] = useState(false);
   // Onda de correcao da 41 (F4): id da cotacao cujo "Gerar pedido" esta em voo. O ESTADO trava o
   // botao (`disabled`); o REF e a guarda do handler — dois cliques no mesmo tick chegam antes do
   // re-render e o closure do estado ainda le `null`, so o ref ve o primeiro.
@@ -115,7 +117,7 @@ const Compras = () => {
 
   useEffect(() => {
     loadData();
-  }, [activeSection, search, filterStatus, soAtrasados, pedidoCotacaoFiltro]);
+  }, [activeSection, search, filterStatus, soAtrasados, soFaltaReceber, pedidoCotacaoFiltro]);
 
   const loadData = async () => {
     setLoading(true);
@@ -132,9 +134,12 @@ const Compras = () => {
           // Manda-la sempre faria `?atrasados=0` viajar em TODA listagem — e o servidor so liga
           // o filtro com a string '1', entao seria ruido de contrato que nao faz nada.
           const pedidosRes = await api.get('/compras/pedidos', {
-            params: soAtrasados
-              ? { search, status: statusValido, atrasados: 1 }
-              : { search, status: statusValido }
+            params: {
+              search,
+              status: statusValido,
+              ...(soAtrasados ? { atrasados: 1 } : {}),
+              ...(soFaltaReceber ? { falta_receber: 1 } : {})
+            }
           });
           setPedidos(pedidosRes.data || []);
           break;
@@ -342,7 +347,12 @@ const Compras = () => {
     'OS': rotuloOsDoPedido(pedido),
     // Etapa 193 (RN-193.09): a OS do ITEM, depois da do pedido. A importacao LE esta coluna (e, com ela presente, ignora `OS`,
     // que aqui e a do cabecalho).
-    'OS do item': item ? (item.os_texto || '') : ''
+    'OS do item': item ? (item.os_texto || '') : '',
+    // Etapa 378 (B1879): o que ja chegou do pedido (o `recebido` da lista, Etapa 375), NO FIM e repetido em cada linha do pedido, como o
+    // Atrasado. A importacao nao le estas tres. Sem o resumo, as duas contagens vazias (nunca 0) e o Recebido com o "-" da tela.
+    'Itens': pedido.recebido ? pedido.recebido.itens : '',
+    'Itens completos': pedido.recebido ? pedido.recebido.completos : '',
+    'Recebido': textoDoRecebido(pedido.recebido)
   });
 
   const handleExportExcel = async () => {
@@ -809,6 +819,17 @@ const Compras = () => {
               onChange={(e) => setSoAtrasados(e.target.checked)}
             />
             Só atrasados
+          </label>
+        )}
+        {activeSection === 'pedidos' && (
+          <label className="filter-group filter-atrasados">
+            <input
+              type="checkbox"
+              data-testid="filtro-falta-receber"
+              checked={soFaltaReceber}
+              onChange={(e) => setSoFaltaReceber(e.target.checked)}
+            />
+            Falta receber
           </label>
         )}
         {/* Etapa 367 (RN-367.07 e 08): o filtro por pedido de cotacao, a tela dos pedidos e o comparar de todas as do pedido. */}

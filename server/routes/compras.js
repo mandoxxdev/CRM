@@ -71,7 +71,7 @@ const {
   PedidoCalcularSchema,
 } = require('../services/compras/schemas');
 const pedidoCompraService = require('../services/compras/pedidoCompraService');
-const { recebidoDosPedidos } = require('../services/compras/recebidoDoPedido');
+const { recebidoDosPedidos, faltaReceber } = require('../services/compras/recebidoDoPedido');
 const { criarPedidoDaSolicitacao } = require('../services/compras/solicitacaoDoSetor');
 const sectorMaterialService = require('../services/almoxarifado/sectorMaterialService');
 // Etapa 331 (RN-PC.20): Compras -> Departamentos, pela porta do cadastro do Compras.
@@ -218,7 +218,11 @@ app.get('/api/compras/pedidos', authenticateToken, checkModulePermission('compra
     const hoje = pedidoCompraService.hojeLocalISO();
     const comAtraso = rows.map((linha) => ({ ...linha, ...pedidoCompraService.derivarAtraso(linha, hoje) }));
     // Só a string '1' liga o filtro: `if (req.query.atrasados)` ligaria com '0' também.
-    res.json(req.query.atrasados === '1' ? comAtraso.filter((l) => l.atrasado === 1) : comAtraso);
+    let lista = req.query.atrasados === '1' ? comAtraso.filter((l) => l.atrasado === 1) : comAtraso;
+    // Etapa 378 (B1878): "Falta receber" — mesma regra do `atrasados` (so a string '1' liga) e soma com ele: o atrasado olha a previsao,
+    // este olha o que ja chegou (`recebido`, Etapa 375).
+    if (req.query.falta_receber === '1') lista = lista.filter(faltaReceber);
+    res.json(lista);
   });
 });
 

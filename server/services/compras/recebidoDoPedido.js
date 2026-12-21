@@ -50,4 +50,15 @@ async function recebidoDosPedidos(db, ids) {
   return new Map([...porPedido].map(([id, itens]) => [id, resumirRecebido(itens)]));
 }
 
-module.exports = { resumirRecebido, recebidoDosPedidos };
+/**
+ * Etapa 378 (B1878): o pedido ainda tem o que receber — algum item com material nao completo (`completos < itens`, a regua acima) e o pedido
+ * nao foi cancelado nem rejeitado (nesses nao se espera mais nada). Sem item com material (`itens` 0) nao ha o que esperar no estoque.
+ * O status `recebido` NAO sai: se ele tem item nao completo, a falta e real e e justamente o que o filtro existe para mostrar.
+ */
+const STATUS_SEM_ESPERA = ['cancelado', 'rejeitado'];
+function faltaReceber(pedido) {
+  const r = pedido && pedido.recebido;
+  return Boolean(r && r.itens > 0 && r.completos < r.itens && !STATUS_SEM_ESPERA.includes(pedido.status));
+}
+
+module.exports = { resumirRecebido, recebidoDosPedidos, faltaReceber };

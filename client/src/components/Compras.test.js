@@ -381,8 +381,8 @@ test('(h) o Excel exportado leva a data do banco e as colunas Atrasado/Dias de a
   expect(Object.keys(linhas[0])).toEqual([
     'Número', 'Fornecedor', 'Código', 'Descrição', 'Unidade', 'Quantidade', 'Valor Unitário',
     'Valor Total', 'Status', 'Data', 'Previsão Entrega', 'Atrasado', 'Dias de atraso',
-    'IPI %', 'Frete', 'ICMS-ST', 'Desconto', 'OS', 'OS do item',
-  ]); // ORDEM congelada: as duas da Etapa 39, as quatro da Etapa 100 (RN-100.08), a OS da 171 e a OS do item da 193, NO FIM
+    'IPI %', 'Frete', 'ICMS-ST', 'Desconto', 'OS', 'OS do item', 'Itens', 'Itens completos', 'Recebido',
+  ]); // ORDEM congelada: as duas da Etapa 39, as quatro da Etapa 100 (RN-100.08), a OS da 171, a OS do item da 193 e as tres do recebido da 378, NO FIM
   expect(linhas[0]['OS']).toBe(''); // pedido de estoque: '' e nao null/'-' (mesma razao do (i))
 }, 10000);
 
@@ -426,6 +426,56 @@ test('(i) pedido no prazo exporta "Nao" e a coluna de dias vazia (nunca 0, nunca
   // mente ("zero dias de atraso" e diferente de "nao esta atrasado") e `'-'` quebraria a coluna
   // como numerica para quem filtrar a planilha.
   expect(linhas[0]['Dias de atraso']).toBe('');
+}, 10000);
+
+// ── Etapa 378 (B1878, B1879) "Falta receber" e as colunas do recebido no Excel ─────────────────────────────────────────────
+// O filtro e do SERVIDOR (`?falta_receber=1`, comprasPedidoFaltaReceber.api.test.js), como o "Só atrasados": a tela so manda a chave.
+test('(378a) marcar "Falta receber" manda falta_receber=1 (so quando marcado) e soma com o Só atrasados', async () => {
+  pedidosDoBanco = [PEDIDO_420_ATRASADO_3];
+
+  await renderizarEm('/compras/pedidos');
+  expect('falta_receber' in chamadasDePedidos()[0][1].params).toBe(false);
+
+  await clicar(checkboxPorRotulo('Falta receber'));
+  let chamadas = chamadasDePedidos();
+  expect(chamadas).toHaveLength(2);
+  expect(chamadas[1][1].params.falta_receber).toBe(1);
+  expect('atrasados' in chamadas[1][1].params).toBe(false);
+
+  await clicar(checkboxPorRotulo('Só atrasados'));
+  chamadas = chamadasDePedidos();
+  expect(chamadas[2][1].params).toMatchObject({ atrasados: 1, falta_receber: 1 });
+
+  await clicar(checkboxPorRotulo('Falta receber'));
+  chamadas = chamadasDePedidos();
+  expect('falta_receber' in chamadas[3][1].params).toBe(false);
+  expect(chamadas[3][1].params.atrasados).toBe(1);
+}, 10000);
+
+test('(378b) a caixa "Falta receber" so existe na aba Pedidos', async () => {
+  await renderizarEm('/compras/fornecedores');
+  expect(texto()).toContain('Parafusos Sul');
+  expect(texto()).not.toContain('Falta receber');
+}, 10000);
+
+test('(378c) o Excel leva Itens, Itens completos e Recebido no fim, repetidos por linha do pedido; sem resumo, vazios e "-"', async () => {
+  pedidosDoBanco = [
+    { ...PEDIDO_420_ATRASADO_3, recebido: { itens: 2, completos: 1, em_parte: 1, pedido: 100, recebido: 40, unidade: 'kg' } },
+    { ...PEDIDO_421_ATRASADO_1, recebido: { itens: 3, completos: 1, em_parte: 0, pedido: null, recebido: null, unidade: null } },
+    { ...PEDIDO_419_NO_PRAZO },
+  ];
+  itensDoBanco[420] = [ITENS_420[0], { ...ITENS_420[0], id: 4202, codigo: 'ALM-0908' }];
+
+  await renderizarEm('/compras/pedidos');
+  await clicar(botaoPorTexto('Exportar Excel'));
+
+  const [linhas] = exportToExcel.mock.calls[0];
+  expect(linhas.map((l) => [l['Número'], l['Itens'], l['Itens completos'], l['Recebido']])).toEqual([
+    ['PC-2026-420', 2, 1, '40 de 100 kg'],
+    ['PC-2026-420', 2, 1, '40 de 100 kg'],
+    ['PC-2026-421', 3, 1, '1 de 3 itens'],
+    ['PC-2026-419', '', '', '-'],
+  ]);
 }, 10000);
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════
@@ -715,8 +765,8 @@ describe('Etapa 171 — coluna OS na aba Pedidos', () => {
 
     const [linhas] = exportToExcel.mock.calls[0];
     expect(linhas.map((l) => l['OS'])).toEqual(['OS-2026-057', 'OS #58', '']);
-    // Etapa 193: a OS do item entrou DEPOIS da OS do pedido (a ultima)
-    expect(Object.keys(linhas[0]).slice(-2)).toEqual(['OS', 'OS do item']);
+    // Etapa 193: a OS do item entrou DEPOIS da OS do pedido (a ultima). Etapa 378: as tres do recebido vieram depois das duas.
+    expect(Object.keys(linhas[0]).slice(-5)).toEqual(['OS', 'OS do item', 'Itens', 'Itens completos', 'Recebido']);
   }, 10000);
 });
 
