@@ -5,7 +5,7 @@
  * Executar: cd client && CI=true npx react-scripts test src/utils/coletaTexto --watchAll=false
  */
 import {
-  textoPegarEm, textoAvisoPegarEm, textoAlertaPegarEm, fmtQtd, fmtData,
+  textoPegarEm, textoAvisoPegarEm, textoAlertaPegarEm, fmtQtd, fmtData, textoPrateleirasDaCaixa,
 } from './coletaTexto';
 import * as daFila from '../components/almoxarifado/FilaSeparacao';
 
@@ -126,5 +126,19 @@ describe('[C462] as frases do aviso (a 188 com a regra da 196 e o lote da 197)',
       + 'está retida (em inspeção, bloqueada ou em terceiros) e o sistema não sabe em qual endereço — confira antes de pegar.');
     expect(textoAlertaPegarEm(item({ pegar_em_alerta: 'RETENCAO_NO_MATERIAL' }))).toBeNull();
     expect(textoAlertaPegarEm(item({ pegar_em: pegar() }))).toBeNull();
+  });
+});
+
+/** Etapa 377 (D (270) 3, RN-377.08, B1867) — a caixa separada de mais de uma prateleira: todas, com a quantidade de cada. */
+describe('[RN-377.08] as prateleiras da caixa na fila e na lista de coleta', () => {
+  const DUAS = [{ codigo: 'A-01', lote_codigo: null, quantidade: 3 }, { codigo: 'B-02', lote_codigo: 'L9', quantidade: 2.5 }];
+  test('duas prateleiras: o aviso cita as duas com a quantidade; uma so: o texto de antes', () => {
+    expect(textoAvisoPegarEm(item({ origem_separacao_codigo: 'A-01', separado_de: DUAS, pegar_em_aviso: 'PLANEJADA_NAO_COBRE' })))
+      .toBe(NAO_COBRE('A-01 (3 PC) e B-02 — lote L9 (2,5 PC)'));
+    expect(textoAvisoPegarEm(item({ origem_separacao_codigo: 'A-01', separado_de: [DUAS[0]], pegar_em_aviso: 'PLANEJADA_NAO_COBRE' })))
+      .toBe(NAO_COBRE('A-01'));
+  });
+  test('a linha da fila: "separado de A-01 (3 PC) · B-02 — lote L9 (2,5 PC)"', () => {
+    expect(textoPrateleirasDaCaixa(item({ separado_de: DUAS }), ' · ')).toBe('A-01 (3 PC) · B-02 — lote L9 (2,5 PC)');
   });
 });

@@ -299,6 +299,19 @@ async function regravarPartesLimitadas(db, itemId) {
 }
 
 /** Etapa 270 (RN-270.04): `partes_separacao` em cada item do detalhe (so as outras partes, limitadas; `[]` sem nenhuma). Aditivo. */
+/** Etapa 377 (RN-377.08): [{ codigo, lote_codigo, quantidade }] da caixa do item anotado — origem, depois as outras partes; o mesmo par somado. */
+function separadoDe(item) {
+  const out = [];
+  const somar = (codigo, lote, q) => {
+    if (!(q > Q.QTD_FOLGA)) return;
+    const x = out.find((o) => o.codigo === codigo && o.lote_codigo === lote);
+    if (x) x.quantidade = Q.qtd(x.quantidade + q); else out.push({ codigo, lote_codigo: lote, quantidade: Q.qtd(q) });
+  };
+  if (item.origem_separacao_codigo) somar(item.origem_separacao_codigo, item.lote_separacao_codigo || null, parteDaOrigem(item));
+  for (const p of item.partes_separacao || []) somar(p.localizacao_codigo || '—', p.lote_codigo || null, num(p.quantidade));
+  return out;
+}
+
 async function anotarPartesDaSeparacao(db, itens) {
   const mapa = await lerPartesDaSeparacao(db, (itens || []).map((i) => i.id));
   for (const i of itens || []) {
@@ -1653,6 +1666,7 @@ async function listarFilaSeparacao(db, user, opcoes = {}) {
     LEFT JOIN lotes_almoxarifado ltsep ON ltsep.id = ir.lote_separacao_id
     WHERE ir.requisicao_id IN (${marcas})
     ORDER BY ir.requisicao_id, ir.id`, ids); // Etapa 127 (B821): a ordem do pedido, a da divisao
+  await anotarPartesDaSeparacao(db, itens); // Etapa 377 (D (270) 3, RN-377.08): as outras prateleiras da caixa, como no detalhe
   const separadores = await dbAll(db, `SELECT requisicao_id, usuario_id, MAX(usuario_nome) as usuario_nome
     FROM separacoes_requisicao_almoxarifado WHERE requisicao_id IN (${marcas})
     GROUP BY requisicao_id, usuario_id`, ids);
@@ -1723,6 +1737,9 @@ async function listarFilaSeparacao(db, user, opcoes = {}) {
           num(i.saldo_disponivel) - num(i.reservado_para_item), i.reservado_para_item, Number(i.motor_permite_negativo) === 1)
           - num(i.lote_impedido)), tetosLote.has(i.id) ? tetosLote.get(i.id).teto : Infinity)),
         disponivel: Q.qtd(num(i.saldo_disponivel)), origem_separacao_codigo: i.origem_separacao_codigo || null,
+        // Etapa 377 (D (270) 3, RN-377.08, B1867): de onde a caixa foi separada, prateleira a prateleira com a quantidade de cada (a da
+        // origem primeiro, depois as outras partes, a mesma conta do detalhe). So leitura: o "a entregar" e o entregavel nao mudam.
+        separado_de: separadoDe(i),
         // Etapa 255 (RN-255.02): o caminho da origem na arvore (o formato do pegar_em.caminho) — o filtro de localizacao da tela.
         origem_separacao_caminho: caminhoDaOrigem(dadosColeta.arvore, i.origem_separacao_id),
         // Etapa 227 (B1502, RN-227.09): o impedido do material (o numero do extrato) — a tela diz "disponivel 10 (6 em lote impedido)".

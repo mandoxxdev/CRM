@@ -47,7 +47,17 @@ export const textoPegarEm = (it) => {
 const NA_ENTREGA_ESCOLHA_O_LOTE = " Na entrega, escolha o lote no 'Sai de': a saída automática não escolhe lote.";
 const NA_ENTREGA_LOTE_AUTOMATICO = " Na entrega, o resto sai do lote que vence primeiro; para tirar de outro lote, escolha-o no 'Sai de'.";
 const sufixoDoLote = (it) => (it.controle_lote ? NA_ENTREGA_LOTE_AUTOMATICO : NA_ENTREGA_ESCOLHA_O_LOTE);
+// Etapa 377 (D (270) 3, RN-377.08, B1867): as prateleiras de onde a caixa foi separada, com a quantidade de cada ("A-01 (3 UN) e B-02 (2 UN)").
+// So quando a fila manda mais de uma (`separado_de`); com uma so, o texto de antes (so o codigo).
+export const textoPrateleirasDaCaixa = (it, juntar = ' e ') => {
+  const lista = Array.isArray(it && it.separado_de) ? it.separado_de : [];
+  if (lista.length < 2) return null;
+  const un = it.unidade ? ` ${it.unidade}` : '';
+  return lista.map((p) => `${p.codigo}${p.lote_codigo ? ` — lote ${p.lote_codigo}` : ''} (${fmtQtd(p.quantidade)}${un})`).join(juntar);
+};
 const codigoDaPlanejada = (it) => {
+  const varias = textoPrateleirasDaCaixa(it);
+  if (varias) return varias;
   const cod = it.origem_separacao_codigo || (it.pegar_em && it.pegar_em.localizacao_codigo) || '—';
   return it.lote_separacao_codigo ? `${cod} — lote ${it.lote_separacao_codigo}` : cod;
 };

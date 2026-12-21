@@ -133,6 +133,17 @@ test('um chip por etapa, com o rótulo combinado', async () => {
   );
 });
 
+// Etapa 377 (RN-377.08, B1867): a caixa separada de duas prateleiras — a linha cita as duas, com a quantidade de cada
+test('[RN-377.08] a linha do item diz as duas prateleiras da caixa', async () => {
+  api.get.mockResolvedValue({ data: [req({ id: 30, numero: 'REQ-030', etapas: ['ENTREGAR'], itens: [item({ item_id: 301, a_entregar: 5,
+    entregavel: 5, disponivel: 9, origem_separacao_codigo: 'A-01', separado_de: [{ codigo: 'A-01', lote_codigo: null, quantidade: 3 },
+      { codigo: 'B-02', lote_codigo: null, quantidade: 2 }] })] })] });
+  await montar();
+  expect(q('[data-testid="fila-item-301"]').textContent).toBe(
+    'MAT-1 — Chapa 3mm: a entregar 5 PC (entregável agora 5) · disponível 9 · separado de A-01 (3 PC) · B-02 (2 PC)'
+  );
+});
+
 test('grupo Aguardando só com as não acionáveis', async () => {
   await montar();
   const grupo = q('[data-testid="fila-aguardando"]');

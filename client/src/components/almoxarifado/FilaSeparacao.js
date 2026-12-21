@@ -5,7 +5,7 @@ import api from '../../services/api';
 import AlmoxPageHeader from './AlmoxPageHeader';
 import { formatarErroPermissao } from '../../utils/permissaoErro';
 import {
-  fmtQtd, fmtData, textoPegarEm, textoAvisoPegarEm, textoAlertaPegarEm,
+  fmtQtd, fmtData, textoPegarEm, textoAvisoPegarEm, textoAlertaPegarEm, textoPrateleirasDaCaixa,
 } from '../../utils/coletaTexto';
 // Etapa 189 (T3): a lista de coleta impressa, gerada no navegador com o JSON da fila já carregado (RN-189.13, B1267).
 import {
@@ -85,7 +85,11 @@ const descricaoItem = (it) => {
   // Etapa 227 (B1502, RN-227.10): o que está em lote bloqueado, reprovado ou vencido — um pedaço à parte, não "disponível 2 (6 …)": o
   // impedido não desconta o reservado e pode passar do disponível (C531; Fase 2 I1). Sem o campo, 0 ou negativo: o texto de antes.
   if (Number(it.lote_impedido) > 0) partes.push(`${fmtQtd(it.lote_impedido)} em lote impedido`);
-  if (it.origem_separacao_codigo) {
+  // Etapa 377 (RN-377.08): separado de mais de uma prateleira, todas com a quantidade de cada; de uma so, o texto de antes
+  const varias = textoPrateleirasDaCaixa(it, ' · ');
+  if (varias) {
+    partes.push(`separado de ${varias}`);
+  } else if (it.origem_separacao_codigo) {
     partes.push(`separado de ${it.origem_separacao_codigo}${it.lote_separacao_codigo ? ` — ${it.lote_separacao_codigo}` : ''}`);
   }
   return partes.join(' · ');
