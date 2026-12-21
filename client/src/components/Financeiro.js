@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { toast } from 'react-toastify';
@@ -7,18 +7,31 @@ import {
   LineChart, Line, PieChart, Pie, Cell
 } from 'recharts';
 import {
-  FiPlus, FiSearch, FiEdit, FiTrash2, FiDownload,
+  FiPlus, FiSearch, FiEdit, FiTrash2, FiDownload, FiCheck, FiRotateCcw,
   FiDollarSign, FiTrendingUp, FiTrendingDown, FiCreditCard,
   FiFilter, FiCalendar, FiBarChart2, FiArrowDown, FiArrowUp, FiGrid
 } from 'react-icons/fi';
 import { exportToExcel } from '../utils/exportExcel';
 import { formatDateBR } from '../utils/formatDate';
+import { hojeLocalISO } from '../utils/dataLocal';
 import { SkeletonTable } from './SkeletonLoader';
+import ContaForm from './financeiro/ContaForm';
+import BaixaModal from './financeiro/BaixaModal';
+import { TIPOS_DE_CONTA, fraseDoErro } from './financeiro/tiposDeConta';
 import './Financeiro.css';
 import './Loading.css';
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 const CORES_PIZZA = ['#2196F3', '#4CAF50', '#FF9800', '#f44336', '#9C27B0', '#00BCD4'];
+
+/** O primeiro vencimento que a lista mostra no periodo escolhido (a mesma conta do servidor); sem corte -> null. */
+const inicioDoPeriodo = (periodo) => {
+  const hoje = hojeLocalISO();
+  if (periodo === 'mes') return `${hoje.slice(0, 7)}-01`;
+  if (periodo === 'trimestre') return `${hoje.slice(0, 4)}-${String(Math.floor((Number(hoje.slice(5, 7)) - 1) / 3) * 3 + 1).padStart(2, '0')}-01`;
+  if (periodo === 'ano') return `${hoje.slice(0, 4)}-01-01`;
+  return null;
+};
 
 const Financeiro = () => {
   const location = useLocation();
@@ -37,6 +50,10 @@ const Financeiro = () => {
   };
 
   const activeSection = getActiveSection();
+  // Financeiro 1: o formulario da conta (…/contas-pagar/nova, …/contas-pagar/editar/12) abre no lugar da lista, com esta tela montada — a
+  // busca e os filtros continuam como estavam ao voltar.
+  const rotaDoForm = /\/(contas-pagar|contas-receber)\/(?:nova|editar\/(\d+))\/?$/.exec(location.pathname);
+  const emFormulario = Boolean(rotaDoForm);
   const [contasPagar, setContasPagar] = useState([]);
   const [contasReceber, setContasReceber] = useState([]);
   const [fluxoCaixa, setFluxoCaixa] = useState([]);
@@ -45,6 +62,8 @@ const Financeiro = () => {
   const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
   const [filterPeriodo, setFilterPeriodo] = useState('mes');
+  const [baixa, setBaixa] = useState(null); // { tipo, conta } com a janela Pagar/Receber aberta
+  const cargaRef = useRef(0);
   const [dashboardData, setDashboardData] = useState(null);
   const [dashboardMes, setDashboardMes] = useState(now.getMonth() + 1);
   const [dashboardAno, setDashboardAno] = useState(now.getFullYear());
@@ -60,8 +79,8 @@ const Financeiro = () => {
   }, [activeSection, dashboardMes, dashboardAno]);
 
   useEffect(() => {
-    if (activeSection !== 'dashboard') loadData();
-  }, [activeSection, search, filterStatus, filterPeriodo]);
+    if (activeSection !== 'dashboard' && !emFormulario) loadData();
+  }, [activeSection, search, filterStatus, filterPeriodo, emFormulario]);
 
   const loadDashboard = async () => {
     setLoading(true);
@@ -78,6 +97,7 @@ const Financeiro = () => {
   };
 
   const loadData = async () => {
+    const carga = ++cargaRef.current; // a resposta de um filtro ja trocado, ou de antes da baixa, nao cobre a nova
     setLoading(true);
     try {
       switch (activeSection) {
@@ -85,13 +105,13 @@ const Financeiro = () => {
           const contasPagarRes = await api.get('/financeiro/contas-pagar', {
             params: { search, status: filterStatus, periodo: filterPeriodo }
           });
-          setContasPagar(contasPagarRes.data || []);
+          if (carga === cargaRef.current) setContasPagar(contasPagarRes.data || []);
           break;
         case 'contas_receber':
           const contasReceberRes = await api.get('/financeiro/contas-receber', {
             params: { search, status: filterStatus, periodo: filterPeriodo }
           });
-          setContasReceber(contasReceberRes.data || []);
+          if (carga === cargaRef.current) setContasReceber(contasReceberRes.data || []);
           break;
         case 'fluxo_caixa':
           const fluxoRes = await api.get('/financeiro/fluxo-caixa', {
@@ -110,7 +130,7 @@ const Financeiro = () => {
       console.error('Erro ao carregar dados:', error);
       toast.error('Erro ao carregar dados');
     } finally {
-      setLoading(false);
+      if (carga === cargaRef.current) setLoading(false);
     }
   };
 
@@ -144,16 +164,49 @@ const Financeiro = () => {
     return colors[status] || '#95a5a6';
   };
 
-  const handleDelete = async (id, tipo) => {
-    if (window.confirm('Tem certeza que deseja excluir este item?')) {
+  const handleDelete = async (id, tipo, conta) => {
+    const t = TIPOS_DE_CONTA[tipo];
+    if (t && conta.status === t.quitado) {
+      toast.error(`Esta conta já está ${t.feita}. Desfaça a baixa antes de excluir.`);
+      return;
+    }
+    if (window.confirm(t ? `Excluir a conta "${conta.descricao}", de ${formatCurrency(conta.valor)}?` : 'Tem certeza que deseja excluir este item?')) {
       try {
         await api.delete(`/financeiro/${tipo}/${id}`);
         toast.success('Item excluído com sucesso');
-        loadData();
       } catch (error) {
-        toast.error('Erro ao excluir item');
+        toast.error(fraseDoErro(error, 'Erro ao excluir item'));
       }
+      loadData();
     }
+  };
+
+  const desfazerBaixa = async (t, conta) => {
+    if (!window.confirm(`Desfazer a baixa de "${conta.descricao}"? A conta volta a ficar em aberto e a ${t.data} é apagada.`)) return;
+    try {
+      await api.post(`/financeiro/${t.rota}/${conta.id}/desfazer-baixa`);
+      toast.success('Baixa desfeita.');
+    } catch (error) {
+      toast.error(fraseDoErro(error));
+    }
+    loadData();
+  };
+
+  /** Pagar/Receber na conta em aberto; Desfazer baixa na que ja tem; nada na cancelada. */
+  const botaoDaBaixa = (t, conta) => {
+    if (conta.status === t.quitado) {
+      return (
+        <button type="button" className="btn-baixa btn-baixa-desfazer" onClick={() => desfazerBaixa(t, conta)}>
+          <FiRotateCcw /> Desfazer baixa
+        </button>
+      );
+    }
+    if (conta.status === 'cancelado') return null;
+    return (
+      <button type="button" className="btn-baixa" onClick={() => setBaixa({ tipo: t, conta })}>
+        <FiCheck /> {t.acao}
+      </button>
+    );
   };
 
   const handleExportExcel = () => {
@@ -284,11 +337,12 @@ const Financeiro = () => {
                       </td>
                       <td>
                         <div className="action-buttons">
+                          {botaoDaBaixa(TIPOS_DE_CONTA['contas-pagar'], conta)}
                           <Link to={`/financeiro/contas-pagar/editar/${conta.id}`} className="btn-icon" title="Editar">
                             <FiEdit />
                           </Link>
                           <button
-                            onClick={() => handleDelete(conta.id, 'contas-pagar')}
+                            onClick={() => handleDelete(conta.id, 'contas-pagar', conta)}
                             className="btn-icon btn-danger"
                             title="Excluir"
                           >
@@ -383,11 +437,12 @@ const Financeiro = () => {
                       </td>
                       <td>
                         <div className="action-buttons">
+                          {botaoDaBaixa(TIPOS_DE_CONTA['contas-receber'], conta)}
                           <Link to={`/financeiro/contas-receber/editar/${conta.id}`} className="btn-icon" title="Editar">
                             <FiEdit />
                           </Link>
                           <button
-                            onClick={() => handleDelete(conta.id, 'contas-receber')}
+                            onClick={() => handleDelete(conta.id, 'contas-receber', conta)}
                             className="btn-icon btn-danger"
                             title="Excluir"
                           >
@@ -736,6 +791,28 @@ const Financeiro = () => {
     );
   };
 
+  if (emFormulario) {
+    const t = TIPOS_DE_CONTA[rotaDoForm[1]];
+    const voltar = () => navigate(`/financeiro/${t.rota}`);
+    return (
+      <div className="financeiro">
+        <ContaForm
+          key={location.pathname}
+          tipo={t}
+          id={rotaDoForm[2]}
+          onFechar={voltar}
+          onSalvo={(conta) => {
+            const inicio = inicioDoPeriodo(filterPeriodo);
+            if (inicio && String(conta.data_vencimento || '') < inicio) {
+              toast.info('O vencimento é anterior ao período escolhido. Para ver a conta na lista, mude o período para "Todos".');
+            }
+            voltar();
+          }}
+        />
+      </div>
+    );
+  }
+
   if (activeSection === 'dashboard') {
     return <div className="financeiro">{renderDashboard()}</div>;
   }
@@ -772,9 +849,9 @@ const Financeiro = () => {
             <div className="btn-premium-icon">
               <FiPlus size={20} />
             </div>
-            <span className="btn-premium-text">Novo {activeSection === 'contas_pagar' ? 'Conta a Pagar' : 
-                     activeSection === 'contas_receber' ? 'Conta a Receber' :
-                     activeSection === 'fluxo_caixa' ? 'Registro' : 'Banco'}</span>
+            <span className="btn-premium-text">{activeSection === 'contas_pagar' ? 'Nova Conta a Pagar' :
+                     activeSection === 'contas_receber' ? 'Nova Conta a Receber' :
+                     activeSection === 'fluxo_caixa' ? 'Novo Registro' : 'Novo Banco'}</span>
             <div className="btn-premium-shine"></div>
           </Link>
         </div>
@@ -829,6 +906,19 @@ const Financeiro = () => {
         {activeSection === 'fluxo_caixa' && renderFluxoCaixa()}
         {activeSection === 'bancos' && renderBancos()}
       </div>
+
+      {baixa && (
+        <BaixaModal
+          tipo={baixa.tipo}
+          conta={baixa.conta}
+          onFechar={() => setBaixa(null)}
+          onFeita={() => {
+            toast.success(`Conta marcada como ${baixa.tipo.feita}.`);
+            setBaixa(null);
+            loadData();
+          }}
+        />
+      )}
     </div>
   );
 };

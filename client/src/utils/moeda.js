@@ -31,3 +31,15 @@ export function digitadoParaValor(texto) {
   const digitos = String(texto == null ? '' : texto).replace(/\D/g, '');
   return digitos ? String(Number(digitos) / 100) : '';
 }
+
+/**
+ * Le o valor digitado LIVRE (sem a mascara acima), no formato brasileiro: "1.500", "1.500,00", "1500,5", "R$ 1500" -> 1500 / 1500,5.
+ * Um ponto seguido de uma ou duas casas e decimal ("1500.50", colado de planilha); seguido de tres, e milhar. O que for ambiguo ou nao
+ * for numero ("1,500.00", "12,345", "abc", "-5") -> `null`: quem chama recusa, em vez de gravar um valor que a pessoa nao digitou.
+ */
+export function lerValorBR(texto) {
+  const t = String(texto == null ? '' : texto).replace(/^\s*R\$/i, '').replace(/\s/g, '');
+  if (/^\d{1,3}(\.\d{3})+(,\d{0,2})?$/.test(t) || /^\d+(,\d{0,2})?$/.test(t)) return Number(t.replace(/\./g, '').replace(',', '.'));
+  if (/^\d+\.\d{1,2}$/.test(t)) return Number(t);
+  return null;
+}

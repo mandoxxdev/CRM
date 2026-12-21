@@ -350,4 +350,55 @@
   margin-right: auto;
 }
 
+/* Financeiro 1: Pagar / Receber e Desfazer baixa na linha da conta; o formulario e a janela usam FornecedorForm.css e FornecedorModal.css. */
+.financeiro .btn-baixa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(46, 204, 113, 0.45);
+  border-radius: 8px;
+  background: rgba(46, 204, 113, 0.12);
+  color: #1e8449;
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
 
+.financeiro .btn-baixa:hover { background: rgba(46, 204, 113, 0.24); }
+
+.financeiro .btn-baixa-desfazer {
+  border-color: var(--gmp-border, rgba(0, 0, 0, 0.15));
+  background: transparent;
+  color: var(--gmp-text-light, #6a6a6a);
+}
+
+.financeiro .btn-baixa-desfazer:hover { background: rgba(0, 0, 0, 0.06); }
+
+[data-theme="dark"] .financeiro .btn-baixa:not(.btn-baixa-desfazer) { color: #58d68d; }
+
+.fornecedor-form textarea#conta-observacoes {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--gmp-text, #121212);
+  background: var(--gmp-bg, #fff);
+  border: 1px solid var(--gmp-border, rgba(0, 0, 0, 0.15));
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.conta-form-aviso {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(243, 156, 18, 0.12);
+  color: var(--gmp-text, #121212);
+}
+
+.baixa-resumo { margin: 0 0 16px; line-height: 1.6; overflow-wrap: anywhere; }
+.baixa-valor { font-size: 1.3rem; font-weight: 800; }
