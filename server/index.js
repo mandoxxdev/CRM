@@ -244,6 +244,7 @@ const archiver = require('archiver');
 // Etapa 85 (RN-85.01/02): o require sobe para ca porque o `multer` abaixo ja depende dele.
 const { decodificarImagemBase64, filtroImagemMulter, multerComLimiteNoErro, tratarArquivoGrandeDemais, tratarErroFormatoImagem } = require('./services/imagemUpload');
 const { tratarErroGlobalApi } = require('./services/errosApi');
+const { soODocumento, semScript } = require('./services/paginaDoDocumento');
 const { respostaSemErroDoMotor } = require('./services/respostaSemErroDoMotor');
 // Etapa 156 (RN-156.03/04, C361, C370, C371): o servico de mapas com prazo e a cidade sem caixa nem acento — os chamadores nao mudam.
 const { obterCoordenadasCidade, normalizarNome, termoDaConsulta, coordenadaGuardada, coordenadaPlausivel, geocodificarEndereco } = require('./services/coordenadas');
@@ -501,16 +502,12 @@ async function gerarPdfDeHtml(html, opcoes = {}) {
       const browser = await obterNavegadorPdf();
       page = await browser.newPage();
       await page.setViewport({ width: 1200, height: 1600, deviceScaleFactor: 1 });
+      // O documento traz tudo dentro dele: sem script e sem endereco de fora (services/paginaDoDocumento.js).
+      await semScript(page);
+      await soODocumento(page);
+      // O `load` ja espera as imagens (todas `data:`); aqui so as fontes — sem script, evento de imagem nao dispara.
       await page.setContent(html, { waitUntil: ['load', 'domcontentloaded'], timeout: 60000 });
-      await page.evaluate(async () => {
-        if (document.fonts && document.fonts.ready) await document.fonts.ready;
-        await Promise.all(Array.from(document.images).map((img) => (
-          img.complete ? Promise.resolve() : new Promise((r) => {
-            img.addEventListener('load', r, { once: true });
-            img.addEventListener('error', r, { once: true });
-          })
-        )));
-      });
+      await page.evaluate(async () => { if (document.fonts && document.fonts.ready) await document.fonts.ready; });
       const resultado = await page.pdf({
         format: 'A4',
         printBackground: true,
@@ -21727,6 +21724,7 @@ app.post('/api/operacional/ordens-servico/:id/gerar-pdf', authenticateToken, exi
         const page = await browser.newPage();
         marcarPdf('novaAba');
         await page.setViewport({ width: 1200, height: 1600, deviceScaleFactor: 2 });
+        await soODocumento(page); // as imagens da OS vao em base64: nada de fora
 
         await page.setContent(html, { waitUntil: ['load', 'domcontentloaded'], timeout: 60000 });
         marcarPdf('carregarHTML');
