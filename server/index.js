@@ -239,7 +239,9 @@ const sqlite3 = require('sqlite3').verbose();
 const bcrypt = require('bcryptjs');
 const path = require('path');
 const fs = require('fs');
-const archiver = require('archiver');
+// archiver 8 (Pacotes 2): so ESM e sem a fabrica archiver('zip'); a classe ZipArchive faz o mesmo. O require de modulo ESM
+// e do Node >= 22.12 (engines do package.json).
+const { ZipArchive } = require('archiver');
 // Etapa 83 (RN-83.01): os demais multers de imagem tambem; a recusa vira 400 pelo tratarErroFormatoImagem.
 // Etapa 85 (RN-85.01/02): o require sobe para ca porque o `multer` abaixo ja depende dele.
 const { decodificarImagemBase64, filtroImagemMulter, multerComLimiteNoErro, tratarArquivoGrandeDemais, tratarErroFormatoImagem } = require('./services/imagemUpload');
@@ -3771,13 +3773,13 @@ app.get('/api/backup', (req, res) => {
   const filename = `crm-backup-${new Date().toISOString().slice(0, 10)}.zip`;
   res.setHeader('Content-Type', 'application/zip');
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
-  const archive = archiver('zip', { zlib: { level: 6 } });
+  const archive = new ZipArchive({ zlib: { level: 6 } });
   archive.on('error', (err) => {
     if (!res.headersSent) res.status(500).json({ error: err.message });
   });
   archive.pipe(res);
   // 3o argumento de Archiver.prototype.directory: recebe o entryData (com `name` relativo) e
-  // devolver `false` pula a entrada (archiver@7.0.1, lib/core.js:624-672). `entries` NAO e
+  // devolver `false` pula a entrada (archiver@7.0.1, lib/core.js:624-672; igual no 8.0.0, lib/core.js:614). `entries` NAO e
   // API de filtro, e so contador de progresso.
   archive.directory(backupDir, false, (entry) => (deveIncluirNoBackup(entry.name) ? entry : false));
   if (copiaRecente) {
