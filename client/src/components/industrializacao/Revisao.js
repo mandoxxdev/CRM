@@ -85,6 +85,9 @@ export function xmlLegivel(xml) {
   }).join('\n');
 }
 
+// O servidor manda o XML como texto puro (application/xml seria aberto como página); /xml/ fica para a resposta antiga.
+const ehTexto = (tipo) => /xml|text\/plain/.test(tipo);
+
 function Original({ ordemId, documentoId }) {
   const [url, setUrl] = useState(null);
   const [tipo, setTipo] = useState('');
@@ -96,14 +99,14 @@ function Original({ ordemId, documentoId }) {
       if (!vivo) return;
       const t = r.data.type || '';
       setTipo(t);
-      if (/xml/.test(t)) { setTexto(xmlLegivel(await r.data.text())); return; }
+      if (ehTexto(t)) { setTexto(xmlLegivel(await r.data.text())); return; }
       u = URL.createObjectURL(r.data); setUrl(u);
     }).catch(() => setTipo('erro'));
     return () => { vivo = false; if (u) URL.revokeObjectURL(u); };
   }, [ordemId, documentoId]);
   if (!documentoId) return <div className="ind-original vazio">Nota digitada sem arquivo.</div>;
   if (tipo === 'erro') return <div className="ind-original vazio">Não foi possível abrir o arquivo.</div>;
-  if (/xml/.test(tipo)) return <pre className="ind-original xml">{texto}</pre>;
+  if (ehTexto(tipo)) return <pre className="ind-original xml">{texto}</pre>;
   if (!url) return <div className="ind-original vazio">Abrindo o arquivo…</div>;
   return /image/.test(tipo) ? <div className="ind-original"><img src={url} alt="Documento original" /></div> : <iframe className="ind-original" title="Documento original" src={url} />;
 }

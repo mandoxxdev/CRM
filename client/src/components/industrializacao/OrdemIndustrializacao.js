@@ -14,13 +14,30 @@ import './Industrializacao.css';
 
 const BASE = '/comercial/industrializacao';
 const LOTE = 100;
+const LOTE_BYTES = 150 * 1024 * 1024; // o servidor aceita 200 MB por envio
+
+/** Divide a escolha em envios de até LOTE arquivos e LOTE_BYTES somados. */
+export function emLotes(arquivos, maxArquivos = LOTE, maxBytes = LOTE_BYTES) {
+  const lotes = [];
+  let soma = 0;
+  arquivos.forEach((f) => {
+    const atual = lotes[lotes.length - 1];
+    if (!atual || atual.length >= maxArquivos || soma + f.size > maxBytes) { lotes.push([f]); soma = f.size; } else { atual.push(f); soma += f.size; }
+  });
+  return lotes;
+}
+
+/** O que a aba nova mostra: PDF e imagem como são; o resto (o XML) como texto puro, nunca como página do sistema. */
+export function comoTextoSeNaoForImagemOuPdf(blob) {
+  return /^(application\/pdf|image\/(jpeg|png))$/.test(blob.type) ? blob : new Blob([blob], { type: 'text/plain;charset=utf-8' });
+}
 
 /** Abre o arquivo original numa aba nova (a rota exige login: vai por blob, nada de token na URL). */
 export async function verArquivo(ordemId, doc) {
   const janela = window.open('', '_blank');
   try {
     const r = await api.get(`${BASE}/ordens/${ordemId}/documentos/${doc.id}/arquivo?inline=1`, { responseType: 'blob' });
-    const url = URL.createObjectURL(r.data);
+    const url = URL.createObjectURL(comoTextoSeNaoForImagemOuPdf(r.data));
     if (janela) janela.location.href = url; else window.open(url, '_blank');
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (e) {
@@ -125,13 +142,15 @@ function AbaDocumentos({ d, recarregar, config }) {
     setEnviando({ feitos: 0, total: validos.length });
     let repetidos = 0;
     try {
-      for (let i = 0; i < validos.length; i += LOTE) {
+      let feitos = 0;
+      for (const lote of emLotes(validos)) {
         const fd = new FormData();
-        validos.slice(i, i + LOTE).forEach((f) => fd.append('arquivos', f, f.name));
+        lote.forEach((f) => fd.append('arquivos', f, f.name));
         // eslint-disable-next-line no-await-in-loop
         const { data: r } = await api.post(`${BASE}/ordens/${ordemId}/documentos`, fd, { timeout: 300000 });
         repetidos += r.documentos.filter((x) => x.repetido).length;
-        setEnviando({ feitos: Math.min(i + LOTE, validos.length), total: validos.length });
+        feitos += lote.length;
+        setEnviando({ feitos, total: validos.length });
       }
       toast.success(`${validos.length - repetidos} arquivo(s) na fila de leitura.${repetidos ? ` ${repetidos} já estavam nesta ordem.` : ''}`);
     } catch (e) {

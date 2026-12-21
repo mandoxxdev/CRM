@@ -18,31 +18,62 @@ function decodificar(t) {
   });
 }
 
-/** XML → árvore { nome, attrs, filhos, texto }. Prefixo de namespace sai do nome ("ns1:NFe" → "NFe"). Lança em XML mal formado. */
+// Uma tag de abertura inteira, a partir da posição pedida (sticky): nome, atributos com aspas e o "/" de fechamento.
+const RE_ABRE = /<([^\s/><]+)((?:\s+[^\s=/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/y;
+const RE_FECHA = /<\/([^\s><]+)\s*>/y;
+const semPrefixo = (n) => n.replace(/^.*:/, '');
+
+/**
+ * XML → árvore { nome, attrs, filhos, texto }. Prefixo de namespace sai do nome ("ns1:NFe" → "NFe"). Lança em XML mal formado.
+ * Anda uma vez só pelo texto (o tempo cresce junto com o tamanho): cada pedaço é achado pelo fim dele, e o que não fecha para a leitura
+ * na hora.
+ */
 function lerXml(xml) {
-  const s = String(xml).replace(/^﻿/, '');
+  const s = String(xml).replace(/^\uFEFF/, '');
   const raiz = { nome: '#raiz', attrs: {}, filhos: [], texto: '' };
   const pilha = [raiz];
-  const re = /<!\[CDATA\[([\s\S]*?)\]\]>|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>]*>|<\/([^\s>]+)\s*>|<([^\s/>]+)((?:\s+[^\s=/>]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g;
-  let m;
-  while ((m = re.exec(s))) {
+  let i = 0;
+  const ate = (marca, de) => {
+    const fim = s.indexOf(marca, de);
+    if (fim < 0) throw new Error('XML mal formado: tag sem fechamento');
+    return fim;
+  };
+  while (i < s.length) {
     const topo = pilha[pilha.length - 1];
-    if (m[1] !== undefined) { topo.texto += m[1]; continue; }
-    if (m[2]) {
-      const nome = m[2].replace(/^.*:/, '');
+    if (s[i] !== '<') {
+      const lt = s.indexOf('<', i);
+      const fim = lt < 0 ? s.length : lt;
+      topo.texto += decodificar(s.slice(i, fim));
+      i = fim;
+    } else if (s.startsWith('<![CDATA[', i)) {
+      const fim = ate(']]>', i + 9);
+      topo.texto += s.slice(i + 9, fim);
+      i = fim + 3;
+    } else if (s.startsWith('<!--', i)) {
+      i = ate('-->', i + 4) + 3;
+    } else if (s.startsWith('<?', i)) {
+      i = ate('?>', i + 2) + 2;
+    } else if (s.startsWith('<!DOCTYPE', i)) {
+      i = ate('>', i) + 1;
+    } else if (s[i + 1] === '/') {
+      RE_FECHA.lastIndex = i;
+      const m = RE_FECHA.exec(s);
+      if (!m) throw new Error('XML mal formado: tag sem fechamento');
+      const nome = semPrefixo(m[1]);
       if (topo.nome !== nome) throw new Error(`XML mal formado: </${nome}> sem abertura`);
       pilha.pop();
-      continue;
-    }
-    if (m[3]) {
+      i = RE_FECHA.lastIndex;
+    } else {
+      RE_ABRE.lastIndex = i;
+      const m = RE_ABRE.exec(s);
+      if (!m) throw new Error('XML mal formado: tag inválida');
       const attrs = {};
-      String(m[4] || '').replace(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g, (x, k, v1, v2) => { attrs[k.replace(/^.*:/, '')] = decodificar(v1 ?? v2 ?? ''); return x; });
-      const no = { nome: m[3].replace(/^.*:/, ''), attrs, filhos: [], texto: '' };
+      m[2].replace(/([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g, (x, k, v1, v2) => { attrs[semPrefixo(k)] = decodificar(v1 ?? v2 ?? ''); return x; });
+      const no = { nome: semPrefixo(m[1]), attrs, filhos: [], texto: '' };
       topo.filhos.push(no);
-      if (!m[5]) pilha.push(no);
-      continue;
+      if (!m[3]) pilha.push(no);
+      i = RE_ABRE.lastIndex;
     }
-    if (m[6] !== undefined) topo.texto += decodificar(m[6]);
   }
   if (pilha.length !== 1) throw new Error('XML mal formado: tag sem fechamento');
   return raiz;

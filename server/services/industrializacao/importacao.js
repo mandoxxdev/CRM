@@ -20,6 +20,8 @@ const vinculo = require('./vinculo');
 
 const MAX_ARQUIVOS = 100;
 const MAX_BYTES = 25 * 1024 * 1024;
+const MAX_BYTES_XML = 5 * 1024 * 1024; // nota de 990 itens tem perto de 1 MB
+const MAX_BYTES_ENVIO = 200 * 1024 * 1024; // o envio inteiro fica na memória até ser gravado
 const LIMITE_CONFIANCA = 0.9; // RN-291.21
 const TOLERANCIA = 2; // centavos
 
@@ -30,6 +32,8 @@ const MSG = {
   REVISADA: 'Esta nota já foi revisada; reprocessar desfaria as correções.',
   MUITOS: `Envie no máximo ${MAX_ARQUIVOS} arquivos por vez.`,
   GRANDE: 'Arquivo grande demais (máximo 25 MB).',
+  XML_GRANDE: 'XML grande demais para uma nota fiscal (máximo 5 MB).',
+  ENVIO_GRANDE: 'Envio grande demais (máximo 200 MB por vez). Envie os arquivos em partes.',
   NENHUM: 'Envie pelo menos um arquivo.',
 };
 
@@ -134,6 +138,7 @@ async function processarDocumento(db, docId, { leitorIA = null, userId = null } 
     const ctx = { ordem, doc, userId: userId || doc.created_by };
 
     if (det.tipo === 'xml') {
+      if (buf.length > MAX_BYTES_XML) throw erro(400, MSG.XML_GRANDE);
       const dados = extrairNfe(buf.toString('utf8'));
       return await concluirNota(db, ctx, dados, { origem: 'xml', confiancaPadrao: 1 });
     }
@@ -628,7 +633,7 @@ async function excluirDocumento(db, ordemId, docId) {
 }
 
 module.exports = {
-  MSG, MAX_ARQUIVOS, MAX_BYTES, LIMITE_CONFIANCA,
+  MSG, MAX_ARQUIVOS, MAX_BYTES, MAX_BYTES_ENVIO, LIMITE_CONFIANCA,
   detectarTipo, registrarArquivos, enfileirar, aguardarFila, retomarFila, processarDocumento, prepararReprocesso,
   gravarNota, validarNota, revalidarNota, criarNotaManual, gravarOrcamento, excluirNota, excluirOrcamento, excluirDocumento,
   dadosDoTextoDanfe,

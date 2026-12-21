@@ -14,6 +14,7 @@ const servico = require('../services/industrializacao/servico');
 const importacao = require('../services/industrializacao/importacao');
 const vinculo = require('../services/industrializacao/vinculo');
 const relatorio = require('../services/industrializacao/relatorio');
+const { MemoriaComTeto } = require('../services/industrializacao/recebimento');
 const { criarLeitorIA } = require('../services/industrializacao/leituraIA');
 const { dbGet, dbAll } = require('../services/compras/db');
 
@@ -44,10 +45,11 @@ module.exports = function registrarIndustrializacao(app, db, authenticateToken, 
   };
   const uid = (req) => (req.user && req.user.id) || null;
 
-  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: importacao.MAX_BYTES, files: importacao.MAX_ARQUIVOS } });
+  const upload = multer({ storage: new MemoriaComTeto(opcoes.maxBytesEnvio || importacao.MAX_BYTES_ENVIO), limits: { fileSize: importacao.MAX_BYTES, files: importacao.MAX_ARQUIVOS } });
   const receberArquivos = (req, res, next) => upload.array('arquivos', importacao.MAX_ARQUIVOS)(req, res, (err) => {
     if (!err) return next();
     if (err.code === 'LIMIT_FILE_SIZE') return res.status(400).json({ error: importacao.MSG.GRANDE });
+    if (err.code === 'LIMIT_TOTAL') return res.status(400).json({ error: importacao.MSG.ENVIO_GRANDE });
     if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') return res.status(400).json({ error: importacao.MSG.MUITOS });
     return res.status(400).json({ error: err.message });
   });
@@ -92,7 +94,8 @@ module.exports = function registrarIndustrializacao(app, db, authenticateToken, 
   const enviarArquivo = async (res, doc, inline) => {
     if (!doc || !doc.caminho || !fs.existsSync(doc.caminho)) return res.status(404).json({ error: 'Arquivo não encontrado.' });
     const ext = path.extname(doc.caminho).toLowerCase();
-    const tipo = { '.xml': 'application/xml', '.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.png': 'image/png' }[ext] || 'application/octet-stream';
+    // Aberto na aba, o XML sai como texto puro: como `application/xml` o navegador o trata como página do sistema. Baixado, é o arquivo.
+    const tipo = { '.xml': inline ? 'text/plain; charset=utf-8' : 'application/xml', '.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.png': 'image/png' }[ext] || 'application/octet-stream';
     res.setHeader('Content-Type', tipo);
     res.setHeader('Content-Disposition', `${inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(doc.nome_arquivo || `documento${ext}`)}`);
     res.setHeader('X-Content-Type-Options', 'nosniff');

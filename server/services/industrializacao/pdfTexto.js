@@ -4,15 +4,31 @@
  * DANFE de sistema) são traduzidas por um mapa único juntando todos os ToUnicode do arquivo — suficiente para achar a chave de
  * acesso, a palavra DANFE e os totais; não pretende reproduzir o layout.
  *
+ * O arquivo vem de fora: o que sai da descompressão tem teto (por pedaço e na soma) e a leitura anda uma vez só pelo conteúdo. O que passa
+ * do teto fica de fora do texto — a nota cai na revisão à mão, como a escaneada.
+ *
  * PDF escaneado (só imagem) devolve texto vazio: quem chama decide (leitura por IA, se configurada, ou preenchimento à mão).
  */
 const zlib = require('zlib');
 
-function inflar(buf) {
-  for (const f of [zlib.inflateSync, zlib.inflateRawSync]) {
-    try { return f(buf); } catch (e) { /* tenta o próximo */ }
+const MAX_PEDACO = 8 * 1024 * 1024; // conteúdo de uma página de DANFE tem dezenas de KB
+const MAX_SOMA = 40 * 1024 * 1024;
+const MAX_TEXTO = 2 * 1000 * 1000; // caracteres de texto devolvidos
+const MAX_MAPA = 200 * 1000; // letras no mapa ToUnicode
+const MAX_DICIONARIO = 20 * 1000;
+const NAO_E_TEXTO = /\/(Image|XObject\s*\/Subtype\s*\/Image|FontFile)/;
+
+/** Descomprime até `limite` bytes: { dados } ou { estourou: true } ou {} (não é zlib). */
+function inflar(buf, limite) {
+  const tentativas = [
+    () => zlib.inflateSync(buf, { maxOutputLength: limite }),
+    () => zlib.inflateRawSync(buf, { maxOutputLength: limite }),
+    () => zlib.inflateSync(buf, { maxOutputLength: limite, finishFlush: zlib.constants.Z_SYNC_FLUSH }),
+  ];
+  for (const f of tentativas) {
+    try { return { dados: f() }; } catch (e) { if (e.code === 'ERR_BUFFER_TOO_LARGE') return { estourou: true }; }
   }
-  try { return zlib.inflateSync(buf, { finishFlush: zlib.constants.Z_SYNC_FLUSH }); } catch (e) { return null; }
+  return {};
 }
 
 /** Os streams do PDF: [{ dicionario, dados(Buffer já descomprimido ou cru) }]. */
@@ -21,27 +37,51 @@ function streams(pdf) {
   const lista = [];
   const re = /stream\r?\n/g;
   let m;
-  while ((m = re.exec(txt))) {
+  let resta = MAX_SOMA;
+  let depois = 0; // fim do stream anterior: o dicionário deste está entre um e outro
+  while (resta > 0 && (m = re.exec(txt))) {
     const ini = m.index + m[0].length;
     const fim = txt.indexOf('endstream', ini);
     if (fim < 0) break;
-    const dicIni = txt.lastIndexOf('<<', m.index);
-    const dicionario = dicIni >= 0 ? txt.slice(dicIni, m.index) : '';
+    const antes = txt.slice(Math.max(depois, m.index - MAX_DICIONARIO), m.index);
+    const dicIni = antes.lastIndexOf('<<');
+    const dicionario = dicIni >= 0 ? antes.slice(dicIni) : '';
+    depois = fim + 9;
+    re.lastIndex = depois;
+    if (NAO_E_TEXTO.test(dicionario)) continue;
     let cru = pdf.subarray(ini, fim);
     // tira o fim de linha antes de "endstream"
     while (cru.length && (cru[cru.length - 1] === 0x0a || cru[cru.length - 1] === 0x0d)) cru = cru.subarray(0, cru.length - 1);
-    const dados = /FlateDecode/.test(dicionario) ? inflar(cru) : (/\/Filter/.test(dicionario) ? null : cru);
-    if (dados) lista.push({ dicionario, dados });
-    re.lastIndex = fim + 9;
+    let dados = null;
+    if (/FlateDecode/.test(dicionario)) {
+      const r = inflar(cru, Math.min(MAX_PEDACO, resta));
+      if (r.estourou) resta -= MAX_PEDACO;
+      dados = r.dados || null;
+    } else if (!/\/Filter/.test(dicionario) && cru.length <= Math.min(MAX_PEDACO, resta)) dados = cru;
+    if (dados) { resta -= dados.length; lista.push({ dicionario, dados }); }
   }
   return lista;
 }
 
 const hexParaBuffer = (h) => Buffer.from(h.replace(/[^0-9a-fA-F]/g, '').padEnd(Math.ceil(h.replace(/[^0-9a-fA-F]/g, '').length / 2) * 2, '0'), 'hex');
 
+/** Os trechos entre duas marcas, andando uma vez só. */
+function trechos(t, abre, fecha) {
+  const lista = [];
+  for (let i = t.indexOf(abre); i >= 0; ) {
+    const fim = t.indexOf(fecha, i + abre.length);
+    if (fim < 0) break;
+    lista.push(t.slice(i + abre.length, fim));
+    i = t.indexOf(abre, fim + fecha.length);
+  }
+  return lista;
+}
+
 /** Junta os ToUnicode (bfchar e bfrange) num mapa código-hex → texto. */
 function mapaUnicode(lista) {
   const mapa = new Map();
+  let gravadas = 0;
+  const gravar = (k, v) => { gravadas += 1; if (gravadas <= MAX_MAPA) mapa.set(k, v); };
   const utf16 = (hex) => {
     const b = hexParaBuffer(hex);
     let s = '';
@@ -51,16 +91,14 @@ function mapaUnicode(lista) {
   lista.forEach(({ dados }) => {
     const t = dados.toString('latin1');
     if (!/begincmap/.test(t)) return;
-    let m;
-    const reChar = /beginbfchar([\s\S]*?)endbfchar/g;
-    while ((m = reChar.exec(t))) {
-      const pares = m[1].match(/<[0-9a-fA-F]+>/g) || [];
-      for (let i = 0; i + 1 < pares.length; i += 2) mapa.set(pares[i].slice(1, -1).toUpperCase(), utf16(pares[i + 1].slice(1, -1)));
-    }
-    const reRange = /beginbfrange([\s\S]*?)endbfrange/g;
-    while ((m = reRange.exec(t))) {
-      const linhas = m[1].split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    trechos(t, 'beginbfchar', 'endbfchar').forEach((bloco) => {
+      const pares = bloco.match(/<[0-9a-fA-F]+>/g) || [];
+      for (let i = 0; i + 1 < pares.length; i += 2) gravar(pares[i].slice(1, -1).toUpperCase(), utf16(pares[i + 1].slice(1, -1)));
+    });
+    trechos(t, 'beginbfrange', 'endbfrange').forEach((bloco) => {
+      const linhas = bloco.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       linhas.forEach((l) => {
+        if (gravadas > MAX_MAPA) return;
         const r = l.match(/^<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*(<([0-9a-fA-F]+)>|\[(.*)\])/);
         if (!r) return;
         const largura = r[1].length;
@@ -68,13 +106,13 @@ function mapaUnicode(lista) {
         if (z - a > 5000) return;
         if (r[4]) {
           const base = parseInt(r[4], 16);
-          for (let c = a; c <= z; c += 1) mapa.set(c.toString(16).toUpperCase().padStart(largura, '0'), String.fromCharCode(base + (c - a)));
+          for (let c = a; c <= z; c += 1) gravar(c.toString(16).toUpperCase().padStart(largura, '0'), String.fromCharCode(base + (c - a)));
         } else if (r[5]) {
           const alvos = r[5].match(/<[0-9a-fA-F]+>/g) || [];
-          alvos.forEach((h, i) => mapa.set((a + i).toString(16).toUpperCase().padStart(largura, '0'), utf16(h.slice(1, -1))));
+          alvos.forEach((h, i) => gravar((a + i).toString(16).toUpperCase().padStart(largura, '0'), utf16(h.slice(1, -1))));
         }
       });
-    }
+    });
   });
   return mapa;
 }
@@ -112,6 +150,23 @@ function hexTexto(hex, mapa) {
   return hexParaBuffer(h).toString('latin1');
 }
 
+/**
+ * Fim (posição depois do parêntese que fecha) da string que abre em `ini`, ou -1 se ela não fecha em MAX_STRING caracteres — aí o
+ * parêntese era byte solto (imagem embutida no conteúdo), não texto.
+ */
+const MAX_STRING = 4096;
+function fimDaString(t, ini) {
+  let nivel = 0;
+  const ate = Math.min(t.length, ini + MAX_STRING);
+  for (let i = ini; i < ate; i += 1) {
+    const c = t[i];
+    if (c === '\\') i += 1;
+    else if (c === '(') nivel += 1;
+    else if (c === ')') { nivel -= 1; if (nivel === 0) return i + 1; }
+  }
+  return -1;
+}
+
 /** Texto de um stream de conteúdo (entre BT e ET). */
 function textoDoConteudo(conteudo, mapa) {
   const t = conteudo.toString('latin1');
@@ -120,15 +175,21 @@ function textoDoConteudo(conteudo, mapa) {
   // tokens: string literal com parênteses balanceados, string hex, array, operadores de posição
   // Td/TD com deslocamento vertical zero (texto posicionado letra a letra) e Tm na mesma altura NÃO quebram a linha — senão a chave
   // de acesso de um DANFE espaçado sairia um dígito por linha.
-  const num = '-?(?:\\d+\\.?\\d*|\\.\\d+)';
-  const re = new RegExp(`\\((?:\\\\.|[^\\\\()]|\\((?:\\\\.|[^\\\\()])*\\))*\\)|<[0-9a-fA-F\\s]*>|(${num})\\s+(${num})\\s+T[dD]\\b|((?:${num}\\s+){5})(${num})\\s+Tm\\b|\\bT\\*|\\bET\\b|'|"`, 'g');
+  const num = '-?(?:\\d{1,12}(?:\\.\\d{0,12})?|\\.\\d{1,12})';
+  const re = new RegExp(`\\(|<[0-9a-fA-F\\s]*>|(?<![\\d.])(?:(${num})\\s+(${num})\\s+T[dD]|((?:${num}\\s+){5})(${num})\\s+Tm)\\b|\\bT\\*|\\bET\\b|'|"`, 'g');
   let m;
   let linha = '';
   let yTm = null;
+  let soltos = 0; // parênteses que não fecham: depois de muitos, o conteúdo não é texto
   const quebra = () => { if (linha) { partes.push(linha); linha = ''; } };
   while ((m = re.exec(t))) {
     const tok = m[0];
-    if (tok[0] === '(') linha += literal(tok.slice(1, -1));
+    if (tok[0] === '(') {
+      const fim = fimDaString(t, m.index);
+      if (fim < 0) { soltos += 1; if (soltos > 2000) break; continue; }
+      linha += literal(t.slice(m.index + 1, fim - 1));
+      re.lastIndex = fim;
+    }
     else if (tok[0] === '<') linha += hexTexto(tok.slice(1, -1), mapa);
     else if (m[2] !== undefined) { if (Number(m[2]) !== 0) quebra(); }
     else if (m[4] !== undefined) { const y = Number(m[4]); if (yTm === null || Math.abs(y - yTm) > 0.5) quebra(); yTm = y; }
@@ -145,10 +206,10 @@ function textoDoPdf(pdf) {
   const lista = streams(buf);
   const mapa = mapaUnicode(lista);
   return lista
-    .filter(({ dicionario }) => !/\/(Image|XObject\s*\/Subtype\s*\/Image|FontFile)/.test(dicionario))
     .map(({ dados }) => textoDoConteudo(dados, mapa))
     .filter(Boolean)
     .join('\n')
+    .slice(0, MAX_TEXTO)
     .replace(/[^\S\n]+/g, ' ')
     .trim();
 }
