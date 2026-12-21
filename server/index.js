@@ -304,6 +304,7 @@ const {
   serializeAdminModulos,
   isSuperAdmin,
   isSystemAdmin,
+  isModuleAdmin,
   canManageUsers,
   canDeleteUsers,
   bypassModuleRestrictions,
@@ -20600,6 +20601,14 @@ app.delete('/api/financeiro/:tipo/:id', authenticateToken, checkModulePermission
 
 
 // ========== ROTAS MÓDULO OPERACIONAL ==========
+// CPF e salario do colaborador: so o administrador do sistema ou o do modulo Operacional le e grava. Para os demais os dois campos nao vem
+// na resposta (nem servem de busca) e o que vier deles no corpo e ignorado: o que esta gravado fica como esta.
+const administraColaboradores = (user) => isSystemAdmin(user) || isModuleAdmin(user, 'operacional');
+const colaboradorPara = (user, linha) => {
+  if (administraColaboradores(user)) return linha;
+  const { cpf, salario_base, ...resto } = linha;
+  return resto;
+};
 // Colaboradores
 app.get('/api/operacional/colaboradores', authenticateToken, checkModulePermission('operacional'), (req, res) => {
   const { search, status, setor, disponivel } = req.query;
@@ -20610,7 +20619,7 @@ app.get('/api/operacional/colaboradores', authenticateToken, checkModulePermissi
   const params = [diaLocal.hojeLocalISO()]; // o `?` do presente_hoje (Etapa 161)
 
   // Etapa 160 (RN-160.03, C392): aparado e nas tres formas (o nome e gravado em maiusculas)
-  const busca = condicaoDeBusca(['c.nome', 'c.matricula', 'c.cpf'], search);
+  const busca = condicaoDeBusca(['c.nome', 'c.matricula', ...(administraColaboradores(req.user) ? ['c.cpf'] : [])], search);
   if (busca.sql) {
     query += ' AND ' + busca.sql;
     params.push(...busca.params);
@@ -20638,6 +20647,7 @@ app.get('/api/operacional/colaboradores', authenticateToken, checkModulePermissi
     if (!rows || rows.length === 0) {
       return res.json([]);
     }
+    rows = rows.map((linha) => colaboradorPara(req.user, linha));
     
     // Para cada colaborador, buscar atividade atual
     let completed = 0;
@@ -20721,7 +20731,7 @@ app.get('/api/operacional/colaboradores/:id', authenticateToken, checkModulePerm
     if (!row) {
       return res.status(404).json({ error: 'Colaborador não encontrado' });
     }
-    res.json(row);
+    res.json(colaboradorPara(req.user, row));
   });
 });
 
@@ -20732,10 +20742,11 @@ app.post('/api/operacional/colaboradores', authenticateToken, checkModulePermiss
   if (!nome) {
     return res.status(400).json({ error: 'Nome é obrigatório' });
   }
+  const grava = administraColaboradores(req.user);
 
   db.run(`INSERT INTO colaboradores (nome, cpf, matricula, cargo, setor, telefone, email, data_admissao, salario_base, tipo_contrato, status, disponivel, observacoes)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [nome, cpf || null, matricula || null, cargo || null, setor || null, telefone || null, email || null, data_admissao || null, salario_base || null, tipo_contrato || null, status || 'ativo', disponivel !== undefined ? disponivel : 1, observacoes || null],
+    [nome, (grava && cpf) || null, matricula || null, cargo || null, setor || null, telefone || null, email || null, data_admissao || null, (grava && salario_base) || null, tipo_contrato || null, status || 'ativo', disponivel !== undefined ? disponivel : 1, observacoes || null],
     function(err) {
       if (err) {
         if (err.message.includes('UNIQUE constraint')) {
@@ -20752,8 +20763,13 @@ app.put('/api/operacional/colaboradores/:id', authenticateToken, checkModulePerm
   normalizarMaiusculas(req.body, ['nome', 'cargo', 'setor', 'observacoes']);
   const { nome, cpf, matricula, cargo, setor, telefone, email, data_admissao, salario_base, tipo_contrato, status, disponivel, observacoes } = req.body;
   
-  db.run(`UPDATE colaboradores SET nome = ?, cpf = ?, matricula = ?, cargo = ?, setor = ?, telefone = ?, email = ?, data_admissao = ?, salario_base = ?, tipo_contrato = ?, status = ?, disponivel = ?, observacoes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-    [nome, cpf || null, matricula || null, cargo || null, setor || null, telefone || null, email || null, data_admissao || null, salario_base || null, tipo_contrato || null, status || 'ativo', disponivel !== undefined ? disponivel : 1, observacoes || null, id],
+  // Campo ausente tambem mantem o gravado.
+  const grava = administraColaboradores(req.user);
+  const gravaCpf = grava && cpf !== undefined ? 1 : 0;
+  const gravaSalario = grava && salario_base !== undefined ? 1 : 0;
+  
+  db.run(`UPDATE colaboradores SET nome = ?, cpf = CASE WHEN ? THEN ? ELSE cpf END, matricula = ?, cargo = ?, setor = ?, telefone = ?, email = ?, data_admissao = ?, salario_base = CASE WHEN ? THEN ? ELSE salario_base END, tipo_contrato = ?, status = ?, disponivel = ?, observacoes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+    [nome, gravaCpf, cpf || null, matricula || null, cargo || null, setor || null, telefone || null, email || null, data_admissao || null, gravaSalario, salario_base || null, tipo_contrato || null, status || 'ativo', disponivel !== undefined ? disponivel : 1, observacoes || null, id],
     function(err) {
       if (err) {
         if (err.message.includes('UNIQUE constraint')) {

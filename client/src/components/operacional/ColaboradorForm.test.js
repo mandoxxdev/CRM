@@ -12,6 +12,7 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ColaboradorForm from './ColaboradorForm';
+import api from '../../services/api';
 
 jest.mock('../../services/api', () => ({
   __esModule: true,
@@ -21,6 +22,9 @@ jest.mock('../../services/api', () => ({
 jest.mock('react-toastify', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));
+
+let mockUser = { id: 1, role: 'usuario' };
+jest.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: mockUser }) }));
 
 let container;
 let root;
@@ -43,6 +47,30 @@ function renderizar(props = {}) {
     root.render(<ColaboradorForm onClose={() => {}} {...props} />);
   });
 }
+
+// CPF e salario: so o administrador do sistema ou do Operacional (o servidor nao manda e ignora o que vier dos demais).
+describe('CPF e salario', () => {
+  const rotulos = () => [...container.querySelectorAll('label')].map((l) => l.textContent.trim());
+  const colaborador = { id: 7, nome: 'Ana', cpf: '111', salario_base: 10 };
+  const salvar = async () => { await act(async () => { container.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }); return api.put.mock.calls[0][1]; };
+  beforeEach(() => { api.put.mockReset(); api.put.mockResolvedValue({}); });
+  afterEach(() => { mockUser = { id: 1, role: 'usuario' }; });
+
+  test.each([[{ role: 'usuario' }], [{ role: 'usuario', admin_modulos: ['compras'] }]])('%j nao ve nem manda', async (u) => {
+    mockUser = { id: 1, ...u };
+    renderizar({ colaborador: { id: 7, nome: 'Ana' } });
+    expect(rotulos()).toContain('Matrícula');
+    expect(rotulos()).not.toContain('CPF'); expect(rotulos()).not.toContain('Salário Base');
+    const corpo = await salvar();
+    expect(corpo.nome).toBe('Ana'); expect(corpo).not.toHaveProperty('cpf'); expect(corpo).not.toHaveProperty('salario_base');
+  });
+  test.each([[{ role: 'admin' }], [{ role: 'usuario', admin_modulos: ['operacional'] }], [{ role: 'usuario', is_superadmin: 1 }]])('%j ve e manda', async (u) => {
+    mockUser = { id: 1, ...u };
+    renderizar({ colaborador });
+    expect(rotulos()).toEqual(expect.arrayContaining(['CPF', 'Salário Base']));
+    expect(await salvar()).toMatchObject({ cpf: '111', salario_base: 10 });
+  });
+});
 
 /** Localiza o input pelo rotulo visivel, e nao por posicao no formulario. */
 function campoTelefone() {

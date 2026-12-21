@@ -3,9 +3,14 @@ import api from '../../services/api';
 import { toast } from 'react-toastify';
 import { FiX, FiSave } from 'react-icons/fi';
 import { mascararTelefoneDigitando, mascararTelefoneCompleto } from '../../utils/telefone';
+import { useAuth } from '../../context/AuthContext';
+import { isSystemAdmin, isModuleAdmin } from '../../utils/systemPermissions';
 import './Operacional.css';
 
 const ColaboradorForm = ({ colaborador, onClose }) => {
+  // CPF e salário: só o administrador do sistema ou do Operacional vê e grava (o servidor não os manda aos demais e ignora o que vier).
+  const { user } = useAuth();
+  const veDadosPessoais = isSystemAdmin(user) || isModuleAdmin(user, 'operacional');
   const [formData, setFormData] = useState({
     nome: '',
     cpf: '',
@@ -48,12 +53,14 @@ const ColaboradorForm = ({ colaborador, onClose }) => {
     e.preventDefault();
     setLoading(true);
 
+    const { cpf, salario_base, ...comuns } = formData;
+    const corpo = veDadosPessoais ? formData : comuns;
     try {
       if (colaborador) {
-        await api.put(`/operacional/colaboradores/${colaborador.id}`, formData);
+        await api.put(`/operacional/colaboradores/${colaborador.id}`, corpo);
         toast.success('Colaborador atualizado com sucesso');
       } else {
-        await api.post('/operacional/colaboradores', formData);
+        await api.post('/operacional/colaboradores', corpo);
         toast.success('Colaborador criado com sucesso');
       }
       onClose();
@@ -77,10 +84,10 @@ const ColaboradorForm = ({ colaborador, onClose }) => {
             <label>Nome *</label>
             <input type="text" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} required />
           </div>
-          <div className="form-group">
+          {veDadosPessoais && <div className="form-group">
             <label>CPF</label>
             <input type="text" value={formData.cpf} onChange={(e) => setFormData({ ...formData, cpf: e.target.value })} />
-          </div>
+          </div>}
           <div className="form-group">
             <label>Matrícula</label>
             <input type="text" value={formData.matricula} onChange={(e) => setFormData({ ...formData, matricula: e.target.value })} />
@@ -105,10 +112,10 @@ const ColaboradorForm = ({ colaborador, onClose }) => {
             <label>Data de Admissão</label>
             <input type="date" value={formData.data_admissao} onChange={(e) => setFormData({ ...formData, data_admissao: e.target.value })} />
           </div>
-          <div className="form-group">
+          {veDadosPessoais && <div className="form-group">
             <label>Salário Base</label>
             <input type="number" step="0.01" value={formData.salario_base} onChange={(e) => setFormData({ ...formData, salario_base: e.target.value })} />
-          </div>
+          </div>}
           <div className="form-group">
             <label>Tipo de Contrato</label>
             <select value={formData.tipo_contrato} onChange={(e) => setFormData({ ...formData, tipo_contrato: e.target.value })}>
