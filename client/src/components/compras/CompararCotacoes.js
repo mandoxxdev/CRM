@@ -14,6 +14,7 @@ import {
   montarComparacao, planilhaDaComparacao, MIN_COMPARAR, MAX_COMPARAR,
   LITERAL_NAO_COTADO, LITERAL_SEM_PRECO, LITERAL_UNIDADES_DIFERENTES,
 } from './comparacaoDeCotacoes';
+import { prazoVencido, LITERAL_PRAZO_VENCIDO } from './regrasDoPedidoDeCotacao';
 import './CompararCotacoes.css';
 
 export const LITERAL_QUANTIDADE = 'Escolha de 2 a 6 cotações na aba Cotações para comparar.';
@@ -63,6 +64,9 @@ const dataBR = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
   return m ? `${m[3]}/${m[2]}/${m[1]}` : '-';
 };
+
+/** "Chapas de dezembro — prazo 30/12/2026 (Prazo vencido)" */
+const textoDoPedidoDeCotacao = (nome, prazo) => `${nome}${prazo ? ` — prazo ${dataBR(prazo)}` : ''}${prazoVencido(prazo, hojeLocalISO()) ? ` (${LITERAL_PRAZO_VENCIDO})` : ''}`;
 
 const CompararCotacoes = () => {
   const { search } = useLocation();
@@ -141,6 +145,11 @@ const CompararCotacoes = () => {
                 <th key={c.id} data-testid={`coluna-${c.id}`} style={{ verticalAlign: 'top' }}>
                   <div><Link to={`/compras/cotacoes/editar/${c.id}`}>{c.numero || `#${c.id}`}</Link></div>
                   <div>{c.fornecedor_nome || '-'}</div>
+                  {!comparacao.pedidoCotacao && c.pedido_cotacao_nome && (
+                    <div style={{ fontWeight: 'normal' }} data-testid={`pedido-cotacao-${c.id}`}>
+                      Pedido de cotação: {textoDoPedidoDeCotacao(c.pedido_cotacao_nome, c.pedido_cotacao_prazo)}
+                    </div>
+                  )}
                   <div style={{ fontWeight: 'normal' }}>Data: {dataBR(c.data_cotacao)}</div>
                   <div style={{ fontWeight: 'normal' }}>
                     Validade: {dataBR(c.validade)}
@@ -232,6 +241,11 @@ const CompararCotacoes = () => {
           {voltar}
         </div>
       </div>
+      {mostraTabela && comparacao.pedidoCotacao && (
+        <p data-testid="comparar-pedido-cotacao" style={{ margin: '0 0 8px' }}>
+          Pedido de cotação: <strong>{textoDoPedidoDeCotacao(comparacao.pedidoCotacao.nome, comparacao.pedidoCotacao.prazo)}</strong>
+        </p>
+      )}
       <p className="comparar-sem-impressao" style={{ marginTop: 0 }}>Só consulta: nada é gravado. O menor preço unitário de cada material aparece destacado.</p>
       {impressoEm && (
         <p className="comparar-so-impressao" data-testid="comparar-impresso-em">{LITERAL_IMPRESSO_EM(impressoEm)}</p>

@@ -85,6 +85,8 @@ export function montarComparacao(cotacoes, hojeISO) {
       fornecedor_nome: c.fornecedor_nome,
       data_cotacao: c.data_cotacao,
       validade: c.validade,
+      pedido_cotacao_nome: c.pedido_cotacao_nome,
+      pedido_cotacao_prazo: c.pedido_cotacao_prazo,
       status: c.status,
       valor_total: c.valor_total,
       pedido_id: c.pedido_id,
@@ -95,7 +97,10 @@ export function montarComparacao(cotacoes, hojeISO) {
     };
   });
 
-  return { colunas, linhas };
+  // Etapa 375 (B1853): o pedido de cotacao so vai no titulo quando todas as cotacoes sao dele; senao, em cada coluna.
+  const doPedido = lista.length > 0 && lista[0].pedido_cotacao_id && lista.every((c) => c.pedido_cotacao_id === lista[0].pedido_cotacao_id);
+  const pedidoCotacao = doPedido ? { nome: lista[0].pedido_cotacao_nome, prazo: lista[0].pedido_cotacao_prazo } : null;
+  return { colunas, linhas, pedidoCotacao };
 }
 
 /** Literais da comparacao que a tela e a planilha dividem (Etapa 305: movidas de `CompararCotacoes.js`, que as re-exporta). */
@@ -177,6 +182,9 @@ export function planilhaDaComparacao(comparacao) {
     'Itens cotados': c.cotados,
     'Materiais na comparação': linhas.length,
     'Valor total': Number(c.valor_total) || 0,
+    // Etapa 375 (B1853): no fim, para nao deslocar as colunas de quem ja usa a planilha.
+    'Pedido de cotação': c.pedido_cotacao_nome || '',
+    'Prazo do pedido de cotação': dataBRouVazio(c.pedido_cotacao_prazo),
   }));
 
   return [{ name: 'Comparação', data: folhaComparacao }, { name: 'Cotações', data: folhaCotacoes }];

@@ -219,17 +219,17 @@ describe('Etapa 305 — planilhaDaComparacao', () => {
 
   test('(305p4) RN-305.05 folha Cotações: datas, vencida, situacao, itens e valor total como numero', () => {
     const r = montarComparacao([
-      cot(1, { validade: '2026-11-30', status: 'rejeitado', valor_total: 36.5, itens: [item(50, 1)] }),
+      cot(1, { pedido_cotacao_nome: 'Chapas', pedido_cotacao_prazo: '2026-12-30', validade: '2026-11-30', status: 'rejeitado', valor_total: 36.5, itens: [item(50, 1)] }),
       cot(2, { data_cotacao: null, validade: null, status: null, valor_total: null, fornecedor_nome: null, itens: [item(50, 1), item(51, 1)] }),
       cot(3, { status: 'em_analise', valor_total: '1500.25' }),
     ], HOJE);
     expect(folha(planilhaDaComparacao(r), 'Cotações')).toEqual([
       { 'Cotação': 'COT-1', Fornecedor: 'Fornecedor 1', Data: '20/11/2026', Validade: '30/11/2026', Vencida: 'Sim', 'Situação': 'Rejeitado',
-        'Itens cotados': 1, 'Materiais na comparação': 2, 'Valor total': 36.5 },
+        'Itens cotados': 1, 'Materiais na comparação': 2, 'Valor total': 36.5, 'Pedido de cotação': 'Chapas', 'Prazo do pedido de cotação': '30/12/2026' },
       { 'Cotação': 'COT-2', Fornecedor: '', Data: '', Validade: '', Vencida: 'Não', 'Situação': 'Em análise',
-        'Itens cotados': 2, 'Materiais na comparação': 2, 'Valor total': 0 },
+        'Itens cotados': 2, 'Materiais na comparação': 2, 'Valor total': 0, 'Pedido de cotação': '', 'Prazo do pedido de cotação': '' },
       { 'Cotação': 'COT-3', Fornecedor: 'Fornecedor 3', Data: '20/11/2026', Validade: '10/12/2026', Vencida: 'Não', 'Situação': 'Em análise',
-        'Itens cotados': 0, 'Materiais na comparação': 2, 'Valor total': 1500.25 },
+        'Itens cotados': 0, 'Materiais na comparação': 2, 'Valor total': 1500.25, 'Pedido de cotação': '', 'Prazo do pedido de cotação': '' },
     ]);
   });
 

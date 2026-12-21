@@ -57,7 +57,7 @@ const rotuloPedido = (c) => c.pedido_numero || `#${c.pedido_id}`;
 
 const SELECT_LINHA = `SELECT c.id, c.numero, c.fornecedor_id, f.razao_social AS fornecedor_nome, c.valor_total,
   c.data_cotacao, c.validade, c.status, c.observacoes, c.pedido_id, p.numero AS pedido_numero,
-  pc.id AS pedido_cotacao_id, pc.nome AS pedido_cotacao_nome, c.created_at, c.updated_at
+  pc.id AS pedido_cotacao_id, pc.nome AS pedido_cotacao_nome, pc.prazo AS pedido_cotacao_prazo, c.created_at, c.updated_at
   FROM cotacoes c LEFT JOIN fornecedores f ON f.id = c.fornecedor_id LEFT JOIN pedidos_compra p ON p.id = c.pedido_id
   LEFT JOIN pedidos_cotacao pc ON pc.id = c.pedido_cotacao_id`;
 
