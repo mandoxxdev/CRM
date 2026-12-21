@@ -67,6 +67,12 @@ async function subirIndex(extraEnv = {}) {
 
   const db = new sqlite3.Database(path.join(pasta, 'database.sqlite'));
   db.configure('busyTimeout', 10000);
+  // As tabelas de perfil nascem depois do aviso de "inicializado"; sem elas todo pedido de quem nao e administrador da 500.
+  for (let i = 0; i < 100; i += 1) {
+    const n = await new Promise((ok) => db.get("SELECT COUNT(*) n FROM sqlite_master WHERE name IN ('perfil_almoxarifado_usuario', 'perfil_frota_usuario')", (e, r) => ok(r ? r.n : 0)));
+    if (n === 2) break;
+    await pausa(200);
+  }
   return {
     pasta, porta, token, seed, pedir, pausa,
     log: () => fs.readFileSync(log, 'utf8'),

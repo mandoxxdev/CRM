@@ -20997,33 +20997,9 @@ app.get('/api/operacional/ordens-servico/:id', authenticateToken, exigirComercia
   });
 });
 
-// Rota para criar OS - permite acesso comercial e operacional
-app.post('/api/operacional/ordens-servico', authenticateToken, (req, res, next) => {
-  // Verificar se tem permissão operacional OU comercial
-  // Etapa 133 (Fase 2 C1, B857): quem o portao de modulo deixa passar sem consultar (bypassModuleRestrictions) — antes, so o
-  // role === 'admin' exato; o resto deste portao responde 500 num banco novo (gp.modulo nao existe — C277, sem mudanca).
-  if (bypassModuleRestrictions(req.user)) {
-    return next();
-  }
-  
-  const userId = req.user.id;
-  db.all(
-    `SELECT gp.id FROM grupos_permissoes gp
-     INNER JOIN usuarios_grupos ug ON gp.id = ug.grupo_id
-     WHERE ug.usuario_id = ? AND gp.ativo = 1 AND (gp.modulo = 'operacional' OR gp.modulo = 'comercial')`,
-    [userId],
-    (err, grupos) => {
-      if (err) {
-        return res.status(500).json({ error: 'Erro ao verificar permissões' });
-      }
-      if (!grupos || grupos.length === 0) {
-        // Se não tem grupos, permitir apenas comercial por padrão
-        return next();
-      }
-      next();
-    }
-  );
-}, (req, res) => {
+// Cria a OS: o Comercial ou o Operacional, pela mesma regua das outras rotas da OS. O portao que havia aqui consultava uma coluna que nao
+// existe (gp.modulo — C277): todo mundo que nao fosse administrador recebia 500.
+app.post('/api/operacional/ordens-servico', authenticateToken, exigirComercialOuOperacionalNaOS, (req, res) => {
   normalizarMaiusculas(req.body, ['tipo_os', 'prioridade', 'descricao', 'observacoes']);
   const { numero_os, projeto_id, cliente_id, tipo_os, prioridade, status, data_abertura, data_prevista, descricao, observacoes, responsavel_id, valor_total } = req.body;
   
@@ -22224,10 +22200,9 @@ app.post('/api/operacional/horas-extras', authenticateToken, checkModulePermissi
 
 app.put('/api/operacional/horas-extras/:id/aprovar', authenticateToken, checkModulePermission('operacional'), (req, res) => {
   const { id } = req.params;
-  const { aprovado_por } = req.body;
-  
+  // Quem aprova e quem esta logado; o nome de outra pessoa no corpo do pedido nao vale.
   db.run(`UPDATE horas_extras SET status = 'aprovado', aprovado_por = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-    [aprovado_por || req.user.id, id],
+    [req.user.id, id],
     function(err) {
       if (err) {
         return res.status(500).json({ error: err.message });

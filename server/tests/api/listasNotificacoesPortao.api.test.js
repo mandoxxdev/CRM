@@ -314,7 +314,7 @@ test('[RN-154.01, integracao com a 149 e a 151] o Almoxarifado escolhe o cliente
   assert.deepStrictEqual([lc[0], lp[0]], [200, 200], 'a Fabrica nao leu as listas');
   const cli = lc[1].find((c) => c.id === ctx.cliente);
   const pro = lp[1].find((p) => p.cliente_id === cli.id);
-  // a OS nasce pelo administrador: o POST da OS responde 500 a quem nao e administrador num banco novo (C277, de antes — a 151 mediu)
+  // a OS nasce pelo administrador: o POST da OS respondia 500 a quem nao era administrador (C277, corrigida; a 151 mediu)
   const [so, os1] = await j('POST', '/operacional/ordens-servico', ctx.T, { numero_os: 'OS-154', tipo_os: 'FABRICACAO', data_abertura: '2026-10-19', status: 'pendente', cliente_id: cli.id, projeto_id: pro.id });
   assert.strictEqual(so, 200, JSON.stringify(os1));
   const [su, xu] = await j('PUT', `/operacional/ordens-servico/${os1.id}`, op.T, { numero_os: 'OS-154', tipo_os: 'FABRICACAO', data_abertura: '2026-10-19', status: 'em_andamento', cliente_id: cli.id, projeto_id: pro.id });

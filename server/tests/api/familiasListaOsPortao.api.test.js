@@ -153,9 +153,9 @@ const OUTRAS_DOS_PREFIXOS = ['get /api/operacional/ordens-servico/:id', 'get /ap
   // Etapa 290 (C563): a gravacao das especificacoes do item, pela regua da tela da OS (o osEspecificacoesDoItem a confere)
   'put /api/operacional/ordens-servico/:id/itens/:itemId/especificacoes'];
 const AMOSTRAS_DAS_CAMADAS = camadas.amostrasDasCamadas(ROTAS_DAS_CAMADAS, { neutro: NEUTRO });
-// medido: o POST do mesmo caminho da lista de OS e a criacao, com outra regua (C277; o cenario do fonte o prende) — authenticateToken e
+// medido: o POST do mesmo caminho da lista de OS e a criacao, com o portao do Comercial ou Operacional (era outra regua, C277) — authenticateToken e
 // um middleware anonimo; casa a amostra da lista em outro verbo, sem despacho (nenhuma amostra POST nele), entao a cadeia so documenta
-const ALEM_DAS_ROTAS = [{ metodo: 'POST', rota: '/api/operacional/ordens-servico', cadeia: ['authenticateToken', '<anonima>'] }];
+const ALEM_DAS_ROTAS = [{ metodo: 'POST', rota: '/api/operacional/ordens-servico', cadeia: ['authenticateToken', 'portao:comercial|operacional'] }];
 
 const caminhoDe = (r) => r.rota
   .replace('/opcoes/:id', `/opcoes/${ctx.opcao}`)
@@ -230,7 +230,7 @@ test('[RN-149.01/02/03/04, C343, C345] fonte: as 13 do cadastro com exigirComerc
   const reTodos = /\.(get|post|put|patch|delete|all|use|route)\(\s*\[?\s*["'`](\/(?:api\/)?familias(?:\/[^"'`]*)?)["'`]/gi;
   assert.deepStrictEqual([...FONTE.matchAll(reTodos)].map((m) => `${m[1].toUpperCase()} ${m[2]}`).sort(), esperado,
     'um registro de familia a mais (na mesma linha, em duas linhas ou em lista) escaparia do portao');
-  // a lista de OS: o caminho exato registrado so pelo GET (o portao) e pelo POST (a criacao, outra regua — C277)
+  // a lista de OS: o caminho exato registrado so pelo GET (o portao) e pelo POST (a criacao, o portao da OS)
   const reListaOs = /\.(get|post|put|patch|delete|all|use|route)\(\s*\[?\s*["'`](\/api\/operacional\/ordens-servico)["'`]/gi;
   assert.deepStrictEqual([...FONTE.matchAll(reListaOs)].map((m) => `${m[1].toUpperCase()} ${m[2]}`).sort(),
     ['GET /api/operacional/ordens-servico', 'POST /api/operacional/ordens-servico'], 'um registro a mais da lista de OS escaparia do portao');

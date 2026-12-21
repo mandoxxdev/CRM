@@ -7,7 +7,8 @@
  *   RN-06 o salvar do UsuarioForm (PUT do cadastro -> DELETE dos modulos -> POST de cada modulo) e a aba Permissoes pelo super com
  *         papel `usuario` e pelo papel `Admin`; o alvo passa no portao do modulo que ganhou e perde o que tiraram; a aba Logs; o
  *         administrador do modulo `admin` e o comum recusados com o literal de hoje, sem mudar nada
- *   RN-08 (Fase 2 C1) o portao da OS deixa o super com papel usuario e o Admin criar; o comum segue como hoje (500, C277)
+ *   RN-08 (Fase 2 C1) o portao da OS deixa o super com papel usuario e o Admin criar; o comum sem linha de permissao cria tambem (a regua
+ *         da tela, que lhe abre o Comercial; antes 500, C277 — quem so tem outro modulo: osEHoraExtraPorQuemPode)
  *   RN-07 (C274) apagar a mensagem pelo endereco com zero (`/conversas/0<id>/...`) avisa a sala da conversa
  *
  * Sobe com pasta de dados vazia numa porta livre (molde: chatSocketInativoNoServidor.api.test.js).
@@ -201,14 +202,14 @@ test('[RN-06] a aba Permissoes pelo super e pelo Admin: grupo, membro, permissao
   }
 });
 
-test('[RN-08] a OS (Fase 2 C1): o super com papel usuario e o Admin criam; o comum segue como hoje (500, C277)', async () => {
+test('[RN-08] a OS (Fase 2 C1): o super com papel usuario e o Admin criam; o comum que a tela admite no Comercial tambem (C277)', async () => {
   const corpo = (n) => ({ numero_os: `OS-133-${n}`, tipo_os: 'Manutencao', data_abertura: '2026-10-16' });
   for (const quem of ['S', 'A']) {
     const [s, x] = await j('POST', '/operacional/ordens-servico', ctx.tok[quem], corpo(quem));
     assert.strictEqual(s, 200, `${quem}: ${s} ${JSON.stringify(x)}`);
   }
   const [cs, cx] = await j('POST', '/operacional/ordens-servico', ctx.tok.C, corpo('C'));
-  assert.deepStrictEqual([cs, cx], [500, { error: 'Erro ao verificar permissões' }], 'o comum: o portao de hoje (C277)');
+  assert.strictEqual(cs, 200, `o comum: ${JSON.stringify(cx)}`);
 });
 
 test('[RN-06/RN-04] a aba Logs pelo super e pelo Admin: 200; /verificar do super diz admin', async () => {

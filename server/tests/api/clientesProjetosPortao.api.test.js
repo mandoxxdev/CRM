@@ -390,7 +390,7 @@ test('[RN-151.03, RN-154.01, integracao] o cliente e o projeto criados pelo Come
       && l6.some((x) => x.id === pj.id), `${k}: a lista com filtro nao trouxe o registro`);
   }
   const op = ctx.u.soOperacional;
-  // a OS nasce pelo administrador (o POST da OS responde 500 a quem nao e administrador num banco novo — C277, de antes); o Operacional a
+  // a OS nasce pelo administrador (o POST da OS respondia 500 a quem nao era administrador — C277, corrigida); o Operacional a
   // edita pela tela da Fabrica (o OSForm: carrega as duas listas e salva com o cliente e o projeto escolhidos nelas)
   const [so, osCriada] = await j('POST', '/operacional/ordens-servico', ctx.T, { numero_os: 'OS-151', tipo_os: 'FABRICACAO', data_abertura: '2026-10-19', status: 'pendente' });
   assert.strictEqual(so, 200, JSON.stringify(osCriada));

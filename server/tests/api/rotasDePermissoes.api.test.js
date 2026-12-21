@@ -277,12 +277,10 @@ const L2 = 'Apenas administradores podem gerenciar permissões';
     assert.strictEqual(exatos.length, 6, `usos de papel exato no index.js: ${exatos.length}`);
   });
 
-  await test('[RN-08] o portao da OS antecipa quem passa por bypassModuleRestrictions (Fase 2 C1)', () => {
-    const i = indexJs.indexOf("app.post('/api/operacional/ordens-servico', authenticateToken, (req, res, next) => {");
-    assert.ok(i > 0, 'rota da OS');
-    const portao = indexJs.slice(i, indexJs.indexOf('const userId = req.user.id;', i));
-    assert.ok(portao.includes('if (bypassModuleRestrictions(req.user)) {'), portao);
-    assert.ok(!/role/.test(portao), portao);
+  await test('[RN-08] o portao da criacao da OS e o das outras rotas da OS (Comercial ou Operacional), que deixa passar por bypassModuleRestrictions', () => {
+    assert.ok(indexJs.includes("app.post('/api/operacional/ordens-servico', authenticateToken, exigirComercialOuOperacionalNaOS, (req, res) => {"), 'rota da OS');
+    const portao = fs.readFileSync(path.join(__dirname, '../../services/portaoDasPropostas.js'), 'utf8');
+    assert.ok(portao.includes('if (bypassModuleRestrictions(req.user)) return next();'));
   });
 
   console.log(`\n  ${passed} passaram, ${failed} falharam\n`);
