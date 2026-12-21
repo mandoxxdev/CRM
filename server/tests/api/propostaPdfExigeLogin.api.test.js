@@ -58,6 +58,8 @@ const LEGITIMAS = [
   'GET /api/backup',          // token proprio (validarTokenBackup, Etapa 21)
   'GET /api/deploy-version',  // versao do deploy, sem dado
   'GET /api/app-version',     // versao do app, sem dado (indentada dentro de um if)
+  // miniatura da foto do grupo de produto: a mesma foto, em tamanho menor
+  'GET /api/uploads/grupos-produtos/:arquivo',
 ].sort();
 
 test('a regua acha registros (controle contra regex que nao casa nada)', () => {
@@ -65,7 +67,7 @@ test('a regua acha registros (controle contra regex que nao casa nada)', () => {
   assert.ok(total > 100, `so ${total} registros /api casaram — a regex quebrou`);
 });
 
-test('as unicas rotas /api do index.js sem authenticateToken sao as 7 legitimas', () => {
+test('as unicas rotas /api do index.js sem authenticateToken sao as 8 legitimas', () => {
   const re = /^\s*app\.(get|post|put|patch|delete)\(\s*['"`](\/api[^'"`]*)['"`]/;
   const abertas = [];
   linhas.forEach((l) => {
