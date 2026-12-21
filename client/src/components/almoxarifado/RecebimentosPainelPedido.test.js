@@ -376,3 +376,20 @@ test('(g) Nota Fiscal: escolher fornecedor so com CPF mostra "CPF ..." na opcao 
     .find((d) => d.querySelector('label')?.textContent === 'CNPJ / CPF do Fornecedor').querySelector('input');
   expect(campoDoc.value).toBe(CPF_FORN);
 });
+
+// Etapa 375 (B1851): a frase e do servidor (`aviso_aprovacao`); a tela so mostra, e receber continua possivel.
+test('(h) pedido que o Compras nao aprovou: o aviso aparece e nao tira os itens; sem aviso, nada aparece', async () => {
+  const frase = 'Este pedido ainda não foi aprovado pelo Compras. Você pode receber, mas avise o Compras.';
+  const aviso = () => container.querySelector('[data-testid="aviso-aprovacao"]');
+  await renderizar();
+  await escolherPedido(312);
+  expect(painelPedido()).not.toBeNull();
+  expect(aviso()).toBeNull();
+  const original = api.get.getMockImplementation();
+  api.get.mockImplementation((url, config) => (url === '/almoxarifado/recebimentos-aux/pedidos-compra/313'
+    ? Promise.resolve({ data: { ...DOC_PEDIDO[313], aviso_aprovacao: frase } }) : original(url, config)));
+  await selecionar(selectPorLabel('Número do Pedido de Compra'), '313');
+  await esperarEfeitos();
+  expect(aviso().textContent).toBe(frase);
+  expect(container.textContent).toContain('Parafuso M10');
+});

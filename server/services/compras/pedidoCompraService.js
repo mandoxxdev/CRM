@@ -128,6 +128,7 @@ const { aplicarUnidadeDeCompra } = require('./unidadeDeCompra');
 // Etapa 39 (RN-39.02): a conta do documento e a de `pedidoTotais.js` — implementador UNICO da
 // RN-03/04/05 da Etapa 32, restaurado IGUAL de `b3abc723` com os 22 testes. Ninguem soma por fora.
 const { calcularTotaisPedido } = require('./pedidoTotais');
+const { avisoDeAprovacao } = require('./avisoDeAprovacao');
 // Etapa 171 (I6): a MESMA literal e a MESMA normalizacao da porta HTTP, para quem chama o servico direto.
 const { OS_INVALIDA, normalizarOsIdBruto } = require('./schemas');
 // Etapa 210 (RN-210.05): a busca de material acha a letra acentuada em qualquer caixa
@@ -751,6 +752,8 @@ async function lerPedidoParaRecebimento(db, pedidoId) {
     id: p.id,
     numero: p.numero,
     status: p.status,
+    // Etapa 375 (B1851): o aviso do pedido que o Compras nao aprovou, ou null. Nao bloqueia o recebimento.
+    aviso_aprovacao: await avisoDeAprovacao(db, p.status),
     data_pedido: p.data_pedido,
     previsao_entrega: p.previsao_entrega,
     os_id: osId,

@@ -1680,6 +1680,12 @@ const RecebimentosAlmoxarifado = () => {
                         </div>
                       </div>
                     )}
+                    {/* Etapa 375 (B1851): o pedido que o Compras não aprovou. A frase é do servidor; só avisa. */}
+                    {documentoPedido?.aviso_aprovacao && (
+                      <div className="almox-hint-banner" role="note" data-testid="aviso-aprovacao" style={{ marginBottom: 12, fontSize: '0.85rem', fontWeight: 600 }}>
+                        {documentoPedido.aviso_aprovacao}
+                      </div>
+                    )}
                     <label className="almox-label">Itens do pedido</label>
                     {carregandoItensPedido && (
                       <p style={{ fontSize: '0.8rem', margin: '0 0 8px' }}>Carregando os itens do pedido...</p>
