@@ -11,7 +11,10 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-21):** **segurança e pacotes** (núcleo do sistema, não é etapa do almoxarifado) — login, troca de
+> **Onde o desenvolvimento está (2026-12-21):** **Etapa 372 (Financeiro) fechada** — criar, editar e dar baixa nas contas a pagar e a receber
+> (**B1825** a **B1831**; a **B1829** muda números do painel). **Próxima do Financeiro:** criar e editar fluxo de caixa e bancos (plano da 372).
+>
+> *(Antes, no mesmo dia:)* **segurança e pacotes** (núcleo do sistema, não é etapa do almoxarifado) — login, troca de
 > senha, nomes de arquivo, arquivos da industrialização, cabeçalhos e pacotes atualizados (**B1818** a **B1824**; seção "Segurança e pacotes" e a 2ª parte dela).
 > As **Etapas 370 e 371** (15/12) também estão fechadas. **Próxima do almoxarifado:** a **D (370)** 1 (plano da 371).
 >
@@ -5208,7 +5211,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16608,6 +16611,38 @@ mostravam o número de antes e a entrega recusava parte. **Escolhido:** nesse ca
 item sozinho, perguntado ao sistema sem baixar nada (até 40 perguntas por item). **Descartado:** refazer a conta da saída automática no número (a
 medição achou casos que ela não alcança); perguntar em todo item (custo, a B1813 já descartou). **Reversível.**
 
+**B1825 (NOVA, da Etapa 372; do Financeiro) — a conta com baixa fica travada.** Conta paga ou recebida não muda valor nem vencimento e não é
+excluída; primeiro **Desfazer baixa**. Descrição, fornecedor, categoria e observações continuam editáveis. **Descartado:** travar tudo (corrigir uma
+descrição não muda o que foi pago); deixar excluir (o pagamento sumiria do painel). **Reversível** (`cff82763`).
+
+**B1826 (NOVA, da Etapa 372) — fornecedor, cliente e categoria são texto com sugestão.** O campo sugere os nomes cadastrados e os já usados, mas não
+liga ao cadastro nem cria um: cadastro de fornecedor é do Compras. O Financeiro recebe **só os nomes**, sem contato, CNPJ nem endereço.
+**Descartado:** abrir ao Financeiro as listas do Compras e do Comercial; obrigar a escolher um cadastrado (imposto e aluguel não têm cadastro).
+**Consequência:** renomear um fornecedor não muda as contas já lançadas. **Reversível** (`cff82763`).
+
+**B1827 (NOVA, da Etapa 372) — a conta gerada por nota fiscal.** Valor e fornecedor vêm da nota e não mudam no Financeiro; descrição, vencimento,
+categoria e observações mudam, e a baixa é igual. A nota lança a conta com o vencimento na data de entrada da nota: o vencimento de verdade se
+acerta aqui. **Descartado:** travar a conta inteira; liberar o valor (a conta deixaria de bater com a nota). Ela pode ser **excluída** — é o caminho
+quando a nota é estornada e lançada de novo. **Reversível** (`cff82763`).
+
+**B1828 (NOVA, da Etapa 372) — a baixa é do valor todo.** Sem baixa parcial por enquanto: a pergunta da tela é só a data, de hoje para trás.
+**Desfazer baixa** devolve a conta a *pendente* e apaga a data (a que era *parcial* também volta *pendente*); a data apagada fica em **Logs**.
+Conta *cancelada* não recebe baixa. **Descartado:** juros, desconto e parcial — pedem histórico de pagamentos por conta. **Reversível** (`cff82763`).
+
+**B1829 (NOVA, da Etapa 372) — no painel, a conta com baixa conta uma vez, no mês da baixa.** A receita somava pela data do recebimento ou pela do
+vencimento: a que venceu em novembro e foi recebida em dezembro entrava nos dois meses. **O número pode mudar:** a receita de meses com contas
+recebidas em outro mês diminui, e a despesa paga sem data passa a contar no mês do vencimento. **Ficou como estava, e pede sua resposta:** no
+gráfico *Receitas vs Despesas* (e no *Saldo Acumulado*), a receita soma também as contas a receber **vencidas e não recebidas** — por isso ele pode
+mostrar mais que o cartão *Receita Mensal*. **Opções:** (a) manter; (b) só o recebido, igual ao cartão. **Reversível** (`24260a72`).
+
+**B1830 (NOVA, da Etapa 372) — quem mexeu na conta.** Criar, alterar (com o valor de antes e o de depois), dar baixa, desfazer e excluir ficam na aba
+**Logs** do administrador, tipo *Alteração*, módulo *Financeiro*. Quem usa o Financeiro não vê essa lista. Se o registro falhar, a conta é gravada
+do mesmo jeito. **Descartado:** um histórico novo dentro da conta. **Reversível** (`cff82763`).
+
+**B1831 (NOVA, da Etapa 372) — digitar o valor e duas abas abertas.** O valor é livre no formato brasileiro (*1.500* é mil e quinhentos; *1500,5* é
+1.500,50) e aparece formatado ao sair do campo. **Descartado:** a digitação em centavos de outras telas (colar *1.500* viraria 15,00). Quem abriu a
+conta antes de outra pessoa mudá-la é recusado ao salvar ou dar baixa, em vez de gravar por cima. **Reversível** (`cff82763`, `55f21c92`).
+
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
 tentativas ao mesmo tempo do mesmo endereço recebem *"Muitas tentativas de login ao mesmo tempo. Aguarde alguns segundos e tente de novo."*.
@@ -23889,6 +23924,11 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   **Devolução de material (tela Devoluções)** está marcada (Etapa 360) — ela é de outra tela. (6) EPI que passou a ter controle de série ou lote
   depois da entrega não se devolve (*"EPI ⟨código⟩ com controle de série/lote não é suportado nesta etapa"*). (7) Nenhum clique foi dado
   (**F (362)**).
+- **(372) As contas do Financeiro, o que ficou de fora.** (1) Baixa parcial, juros e desconto (**B1828**). (2) A baixa não lança no fluxo de caixa
+  nem muda o saldo do banco: a conta não diz de que banco saiu. (3) Criar e editar **fluxo de caixa** e **bancos**: os botões dessas duas listas
+  ainda não abrem formulário. (4) O *Período* das listas é pelo **vencimento**, e abre em *Este Mês*: a conta atrasada de meses anteriores, ou a paga
+  neste mês que venceu no anterior, só aparece em *Este Trimestre*, *Este Ano* ou *Todos* — e os cartões somam só o que está na lista (o painel conta
+  todas). (5) Sem conta repetida todo mês, parcelas nem anexo de comprovante. (6) Nenhum clique foi dado (**F (372)**).
 - **(371) O número com saldo sem lote e a Fila com dois itens, o que ficou de fora.** (1) O número **próprio** do item no automático (sem
   prateleira de separação) com saldo sem lote e a padrão bloqueada ainda pode prometer o que a entrega recusa: na Fila, um item de *X-01*
   bloqueada e outro no automático mostram 0 e 1 e a entrega não aceita nada (o detalhe, que pré-preenche a janela, já mostra 0 e 0) — igual
@@ -26017,6 +26057,10 @@ ainda íntegra; 403 para Produção, Compras e Gestor) e pelas telas (a coluna *
 literal, a troca da devolvida sem *(vencida)*, a linha do PDF e a altura da entrega com ela). Sabotagens: 8 do servidor e 7 das telas, todas
 vermelhas no cenário certo. Suítes medidas: servidor **774/777** arquivos (o rótulo da auditoria, corrigido em `1918b3eb`, e os 2 de Propostas que já
 falhavam), almoxarifado **44/0**, tela **322 suítes / 4011 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 362 no guia.
+
+**(372) Nenhum clique foi dado.** As regras foram provadas pela rota (31 cenários, com o portão real do módulo) e por testes de tela (31); o servidor de
+verdade foi aberto em pasta vazia e recebeu criar, pagar duas vezes ao mesmo tempo, painel e exclusão. 13 sabotagens, todas vermelhas no cenário
+certo. Vale 5 minutos: o roteiro da Etapa 372 no guia, com atenção ao formulário e à janela **Pagar** no celular.
 
 **(371) Nenhum clique foi dado.** O número foi reproduzido pela rota antes do conserto (5 de 6 cenários de
 `entregaNumeroComSaldoSemLote371.api.test.js` vermelhos) e os dois achados da revisão sobre o primeiro commit (2 vermelhos); 9/9 depois. 7
@@ -51432,6 +51476,46 @@ Revisor fresco, 180 cenários antes e depois: o item sozinho que prometia mais q
 (itens de 2; e o irmão no automático que deixava de ser conferido no detalhe — uma regressão desta etapa), corrigidos e travados (RN-371.07 e
 .08) antes do fechamento; e dois registrados (**D (371)** 2 e 3).
 
+## Etapa 372 — Financeiro: criar, editar e dar baixa nas contas (2026-12-21)
+
+*(Fora do Almoxarifado — Financeiro.)* A conta a pagar só nascia pela nota fiscal, a conta a receber não nascia por lugar nenhum, e não havia como
+marcar uma conta como paga: o cartão **Pago** e o painel mostravam zero. Agora as contas se criam, se corrigem e recebem baixa pela tela.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| O botão *Novo Conta a Pagar* e o lápis não abriam nada | **Nova Conta a Pagar** / **Nova Conta a Receber** e **Editar** abrem o formulário |
+| Nada marcava a conta como paga | **Pagar** / **Receber** na linha, com a data; **Desfazer baixa** se foi engano |
+| Conta recebida em outro mês somava nos dois meses do painel | Uma vez, no mês da baixa (**B1829**) |
+| Excluir com erro dizia só *Erro ao excluir item* | Diz o motivo |
+
+### As regras, com o cenário exato
+
+1. **Criar.** **Financeiro → Contas a Pagar → Nova Conta a Pagar → Salvar** sem preencher: *"Informe a descrição da conta."*; com a descrição:
+   *"Informe um valor maior que zero."*; valor *1,500.00*: *"Valor inválido. Digite como 1.500,00."*; sem data: *"Informe a data de vencimento."*.
+   Completa: *"Conta criada."*, e ela aparece na lista (*vencido* se o vencimento já passou).
+2. **Vencimento fora do período da lista** (a lista abre em *Este Mês*): *"O vencimento é anterior ao período escolhido. Para ver a conta na lista,
+   mude o período para "Todos"."*
+3. **Pagar.** Na linha, **Pagar**: a janela mostra a conta, o valor e a data de hoje. Data de amanhã: *"A data do pagamento não pode ser futura."*;
+   vazia: *"Informe a data do pagamento."*. **Pagar**: *"Conta marcada como paga."*, o selo vira *pago* e o cartão **Pago** soma.
+4. **Duas pessoas pagam a mesma conta.** A segunda ouve *"Esta conta já está paga."*
+5. **Conta paga.** Em **Editar**, valor e vencimento ficam travados: *"Esta conta já está paga. Para mudar o valor ou o vencimento, desfaça a baixa na
+   lista."*. **Excluir**: *"Esta conta já está paga. Desfaça a baixa antes de excluir."*
+6. **Desfazer baixa.** Pergunta *"Desfazer a baixa de "⟨conta⟩"? A conta volta a ficar em aberto e a data do pagamento é apagada."*; depois,
+   *"Baixa desfeita."*, e a conta volta a *pendente* ou *vencido*.
+7. **Conta de nota.** Valor e fornecedor travados: *"Conta gerada por nota fiscal: o valor e o fornecedor vêm da nota e não mudam aqui."*
+8. **Duas abas.** Abra a mesma conta em duas; salve uma e depois a outra: *"Esta conta foi alterada enquanto estava aberta aqui. Atualize a lista e
+   tente de novo."*
+9. **Contas a Receber**: tudo igual, com **Cliente**, **Receber**, *recebido* e *data do recebimento*.
+
+### O que esta etapa NÃO cobre
+
+Baixa parcial; juros e desconto; lançar a baixa no fluxo de caixa ou no saldo do banco; criar e editar fluxo de caixa e bancos — **D (372)**.
+Nenhum clique foi dado — **F (372)**.
+
+Commits: `24260a72` (painel), `cff82763` (servidor), `55f21c92` (tela) e o fechamento. Spec: `specs/modulo-financeiro/01-contas-e-baixa`.
+
 ## Segurança e pacotes (21/12/2026) — o núcleo do sistema
 
 Análise do sistema inteiro: as 785 rotas, os textos que chegam ao banco, os arquivos enviados, a configuração e os pacotes. O que era pequeno foi
@@ -51494,6 +51578,10 @@ Commits: `a5b03efc` a `ed7f882d` (6 commits).
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 372 entregue (2026-12-21, Financeiro):** contas a pagar e a receber com criar, editar, **Pagar/Receber** e **Desfazer baixa**. Commits
+  `24260a72`, `cff82763`, `55f21c92` e o fechamento. **O que é seu:** a **B1825** a **B1831** (reversíveis; a **B1829** pede resposta: a receita do
+  gráfico soma as vencidas não recebidas?); a limitação **(372)** em D e a verificação **(372)** em F. Sem consulta antes do deploy. **Próxima do
+  Financeiro:** fluxo de caixa e bancos (plano da 372).
 - **Etapas 370 e 371 entregues (2026-12-15):** a recusa antes de baixar também com peça sem lote separada para outra requisição (fecha a
   **D (368)** 2) e o número de "para entregar" com saldo sem lote e na Fila com dois itens da prateleira bloqueada (fecha a **D (369)** 4, 1 e 5).
   Commits `a7570c10` e `41b0e3d3` (370), `a31f2c29` e `edda2b38` (371) e o fechamento. **O que é seu:** a **B1815** a **B1817**

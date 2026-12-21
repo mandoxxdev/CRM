@@ -1,0 +1,49 @@
+# 01 — Contas a pagar e a receber: criar, editar e dar baixa
+
+> **Status:** 🟡 entregue em 21/12/2026 (Etapa 372, `24260a72` a `55f21c92`). Falta o clique na tela.
+
+A conta a pagar só nascia pela nota fiscal; a conta a receber não nascia por lugar nenhum; nada marcava uma conta como paga. Agora as duas listas
+têm **Nova Conta**, **Editar**, **Pagar/Receber**, **Desfazer baixa** e **Excluir**.
+
+## Regras
+
+- **RN-F1.01** Criar: descrição, valor e vencimento obrigatórios; fornecedor (ou cliente), categoria e observações opcionais. Nasce sempre
+  *pendente*, qualquer que seja o status enviado.
+- **RN-F1.02** Valor maior que zero, até duas casas, no máximo R$ 999.999.999,99; vencimento uma data de verdade entre 2000 e 2100.
+- **RN-F1.03** Editar: o campo que não veio fica como está; o que veio igual não é validado nem regravado.
+- **RN-F1.04** Duas abas: quem abriu a conta antes da mudança do outro é recusado, na edição e na baixa.
+- **RN-F1.05** Baixa total: grava o status (*pago*/*recebido*) e a data. O estado é conferido na própria gravação: dois cliques, uma baixa.
+- **RN-F1.06** Data da baixa obrigatória e não futura (hoje = dia de Brasília).
+- **RN-F1.07** Com baixa: valor e vencimento não mudam e a conta não é excluída; **Desfazer baixa** devolve a conta a *pendente* e apaga a data.
+- **RN-F1.08** Conta gerada por nota (`recebimentos_material_almoxarifado.contas_pagar_id`): valor e fornecedor não mudam; o resto muda.
+- **RN-F1.09** Sugestões: só nomes (cadastros ativos e nomes já usados) e categorias já usadas. Não cria cadastro.
+- **RN-F1.10** Todas as portas exigem o módulo Financeiro.
+- **RN-F1.11** Painel: a conta com baixa conta uma vez, no mês da baixa; sem a data, no do vencimento.
+
+## Contrato
+
+`:lista` = `contas-pagar` ou `contas-receber`; a pessoa é `fornecedor` ou `cliente`. Tudo sob `/api/financeiro`.
+
+| Porta | Corpo | Resposta |
+|---|---|---|
+| `GET /:lista` | `?search&status&periodo` | a lista, com `situacao` |
+| `GET /:lista/sugestoes` | | `{ nomes, categorias }` |
+| `GET /:lista/:id` | | a conta, com `situacao` e `de_nota` |
+| `POST /:lista` | `descricao, valor, data_vencimento` + opcionais | 201 e a conta |
+| `PUT /:lista/:id` | os campos que mudam + `updated_at` lido (opcional) | a conta |
+| `POST /:lista/:id/baixa` | `data` + `updated_at` lido (opcional) | a conta |
+| `POST /:lista/:id/desfazer-baixa` | | a conta |
+| `DELETE /:lista/:id` | | `message` |
+
+Recusas: 400 (dado inválido), 403 (sem o módulo), 404 (*"Conta não encontrada. Atualize a lista."*), 409 (estado). As frases estão em
+`server/services/financeiro/contas.js` (`M`) e, com o cenário, na seção da Etapa 372 das novidades.
+
+## Checklist
+
+- [x] Painel fora do `index.js`, com a regra do mês da baixa — `24260a72`
+- [x] Rotas de criar, editar, baixa, desfazer, excluir e sugestões — `cff82763`
+- [x] Formulário, janela Pagar/Receber, Desfazer baixa — `55f21c92`
+- [x] Registro na aba **Logs** (tipo *Alteração*, módulo Financeiro) — `cff82763`
+- [ ] Baixa parcial — fora do escopo combinado (B1828)
+- [ ] Baixa lançada no fluxo de caixa ou no saldo do banco — fora do escopo: a conta não diz de que banco saiu
+- [ ] Contas repetidas (aluguel de todo mês) e anexo do comprovante — não pedidos

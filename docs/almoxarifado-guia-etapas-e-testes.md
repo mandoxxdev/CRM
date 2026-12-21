@@ -5,7 +5,11 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-15 (Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-21 (Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **21/12/2026: Etapa 372 (Financeiro) — criar, editar e dar baixa nas contas.** Em **Financeiro → Contas a Pagar** e **Contas a Receber**: **Nova
+> Conta**, **Editar**, **Pagar/Receber** com a data e **Desfazer baixa**. No painel, a conta conta uma vez, no mês da baixa. Roteiro na seção "Etapa
+> 372" abaixo; regras no documento de novidades (B1825 a B1831). **Próxima do Financeiro:** fluxo de caixa e bancos.
 >
 > **15/12/2026: Etapas 370 e 371 — a entrega com saldo sem lote.** (370) Com a localização padrão bloqueada, a entrega que vai ser recusada é
 > recusada antes de tirar qualquer peça também quando há peça sem lote separada para outra requisição. (371) O item separado de uma prateleira
@@ -8345,6 +8349,25 @@ oferecer ao administrador do sistema módulos que ele não consegue gravar.
 **O que a etapa não cobre:** o item **Auditoria** do menu continua só de administrador (o Gestor entra pelo botão **Histórico**); o resto da trilha
 continua só do Administrador; a aba **Geral** de Configurações continua com a regra dela — limitação **D (359)** do documento de novidades. Nenhum
 clique foi dado (**F (359)**).
+
+## Etapa 372 — Financeiro: criar, editar e dar baixa nas contas (ENTREGUE — 2026-12-21)
+
+**Em uma frase:** as contas a pagar e a receber passam a ser criadas, corrigidas, pagas e desfeitas pela tela. *(Fora do Almoxarifado.)*
+
+**Roteiro de teste manual (≈5 min):**
+
+1. **Financeiro → Contas a Pagar → Nova Conta a Pagar**. Descrição *ALUGUEL*, valor *1.500*, vencimento **ontem**, categoria *FIXAS*. Ao sair do campo,
+   o valor vira *1.500,00*. **Salvar**. **Confira:** *"Conta criada."* e o selo *vencido* (se ontem foi mês passado, escolha *Período* **Todos**).
+2. No lápis, mude o valor para *1.600,50* e salve. **Confira:** *"Conta alterada."* e o valor novo na lista.
+3. **Pagar**, com a data de hoje. **Confira:** *"Conta marcada como paga."*, o selo *pago*, o cartão **Pago** e o botão **Desfazer baixa**.
+4. No lápis: valor e vencimento travados. **Excluir**: *"Esta conta já está paga. Desfaça a baixa antes de excluir."*
+5. **Painel**, no mês atual: **Despesas** tem os *R$ 1.600,50*.
+6. **Desfazer baixa** e confirme: a conta volta a *vencido* e sai das **Despesas** do painel. **Excluir** agora funciona.
+7. Abra uma conta gerada por nota (*NF …*): valor e fornecedor travados; mude o vencimento e salve.
+8. Repita 1 a 3 em **Contas a Receber**, com **Cliente** e **Receber**.
+9. Como administrador, aba **Logs**, módulo *Financeiro*: cada passo acima está lá.
+
+**O que a etapa não cobre:** baixa parcial; fluxo de caixa e bancos — limitação **D (372)**. Nenhum clique foi dado (**F (372)**).
 
 ## Etapa 358 — As contas vencidas no Financeiro e a OS cancelada fora das vencidas (ENTREGUE — 2026-12-14)
 

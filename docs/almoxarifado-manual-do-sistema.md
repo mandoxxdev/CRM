@@ -40,6 +40,7 @@ explicada logo abaixo dela.
 21c. [Notificações por e-mail](#21c-notificações-por-e-mail)
 21c-bis. [A central de Alertas](#21c-bis-a-central-de-alertas)
 21d. [Relatórios e indicadores](#21d-relatórios-e-indicadores)
+21e. [Financeiro: contas a pagar e a receber](#21e-financeiro-contas-a-pagar-e-a-receber)
 22. [Como o sistema calcula](#22-como-o-sistema-calcula)
 23. [Cuidados na operação](#23-cuidados-na-operação)
 24. [Onde pedir ajuda e o que este documento não cobre](#24-onde-pedir-ajuda-e-o-que-este-documento-não-cobre)
@@ -4678,7 +4679,7 @@ Casar por **qualquer** uma é o que faz a regra valer no caminho real: um docume
 | Mesma nota de um recebimento cujas **entradas foram todas estornadas** (e que não tem item ainda esperando entrar) | É o "lancei errado, estornei, relanço": o documento estornado deixa de ser dono da nota. Com **qualquer** entrada ainda valendo — ou um item ainda por processar —, a recusa continua |
 
 **Relançar deixa duas contas a pagar.** O estorno não cancela a conta a pagar gerada pelo primeiro lançamento; o
-relançamento gera outra. Quem relança uma nota precisa avisar o Financeiro para cancelar a primeira.
+relançamento gera outra. Quem relança uma nota precisa avisar o Financeiro para excluir a primeira (seção 21e).
 
 **Uma consequência que parece erro e não é:** se você **alterar o fornecedor** de um recebimento (ao preencher os dados fiscais) para o mesmo fornecedor de outro documento que já tem aquela nota, a partir dali ele passa a receber a recusa citando o outro documento. É o comportamento correto — os dois passaram a ser a mesma nota do mesmo fornecedor.
 
@@ -9635,6 +9636,49 @@ Como o sistema decide:
   nome digitado, letras acentuadas em maiúsculas e minúsculas podem separar o mesmo nome.
 - Materiais de clientes ficam fora. Sem item conferido, ou sem inspeção, o índice correspondente
   fica vazio (*—*), não 0.
+
+## 21e. Financeiro: contas a pagar e a receber
+
+Abre para quem tem o módulo **Financeiro**. O menu tem o **painel** e as listas **Contas a Pagar** e **Contas a Receber**, que funcionam do mesmo
+jeito: uma fala de fornecedor e pagamento, a outra de cliente e recebimento.
+
+**De onde vem a conta.** A nota fiscal processada no Recebimento gera a conta a pagar sozinha, com o vencimento na data de entrada da nota. As outras
+se criam em **Nova Conta a Pagar** ou **Nova Conta a Receber**.
+
+**O formulário.** Descrição, valor e vencimento são obrigatórios. Fornecedor (ou cliente) e categoria são texto: o campo sugere os nomes cadastrados e
+os já usados, mas aceita qualquer um e não cria cadastro. O valor se digita como *1.500,00*, *1500,5* ou *1.500* (mil e quinhentos). As recusas:
+*"Informe a descrição da conta."*, *"Informe um valor maior que zero."*, *"Valor inválido. Digite como 1.500,00."*, *"Informe a data de
+vencimento."* e *"Data de vencimento inválida."*. A conta nasce *pendente* e aparece como *vencido* quando o vencimento passa.
+
+**Pagar e Receber.** O botão na linha abre uma janela com o valor da conta e a data, que começa em hoje e pode ser anterior — nunca futura: *"A data do
+pagamento não pode ser futura."*. A baixa é sempre do valor todo. A conta passa a *pago* (ou *recebido*) e entra no cartão **Pago** (ou
+**Recebido**). Se outra pessoa já deu a baixa: *"Esta conta já está paga."*. Conta *cancelada* não tem o botão.
+
+**Desfazer baixa.** Pede confirmação, apaga a data e devolve a conta a *pendente* (ou *vencido*, se o vencimento já passou).
+
+**O que fica travado**
+
+| Conta | Não muda | O que fazer |
+|---|---|---|
+| Paga ou recebida | Valor e vencimento; também não se exclui: *"Esta conta já está paga. Desfaça a baixa antes de excluir."* | **Desfazer baixa**, corrigir e dar baixa de novo |
+| Gerada por nota fiscal | Valor e fornecedor: *"Conta gerada por nota fiscal: o valor e o fornecedor vêm da nota e não mudam aqui."* | Vencimento, descrição, categoria e observações mudam normalmente |
+
+Se outra pessoa mudou a conta enquanto ela estava aberta na sua tela, salvar ou dar baixa é recusado: *"Esta conta foi alterada enquanto estava aberta
+aqui. Atualize a lista e tente de novo."*
+
+**A lista.** Busca por descrição e por fornecedor (ou cliente), filtro de status e **período**, que é pelo **vencimento** e abre em *Este Mês*: a conta
+que venceu antes só aparece em *Este Trimestre*, *Este Ano* ou *Todos*. Os cartões do alto somam as contas que estão na lista. **Exportar Excel** leva
+as mesmas contas.
+
+**O painel.** *Receita Mensal* soma as contas recebidas e *Despesas*, as pagas, cada uma **no mês da baixa** (sem essa data, no do vencimento) — uma vez
+só. *Lucro Líquido* é a diferença. *Contas a Receber* e *Contas a Pagar* somam tudo o que está em aberto, de qualquer mês, e contam as vencidas. No
+gráfico *Receitas vs Despesas*, a receita inclui também as contas a receber em aberto com vencimento até hoje, no mês do vencimento.
+*Despesas por Categoria* usa a categoria da conta; sem categoria, *Outros*.
+
+**Quem fez o quê.** Criar, alterar, dar baixa, desfazer e excluir uma conta ficam registrados na aba **Logs** da administração (tipo *Alteração*, módulo
+*Financeiro*), com quem, quando e os valores de antes e depois.
+
+A baixa não lança no fluxo de caixa nem muda o saldo dos bancos.
 
 ## 22. Como o sistema calcula
 
