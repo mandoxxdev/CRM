@@ -1561,6 +1561,14 @@ uma atividade (pelas integrações) muda só os campos enviados — a concluída
 Em **Colaboradores**, o seletor *Setor* oferece todos os setores que a tela já mostrou (não encolhe ao filtrar), e o filtro
 *Trabalho* filtra a lista na tela, sem pedir de novo.
 
+### 5.2d-bis Login e troca de senha
+
+Errar a senha várias vezes faz a resposta demorar cada vez mais, até 4 segundos. A senha certa entra sem espera, e a conta nunca é bloqueada. Muitas
+tentativas ao mesmo tempo, do mesmo lugar, recebem *"Muitas tentativas de login ao mesmo tempo. Aguarde alguns segundos e tente de novo."*.
+
+Trocar a senha encerra as outras sessões da conta: quem trocou continua logado, e os outros aparelhos voltam ao login com *"A senha desta conta foi
+trocada. Entre com a senha nova."*. A senha tem no mínimo 6 e no máximo 200 caracteres.
+
 ### 5.2e Usuário desativado ou excluído
 
 O sistema relê o cadastro de quem está usando a cada ação. Usuário **desativado ou excluído** — mesmo com a sessão ainda aberta — tem a ação seguinte recusada com

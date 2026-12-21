@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-14):** **Etapas 368 e 369 fechadas** — **(368)** a entrega que vai ser recusada é recusada antes de
+> **Onde o desenvolvimento está (2026-12-21):** **segurança e pacotes** (núcleo do sistema, não é etapa do almoxarifado) — login, troca de
+> senha, nomes de arquivo, arquivos da industrialização, cabeçalhos e pacotes atualizados (**B1818** a **B1820**; seção "Segurança e pacotes").
+> As **Etapas 370 e 371** (15/12) também estão fechadas. **Próxima do almoxarifado:** a **D (370)** 1 (plano da 371).
+>
+> *(Antes, 2026-12-14:)* **Etapas 368 e 369 fechadas** — **(368)** a entrega que vai ser recusada é recusada antes de
 > tirar qualquer peça também em quatro casos que ainda baixavam o primeiro item (a padrão bloqueada com peças de lote, o só lote junto do item de
 > duas prateleiras, o saldo negativo com peça separada num lote, o lote com saldo antigo sem lote) — fecha a **D (278)** 1, **D (288)** 2,
 > **D (325)** 1 e **D (277)** 2 (**B1809** a **B1812**); **(369)** o número para entregar com a prateleira da separação bloqueada (**D (285)** 1,
@@ -16603,6 +16607,20 @@ lote.** O item separado de uma prateleira que depois foi bloqueada vai no autom�
 mostravam o número de antes e a entrega recusava parte. **Escolhido:** nesse caso (e só nele), o número é o que a própria entrega aceita para o
 item sozinho, perguntado ao sistema sem baixar nada (até 40 perguntas por item). **Descartado:** refazer a conta da saída automática no número (a
 medição achou casos que ela não alcança); perguntar em todo item (custo, a B1813 já descartou). **Reversível.**
+
+**B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
+certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
+tentativas ao mesmo tempo do mesmo endereço recebem *"Muitas tentativas de login ao mesmo tempo. Aguarde alguns segundos e tente de novo."*.
+**Premissa:** um proxy só na frente do sistema. **Reversível** (`06ea571f`, `acf60ca5`).
+
+**B1819 (NOVA, de 21/12/2026; do núcleo) — trocar a senha encerra as outras sessões da conta.** Quem trocou continua logado; os outros aparelhos
+pedem a senha nova. A senha passa a ter no máximo 200 caracteres. **Descartado:** comparar pela hora do login (duas sessões do mesmo segundo se
+confundem). Ninguém sai do sistema na publicação (`143d6542`).
+
+**B1820 (NOVA, de 21/12/2026; do núcleo — responde a C277 pelo caminho reversível) — quem cria ordem de serviço.** Comercial, Operacional e Compras
+(o **+ Nova OS** do pedido de compra foi feito para o comprador); os demais recebem *"Acesso negado ao módulo"*. Antes, quem não era
+administrador recebia um erro. A hora extra é aprovada sempre em nome de quem está logado. **Descartado:** só Comercial e Operacional.
+**Reversível** (`05dcf545`, `1b5d2ca1`).
 
 **B1817 (NOVA, da Etapa 371 — fecha a D (369) 5) — a Fila com dois itens separados da prateleira que foi bloqueada.** A Fila contava a parte
 de cada um como saindo de lá; mostrava 1 e 1 e os dois juntos eram recusados. **Escolhido:** a parte de cada um disputa os lotes no automático,
@@ -51397,6 +51415,42 @@ e os dois juntos saem. Com saldo sem lote na padrão livre, a Fila não limita p
 Revisor fresco, 180 cenários antes e depois: o item sozinho que prometia mais que a entrega aceita caiu de 17 para 0. Achou dois casos da Fila
 (itens de 2; e o irmão no automático que deixava de ser conferido no detalhe — uma regressão desta etapa), corrigidos e travados (RN-371.07 e
 .08) antes do fechamento; e dois registrados (**D (371)** 2 e 3).
+
+## Segurança e pacotes (21/12/2026) — o núcleo do sistema
+
+Análise do sistema inteiro: as 785 rotas, os textos que chegam ao banco, os arquivos enviados, a configuração e os pacotes. O que era pequeno foi
+corrigido junto; o que é maior ganha estimativa própria. O detalhamento não fica neste repositório.
+
+| Antes | Agora |
+|---|---|
+| Errar a senha não tinha freio | Cada erro espera mais (até 4 s); a senha certa entra sem espera |
+| Trocar a senha mantinha os outros aparelhos abertos | Eles pedem a senha nova: *"A senha desta conta foi trocada. Entre com a senha nova."* |
+| O XML da nota abria como página | Abre como texto |
+| Arquivo de nota enorme deixava o sistema lento | *"XML grande demais para uma nota fiscal (máximo 5 MB)."* e *"Envio grande demais (máximo 200 MB por vez). Envie os arquivos em partes."* |
+| Comprovante de viagem com aspas curvas ou travessão no nome não baixava | Baixa |
+| Criar OS dava erro a quem não era administrador | Comercial, Operacional e Compras criam (**B1820**) |
+| Logo e foto aceitavam qualquer texto | Só arquivo enviado pela tela (ou endereço http): *"Logo inválido: envie a imagem pelo botão do logo."*, *"Imagem inválida: envie a foto pelo botão da imagem do produto."* |
+
+### As regras, com o cenário exato
+
+1. **Freio do login.** Na tela de login, erre a senha 6 vezes: a resposta passa a demorar. Digite a certa: entra na hora.
+2. **Troca de senha.** Entre com a mesma conta em dois navegadores; em um, **Minha conta → Alterar senha**. Aparece *"Senha alterada com sucesso! Os
+   outros aparelhos em que esta conta estava aberta vão pedir a senha nova."*; no outro, o próximo clique volta ao login.
+3. **Nova OS pelo comprador.** Com um usuário que só tem Compras: **Pedidos de Compra → Novo pedido → + Nova OS**, preencha o número e salve.
+
+### Pacotes
+
+Versões mínimas atualizadas no `package.json` (é por ele que a publicação instala). E-mail e geração de PDF foram para a versão principal nova.
+Ficam para estimativa própria as trocas grandes: a ferramenta que monta as telas, o gerador de PDF do servidor, o banco, o leitor de planilhas e a
+versão do Node da publicação.
+
+### O que ficou de fora
+
+- **O número da OS não vem sugerido** para quem só tem Compras.
+- **O freio do login** conta na memória: zera quando o sistema reinicia.
+- Nenhum clique foi dado; as provas são pela rota e pelos testes de tela.
+
+Commits: pacotes `c4f35ba7`; segurança `a5a684d5` a `5d65d168` (13 commits).
 
 ## Onde estamos e o que vem a seguir
 

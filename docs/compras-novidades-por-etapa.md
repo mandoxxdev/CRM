@@ -1408,6 +1408,8 @@
   criação da sobra/remessa recusa a chave). Medido: o EPI já era cadastrado só pelo Compras — não há limite a registrar. **Descartado:** o prazo
   no Tipo de Material (luva e capacete têm prazos diferentes). O uso do campo (a data de troca na ficha e o alerta) é do Almoxarifado: **B1783**
   a **B1789** de `docs/almoxarifado-novidades-por-etapa.md`. **Reversível.** `e0fae98c`, `a3824c49`.
+- **21/12/2026 — quem só tem Compras cria a OS pelo **+ Nova OS** do pedido** (antes dava erro): decisão **B1820**, em
+  `docs/almoxarifado-novidades-por-etapa.md`. O número não vem sugerido para ele.
 - **B150 — 14/12/2026 (Etapa 367, item 28 da projeção da semana — reabre a B99): o pedido de cotação, versão simples — o que foi escolhido.**
   A B99 deixou o "pedido de cotação" para quando a compradora pedisse; foi decidido fazer a versão simples, **reversível**. (1) **O que é:**
   um nome (obrigatório, até 120), um prazo (opcional) e uma observação, em **Compras → Cotações → Pedidos de cotação**; cada cotação liga a um
