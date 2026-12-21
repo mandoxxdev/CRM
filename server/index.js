@@ -363,7 +363,7 @@ const { gerarHTMLPropostaPremiumV2, substituirPlaceholdersProposta } = require('
 // Etapa 81: nosniff + CSP sandbox nos estaticos de /api/uploads (um .html enviado nao executa script).
 const contentDisposition = require('content-disposition');
 const { conferirToken, emitirToken } = require('./services/tokenSessao');
-const { criarLimiteDeLogin, enderecoDoLogin } = require('./services/limiteDeLogin');
+const { criarLimiteDeLogin, criarRodizio, criarMarcaDoNavegador, enderecoDoLogin } = require('./services/limiteDeLogin');
 const { htmlDaSolicitacao } = require('./services/emailMaterialEscritorio');
 const { nomeSimples, arquivoNaPasta, apagarDaPasta, imagemParaGravar, idParaNome } = require('./services/arquivoDaPasta');
 const { cabecalhosUploadSeguro, cabecalhosUploadLogo, extensaoSegura } = require('./services/almoxarifado/urlUpload');
@@ -646,6 +646,8 @@ function podeInativarProposta(user, proposta) {
   return proposta.status === 'rascunho';
 }
 
+const SENHA_MAX = 200;
+
 // Rate Limiting simples (em memória)
 const rateLimitStore = new Map();
 const RATE_LIMIT_WINDOW = parseInt(process.env.RATE_LIMIT_WINDOW_MS || String(15 * 60 * 1000), 10);
@@ -680,6 +682,8 @@ function chaveDoLimitador(req) {
 }
 
 function rateLimit(req, res, next) {
+  // O login tem o freio dele (services/limiteDeLogin.js): os pedidos dos outros no mesmo endereco nao impedem alguem de entrar.
+  if (req.method === 'POST' && req.path === '/auth/login') return next();
   const ip = chaveDoLimitador(req);
   const now = Date.now();
   
@@ -3372,6 +3376,8 @@ function buildAuthUserPayload(db, user, callback) {
 }
 
 const limiteDeLogin = criarLimiteDeLogin();
+const conferenciasDeSenha = criarRodizio();
+const marcaDoNavegador = criarMarcaDoNavegador(JWT_SECRET);
 // Conferida quando o e-mail nao existe: a resposta demora o mesmo nos dois casos.
 const HASH_DE_NINGUEM = bcrypt.hashSync(require('crypto').randomBytes(16).toString('hex'), 10);
 
@@ -3385,39 +3391,43 @@ app.post('/api/auth/login', (req, res) => {
     return res.status(400).json({ error: 'Email e senha inválidos: envie os dois como texto' });
   }
 
-  const tentativa = limiteDeLogin.tentar(email, enderecoDoLogin(req));
-  if (tentativa.recusadoPorMs) {
-    const segundos = Math.ceil(tentativa.recusadoPorMs / 1000);
-    const minutos = Math.ceil(segundos / 60);
-    res.setHeader('Retry-After', String(segundos));
-    return res.status(429).json({
-      error: `Muitas tentativas com a senha errada. Aguarde ${minutos} minuto${minutos > 1 ? 's' : ''} e tente de novo.`,
-      code: 'MUITAS_TENTATIVAS',
-      retryAfter: segundos,
-    });
+  // Nenhuma senha conhecida fica de fora: o bcrypt so usa o comeco dela, entao os 200 primeiros caracteres de uma senha maior entram.
+  if (senha.length > SENHA_MAX) {
+    return res.status(400).json({ error: `Senha com mais de ${SENHA_MAX} caracteres: digite só os ${SENHA_MAX} primeiros` });
   }
 
-  setTimeout(() => db.get('SELECT * FROM usuarios WHERE email = ? AND ativo = 1', [email], (err, user) => {
-    if (err) {
-      tentativa.naoContar();
-      return res.status(500).json({ error: err.message });
-    }
+  const marca = marcaDoNavegador.ler(req, email);
+  const vaga = limiteDeLogin.entrar(email, enderecoDoLogin(req), marca);
+  if (!vaga) {
+    res.setHeader('Retry-After', '5');
+    return res.status(429).json({ error: 'Muitas tentativas de login ao mesmo tempo. Aguarde alguns segundos e tente de novo.', code: 'MUITAS_TENTATIVAS', retryAfter: 5 });
+  }
+  const falhou = (e) => { vaga.soltar(); if (!res.headersSent) res.status(500).json({ error: e.message }); };
 
-    const confere = bcrypt.compareSync(senha, String((user && user.senha) || HASH_DE_NINGUEM));
-    if (!user || !confere) {
-      return res.status(401).json({ error: 'Email ou senha inválidos' });
-    }
-    tentativa.acertou();
+  db.get('SELECT * FROM usuarios WHERE email = ? AND ativo = 1', [email], (err, user) => {
+    if (err) return falhou(err);
 
-    const token = emitirToken(user, JWT_SECRET);
-
-    buildAuthUserPayload(db, user, (payloadErr, userPayload) => {
-      if (payloadErr) {
-        return res.status(500).json({ error: payloadErr.message });
+    conferenciasDeSenha.fazer(vaga.fila, () => bcrypt.compare(senha, String((user && user.senha) || HASH_DE_NINGUEM))).then((confere) => {
+      if (!user || !confere) {
+        const { respostaMs, vagaMs } = vaga.errou();
+        setTimeout(vaga.soltar, vagaMs);
+        setTimeout(() => res.status(401).json({ error: 'Email ou senha inválidos' }), respostaMs);
+        return;
       }
-      res.json({ token, user: userPayload });
-    });
-  }), tentativa.esperarMs);
+      vaga.acertou();
+      vaga.soltar();
+      if (!marca) res.append('Set-Cookie', marcaDoNavegador.nova(req, email));
+
+      const token = emitirToken(user, JWT_SECRET);
+
+      buildAuthUserPayload(db, user, (payloadErr, userPayload) => {
+        if (payloadErr) {
+          return res.status(500).json({ error: payloadErr.message });
+        }
+        res.json({ token, user: userPayload });
+      });
+    }).catch(falhou);
+  });
 });
 
 app.get('/api/auth/me', authenticateToken, (req, res) => {
@@ -3490,6 +3500,9 @@ app.put('/api/conta/senha', authenticateToken, requireContaAcesso, (req, res) =>
   }
   if (nova_senha.length < 6) {
     return res.status(400).json({ error: 'A nova senha deve ter pelo menos 6 caracteres' });
+  }
+  if (nova_senha.length > SENHA_MAX) {
+    return res.status(400).json({ error: LITERAL_SENHA_LONGA });
   }
   db.get('SELECT id, email, role, is_superadmin, senha, senha_versao FROM usuarios WHERE id = ?', [req.user.id], (err, row) => {
     if (err) return res.status(500).json({ error: err.message });
@@ -4004,6 +4017,7 @@ registrarLeituraDeUsuarios(app, { getDb: () => db, authenticateToken });
 const LITERAL_EMAIL_NAO_TEXTO = 'E-mail inválido: envie o e-mail como texto';
 // Etapa 136 (C289, RN-07; C290): a senha que nao e texto. No POST o `hashSync` lancava no handler (500); no PUT lancava DENTRO do callback do
 // `db.get` — o installProcessGuards segura a excecao e a requisicao nunca respondia.
+const LITERAL_SENHA_LONGA = `Senha deve ter no máximo ${SENHA_MAX} caracteres`;
 const LITERAL_SENHA_NAO_TEXTO = 'Senha inválida: envie a senha como texto';
 // Etapa 136 (C287, RN-09): o `ativo` da criacao pela regua de sim/nao; o resto e recusado (gravava "true" ou 2 cru: a tela mostrava Ativo e
 // o login, que exige 1, recusava). Descartados: gravar 0 para o desconhecido (`isTruthyFlag`, que faria "true" virar inativo) e gravar 1
@@ -4056,6 +4070,9 @@ app.post('/api/usuarios', authenticateToken, requireManageUsers, (req, res) => {
 
   if (senha.length < 6) {
     return res.status(400).json({ error: 'Senha deve ter no mínimo 6 caracteres' });
+  }
+  if (senha.length > SENHA_MAX) {
+    return res.status(400).json({ error: LITERAL_SENHA_LONGA });
   }
 
   const ativoNaCriacao = ativoDaCriacao(ativo);
@@ -4174,6 +4191,9 @@ app.put('/api/usuarios/:id', authenticateToken, requireManageUsers, (req, res) =
 
   if (senha && senha.length < 6) {
     return res.status(400).json({ error: 'Senha deve ter no mínimo 6 caracteres' });
+  }
+  if (senha && senha.length > SENHA_MAX) {
+    return res.status(400).json({ error: LITERAL_SENHA_LONGA });
   }
 
   // Etapa 136 (C288, RN-08; Fase 2 M3): `ativo` "" ou nulo e AUSENTE — mantem o que havia. O "" gravava "" (o usuario deixava de entrar)
