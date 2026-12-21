@@ -13,17 +13,19 @@
 const { dbGet, dbAll, dbRun } = require('../almoxarifado/db');
 const diaLocal = require('../diaLocal');
 const { erroComMensagemUsuario: recusa } = require('../errosApi');
-const { AGORA, mesmoValor, dataValida, lerTexto, lerValor: lerValorDe } = require('./campos');
+const { VALOR_MAXIMO, AGORA, mesmoValor, dataValida, lerTexto, lerValor: lerValorDe } = require('./campos');
 const { STATUS_OU_PENDENTE, SITUACAO_SQL } = require('./situacao');
+const pagamentos = require('./pagamentos');
+const { reais } = require('../registroAlteracao');
 
 const TIPOS = {
   'contas-pagar': {
     tabela: 'contas_pagar', pessoa: 'fornecedor', dataBaixa: 'data_pagamento', quitado: 'pago',
-    nome: 'Conta a pagar', feita: 'paga', data: 'data do pagamento', cadastro: 'fornecedores',
+    nome: 'Conta a pagar', feita: 'paga', data: 'data do pagamento', cadastro: 'fornecedores', lancamento: 'pagamento', verbo: 'pagar',
   },
   'contas-receber': {
     tabela: 'contas_receber', pessoa: 'cliente', dataBaixa: 'data_recebimento', quitado: 'recebido',
-    nome: 'Conta a receber', feita: 'recebida', data: 'data do recebimento', cadastro: 'clientes',
+    nome: 'Conta a receber', feita: 'recebida', data: 'data do recebimento', cadastro: 'clientes', lancamento: 'recebimento', verbo: 'receber',
   },
 };
 const M = {
@@ -44,6 +46,18 @@ const M = {
   DATA: (t) => `Informe a ${t.data}.`,
   DATA_INVALIDA: (t) => `${t.data[0].toUpperCase()}${t.data.slice(1)} inválida.`,
   DATA_FUTURA: (t) => `A ${t.data} não pode ser futura.`,
+  // Etapa 378 (baixa em parte, juros e desconto)
+  PASSA: (t, falta) => `O valor passa do que falta ${t.verbo}: ${reais(falta)}.`,
+  PRINCIPAL: (t) => `Informe o valor do ${t.lancamento}, maior que zero.`,
+  PRINCIPAL_CENTAVOS: 'Informe o valor com no máximo duas casas depois da vírgula.',
+  JUROS: 'Os juros ou a multa não podem ser negativos.',
+  JUROS_CENTAVOS: 'Informe os juros ou a multa com no máximo duas casas depois da vírgula.',
+  DESCONTO: 'O desconto não pode ser negativo.',
+  DESCONTO_CENTAVOS: 'Informe o desconto com no máximo duas casas depois da vírgula.',
+  DESCONTO_MAIOR: 'O desconto não pode ser maior que o valor mais os juros.',
+  COM_PAGAMENTO_EDITAR: (t) => `Esta conta já tem ${t.lancamento} lançado. Desfaça os ${t.lancamento}s para mudar o valor ou o vencimento.`,
+  COM_PAGAMENTO_EXCLUIR: (t) => `Esta conta já tem ${t.lancamento} lançado. Desfaça os ${t.lancamento}s antes de excluir.`,
+  PAGAMENTO_NAO_ENCONTRADO: (t) => `Este ${t.lancamento} não existe mais nesta conta. Atualize a lista.`,
 };
 
 const lerValor = (v) => lerValorDe(v, M);
@@ -65,16 +79,23 @@ async function ehDeNota(db, t, { id, recebimento_id }) {
   return Boolean(await dbGet(db, 'SELECT 1 AS n FROM recebimentos_material_almoxarifado WHERE contas_pagar_id = ? LIMIT 1', [id]));
 }
 
+/** A conta com a situacao e o resumo dos pagamentos (`pago`, `juros`, `desconto`, `valor_pago`, `falta`, `pagamentos_qtd`). */
 async function ler(db, t, id) {
-  const conta = await dbGet(db, `SELECT *, ${SITUACAO_SQL} AS situacao FROM ${t.tabela} WHERE id = ?`, [diaLocal.hojeLocalISO(), id]);
+  await pagamentos.garantirPagamentos(db);
+  const conta = await dbGet(db, `SELECT a.*, ${SITUACAO_SQL} AS situacao, ${pagamentos.colunasDoResumo(t, 'a')} FROM ${t.tabela} a WHERE a.id = ?`,
+    [diaLocal.hojeLocalISO(), id]);
   if (!conta) throw recusa(M.NAO_ENCONTRADA, 404);
   return conta;
 }
 
 async function detalhe(db, t, id) {
   const conta = await ler(db, t, id);
-  return { ...conta, de_nota: await ehDeNota(db, t, conta) };
+  return { ...conta, de_nota: await ehDeNota(db, t, conta), pagamentos: await pagamentos.listar(db, t, id) };
 }
+
+/** Quitada ou com algum pagamento: valor e vencimento nao mudam, e a conta nao e excluida (B1825, enquanto houver pagamento — B1896). */
+const temBaixa = (t, conta) => statusDa(conta) === t.quitado || Number(conta.pagamentos_qtd) > 0;
+const fraseDaTrava = (t, conta, quitada, comPagamento) => (statusDa(conta) === t.quitado ? quitada(t) : comPagamento(t));
 
 /** A versao que a tela abriu (`updated_at`, opcional): se a conta mudou depois, recusa em vez de gravar por cima. */
 function conferirVersao(corpo, atual) {
@@ -111,7 +132,8 @@ async function editar(db, t, id, corpo) {
   if (veio('data_vencimento') && soData(c.data_vencimento) !== soData(atual.data_vencimento)) novo.data_vencimento = c.data_vencimento;
 
   if (atual.de_nota && ('valor' in novo || t.pessoa in novo)) throw recusa(M.NOTA, 409);
-  if (statusDa(atual) === t.quitado && ('valor' in novo || 'data_vencimento' in novo)) throw recusa(M.BAIXADA_EDITAR(t), 409);
+  const mudaValor = 'valor' in novo || 'data_vencimento' in novo;
+  if (temBaixa(t, atual) && mudaValor) throw recusa(fraseDaTrava(t, atual, M.BAIXADA_EDITAR, M.COM_PAGAMENTO_EDITAR), 409);
   if ('valor' in novo) novo.valor = lerValor(novo.valor);
   if ('data_vencimento' in novo) novo.data_vencimento = lerVencimento(novo.data_vencimento);
   else if (veio('data_vencimento') && !soData(atual.data_vencimento) && statusDa(atual) !== t.quitado) throw recusa(M.VENCIMENTO);
@@ -120,10 +142,11 @@ async function editar(db, t, id, corpo) {
   const campos = Object.keys(novo);
   if (!campos.length) return { antes: atual, conta: atual, mudou: [] };
   const r = await dbRun(db, `UPDATE ${t.tabela} SET ${campos.map((k) => `${k} = ?`).join(', ')}, updated_at = ${AGORA}
-    WHERE id = ? AND status IS ? AND updated_at IS ?`, [...campos.map((k) => novo[k]), id, atual.status, atual.updated_at]);
+    WHERE id = ? AND status IS ? AND updated_at IS ?${mudaValor ? ` AND NOT ${pagamentos.temPagamento(t, t.tabela)}` : ''}`,
+  [...campos.map((k) => novo[k]), id, atual.status, atual.updated_at]);
   if (!r.changes) {
     const agora = await ler(db, t, id); // 404 se foi excluida
-    if (statusDa(agora) === t.quitado && ('valor' in novo || 'data_vencimento' in novo)) throw recusa(M.BAIXADA_EDITAR(t), 409);
+    if (temBaixa(t, agora) && mudaValor) throw recusa(fraseDaTrava(t, agora, M.BAIXADA_EDITAR, M.COM_PAGAMENTO_EDITAR), 409);
     throw recusa(M.ALTERADA, 409);
   }
   return { antes: atual, conta: await detalhe(db, t, id), mudou: campos };
@@ -134,42 +157,94 @@ function conferirBaixa(t, conta) {
   if (statusDa(conta) === 'cancelado') throw recusa(M.CANCELADA, 409);
 }
 
-async function darBaixa(db, t, id, corpo) {
-  const data = corpo && corpo.data;
+/** Um campo em dinheiro do pagamento, em centavos. Vazio vale `vazio` (o principal vazio = o que falta; juros e desconto vazios = zero). */
+function lerCentavos(v, vazio, { negativo, centavos }) {
+  if (v === null || v === undefined || (typeof v === 'string' && v.trim() === '')) return vazio;
+  const n = typeof v === 'number' ? v : (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : NaN);
+  if (!Number.isFinite(n) || n < 0) throw recusa(negativo);
+  if (n > VALOR_MAXIMO) throw recusa(M.VALOR_MAXIMO);
+  const c = Math.round(n * 100);
+  if (Math.abs(c / 100 - n) > 1e-6) throw recusa(centavos);
+  return c;
+}
+
+/**
+ * RN-F3.01 a F3.06 — lanca um pagamento (ou recebimento): `data` obrigatoria e nao futura; `valor` = o principal, que abate a conta (sem
+ * ele, o que falta: a baixa total de antes); `juros` (juros ou multa) e `desconto` opcionais. O valor pago de fato e principal + juros -
+ * desconto. A soma do principal nao passa do valor da conta: conferido no proprio INSERT (dois pagamentos juntos, o segundo e recusado se
+ * estourar). `updated_at` (opcional) e a versao que a tela abriu.
+ */
+async function darBaixa(db, t, id, corpo, usuario = {}) {
+  const c = corpo || {};
+  const data = c.data;
   const atual = await ler(db, t, id);
   conferirBaixa(t, atual); // antes da data: o segundo clique ouve o que importa
   if (data === null || data === undefined || data === '') throw recusa(M.DATA(t));
   if (!dataValida(data)) throw recusa(M.DATA_INVALIDA(t));
   if (data > diaLocal.hojeLocalISO()) throw recusa(M.DATA_FUTURA(t));
-  conferirVersao(corpo, atual);
-  const r = await dbRun(db, `UPDATE ${t.tabela} SET status = ?, ${t.dataBaixa} = ?, updated_at = ${AGORA}
-    WHERE id = ? AND ${STATUS_OU_PENDENTE} NOT IN (?, 'cancelado') AND updated_at IS ?`, [t.quitado, data, id, t.quitado, atual.updated_at]);
+  const faltaCentavos = Math.round(Number(atual.falta) * 100);
+  const principal = lerCentavos(c.valor, faltaCentavos, { negativo: M.PRINCIPAL(t), centavos: M.PRINCIPAL_CENTAVOS });
+  if (principal <= 0) throw recusa(M.PRINCIPAL(t));
+  const juros = lerCentavos(c.juros, 0, { negativo: M.JUROS, centavos: M.JUROS_CENTAVOS });
+  const desconto = lerCentavos(c.desconto, 0, { negativo: M.DESCONTO, centavos: M.DESCONTO_CENTAVOS });
+  if (desconto > principal + juros) throw recusa(M.DESCONTO_MAIOR);
+  if (principal > faltaCentavos) throw recusa(M.PASSA(t, faltaCentavos / 100), 409);
+  conferirVersao(c, atual);
+
+  const a = 'a';
+  const versao = c.updated_at !== undefined ? ' AND a.updated_at IS ?' : '';
+  const r = await dbRun(db, `INSERT INTO ${pagamentos.TABELA}
+      (conta_tipo, conta_id, data, principal_centavos, juros_centavos, desconto_centavos, usuario_id, usuario_nome)
+    SELECT ?, a.id, ?, ?, ?, ?, ?, ? FROM ${t.tabela} a
+    WHERE a.id = ? AND ${STATUS_OU_PENDENTE.replace('status', 'a.status')} NOT IN (?, 'cancelado')
+      AND ${pagamentos.somaPrincipal(t, a)} + ? <= ${pagamentos.valorCentavos(a)}${versao}`,
+  [t.tabela, data, principal, juros, desconto, usuario.id || null, usuario.nome || usuario.email || null, id, t.quitado, principal,
+    ...(versao ? [c.updated_at || null] : [])]);
   if (!r.changes) {
-    conferirBaixa(t, await ler(db, t, id));
-    throw recusa(M.ALTERADA, 409);
+    const agora = await ler(db, t, id); // 404 se foi excluida
+    conferirBaixa(t, agora);
+    if (versao && (c.updated_at || null) !== (agora.updated_at || null)) throw recusa(M.ALTERADA, 409);
+    throw recusa(M.PASSA(t, Number(agora.falta)), 409);
   }
-  return ler(db, t, id);
+  await pagamentos.recalcular(db, t, id, AGORA);
+  const lancado = (await pagamentos.listar(db, t, id)).find((p) => p.id === r.lastID);
+  return { ...(await detalhe(db, t, id)), pagamento: lancado };
 }
 
-async function desfazerBaixa(db, t, id) {
-  const antes = await ler(db, t, id);
-  if (statusDa(antes) !== t.quitado) throw recusa(M.SEM_BAIXA(t), 409);
-  const r = await dbRun(db, `UPDATE ${t.tabela} SET status = 'pendente', ${t.dataBaixa} = NULL, updated_at = ${AGORA}
-    WHERE id = ? AND ${STATUS_OU_PENDENTE} = ?`, [id, t.quitado]);
-  if (!r.changes) {
-    await ler(db, t, id);
-    throw recusa(M.SEM_BAIXA(t), 409);
+/** Apaga UM pagamento da conta e refaz a situacao. `pagamentoId` vazio: o ultimo lancado. A conta antiga quitada (sem linha) volta a pendente. */
+async function desfazerPagamento(db, t, id, pagamentoId) {
+  const antes = await detalhe(db, t, id);
+  if (!antes.pagamentos.length) {
+    if (pagamentoId) throw recusa(M.PAGAMENTO_NAO_ENCONTRADO(t), 404);
+    if (statusDa(antes) !== t.quitado) throw recusa(M.SEM_BAIXA(t), 409);
+    // a baixa de antes da Etapa 378: o desfazer de sempre, se ninguem lancou pagamento no meio
+    const r = await dbRun(db, `UPDATE ${t.tabela} SET status = 'pendente', ${t.dataBaixa} = NULL, updated_at = ${AGORA}
+      WHERE id = ? AND ${STATUS_OU_PENDENTE} = ? AND NOT ${pagamentos.temPagamento(t, t.tabela)}`, [id, t.quitado]);
+    if (!r.changes) {
+      await ler(db, t, id);
+      throw recusa(M.SEM_BAIXA(t), 409);
+    }
+    return { antes, pagamento: { data: antes[t.dataBaixa], principal: Number(antes.valor), valor_pago: Number(antes.valor), juros: 0, desconto: 0 }, conta: await detalhe(db, t, id) };
   }
-  return { antes, conta: await ler(db, t, id) };
+  const alvo = pagamentoId ? antes.pagamentos.find((p) => p.id === Number(pagamentoId)) : antes.pagamentos[antes.pagamentos.length - 1];
+  if (!alvo) throw recusa(M.PAGAMENTO_NAO_ENCONTRADO(t), 404);
+  const r = await dbRun(db, `DELETE FROM ${pagamentos.TABELA} WHERE id = ? AND conta_tipo = ? AND conta_id = ?`, [alvo.id, t.tabela, id]);
+  if (!r.changes) throw recusa(M.PAGAMENTO_NAO_ENCONTRADO(t), 409); // outra aba desfez antes
+  await pagamentos.recalcular(db, t, id, AGORA);
+  return { antes, pagamento: alvo, conta: await detalhe(db, t, id) };
 }
+
+/** O "Desfazer baixa" da lista: o ultimo pagamento (com um so, e a baixa de antes). */
+const desfazerBaixa = (db, t, id) => desfazerPagamento(db, t, id, null);
 
 async function excluir(db, t, id) {
   const conta = await ler(db, t, id);
-  if (statusDa(conta) === t.quitado) throw recusa(M.BAIXADA_EXCLUIR(t), 409);
-  const r = await dbRun(db, `DELETE FROM ${t.tabela} WHERE id = ? AND ${STATUS_OU_PENDENTE} <> ?`, [id, t.quitado]);
+  if (temBaixa(t, conta)) throw recusa(fraseDaTrava(t, conta, M.BAIXADA_EXCLUIR, M.COM_PAGAMENTO_EXCLUIR), 409);
+  const r = await dbRun(db, `DELETE FROM ${t.tabela} WHERE id = ? AND ${STATUS_OU_PENDENTE} <> ? AND NOT ${pagamentos.temPagamento(t, t.tabela)}`,
+    [id, t.quitado]);
   if (!r.changes) {
-    await ler(db, t, id);
-    throw recusa(M.BAIXADA_EXCLUIR(t), 409);
+    const agora = await ler(db, t, id);
+    throw recusa(fraseDaTrava(t, agora, M.BAIXADA_EXCLUIR, M.COM_PAGAMENTO_EXCLUIR), 409);
   }
   return conta;
 }
@@ -196,4 +271,4 @@ async function sugestoes(db, t) {
   return { nomes: distintos([...cadastrados, ...usados]), categorias: distintos(categorias) };
 }
 
-module.exports = { TIPOS, M, detalhe, criar, editar, darBaixa, desfazerBaixa, excluir, sugestoes, statusDa, soData };
+module.exports = { TIPOS, M, detalhe, criar, editar, darBaixa, desfazerBaixa, desfazerPagamento, excluir, sugestoes, statusDa, soData };

@@ -41,4 +41,4 @@ function lerValor(v, frases, { comSinal = false } = {}) {
   return redondo || 0; // sem o -0
 }
 
-module.exports = { AGORA, centavos, mesmoValor, dataValida, lerTexto, lerValor };
+module.exports = { VALOR_MAXIMO, AGORA, centavos, mesmoValor, dataValida, lerTexto, lerValor };

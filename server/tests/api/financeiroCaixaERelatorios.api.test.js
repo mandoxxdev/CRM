@@ -170,7 +170,8 @@ const DDL = [
         for (const x of contas) await dbRun(db, `INSERT INTO ${c.tabela} (descricao, ${c.pessoa}, valor, data_vencimento, status, categoria) VALUES (?,?,?,?,?,?)`, x);
         const r = await rel('?agrupar=vencimento');
         assert.deepStrictEqual(nomes(r), [['Vencidas', 2, 128.1], ['Vencem em até 7 dias', 2, 1.2], ['Vencem de 8 a 30 dias', 2, 6], ['Vencem de 31 a 60 dias', 2, 24], ['Vencem depois de 60 dias', 1, 32], ['Sem data de vencimento', 1, 64]]);
-        assert.deepStrictEqual(r.totais, { quantidade: 10, total: 255.3, vencidas: 128.1, a_vencer: 127.2, baixadas: 0, canceladas: 0 });
+        // Etapa 378 (B1898): mais pago, valor_pago e falta; sem pagamento lancado, falta = o valor
+        assert.deepStrictEqual(r.totais, { quantidade: 10, total: 255.3, vencidas: 128.1, a_vencer: 127.2, baixadas: 0, canceladas: 0, pago: 0, valor_pago: 0, falta: 255.3 });
         assert.deepStrictEqual(r.grupos[0].contas.map((x) => x.descricao), ['PARCIAL', 'ONTEM'], 'dentro do grupo, a mais antiga primeiro');
         assert.deepStrictEqual(nomes(await rel('?agrupar=vencimento&situacao=todas')).slice(-1), [[c.ja, 1, 256]]);
         assert.deepStrictEqual(nomes(await rel('?agrupar=vencimento&situacao=canceladas')), [['Canceladas', 1, 512]]);

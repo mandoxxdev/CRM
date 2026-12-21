@@ -156,7 +156,7 @@ const CASOS = [
           const { id } = await nova();
           let armado = true;
           db.run = function gancho(sql, ...resto) { // a outra aba grava depois da leitura deste pedido
-            if (armado && /^(UPDATE|DELETE FROM) contas_/.test(sql)) {
+            if (armado && (/^(UPDATE|DELETE FROM) contas_/.test(sql) || /^INSERT INTO financeiro_pagamentos/.test(sql))) { // Etapa 378: a baixa grava o pagamento
               armado = false;
               run.call(db, `UPDATE ${c.tabela} SET status = ?, ${c.dataBaixa} = '2026-12-01' WHERE id = ?`, [c.quitado, id]);
             }

@@ -27,6 +27,7 @@ const { relatorioDeContas } = require('../services/financeiro/relatorio');
 const { painelDoFinanceiro } = require('../services/financeiro/painel');
 const { registrarAlteracao, reais, dia } = require('../services/financeiro/registroAlteracao');
 const caixa = require('../services/financeiro/caixa');
+const pagamentos = require('../services/financeiro/pagamentos');
 
 const MSG_FALHA = 'Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema.';
 const ROTULOS = {
@@ -34,11 +35,17 @@ const ROTULOS = {
   descricao: 'descrição', fornecedor: 'fornecedor', cliente: 'cliente', valor: 'valor', data_vencimento: 'vencimento', categoria: 'categoria', observacoes: 'observações',
 };
 
-function listarContas(db, tabela, colunasBusca) {
-  return (req, res) => {
+function listarContas(db, t, colunasBusca) {
+  return async (req, res) => {
     const { search, status, periodo } = req.query;
-    // a situacao numa subconsulta: o `?` do hoje fica no comeco, e o WHERE de fora filtra por ela
-    let query = `SELECT * FROM (SELECT *, ${SITUACAO_SQL} AS situacao FROM ${tabela}) WHERE 1=1`;
+    try {
+      await pagamentos.garantirPagamentos(db);
+    } catch (e) {
+      return res.status(500).json({ error: e.message });
+    }
+    // a situacao numa subconsulta: o `?` do hoje fica no comeco, e o WHERE de fora filtra por ela. Etapa 378: com o resumo dos pagamentos
+    // (`pago`, `juros`, `desconto`, `valor_pago`, `falta`, `pagamentos_qtd`)
+    let query = `SELECT * FROM (SELECT a.*, ${SITUACAO_SQL} AS situacao, ${pagamentos.colunasDoResumo(t, 'a')} FROM ${t.tabela} a) WHERE 1=1`;
     const params = [diaLocal.hojeLocalISO()];
 
     // Etapa 210 (RN-210.05): pela regua sem caixa
@@ -62,11 +69,11 @@ function listarContas(db, tabela, colunasBusca) {
 
     query += ' ORDER BY data_vencimento ASC';
 
-    db.all(query, params, (err, rows) => {
+    return db.all(query, params, (err, rows) => {
       if (err) {
         return res.status(500).json({ error: err.message });
       }
-      res.json(rows);
+      return res.json(rows);
     });
   };
 }
@@ -89,6 +96,20 @@ const rota = (fn) => async (req, res) => {
 };
 
 const nomeDa = (t, c) => `${t.nome} nº ${c.id} "${c.descricao}"`;
+/** "pagamento de R$ 400,00 em 10/12/2026 (juros R$ 5,00; desconto R$ 1,00; pago R$ 404,00)" */
+const fraseDoPagamento = (t, p) => {
+  const extras = [p.juros ? `juros ${reais(p.juros)}` : '', p.desconto ? `desconto ${reais(p.desconto)}` : ''].filter(Boolean);
+  return `${t.lancamento} de ${reais(p.principal)} em ${dia(p.data)}${extras.length ? ` (${extras.join('; ')}; ${t.quitado === 'pago' ? 'pago' : 'recebido'} ${reais(p.valor_pago)})` : ''}`;
+};
+const fraseDaSituacao = (t, c) => (c.status === t.quitado ? `${t.feita}` : `falta ${reais(c.falta)}`);
+/** Com um pagamento so e a conta quitada, a frase de antes da Etapa 378; senao, qual pagamento saiu e quanto falta agora. */
+const fraseDoDesfazer = (t, { antes, pagamento, conta }) => {
+  if (antes.status === t.quitado && antes.pagamentos.length <= 1) {
+    return `Baixa desfeita: ${nomeDa(t, antes)}, que estava ${t.feita} em ${dia(pagamento.data)}: ${reais(pagamento.principal)}.`;
+  }
+  const oQue = `${t.lancamento[0].toUpperCase()}${t.lancamento.slice(1)} desfeito`;
+  return `${oQue}: ${nomeDa(t, antes)}: ${fraseDoPagamento(t, pagamento)}; agora ${fraseDaSituacao(t, conta)}.`;
+};
 const valorDe = (campo, v) => {
   if (campo === 'valor' || campo === 'saldo') return reais(v);
   if (campo === 'data_vencimento' || campo === 'data') return dia(v);
@@ -98,7 +119,7 @@ const valorDe = (campo, v) => {
 
 function acoesDaConta(db, t) {
   return {
-    listar: listarContas(db, t.tabela, ['descricao', t.pessoa]),
+    listar: listarContas(db, t, ['descricao', t.pessoa]),
     sugestoes: rota(async (req, res) => { res.json(await contas.sugestoes(db, t)); }),
     detalhe: rota(async (req, res) => { res.json(await contas.detalhe(db, t, idDaRota(req))); }),
 
@@ -118,15 +139,22 @@ function acoesDaConta(db, t) {
     }),
 
     darBaixa: rota(async (req, res) => {
-      const c = await contas.darBaixa(db, t, idDaRota(req), req.body);
-      await registrarAlteracao(db, req, 'dar_baixa', `${nomeDa(t, c)} ${t.feita} em ${dia(c[t.dataBaixa])}: ${reais(c.valor)}.`);
+      const c = await contas.darBaixa(db, t, idDaRota(req), req.body, req.user);
+      await registrarAlteracao(db, req, 'dar_baixa', `${nomeDa(t, c)}: ${fraseDoPagamento(t, c.pagamento)}; ${fraseDaSituacao(t, c)}.`);
       res.json(c);
     }),
 
     desfazer: rota(async (req, res) => {
-      const { antes, conta } = await contas.desfazerBaixa(db, t, idDaRota(req));
-      await registrarAlteracao(db, req, 'desfazer_baixa', `Baixa desfeita: ${nomeDa(t, antes)}, que estava ${t.feita} em ${dia(antes[t.dataBaixa])}: ${reais(antes.valor)}.`);
-      res.json(conta);
+      const r = await contas.desfazerBaixa(db, t, idDaRota(req));
+      await registrarAlteracao(db, req, 'desfazer_baixa', fraseDoDesfazer(t, r));
+      res.json(r.conta);
+    }),
+
+    desfazerPagamento: rota(async (req, res) => {
+      const pid = /^\d{1,15}$/.test(req.params.pagamentoId) ? Number(req.params.pagamentoId) : -1;
+      const r = await contas.desfazerPagamento(db, t, idDaRota(req), pid);
+      await registrarAlteracao(db, req, 'desfazer_baixa', fraseDoDesfazer(t, r));
+      res.json(r.conta);
     }),
 
     excluir: rota(async (req, res) => {
@@ -195,6 +223,7 @@ module.exports = function registrarContasFinanceiro(app, db, authenticateToken, 
   app.put('/api/financeiro/contas-pagar/:id', authenticateToken, portao, pagar.editar);
   app.post('/api/financeiro/contas-pagar/:id/baixa', authenticateToken, portao, pagar.darBaixa);
   app.post('/api/financeiro/contas-pagar/:id/desfazer-baixa', authenticateToken, portao, pagar.desfazer);
+  app.delete('/api/financeiro/contas-pagar/:id/pagamentos/:pagamentoId', authenticateToken, portao, pagar.desfazerPagamento);
   app.delete('/api/financeiro/contas-pagar/:id', authenticateToken, portao, pagar.excluir);
 
   app.get('/api/financeiro/contas-receber', authenticateToken, portao, receber.listar);
@@ -204,6 +233,7 @@ module.exports = function registrarContasFinanceiro(app, db, authenticateToken, 
   app.put('/api/financeiro/contas-receber/:id', authenticateToken, portao, receber.editar);
   app.post('/api/financeiro/contas-receber/:id/baixa', authenticateToken, portao, receber.darBaixa);
   app.post('/api/financeiro/contas-receber/:id/desfazer-baixa', authenticateToken, portao, receber.desfazer);
+  app.delete('/api/financeiro/contas-receber/:id/pagamentos/:pagamentoId', authenticateToken, portao, receber.desfazerPagamento);
   app.delete('/api/financeiro/contas-receber/:id', authenticateToken, portao, receber.excluir);
 
   app.get('/api/financeiro/dashboard', authenticateToken, portao, rota(async (req, res) => { res.json(await painelDoFinanceiro(db, req.query)); }));

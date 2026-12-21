@@ -4,12 +4,17 @@
  * Agrupado por pessoa (fornecedor/cliente), por vencimento (faixas a partir do hoje de Brasilia) ou por categoria. O periodo e pelo VENCIMENTO,
  * com as duas pontas incluidas; quem poe periodo deixa de fora a conta sem vencimento. "Vencida" segue a regua do painel: em aberto (parcial
  * inclusive) com vencimento antes de hoje. A cancelada so aparece quando pedida: somada com as outras, mostraria um total que ninguem deve.
+ *
+ * Etapa 378 (B1898, baixa em parte): cada conta traz `pago` (o principal ja abatido), `juros`, `desconto`, `valor_pago` (o que saiu ou
+ * entrou de fato) e `falta`. Os totais `vencidas` e `a_vencer` passam a somar o que FALTA (a parcial entra so com o resto); `total`, o
+ * do grupo e `baixadas` continuam pelo valor da conta. Novos: `pago`, `valor_pago` e `falta`.
  */
 const { dbAll } = require('../almoxarifado/db');
 const diaLocal = require('../diaLocal');
 const { erroComMensagemUsuario: recusa } = require('../errosApi');
 const { statusDa, soData } = require('./contas');
 const { centavos, dataValida } = require('./campos');
+const pagamentos = require('./pagamentos');
 
 const SITUACOES = ['aberto', 'vencidas', 'a_vencer', 'baixadas', 'canceladas', 'todas'];
 const AGRUPAR = ['pessoa', 'vencimento', 'categoria'];
@@ -61,12 +66,14 @@ async function relatorioDeContas(db, t, query = {}) {
 
   const hoje = diaLocal.hojeLocalISO();
   const VENCE = "substr(TRIM(COALESCE(data_vencimento, '')), 1, 10)";
-  const linhas = await dbAll(db, `SELECT id, descricao, ${t.pessoa} AS pessoa, valor, data_vencimento, ${t.dataBaixa} AS data_baixa, status, categoria
-    FROM ${t.tabela} WHERE ${VENCE} >= ? AND ${VENCE} <= ? AND (${VENCE} <> '' OR ?)
+  await pagamentos.garantirPagamentos(db);
+  const linhas = await dbAll(db, `SELECT id, descricao, ${t.pessoa} AS pessoa, valor, data_vencimento, ${t.dataBaixa} AS data_baixa, status, categoria,
+      ${pagamentos.colunasDoResumo(t, 'a')}
+    FROM ${t.tabela} a WHERE ${VENCE} >= ? AND ${VENCE} <= ? AND (${VENCE} <> '' OR ?)
     ORDER BY COALESCE(NULLIF(${VENCE}, ''), '9999'), id`, [de || '', ate || '9999', !de && !ate ? 1 : 0]);
 
   const grupos = new Map();
-  const totais = { quantidade: 0, total: 0, vencidas: 0, a_vencer: 0, baixadas: 0, canceladas: 0 };
+  const totais = { quantidade: 0, total: 0, vencidas: 0, a_vencer: 0, baixadas: 0, canceladas: 0, pago: 0, valor_pago: 0, falta: 0 };
   for (const linha of linhas.map((l) => ({ ...l, classe: classeDa(l, t, hoje) })).filter((l) => ENTRA[situacao](l.classe))) {
     const [ordem, escrito] = agrupar === 'vencimento' ? faixaDa(linha, t, hoje) : [0, String(linha[agrupar] || '').trim().replace(/\s+/g, ' ')];
     const chave = escrito.toLocaleLowerCase('pt-BR'); // "Aço SA" e "AÇO SA" sao a mesma pessoa
@@ -81,7 +88,13 @@ async function relatorioDeContas(db, t, query = {}) {
     g.contas.push(linha);
     totais.quantidade += 1;
     totais.total += valor;
-    totais[NO_TOTAL[linha.classe]] += valor;
+    const falta = centavos(linha.falta) || 0;
+    totais[NO_TOTAL[linha.classe]] += ['vencida', 'a_vencer'].includes(linha.classe) ? falta : valor;
+    if (linha.classe !== 'cancelada') {
+      totais.pago += centavos(linha.pago) || 0;
+      totais.valor_pago += centavos(linha.valor_pago) || 0;
+      totais.falta += falta;
+    }
   }
   const { quantidade, ...somas } = totais;
   return {

@@ -56,7 +56,8 @@ const CONTAS = [
   ['HOJE-HORA', '2026-12-14 23:59:00', 'pendente', 'pendente'],
   ['SEM-VENC', null, 'pendente', 'pendente'],
   ['VENC-VAZIO', '', 'pendente', 'pendente'],
-  ['ONTEM-PARCIAL', '2026-12-13', 'parcial', 'parcial'], // B1771
+  ['ONTEM-PARCIAL', '2026-12-13', 'parcial', 'vencido'], // B1771 dizia 'parcial'; desde a Etapa 378 (B1897) a parcial atrasada tambem e vencida
+  ['AMANHA-PARCIAL', '2026-12-15', 'parcial', 'parcial'],
   ['ONTEM-CANCELADO', '2026-12-13', 'cancelado', 'cancelado'],
 ];
 
@@ -114,10 +115,10 @@ const CONTAS = [
         const por = async (status) => (await request(app).get(url).query({ periodo: 'todos', status })).body.map((c) => c.descricao).sort();
         const de = (s) => Object.keys(esperado).filter((k) => esperado[k] === s).sort();
         assert.deepStrictEqual(await por('vencido'), de('vencido'));
-        assert.ok((await por('vencido')).length === 3, 'tres atrasadas na fixture');
+        assert.ok((await por('vencido')).length === 4, 'quatro atrasadas na fixture (a parcial de ontem inclusive, B1897)');
         assert.deepStrictEqual(await por('pendente'), de('pendente'));
         assert.deepStrictEqual(await por(quitado), [`${rota}-ONTEM-QUITADO`]);
-        assert.deepStrictEqual(await por('parcial'), [`${rota}-ONTEM-PARCIAL`]);
+        assert.deepStrictEqual(await por('parcial'), [`${rota}-AMANHA-PARCIAL`]);
       });
 
       // eslint-disable-next-line no-await-in-loop
