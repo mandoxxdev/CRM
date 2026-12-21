@@ -18,8 +18,9 @@ import './FornecedorModal.css';
  *    fundo NÃO fecha, o foco volta para onde estava.
  *  - Quem decide quem pode cadastrar é o servidor (`POST /api/operacional/ordens-servico`): a recusa aparece DENTRO da
  *    janela, que fica aberta, e o pedido não muda.
- *  - O próximo número vem de `GET /operacional/ordens-servico/proximo-numero`, que exige o módulo Operacional: sem ele, o
- *    campo fica vazio para digitar (nada trava).
+ *  - O próximo número vem de `GET /operacional/ordens-servico/proximo-numero`, dos mesmos módulos que criam a OS (Etapa 375; antes exigia o
+ *    Operacional). Se a leitura falhar, o campo fica vazio para digitar (nada trava). A sugestão não reserva o número: se outra pessoa salvar
+ *    antes, o servidor recusa, diz o próximo livre e a janela troca a sugestão por ele (o número digitado à mão fica como está).
  */
 const FOCAVEIS = 'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])';
 
@@ -47,6 +48,7 @@ function FormNovaOs({ onSalvo, onCancelar }) {
   const [aviso, setAviso] = useState('');
   const [salvando, setSalvando] = useState(false);
   const numeroRef = useRef(null);
+  const sugeridoRef = useRef('');
 
   useEffect(() => {
     if (numeroRef.current) numeroRef.current.focus();
@@ -55,6 +57,7 @@ function FormNovaOs({ onSalvo, onCancelar }) {
       .then((res) => {
         const sugerido = res && res.data && res.data.proximo_numero;
         // Não apaga o que a pessoa já começou a digitar.
+        if (vivo && sugerido) sugeridoRef.current = String(sugerido);
         if (vivo && sugerido) setNumero((atual) => (atual === '' ? String(sugerido) : atual));
       })
       .catch(() => { if (vivo) setAviso(LITERAL_SEM_SUGESTAO_OS); });
@@ -78,7 +81,12 @@ function FormNovaOs({ onSalvo, onCancelar }) {
       // O POST devolve só `{ id, message }`: o número é o que foi mandado (o servidor não o altera).
       onSalvo({ id, numero_os: numeroOs, status: 'pendente', cliente_nome: null });
     } catch (e) {
-      setErro((e && e.response && e.response.data && e.response.data.error) || LITERAL_FALHA_OS);
+      const recusa = (e && e.response && e.response.data) || {};
+      setErro(recusa.error || LITERAL_FALHA_OS);
+      if (recusa.proximo_numero && numeroOs === sugeridoRef.current) {
+        sugeridoRef.current = recusa.proximo_numero;
+        setNumero(recusa.proximo_numero);
+      }
       setSalvando(false);
     }
   };

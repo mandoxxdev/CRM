@@ -3170,6 +3170,7 @@ const exigirComercialNoModeloDaProposta = portaoDasPropostas.exigir('comercial',
 const exigirComercialOuOperacionalNaOS = portaoDasPropostas.exigir(['comercial', 'operacional']);
 // So a CRIACAO da OS aceita tambem o Compras: o "+ Nova OS" do pedido de compra (Etapa 313) foi feito para o comprador.
 const exigirQuemCriaOS = portaoDasPropostas.exigir(['comercial', 'operacional', 'compras']);
+const numeroDaOs = require('./services/operacional/numeroDaOs');
 // Etapa 149 (C343, RN-149.01/02, B971/B972): as 21 rotas do cadastro de familia de produto (/api/familias* e os apelidos GET/POST
 // /familias). As 13 que so as telas do Comercial chamam usam o exigirComercialNasPropostas; as 8 que Configuracoes -> Comercial tambem
 // chama (Template de proposta e Opcoes por familia: todas, :id, variaveis, opcoes) aceitam o caminho de Configuracoes da 147
@@ -20793,21 +20794,14 @@ app.get('/api/comercial/ordens-servico', authenticateToken, exigirComercialNasPr
   }
 });
 
-app.get('/api/operacional/ordens-servico/proximo-numero', authenticateToken, checkModulePermission('operacional'), (req, res) => {
-  db.get('SELECT numero_os FROM ordens_servico ORDER BY id DESC LIMIT 1', [], (err, row) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    let proximoNumero = 'OS-001';
-    if (row && row.numero_os) {
-      const match = row.numero_os.match(/\d+/);
-      if (match) {
-        const numero = parseInt(match[0]) + 1;
-        proximoNumero = `OS-${numero.toString().padStart(3, '0')}`;
-      }
-    }
-    res.json({ proximo_numero: proximoNumero });
-  });
+// O proximo numero de OS: so leitura, para os mesmos modulos que criam a OS (Etapa 375, B1854). Antes exigia o Operacional, e o comprador
+// abria o "+ Nova OS" sem sugestao.
+app.get('/api/operacional/ordens-servico/proximo-numero', authenticateToken, exigirQuemCriaOS, async (req, res) => {
+  try {
+    res.json({ proximo_numero: await numeroDaOs.proximoNumeroDaOs(db) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // Rota para buscar OS específica - permite acesso comercial e operacional
@@ -20887,7 +20881,7 @@ app.get('/api/operacional/ordens-servico/:id', authenticateToken, exigirComercia
 
 // Cria a OS: o Comercial, o Operacional ou o Compras, pela regua da tela. O portao que havia aqui consultava uma coluna que nao
 // existe (gp.modulo — C277): todo mundo que nao fosse administrador recebia 500.
-app.post('/api/operacional/ordens-servico', authenticateToken, exigirQuemCriaOS, (req, res) => {
+app.post('/api/operacional/ordens-servico', authenticateToken, exigirQuemCriaOS, async (req, res) => {
   normalizarMaiusculas(req.body, ['tipo_os', 'prioridade', 'descricao', 'observacoes']);
   const { numero_os, projeto_id, cliente_id, tipo_os, prioridade, status, data_abertura, data_prevista, descricao, observacoes, responsavel_id, valor_total } = req.body;
   
@@ -20907,7 +20901,21 @@ app.post('/api/operacional/ordens-servico', authenticateToken, exigirQuemCriaOS,
   const marcasDetalhe = detalhe.colunas.map(() => ', ?').join('');
 
   const { proposta_id } = req.body;
-  
+  // Etapa 375 (B1855): numero repetido e recusado com o proximo livre. A conferencia pega "os-012" e " OS-012 "; a corrida de dois ao mesmo
+  // tempo cai no UNIQUE da coluna, com a mesma frase.
+  const recusarNumeroRepetido = async () => {
+    try {
+      res.status(400).json(await numeroDaOs.recusaDoNumeroRepetido(db, numero_os));
+    } catch (e) {
+      res.status(500).json({ error: e.message });
+    }
+  };
+  try {
+    if (await numeroDaOs.numeroJaExiste(db, numero_os)) return recusarNumeroRepetido();
+  } catch (e) {
+    return res.status(500).json({ error: e.message });
+  }
+
   // Garantir que a coluna proposta_id existe antes de inserir
   db.run(`ALTER TABLE ordens_servico ADD COLUMN proposta_id INTEGER`, (err) => {
     // Ignorar erro se coluna já existe
@@ -20922,7 +20930,7 @@ app.post('/api/operacional/ordens-servico', authenticateToken, exigirQuemCriaOS,
       function(err) {
         if (err) {
           if (err.message.includes('UNIQUE constraint')) {
-            return res.status(400).json({ error: 'Número de OS já existe' });
+            return recusarNumeroRepetido();
           }
           if (err.message.includes('no column named')) {
             // Se ainda não tem a coluna, tentar adicionar novamente e retentar
@@ -20941,7 +20949,7 @@ app.post('/api/operacional/ordens-servico', authenticateToken, exigirQuemCriaOS,
                 function(retryErr) {
                   if (retryErr) {
                     if (retryErr.message.includes('UNIQUE constraint')) {
-                      return res.status(400).json({ error: 'Número de OS já existe' });
+                      return recusarNumeroRepetido();
                     }
                     return res.status(500).json({ error: retryErr.message });
                   }
