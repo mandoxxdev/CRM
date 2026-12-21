@@ -645,16 +645,23 @@ A busca da lista de **Materiais** (*"Buscar por nome, código, fornecedor ou có
 na descrição e no texto antigo do fornecedor principal, e também em cada fornecedor vinculado ao material: a razão social, o nome fantasia, o
 **código que o fornecedor usa** e a **descrição comercial** dele (2.3b). Buscar *"aços"* acha os materiais que têm a *Aços Brasil* como
 fornecedor; *"AB-77"* acha o material cujo código no fornecedor é *AB-778*. Um item do catálogo do fornecedor que não está ligado a nenhum
-material não faz nenhum material aparecer. Como as demais buscas de texto do módulo — a dos **Retalhos** (norma, dimensões e descrição), a das **Ferramentas**
-(patrimônio e nome), a dos **Empréstimos** (o colaborador) e a do usuário do **Histórico de movimentações** (21d) —, ela ignora os espaços
-das pontas e acha o texto em qualquer combinação de maiúsculas e minúsculas, **inclusive nas letras acentuadas** (*"válvula"* acha
-*"VÁLVULA ESFERA"*); **o acento conta** (*"valvula"* não acha *"VÁLVULA"*), e um nome antigo com letras acentuadas maiúsculas e minúsculas
-misturadas só é achado com a mesma grafia. Uma busca só de espaços não filtra. Na lista de Materiais, a busca espera a pessoa parar de
-digitar e mostra só a resposta do último texto (a de um texto anterior que chegue depois, e o erro dela, não aparecem). Os seletores de
-material da **Nova requisição** (*"Buscar material por nome ou código..."*) e do **Novo recebimento** (*"Buscar material..."*) procuram no
-nome e no código da lista carregada, com a mesma regra, a partir de **2 letras** sem contar os espaços; abaixo disso não sugerem nada. Os
-filtros de **Configurações → Estoques Mínimos** (*"Filtrar materiais..."*, nome e código), **Liberação por Valor** (*"Buscar usuário..."*),
-**Perfis de Acesso** (*"Buscar por nome ou e-mail..."*) e o dos aprovadores das **Regras de Aprovação** (nome e e-mail) seguem a mesma regra.
+material não faz nenhum material aparecer. Como as demais buscas de texto do módulo que o servidor faz — a dos **Retalhos** (norma, dimensões
+e descrição), a das **Ferramentas** (patrimônio e nome), a dos **Empréstimos** (o colaborador), a do usuário do **Histórico de movimentações**
+(21d), as das quatro listas de 6.11, a do departamento na lista de **Requisições**, a dos pedidos e a dos fornecedores do **Recebimento** e
+a de material da requisição de material —, ela ignora os espaços das pontas, **as maiúsculas e minúsculas e o acento**: *"valvula"*,
+*"válvula"* e *"VALVULA"* acham *"VÁLVULA ESFERA"*; *"oculos"* acha *"Óculos"*, *"ÓCULOS"* e *"óculos"*; *"acao"* acha *"AÇÃO"*; e um nome
+com letras acentuadas maiúsculas e minúsculas misturadas (*"Óculos Integração"*) é achado por qualquer grafia (*"oculos integracao"*). As
+letras que valem sem acento são as do português e as de grafia estrangeira comum (a, e, i, o, u com acento agudo, grave, circunflexo, til ou
+trema; ç; ñ). Por isso uma palavra também acha a acentuada parecida: *"para"* acha *"Pará"*. *%* e *_* valem como texto nas listas de 6.11,
+no Histórico de movimentações e nos fornecedores do Recebimento; na lista de Materiais e nas outras continuam valendo como "qualquer texto" e
+"qualquer letra", como antes. Uma busca só de espaços não filtra. A lista de **Materiais** do Compras (*Compras → Materiais*) é a mesma
+consulta e busca igual. Na lista de Materiais, a busca espera a pessoa parar de digitar e mostra só a resposta do último texto (a de um texto
+anterior que chegue depois, e o erro dela, não aparecem). Os seletores de material da **Nova requisição** (*"Buscar material por nome ou
+código..."*) e do **Novo recebimento** (*"Buscar material..."*) procuram no nome e no código da lista já carregada na tela, a partir de **2
+letras** sem contar os espaços (abaixo disso não sugerem nada), e ali **o acento ainda conta** (*"valvula"* não acha *"VÁLVULA"*;
+*"válvula"* acha, em qualquer caixa). Os filtros de **Configurações → Estoques Mínimos** (*"Filtrar materiais..."*, nome e código),
+**Liberação por Valor** (*"Buscar usuário..."*), **Perfis de Acesso** (*"Buscar por nome ou e-mail..."*) e o dos aprovadores das **Regras de
+Aprovação** (nome e e-mail) também filtram a lista já carregada, com essa mesma regra: a caixa não conta, o acento conta.
 
 ## 3. Localizações e endereçamento
 
@@ -2528,9 +2535,11 @@ Em material com número de série há duas guardas a mais, ambas verificadas **a
 **Movimentações**, **Devoluções**, **Inspeções → Histórico** e **Remessas a terceiros** têm a mesma barra de filtros, e quem filtra é o
 servidor (a lista inteira, não só o que já estava na tela):
 
-- **Filtrar por material** — o código ou o nome, em qualquer parte, maiúsculas ou minúsculas. O acento conta: *"oculos"* não acha
-  *"Óculos"*; e um nome gravado com duas letras acentuadas em caixas diferentes (*"Óculos Proteção"*) só é achado pela mesma grafia.
-  Em Remessas, vale o material de qualquer item da remessa.
+- **Filtrar por material** — o código ou o nome, em qualquer parte, sem diferença de maiúsculas, minúsculas e acento: *"oculos"* acha
+  *"Óculos"*, *"ÓCULOS"* e *"óculos"*; *"acao"* acha *"AÇÃO"*; *"oculos protecao"* acha *"Óculos Proteção"* (duas letras acentuadas em
+  caixas diferentes). Uma palavra também acha a acentuada parecida (*"para"* acha *"Pará"*). *%* e *_* valem como texto: *"100%"* acha
+  *"Arruela 100% inox"*, e *"%"* sozinho só acha o que tem *%* no nome. Em Remessas, vale o material de qualquer item da remessa. O
+  **fornecedor** das Inspeções e o **terceiro** das Remessas buscam do mesmo jeito (*"acos parana"* acha *"AÇOS PARANÁ LTDA"*).
 - **Data inicial** e **Data final** — o dia de Brasília, com as duas pontas incluídas: em Movimentações e Devoluções, o dia do lançamento;
   em Inspeções, o dia da inspeção; em Remessas, o dia em que a remessa foi criada (coluna **Criada em**). Datas trocadas: a tela avisa
   *"A data inicial (10/12/2026) é depois da data final (09/12/2026). Corrija o período."* e mantém a lista de antes; pela integração, a mesma

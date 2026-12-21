@@ -52,7 +52,21 @@ integração — todas vermelhas no cenário certo. Tela: as pastas `components/
 
 Rodadas até verde: 2 a 3 por item. Achados da revisão: 6 reais. Galhos em paralelo: nenhum.
 
-## Próxima tarefa detalhada
+## Continuação — Etapa 378, item 5: a busca sem acento (B1870 → B1888 a B1890)
+
+- [x] `condicaoDeBusca(..., { semAcento: true })` em `server/services/buscaSemCaixa.js` e ligada em todas as buscas de servidor do Almoxarifado
+      (15 chamadas: lista de Materiais — a mesma do Compras → Materiais —, as quatro listas da 377, relatório Histórico de movimentações,
+      Requisições por departamento, pedidos e fornecedores do Recebimento, Retalhos, Ferramentas, Empréstimos, material da requisição de
+      material) — `6bf42514`. Teste `buscaSemAcentoAlmoxarifado.api.test.js` 7/0.
+- **Mudou em relação ao que estava escrito abaixo** (o "como estava" fica para não enganar): o caminho escrito era `REPLACE` encadeado na
+  coluna. Medido em 10 mil materiais × 3 colunas (SQLite em memória, mediana de 15): busca atual 3,4–6,8 ms; `REPLACE` das 24 letras
+  62,9–131,4 ms (20–30×) — e com 48 letras (trema, grave, ñ) o SQLite recusa (*parser stack overflow*); `GLOB` com uma classe por letra
+  (`[oóòôõöOÓÒÔÕÖ]`), mais as formas LIKE de antes, 13,6–35,7 ms (3–6×). Ficou o `GLOB` (B1888).
+- Ligado no módulo inteiro, não no sistema inteiro: o resto do sistema (Comercial, Propostas, Compras fora a lista de Materiais, Frotas,
+  Financeiro, Chat…) continua com a regra B1013 (B1889). Os filtros que rodam no navegador (`client/src/utils/buscaNoNavegador.js`) ainda
+  contam o acento (B1890) — é a próxima tarefa.
+
+### A próxima tarefa como estava escrita (feita na Etapa 378, item 5 — `6bf42514`)
 
 **A busca de material sem acento nas listas do Almoxarifado (B1870, limite B1013).** Hoje `condicaoDeBusca` (`server/services/buscaSemCaixa.js`) procura o termo
 como veio, em MAIÚSCULAS e em minúsculas; *"oculos"* não acha *"Óculos"* e *"óculos integração"* não acha *"Óculos Integração"*. Caminho medido sem coluna
@@ -62,3 +76,16 @@ ignora a caixa ASCII). Opção `{ semAcento: true }` em `condicaoDeBusca`, ligad
 `listarHistorico`, `listarRemessas`); as demais buscas do sistema ficam como estão até medir o custo (o `REPLACE` impede índice; as listas já são limitadas).
 Pontos de atenção: `ESCAPE '\'` continua; o termo com `%`/`_` vale como texto; teste com controle positivo (*"oculos"* acha *"ÓCULOS"*, *"Óculos"* e
 *"óculos"*; *"acao"* acha *"AÇÃO"*); o texto de **B1870** e da seção 6.11 do manual muda junto.
+
+## Próxima tarefa detalhada
+
+**Os filtros feitos no navegador do Almoxarifado também sem acento (B1890).** Medido: `client/src/utils/buscaNoNavegador.js`
+(`normalizarBusca`/`casaBusca`, NFC + aparar + minúsculas; o acento conta) é usado em 6 arquivos de tela, 4 do Almoxarifado:
+`RequisicaoForm.js` (seletor de material da Nova requisição), `RecebimentosAlmoxarifado.js` (seletor do Novo recebimento),
+`ConfiguracoesAlmoxarifado.js` (Estoques Mínimos, Liberação por Valor, Perfis de Acesso) e `TabRegrasAprovacao.js` (aprovadores). Hoje, na
+mesma tela, a lista de Materiais (servidor) acha *"valvula"* e o seletor da Nova requisição não. Caminho: uma função irmã
+`casaBuscaSemAcento(termo, ...valores)` (ou opção) que além do que `normalizarBusca` faz tira as marcas (`normalize('NFD').replace(/\p{M}/gu, '')`)
+dos dois lados — no navegador não há custo de índice —, trocada só nos 4 arquivos do Almoxarifado; os outros 2 usos (fora do módulo) ficam
+até alguém pedir. Pontos de atenção: os testes de tela que fixam "o acento conta" (`grep -rn "acento" client/src/components/almoxarifado
+client/src/utils`); o seletor só sugere a partir de 2 letras sem contar espaços (não mudar); controle positivo em cada tela (sem a troca,
+*"valvula"* não sugere *"VÁLVULA"*); build com `CI=true`; manual 2.12 (a frase "ali o acento ainda conta" muda junto).

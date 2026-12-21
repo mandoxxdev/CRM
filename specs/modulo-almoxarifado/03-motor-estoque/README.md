@@ -2,6 +2,15 @@
 
 > **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): as demais recusas do motor com vírgula — ajuste que deixaria o disponível negativo, lote no ajuste, saldo da prateleira na saída, livre do lote, baixa e retorno de terceiros, bloqueado, reserva, os estornos (saída devolvida, entrada de lote, inspeção, bloqueio, desbloqueio) e o aviso do ajuste abaixo da caixa (D (301) 2).** Continua 🟢.
 
+> **+ Etapa 378 (2026-12-21, item 5; B1888 a B1890, fecha a B1870):** plano da 377, seção "Continuação — Etapa 378, item 5".
+> - [x] as buscas do Almoxarifado feitas no servidor ignoram o acento além da caixa — o livro de movimentações (busca de material), Devoluções,
+>   Inspeções → Histórico (fornecedor), Remessas (terceiro e material), a lista de Materiais (também a do Compras), o usuário do relatório
+>   Histórico de movimentações, Requisições por departamento, pedidos e fornecedores do Recebimento, Retalhos, Ferramentas e Empréstimos:
+>   *"oculos"* acha *"Óculos"*/*"ÓCULOS"*, *"acao"* acha *"AÇÃO"*, *"óculos integração"* acha *"Óculos Integração"*; `condicaoDeBusca` com
+>   `{ semAcento: true }` (um `GLOB` por coluna, 3–6× a busca atual em 10 mil linhas; o `REPLACE` escrito no plano media 20–30×) — `6bf42514`
+> - [ ] os filtros que a tela faz no navegador (seletores da Nova requisição e do Novo recebimento, Estoques Mínimos, Perfis, aprovadores)
+>   ainda contam o acento (B1890) — a próxima tarefa do plano da 377. O resto do sistema fica com a regra B1013 (B1889).
+
 > **+ Etapa 377 (2026-12-21, Almoxarifado 1):** plano `docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`;
 > novidades, seção "Etapa 377".
 > - [x] o livro de movimentações filtra no servidor por material (código ou nome), OS e período (dia de Brasília, pontas incluídas), até 200 linhas com aviso; data torta ou período invertido → 400 com a frase (B1862, B1869) — `f49872fc`
