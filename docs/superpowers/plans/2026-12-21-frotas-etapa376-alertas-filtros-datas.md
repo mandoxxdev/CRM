@@ -45,11 +45,31 @@ vermelha. **A suíte inteira não foi rodada** (fica com quem integra) e nenhum 
 Rodadas até verde: 2. Achados da revisão: 7 reais, 0 ruído. Galhos em paralelo: nenhum. Defeito que escapou da etapa anterior da Frota (357): nenhum
 conhecido. Desta: a preencher na próxima.
 
+## Continuação — Etapa 378 (item 4): Checklist, Multas e a planilha de um veículo
+
+- [x] **O mesmo filtro no Checklist Diário e em Multas, e a planilha por veículo** (era a próxima tarefa desta etapa) — `28510a5a`. Medido antes: o
+  campo, o endereço e o aviso já funcionavam; `listChecklists`/`listMultas` aceitavam `veiculo_id`; a planilha só era pedida pelo Painel (inteira) e
+  pelos Relatórios (com período). Feito: `data_inicio`/`data_fim` nas duas listas (Checklist pela `data_checklist`; Multas por `diaDaMultaSql`, parâmetros
+  repetidos por ponta); `exportarPlanilha` com `veiculo_id` nas cinco abas de lançamento (Cadastro e Documentos inteiros), 400 torto, 404 inexistente,
+  placa no nome do arquivo; na tela, `filtroVeiculoPeriodo` nas duas entidades e **Planilha de** nos Relatórios. Decisões **B1883** a **B1885**.
+- Verificação: servidor `frotasEtapa378` 5 e os 40 arquivos de Frota um a um, sem falha; tela `FrotasEtapa378` 4 e os 31 arquivos de Frota e o
+  `Etapa164FrotasFinanceiro` um a um, sem falha (o `FrotasEtapa376` fixava "Multas não tem filtro" e passou a usar Documentos); build com `CI=true`.
+  Sabotagens: 4 no servidor (multa só pela data da infração, Checklist sem período, aba Multas sem veículo, rota sem repassar o veículo) e 2 na tela
+  (Checklist sem o filtro, a API sem o veículo), todas vermelhas pela asserção certa. **A suíte inteira não foi rodada** e nenhum clique foi dado.
+
 ## Próxima tarefa detalhada
 
-**O mesmo filtro no Checklist Diário e em Multas, e a planilha por veículo.** Na tela é ligar `filtroVeiculoPeriodo: true` nas duas entidades de
-`client/src/components/frotas/frotasEntityConfigs.js`: o campo, o endereço e o aviso já funcionam. No servidor, `listChecklists` e `listMultas` já aceitam
-`veiculo_id`; falta `data_inicio`/`data_fim` no molde de `listAbastecimentos` (`filtroDoPeriodo` + `lerPeriodo`). Em Multas use `diaDaMultaSql` (a data da
-infração; sem ela, a do lançamento), com os parâmetros repetidos por ponta, como em `listViagens`. Na planilha, `exportarPlanilha` passaria a aceitar
-`veiculo_id` nas abas de lançamento. Se a **B1856** for respondida com outro número, é só `HORAS_VIAGEM_SEM_RETORNO` em `frotasService.js`; o título do
+**O km muito maior que o atual também pergunta (C16 da Frota).** Hoje um km digitado a mais (18.000 num carro de 1.800), uma vez confirmado ou lançado pelo
+gestor, vira o `km_atual` e todo lançamento certo depois pergunta *"KM menor que o atual do veículo (18.000 km)…"*. Medido: a pergunta mora em
+`conferirMenorQueAtual(veiculo, medicao, leitura, confirmar)` de `server/services/frotas/frotasService.js` (409 `KM_MENOR_QUE_ATUAL` /
+`HORIMETRO_MENOR_QUE_ATUAL`, confirmada por `confirmar_km_menor: true`), chamada pelo portal (`portalService.js`, quatro pontos) e pelas telas do gestor
+ao criar (`conferirLeiturasDoGestor`, só com `opcoes.perguntarLeituraMenor`). A tela trata os dois códigos em `FrotasPortalMotorista.js`
+(`CODES_LEITURA_MENOR`) e em `FrotasEntityPage.js` (`!editing?.id && … 409`). Contrato proposto: um terceiro código, `KM_MUITO_MAIOR_QUE_ATUAL`
+(e o do horímetro), com o mesmo `confirmar_km_menor` (o nome do campo fica, para não mudar o contrato do portal), quando o salto passa de um limite —
+constante nova em `frotasService.js`, no molde de `HORAS_VIAGEM_SEM_RETORNO` (o Frota não tem tabela de configurações, B1856). **Pontos de atenção:**
+o primeiro lançamento de um veículo com `km_atual` 0 não pode perguntar; a frase tem de dizer o número digitado e o atual; os testes que fixam as
+frases de 409 (`grep -rn "menor que o atual" server/tests client/src`) e a ordem 400 → 409 do portal (RN-F3.03) continuam valendo. Fatia visível: a
+pergunta no celular do motorista.
+
+Se a **B1856** for respondida com outro número, é só `HORAS_VIAGEM_SEM_RETORNO` em `frotasService.js`; o título do
 alerta e os testes seguem a constante. Se a **B1858** for respondida, `LIMIAR_CONSUMO_ALTO_MAQUINA`, no mesmo arquivo.

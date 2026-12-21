@@ -395,9 +395,9 @@ ao marcar, o painel recarrega e o alerta some. O Consulta vê o alerta, sem o bo
 Todas funcionam igual: tabela, busca, às vezes filtro, **Novo…**, e na linha **editar** (lápis) e **excluir** (lixeira). Para quem
 está como **Consulta**, esses botões (e o de aprovar viagem) não aparecem: a tela é só para ler.
 
-**Filtrar por veículo e período.** **Abastecimentos**, **Viagens** e **Manutenções** têm a escolha do veículo e as datas **De** e **Até**; os dois dias entram, e basta preencher uma. A
-viagem conta pelo dia da saída (sem ela, pelo dia em que foi lançada). Com a data inicial depois da final, a tela avisa *"A data inicial (31/12/2026) é depois da data final (01/12/2026). Corrija o
-período."* e a lista fica como estava. **Limpar filtros** tira todos de uma vez. O filtro não muda a planilha. Veículo excluído não está na escolha: ache-o pela busca, digitando a placa.
+**Filtrar por veículo e período.** **Abastecimentos**, **Viagens**, **Manutenções**, **Checklist Diário** e **Multas** têm a escolha do veículo (*Todos os veículos* ou a placa) e as datas **De** e **Até**; os dois dias entram, e basta preencher uma. A
+viagem conta pelo dia da saída (sem ela, pelo dia em que foi lançada); o checklist, pela data dele; a multa, pela data da infração (sem ela, pelo dia em que foi lançada). Em **Multas** o veículo e as datas somam com o filtro de pagamento. Com a data inicial depois da final, a tela avisa *"A data inicial (31/12/2026) é depois da data final (01/12/2026). Corrija o
+período."* e a lista fica como estava. **Limpar filtros** tira todos de uma vez. O filtro da lista não muda a planilha (a planilha de um veículo só se pede em **Relatórios**, ver 3.5). Veículo excluído não está na escolha: ache-o pela busca, digitando a placa.
 
 | Tela | O que guardar de importante |
 |---|---|
@@ -520,7 +520,13 @@ confere se o número digitado no km de uma máquina é, na verdade, de horas.
 ### 3.5 Exportar a planilha
 
 **Exportar planilha** está no **Dashboard Frota** (tudo) e em **Relatórios** (usa o período escolhido na tela). Baixa o arquivo
-`controle-de-frota-(data de hoje).xlsx`, no formato da planilha de controle da empresa, com as seis abas dela e uma sétima, **Multas**, no fim:
+`controle-de-frota-(data de hoje).xlsx`, no formato da planilha de controle da empresa, com as seis abas dela e uma sétima, **Multas**, no fim.
+
+**A planilha de um veículo só.** Em **Relatórios**, ao lado das datas, **Planilha de** escolhe *Todos os veículos* (o normal) ou uma placa. Com uma placa, as
+abas **Viagens e KM**, **Checklist**, **Abastecimentos**, **Manutenções** e **Multas** trazem só aquele veículo (com o período, se houver); **Cadastro Frota** e
+**Documentos** continuam com todos, como no período. O arquivo leva a placa no nome: `controle-de-frota-(placa)-(data de hoje).xlsx`. A escolha vale só para a
+planilha: as tabelas da tela continuam com todos os veículos (elas já mostram uma linha por veículo). Se o veículo deixou de existir enquanto a tela estava aberta,
+aparece o aviso *"Veículo não encontrado."* e nada é baixado.
 
 | Aba | Colunas | Período |
 |---|---|---|

@@ -1,6 +1,8 @@
 # Módulo Frota — guia do que existe hoje
 
-> **Onde paramos:** **Etapa 376 — a viagem que não voltou, filtros, datas, todos os alertas e consumo alto — entregue em 2026-12-21** (`b6243887`, `38455801`): o
+> **Onde paramos:** **Etapa 378 — o filtro por veículo e período no Checklist Diário e em Multas, e a planilha de um veículo só — entregue em 2026-12-21**
+> (`28510a5a`): as duas listas ganharam a escolha do veículo e as datas **De** e **Até**; **Relatórios** ganhou **Planilha de**, que baixa a planilha de uma
+> placa só. Roteiro: "Roteiro de teste manual (Etapa 378…)". Antes: **Etapa 376 — a viagem que não voltou, filtros, datas, todos os alertas e consumo alto — entregue em 2026-12-21** (`b6243887`, `38455801`): o
 > painel avisa a viagem aberta há mais de 24 horas, com **Ver viagem**, e o *"Consumo alto"* da máquina; **Ver todos (N)** mostra os alertas além dos 15; Abastecimentos,
 > Viagens e Manutenções filtram por veículo e período; as datas aparecem em dia/mês/ano. Roteiro: "Roteiro de teste manual (Etapa 376…)". Antes: **Etapa 357 — o km menor pergunta também nas telas do escritório e o consumo esperado da máquina — entregue em
 > 2026-12-14** (`83078b2f`, `57eb42bf`, `ced43dbc`, `16e7d00b`): **Novo Abastecimento**, **Nova Viagem** e **Nova Manutenção** com km (ou
@@ -631,7 +633,26 @@ Preparação: como administrador da Frota, dois veículos, um motorista e a máq
    vazamento ou erro de digitação"*. Troque para 60 L → o alerta some (**Atualizar**).
 7. No celular: os filtros ficam um embaixo do outro, e **De** e **Até** lado a lado quando cabem.
 
-**Não cobre:** mudar as 24 horas pela tela; filtro em Checklist, Multas e Documentos; planilha por veículo.
+**Não cobre:** mudar as 24 horas pela tela; filtro em Checklist, Multas e Documentos; planilha por veículo. *(Checklist, Multas e a planilha por veículo: Etapa 378.)*
+
+## Roteiro de teste manual (Etapa 378: o filtro no Checklist Diário e em Multas, e a planilha de um veículo só)
+
+| Antes | Agora |
+|---|---|
+| **Checklist Diário** e **Multas** só tinham a busca (e Multas, o pagamento) | Veículo, **De** e **Até** nas duas, no servidor, com os dois dias das pontas |
+| A planilha saía sempre com todos os veículos | **Relatórios → Planilha de** escolhe uma placa: as cinco abas de lançamento só com ela, e a placa no nome do arquivo |
+
+Preparação: como administrador da Frota, dois veículos com checklists (pelo portal) e multas em dias diferentes; uma multa sem **Data da infração**.
+
+1. **Frota → Checklist Diário**: escolha um veículo; **De** e **Até** num intervalo → só os registros dele, com os dois dias das pontas. **Até** antes do **De** →
+   *"A data inicial (…) é depois da data final (…). Corrija o período."*. **Limpar filtros** → tudo de volta.
+2. **Frota → Multas**: escolha **Pendente** no pagamento e um veículo → só as pendentes dele. Preencha **De** e **Até** com o dia em que a multa sem data foi
+   lançada → ela aparece.
+3. **Frota → Relatórios**: **Planilha de** → a placa; **Exportar planilha** → o arquivo `controle-de-frota-(placa)-(data).xlsx`. Abra: Viagens, Checklist,
+   Abastecimentos, Manutenções e Multas só com aquele veículo; Cadastro e Documentos com todos. As tabelas da tela não mudaram.
+4. **Planilha de** → *Todos os veículos* → **Exportar planilha** → o arquivo de sempre, com todos.
+
+**Não cobre:** filtro em Documentos; a planilha de um veículo pelo **Dashboard Frota** (lá ela continua inteira); a escolha de um veículo excluído (só a busca da lista o acha).
 
 ## O que as Etapas 1 a 14 **não** cobrem
 

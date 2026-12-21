@@ -1759,6 +1759,19 @@ servidor `frotasEtapa357` **9/9** e os 38 arquivos de Frota **38/38**; tela `Fro
 A seção completa (Antes → Agora, cenários com as mensagens, decisões **B1856** a **B1861**) está em
 [`almoxarifado-novidades-por-etapa.md`](../almoxarifado-novidades-por-etapa.md), "Etapa 376". O roteiro de teste está no guia ([`README.md`](README.md)).
 
+## Etapa 378 — O filtro no Checklist Diário e em Multas, e a planilha de um veículo só (2026-12-21)
+
+A seção completa (Antes → Agora, cenários com as mensagens, decisões **B1883** a **B1885**) está em
+[`almoxarifado-novidades-por-etapa.md`](../almoxarifado-novidades-por-etapa.md), "Etapa 378". O roteiro de teste está no guia ([`README.md`](README.md)).
+
+| Antes | Agora |
+|---|---|
+| **Checklist Diário** e **Multas** só com a busca | Veículo, **De** e **Até**, como em Abastecimentos, Viagens e Manutenções |
+| A planilha sempre com todos os veículos | **Relatórios → Planilha de**: a planilha de uma placa só (`controle-de-frota-(placa)-(data).xlsx`) |
+
+**Cenário.** O gestor quer as multas do caminhão no trimestre: em **Multas**, escolhe a placa e as datas; a multa lançada sem data da infração entra pelo dia em
+que foi lançada. Depois, em **Relatórios**, **Planilha de** → a placa → **Exportar planilha**: o arquivo traz só aquele veículo nas abas de lançamento.
+
 ## Onde estamos e o que vem a seguir
 
 - **Feito:** Etapa 1 — portal do motorista (vínculo usuário ↔ motorista, escopo do motorista, km/L pela ordem do km, uma viagem em
@@ -1790,12 +1803,14 @@ A seção completa (Antes → Agora, cenários com as mensagens, decisões **B18
   alerta de consumo baixo (D12).
   Etapa 376 (2026-12-21) — alerta da viagem aberta há mais de 24 horas (C4), filtro por veículo e período, datas em dia/mês/ano, **Ver todos** os alertas (C19) e
   consumo alto da máquina (C34).
+  Etapa 378 (2026-12-21) — o filtro por veículo e período no Checklist Diário e em Multas, e a planilha de um veículo só (Relatórios → Planilha de).
 - **O módulo está pronto para uso** (B72). O ciclo do motorista está fechado: registrar → foto → alerta → tratar → ele vê. Não há etapa
   grande nova planejada.
 - **Depende do André:** as placas, modelos e km dos 4 veículos da planilha (V01, V02, V03, C01) para o cadastro inicial; a folha inteira
   do formulário (seção 3); o número do consumo esperado de cada máquina em litros por hora (o campo existe desde a Etapa 357; sem ele, a
   máquina não alerta).
-- **Backlog pequeno** (sem etapa própria): o filtro por veículo e período no Checklist e em Multas, e a planilha por veículo (plano da 376). O alerta de consumo
+- **Backlog pequeno** (sem etapa própria): o portal perguntar também pelo km **muito maior** que o atual (C16; plano da 376). O filtro no Checklist e em Multas e a
+  planilha por veículo saíram na Etapa 378. O alerta de consumo
   **acima** do esperado (C34) saiu na Etapa 376. A pergunta do km menor nas telas do
   gestor (B36) saiu na Etapa 357. A tela antiga "Novo Checklist" (C5) saiu na Etapa 356. O D14 (remover foto pela lista) saiu daqui na Etapa 7. Detalhe no fim do plano
   [`2026-10-28-frotas-etapa7-remover-foto-pela-lista.md`](../superpowers/plans/2026-10-28-frotas-etapa7-remover-foto-pela-lista.md).
