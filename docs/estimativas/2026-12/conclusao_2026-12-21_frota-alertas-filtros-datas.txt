@@ -1,0 +1,11 @@
+*Concluído — Frota: alertas, filtros e datas*
+_21/12/2026_
+
+1. Alerta de veículo que saiu e não voltou — estimado 30min · realizado 30min
+2. Filtro por veículo e período — estimado 45min · realizado 30min
+3. Datas em dia/mês/ano — estimado 30min · realizado 30min
+4. Ver todos os alertas — estimado 30min · realizado 30min
+5. Alerta de consumo alto da máquina — estimado 30min · realizado 30min
+
+*Total: estimado 2h45 · realizado 2h30*
+_O aviso de viagem aparece depois de 24 horas. O de consumo aparece acima de uma vez e meia o esperado, só nas máquinas com esse valor no cadastro._

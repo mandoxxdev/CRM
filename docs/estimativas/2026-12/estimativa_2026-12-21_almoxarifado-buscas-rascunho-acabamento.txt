@@ -1,0 +1,33 @@
+*Planejamento — Almoxarifado: buscas, rascunho e acabamento*
+_21/12/2026_
+
+*1. Buscar movimentações por material e por OS*
+A tela de movimentações passa a ter busca. Hoje filtra só por tipo e por data.
+Tempo estimado: *30min*
+
+*2. Busca em devoluções, histórico de inspeções e remessas*
+As três listas passam a ter busca por material, fornecedor e período.
+Tempo estimado: *45min*
+
+*3. Editar o rascunho da requisição*
+O rascunho passa a poder ser corrigido: OS, itens e quantidades. Hoje é preciso fazer outro.
+Tempo estimado: *45min*
+
+*4. Todas as prateleiras do item na Fila de Separação*
+Quando o material sai de dois lugares, a Fila e a lista de coleta mostram os dois.
+Tempo estimado: *30min*
+
+*5. Histórico de manutenções da ferramenta*
+A ferramenta mostra cada conserto, com a data, a condição e o destino.
+Tempo estimado: *30min*
+
+*6. Devolução de EPI em parte, e desfazer uma devolução errada*
+Dá para devolver só parte da quantidade entregue e corrigir uma devolução registrada por engano.
+Tempo estimado: *45min*
+
+*7. Ajustes nas telas*
+Corrige um botão cortado, títulos sobrepostos, palavras internas do sistema aparecendo e acentos.
+Tempo estimado: *30min*
+
+*Total estimado: 4h15*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
