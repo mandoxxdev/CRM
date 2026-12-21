@@ -3,7 +3,7 @@
 # Runtime sem client/node_modules — so serve client/build estatico.
 
 # --- Estagio 1: build do React (so client; menos memoria que build na imagem final) ---
-FROM node:20-alpine AS client-builder
+FROM node:22-alpine AS client-builder
 
 WORKDIR /app/client
 
@@ -21,7 +21,9 @@ ENV REACT_APP_BUILD_ID=${BUILD_ID}
 RUN npm run build
 
 # --- Estagio 2: runtime ---
-FROM node:20-alpine
+# Node 22 (Pacotes 2, 21/12/2026): o 20 saiu de suporte e o puppeteer 25+ pede Node >= 22.12 (ele virou ESM e o
+# require dele depende do require(esm) do Node 22.12). Voltar para o 20 exige voltar o puppeteer para ^24.
+FROM node:22-alpine
 
 WORKDIR /app
 
@@ -46,7 +48,9 @@ RUN apk add --no-cache \
 # suspensorio esta no codigo.
 ENV TZ=America/Sao_Paulo
 
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+# PUPPETEER_SKIP_DOWNLOAD: o nome antigo (PUPPETEER_SKIP_CHROMIUM_DOWNLOAD) o puppeteer 2x ja nao le; quem evitava o
+# download do Chrome era o EXECUTABLE_PATH abaixo. Os dois juntos: nada de Chrome baixado, so o Chromium do apk.
+ENV PUPPETEER_SKIP_DOWNLOAD=true
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 ENV NODE_ENV=production
 ENV PORT=3000
