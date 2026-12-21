@@ -1,0 +1,33 @@
+*Planejamento — Fábrica: correções e relatórios*
+_21/12/2026_
+
+*1. Hora extra: corrigir e rejeitar*
+A lista de horas extras passa a ter os botões de editar e de rejeitar, com o motivo. Hoje só é possível aprovar.
+Tempo estimado: *45min*
+
+*2. Presença: corrigir um registro*
+Um registro de presença errado passa a poder ser corrigido na tela.
+Tempo estimado: *30min*
+
+*3. Atividade do colaborador: editar*
+A atividade em andamento passa a poder ser corrigida: colaborador, OS e início. Hoje só é possível finalizar.
+Tempo estimado: *30min*
+
+*4. Ordem de produção escolhe a OS de uma lista*
+Hoje a tela pede o número interno da OS, que ninguém conhece.
+Tempo estimado: *30min*
+
+*5. Quadro de produção mostra o histórico do item*
+Clicar no item mostra quem apontou, quando e quanto.
+Tempo estimado: *30min*
+
+*6. Relatórios de produção em planilha*
+Produção, eficiência e paradas ganham o botão de exportar.
+Tempo estimado: *30min*
+
+*7. Datas e situações legíveis*
+As datas aparecem em dia/mês/ano, e a situação por extenso, como "Em andamento".
+Tempo estimado: *30min*
+
+*Total estimado: 3h45*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._

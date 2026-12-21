@@ -1,0 +1,10 @@
+*Concluído — Financeiro: vencimento, caixa e relatórios*
+_21/12/2026_
+
+1. Conta criada pela nota com o vencimento certo — estimado 1h · realizado 30min
+2. Fluxo de caixa e bancos: lançar, cadastrar e editar — estimado 1h45 · realizado 30min
+3. Relatórios de contas — estimado 1h30 · realizado 30min
+4. Exportar o fluxo de caixa para planilha — estimado 30min · realizado 30min
+
+*Total: estimado 4h45 · realizado 2h*
+_Os dias da condição de pagamento contam a partir da emissão da nota. As contas que já existiam não mudam._
