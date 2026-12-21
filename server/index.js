@@ -288,6 +288,7 @@ const { diffItensParaLog, nomeDe, resumoLado, mesclarItensPreservandoCampos, idI
 // Etapa 142 (C298, C309): as variáveis manuais × os itens — a religação do PUT, o reparo da leitura e a gravação do reparo (puros).
 const { planoReligacao, repararVariaveisManuais, planoMaterializacao } = require('./variaveisManuaisItens');
 const { presente, montarSetParcial } = require('./atualizacaoParcial');
+const { administraColaboradores } = require('./services/operacional/comum');
 const { lerMargemDesconto, MSG_MARGEM_INVALIDA } = require('./margemDesconto');
 // Etapa 140 (C301-C303): quem libera o desconto acima de 5% e com que aprovacao ele casa.
 const aprovacaoDesconto = require('./aprovacaoDesconto');
@@ -306,7 +307,6 @@ const {
   serializeAdminModulos,
   isSuperAdmin,
   isSystemAdmin,
-  isModuleAdmin,
   canManageUsers,
   canDeleteUsers,
   bypassModuleRestrictions,
@@ -20020,10 +20020,13 @@ db.run(`CREATE TABLE IF NOT EXISTS status_fabricacao (
   FOREIGN KEY (os_id) REFERENCES ordens_servico(id) ON DELETE CASCADE,
   FOREIGN KEY (item_id) REFERENCES os_itens(id) ON DELETE CASCADE,
   FOREIGN KEY (colaborador_id) REFERENCES colaboradores(id)
-)`);
-// Quantidade apontada em cada registro de fabricação (chão de fábrica) — coluna adicionada
-// posteriormente, por isso via ALTER (ignora erro caso já exista).
-db.run(`ALTER TABLE status_fabricacao ADD COLUMN quantidade REAL`, () => {});
+)`, () => {
+  // Colunas de depois: o ALTER roda no callback do CREATE — solto, em banco novo, chegava antes da tabela e a coluna nao nascia.
+  // Quantidade apontada em cada registro (chao de fabrica).
+  db.run(`ALTER TABLE status_fabricacao ADD COLUMN quantidade REAL`, () => {});
+  // Etapa 374: quem estava logado ao apontar (o responsavel e o colaborador, e pode ficar em branco)
+  db.run(`ALTER TABLE status_fabricacao ADD COLUMN usuario_id INTEGER`, () => {});
+});
 
 // Tabela de Atividades de Colaboradores (O que cada um está fazendo)
 db.run(`CREATE TABLE IF NOT EXISTS atividades_colaboradores (
@@ -20083,7 +20086,11 @@ db.run(`CREATE TABLE IF NOT EXISTS horas_extras (
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (colaborador_id) REFERENCES colaboradores(id),
   FOREIGN KEY (aprovado_por) REFERENCES usuarios(id)
-)`);
+)`, () => {
+  // Etapa 374: a rejeicao guarda o motivo e quem rejeitou
+  db.run(`ALTER TABLE horas_extras ADD COLUMN motivo_rejeicao TEXT`, () => {});
+  db.run(`ALTER TABLE horas_extras ADD COLUMN rejeitado_por INTEGER`, () => {});
+});
 
 // Tabela de Etapas de Fabricação (Configuração)
 db.run(`CREATE TABLE IF NOT EXISTS etapas_fabricacao (
@@ -20401,7 +20408,6 @@ require('./routes/financeiroContas')(app, db, authenticateToken, checkModulePerm
 // ========== ROTAS MÓDULO OPERACIONAL ==========
 // CPF e salario do colaborador: so o administrador do sistema ou o do modulo Operacional le e grava. Para os demais os dois campos nao vem
 // na resposta (nem servem de busca) e o que vier deles no corpo e ignorado: o que esta gravado fica como esta.
-const administraColaboradores = (user) => isSystemAdmin(user) || isModuleAdmin(user, 'operacional');
 const colaboradorPara = (user, linha) => {
   if (administraColaboradores(user)) return linha;
   const { cpf, salario_base, ...resto } = linha;
@@ -20467,7 +20473,7 @@ app.get('/api/operacional/colaboradores', authenticateToken, checkModulePermissi
         FROM atividades_colaboradores ac
         LEFT JOIN ordens_servico os ON ac.os_id = os.id
         LEFT JOIN os_itens oi ON ac.item_id = oi.id
-        LEFT JOIN alocacao_equipamentos ae ON ac.os_id = ae.os_id AND ac.item_id = ae.item_id
+        LEFT JOIN alocacao_equipamentos ae ON ac.os_id = ae.os_id
         LEFT JOIN equipamentos e ON ae.equipamento_id = e.id
         WHERE ac.colaborador_id = ? AND ac.status = 'em_andamento'
         ORDER BY ac.data_inicio DESC
@@ -21765,337 +21771,9 @@ app.get('/api/operacional/producao/kanban', authenticateToken, checkModulePermis
   });
 });
 
-// Apontamento de produção: move o item para uma etapa e registra o evento (alimenta o MES).
-app.post('/api/operacional/producao/apontar', authenticateToken, checkModulePermission('operacional'), (req, res) => {
-  const { item_id, os_id, etapa, status, percentual_conclusao, colaborador_id, quantidade, observacoes } = req.body || {};
-
-  if (!item_id || !os_id || !etapa) {
-    return res.status(400).json({ error: 'item_id, os_id e etapa são obrigatórios' });
-  }
-
-  const etapaLower = String(etapa).toLowerCase();
-  const concluido = status === 'concluido' || etapaLower === 'concluído' || etapaLower === 'concluido';
-  const statusItem = concluido ? 'concluido' : 'em_andamento';
-  const pct = concluido ? 100 : (percentual_conclusao != null ? Math.max(0, Math.min(100, Number(percentual_conclusao))) : 0);
-  const agora = new Date().toISOString();
-
-  // 1) Registra o apontamento (log) em status_fabricacao
-  db.run(`INSERT INTO status_fabricacao
-      (os_id, item_id, etapa, status, percentual_conclusao, data_inicio, data_fim, colaborador_id, quantidade, observacoes)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      os_id, item_id, etapa, statusItem, pct,
-      agora, concluido ? agora : null,
-      colaborador_id || null, quantidade != null ? Number(quantidade) : null, observacoes || null,
-    ],
-    function (errLog) {
-      if (errLog) {
-        return res.status(500).json({ error: errLog.message });
-      }
-      const apontamentoId = this.lastID;
-      // 2) Atualiza o item (etapa atual + status) — alimenta o Kanban e o dashboard MES
-      db.run(`UPDATE os_itens SET etapa_fabricacao = ?, status_item = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-        [etapa, statusItem, item_id],
-        function (errItem) {
-          if (errItem) {
-            return res.status(500).json({ error: errItem.message });
-          }
-          res.json({ id: apontamentoId, message: 'Apontamento registrado com sucesso', status_item: statusItem, percentual_conclusao: pct });
-        });
-    });
-});
-
-// Histórico de apontamentos de um item (para abrir no cartão)
-app.get('/api/operacional/producao/item/:itemId/historico', authenticateToken, checkModulePermission('operacional'), (req, res) => {
-  const { itemId } = req.params;
-  db.all(`SELECT sf.*, c.nome AS colaborador_nome
-    FROM status_fabricacao sf
-    LEFT JOIN colaboradores c ON sf.colaborador_id = c.id
-    WHERE sf.item_id = ?
-    ORDER BY sf.created_at DESC, sf.id DESC`, [itemId], (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    res.json(rows || []);
-  });
-});
-
-// Atividades de Colaboradores (O que cada um está fazendo)
-app.get('/api/operacional/atividades-colaboradores', authenticateToken, checkModulePermission('operacional'), (req, res) => {
-  const { colaborador_id, os_id, status, data } = req.query;
-  let query = `SELECT ac.*, 
-    c.nome as colaborador_nome,
-    os.numero_os,
-    oi.descricao as item_descricao
-    FROM atividades_colaboradores ac
-    LEFT JOIN colaboradores c ON ac.colaborador_id = c.id
-    LEFT JOIN ordens_servico os ON ac.os_id = os.id
-    LEFT JOIN os_itens oi ON ac.item_id = oi.id
-    WHERE 1=1`;
-  const params = [];
-
-  if (colaborador_id) {
-    query += ' AND ac.colaborador_id = ?';
-    params.push(colaborador_id);
-  }
-  if (os_id) {
-    query += ' AND ac.os_id = ?';
-    params.push(os_id);
-  }
-  if (status) {
-    query += ' AND ac.status = ?';
-    params.push(status);
-  }
-  if (data) {
-    query += ' AND date(ac.data_inicio) = ?';
-    params.push(data);
-  }
-
-  query += ' ORDER BY ac.data_inicio DESC';
-
-  db.all(query, params, (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    res.json(rows || []);
-  });
-});
-
-app.get('/api/operacional/atividades-colaboradores/em-andamento', authenticateToken, checkModulePermission('operacional'), (req, res) => {
-  db.all(`SELECT ac.*, 
-    c.nome as colaborador_nome,
-    c.setor,
-    os.numero_os,
-    oi.descricao as item_descricao
-    FROM atividades_colaboradores ac
-    LEFT JOIN colaboradores c ON ac.colaborador_id = c.id
-    LEFT JOIN ordens_servico os ON ac.os_id = os.id
-    LEFT JOIN os_itens oi ON ac.item_id = oi.id
-    WHERE ac.status = 'em_andamento'
-    ORDER BY ac.data_inicio DESC`, [], (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    res.json(rows || []);
-  });
-});
-
-app.post('/api/operacional/atividades-colaboradores', authenticateToken, checkModulePermission('operacional'), (req, res) => {
-  const { colaborador_id, os_id, item_id, tipo_atividade, descricao, status, data_inicio, horas_previstas, observacoes } = req.body;
-  
-  if (!colaborador_id || !tipo_atividade || !data_inicio) {
-    return res.status(400).json({ error: 'Colaborador, tipo de atividade e data de início são obrigatórios' });
-  }
-
-  db.run(`INSERT INTO atividades_colaboradores (colaborador_id, os_id, item_id, tipo_atividade, descricao, status, data_inicio, horas_previstas, observacoes)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [colaborador_id, os_id || null, item_id || null, tipo_atividade, descricao || null, status || 'em_andamento', data_inicio, horas_previstas || null, observacoes || null],
-    function(err) {
-      if (err) {
-        return res.status(500).json({ error: err.message });
-      }
-      // Atualizar disponibilidade do colaborador
-      db.run('UPDATE colaboradores SET disponivel = 0 WHERE id = ?', [colaborador_id]);
-      res.json({ id: this.lastID, message: 'Atividade registrada com sucesso' });
-    });
-});
-
-app.put('/api/operacional/atividades-colaboradores/:id', authenticateToken, checkModulePermission('operacional'), (req, res) => {
-  const { id } = req.params;
-  const { tipo_atividade, descricao, status, data_fim, horas_reais, observacoes } = req.body;
-  
-  db.get('SELECT colaborador_id FROM atividades_colaboradores WHERE id = ?', [id], (err, row) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    if (!row) {
-      return res.status(404).json({ error: 'Atividade não encontrada' });
-    }
-
-    // Etapa 163 (RN-163.01, C407): grava SO o campo que veio no corpo. Antes as seis colunas eram sempre gravadas — o corpo do
-    // formulario de edicao (sem status/data_fim/horas_reais) reabria a atividade concluida e apagava o fim e as horas, e o PUT so com
-    // { status } dava 500 (tipo_atividade NOT NULL). O campo PRESENTE segue a regra de antes (vazio = nulo; status vazio = em_andamento;
-    // tipo_atividade como veio — o null presente continua recusado pela coluna). A regua de presenca e a das propostas
-    // (`montarSetParcial`, atualizacaoParcial.js): chave ausente nem entra no UPDATE.
-    const parcial = montarSetParcial(req.body, {
-      tipo_atividade: (v) => v,
-      descricao: (v) => v || null,
-      status: (v) => v || 'em_andamento',
-      data_fim: (v) => v || null,
-      horas_reais: (v) => v || null,
-      observacoes: (v) => v || null,
-    });
-    const sets = [parcial.sql, 'updated_at = CURRENT_TIMESTAMP'].filter(Boolean).join(', ');
-    db.run(`UPDATE atividades_colaboradores SET ${sets} WHERE id = ?`,
-      [...parcial.params, id],
-      function(err) {
-        if (err) {
-          return res.status(500).json({ error: err.message });
-        }
-        // Se atividade foi concluída, verificar se colaborador tem outras atividades
-        if (status === 'concluida' || status === 'cancelada') {
-          db.get('SELECT COUNT(*) as total FROM atividades_colaboradores WHERE colaborador_id = ? AND status = ?', [row.colaborador_id, 'em_andamento'], (err, countRow) => {
-            if (!err && countRow.total === 0) {
-              db.run('UPDATE colaboradores SET disponivel = 1 WHERE id = ?', [row.colaborador_id]);
-            }
-          });
-        }
-        res.json({ message: 'Atividade atualizada com sucesso' });
-      });
-  });
-});
-
-// Controle de Presença
-app.get('/api/operacional/controle-presenca', authenticateToken, checkModulePermission('operacional'), (req, res) => {
-  const { colaborador_id, data_inicio, data_fim, status } = req.query;
-  let query = `SELECT cp.*, 
-    c.nome as colaborador_nome,
-    c.setor,
-    c.cargo
-    FROM controle_presenca cp
-    LEFT JOIN colaboradores c ON cp.colaborador_id = c.id
-    WHERE 1=1`;
-  const params = [];
-
-  if (colaborador_id) {
-    query += ' AND cp.colaborador_id = ?';
-    params.push(colaborador_id);
-  }
-  if (data_inicio) {
-    query += ' AND cp.data >= ?';
-    params.push(data_inicio);
-  }
-  if (data_fim) {
-    query += ' AND cp.data <= ?';
-    params.push(data_fim);
-  }
-  if (status) {
-    query += ' AND cp.status = ?';
-    params.push(status);
-  }
-
-  query += ' ORDER BY cp.data DESC, c.nome';
-
-  db.all(query, params, (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    res.json(rows || []);
-  });
-});
-
-app.post('/api/operacional/controle-presenca', authenticateToken, checkModulePermission('operacional'), (req, res) => {
-  const { colaborador_id, data, hora_entrada, hora_saida, hora_entrada_almoco, hora_saida_almoco, status, motivo_ausencia, observacoes } = req.body;
-  
-  if (!colaborador_id || !data) {
-    return res.status(400).json({ error: 'Colaborador e data são obrigatórios' });
-  }
-
-  // Calcular horas trabalhadas
-  let horas_trabalhadas = 0;
-  let horas_extras = 0;
-  if (hora_entrada && hora_saida) {
-    const entrada = new Date(`${data}T${hora_entrada}`);
-    const saida = new Date(`${data}T${hora_saida}`);
-    let diff = (saida - entrada) / (1000 * 60 * 60); // horas
-    
-    if (hora_entrada_almoco && hora_saida_almoco) {
-      const entradaAlmoco = new Date(`${data}T${hora_entrada_almoco}`);
-      const saidaAlmoco = new Date(`${data}T${hora_saida_almoco}`);
-      const tempoAlmoco = (saidaAlmoco - entradaAlmoco) / (1000 * 60 * 60);
-      diff -= tempoAlmoco;
-    }
-    
-    horas_trabalhadas = Math.max(0, diff);
-    horas_extras = Math.max(0, horas_trabalhadas - 8); // Considerando 8h como jornada padrão
-  }
-
-  db.run(`INSERT OR REPLACE INTO controle_presenca (colaborador_id, data, hora_entrada, hora_saida, hora_entrada_almoco, hora_saida_almoco, horas_trabalhadas, horas_extras, status, motivo_ausencia, observacoes)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [colaborador_id, data, hora_entrada || null, hora_saida || null, hora_entrada_almoco || null, hora_saida_almoco || null, horas_trabalhadas, horas_extras, status || 'presente', motivo_ausencia || null, observacoes || null],
-    function(err) {
-      if (err) {
-        return res.status(500).json({ error: err.message });
-      }
-      res.json({ id: this.lastID, message: 'Presença registrada com sucesso', horas_trabalhadas, horas_extras });
-    });
-});
-
-// Horas Extras
-app.get('/api/operacional/horas-extras', authenticateToken, checkModulePermission('operacional'), (req, res) => {
-  const { colaborador_id, status, data_inicio, data_fim } = req.query;
-  let query = `SELECT he.*, 
-    c.nome as colaborador_nome,
-    c.setor,
-    u.nome as aprovador_nome
-    FROM horas_extras he
-    LEFT JOIN colaboradores c ON he.colaborador_id = c.id
-    LEFT JOIN usuarios u ON he.aprovado_por = u.id
-    WHERE 1=1`;
-  const params = [];
-
-  if (colaborador_id) {
-    query += ' AND he.colaborador_id = ?';
-    params.push(colaborador_id);
-  }
-  if (status) {
-    query += ' AND he.status = ?';
-    params.push(status);
-  }
-  if (data_inicio) {
-    query += ' AND he.data >= ?';
-    params.push(data_inicio);
-  }
-  if (data_fim) {
-    query += ' AND he.data <= ?';
-    params.push(data_fim);
-  }
-
-  query += ' ORDER BY he.data DESC';
-
-  db.all(query, params, (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    res.json(rows || []);
-  });
-});
-
-app.post('/api/operacional/horas-extras', authenticateToken, checkModulePermission('operacional'), (req, res) => {
-  const { colaborador_id, data, horas_extras, tipo_hora_extra, motivo, valor_hora_extra, observacoes } = req.body;
-  
-  if (!colaborador_id || !data || !horas_extras) {
-    return res.status(400).json({ error: 'Colaborador, data e horas extras são obrigatórios' });
-  }
-
-  const valor_total = (valor_hora_extra || 0) * horas_extras;
-
-  db.run(`INSERT INTO horas_extras (colaborador_id, data, horas_extras, tipo_hora_extra, motivo, valor_hora_extra, valor_total, observacoes)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [colaborador_id, data, horas_extras, tipo_hora_extra || 'normal', motivo || null, valor_hora_extra || null, valor_total, observacoes || null],
-    function(err) {
-      if (err) {
-        return res.status(500).json({ error: err.message });
-      }
-      res.json({ id: this.lastID, message: 'Horas extras registradas com sucesso' });
-    });
-});
-
-app.put('/api/operacional/horas-extras/:id/aprovar', authenticateToken, checkModulePermission('operacional'), (req, res) => {
-  const { id } = req.params;
-  // Quem aprova e quem esta logado; o nome de outra pessoa no corpo do pedido nao vale.
-  db.run(`UPDATE horas_extras SET status = 'aprovado', aprovado_por = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-    [req.user.id, id],
-    function(err) {
-      if (err) {
-        return res.status(500).json({ error: err.message });
-      }
-      if (this.changes === 0) {
-        return res.status(404).json({ error: 'Registro de horas extras não encontrado' });
-      }
-      res.json({ message: 'Horas extras aprovadas com sucesso' });
-    });
-});
+// Apontamento e historico do item, atividades, presenca e horas extras — Etapa 374: sairam daqui para routes/operacionalPessoas.js, na mesma
+// posicao e com o mesmo portao.
+require('./routes/operacionalPessoas')(app, db, authenticateToken, checkModulePermission);
 
 // Dashboard Operacional
 app.get('/api/operacional/dashboard', authenticateToken, checkModulePermission('operacional'), (req, res) => {

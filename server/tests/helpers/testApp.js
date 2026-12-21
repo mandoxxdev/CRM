@@ -287,6 +287,8 @@ async function createTestApp(options = {}) {
   // Etapa 358 (C411): as listas de Contas a pagar e a receber do Financeiro (sairam do `index.js`, onde ficam DEPOIS de Compras). As
   // tabelas sao CORE e NAO entram aqui (os testes de Compras criam `contas_pagar` com colunas proprias): quem chama a rota as cria.
   require('../../routes/financeiroContas')(app, db, fakeAuth, checkModuloDoHarness);
+  // Etapa 374: apontamento do item, atividades, presenca e horas extras (as tabelas sao core: cada teste cria as suas)
+  require('../../routes/operacionalPessoas')(app, db, fakeAuth, checkModuloDoHarness);
 
   // Etapa 86: o Router dos modulos montado DEPOIS de Compras e imediatamente antes dos handlers —
   // a mesma posicao do `index.js`.

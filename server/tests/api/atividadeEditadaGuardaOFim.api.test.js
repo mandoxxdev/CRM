@@ -212,17 +212,17 @@ test('[RN-163.01, C407] o campo presente ainda grava: vazio zera o fim, as horas
   assert.strictEqual((await linha(id)).descricao, null, 'o 500 nao gravou nada');
 });
 
-test('[RN-163.01] o corpo sem nenhum dos seis campos: 200 e so o updated_at muda', async () => {
+test('[RN-163.01] o corpo sem nenhum campo que a rota grava: 200 e so o updated_at muda', async () => {
   const colab = await novoColaborador();
   const id = await novaAtividade(colab);
   await run("UPDATE atividades_colaboradores SET updated_at = '2000-01-01 00:00:00' WHERE id = ?", [id]); // Fase 5 r3 (A19)
   const antes = await linha(id);
-  const [s, r] = await j('PUT', `/operacional/atividades-colaboradores/${id}`, { colaborador_id: 999, os_id: 5, data_inicio: '2001-01-01T00:00' });
+  const [s, r] = await j('PUT', `/operacional/atividades-colaboradores/${id}`, { item_id: 5, numero_os: 'OS-X', created_at: '2001-01-01' });
   assert.strictEqual(s, 200, JSON.stringify(r));
   const depois = await linha(id);
   const { updated_at: ua, ...restoAntes } = antes;
   const { updated_at: ub, ...restoDepois } = depois;
-  assert.deepStrictEqual(restoDepois, restoAntes, 'o PUT mudou coluna que nao grava (C408: OS, inicio e colaborador continuam ignorados)');
+  assert.deepStrictEqual(restoDepois, restoAntes, 'o PUT mudou coluna que nao grava (a OS, o inicio e o colaborador passaram a gravar na Etapa 374 — C408: fabricaHoraExtraPresencaAtividade)');
   assert.strictEqual(ua, '2000-01-01 00:00:00', 'preparo');
   assert.ok(ub > ua, `o updated_at nao mudou: ${ub}`);
 });
