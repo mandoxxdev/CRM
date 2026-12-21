@@ -206,7 +206,9 @@ describe('telas', () => {
     const [folhas, nome] = exportMultipleSheets.mock.calls[0];
     expect(nome).toBe('relatorio_contas_pagar_2026-12-14');
     expect(folhas[0]).toEqual({ name: 'Resumo', data: [{ Grupo: 'ACO SA', Contas: 1, Total: 100 }, { Grupo: 'LUZ', Contas: 1, Total: 30 }, { Grupo: 'TOTAL', Contas: 2, Total: 130 }] });
-    expect(folhas[1].data[1]).toEqual({ Grupo: 'LUZ', 'Descrição': 'CONTA DE LUZ', Fornecedor: 'LUZ', Vencimento: '', Categoria: '', 'Situação': 'A vencer', 'Data do pagamento': '', Valor: 30 });
+    expect(folhas[1].data[1]).toEqual({ Grupo: 'LUZ', 'Descrição': 'CONTA DE LUZ', Fornecedor: 'LUZ', Vencimento: '', Categoria: '', 'Situação': 'A vencer', 'Data do pagamento': '', Valor: 30,
+      // Etapa 378: sem os campos novos (servidor antigo), a em aberto deve o valor todo
+      Pago: 0, 'Juros/multa': 0, Desconto: 0, 'Total pago': 0, Falta: 30 });
 
     await digitar(el('rel-agrupar'), 'vencimento');
     await digitar(el('rel-de'), '2026-12-01');

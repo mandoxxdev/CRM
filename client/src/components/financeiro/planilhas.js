@@ -12,6 +12,10 @@ export const exportarRelatorioDeContas = (relatorio, t) => {
   const feita = `${t.feita[0].toUpperCase()}${t.feita.slice(1)}`;
   const resumo = relatorio.grupos.map((g) => ({ Grupo: g.nome, Contas: g.quantidade, Total: g.total }));
   resumo.push({ Grupo: 'TOTAL', Contas: relatorio.totais.quantidade, Total: relatorio.totais.total });
+  if (relatorio.totais.falta !== undefined) {
+    resumo.push({ Grupo: 'Falta', Contas: '', Total: relatorio.totais.falta });
+    resumo.push({ Grupo: t.total, Contas: '', Total: relatorio.totais.valor_pago });
+  }
   const contas = relatorio.grupos.flatMap((g) => g.contas.map((c) => ({
     Grupo: g.nome,
     'Descrição': c.descricao,
@@ -21,6 +25,13 @@ export const exportarRelatorioDeContas = (relatorio, t) => {
     'Situação': c.classe === 'baixada' ? feita : CLASSES[c.classe],
     [t.rotuloData]: dia(c.data_baixa),
     Valor: Number(c.valor) || 0,
+    // Etapa 378: o que ja abateu, os acrescimos e descontos, o que saiu ou entrou de fato, e o que falta
+    // (sem os campos novos, servidor antigo: a baixada pagou o valor todo, a em aberto deve o valor todo)
+    [t.quitado === 'pago' ? 'Pago' : 'Recebido']: c.pago != null ? Number(c.pago) || 0 : (c.classe === 'baixada' ? Number(c.valor) || 0 : 0),
+    'Juros/multa': Number(c.juros) || 0,
+    Desconto: Number(c.desconto) || 0,
+    [t.total]: c.valor_pago != null ? Number(c.valor_pago) || 0 : (c.classe === 'baixada' ? Number(c.valor) || 0 : 0),
+    Falta: c.falta != null ? Number(c.falta) || 0 : (['vencida', 'a_vencer'].includes(c.classe) ? Number(c.valor) || 0 : 0),
   })));
   exportMultipleSheets([{ name: 'Resumo', data: resumo }, { name: 'Contas', data: contas }], `relatorio_${t.rota.replace('-', '_')}_${relatorio.hoje}`);
 };

@@ -47,7 +47,9 @@ const ContaForm = ({ tipo, id, onSalvo, onFechar }) => {
   }, [tipo, id, editando]);
 
   const mudar = (campo) => (e) => { const v = e.target.value; setCampos((c) => ({ ...c, [campo]: v })); };
-  const comBaixa = Boolean(original) && original.status === tipo.quitado;
+  const quitada = Boolean(original) && original.status === tipo.quitado;
+  // Etapa 378: a parcial tambem trava valor e vencimento (B1825 enquanto houver pagamento)
+  const comBaixa = quitada || (Boolean(original) && Number(original.pagamentos_qtd) > 0);
   const deNota = Boolean(original && original.de_nota);
 
   const salvar = async (e) => {
@@ -103,7 +105,9 @@ const ContaForm = ({ tipo, id, onSalvo, onFechar }) => {
         <div className="form-section">
           <h2>Dados da conta</h2>
           {deNota && <p className="conta-form-aviso">Conta gerada por nota fiscal: o valor e o fornecedor vêm da nota e não mudam aqui.</p>}
-          {comBaixa && <p className="conta-form-aviso">{`Esta conta já está ${tipo.feita}. Para mudar o valor ou o vencimento, desfaça a baixa na lista.`}</p>}
+          {comBaixa && <p className="conta-form-aviso">{quitada
+            ? `Esta conta já está ${tipo.feita}. Para mudar o valor ou o vencimento, desfaça a baixa na lista.`
+            : `Esta conta já tem ${tipo.lancamento} lançado. Para mudar o valor ou o vencimento, desfaça os ${tipo.lancamento}s na janela ${tipo.acao}.`}</p>}
           <div className="form-grid">
             <div className="form-group span-2">
               <label htmlFor="conta-descricao">Descrição <span className="obrigatorio">*</span></label>

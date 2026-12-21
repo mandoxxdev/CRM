@@ -21,7 +21,7 @@ import CaixaForm from './financeiro/CaixaForm';
 import RelatorioContas from './financeiro/RelatorioContas';
 import { TIPOS_DE_CAIXA } from './financeiro/tiposDeCaixa';
 import { exportarFluxoDeCaixa, exportarPainel } from './financeiro/planilhas';
-import { TIPOS_DE_CONTA, fraseDoErro } from './financeiro/tiposDeConta';
+import { TIPOS_DE_CONTA, fraseDoErro, faltaDa, pagoDa, pagamentosDa, reaisNaFrase } from './financeiro/tiposDeConta';
 import './Financeiro.css';
 import './Loading.css';
 
@@ -175,6 +175,10 @@ const Financeiro = () => {
       toast.error(`Esta conta já está ${t.feita}. Desfaça a baixa antes de excluir.`);
       return;
     }
+    if (t && pagamentosDa(conta, t) > 0) { // Etapa 378: a parcial tambem (B1825 enquanto houver pagamento)
+      toast.error(`Esta conta já tem ${t.lancamento} lançado. Desfaça os ${t.lancamento}s antes de excluir.`);
+      return;
+    }
     if (window.confirm(t ? `Excluir a conta "${conta.descricao}", de ${formatCurrency(conta.valor)}?` : 'Tem certeza que deseja excluir este item?')) {
       try {
         await api.delete(`/financeiro/${tipo}/${id}`);
@@ -186,8 +190,13 @@ const Financeiro = () => {
     }
   };
 
+  /** Etapa 378: desfaz o ULTIMO pagamento. Com um so e a conta quitada, a pergunta de antes; os outros, na janela Pagar/Receber. */
   const desfazerBaixa = async (t, conta) => {
-    if (!window.confirm(`Desfazer a baixa de "${conta.descricao}"? A conta volta a ficar em aberto e a ${t.data} é apagada.`)) return;
+    const qtd = pagamentosDa(conta, t);
+    const pergunta = conta.status === t.quitado && qtd <= 1
+      ? `Desfazer a baixa de "${conta.descricao}"? A conta volta a ficar em aberto e a ${t.data} é apagada.`
+      : `Desfazer o último ${t.lancamento} de "${conta.descricao}"? ${qtd > 1 ? 'Os outros continuam lançados.' : 'A conta volta a ficar em aberto.'}`;
+    if (!window.confirm(pergunta)) return;
     try {
       await api.post(`/financeiro/${t.rota}/${conta.id}/desfazer-baixa`);
       toast.success('Baixa desfeita.');
@@ -197,20 +206,34 @@ const Financeiro = () => {
     loadData();
   };
 
-  /** Pagar/Receber na conta em aberto; Desfazer baixa na que ja tem; nada na cancelada. */
+  /** Pagar/Receber na conta em aberto (a parcial inclusive); Desfazer baixa na que ja tem pagamento; nada na cancelada. */
   const botaoDaBaixa = (t, conta) => {
-    if (conta.status === t.quitado) {
-      return (
-        <button type="button" className="btn-baixa btn-baixa-desfazer" onClick={() => desfazerBaixa(t, conta)}>
-          <FiRotateCcw /> Desfazer baixa
-        </button>
-      );
-    }
+    const desfazer = (
+      <button type="button" className="btn-baixa btn-baixa-desfazer" onClick={() => desfazerBaixa(t, conta)}>
+        <FiRotateCcw /> Desfazer baixa
+      </button>
+    );
+    if (conta.status === t.quitado) return desfazer;
     if (conta.status === 'cancelado') return null;
     return (
-      <button type="button" className="btn-baixa" onClick={() => setBaixa({ tipo: t, conta })}>
-        <FiCheck /> {t.acao}
-      </button>
+      <>
+        <button type="button" className="btn-baixa" onClick={() => setBaixa({ tipo: t, conta })}>
+          <FiCheck /> {t.acao}
+        </button>
+        {pagamentosDa(conta, t) > 0 && desfazer}
+      </>
+    );
+  };
+
+  /** O valor da conta e, na parcial, quanto falta. */
+  const celulaDoValor = (t, conta) => {
+    const falta = faltaDa(conta, t);
+    const parcial = pagoDa(conta, t) > 0 && falta > 0;
+    return (
+      <td>
+        <strong>{formatCurrency(conta.valor)}</strong>
+        {parcial && <span className="conta-falta">{`falta ${formatCurrency(falta)}`}</span>}
+      </td>
     );
   };
 
@@ -233,6 +256,8 @@ const Financeiro = () => {
             'Valor': formatCurrency(c.valor),
             'Vencimento': formatDate(c.data_vencimento),
             'Pagamento': formatDate(c.data_pagamento),
+            'Pago': formatCurrency(pagoDa(c, TIPOS_DE_CONTA['contas-pagar'])),
+            'Falta': formatCurrency(faltaDa(c, TIPOS_DE_CONTA['contas-pagar'])),
             'Status': situacaoDa(c)
           }));
           nomeArquivo = 'contas_pagar';
@@ -244,6 +269,8 @@ const Financeiro = () => {
             'Valor': formatCurrency(c.valor),
             'Vencimento': formatDate(c.data_vencimento),
             'Recebimento': formatDate(c.data_recebimento),
+            'Recebido': formatCurrency(pagoDa(c, TIPOS_DE_CONTA['contas-receber'])),
+            'Falta': formatCurrency(faltaDa(c, TIPOS_DE_CONTA['contas-receber'])),
             'Status': situacaoDa(c)
           }));
           nomeArquivo = 'contas_receber';
@@ -273,9 +300,12 @@ const Financeiro = () => {
   };
 
   const renderContasPagar = () => {
-    const totalPendente = calcularTotal(contasPagar.filter(c => situacaoDa(c) === 'pendente'));
-    const totalPago = calcularTotal(contasPagar.filter(c => c.status === 'pago'));
-    const totalVencido = calcularTotal(contasPagar.filter(c => situacaoDa(c) === 'vencido'));
+    // Etapa 378: pendente e vencido somam o que FALTA (a parcial entra com o resto); pago, o principal ja pago (a parcial inclusive)
+    const tp = TIPOS_DE_CONTA['contas-pagar'];
+    const somar = (lista, fn) => lista.reduce((s, c) => s + Math.round(fn(c, tp) * 100), 0) / 100;
+    const totalPendente = somar(contasPagar.filter(c => ['pendente', 'parcial'].includes(situacaoDa(c))), faltaDa);
+    const totalPago = somar(contasPagar, pagoDa);
+    const totalVencido = somar(contasPagar.filter(c => situacaoDa(c) === 'vencido'), faltaDa);
 
     return (
       <>
@@ -335,7 +365,7 @@ const Financeiro = () => {
                     <tr key={conta.id}>
                       <td><strong>{conta.descricao}</strong></td>
                       <td>{conta.fornecedor || '-'}</td>
-                      <td><strong>{formatCurrency(conta.valor)}</strong></td>
+                      {celulaDoValor(TIPOS_DE_CONTA['contas-pagar'], conta)}
                       <td>{formatDate(conta.data_vencimento)}</td>
                       <td>{formatDate(conta.data_pagamento) || '-'}</td>
                       <td>
@@ -373,9 +403,11 @@ const Financeiro = () => {
   };
 
   const renderContasReceber = () => {
-    const totalPendente = calcularTotal(contasReceber.filter(c => situacaoDa(c) === 'pendente'));
-    const totalRecebido = calcularTotal(contasReceber.filter(c => c.status === 'recebido'));
-    const totalVencido = calcularTotal(contasReceber.filter(c => situacaoDa(c) === 'vencido'));
+    const tr = TIPOS_DE_CONTA['contas-receber'];
+    const somar = (lista, fn) => lista.reduce((s, c) => s + Math.round(fn(c, tr) * 100), 0) / 100;
+    const totalPendente = somar(contasReceber.filter(c => ['pendente', 'parcial'].includes(situacaoDa(c))), faltaDa);
+    const totalRecebido = somar(contasReceber, pagoDa);
+    const totalVencido = somar(contasReceber.filter(c => situacaoDa(c) === 'vencido'), faltaDa);
 
     return (
       <>
@@ -435,7 +467,7 @@ const Financeiro = () => {
                     <tr key={conta.id}>
                       <td><strong>{conta.descricao}</strong></td>
                       <td>{conta.cliente || '-'}</td>
-                      <td><strong>{formatCurrency(conta.valor)}</strong></td>
+                      {celulaDoValor(TIPOS_DE_CONTA['contas-receber'], conta)}
                       <td>{formatDate(conta.data_vencimento)}</td>
                       <td>{formatDate(conta.data_recebimento) || '-'}</td>
                       <td>
@@ -941,8 +973,18 @@ const Financeiro = () => {
           tipo={baixa.tipo}
           conta={baixa.conta}
           onFechar={() => setBaixa(null)}
-          onFeita={() => {
-            toast.success(`Conta marcada como ${baixa.tipo.feita}.`);
+          onFeita={(conta) => {
+            const t = baixa.tipo;
+            if (conta && conta.status && conta.status !== t.quitado && conta.falta != null) {
+              toast.success(`${t.lancamento[0].toUpperCase()}${t.lancamento.slice(1)} lançado. Falta ${t.verbo} ${reaisNaFrase(conta.falta)}.`);
+            } else {
+              toast.success(`Conta marcada como ${t.feita}.`);
+            }
+            setBaixa(null);
+            loadData();
+          }}
+          onDesfeito={() => {
+            toast.success(`${baixa.tipo.lancamento[0].toUpperCase()}${baixa.tipo.lancamento.slice(1)} desfeito.`);
             setBaixa(null);
             loadData();
           }}

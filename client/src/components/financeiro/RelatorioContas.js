@@ -103,6 +103,7 @@ const RelatorioContas = () => {
             {['aberto', 'todas'].includes(relatorio.situacao) && cartao('Vencidas', relatorio.totais.vencidas)}
             {['aberto', 'todas'].includes(relatorio.situacao) && cartao('A vencer', relatorio.totais.a_vencer)}
             {relatorio.situacao === 'todas' && cartao(plural, relatorio.totais.baixadas)}
+            {relatorio.totais.valor_pago > 0 && relatorio.situacao !== 'canceladas' && cartao(`${t.total} (com juros e desconto)`, relatorio.totais.valor_pago)}
           </div>
           {!temContas && <p className="no-data">Nenhuma conta com estes filtros.</p>}
           {relatorio.grupos.map((g) => {
@@ -128,7 +129,10 @@ const RelatorioContas = () => {
                             <td>{c.pessoa || '-'}</td>
                             <td>{dia(c.data_vencimento)}</td>
                             <td>{c.categoria || '-'}</td>
-                            <td>{c.classe === 'baixada' ? `${t.feita} em ${dia(c.data_baixa)}` : NOME_DA_CLASSE[c.classe]}</td>
+                            <td>
+                              {c.classe === 'baixada' ? `${t.feita} em ${dia(c.data_baixa)}` : NOME_DA_CLASSE[c.classe]}
+                              {c.classe !== 'baixada' && Number(c.pago) > 0 && <span className="conta-falta">{`falta ${formatarReais(c.falta)}`}</span>}
+                            </td>
                             <td><strong>{formatarReais(c.valor)}</strong></td>
                           </tr>
                         ))}

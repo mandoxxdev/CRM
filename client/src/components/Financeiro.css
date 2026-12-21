@@ -427,3 +427,10 @@
 .relatorio-grupo-titulo svg { flex: none; }
 .relatorio-grupo-nome { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .relatorio-grupo-titulo strong { white-space: nowrap; }
+
+/* Etapa 378: a baixa em parte — os pagamentos ja lancados na janela, o total pago e o que falta na lista */
+.baixa-pagamentos { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 0.85rem; }
+.baixa-pagamentos th, .baixa-pagamentos td { padding: 4px 6px; border-bottom: 1px solid rgba(0, 0, 0, 0.08); text-align: left; }
+.baixa-pagamentos button { padding: 2px 8px; font-size: 0.8rem; }
+.baixa-total { margin: 0 0 12px; font-weight: 700; }
+.conta-falta { display: block; font-size: 0.8rem; font-weight: 600; color: #e67e22; }
