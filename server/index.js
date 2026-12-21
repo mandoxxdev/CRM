@@ -362,6 +362,8 @@ const {
 } = require('./config/paths');
 const { gerarHTMLPropostaPremiumV2, substituirPlaceholdersProposta } = require('./templates/propostaPremiumV2');
 // Etapa 81: nosniff + CSP sandbox nos estaticos de /api/uploads (um .html enviado nao executa script).
+const contentDisposition = require('content-disposition');
+const { htmlDaSolicitacao } = require('./services/emailMaterialEscritorio');
 const { nomeSimples, arquivoNaPasta, apagarDaPasta, referenciaDeImagemValida, idParaNome } = require('./services/arquivoDaPasta');
 const { cabecalhosUploadSeguro, cabecalhosUploadLogo, extensaoSegura } = require('./services/almoxarifado/urlUpload');
 // Etapa 82 (RN-82.04/05/06): URL assinada de fotos da proposta/avatares e tipo de imagem pelo mapa.
@@ -13393,7 +13395,7 @@ function gerarHTMLOS(os, osItens = []) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ordem de Serviço ${os.numero_os || ''}</title>
+  <title>Ordem de Serviço ${esc(os.numero_os)}</title>
   <style>
     ${CSS_PAGE_OS}
     * {
@@ -13997,7 +13999,7 @@ function gerarHTMLOS(os, osItens = []) {
           <div class="info-item-icon">⚠️</div>
           <div class="info-item-content">
             <span class="info-item-label">Prioridade</span>
-            <span class="info-item-value info-item-badge info-item-priority-${(os.prioridade || 'normal').toLowerCase()}">${esc((os.prioridade || 'normal').toUpperCase())}</span>
+            <span class="info-item-value info-item-badge info-item-priority-${esc(String(os.prioridade || 'normal').toLowerCase())}">${esc(String(os.prioridade || 'normal').toUpperCase())}</span>
           </div>
         </div>
         <div class="info-item">
@@ -17032,7 +17034,9 @@ app.get('/api/custos-viagens/:id/comprovante/:anexo_id', authenticateToken, exig
       return res.status(404).json({ error: 'Arquivo não encontrado no servidor' });
     }
     
-    res.setHeader('Content-Disposition', `attachment; filename="${anexo.nome_original}"`);
+    // O nome e o que a pessoa deu ao arquivo: sai pelo encoder (aspas e letra fora do latin1 num cabecalho montado a mao travavam a resposta).
+    res.setHeader('Content-Disposition', contentDisposition(anexo.nome_original || anexo.nome_arquivo));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Content-Type', anexo.tipo_arquivo || 'application/octet-stream');
     
     res.sendFile(filePath, (err) => {
@@ -18805,30 +18809,7 @@ app.post('/api/engenharia/solicitacoes-materiais-escritorio', authenticateToken,
     const solicitanteNome = userRow?.nome || userEmail || `Usuário ${usuarioId}`;
 
     const subject = `Solicitação de material de escritório #${solicitacaoId} - ${solicitanteNome}`;
-    const rowsHtml = itensDetalhe
-      .map((r) => `<tr><td style="padding:6px 8px;border:1px solid #ddd;">${String(r.nome || '')}</td><td style="padding:6px 8px;border:1px solid #ddd;text-align:right;">${r.quantidade}</td><td style="padding:6px 8px;border:1px solid #ddd;">${String(r.unidade || '')}</td></tr>`)
-      .join('');
-
-    const html = `
-      <div style="font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#111;">
-        <h2 style="margin:0 0 8px 0;">Solicitação de material de escritório</h2>
-        <div><strong>ID:</strong> ${solicitacaoId}</div>
-        <div><strong>Solicitante:</strong> ${String(solicitanteNome)}</div>
-        <div><strong>E-mail:</strong> ${String(userEmail || 'N/A')}</div>
-        ${observacoes ? `<div style="margin-top:8px;"><strong>Observações:</strong><br/>${String(observacoes).replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>` : ''}
-        <div style="margin-top:12px;"><strong>Itens:</strong></div>
-        <table style="border-collapse:collapse;margin-top:6px;width:100%;max-width:720px;">
-          <thead>
-            <tr>
-              <th style="padding:6px 8px;border:1px solid #ddd;text-align:left;background:#f6f6f6;">Material</th>
-              <th style="padding:6px 8px;border:1px solid #ddd;text-align:right;background:#f6f6f6;">Quantidade</th>
-              <th style="padding:6px 8px;border:1px solid #ddd;text-align:left;background:#f6f6f6;">Unidade</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </div>
-    `;
+    const html = htmlDaSolicitacao({ solicitacaoId, solicitanteNome, userEmail, observacoes, itens: itensDetalhe });
 
     // Enviar para compras e cc para usuário (se tiver email)
     let emailStatus = 'enviado';
