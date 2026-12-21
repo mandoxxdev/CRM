@@ -112,6 +112,23 @@ test('[RN-377.03] Devolucoes: material e periodo vao ao servidor; vazio diz "com
   expect($('[data-testid="periodo-invertido"]').textContent).toBe(INVERTIDO);
 });
 
+test('[RN-377.03] Devolucoes: o motivo da lista (os de devolucao, inclusive desativados) vai ao servidor; Limpar o tira', async () => {
+  responder({ '/almoxarifado/devolucoes': [], '/almoxarifado/motivos-movimentacao': [
+    { id: 4, nome: 'Sobra de obra', tipos: ['DEVOLUCAO'], ativo: 1 }, { id: 5, nome: 'Antigo', tipos: ['DEVOLUCAO'], ativo: 0 },
+    { id: 6, nome: 'Só de saída', tipos: ['SAIDA'], ativo: 1 }] });
+  await montar(<DevolucoesAlmoxarifado />);
+  expect(chamadas('/almoxarifado/motivos-movimentacao').map(([u]) => u)).toContain('/almoxarifado/motivos-movimentacao?todos=1');
+  const sel = $('select[aria-label="Filtrar por motivo da lista"]');
+  expect([...sel.options].map((o) => o.textContent)).toEqual(['Todos os motivos da lista', 'Sobra de obra', 'Antigo (desativado)']);
+  preencher(sel, '5');
+  await assentar();
+  expect(ultima('/almoxarifado/devolucoes')[1]).toEqual({ params: { motivo_id: '5' } });
+  expect($('.almox-empty').textContent).toBe('Nenhuma devolução com esses filtros.');
+  await act(async () => { [...container.querySelectorAll('button')].find((b) => b.textContent === 'Limpar filtros').click(); });
+  await assentar();
+  expect(ultima('/almoxarifado/devolucoes')).toEqual(['/almoxarifado/devolucoes']);
+});
+
 test('[RN-377.04] Historico de inspecoes: fornecedor e periodo junto com o material da tela-mae; vazio filtrado', async () => {
   responder({ '/almoxarifado/inspecoes/historico': [] });
   await montar(<HistoricoInspecoes materialFilter="3" />);

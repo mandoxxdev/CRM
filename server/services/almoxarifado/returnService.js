@@ -575,6 +575,14 @@ async function listarDevolucoes(db, filters = {}) {
   if (busca.sql) { sql += ` AND ${busca.sql}`; params.push(...busca.params); }
   const per = filtroDoPeriodoSql('DATE(d.created_at, ?)', lerPeriodo(filters), [diaLocal.modificadorDoFuso()]);
   sql += per.sql; params.push(...per.params);
+  // Etapa 377 (D (353) 3, RN-377.03): o motivo da lista (o mesmo que a coluna mostra, lido da perna do livro). Id torto -> 400.
+  if (filters.motivo_id !== undefined && filters.motivo_id !== '') {
+    const motivoId = Number(filters.motivo_id);
+    if (!Number.isInteger(motivoId) || motivoId <= 0) {
+      const e = new Error('Motivo da lista inválido'); e.status = 400; throw e;
+    }
+    sql += ' AND mm.id = ?'; params.push(motivoId);
+  }
   sql += ' ORDER BY d.created_at DESC';
   return dbAll(db, sql, params);
 }

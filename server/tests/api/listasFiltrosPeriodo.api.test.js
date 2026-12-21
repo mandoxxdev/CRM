@@ -83,6 +83,23 @@ const INVERTIDO = 'A data inicial (10/12/2026) é depois da data final (09/12/20
     assert.deepStrictEqual([r.status, r.body.error], [400, INVERTIDO]);
   });
 
+  await test('[RN-377.03] devolucoes: o motivo da lista (o da perna do livro), sozinho e com a busca; id torto -> 400', async () => {
+    const mot = async (nome) => (await dbRun(db, `INSERT INTO motivos_movimentacao_almoxarifado (nome, nome_normalizado, tipos, ativo)
+      VALUES (?, ?, '["DEVOLUCAO"]', 1)`, [nome, nome.toLowerCase()])).lastID;
+    const sobra = await mot('Sobra de obra 377'); const defeito = await mot('Defeito 377');
+    const perna = (d, m, motivo) => dbRun(db, `INSERT INTO movimentacoes_almoxarifado (material_id, tipo, quantidade, saldo_anterior, saldo_posterior, referencia, motivo_id)
+      VALUES (?, 'ENTRADA_DEVOLUCAO', 1, 0, 1, ?, ?)`, [m, 'DEV-' + d, motivo]);
+    await perna(d1, PAR, sobra); await perna(d2, LUV, defeito); await perna(d3, PAR, sobra);
+    assert.deepStrictEqual(ids(await get('/devolucoes', { motivo_id: sobra })), [d1, d3]);
+    assert.deepStrictEqual(ids(await get('/devolucoes', { motivo_id: defeito })), [d2]);
+    assert.deepStrictEqual(ids(await get('/devolucoes', { motivo_id: sobra, data_inicio: '2026-12-09', data_fim: '2026-12-09' })), [d1]);
+    for (const torto of ['abc', '0', '-1', '1.5']) {
+      // eslint-disable-next-line no-await-in-loop
+      const r = await get('/devolucoes', { motivo_id: torto });
+      assert.deepStrictEqual([r.status, r.body.error], [400, 'Motivo da lista inválido'], torto);
+    }
+  });
+
   const receb = async (numero, fornecedor) => (await dbRun(db, `INSERT INTO recebimentos_material_almoxarifado (numero, fornecedor_nome)
     VALUES (?, ?)`, [numero, fornecedor])).lastID;
   const insp = async (rec, m, quando) => {

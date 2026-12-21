@@ -121,7 +121,10 @@ const DevolucoesAlmoxarifado = () => {
   // Etapa 377 (D (353) 3, RN-377.03, B1863): o material pelo codigo ou nome e o periodo, filtrados no servidor. So a resposta do ultimo
   // filtro mexe na lista; o periodo invertido deixa a lista de antes, com o aviso.
   const filtrosLista = useFiltrosDaLista();
-  const chaveLista = JSON.stringify(filtrosLista.params);
+  // Etapa 377 (D (353) 3): o motivo da lista — os do cadastro que servem a devolucao, inclusive os desativados (linhas antigas).
+  const [motivoFiltro, setMotivoFiltro] = useState('');
+  const [motivosDoFiltro, setMotivosDoFiltro] = useState([]);
+  const chaveLista = JSON.stringify(filtrosLista.params && (motivoFiltro ? { ...filtrosLista.params, motivo_id: motivoFiltro } : filtrosLista.params));
   const novoPedidoLista = useUltimoPedido();
   const loadDevolucoes = useCallback(async () => {
     const params = JSON.parse(chaveLista);
@@ -144,6 +147,9 @@ const DevolucoesAlmoxarifado = () => {
 
   useEffect(() => {
     api.get('/almoxarifado/materiais').then((res) => setMateriais(res.data || [])).catch(() => setMateriais([]));
+    api.get('/almoxarifado/motivos-movimentacao?todos=1')
+      .then((res) => setMotivosDoFiltro((Array.isArray(res.data) ? res.data : []).filter((m) => (m.tipos || []).includes('DEVOLUCAO'))))
+      .catch(() => setMotivosDoFiltro([]));
   }, []);
   useEffect(() => { loadDevolucoes(); }, [loadDevolucoes]);
 
@@ -345,11 +351,21 @@ const DevolucoesAlmoxarifado = () => {
         </div>
       </div>
 
-      <FiltrosDaLista f={filtrosLista} />
+      <FiltrosDaLista f={filtrosLista} outrosAtivos={!!motivoFiltro} onLimpar={() => setMotivoFiltro('')}>
+        {motivosDoFiltro.length > 0 && (
+          <select className="almox-select" aria-label="Filtrar por motivo da lista" value={motivoFiltro}
+            onChange={(e) => setMotivoFiltro(e.target.value)}>
+            <option value="">Todos os motivos da lista</option>
+            {motivosDoFiltro.map((m) => (
+              <option key={m.id} value={String(m.id)}>{m.nome}{Number(m.ativo) === 0 ? ' (desativado)' : ''}</option>
+            ))}
+          </select>
+        )}
+      </FiltrosDaLista>
 
       <div className="almox-table-container">
         {loading ? <SkeletonTable rows={6} columns={10} /> : devolucoes.length === 0 ? (
-          <div className="almox-empty"><p>{filtrosLista.ativo ? 'Nenhuma devolução com esses filtros.' : 'Nenhuma devolução registrada'}</p></div>
+          <div className="almox-empty"><p>{filtrosLista.ativo || motivoFiltro ? 'Nenhuma devolução com esses filtros.' : 'Nenhuma devolução registrada'}</p></div>
         ) : (
           <table className="almox-table">
             <thead>
