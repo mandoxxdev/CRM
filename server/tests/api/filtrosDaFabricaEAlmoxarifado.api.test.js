@@ -351,7 +351,9 @@ test('[RN-160.04, C393] o relatorio Historico de movimentacoes: o usuario com ac
   const [sr, reg] = await j('GET', '/almoxarifado/relatorios');
   assert.strictEqual(sr, 200);
   const h = reg.relatorios.find((r) => r.tipo === 'historico-movimentacoes');
-  assert.ok(/A busca por usuário ignora maiúsculas e minúsculas, mas não o acento \(um nome antigo com letras acentuadas maiúsculas e minúsculas misturadas só é achado com a mesma grafia\)\./.test(h.nota), `a nota: ${h.nota}`);
+  // Etapa 378 (B1888): a busca por usuario ignora tambem o acento (a nota dizia "mas nao o acento")
+  assert.ok(/A busca por usuário ignora maiúsculas, minúsculas e acento \("jose" acha "JOSÉ"\)\./.test(h.nota), `a nota: ${h.nota}`);
+  assert.ok(!/mas não o acento/.test(h.nota), "a nota de antes da 378 continua");
   assert.ok(!/só em letras sem acento/.test(h.nota), 'a nota velha continua');
 });
 

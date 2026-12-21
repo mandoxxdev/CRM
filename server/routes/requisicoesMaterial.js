@@ -188,7 +188,7 @@ module.exports = function registerRequisicoesMaterialRoutes(app, db, authenticat
       if (filterClause) sql += ` AND ${filterClause}`;
 
       // Etapa 210 (RN-210.05): pela regua sem caixa (o nome novo vem em maiusculas com acento, o legado em minusculas)
-      const buscaMaterial = condicaoDeBusca(['m.nome', 'm.codigo', 'm.descricao'], search);
+      const buscaMaterial = condicaoDeBusca(['m.nome', 'm.codigo', 'm.descricao'], search, { semAcento: true });
 
       if (buscaMaterial.sql) {
 

@@ -646,7 +646,7 @@ async function listarHistorico(db, filtros = {}) {
     params.push(materialId);
   }
   // Etapa 377 (RN-377.04, B1864): o fornecedor da nota (nome gravado no recebimento) e o periodo (o dia de Brasilia da decisao)
-  const forn = condicaoDeBusca(['r.fornecedor_nome'], filtros.fornecedor, { escapar: true });
+  const forn = condicaoDeBusca(['r.fornecedor_nome'], filtros.fornecedor, { escapar: true, semAcento: true });
   if (forn.sql) { sql += ` AND ${forn.sql}`; params.push(...forn.params); }
   const per = filtroDoPeriodoSql('DATE(i.data_inspecao, ?)', lerPeriodo(filtros), [diaLocal.modificadorDoFuso()]);
   sql += per.sql; params.push(...per.params);

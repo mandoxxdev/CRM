@@ -479,11 +479,11 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
 
       if (filterClause) sql += ` AND ${filterClause}`;
       // Etapa 160 (RN-160.04, C393): aparado e nas tres formas — o cadastro grava como digitado ("VÁLVULA" nao casava com "válvula")
-      const busca = condicaoDeBusca(['m.nome', 'm.codigo', 'm.descricao', 'm.fornecedor_principal'], search);
+      const busca = condicaoDeBusca(['m.nome', 'm.codigo', 'm.descricao', 'm.fornecedor_principal'], search, { semAcento: true });
       if (busca.sql) {
         // Etapa 260 (RN-260.01): tambem pelos fornecedores DO material (Etapa 212) — nome, codigo e descricao comercial da linha. O
         // fornecedor principal antigo continua na busca (B1610: material cujo texto nao virou vinculo na 212 continua achavel).
-        const pf = await fornecedoresDoMaterialSvc.buscaPorFornecedor(db, (cols) => condicaoDeBusca(cols, search));
+        const pf = await fornecedoresDoMaterialSvc.buscaPorFornecedor(db, (cols) => condicaoDeBusca(cols, search, { semAcento: true }));
         sql += pf.sql ? ` AND (${busca.sql} OR ${pf.sql})` : ` AND ${busca.sql}`;
         params.push(...busca.params, ...(pf.sql ? pf.params : []));
       }
@@ -1435,7 +1435,7 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
 
     if (material_id) { sql += ` AND m.material_id = ?`; params.push(material_id); }
     // Etapa 377 (RN-377.01): o material pelo codigo ou pelo nome, sem caixa e sem acento; % e _ valem como texto
-    const buscaMat = condicaoDeBusca(['ma.codigo', 'ma.nome'], busca, { escapar: true });
+    const buscaMat = condicaoDeBusca(['ma.codigo', 'ma.nome'], busca, { escapar: true, semAcento: true });
     if (buscaMat.sql) { sql += ` AND ${buscaMat.sql}`; params.push(...buscaMat.params); }
     if (tipo) { sql += ` AND m.tipo = ?`; params.push(tipo); }
     // Etapa 161 (RN-161.06, C397, B1025): o dia de Brasilia do `created_at` (CURRENT_TIMESTAMP, UTC) — antes o dia UTC, e o ato das
@@ -4069,7 +4069,7 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
     if (urgencia) { sql += ` AND r.urgencia = ?`; params.push(urgencia); }
     // Etapa 210 (RN-210.05): o departamento pela regua sem caixa (o novo vem em maiusculas com acento)
     if (departamento) {
-      const buscaDep = condicaoDeBusca(['r.departamento'], String(departamento));
+      const buscaDep = condicaoDeBusca(['r.departamento'], String(departamento), { semAcento: true });
       if (buscaDep.sql) { sql += ` AND ${buscaDep.sql}`; params.push(...buscaDep.params); }
     }
 

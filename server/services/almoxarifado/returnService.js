@@ -571,7 +571,7 @@ async function listarDevolucoes(db, filters = {}) {
   if (filters.material_id) { sql += ' AND d.material_id = ?'; params.push(filters.material_id); }
   // Etapa 377 (D (353) 3, RN-377.03, B1863): o material pelo codigo ou nome e o periodo (o dia de Brasilia do registro) — no servidor,
   // sobre todas as devolucoes. Data torta ou periodo invertido -> 400.
-  const busca = condicaoDeBusca(['m.codigo', 'm.nome'], filters.busca, { escapar: true });
+  const busca = condicaoDeBusca(['m.codigo', 'm.nome'], filters.busca, { escapar: true, semAcento: true });
   if (busca.sql) { sql += ` AND ${busca.sql}`; params.push(...busca.params); }
   const per = filtroDoPeriodoSql('DATE(d.created_at, ?)', lerPeriodo(filters), [diaLocal.modificadorDoFuso()]);
   sql += per.sql; params.push(...per.params);

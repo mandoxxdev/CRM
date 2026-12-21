@@ -37,7 +37,7 @@ async function listarSobras(db, filters = {}) {
   // (material_retalho_id, que a Task 3 preenche).
   if (filters.material_id) { sql += ' AND s.material_id = ?'; params.push(filters.material_id); }
   // Etapa 160 (RN-160.04, C393): aparado e nas tres formas do termo
-  const busca = condicaoDeBusca(['s.norma', 's.dimensoes_originais', 's.dimensoes_restantes', 's.material_descricao'], filters.q);
+  const busca = condicaoDeBusca(['s.norma', 's.dimensoes_originais', 's.dimensoes_restantes', 's.material_descricao'], filters.q, { semAcento: true });
   if (busca.sql) {
     sql += ` AND ${busca.sql}`;
     params.push(...busca.params);

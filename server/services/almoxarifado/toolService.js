@@ -526,7 +526,7 @@ async function listarFerramentas(db, filters = {}) {
   // OU nome (mesmo padrao de outras listagens do modulo); `exige_calibracao` e 0/1 explicito
   // (nao truthy), pra nao confundir "nao filtrar" com "filtrar por 0".
   // Etapa 160 (RN-160.04, C393): aparado e nas tres formas do termo
-  const busca = condicaoDeBusca(['codigo_patrimonio', 'nome'], filters.busca);
+  const busca = condicaoDeBusca(['codigo_patrimonio', 'nome'], filters.busca, { semAcento: true });
   if (busca.sql) {
     sql += ` AND ${busca.sql}`;
     params.push(...busca.params);
@@ -571,7 +571,7 @@ async function listarEmprestimos(db, filters = {}) {
   // constroem contra esse nome — usar outro aqui vira colisao que as proximas tasks teriam
   // de contornar. O match continua sendo contra o colaborador_nome gravado no emprestimo.
   // Etapa 160 (RN-160.04, C393): aparado e nas tres formas do termo
-  const buscaColab = condicaoDeBusca(['e.colaborador_nome'], filters.colaborador);
+  const buscaColab = condicaoDeBusca(['e.colaborador_nome'], filters.colaborador, { semAcento: true });
   if (buscaColab.sql) { sql += ` AND ${buscaColab.sql}`; params.push(...buscaColab.params); }
   // vencidos=1 (Task 6, design D6): so EMPRESTADA com data_prevista_devolucao no passado.
   // Empresta sem data prevista (coluna nullable) nunca e vencido — por isso o IS NOT NULL aqui,

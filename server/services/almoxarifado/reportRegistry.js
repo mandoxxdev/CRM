@@ -151,8 +151,7 @@ const RELATORIOS = {
     exportavel: true,
     nota: 'Mostra as 500 movimentações mais recentes do filtro. Os grupos se sobrepõem: AJUSTE_POSITIVO '
       + 'está em ENTRADA e em AJUSTE, e AJUSTE_NEGATIVO em SAIDA e em AJUSTE — não some grupos. A busca '
-      + 'por usuário ignora maiúsculas e minúsculas, mas não o acento (um nome antigo com letras acentuadas maiúsculas e '
-      + 'minúsculas misturadas só é achado com a mesma grafia). A Quantidade é quanto o estoque mudou, sem sinal: no Ajuste, a diferença '
+      + 'por usuário ignora maiúsculas, minúsculas e acento ("jose" acha "JOSÉ"). A Quantidade é quanto o estoque mudou, sem sinal: no Ajuste, a diferença '
       + '(o novo total está em Saldo após); o sentido se lê em Saldo antes e Saldo após.',
     // Fase 2, I5: a query do proprio relatorio ja tem LIMIT 500 (reportService.js) — o export
     // herda esse teto, nunca refaz a query sem limite.

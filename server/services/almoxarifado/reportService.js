@@ -294,7 +294,7 @@ async function relatorioHistoricoMovimentacoes(db, filters = {}) {
   }
   // Etapa 160 (RN-160.04, C393): o nome e gravado em maiusculas (o cadastro de usuarios) — aparado e nas tres formas do termo, e o
   // ESCAPE de antes: % e _ digitados valem como texto, não como curinga. Nao texto = sem filtro.
-  const buscaUsuario = condicaoDeBusca(['m.usuario_nome'], filters.usuario, { escapar: true });
+  const buscaUsuario = condicaoDeBusca(['m.usuario_nome'], filters.usuario, { escapar: true, semAcento: true });
   if (buscaUsuario.sql) {
     sql += ` AND ${buscaUsuario.sql}`;
     params.push(...buscaUsuario.params);

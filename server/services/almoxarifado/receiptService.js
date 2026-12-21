@@ -2611,7 +2611,7 @@ async function listarPedidosCompraAux(db, { search, pendentes } = {}) {
   const params = [];
   if (search) {
     // Etapa 192 Fase 5 (X2): a razao social do fornecedor e gravada em maiusculas com acento (RN-192.05) — a regua sem caixa.
-    const cond = condicaoDeBusca(['p.numero', 'f.razao_social'], search);
+    const cond = condicaoDeBusca(['p.numero', 'f.razao_social'], search, { semAcento: true });
     if (cond.sql) { sql += ` AND ${cond.sql}`; params.push(...cond.params); }
   }
   // `?pendentes=1` — a clausula e a NEGACAO da derivacao, escrita no `WHERE`, e a POSICAO dela e
@@ -3236,7 +3236,7 @@ async function listarFornecedoresAux(db, { search } = {}) {
   // texto (a `condicaoDeBusca` com `escapar`); vazio, so espacos ou nao texto = sem filtro. Antes: `LIKE` cru.
   // Etapa 309 (B132): CNPJ e CPF tambem sem a pontuacao — o termo so com digitos acha o documento gravado com mascara.
   const busca = condicaoDeBusca(['razao_social', 'nome_fantasia', 'cnpj', semPontuacaoSql('cnpj'), 'cpf', semPontuacaoSql('cpf')],
-    search, { escapar: true });
+    search, { escapar: true, semAcento: true });
   if (busca.sql) {
     sql += ` AND ${busca.sql}`;
     params.push(...busca.params);

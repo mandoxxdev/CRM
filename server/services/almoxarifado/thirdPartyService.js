@@ -356,9 +356,9 @@ async function listarRemessas(db, filtros = {}) {
   if (filtros.status) { sql += ' AND r.status = ?'; params.push(filtros.status); }
   if (filtros.fornecedor_id) { sql += ' AND r.fornecedor_id = ?'; params.push(Number(filtros.fornecedor_id)); }
   // Etapa 377 (RN-377.05, B1865): o terceiro pelo nome, o material de algum item (codigo ou nome) e o periodo (o dia de Brasilia da criacao)
-  const terceiro = condicaoDeBusca(['r.fornecedor_nome'], filtros.terceiro, { escapar: true });
+  const terceiro = condicaoDeBusca(['r.fornecedor_nome'], filtros.terceiro, { escapar: true, semAcento: true });
   if (terceiro.sql) { sql += ` AND ${terceiro.sql}`; params.push(...terceiro.params); }
-  const mat = condicaoDeBusca(['mi.codigo', 'mi.nome'], filtros.busca, { escapar: true });
+  const mat = condicaoDeBusca(['mi.codigo', 'mi.nome'], filtros.busca, { escapar: true, semAcento: true });
   if (mat.sql) {
     sql += ` AND EXISTS (SELECT 1 FROM itens_remessa_terceiro_almoxarifado it JOIN materiais_almoxarifado mi ON mi.id = it.material_id
       WHERE it.remessa_id = r.id AND ${mat.sql})`;
