@@ -1,0 +1,22 @@
+*Planejamento — atualização dos programas de terceiros, 2ª parte*
+_21/12/2026_
+
+*1. Versão do Node na publicação e gerador de PDF*
+A publicação passa da versão 20 do Node, que não recebe mais correções, para a 22. O gerador de PDF de pedidos, propostas e OS vai para a versão atual.
+Tempo estimado: *1h*
+
+*2. Leitor de planilhas*
+O programa que lê e gera as planilhas do Excel tem uma falha conhecida que só foi corrigida fora do instalador comum. Ele passa para a versão corrigida, direto do fabricante.
+Tempo estimado: *45min*
+
+*3. Onde as informações ficam guardadas, e o compactador de arquivos*
+O programa que grava e lê as informações do sistema e o que monta os arquivos .zip vão para a versão principal nova.
+Tempo estimado: *45min*
+
+*4. Navegação entre as telas*
+O programa que cuida da troca de telas vai para a versão nova, ou fica pronto para ela, sem mudar o que quem usa vê.
+Tempo estimado: *1h*
+
+*Total estimado: 3h30*
+_A ferramenta que monta as telas não entra: a troca dela é grande e ganha estimativa própria._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
