@@ -1,6 +1,8 @@
 # Módulo Frota — guia do que existe hoje
 
-> **Onde paramos:** **Etapa 357 — o km menor pergunta também nas telas do escritório e o consumo esperado da máquina — entregue em
+> **Onde paramos:** **Etapa 376 — a viagem que não voltou, filtros, datas, todos os alertas e consumo alto — entregue em 2026-12-21** (`b6243887`, `38455801`): o
+> painel avisa a viagem aberta há mais de 24 horas, com **Ver viagem**, e o *"Consumo alto"* da máquina; **Ver todos (N)** mostra os alertas além dos 15; Abastecimentos,
+> Viagens e Manutenções filtram por veículo e período; as datas aparecem em dia/mês/ano. Roteiro: "Roteiro de teste manual (Etapa 376…)". Antes: **Etapa 357 — o km menor pergunta também nas telas do escritório e o consumo esperado da máquina — entregue em
 > 2026-12-14** (`83078b2f`, `57eb42bf`, `ced43dbc`, `16e7d00b`): **Novo Abastecimento**, **Nova Viagem** e **Nova Manutenção** com km (ou
 > horímetro) menor que o atual mostram o aviso e o botão **Confirmar mesmo assim**; o cadastro do veículo tem **Consumo esperado (L/h,
 > máquina)** e o painel avisa *"Consumo baixo"* da máquina abaixo da metade do esperado. Roteiro: "Roteiro de teste manual (Etapa
@@ -102,7 +104,7 @@ Diário** e **Abastecimentos**.
 
 ## As telas do gestor, uma por uma
 
-Todas as telas de cadastro funcionam igual: **uma tabela**, uma **busca**, às vezes um **filtro**, o botão **"Novo…"** que abre um
+Todas as telas de cadastro funcionam igual: **uma tabela**, uma **busca**, às vezes um **filtro** (Abastecimentos, Viagens e Manutenções têm **veículo**, **De** e **Até** desde a Etapa 376), o botão **"Novo…"** que abre um
 formulário, e na linha os botões **editar** (lápis) e **excluir** (lixeira). Para quem está como **Consulta**, esses botões não aparecem.
 
 | Tela | Para que serve | Funciona? |
@@ -130,6 +132,8 @@ formulário, e na linha os botões **editar** (lápis) e **excluir** (lixeira). 
   Desde a Etapa 356, só a **revisão mais recente** de cada veículo conta (a planejada não cala a última feita): registrada a revisão nova,
   a antiga para de alertar — e sai do cartão **Manutenção vencida**.
 - Multa pendente vencendo em até 15 dias.
+- **Viagem aberta há mais de 24 horas** (Etapa 376): quem saiu, quando e para onde, com **Ver viagem**. Some quando a viagem é concluída.
+- **Consumo alto** (Etapa 376): abastecimento da máquina com litros por hora acima de **uma vez e meia** o esperado, com 5 horas ou mais desde o anterior.
 - **Consumo baixo**: o km/L dos últimos 60 dias ficou abaixo de 70% do esperado para o veículo (carro). Desde a Etapa 357, também a
   **máquina** com **Consumo esperado (L/h)** preenchido: cada abastecimento dos últimos 60 dias com litros por hora **abaixo da metade** do
   esperado aparece como *"Consumo baixo — PLACA"*, *"Abastecimento de DD/MM/AAAA: 1,60 L/h (esperado 4,00 L/h)"*. Sem o esperado, nada.
@@ -609,7 +613,25 @@ Preparação: como administrador, o carro *KMG0001* com **KM Atual** 1800, a má
    *"Abastecimento de …: 1,60 L/h (esperado 4,00 L/h)"*; o de 130 h (2,40 L/h) não aparece.
 8. Apague o **Consumo esperado (L/h, máquina)** e salve → **Atualizar** no painel → o alerta some.
 
-**Não cobre:** editar uma linha continua gravando qualquer km (C33); consumo **acima** do esperado na máquina não avisa (C34).
+**Não cobre:** editar uma linha continua gravando qualquer km (C33). *(Dizia: "consumo acima do esperado na máquina não avisa (C34)" — avisa desde a Etapa 376.)*
+
+## Roteiro de teste manual (Etapa 376: a viagem que não voltou, filtros, datas, todos os alertas e consumo alto)
+
+Preparação: como administrador da Frota, dois veículos, um motorista e a máquina *MAQ0376* (Medição **Horímetro**) com **Consumo esperado (L/h, máquina)** 4.
+
+1. **Frota → Viagens → Nova Viagem**: veículo, motorista, **Data/hora saída** de dois dias atrás, status **em andamento**, **Salvar**. A coluna **Saída** mostra
+   *dia/mês/ano hora:minuto*.
+2. **Dashboard Frota → Atualizar** → *"Viagem aberta há mais de 24 horas — (placa)"*, *"(motorista) saiu em … e ainda não registrou o retorno"*.
+3. **Ver viagem** → **Viagens** só com ela, com o veículo e *Em andamento* escolhidos nos filtros. Edite: retorno e status **concluida**, **Salvar**. Clique na casinha
+   (painel) → o alerta sumiu.
+4. **Abastecimentos**: escolha o veículo; **De** no primeiro dia do mês e **Até** hoje → só os dele, com os dois dias das pontas. Troque para **Até** antes do **De** →
+   *"A data inicial (…) é depois da data final (…). Corrija o período."*. **Limpar filtros** → tudo de volta. Repita em **Manutenções**.
+5. Com mais de 15 alertas no painel: **Ver todos (N)** → todos, críticos no alto; **Mostrar só os 15 primeiros** → volta.
+6. *MAQ0376*: um abastecimento com **Horímetro** 100 e outro, com data depois, 110 h e 80 L → *"Consumo alto — MAQ0376"*, *"… 8,00 L/h (esperado 4,00 L/h). Confira se há
+   vazamento ou erro de digitação"*. Troque para 60 L → o alerta some (**Atualizar**).
+7. No celular: os filtros ficam um embaixo do outro, e **De** e **Até** lado a lado quando cabem.
+
+**Não cobre:** mudar as 24 horas pela tela; filtro em Checklist, Multas e Documentos; planilha por veículo.
 
 ## O que as Etapas 1 a 14 **não** cobrem
 
@@ -624,7 +646,7 @@ Preparação: como administrador, o carro *KMG0001* com **KM Atual** 1800, a má
 - **Fotos:** saber **quem** removeu uma foto (não há trilha); remover pela janela de edição do lançamento (é pela coluna **Fotos**); a
   foto é do registro, não de cada avaria; o formulário de abastecimento do gestor não envia foto (a tela antiga **Novo Checklist** saiu na Etapa 356); a
   planilha e os relatórios não levam foto. *(Dizia: "o gestor não remove uma foto sozinha na lista" — resolvido na Etapa 7.)*
-- A pergunta do km menor ao **editar** uma linha (ao criar, pergunta desde a Etapa 357); o consumo **acima** do esperado na máquina;
+- A pergunta do km menor ao **editar** uma linha (ao criar, pergunta desde a Etapa 357);
   apelido **V01/C01**. *(Dizia: "a pergunta do km menor nas telas do gestor; o alerta de consumo baixo da máquina" — resolvidos na Etapa 357.)*
 - O motorista **corrigir** o que lançou pelo portal (a correção é com o gestor).
 - **Pendência:** tratar cada falha separadamente (o tratamento é do registro inteiro); histórico de tratamentos (fica só o último); avisar o

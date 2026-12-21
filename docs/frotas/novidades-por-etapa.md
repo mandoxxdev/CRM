@@ -4,7 +4,9 @@
 > Para quem **usa** o sistema (sem número de etapa nem histórico), o documento é o
 > [`manual-do-sistema.md`](manual-do-sistema.md). Guia com roteiro de teste: [`README.md`](README.md).
 >
-> **Onde estamos:** **Etapa 357 (o km menor pergunta também nas telas do escritório e o consumo esperado da máquina — B36/D10, D12)
+> **Onde estamos:** **Etapa 376 (a viagem que não voltou, filtros por veículo e período, datas, todos os alertas e consumo alto da máquina — C4, C19 e C34)
+> entregue** em 2026-12-21, na `main` (`b6243887` servidor, `38455801` tela, mais o fechamento). As decisões agora usam a numeração única do projeto: **B1856** a
+> **B1861**, em [`almoxarifado-novidades-por-etapa.md`](../almoxarifado-novidades-por-etapa.md), junto da seção com os cenários. Antes: **Etapa 357 (o km menor pergunta também nas telas do escritório e o consumo esperado da máquina — B36/D10, D12)
 > entregue** em 2026-12-14, na `main` (`83078b2f` e `57eb42bf` a pergunta, `ced43dbc` e `16e7d00b` a máquina, mais o fechamento) —
 > B122–B126, C33–C34, E38–E39; D10 e D12 resolvidas. Antes: **Etapa 356 (a revisão antiga para de alertar, o "Novo Checklist" sai da tela, o consumo em Meus registros e o menu
 > sem recarregar — C412, C5, D13, C22) entregue** em 2026-12-14, na `main` (`dfafd27d` revisão, `513fbe8e` checklist, `826ca7d0` consumo,
@@ -319,7 +321,8 @@ GROUP BY status;
   errada não vale como perfil (ver **A3**).
 - **C3 — a seção 3 do formulário de papel ("Transmissão e itens específicos") não existe no sistema.** A imagem recebida está cortada
   no título dessa seção. O motorista que precisar registrar algo dela usa **Observações**.
-- **C4 — viagem esquecida aberta trava o carro.** Se o motorista não registra o **Retorno**, o carro some da lista da **Saída** de todos
+- **C4 — viagem esquecida aberta trava o carro. Desde a Etapa 376 (2026-12-21, `b6243887`) o painel avisa depois de 24 horas** (B1856), com **Ver viagem**; a trava
+  continua até alguém concluir. Se o motorista não registra o **Retorno**, o carro some da lista da **Saída** de todos
   (e quem tentar recebe *"Este veículo já está em uso (saída sem retorno)."*), e o motorista não consegue sair com outro carro
   (*"Você já tem uma saída sem retorno. Registre o retorno primeiro."*). O gestor resolve em **Frota → Viagens**: editar a viagem,
   pôr **KM retorno**, status **concluida**, salvar.
@@ -367,7 +370,7 @@ GROUP BY status;
   cada linha (B58); se alguém receber *"Muitas requisições. Tente novamente mais tarde."*, é este limite. Desde a Etapa 11, cada
   **clique** numa foto é mais um pedido (o endereço novo), e a miniatura vencida que não carregou custa até 3 (a imagem, o endereço novo,
   a imagem de novo) — uma vez só por miniatura.
-- **C19 — o painel mostra só os 15 alertas mais graves.** Sem a janela de 7 dias, as pendências não tratadas se acumulam e podem
+- **C19 — RESOLVIDO na Etapa 376 (2026-12-21, `b6243887`, `38455801`): o botão Ver todos (N).** *Dizia:* o painel mostra só os 15 alertas mais graves. Sem a janela de 7 dias, as pendências não tratadas se acumulam e podem
   ficar fora dos 15 (atrás de documento e CNH vencidos). O cartão **Alertas ativos** conta todos; a lista **Checklist Diário** mostra
   todas as pendências, com o botão de tratar.
 - **C20 — para corrigir o texto de um tratamento**, use **Desfazer tratamento** e trate de novo (não há editar).
@@ -416,7 +419,7 @@ GROUP BY status;
   Frota.
 - **C33 — editar uma linha pelo gestor grava qualquer km, sem pergunta** (Etapa 357, B123). Corrigir um número antigo para outro
   número errado passa calado, como antes. A pergunta é só ao criar.
-- **C34 — o alerta de consumo baixo da máquina só olha para baixo** (Etapa 357, B125). Um L/h muito **acima** do esperado (vazamento,
+- **C34 — RESOLVIDO na Etapa 376 (2026-12-21, `b6243887`): o alerta Consumo alto** (B1858). Continua valendo que sem o esperado não há alerta. *Dizia:* o alerta de consumo baixo da máquina só olha para baixo (Etapa 357, B125). Um L/h muito **acima** do esperado (vazamento,
   combustível desviado) não alerta. E só vale com o **Consumo esperado (L/h)** preenchido no cadastro: sem ele, nada.
 
 ### D — limitações declaradas (cortes de escopo)
@@ -1738,7 +1741,7 @@ salva. Apagar o campo e salvar → fica vazio (sem alerta).
 ### O que esta etapa não cobre
 
 - Editar uma linha pelo escritório continua gravando qualquer km (C33, B123).
-- Consumo **acima** do esperado na máquina não alerta (C34, B125).
+- Consumo **acima** do esperado na máquina não alerta (C34, B125). *Alerta desde a Etapa 376.*
 - A pergunta não vale para o cadastro do veículo (o KM Atual do cadastro tem a regra própria da Etapa 11) nem para o checklist pela API.
 
 ### Verificação
@@ -1750,6 +1753,11 @@ inteira foi parada pelo sistema por falta de memória; `CI=true npx react-script
 servidor `frotasEtapa357` **9/9** e os 38 arquivos de Frota **38/38**; tela `FrotasEtapa357` **5/5** e os vizinhos (frotas, Layout, api)
 **34 suítes / 351 testes**. Controle positivo: servidor 10 sabotagens, tela 7 — todas vermelhas no cenário que as nomeia.
 `test:validation`, `test:safealter` e `test:sqlite` não foram rodados (E39).
+
+## Etapa 376 — A viagem que não voltou, filtros, datas, todos os alertas e consumo alto (2026-12-21)
+
+A seção completa (Antes → Agora, cenários com as mensagens, decisões **B1856** a **B1861**) está em
+[`almoxarifado-novidades-por-etapa.md`](../almoxarifado-novidades-por-etapa.md), "Etapa 376". O roteiro de teste está no guia ([`README.md`](README.md)).
 
 ## Onde estamos e o que vem a seguir
 
@@ -1780,12 +1788,15 @@ servidor `frotasEtapa357` **9/9** e os 38 arquivos de Frota **38/38**; tela `Fro
   (D13) e o menu sem recarregar (C22).
   Etapa 357 (2026-12-14) — o km/horímetro menor pergunta também nas telas do escritório (B36/D10) e o consumo esperado da máquina com
   alerta de consumo baixo (D12).
+  Etapa 376 (2026-12-21) — alerta da viagem aberta há mais de 24 horas (C4), filtro por veículo e período, datas em dia/mês/ano, **Ver todos** os alertas (C19) e
+  consumo alto da máquina (C34).
 - **O módulo está pronto para uso** (B72). O ciclo do motorista está fechado: registrar → foto → alerta → tratar → ele vê. Não há etapa
   grande nova planejada.
 - **Depende do André:** as placas, modelos e km dos 4 veículos da planilha (V01, V02, V03, C01) para o cadastro inicial; a folha inteira
   do formulário (seção 3); o número do consumo esperado de cada máquina em litros por hora (o campo existe desde a Etapa 357; sem ele, a
   máquina não alerta).
-- **Backlog pequeno** (sem etapa própria): alerta de consumo **acima** do esperado na máquina (C34). A pergunta do km menor nas telas do
+- **Backlog pequeno** (sem etapa própria): o filtro por veículo e período no Checklist e em Multas, e a planilha por veículo (plano da 376). O alerta de consumo
+  **acima** do esperado (C34) saiu na Etapa 376. A pergunta do km menor nas telas do
   gestor (B36) saiu na Etapa 357. A tela antiga "Novo Checklist" (C5) saiu na Etapa 356. O D14 (remover foto pela lista) saiu daqui na Etapa 7. Detalhe no fim do plano
   [`2026-10-28-frotas-etapa7-remover-foto-pela-lista.md`](../superpowers/plans/2026-10-28-frotas-etapa7-remover-foto-pela-lista.md).
 - **Antes de apresentar:** percorrer os roteiros do guia clicando (E2, E4, E9, E14, E16, E20) e rodar as consultas A1–A8 em produção.

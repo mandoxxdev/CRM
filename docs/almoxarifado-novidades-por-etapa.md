@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-21):** **Etapa 375 (Compras) fechada** — ao receber um pedido que o Compras não aprovou, o **Novo Recebimento** avisa, sem
+> **Onde o desenvolvimento está (2026-12-21):** **Etapa 376 (Frota) fechada** — o painel avisa a viagem aberta há mais de 24 horas e o consumo alto da
+> máquina, mostra todos os alertas, e as listas filtram por veículo e período (**B1856** a **B1861**; a **B1856** e a **B1858** pedem resposta).
+> **Próxima da Frota:** o mesmo filtro no Checklist e em Multas (plano da 376).
+>
+> *(Antes, no mesmo dia:)* **Etapa 375 (Compras) fechada** — ao receber um pedido que o Compras não aprovou, o **Novo Recebimento** avisa, sem
 > bloquear; no Compras, quanto já chegou de cada pedido e a solicitação aprovada que vira pedido. Seção e decisões (**B1846** a **B1855**) em
 > `docs/compras-novidades-por-etapa.md`; a **B1852** pede resposta. **Próxima do Compras:** plano da 375.
 >
@@ -5223,7 +5227,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`); as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16714,6 +16718,31 @@ até as 300 mais novas. A OS que já está na ordem continua escolhida mesmo enc
 **B1845 (NOVA, da Etapa 374) — o histórico do item diz quem registrou.** Além do responsável, que é opcional, fica guardado quem estava logado. Os
 apontamentos de antes aparecem sem esse nome. **Reversível** (`1ad199bb`, `7aacdca1`).
 
+**B1856 (NOVA, da Etapa 376; fecha a C4 da Frota) — a viagem aberta avisa depois de 24 horas. Pede sua resposta.** Vale para a viagem *Em andamento*, pelo
+relógio de Brasília. A saída lançada só com o dia conta do fim daquele dia; sem saída, do lançamento. O número está num lugar só do código, porque o Frota não
+tem tela de configuração. **Descartado:** criar essa tela para um número só; avisar no fim do expediente (quem viaja e dorme fora avisaria todo dia).
+**Pergunta:** 24 horas serve, ou há viagem de vários dias que deva esperar mais? **Reversível** (`b6243887`).
+
+**B1857 (NOVA, da Etapa 376) — o veículo excluído com viagem aberta ainda avisa quando prende um motorista.** O motorista daquela viagem não consegue sair com
+outro carro; o título diz *(veículo excluído)*. Sem motorista na viagem, não avisa. **Descartado:** calar todo veículo excluído, como nos alertas de checklist e
+consumo. **Reversível** (`b6243887`).
+
+**B1858 (NOVA, da Etapa 376; fecha a C34 da Frota) — consumo alto da máquina é uma vez e meia o esperado. Pede sua resposta.** O consumo é litros por hora de
+**um** abastecimento, dos últimos 60 dias. O aviso de consumo baixo é metade a menos que o esperado; o alto é metade a mais. Não conta quando passaram menos
+de 5 horas de máquina desde o abastecimento anterior, nem quando o anterior pelas horas tem data mais nova (um dos horímetros está trocado). **Descartado:** o
+dobro, que só pega vazamento grande; 30% a mais, que avisaria em trabalho pesado normal. **Pergunta:** uma vez e meia serve? **Reversível** (`b6243887`).
+
+**B1859 (NOVA, da Etapa 376) — o que o filtro de período olha.** Abastecimento e manutenção, a data deles; viagem, o dia da **saída** (sem ela, o do
+lançamento), e não o do retorno. A planilha segue a mesma conta: antes, a viagem sem saída sumia dela quando havia período. As três listas não têm
+exportação nem total; a planilha do Painel e dos Relatórios continua com o período dela, sem veículo. **Reversível** (`b6243887`).
+
+**B1860 (NOVA, da Etapa 376) — as datas mudam só na tela.** As listas mostram *21/12/2026*; a planilha continua com *2026-12-21*, para não quebrar fórmula ou
+ordem de quem já a usa. **Reversível** (`38455801`).
+
+**B1861 (NOVA, da Etapa 376; fecha a C19 da Frota) — o painel abre com 15 alertas e o botão *Ver todos*.** Os críticos vêm primeiro; entre os de gravidade alta,
+as viagens abertas vêm antes. **Descartado:** abrir sempre com todos (empurraria os custos e os abastecimentos para baixo). **Reversível** (`b6243887`,
+`38455801`).
+
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
 tentativas ao mesmo tempo do mesmo endereço recebem *"Muitas tentativas de login ao mesmo tempo. Aguarde alguns segundos e tente de novo."*.
@@ -23995,6 +24024,10 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   **Devolução de material (tela Devoluções)** está marcada (Etapa 360) — ela é de outra tela. (6) EPI que passou a ter controle de série ou lote
   depois da entrega não se devolve (*"EPI ⟨código⟩ com controle de série/lote não é suportado nesta etapa"*). (7) Nenhum clique foi dado
   (**F (362)**).
+- **(376) A Frota, o que ficou de fora.** (1) O limite de 24 horas não se muda pela tela (**B1856**). (2) O motorista não recebe aviso no celular: quem vê é o
+  gestor e o Consulta, no painel. (3) Checklist, Multas e Documentos continuam sem filtro por veículo e período. (4) A planilha não filtra por veículo
+  (**B1859**). (5) O filtro lista só os veículos do cadastro; o excluído se acha pela busca, digitando a placa. (6) O consumo alto só vale com o **Consumo
+  esperado (L/h, máquina)** preenchido; no carro (km/L), só o consumo baixo avisa. (7) Nenhum clique foi dado (**F (376)**).
 - **(374) A Fábrica, o que ficou de fora.** (1) Hora extra aprovada ou rejeitada não reabre (**B1839**). (2) As presenças antigas com almoço continuam
   com as horas a mais até serem salvas de novo (**B1841**); para listá-las: `SELECT id, colaborador_id, data, horas_trabalhadas FROM controle_presenca
   WHERE hora_entrada_almoco IS NOT NULL AND hora_saida_almoco IS NOT NULL`. (3) Não há excluir para hora extra, presença nem atividade. (4) Tirar a
@@ -26139,6 +26172,9 @@ ainda íntegra; 403 para Produção, Compras e Gestor) e pelas telas (a coluna *
 literal, a troca da devolvida sem *(vencida)*, a linha do PDF e a altura da entrega com ela). Sabotagens: 8 do servidor e 7 das telas, todas
 vermelhas no cenário certo. Suítes medidas: servidor **774/777** arquivos (o rótulo da auditoria, corrigido em `1918b3eb`, e os 2 de Propostas que já
 falhavam), almoxarifado **44/0**, tela **322 suítes / 4011 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 362 no guia.
+
+**(376) Nenhum clique foi dado.** As regras foram provadas pela rota (12 cenários, com o portal, o painel e o motorista seguinte) e pela tela montada em teste (8).
+Falta percorrer o roteiro do guia da Frota (`docs/frotas/README.md`, Etapa 376) no navegador e no celular.
 
 **(374) Nenhum clique foi dado.** As regras foram provadas pela rota (16 cenários, com o portão real do módulo), pelo servidor de verdade em pasta vazia
 (5 cenários de ponta a ponta) e por testes de tela (32). 22 sabotagens, todas vermelhas. **Não foi visto:** a janela *Apontar produção* com um histórico
@@ -51568,6 +51604,43 @@ Revisor fresco, 180 cenários antes e depois: o item sozinho que prometia mais q
 (itens de 2; e o irmão no automático que deixava de ser conferido no detalhe — uma regressão desta etapa), corrigidos e travados (RN-371.07 e
 .08) antes do fechamento; e dois registrados (**D (371)** 2 e 3).
 
+## Etapa 376 — Frota: a viagem que não voltou, filtros, datas e todos os alertas (2026-12-21)
+
+*(Fora do Almoxarifado — Frota.)* Uma viagem esquecida aberta segura o carro e o motorista, e ninguém ficava sabendo. As listas da Frota só tinham a busca,
+e as datas apareciam ao contrário.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Viagem sem retorno não avisava | Alerta no painel depois de 24 horas, com **Ver viagem** (**B1856**) |
+| Só a busca nas listas | Veículo, **De** e **Até** em Abastecimentos, Viagens e Manutenções (**B1859**) |
+| *2026-12-21* | *21/12/2026*; na saída da viagem, com a hora (**B1860**) |
+| O painel mostrava 15 alertas e o cartão contava todos | **Ver todos (N)** (**B1861**) |
+| Máquina gastando demais não avisava | *Consumo alto*, com uma vez e meia o esperado (**B1858**) |
+| A viagem sem data de saída sumia da planilha com período | Entra pelo dia em que foi lançada |
+
+### As regras, com o cenário exato
+
+1. **A viagem que não voltou.** Uma viagem *em andamento* com saída de dois dias atrás. **Dashboard Frota → Atualizar**: *"Viagem aberta há mais de 24 horas —
+   ABC1D23"* e, embaixo, *"Ana Motorista saiu em 19/12/2026 às 08:00 e ainda não registrou o retorno · Destino: Cliente Sul"*. Sem motorista: *"Motorista não
+   informado: saiu em …"*. Com o retorno preenchido e o status esquecido: *"… saiu em 19/12/2026 às 08:00; retorno em 19/12/2026 às 12:00, mas a viagem não foi
+   concluída"*. Sem a data da saída: *"… viagem lançada em 19/12/2026 às 08:00, sem a hora da saída, e ainda sem retorno"*.
+2. **Ver viagem** abre **Viagens** só com ela. Edite, ponha o retorno, status **concluida**, salve; na volta ao painel o alerta não está mais.
+3. **Filtro.** **Abastecimentos**: escolha o veículo, **De** 01/12/2026 e **Até** 31/12/2026: aparecem os dois dias das pontas. Datas trocadas: *"A data inicial
+   (31/12/2026) é depois da data final (01/12/2026). Corrija o período."*, e a lista fica como estava. **Limpar filtros** volta tudo.
+4. **Ver todos.** Com mais de 15 alertas, o fim da lista tem **Ver todos (18)**; depois, **Mostrar só os 15 primeiros**. Com 15 ou menos, não há botão.
+5. **Consumo alto.** Máquina com **Consumo esperado (L/h, máquina)** 4; um abastecimento com 100 h e outro, dias depois, com 110 h e 80 L: *"Consumo alto —
+   MAQ0376"*, *"Abastecimento de 12/12/2026: 8,00 L/h (esperado 4,00 L/h). Confira se há vazamento ou erro de digitação"*. Com 60 L (6 L/h, o limite), não avisa.
+6. **CNH.** O alerta diz *"Categoria D vence em 31/12/2026"*.
+
+### O que esta etapa NÃO cobre
+
+Mudar as 24 horas pela tela; avisar o motorista; filtro em Checklist, Multas e Documentos; planilha por veículo — **D (376)**. Nenhum clique foi dado —
+**F (376)**.
+
+Commits: `b6243887` (servidor), `38455801` (telas) e o fechamento. Spec: `specs/modulo-frotas/25-alertas-filtros-e-datas`.
+
 ## Etapa 374 — Fábrica: corrigir registros, OS em lista, histórico e planilhas (2026-12-21)
 
 *(Fora do Almoxarifado — Fábrica: Operacional e Produção.)* Hora extra lançada errada não tinha conserto nem recusa, presença também não, e a ordem de
@@ -51763,6 +51836,10 @@ Commits: `a5b03efc` a `ed7f882d` (6 commits).
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 376 entregue (2026-12-21, Frota):** alerta da viagem aberta há mais de 24 horas, filtro por veículo e período, datas em dia/mês/ano, todos os alertas e
+  consumo alto da máquina. Commits `b6243887`, `38455801` e o fechamento. **O que é seu:** responder a **B1856** (24 horas serve?) e a **B1858** (uma vez e
+  meia serve?), e preencher o consumo esperado das máquinas; as demais são reversíveis. Sem coluna nova nem consulta antes do deploy. **Próxima da
+  Frota:** plano da 376.
 - **Etapa 375 entregue (2026-12-21, Compras):** recebido por pedido, solicitação que vira pedido, aviso no recebimento, pedido de cotação na comparação, número
   da OS. Commits `10c95178`, `b49797ef`, `df922ffd`, `d20b362d` e o fechamento. **O que é seu:** responder à **B1852** (o aviso liga sozinho ou por uma chave?). No
   deploy, a coluna `solicitacoes_compra.pedido_id` é criada sozinha. **Próxima do Compras:** plano da 375.

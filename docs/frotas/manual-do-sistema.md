@@ -297,7 +297,7 @@ km. Ser máquina ou não é o campo **Medição** do cadastro do veículo (3.1).
 
 **Frota → Veículos → Novo Veículo**: placa (obrigatória, única; o sistema guarda em maiúsculas, sem traço — *"Placa já cadastrada"*
 se repetir), marca, modelo, ano, tipo, se mede por **km** ou **horímetro**, km atual, combustível, consumo esperado (km/L, usado no
-alerta de consumo baixo), **Consumo esperado (L/h, máquina)** (opcional; com ele, a máquina avisa consumo baixo — veja 3.3; os dois
+alerta de consumo baixo), **Consumo esperado (L/h, máquina)** (opcional; com ele, a máquina avisa consumo baixo e consumo alto — veja 3.3; os dois
 campos de consumo aceitam casa decimal, ex.: 4,5), setor, centro de custo, condutor responsável, **Liberado para funcionários** (marque no carro do setor que
 qualquer funcionário pega para trabalho externo: a Saída do portal passa a pedir **quem vai dirigir** — veja 2.4; na lista, a coluna
 Condutor mostra "Funcionários" quando não há condutor responsável), status (**ativo**, **manutencao**, **inativo**, **vendido**).
@@ -360,7 +360,8 @@ O campo **Usuário de acesso** é o que liga o cadastro ao login. Sem ele, o mot
 alertas, custo total, total de veículos, checklists hoje), a lista de alertas, custos por categoria e os últimos abastecimentos. O
 painel é visto pelo Administrador de Frota e pelo Consulta.
 
-Os alertas, do mais grave para o menos (aparecem até 15):
+Os alertas vêm do mais grave para o menos. O painel abre com os 15 primeiros; havendo mais, o botão **Ver todos (N)**, no fim da lista, mostra o resto, e **Mostrar só os 15
+primeiros** volta.
 
 | Alerta | Quando aparece | Gravidade |
 |---|---|---|
@@ -368,8 +369,15 @@ Os alertas, do mais grave para o menos (aparecem até 15):
 | CNH | CNH de motorista ativo vencendo em até 30 dias, ou vencida | crítico se vencida; alto |
 | Manutenção | Próxima revisão em até 15 dias pela data, ou faltando 500 km ou menos pelo km. Na máquina por horímetro, a "próxima revisão (KM)" é lida em **horas** e comparada com o horímetro: avisa faltando 50 h ou menos. Conta só a **revisão que vale** de cada veículo (veja abaixo) | crítico se passou; médio |
 | Multa pendente | Multa pendente vencendo em até 15 dias | alto |
+| **Viagem aberta há mais de 24 horas** | Viagem **em andamento** há mais de 24 horas, pela hora da saída (veja abaixo) | alto |
 | **Checklist com pendência** | Saída, retorno ou inspeção com situação **PENDÊNCIA** que o gestor ainda **não tratou**, de veículo ativo (não importa a data do registro) | alto |
 | Consumo baixo | Carro: média de km/L dos últimos 60 dias abaixo de 70% do consumo esperado do veículo. Máquina com **Consumo esperado (L/h, máquina)** preenchido: cada abastecimento dos últimos 60 dias com litros por hora **abaixo da metade** do esperado — *"Consumo baixo — MAQ0357"*, *"Abastecimento de 12/12/2026: 1,60 L/h (esperado 4,00 L/h)"*. Máquina sem o esperado: sem alerta | médio |
+| Consumo alto | Máquina com **Consumo esperado (L/h, máquina)** preenchido: cada abastecimento dos últimos 60 dias com litros por hora **acima de uma vez e meia** o esperado — *"Consumo alto — MAQ0357"*, *"Abastecimento de 12/12/2026: 8,00 L/h (esperado 4,00 L/h). Confira se há vazamento ou erro de digitação"*. Não conta com menos de 5 horas desde o abastecimento anterior, nem quando o anterior pelo horímetro tem data mais nova (sinal de horímetro digitado errado) | médio |
+
+**Viagem aberta.** Enquanto a viagem está em andamento, o veículo não aparece na Saída e o motorista não consegue sair com outro. O alerta diz quem saiu e quando — *"Ana Teste saiu em
+19/12/2026 às 08:00 e ainda não registrou o retorno"* —, com o condutor e o destino, se houver. O botão **Ver viagem** abre **Viagens** só com ela: preencha o retorno, mude o status para
+**concluida** e salve; o alerta sai do painel. Se o retorno está preenchido e o status não mudou, o alerta diz *"… mas a viagem não foi concluída"*. A saída lançada só com o dia conta do
+fim daquele dia; sem saída, conta do lançamento. Veículo excluído só aparece se a viagem ainda prende um motorista.
 
 **A revisão que vale.** Cada veículo tem uma revisão que vale: entre as manutenções dele com próxima revisão (km ou data), a de **data
 mais recente**; no mesmo dia, a lançada por último. Uma manutenção **Planejada** só vale se o veículo não tem nenhuma feita (Em
@@ -379,14 +387,17 @@ próxima revisão (uma corretiva) não entra na conta. Registrada a revisão nov
 
 O alerta de checklist diz *"Checklist com pendência — (placa)"* e, embaixo, o que falhou e quem registrou — por exemplo
 *"Falha: Pneus e estepe · Ana Teste"*, ou *"1 avaria(s) · Ana Teste"* — e "Registrado em (data)". Ele **fica no painel até o gestor tratar** a pendência (veja 3.4, **Tratar a pendência**); excluir o
-veículo também o tira. O painel mostra só os 15 alertas mais graves (entre as pendências, as **mais antigas primeiro**): com muitos alertas abertos, a lista
-**Checklist Diário** é o lugar de ver todas as pendências. Para o Administrador de Frota, o alerta tem o botão **Tratar pendência**, que abre a mesma janela da lista;
+veículo também o tira. Entre as pendências, as **mais antigas** vêm primeiro; a lista **Checklist Diário** também mostra todas. Para o Administrador de Frota, o alerta tem o botão **Tratar pendência**, que abre a mesma janela da lista;
 ao marcar, o painel recarrega e o alerta some. O Consulta vê o alerta, sem o botão.
 
 ### 3.4 As telas de cadastro e lançamento
 
 Todas funcionam igual: tabela, busca, às vezes filtro, **Novo…**, e na linha **editar** (lápis) e **excluir** (lixeira). Para quem
 está como **Consulta**, esses botões (e o de aprovar viagem) não aparecem: a tela é só para ler.
+
+**Filtrar por veículo e período.** **Abastecimentos**, **Viagens** e **Manutenções** têm a escolha do veículo e as datas **De** e **Até**; os dois dias entram, e basta preencher uma. A
+viagem conta pelo dia da saída (sem ela, pelo dia em que foi lançada). Com a data inicial depois da final, a tela avisa *"A data inicial (31/12/2026) é depois da data final (01/12/2026). Corrija o
+período."* e a lista fica como estava. **Limpar filtros** tira todos de uma vez. O filtro não muda a planilha. Veículo excluído não está na escolha: ache-o pela busca, digitando a placa.
 
 | Tela | O que guardar de importante |
 |---|---|
@@ -514,7 +525,7 @@ confere se o número digitado no km de uma máquina é, na verdade, de horas.
 | Aba | Colunas | Período |
 |---|---|---|
 | **Cadastro Frota** | Placa, Tipo, Marca, Modelo, Ano, KM Atual, Responsável, Próxima Revisão KM, Próxima Revisão Data, Situação, Horímetro Atual | sai inteira |
-| **Viagens e KM** | Data, Veículo, Condutor, Finalidade, Origem, Destino, Saída, Retorno, KM Inicial, KM Final, KM Percorrido, Status, Observações, Horímetro Inicial, Horímetro Final | pela data de saída |
+| **Viagens e KM** | Data, Veículo, Condutor, Finalidade, Origem, Destino, Saída, Retorno, KM Inicial, KM Final, KM Percorrido, Status, Observações, Horímetro Inicial, Horímetro Final | pela data de saída (sem ela, pelo dia em que a viagem foi lançada) |
 | **Checklist** | Data, Horário, Tipo, Veículo, Condutor, KM, Combustível, os 12 itens, Avarias, Status Geral, Observações, Horímetro | pela data do registro |
 | **Abastecimentos** | Data, Veículo, Condutor, KM, Litros, Valor Total R$, Preço por Litro, KM desde Abastec. Anterior, Consumo km/L, Posto, Observações, Horímetro, Horas desde Abastec. Anterior, Consumo L/h | pela data |
 | **Manutenções** | Data, Veículo, Tipo, Serviço, Fornecedor, KM Serviço, Custo R$, Próxima Revisão KM, Próxima Revisão Data, Status, Observações | pela data |
@@ -688,5 +699,7 @@ no Frota**, **O que isso permite** e **Motorista ligado** (o motorista cujo cada
 | Abastecimento com km/L estranho | Conferir o km digitado: um km menor que o real entra na sequência pela ordem do km e muda o km/L dele e do seguinte. O portal e as telas do escritório perguntam antes de gravar km menor que o do veículo, mas quem lança pode confirmar; editar uma linha não pergunta |
 | Motorista recebe "KM menor que o atual do veículo (…)" sem ter errado | Alguém registrou um km maior antes (às vezes um erro de digitação para cima). Se o número do painel está certo, ele toca **Confirmar mesmo assim**. Se o km do veículo está errado, o gestor corrige o **KM Atual** em **Veículos** |
 | Empilhadeira (ou outra máquina) aparece com km no lugar das horas | No cadastro do veículo, **Medição** = **Horímetro** e o **Horímetro Atual** certo; a partir daí o portal pede as horas |
+| O painel avisa "Viagem aberta há mais de 24 horas" | **Ver viagem** no próprio alerta. Se o motorista voltou, conclua a viagem; se ainda está fora, o alerta fica até o retorno |
+| O painel avisa "Consumo alto" da máquina | Confira o horímetro e os litros do abastecimento; se estão certos, procure vazamento |
 | Motorista lançou errado | Ele não corrige pelo portal; o gestor edita na tela correspondente (Abastecimentos, Viagens) |
 | O alerta "Checklist com pendência" continua no painel depois do conserto | Ele só sai quando alguém trata: **Checklist Diário** (ou o próprio alerta) → **Tratar pendência** → descrever o que foi feito → **Marcar como tratada** |
