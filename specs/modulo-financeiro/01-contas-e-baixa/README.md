@@ -13,13 +13,16 @@ têm **Nova Conta**, **Editar**, **Pagar/Receber**, **Desfazer baixa** e **Exclu
 - **RN-F1.03** Editar: o campo que não veio fica como está; o que veio igual não é validado nem regravado.
 - **RN-F1.04** Duas abas: quem abriu a conta antes da mudança do outro é recusado, na edição e na baixa.
 - **RN-F1.05** Baixa total: grava o status (*pago*/*recebido*) e a data. O estado é conferido na própria gravação: dois cliques, uma baixa.
+  *(Desde a Etapa 378 a baixa é um pagamento — do que falta, quando o valor não vem — e a situação sai da soma; RN-F3.xx em `03-baixa-parcial`.)*
 - **RN-F1.06** Data da baixa obrigatória e não futura (hoje = dia de Brasília).
 - **RN-F1.07** Com baixa: valor e vencimento não mudam e a conta não é excluída; **Desfazer baixa** devolve a conta a *pendente* e apaga a data.
+  *(Desde a Etapa 378: a trava vale com qualquer pagamento, inclusive na parcial, e o **Desfazer baixa** desfaz o último pagamento — RN-F3.08/09.)*
 - **RN-F1.08** Conta gerada por nota: valor e fornecedor não mudam; o resto muda. Desde a Etapa 373 a ligação é `contas_pagar.recebimento_id`
   (vale para todas as parcelas); as contas de antes continuam reconhecidas por `recebimentos_material_almoxarifado.contas_pagar_id`.
 - **RN-F1.09** Sugestões: só nomes (cadastros ativos e nomes já usados) e categorias já usadas. Não cria cadastro.
 - **RN-F1.10** Todas as portas exigem o módulo Financeiro.
 - **RN-F1.11** Painel: a conta com baixa conta uma vez, no mês da baixa; sem a data, no do vencimento.
+  *(Desde a Etapa 378: cada pagamento conta no mês dele, pelo valor pago de fato; a conta quitada antes da 378 segue esta regra — B1895.)*
 
 ## Contrato
 
@@ -45,6 +48,6 @@ Recusas: 400 (dado inválido), 403 (sem o módulo), 404 (*"Conta não encontrada
 - [x] Rotas de criar, editar, baixa, desfazer, excluir e sugestões — `cff82763`
 - [x] Formulário, janela Pagar/Receber, Desfazer baixa — `55f21c92`
 - [x] Registro na aba **Logs** (tipo *Alteração*, módulo Financeiro) — `cff82763`
-- [ ] Baixa parcial — fora do escopo combinado (B1828)
+- [x] Baixa parcial — **feita na Etapa 378** (`e4603974`, `d2e07d32`), na spec `03-baixa-parcial`. Este item dizia "fora do escopo combinado (B1828)"; a B1828 foi fechada pela B1893
 - [ ] Baixa lançada no fluxo de caixa ou no saldo do banco — não lança, de propósito, até a resposta à **B1834** (Etapa 373)
 - [ ] Contas repetidas (aluguel de todo mês) e anexo do comprovante — não pedidos

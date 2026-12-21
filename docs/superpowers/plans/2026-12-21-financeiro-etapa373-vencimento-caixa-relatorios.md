@@ -49,3 +49,7 @@ nenhum conhecido. Defeito que escapou desta: a preencher na próxima etapa.
 lançamento com `conta_id` e `desfazerBaixa` o remove; o lançamento de baixa não se edita nem se exclui à mão (mesma ideia da conta de nota). Sem
 transação no banco, o lançamento e a baixa precisam de uma gravação que se refaça sozinha (molde: `gerarContasDaNota`, INSERT com NOT EXISTS). Sem
 resposta, a próxima é a **baixa parcial** (feature 03): pede uma tabela de pagamentos por conta.
+
+> **Feita na Etapa 378** (`e4603974`, `d2e07d32`): sem resposta à B1834, a baixa parcial (feature 03) foi feita, com a tabela de pagamentos por conta. A
+> B1834 continua esperando; se vier "sim", o lançamento nasce no `darBaixa` e sai no desfazer (cada pagamento, agora). Próxima do Financeiro: fim do plano
+> `2026-12-21-financeiro-etapa378-baixa-parcial.md`.

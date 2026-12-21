@@ -13,6 +13,8 @@ A tela **Relatórios** e o botão **Exportar Relatório** do painel diziam "em d
 - **RN-F2.11** Situação: em aberto (padrão), vencidas, a vencer, pagas/recebidas, canceladas, todas menos as canceladas. O período é pelo
   **vencimento**, com as duas pontas; com período, a conta sem vencimento fica de fora. *Vencida* segue o painel: conta a parcial (B1836).
 - **RN-F2.12** Totais somados em centavos. A planilha leva o que está na tela: aba *Resumo* (grupos e TOTAL) e aba *Contas*.
+  *(Desde a Etapa 378, B1898: `vencidas` e `a_vencer` somam o que falta; novos `pago`, `valor_pago` e `falta`; a aba *Contas* ganha pago, juros/multa,
+  desconto, total pago e falta, e o *Resumo* termina com *Falta* e *Total pago*.)*
 - **RN-F2.13** Painel: a planilha traz os números do mês escolhido, os meses do ano e as despesas por categoria.
 
 ## Contrato

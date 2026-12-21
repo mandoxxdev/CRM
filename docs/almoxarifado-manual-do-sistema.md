@@ -9780,30 +9780,52 @@ os já usados, mas aceita qualquer um e não cria cadastro. O valor se digita co
 *"Informe a descrição da conta."*, *"Informe um valor maior que zero."*, *"Valor inválido. Digite como 1.500,00."*, *"Informe a data de
 vencimento."* e *"Data de vencimento inválida."*. A conta nasce *pendente* e aparece como *vencido* quando o vencimento passa.
 
-**Pagar e Receber.** O botão na linha abre uma janela com o valor da conta e a data, que começa em hoje e pode ser anterior — nunca futura: *"A data do
-pagamento não pode ser futura."*. A baixa é sempre do valor todo. A conta passa a *pago* (ou *recebido*) e entra no cartão **Pago** (ou
-**Recebido**). Se outra pessoa já deu a baixa: *"Esta conta já está paga."*. Conta *cancelada* não tem o botão.
+**Pagar e Receber.** O botão na linha abre uma janela com a data, o **Valor do pagamento** (ou do recebimento), **Juros ou multa** e **Desconto**. A data
+começa em hoje e pode ser anterior — nunca futura: *"A data do pagamento não pode ser futura."*. O valor já vem com **o que falta**: apertar **Pagar** sem
+mexer paga a conta inteira. Pode-se pagar menos — a conta fica *parcial* e o resto se paga depois, em quantas vezes forem precisas.
 
-**Desfazer baixa.** Pede confirmação, apaga a data e devolve a conta a *pendente* (ou *vencido*, se o vencimento já passou).
+- **O valor abate a conta; juros e desconto, não.** O que saiu (ou entrou) de verdade é **valor + juros ou multa − desconto**, e a janela mostra esse
+  *Total pago* enquanto se digita. Exemplo: conta de R$ 1.000,00, pagamento de 200 com 10 de multa e 5 de desconto — a conta fica devendo 800 e o total
+  pago foi R$ 205,00.
+- **Situação:** sem pagamento, *pendente*; com pagamentos que ainda não cobrem o valor, *parcial*; quando a soma dos valores chega ao valor da conta,
+  *pago* (ou *recebido*), com a data do último pagamento. A parcial com vencimento passado aparece como *vencido*.
+- **Recusas:** valor acima do que falta, *"O valor passa do que falta pagar: R$ 600,00."* (também quando outra pessoa pagou no mesmo instante — o
+  segundo pagamento que estouraria o valor é recusado); valor zero, *"Informe o valor do pagamento, maior que zero."*; desconto acima de valor + juros,
+  *"O desconto não pode ser maior que o valor mais os juros."*; juros ou desconto que não são número, *"Informe os juros ou a multa em reais, como
+  12,50."* e *"Informe o desconto em reais, como 12,50."*. Se outra pessoa já quitou: *"Esta conta já está paga."*. Conta *cancelada* não tem o botão
+  (*"Esta conta está cancelada e não pode receber baixa."*).
+- Ao gravar: *"Pagamento lançado. Falta pagar R$ 600,00."* (ou *"Conta marcada como paga."*, quando quita).
+
+Em Contas a Receber, as mesmas regras e frases com *recebimento*, *receber* e *recebida*.
+
+**Os pagamentos lançados e o Desfazer.** A janela **Pagar** de uma conta parcial mostra os pagamentos já lançados — data, valor, juros ou multa, desconto,
+total e quem lançou —, cada um com **Desfazer** (*"Desfazer o pagamento de R$ 400,00 de 01/12/2026?"* → *"Pagamento desfeito."*). Na lista, o botão
+**Desfazer baixa** aparece em toda conta com pagamento e desfaz o **último**: com um só e a conta paga, pergunta *"Desfazer a baixa de "…"? A conta volta
+a ficar em aberto e a data do pagamento é apagada."*; com mais de um, *"Desfazer o último pagamento de "…"? Os outros continuam lançados."*. A situação
+se refaz pelos pagamentos que ficaram. A conta paga antes de existir o pagamento em parte vale como **um** pagamento do valor todo, na data da baixa.
 
 **O que fica travado**
 
 | Conta | Não muda | O que fazer |
 |---|---|---|
 | Paga ou recebida | Valor e vencimento; também não se exclui: *"Esta conta já está paga. Desfaça a baixa antes de excluir."* | **Desfazer baixa**, corrigir e dar baixa de novo |
+| Parcial (com algum pagamento) | Valor e vencimento: *"Esta conta já tem pagamento lançado. Desfaça os pagamentos para mudar o valor ou o vencimento."*; também não se exclui: *"Esta conta já tem pagamento lançado. Desfaça os pagamentos antes de excluir."* | Desfazer os pagamentos na janela **Pagar**, corrigir e pagar de novo |
 | Gerada por nota fiscal | Valor e fornecedor: *"Conta gerada por nota fiscal: o valor e o fornecedor vêm da nota e não mudam aqui."* | Vencimento, descrição, categoria e observações mudam normalmente |
 
 Se outra pessoa mudou a conta enquanto ela estava aberta na sua tela, salvar ou dar baixa é recusado: *"Esta conta foi alterada enquanto estava aberta
 aqui. Atualize a lista e tente de novo."*
 
 **A lista.** Busca por descrição e por fornecedor (ou cliente), filtro de status e **período**, que é pelo **vencimento** e abre em *Este Mês*: a conta
-que venceu antes só aparece em *Este Trimestre*, *Este Ano* ou *Todos*. Os cartões do alto somam as contas que estão na lista. **Exportar Excel** leva
-as mesmas contas.
+que venceu antes só aparece em *Este Trimestre*, *Este Ano* ou *Todos*. Na conta parcial, embaixo do valor aparece *falta R$ …*. Os cartões do alto somam
+as contas que estão na lista: **Pendente** (ou **A Receber**) e **Vencido** somam o que **falta** (a parcial entra só com o resto); **Pago** (ou
+**Recebido**) soma o valor já pago, parciais inclusive. **Exportar Excel** leva as mesmas contas, com as colunas *Pago* (ou *Recebido*) e *Falta*.
 
-**O painel.** *Receita Mensal* soma as contas recebidas e *Despesas*, as pagas, cada uma **no mês da baixa** (sem essa data, no do vencimento) — uma vez
-só. *Lucro Líquido* é a diferença. *Contas a Receber* e *Contas a Pagar* somam tudo o que está em aberto, de qualquer mês, e contam as vencidas. No
-gráfico *Receitas vs Despesas*, a receita inclui também as contas a receber em aberto com vencimento até hoje, no mês do vencimento.
-*Despesas por Categoria* usa a categoria da conta; sem categoria, *Outros*.
+**O painel.** *Receita Mensal* soma os recebimentos e *Despesas*, os pagamentos, cada um **no mês da sua data** e pelo que entrou ou saiu de fato
+(**valor + juros ou multa − desconto**). A conta paga em duas vezes, em novembro e em dezembro, conta uma parte em cada mês. A conta paga antes de existir o
+pagamento em parte conta inteira no mês da baixa (sem essa data, no do vencimento). *Lucro Líquido* é a diferença. *Contas a Receber* e *Contas a Pagar*
+somam o que **falta** de tudo o que está em aberto (pendentes e parciais), de qualquer mês, e contam as vencidas. No gráfico *Receitas vs Despesas*, a
+receita inclui também o que falta das contas a receber em aberto com vencimento até hoje, no mês do vencimento. *Despesas por Categoria* usa a categoria da
+conta; sem categoria, *Outros*.
 
 **Quem fez o quê.** Criar, alterar, dar baixa, desfazer e excluir uma conta ficam registrados na aba **Logs** da administração (tipo *Alteração*, módulo
 *Financeiro*), com quem, quando e os valores de antes e depois.
@@ -9819,10 +9841,12 @@ Criar, alterar e excluir lançamento ou conta bancária também ficam na aba **L
 
 **Relatórios.** Contas a pagar ou a receber, agrupadas por **fornecedor** (ou cliente), **vencimento** (*Vencidas*, *até 7 dias*, *8 a 30*, *31 a 60*,
 *depois de 60*) ou **categoria**. A situação abre em *Em aberto*; o período é pelo vencimento, e com ele a conta sem vencimento fica de fora. As
-canceladas só aparecem quando escolhidas. Clique num grupo para ver as contas. O mesmo fornecedor escrito de dois jeitos aparece em dois grupos
-(maiúscula e minúscula não fazem diferença).
+canceladas só aparecem quando escolhidas. Clique num grupo para ver as contas; a parcial mostra *falta R$ …*. Os cartões *Vencidas* e *A vencer*
+somam o que **falta**; o *Total* e o subtotal de cada grupo, o valor das contas; *Total pago (com juros e desconto)* soma o que saiu de fato. O mesmo
+fornecedor escrito de dois jeitos aparece em dois grupos (maiúscula e minúscula não fazem diferença).
 
-**Planilhas.** **Exportar Excel** existe nas quatro listas e em Relatórios (abas *Resumo* e *Contas*); no painel, **Exportar Relatório** leva o mês
+**Planilhas.** **Exportar Excel** existe nas quatro listas e em Relatórios (abas *Resumo* e *Contas*; a aba *Contas* traz, além do valor, *Pago*
+(ou *Recebido*), *Juros/multa*, *Desconto*, *Total pago* e *Falta*, e o *Resumo* termina com *Falta* e *Total pago*); no painel, **Exportar Relatório** leva o mês
 escolhido, os meses do ano e as despesas por categoria.
 
 ## 22. Como o sistema calcula

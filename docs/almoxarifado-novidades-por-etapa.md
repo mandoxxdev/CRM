@@ -11,7 +11,12 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-21):** **Etapa 377 (Almoxarifado) fechada** — filtros de material, OS, fornecedor e período em Movimentações,
+> **Onde o desenvolvimento está (2026-12-21):** **Etapa 378 fechada** — conta paga ou recebida em parte, com juros, multa e desconto, e o painel pelo
+> que entrou de fato em cada mês (Financeiro); **Falta receber** nos pedidos (Compras); veículo e período no Checklist e em Multas e a planilha de um veículo
+> (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
+> (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
+>
+> *(Antes, no mesmo dia:)* **Etapa 377 (Almoxarifado) fechada** — filtros de material, OS, fornecedor e período em Movimentações,
 > Devoluções, Inspeções e Remessas; **Editar rascunho** da requisição; a Fila com as duas prateleiras; o histórico de manutenções da ferramenta; o EPI devolvido
 > em parte e o **Desfazer** da devolução; acabamento de textos (**B1862** a **B1877**; nenhuma pede resposta). **Próxima do Almoxarifado:** fim do plano da 377.
 >
@@ -5231,7 +5236,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16645,7 +16650,8 @@ categoria e observações mudam, e a baixa é igual. A nota lançava a conta com
 *(mudou na Etapa 373: vem da condição de pagamento do pedido, **B1832**; só a não reconhecida se acerta aqui)*. **Descartado:** travar a conta inteira; liberar o valor (a conta deixaria de bater com a nota). Ela pode ser **excluída** — é o caminho
 quando a nota é estornada e lançada de novo. **Reversível** (`cff82763`).
 
-**B1828 (NOVA, da Etapa 372) — a baixa é do valor todo.** Sem baixa parcial por enquanto: a pergunta da tela é só a data, de hoje para trás.
+**B1828 (NOVA, da Etapa 372; fechada na 378 pela B1893) — a baixa é do valor todo.** *(Desde a Etapa 378 a conta aceita pagamento em parte, com juros e
+desconto, B1893 a B1899; o texto abaixo é como a decisão estava.)* Sem baixa parcial por enquanto: a pergunta da tela é só a data, de hoje para trás.
 **Desfazer baixa** devolve a conta a *pendente* e apaga a data (a que era *parcial* também volta *pendente*); a data apagada fica em **Logs**.
 Conta *cancelada* não recebe baixa. **Descartado:** juros, desconto e parcial — pedem histórico de pagamentos por conta. **Reversível** (`cff82763`).
 
@@ -16772,8 +16778,9 @@ automática). Agora o segundo recebe *"… não é mais rascunho: não foi envia
 **B1869 (NOVA, da Etapa 377) — data torta no filtro é recusada.** Antes, data inválida ou período invertido davam lista vazia sem aviso; agora a tela avisa e não
 busca, e o servidor responde com a frase. A mesma régua da Frota (Etapa 376), num lugar só. **Reversível** (`f49872fc`).
 
-**B1870 (NOVA, da Etapa 377) — a busca de material continua sensível a acento.** *"oculos"* não acha *"Óculos"* (limite B1013 de toda busca do sistema).
-**Descartado:** mudar a busca do sistema inteiro nesta etapa. **Reversível**.
+**B1870 (NOVA, da Etapa 377; fechada na 378 pela B1888) — a busca de material era sensível a acento.** Esta decisão dizia "a busca de material continua sensível
+a acento: *"oculos"* não acha *"Óculos"* (limite B1013 de toda busca do sistema)"; valeu até a Etapa 378. Desde a 378, as buscas do Almoxarifado feitas no servidor
+ignoram o acento (**B1888**; onde vale: **B1889**); os filtros feitos na tela ainda não (**B1890**). **Reversível** (`04a4476a`).
 
 **B1871 (NOVA, da Etapa 377; fecha a D (177) 1) — o histórico de manutenções é de leitura, para todos que veem Ferramentas.** **Reversível** (`7169f005`).
 
@@ -16794,6 +16801,76 @@ já tinha estornado e diz *"nada mudou"*. **Reversível** (`4f90c6cc`).
 
 **B1877 (NOVA, da Etapa 377) — status por extenso só na tela.** Cotações, pedidos, fornecedores e conferências mostram *Em Análise*, *Concluída*; a planilha do
 Compras continua com o valor gravado, como as datas da **B1860**. **Reversível** (`dbaeae26`, `0e7e25f9`).
+
+**B1883 (NOVA, da Etapa 378; da Frota) — a planilha de um veículo só filtra as abas de lançamento.** Com uma placa escolhida, Viagens e KM, Checklist,
+Abastecimentos, Manutenções e Multas trazem só aquele veículo, somando com o período; Cadastro Frota e Documentos saem inteiros, como já acontecia com o
+período. O arquivo leva a placa no nome. O veículo excluído também pode ser exportado (o histórico dele continua no banco). Número torto: *"Veículo inválido."*;
+veículo que não existe: *"Veículo não encontrado."*, para não baixar uma planilha vazia que pareceria "sem lançamentos". **Descartado:** filtrar também Cadastro
+e Documentos. A **B1859** dizia "a planilha … sem veículo" e deixou de valer para Relatórios. **Reversível** (`f7551ed6`).
+
+**B1884 (NOVA, da Etapa 378) — a planilha de um veículo se pede no campo *Planilha de*, em Relatórios.** Seletor próprio ao lado das datas, só para a planilha;
+as tabelas da tela não são filtradas (já mostram uma linha por veículo) e o Painel continua baixando tudo. **Descartado:** levar o veículo do filtro de uma
+lista para a planilha (as listas não têm botão de exportar); filtrar as tabelas dos Relatórios. **Reversível** (`f7551ed6`).
+
+**B1885 (NOVA, da Etapa 378) — qual data o período olha no Checklist e em Multas.** Checklist: a data do registro (a da coluna Data e da aba Checklist da
+planilha). Multas: a data da infração; sem ela, o dia (de Brasília) em que a multa foi lançada — a regra do custo por veículo e da aba Multas. **Descartado:**
+a hora de gravação do checklist (pode cair em outro dia quando o lançamento atrasa); o vencimento da multa. **Reversível** (`f7551ed6`).
+
+*(B1880 a B1882, B1886, B1887, B1891 e B1892 não foram usadas: números reservados para a etapa e sobraram. B1878 e B1879 estão em
+`docs/compras-novidades-por-etapa.md`.)*
+
+**B1888 (NOVA, da Etapa 378; fecha a B1870) — as buscas do Almoxarifado ignoram o acento.** *"oculos"* acha *"Óculos"*, *"ÓCULOS"* e *"óculos"*; *"acao"* acha
+*"AÇÃO"*; *"óculos integração"* acha *"Óculos Integração"* (o limite das letras acentuadas em caixas diferentes também cai). Tudo que era achado continua sendo
+achado; *%* e *_* continuam como eram em cada busca. Uma palavra também acha a acentuada parecida (*"para"* acha *"Pará"*). **Escolhido:** cada letra do termo
+vira uma classe com as variantes (GLOB), sem transformar a coluna: 13,6 a 35,7 ms em 10 mil materiais, contra 3,4 a 6,8 ms da busca de antes (3 a 6 vezes).
+**Descartado:** trocar as letras acentuadas na coluna (REPLACE encadeado, o caminho escrito no plano da 377): 62,9 a 131,4 ms (20 a 30 vezes), e com 48 letras
+o banco recusa a consulta. **Reversível** (`04a4476a`).
+
+**B1889 (NOVA, da Etapa 378) — onde a busca sem acento vale.** Nas 15 buscas que o servidor faz para o Almoxarifado: lista de Materiais (também a do Compras →
+Materiais), Movimentações, Devoluções, Inspeções → Histórico, Remessas, o usuário do relatório Histórico de movimentações, Requisições por departamento, pedidos e
+fornecedores do Recebimento, Retalhos, Ferramentas, Empréstimos e o material da requisição de material. **Descartado:** ligar no sistema inteiro — mudaria de uma
+vez o resultado do Comercial, Propostas, Frotas, Financeiro e Chat (a pergunta da **B1013** continua com vocês) e custa 3 a 6 vezes em cada busca. Fora do
+Almoxarifado nada muda. **Reversível** (`04a4476a`).
+
+**B1890 (NOVA, da Etapa 378) — os filtros feitos na tela ainda contam o acento.** Os seletores de material da Nova requisição e do Novo recebimento, Estoques
+Mínimos, Liberação por Valor, Perfis de Acesso e os aprovadores filtram a lista já carregada: ali *"valvula"* ainda não acha *"VÁLVULA"*. **Descartado:** mudar
+nesta tarefa (é a tela, com testes próprios). É a próxima tarefa do Almoxarifado. **Reversível**.
+
+**B1893 (NOVA, da Etapa 378; do Financeiro; fecha a B1828) — a conta aceita pagamento em parte.** Cada conta a pagar ou a receber guarda os seus pagamentos
+(data, valor, juros ou multa, desconto, quem lançou e quando). A conta fica *parcial* até a soma dos valores cobrir o valor da conta; aí vira *paga*/*recebida*,
+com a data do último pagamento. A soma nunca passa do valor: dois pagamentos ao mesmo tempo, o segundo é recusado se estourar (*"O valor passa do que falta
+pagar: R$ 300,00."*), conferido na própria gravação. O **Pagar** sem mexer no valor paga o que falta — a baixa total de antes. **Descartado:** um campo "valor
+pago" na própria conta (perderia a data de cada parte e o mês de cada uma no painel). **Reversível** (`e4603974`, `d2e07d32`).
+
+**B1894 (NOVA, da Etapa 378) — a conta paga antes desta etapa não ganha registro novo.** Ela vale, na lista, no painel e no relatório, como **um** pagamento do
+valor todo na data da baixa (sem a data, no vencimento — a regra do painel desde a **B1829**). Nada foi gravado no banco para isso. **Descartado:** criar um
+pagamento "sintético" para cada conta paga (mexe em dado de produção; desfazer exigiria apagar só os sintéticos). A conta que já estava *parcial* antes (sem
+nenhum pagamento registrado) conta como nada pago: a lista mostra que falta o valor todo, e quem souber quanto já entrou lança o pagamento. **Reversível**
+(`e4603974`).
+
+**B1895 (NOVA, da Etapa 378; muda números do painel) — o painel conta cada pagamento no mês dele, pelo valor pago de fato.** Receita e despesas do mês, o gráfico
+e as despesas por categoria somam **valor + juros − desconto** de cada pagamento, no mês da data dele. A conta paga em duas vezes, em novembro e dezembro, aparece
+metade em cada mês (antes, quitada só em dezembro, ia toda para dezembro). Os cartões *em aberto* mostram o que **falta** (a parcial entra só com o resto).
+**Reversível** (`e4603974`).
+
+**B1896 (NOVA, da Etapa 378) — travas e desfazer.** A regra da conta paga (**B1825**) vale enquanto houver **qualquer** pagamento: valor e vencimento não mudam e a
+conta não é excluída (*"Esta conta já tem pagamento lançado. Desfaça os pagamentos para mudar o valor ou o vencimento."*). Qualquer pagamento se desfaz, pela
+janela **Pagar**/**Receber** (cada linha tem **Desfazer**); o **Desfazer baixa** da lista desfaz o **último**. **Descartado:** só o último (um pagamento do meio
+lançado errado obrigaria a desfazer os de depois). **Reversível** (`e4603974`, `d2e07d32`).
+
+**B1897 (NOVA, da Etapa 378; muda a B1771) — a parcial com vencimento passado é *vencido* na lista.** A **B1771** deixava a parcial fora das vencidas porque o
+pedido era "a pendente". Com a baixa em parte, a parcial é uma conta que ainda deve, e o painel e o relatório já a contavam como vencida; agora a lista também, com
+o *falta R$ …* embaixo do valor. **Descartado:** manter *parcial* (a conta atrasada sumiria do filtro *Vencido*). **Reversível** (`e4603974`).
+
+**B1898 (NOVA, da Etapa 378) — o relatório e as planilhas.** No relatório de contas, *Vencidas* e *A vencer* somam o que **falta**; o *Total* e o subtotal de cada
+grupo continuam pelo valor da conta; aparece o cartão *Total pago (com juros e desconto)*. A planilha do relatório ganha *Pago*/*Recebido*, *Juros/multa*,
+*Desconto*, *Total pago*/*Total recebido* e *Falta*; a das listas, *Pago*/*Recebido* e *Falta*. **Descartado:** subtotal do grupo pelo que falta (mudaria o número
+que já se usa para conferir com o fornecedor). **Reversível** (`e4603974`, `d2e07d32`).
+
+**B1899 (NOVA, da Etapa 378) — juros, multa e desconto.** Juros e multa são um campo só (*Juros ou multa*); o desconto não passa do valor mais os juros (*"O
+desconto não pode ser maior que o valor mais os juros."*). O valor que abate a conta é o informado em *Valor do pagamento*; juros e desconto mudam só o que saiu
+(ou entrou) de verdade. Não existe pagamento só de multa (o valor tem de ser maior que zero). A baixa continua **sem** lançar no fluxo de caixa (**B1834** ainda
+pede resposta). **Descartado:** campos separados para juros e multa (o boleto traz os dois somados). **Reversível** (`e4603974`, `d2e07d32`).
 
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
@@ -16907,7 +16984,8 @@ nada, e a régua ficaria em dois lugares); gravar *vencido* na conta (viraria da
 as pendentes **em dia** (a atrasada aparece como *vencido*, e mostrá-la no filtro *Pendente* com o selo *vencido* confundiria); *Pago*, *Recebido* e
 *Cancelado* como antes. **Descartado:** *Pendente* incluir as atrasadas. **Reversível** (uma linha). `08d8a30c`.
 
-**B1771 (NOVA, da Etapa 358; núcleo/Financeiro) — a conta *parcial* não vira *vencido* na lista.** O pedido foi "a pendente com vencimento antes de
+**B1771 (NOVA, da Etapa 358; núcleo/Financeiro; mudou na 378 pela B1897) — a conta *parcial* não vira *vencido* na lista.** *(Desde a Etapa 378 vira:
+a parcial com vencimento passado é vencida, B1897. O texto abaixo é como a decisão estava.)* O pedido foi "a pendente com vencimento antes de
 hoje"; o painel do Financeiro conta a *parcial* atrasada entre as vencidas. Nenhum caminho do sistema grava *parcial* hoje (medido: só o
 processamento da nota cria conta, sempre *pendente*), então a diferença só aparece com dado posto por fora. **Descartado:** incluir a *parcial* —
 uma linha, se o Financeiro pedir. **Reversível.** `08d8a30c`.
@@ -24083,6 +24161,11 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   sem assinatura nem impressão digital (**B1792**), e EPI com controle de série ou lote continua sem devolução. (5) Desfazer não volta uma devolução de EPI cujo
   material foi desbloqueado depois (**B1875**): primeiro o estorno do desbloqueio. (6) A planilha do Compras continua com o status gravado (**B1877**). (7) Nenhum
   clique foi dado (**F (377)**).
+- **(378) Baixa em parte e continuações, o que ficou de fora.** (1) A baixa não lança no fluxo de caixa nem no saldo do banco (**B1834**). (2) Não há
+  pagamento só de juros ou multa, nem anexo do comprovante. (3) A conta que já era *parcial* antes da etapa conta como nada pago (**B1894**). (4) O Financeiro não
+  tem perfis: quem tem o módulo lança e desfaz qualquer pagamento. (5) Os filtros feitos na tela do Almoxarifado ainda contam o acento (**B1890**); fora do
+  Almoxarifado as buscas não mudaram (**B1889**). (6) A planilha da Frota por veículo se pede só em Relatórios (**B1884**). (7) O recebido de cada item no Excel
+  do Compras (a coluna é do pedido, **B1879**). (8) Nenhum clique foi dado (**F (378)**).
 - **(376) A Frota, o que ficou de fora.** (1) O limite de 24 horas não se muda pela tela (**B1856**). (2) O motorista não recebe aviso no celular: quem vê é o
   gestor e o Consulta, no painel. (3) Checklist, Multas e Documentos continuam sem filtro por veículo e período. (4) A planilha não filtra por veículo
   (**B1859**). (5) O filtro lista só os veículos do cadastro; o excluído se acha pela busca, digitando a placa. (6) O consumo alto só vale com o **Consumo
@@ -26235,6 +26318,10 @@ falhavam), almoxarifado **44/0**, tela **322 suítes / 4011 testes**, build sem 
 
 **(377) Nenhum clique foi dado.** As regras foram provadas pela rota (EPI 15 cenários com corrida e sonda executada; filtros 8; rascunho 8; Fila 2;
 integração 2) e pela tela montada em teste. Falta percorrer o roteiro da Etapa 377 no guia, inclusive o Novo Recebimento rolando (a cor do título só se vê no navegador).
+
+**(378) Nenhum clique foi dado.** As regras foram provadas pela rota (Financeiro 28 cenários, com corrida no INSERT, conta antiga e a integração
+parcial → painel → relatório → desfazer; Compras 5; Frota 5; busca 7) e pela tela montada em teste (Financeiro 12, Compras 3, Frota 4). Falta percorrer o roteiro
+da Etapa 378 no guia, no navegador.
 
 **(376) Nenhum clique foi dado.** As regras foram provadas pela rota (12 cenários, com o portal, o painel e o motorista seguinte) e pela tela montada em teste (8).
 Falta percorrer o roteiro do guia da Frota (`docs/frotas/README.md`, Etapa 376) no navegador e no celular.
@@ -51666,6 +51753,63 @@ e os dois juntos saem. Com saldo sem lote na padrão livre, a Fila não limita p
 Revisor fresco, 180 cenários antes e depois: o item sozinho que prometia mais que a entrega aceita caiu de 17 para 0. Achou dois casos da Fila
 (itens de 2; e o irmão no automático que deixava de ser conferido no detalhe — uma regressão desta etapa), corrigidos e travados (RN-371.07 e
 .08) antes do fechamento; e dois registrados (**D (371)** 2 e 3).
+
+## Etapa 378 — Pagar em parte, juros e desconto; pedidos que falta receber; filtros da Frota; busca sem acento (2026-12-21)
+
+*(Financeiro, Compras, Frota e Almoxarifado.)* Um boleto pago em duas vezes não tinha como ser registrado: a conta era paga inteira ou não era. A multa do
+atraso e o desconto de quem paga antes também não tinham onde entrar, e o painel não sabia quanto entrou de fato em cada mês. No Compras, achar os pedidos com
+material faltando era olhar linha por linha. Na Frota, o Checklist e as Multas não filtravam por veículo nem por data. E no Almoxarifado, *"oculos"* não achava
+*"Óculos"*.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| A conta era paga inteira ou não era | **Pagar**/**Receber** traz o valor com o que falta e aceita menos: a conta fica *parcial* e a lista mostra *falta R$ …* (**B1893**) |
+| Sem juros, multa nem desconto | *Juros ou multa* e *Desconto* na janela, com o *Total pago* de fato na hora (**B1899**) |
+| *Desfazer baixa* apagava a baixa toda | A janela lista os pagamentos, cada um com **Desfazer**; o *Desfazer baixa* da lista desfaz o último (**B1896**) |
+| Painel: a conta paga entrava toda no mês da baixa | Cada pagamento conta no mês dele, pelo valor pago de fato; *em aberto* é o que falta (**B1895**) |
+| A parcial atrasada aparecia como *parcial* | Aparece como *vencido*, com o que falta (**B1897**) |
+| Relatório e planilhas só com o valor da conta | *Vencidas* e *A vencer* pelo que falta; planilhas com pago, juros/multa, desconto, total e falta (**B1898**) |
+| Compras → Pedidos: o que falta receber só olhando a coluna | Caixa **Falta receber** ao lado de **Só atrasados**; Excel com *Itens*, *Itens completos* e *Recebido* (**B1878**, **B1879**, no documento do Compras) |
+| Frota: Checklist e Multas só com a busca | Veículo, **De** e **Até**, como em Abastecimentos (**B1885**) |
+| Frota: a planilha sempre com todos os veículos | **Relatórios → Planilha de**: a planilha de uma placa só (**B1883**, **B1884**) |
+| Almoxarifado: *"oculos"* não achava *"Óculos"* nem *"ÓCULOS"* | Acha, e *"acao"* acha *"AÇÃO"*, nas buscas do Almoxarifado (**B1888**, **B1889**) |
+
+### As regras, com o cenário exato
+
+1. **Pagar em parte.** Financeiro → Contas a Pagar → conta de R$ 1.000,00 → **Pagar**. O campo *Valor do pagamento* vem com *1.000,00*; troque por *400* →
+   **Pagar**: *"Pagamento lançado. Falta pagar R$ 600,00."*; a linha fica *parcial*, com *falta R$ 600,00* embaixo do valor, e ganha **Desfazer baixa** ao lado de
+   **Pagar**. Abra **Pagar** de novo: a janela diz *"Falta pagar: R$ 600,00"*, lista o pagamento de 400 e traz o campo com *600,00*; **Pagar** →
+   *"Conta marcada como paga."*, com a data do último pagamento. Em Contas a Receber, as mesmas frases com *recebimento* e *receber*.
+2. **Passar do que falta.** Na conta com 600 faltando, digite *600,01*: *"O valor passa do que falta pagar: R$ 600,00."* Valor zero: *"Informe o valor do
+   pagamento, maior que zero."* Duas pessoas pagando 700 ao mesmo tempo numa conta de 1.000: a primeira grava e a segunda recebe *"O valor passa do que falta
+   pagar: R$ 300,00."*
+3. **Juros e desconto.** *Valor* 200, *Juros ou multa* 10, *Desconto* 5: a janela mostra *"Total pago: R$ 205,00"*; a conta abate 200 e o painel conta 205.
+   Desconto maior que valor + juros: *"O desconto não pode ser maior que o valor mais os juros."* Texto no lugar dos juros: *"Informe os juros ou a multa em reais,
+   como 12,50."*
+4. **Desfazer.** Na janela, **Desfazer** na linha do pagamento: *"Desfazer o pagamento de R$ 400,00 de 01/12/2026?"* → *"Pagamento desfeito."* Na lista, o
+   **Desfazer baixa** de uma conta com dois pagamentos pergunta *"Desfazer o último pagamento de "OBRA"? Os outros continuam lançados."*; com um só e a conta
+   paga, a pergunta de sempre.
+5. **Travas.** Com qualquer pagamento lançado, **Editar** mostra *"Esta conta já tem pagamento lançado. Para mudar o valor ou o vencimento, desfaça os pagamentos
+   na janela Pagar."* com valor e vencimento travados; **Excluir**: *"Esta conta já tem pagamento lançado. Desfaça os pagamentos antes de excluir."*
+6. **Painel.** Conta de 1.000: 400 + 10 de juros pagos em 20/11 e 600 − 5 de desconto em 14/12. Painel de novembro: despesas *R$ 410,00*; de dezembro:
+   *R$ 595,00*. Desfeito o de dezembro, dezembro volta a zero e *Contas a pagar em aberto* mostra *R$ 600,00*.
+7. **Conta paga antes desta etapa.** Continua *paga*, conta no painel no mês da baixa e o **Desfazer baixa** a devolve a *pendente*, como antes.
+8. **Compras, Frota e busca.** Pedido de 100 kg com 40 recebidos aparece em **Falta receber**; o que chegou inteiro, o cancelado e o rejeitado não. Frota →
+   Multas: placa + **De**/**Até** — a multa sem data da infração entra pelo dia em que foi lançada; datas trocadas: *"A data inicial (31/12/2026) é depois da data
+   final (01/12/2026). Corrija o período."* Relatórios → **Planilha de** → placa → **Exportar planilha**: só aquele veículo nas abas de lançamento. Almoxarifado →
+   Movimentações → **Filtrar por material** *oculos*: aparecem *"Óculos de proteção"* e *"ÓCULOS AMPLA VISÃO"*.
+
+### O que esta etapa NÃO cobre
+
+A baixa não lança no fluxo de caixa nem mexe no saldo do banco (**B1834** pede resposta); não há pagamento só de multa nem anexo do comprovante; a conta que já
+era *parcial* antes conta como nada pago (**B1894**); os filtros feitos na tela do Almoxarifado ainda contam o acento (**B1890**); o recebido por item no Excel do
+Compras — **D (378)**. Nenhum clique foi dado — **F (378)**.
+
+Commits: `e4603974` (Financeiro, servidor), `d2e07d32` (Financeiro, tela), `7677bd7d` e `4b1cca59` (Compras), `f7551ed6` e `a007e3c3` (Frota), `04a4476a` e
+`7d7ee895` (busca sem acento) e o fechamento. Planos: `docs/superpowers/plans/2026-12-21-financeiro-etapa378-baixa-parcial.md` (Financeiro) e os da 375, 376 e
+377 (as continuações, com a próxima tarefa de cada módulo).
 
 ## Etapa 377 — Almoxarifado: filtros nas listas, editar o rascunho, as duas prateleiras na Fila, EPI devolvido em parte (2026-12-21)
 

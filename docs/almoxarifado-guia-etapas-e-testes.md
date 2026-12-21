@@ -5,7 +5,11 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-21 (Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-21 (Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **21/12/2026: Etapa 378 — pagar em parte com juros e desconto (Financeiro), Falta receber (Compras), filtros e planilha por veículo (Frota) e busca sem
+> acento (Almoxarifado).** Roteiro na seção da Etapa 378. **Próximas:** Financeiro, fim de `docs/superpowers/plans/2026-12-21-financeiro-etapa378-baixa-parcial.md`;
+> Almoxarifado, fim do plano da 377 (os filtros da tela sem acento); Compras e Frota, fim dos planos da 375 e da 376.
 >
 > **21/12/2026: Etapa 377 — filtros nas listas, editar o rascunho, as duas prateleiras na Fila, manutenções da ferramenta e EPI devolvido em parte.**
 > Roteiro na seção da Etapa 377. **Próxima do Almoxarifado:** fim do plano da 377 (`docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`).
@@ -8034,6 +8038,45 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 378 — Pagar em parte com juros e desconto, pedidos que falta receber, filtros da Frota e busca sem acento (ENTREGUE — 2026-12-21)
+
+**Em uma frase:** a conta a pagar ou a receber aceita pagamento em parte, com juros, multa e desconto, e o painel mostra o que entrou de fato em cada mês;
+no Compras, o filtro **Falta receber**; na Frota, veículo e período no Checklist e em Multas e a planilha de um veículo; no Almoxarifado, *"oculos"* acha
+*"Óculos"*. *(Financeiro, Compras e Frota ficam fora do Almoxarifado; estão aqui porque este guia também registra o núcleo.)*
+
+| Antes | Agora |
+|---|---|
+| A conta era paga inteira ou não era | O valor do **Pagar** pode ser menor: a conta fica *parcial*, com *falta R$ …* na lista |
+| Sem juros, multa nem desconto | *Juros ou multa* e *Desconto*, com o *Total pago* na janela |
+| *Desfazer baixa* apagava tudo | Cada pagamento tem **Desfazer** na janela; o da lista desfaz o último |
+| Painel: a conta paga ia toda para o mês da baixa | Cada pagamento conta no mês dele, pelo valor pago de fato |
+| *"oculos"* não achava *"Óculos"* | Acha, nas buscas do Almoxarifado |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. **Financeiro → Contas a Pagar → Nova Conta a Pagar**: *OBRA*, valor *1.000*, vencimento **ontem**. **Pagar**: o campo **Valor do pagamento** vem com
+   *1.000,00*; troque por *400*, **Juros ou multa** *10*. **Confira:** *"Total pago: R$ 410,00"* na janela; ao gravar, *"Pagamento lançado. Falta pagar
+   R$ 600,00."*; na lista, selo *vencido* e *falta R$ 600,00* embaixo do valor, com **Pagar** e **Desfazer baixa**.
+2. **Pagar** de novo: a janela mostra *"Falta pagar: R$ 600,00"* e o pagamento de 400 na tabela. Digite *700*: *"O valor passa do que falta pagar:
+   R$ 600,00."*. Volte para *600,00*, **Desconto** *5* → **Pagar**. **Confira:** *"Conta marcada como paga."*, com a data de hoje.
+3. **Painel**, mês atual: **Despesas** soma *R$ 1.005,00* (410 + 595).
+4. **Desfazer baixa** na lista: *"Desfazer o último pagamento de "OBRA"? Os outros continuam lançados."* → a conta volta a *vencido* com *falta R$ 600,00*;
+   o painel perde os 595.
+5. No lápis: valor e vencimento travados, com *"Esta conta já tem pagamento lançado. …"*; **Excluir**: *"Esta conta já tem pagamento lançado. Desfaça os
+   pagamentos antes de excluir."*. Na janela **Pagar**, **Desfazer** no de 400 → *"Pagamento desfeito."*; agora **Excluir** funciona.
+6. **Relatórios → Contas a pagar**, situação *Todas*: o cartão *Total pago (com juros e desconto)*; **Exportar Excel**: colunas *Pago*, *Juros/multa*,
+   *Desconto*, *Total pago*, *Falta*.
+7. Repita 1 e 2 em **Contas a Receber** (frases com *recebimento* e *receber*).
+8. **Compras → Pedidos**: marque **Falta receber** — saem os recebidos inteiros, os cancelados e os rejeitados; com **Só atrasados** junto, ficam os atrasados
+   que ainda falta receber. **Exportar Excel**: *Itens*, *Itens completos* e *Recebido* no fim.
+9. **Frota → Multas**: placa + **De**/**Até**; **Até** antes do **De** mostra o aviso. **Frota → Relatórios → Planilha de** → placa → **Exportar planilha**: só
+   aquele veículo nas abas de lançamento (roteiro completo em `docs/frotas/README.md`, Etapa 378).
+10. **Almoxarifado → Materiais**: busque *oculos* — aparecem os gravados como *"Óculos…"* e *"ÓCULOS…"*. **Movimentações → Filtrar por material** *acao* → os de
+    *"AÇÃO"*. Limite: no seletor de material da **Nova requisição**, *valvula* ainda não sugere *"VÁLVULA"* (**B1890**).
+
+**O que a etapa não cobre:** a baixa não lança no fluxo de caixa (**B1834**); pagamento só de multa; anexo do comprovante; os filtros feitos na tela ainda
+contam o acento — limitação **D (378)**. Nenhum clique foi dado (**F (378)**).
 
 ## Etapa 377 — Filtros nas listas, editar o rascunho, as duas prateleiras na Fila, manutenções da ferramenta e EPI devolvido em parte (ENTREGUE — 2026-12-21)
 
