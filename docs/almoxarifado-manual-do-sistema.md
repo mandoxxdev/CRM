@@ -40,7 +40,7 @@ explicada logo abaixo dela.
 21c. [Notificações por e-mail](#21c-notificações-por-e-mail)
 21c-bis. [A central de Alertas](#21c-bis-a-central-de-alertas)
 21d. [Relatórios e indicadores](#21d-relatórios-e-indicadores)
-21e. [Financeiro: contas a pagar e a receber](#21e-financeiro-contas-a-pagar-e-a-receber)
+21e. [Financeiro: contas, fluxo de caixa, bancos e relatórios](#21e-financeiro-contas-fluxo-de-caixa-bancos-e-relatórios)
 22. [Como o sistema calcula](#22-como-o-sistema-calcula)
 23. [Cuidados na operação](#23-cuidados-na-operação)
 24. [Onde pedir ajuda e o que este documento não cobre](#24-onde-pedir-ajuda-e-o-que-este-documento-não-cobre)
@@ -4678,8 +4678,8 @@ Casar por **qualquer** uma é o que faz a regra valer no caminho real: um docume
 | Mesma nota, **fornecedor não identificado** nos dois (sem cadastro, sem CNPJ e sem nome) | Tratar "sem fornecedor" como um fornecedor único juntaria documentos de origens diferentes |
 | Mesma nota de um recebimento cujas **entradas foram todas estornadas** (e que não tem item ainda esperando entrar) | É o "lancei errado, estornei, relanço": o documento estornado deixa de ser dono da nota. Com **qualquer** entrada ainda valendo — ou um item ainda por processar —, a recusa continua |
 
-**Relançar deixa duas contas a pagar.** O estorno não cancela a conta a pagar gerada pelo primeiro lançamento; o
-relançamento gera outra. Quem relança uma nota precisa avisar o Financeiro para excluir a primeira (seção 21e).
+**Relançar deixa as contas a pagar em dobro.** O estorno não cancela a conta (ou as parcelas) gerada pelo primeiro lançamento; o
+relançamento gera outra. Quem relança uma nota precisa avisar o Financeiro para excluir as do primeiro (seção 21e).
 
 **Uma consequência que parece erro e não é:** se você **alterar o fornecedor** de um recebimento (ao preencher os dados fiscais) para o mesmo fornecedor de outro documento que já tem aquela nota, a partir dali ele passa a receber a recusa citando o outro documento. É o comportamento correto — os dois passaram a ser a mesma nota do mesmo fornecedor.
 
@@ -5073,7 +5073,7 @@ Ao processar a nota, além de somar a quantidade ao saldo do material, o sistema
 - **cria o lote** quando o campo Lote foi preenchido, herdando da nota o fornecedor, a corrida, a data de fabricação, a validade e o número da nota fiscal; num lote que já existe, a validade dele é mantida (ou preenchida, se ele não tinha), com aviso — 4.3d;
 - **cria os números de série** informados, cada um vinculado ao lote e à localização de entrada;
 - **alimenta o custo médio** do material com o valor unitário do item da nota (fórmula em 21.2) — quando a nota traz valor. Nota sem valor (conserto, amostra, brinde, material de cliente) entra normalmente e **não mexe no custo**;
-- **gera a conta a pagar** com a descrição "NF ⟨número⟩/⟨série⟩ — ⟨número do recebimento⟩";
+- **gera a conta a pagar** com a descrição "NF ⟨número⟩/⟨série⟩ — ⟨número do recebimento⟩", uma por parcela da condição de pagamento do pedido; quando a condição não diz o prazo, um aviso pede para conferir o vencimento (seção 21e);
 - **grava tudo no livro de movimentações**, com o número do recebimento como documento vinculado.
 
 **Material que exige certificado do fornecedor** entra normalmente no estoque, mas com o **lote bloqueado** até o certificado ser anexado — a regra completa está em 4.6. Mesma lógica de todo o módulo: o que está no galpão é registrado; o que se pode fazer com ele é que é controlado.
@@ -9637,13 +9637,27 @@ Como o sistema decide:
 - Materiais de clientes ficam fora. Sem item conferido, ou sem inspeção, o índice correspondente
   fica vazio (*—*), não 0.
 
-## 21e. Financeiro: contas a pagar e a receber
+## 21e. Financeiro: contas, fluxo de caixa, bancos e relatórios
 
 Abre para quem tem o módulo **Financeiro**. O menu tem o **painel** e as listas **Contas a Pagar** e **Contas a Receber**, que funcionam do mesmo
 jeito: uma fala de fornecedor e pagamento, a outra de cliente e recebimento.
 
-**De onde vem a conta.** A nota fiscal processada no Recebimento gera a conta a pagar sozinha, com o vencimento na data de entrada da nota. As outras
-se criam em **Nova Conta a Pagar** ou **Nova Conta a Receber**.
+**De onde vem a conta.** A nota fiscal processada no Recebimento gera a conta a pagar sozinha. As outras se criam em **Nova Conta a Pagar** ou **Nova
+Conta a Receber**.
+
+**O vencimento da conta da nota** vem da condição de pagamento do pedido de compra, contada da **emissão** da nota. Com mais de uma parcela, é uma conta
+para cada, com *(1/3)*, *(2/3)* na descrição; os centavos que sobram vão na última.
+
+| Condição no pedido | O que acontece |
+|---|---|
+| *28 DDL*, *45 D.D.L.*, *30 dias* | Uma conta, tantos dias depois da emissão |
+| *28/56 DDL*, *30/60/90*, *30, 60 e 90 dias* | Uma conta por parcela |
+| *À vista* | Uma conta, no dia da entrada da nota |
+| *Boleto*, *PIX*, *30*, *10/12*, *3x*, *30 dias da entrega*, texto com desconto ou entrada; pedido sem condição; nota sem pedido | Uma conta no dia da entrada, com *Conferir o vencimento* na observação e um aviso na tela de quem processou a nota |
+
+O aviso: *"Confira o vencimento da conta a pagar: ficou em 04/08/2026, o dia da entrada, porque o pedido de compra está sem condição de pagamento.
+Acerte em Financeiro → Contas a Pagar."* Contas lançadas antes de 21/12/2026 ficaram com a data de entrada. Mudar a condição do pedido depois não muda
+as contas já lançadas.
 
 **O formulário.** Descrição, valor e vencimento são obrigatórios. Fornecedor (ou cliente) e categoria são texto: o campo sugere os nomes cadastrados e
 os já usados, mas aceita qualquer um e não cria cadastro. O valor se digita como *1.500,00*, *1500,5* ou *1.500* (mil e quinhentos). As recusas:
@@ -9678,7 +9692,22 @@ gráfico *Receitas vs Despesas*, a receita inclui também as contas a receber em
 **Quem fez o quê.** Criar, alterar, dar baixa, desfazer e excluir uma conta ficam registrados na aba **Logs** da administração (tipo *Alteração*, módulo
 *Financeiro*), com quem, quando e os valores de antes e depois.
 
-A baixa não lança no fluxo de caixa nem muda o saldo dos bancos.
+**Fluxo de Caixa.** É lançado à mão: **Novo Lançamento** pede data, descrição, tipo (*Entrada* ou *Saída*) e valor; categoria e observações são
+opcionais. O valor é sempre positivo — o tipo diz se soma ou desconta. A data pode ser futura. Os cartões **Entradas**, **Saídas** e **Saldo** somam os
+lançamentos do período escolhido. **A baixa de uma conta não lança aqui** nem muda o saldo dos bancos.
+
+**Bancos** (no menu, **Conciliação Bancária**). **Nova Conta Bancária** pede nome e saldo; banco, agência, número da conta e tipo são opcionais. O saldo é
+digitado e pode ser negativo (*-1.500,00*). O cartão **Saldo Bancário** do painel soma todos.
+
+Criar, alterar e excluir lançamento ou conta bancária também ficam na aba **Logs**, e quem abriu antes da mudança de outra pessoa é recusado ao salvar.
+
+**Relatórios.** Contas a pagar ou a receber, agrupadas por **fornecedor** (ou cliente), **vencimento** (*Vencidas*, *até 7 dias*, *8 a 30*, *31 a 60*,
+*depois de 60*) ou **categoria**. A situação abre em *Em aberto*; o período é pelo vencimento, e com ele a conta sem vencimento fica de fora. As
+canceladas só aparecem quando escolhidas. Clique num grupo para ver as contas. O mesmo fornecedor escrito de dois jeitos aparece em dois grupos
+(maiúscula e minúscula não fazem diferença).
+
+**Planilhas.** **Exportar Excel** existe nas quatro listas e em Relatórios (abas *Resumo* e *Contas*); no painel, **Exportar Relatório** leva o mês
+escolhido, os meses do ano e as despesas por categoria.
 
 ## 22. Como o sistema calcula
 
@@ -9881,7 +9910,7 @@ O sistema guarda o instante de cada registro no horário universal (três horas 
 - **Os dias em espera** das Inspeções pendentes (*"hoje"*, *"há N dias"*) contam da hora real do recebimento, em blocos de 24 horas: *"há 1
   dia"* a partir de 24 h, *"hoje"* antes — o recebimento de ontem às 10h, visto hoje às 9h, ainda mostra *"hoje"*.
 - **As datas sem hora do Almoxarifado** — o vencimento do empréstimo e a validade da calibração das ferramentas (seção 21), a validade do
-  lote (seção 4), o prazo da remessa a terceiro (seção 17) e o vencimento padrão da conta a pagar gerada pelo recebimento — comparam com o
+  lote (seção 4), o prazo da remessa a terceiro (seção 17) e o vencimento da conta a pagar gerada pelo recebimento — comparam com o
   *hoje* de Brasília: o que vence hoje só fica vencido no dia seguinte. As chaves dos avisos mensais e semanais (21c-bis) usam o mês e a
   semana de Brasília.
 - **Fora do Almoxarifado, Frotas e o Financeiro** também contam o dia de Brasília: em **Frotas**, os alertas de documento (vencimento até

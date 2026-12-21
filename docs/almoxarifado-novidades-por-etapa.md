@@ -11,8 +11,12 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-21):** **Etapa 372 (Financeiro) fechada** — criar, editar e dar baixa nas contas a pagar e a receber
-> (**B1825** a **B1831**; a **B1829** muda números do painel). **Próxima do Financeiro:** criar e editar fluxo de caixa e bancos (plano da 372).
+> **Onde o desenvolvimento está (2026-12-21):** **Etapa 373 (Financeiro) fechada** — a conta da nota vence pela condição de pagamento do pedido, uma
+> por parcela; fluxo de caixa e bancos se criam e se editam; Relatórios com planilha (**B1832** a **B1837**; a **B1832** e a **B1834** pedem
+> resposta). **Próxima do Financeiro:** a baixa lançar no fluxo de caixa, se for o caso, ou a baixa parcial (plano da 373).
+>
+> *(Antes, no mesmo dia:)* **Etapa 372 (Financeiro) fechada** — criar, editar e dar baixa nas contas a pagar e a receber
+> (**B1825** a **B1831**; a **B1829** muda números do painel).
 >
 > *(Antes, no mesmo dia:)* **segurança e pacotes** (núcleo do sistema, não é etapa do almoxarifado) — login, troca de
 > senha, nomes de arquivo, arquivos da industrialização, cabeçalhos e pacotes atualizados (**B1818** a **B1824**; seção "Segurança e pacotes" e a 2ª parte dela).
@@ -5211,7 +5215,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16621,8 +16625,8 @@ liga ao cadastro nem cria um: cadastro de fornecedor é do Compras. O Financeiro
 **Consequência:** renomear um fornecedor não muda as contas já lançadas. **Reversível** (`cff82763`).
 
 **B1827 (NOVA, da Etapa 372) — a conta gerada por nota fiscal.** Valor e fornecedor vêm da nota e não mudam no Financeiro; descrição, vencimento,
-categoria e observações mudam, e a baixa é igual. A nota lança a conta com o vencimento na data de entrada da nota: o vencimento de verdade se
-acerta aqui. **Descartado:** travar a conta inteira; liberar o valor (a conta deixaria de bater com a nota). Ela pode ser **excluída** — é o caminho
+categoria e observações mudam, e a baixa é igual. A nota lançava a conta com o vencimento na data de entrada, e o de verdade se acertava aqui
+*(mudou na Etapa 373: vem da condição de pagamento do pedido, **B1832**; só a não reconhecida se acerta aqui)*. **Descartado:** travar a conta inteira; liberar o valor (a conta deixaria de bater com a nota). Ela pode ser **excluída** — é o caminho
 quando a nota é estornada e lançada de novo. **Reversível** (`cff82763`).
 
 **B1828 (NOVA, da Etapa 372) — a baixa é do valor todo.** Sem baixa parcial por enquanto: a pergunta da tela é só a data, de hoje para trás.
@@ -16642,6 +16646,35 @@ do mesmo jeito. **Descartado:** um histórico novo dentro da conta. **Reversíve
 **B1831 (NOVA, da Etapa 372) — digitar o valor e duas abas abertas.** O valor é livre no formato brasileiro (*1.500* é mil e quinhentos; *1500,5* é
 1.500,50) e aparece formatado ao sair do campo. **Descartado:** a digitação em centavos de outras telas (colar *1.500* viraria 15,00). Quem abriu a
 conta antes de outra pessoa mudá-la é recusado ao salvar ou dar baixa, em vez de gravar por cima. **Reversível** (`cff82763`, `55f21c92`).
+
+**B1832 (NOVA, da Etapa 373; do Financeiro) — os dias da condição contam da emissão da nota.** *28 DDL* numa nota emitida em 01/12 e recebida em
+05/12 vence em 29/12. *À vista* vence no dia da entrada. **Pede sua resposta:** algum fornecedor conta da entrega? **Opções:** (a) emissão, como
+está; (b) entrada da nota. **Descartado:** contar do dia em que a nota foi processada (dois dias de atraso no lançamento mudariam o vencimento). Nota
+com emissão depois da entrada tem uma data errada: não calcula e pede para conferir. **Reversível** (`0a935f7b`).
+
+**B1833 (NOVA, da Etapa 373) — só vira data o que está claro.** *30 dias*, *28 DDL*, *28/56 DDL*, *30/60/90*, *à vista* e formas próximas. *30* sozinho,
+*10/12*, *Boleto*, *PIX*, *3x*, *30 dias da entrega* e qualquer texto com desconto ou entrada **não** viram: fica uma conta no dia da entrada, com
+*Conferir o vencimento* na observação e o aviso na tela. Nota sem pedido, idem. Cada parcela é uma conta; a sobra dos centavos vai na última.
+**Descartado:** adivinhar (um vencimento errado com cara de certo é pior que o aviso); parar a nota até alguém corrigir o pedido (o material já
+chegou). **Consequência:** nota sem pedido passa a avisar sempre. As contas antigas não mudam. **Reversível** (`0a935f7b`, `1e9b00f5`).
+
+**B1834 (NOVA, da Etapa 373) — a baixa de uma conta não lança no fluxo de caixa. Pede sua resposta.** O fluxo de caixa é digitado à parte: pagar uma
+conta não cria a saída nem muda o saldo do banco. **Opções:** (a) manter; (b) a baixa cria o lançamento sozinha (e **Desfazer baixa** o apaga), com a
+escolha do banco na janela **Pagar**. **Por que não fiz a (b) já:** quem lança à mão passaria a ter tudo em dobro, e a conta não diz de que banco saiu.
+**Reversível** (`f26f8a3f`).
+
+**B1835 (NOVA, da Etapa 373) — fluxo de caixa e bancos.** O valor do lançamento é sempre positivo; quem diz o sinal é o tipo. A data pode ser futura (um
+lançamento previsto entra na soma do período). O saldo do banco é digitado, aceita negativo e não se calcula pelos lançamentos. Excluir não tem trava,
+mas fica em **Logs** com o que havia. **Descartado:** recusar data futura; travar a exclusão. **Reversível** (`f26f8a3f`, `fc8f3376`).
+
+**B1836 (NOVA, da Etapa 373) — o relatório de contas.** O período é pelo **vencimento**, também para as pagas; com período, a conta sem vencimento fica de
+fora. As canceladas só aparecem quando escolhidas, para o total não somar o que ninguém deve. Fornecedor, cliente e categoria se agrupam pelo nome
+escrito: *Aço SA* e *AÇO SA* juntam, *Aço S/A* não. **Descartado:** um segundo período, pela data do pagamento (dois períodos na mesma tela confundem;
+o painel já soma pelo mês da baixa). **Reversível** (`f26f8a3f`).
+
+**B1837 (NOVA, da Etapa 373) — as planilhas novas levam número, não texto.** Relatório, painel e fluxo de caixa saem com o valor em número, para a planilha
+somar. As de Contas a Pagar, Contas a Receber e Bancos continuam com *R$ 1.500,00* em texto, para não mudar um arquivo que alguém já use.
+**Reversível** (`fc8f3376`).
 
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
@@ -23924,11 +23957,16 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   **Devolução de material (tela Devoluções)** está marcada (Etapa 360) — ela é de outra tela. (6) EPI que passou a ter controle de série ou lote
   depois da entrega não se devolve (*"EPI ⟨código⟩ com controle de série/lote não é suportado nesta etapa"*). (7) Nenhum clique foi dado
   (**F (362)**).
+- **(373) O segundo grupo do Financeiro, o que ficou de fora.** (1) A baixa não lança no fluxo de caixa nem no saldo do banco (**B1834**). (2) Os
+  vencimentos escritos na própria nota não são lidos: vale a condição do pedido. (3) Estornar a nota continua sem cancelar as contas; com parcelas, são
+  várias para o Financeiro excluir. (4) Corrigir a condição do pedido depois de processar a nota não muda as contas já lançadas. (5) *Conferir o
+  vencimento* fica na observação mesmo depois de acertado, até alguém apagar. (6) O relatório não tem período pela data do pagamento (**B1836**) nem PDF.
+  (7) Nenhum clique foi dado (**F (373)**).
 - **(372) As contas do Financeiro, o que ficou de fora.** (1) Baixa parcial, juros e desconto (**B1828**). (2) A baixa não lança no fluxo de caixa
   nem muda o saldo do banco: a conta não diz de que banco saiu. (3) Criar e editar **fluxo de caixa** e **bancos**: os botões dessas duas listas
-  ainda não abrem formulário. (4) O *Período* das listas é pelo **vencimento**, e abre em *Este Mês*: a conta atrasada de meses anteriores, ou a paga
+  ainda não abrem formulário. **✅ RESOLVIDO NA ETAPA 373.** (4) O *Período* das listas é pelo **vencimento**, e abre em *Este Mês*: a conta atrasada de meses anteriores, ou a paga
   neste mês que venceu no anterior, só aparece em *Este Trimestre*, *Este Ano* ou *Todos* — e os cartões somam só o que está na lista (o painel conta
-  todas). (5) Sem conta repetida todo mês, parcelas nem anexo de comprovante. (6) Nenhum clique foi dado (**F (372)**).
+  todas). (5) Sem conta repetida todo mês, parcelas *(as da nota, desde a Etapa 373)* nem anexo de comprovante. (6) Nenhum clique foi dado (**F (372)**).
 - **(371) O número com saldo sem lote e a Fila com dois itens, o que ficou de fora.** (1) O número **próprio** do item no automático (sem
   prateleira de separação) com saldo sem lote e a padrão bloqueada ainda pode prometer o que a entrega recusa: na Fila, um item de *X-01*
   bloqueada e outro no automático mostram 0 e 1 e a entrega não aceita nada (o detalhe, que pré-preenche a janela, já mostra 0 e 0) — igual
@@ -26057,6 +26095,11 @@ ainda íntegra; 403 para Produção, Compras e Gestor) e pelas telas (a coluna *
 literal, a troca da devolvida sem *(vencida)*, a linha do PDF e a altura da entrega com ela). Sabotagens: 8 do servidor e 7 das telas, todas
 vermelhas no cenário certo. Suítes medidas: servidor **774/777** arquivos (o rótulo da auditoria, corrigido em `1918b3eb`, e os 2 de Propostas que já
 falhavam), almoxarifado **44/0**, tela **322 suítes / 4011 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 362 no guia.
+
+**(373) Nenhum clique foi dado.** As regras foram provadas pela rota (28 cenários) e por testes de tela (20, e 1 no Recebimento); o servidor de verdade foi
+aberto em pasta vazia e as telas de Relatórios, Fluxo de Caixa e Conta Bancária, fotografadas (Relatórios também em tamanho de celular). 14 sabotagens,
+todas vermelhas no cenário certo. **Não foi visto:** a planilha aberta no Excel e o aviso do vencimento numa nota de verdade. Vale 7 minutos: o
+roteiro da Etapa 373 no guia.
 
 **(372) Nenhum clique foi dado.** As regras foram provadas pela rota (31 cenários, com o portão real do módulo) e por testes de tela (31); o servidor de
 verdade foi aberto em pasta vazia e recebeu criar, pagar duas vezes ao mesmo tempo, painel e exclusão. 13 sabotagens, todas vermelhas no cenário
@@ -51476,6 +51519,52 @@ Revisor fresco, 180 cenários antes e depois: o item sozinho que prometia mais q
 (itens de 2; e o irmão no automático que deixava de ser conferido no detalhe — uma regressão desta etapa), corrigidos e travados (RN-371.07 e
 .08) antes do fechamento; e dois registrados (**D (371)** 2 e 3).
 
+## Etapa 373 — Financeiro: vencimento da nota, fluxo de caixa, bancos e relatórios (2026-12-21)
+
+*(Fora do Almoxarifado — Financeiro; o vencimento muda o aviso ao processar a nota.)* A conta que nascia da nota vencia no dia da entrada, e no dia
+seguinte já aparecia vencida. Fluxo de caixa e bancos tinham botões que não abriam nada, e Relatórios dizia "em desenvolvimento".
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Conta da nota com o vencimento no dia da entrada | Pela condição de pagamento do pedido, contada da emissão (**B1832**) |
+| *30/60/90* virava uma conta só | Três contas, *(1/3)*, *(2/3)* e *(3/3)*, com os centavos certos |
+| Processamento que caía no meio e era repetido podia criar a conta em dobro | Repetir encontra as mesmas contas |
+| *Novo Registro*, *Novo Banco* e o lápis dessas listas não abriam nada | **Novo Lançamento**, **Nova Conta Bancária** e **Editar** abrem o formulário |
+| Relatórios e *Exportar Relatório* do painel "em desenvolvimento" | Contas por fornecedor/cliente, vencimento ou categoria, com total e planilha |
+| *Exportar Excel* do fluxo de caixa saía vazio | Leva os lançamentos da lista |
+
+### As regras, com o cenário exato
+
+1. **Nota com condição clara.** Pedido com *30/60/90*, nota de R$ 100,00 emitida em 01/08. **Processar Nota**: *"Nota processada — estoque atualizado e 3
+   contas a pagar geradas!"*. No Financeiro: R$ 33,33 em 31/08, R$ 33,33 em 30/09 e R$ 33,34 em 30/10. No recebimento: *"3 contas a pagar geradas, uma
+   por parcela. Verifique em Contas a Pagar."*
+2. **Condição que não dá o prazo** (*Boleto*): uma conta no dia da entrada, *Conferir o vencimento* na observação, e o aviso que não some sozinho:
+   *"Confira o vencimento da conta a pagar: ficou em 04/08/2026, o dia da entrada, porque a condição de pagamento do pedido ("Boleto") não diz o prazo de
+   forma clara. Acerte em Financeiro → Contas a Pagar."*. Os outros motivos: *"o pedido de compra está sem condição de pagamento"*, *"a nota não está
+   ligada a um pedido de compra"* e *"a data de emissão da nota não serve para contar o prazo"*.
+3. **Todas as parcelas são contas de nota:** valor e fornecedor travados em cada uma.
+4. **Novo Lançamento → Salvar** sem preencher: *"Informe a descrição do lançamento."*, *"Escolha o tipo: entrada ou saída."*, *"Informe um valor maior que
+   zero."*. Completo: *"Lançamento criado."*. Data anterior ao período da lista: *"A data é anterior ao período escolhido. Para ver o lançamento na lista,
+   mude o período para "Todos"."*
+5. **Nova Conta Bancária**, no menu **Conciliação Bancária**: *"Informe o nome da conta bancária."*, *"Informe o saldo (0,00 se a conta estiver zerada)."*.
+   Saldo *-1.500,00* vale. *"Conta bancária criada."*
+6. **Duas abas:** *"Este lançamento foi alterado enquanto estava aberto aqui. Atualize a lista e tente de novo."* (na conta bancária: *"Esta conta bancária
+   foi alterada enquanto estava aberta aqui. …"*).
+7. **Relatórios.** Escolha contas a pagar ou a receber, o agrupamento, a situação e o vencimento de/até; clique no grupo para ver as contas. Sem nada:
+   *"Nenhuma conta com estes filtros."*; datas trocadas: *"A data inicial não pode ser depois da final."*. **Exportar Excel**: *"Relatório exportado."*,
+   com as abas *Resumo* e *Contas*.
+8. **Painel → Exportar Relatório**: a planilha do mês escolhido. **Fluxo de Caixa → Exportar Excel** sem lançamento: *"Não há lançamentos para exportar no
+   período escolhido."*
+
+### O que esta etapa NÃO cobre
+
+A baixa lançar no fluxo de caixa ou no saldo do banco; ler os vencimentos da própria nota; estornar a nota cancelar as contas; baixa parcial —
+**D (373)**. Nenhum clique foi dado — **F (373)**.
+
+Commits: `0a935f7b` (vencimento), `f26f8a3f` (servidor), `fc8f3376` (telas), `1e9b00f5` (revisão) e o fechamento. Specs: `specs/modulo-financeiro/02`, `04` e `05`.
+
 ## Etapa 372 — Financeiro: criar, editar e dar baixa nas contas (2026-12-21)
 
 *(Fora do Almoxarifado — Financeiro.)* A conta a pagar só nascia pela nota fiscal, a conta a receber não nascia por lugar nenhum, e não havia como
@@ -51578,6 +51667,10 @@ Commits: `a5b03efc` a `ed7f882d` (6 commits).
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 373 entregue (2026-12-21, Financeiro):** a conta da nota pela condição de pagamento do pedido, com parcelas; criar e editar fluxo de caixa e
+  bancos; relatórios e planilhas. Commits `0a935f7b`, `f26f8a3f`, `fc8f3376`, `1e9b00f5` e o fechamento. **O que é seu:** responder a **B1832** (os dias contam da
+  emissão ou da entrada?) e a **B1834** (a baixa lança no fluxo de caixa?); as **B1833**, **B1835** a **B1837** são reversíveis; a limitação **(373)** em
+  D e a verificação **(373)** em F. No deploy, a coluna `contas_pagar.recebimento_id` é criada sozinha. **Próxima do Financeiro:** plano da 373.
 - **Etapa 372 entregue (2026-12-21, Financeiro):** contas a pagar e a receber com criar, editar, **Pagar/Receber** e **Desfazer baixa**. Commits
   `24260a72`, `cff82763`, `55f21c92` e o fechamento. **O que é seu:** a **B1825** a **B1831** (reversíveis; a **B1829** pede resposta: a receita do
   gráfico soma as vencidas não recebidas?); a limitação **(372)** em D e a verificação **(372)** em F. Sem consulta antes do deploy. **Próxima do
