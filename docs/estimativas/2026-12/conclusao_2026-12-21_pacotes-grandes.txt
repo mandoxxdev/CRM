@@ -1,0 +1,10 @@
+*Concluído — atualização dos programas de terceiros, 2ª parte*
+_21/12/2026_
+
+1. Versão do Node na publicação e gerador de PDF — estimado 1h · realizado 30min
+2. Leitor de planilhas — estimado 45min · realizado 30min
+3. Onde as informações ficam guardadas, e o compactador de arquivos — estimado 45min · realizado 30min
+4. Navegação entre as telas — estimado 1h · realizado 30min
+
+*Total: estimado 3h30 · realizado 2h*
+_Os PDFs de pedido e de OS e a cópia de segurança foram conferidos na versão que vai ser publicada e saem iguais aos de antes._
