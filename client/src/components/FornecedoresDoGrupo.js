@@ -102,7 +102,7 @@ const FornecedoresDoGrupo = () => {
     setEditTelefone(mascararTelefoneCompleto(f.telefone));
     setEditEndereco(f.endereco || '');
     setEditFotoFile(null);
-    setEditPreviewUrl(f.foto ? getFotoUrlFornecedor(f.foto) : null);
+    setEditPreviewUrl(getFotoUrlFornecedor(f.foto_src));
     setEditCnpjSaiu(false);
     setEditEmailDigitando(false);
     setEditingFornecedor(f);
@@ -476,9 +476,9 @@ const FornecedoresDoGrupo = () => {
               >
                 <div className="familia-card-header">
                   <div className="familia-card-foto-wrap">
-                    {f.foto ? (
+                    {f.foto_src ? (
                       <img
-                        src={getFotoUrlFornecedor(f.foto)}
+                        src={getFotoUrlFornecedor(f.foto_src)}
                         alt=""
                         className="familia-card-foto-img"
                       />

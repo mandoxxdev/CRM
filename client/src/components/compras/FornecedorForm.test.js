@@ -602,7 +602,7 @@ describe('Etapa 192 — G6 a regra de maiusculas no CSS e no modal do grupo', ()
  * as recusas antes de enviar, o envio DEPOIS de gravar e ANTES de sair da tela, e a chave `foto` so para tirar.
  */
 describe('FornecedorForm — (m) Etapa 263: a foto do fornecedor', () => {
-  const FORNECEDOR_COM_FOTO = { ...FORNECEDOR_7, foto: 'fornecedor_7_123.png' };
+  const FORNECEDOR_COM_FOTO = { ...FORNECEDOR_7, foto: 'fornecedor_7_123.png', foto_src: '/api/uploads/fornecedores/fornecedor_7_123.png?exp=1&sig=a' };
   const comFoto = (url) => (url === '/compras/fornecedores/7'
     ? Promise.resolve({ data: { ...FORNECEDOR_COM_FOTO } }) : respostaPadrao(url));
   const previa = () => container.querySelector('[data-testid="fornecedor-foto-previa"]');
@@ -630,7 +630,7 @@ describe('FornecedorForm — (m) Etapa 263: a foto do fornecedor', () => {
     api.get.mockImplementation(comFoto);
     await renderEm('/compras/fornecedores/editar/7');
     expect(previa()).not.toBeNull();
-    expect(previa().getAttribute('src')).toBe('/api/uploads/fornecedores/fornecedor_7_123.png');
+    expect(previa().getAttribute('src')).toBe('/api/uploads/fornecedores/fornecedor_7_123.png?exp=1&sig=a');
     expect(textoDaSecaoFoto()).toContain('Trocar foto');
     const arquivo = png();
     await escolherArquivo(arquivo);
@@ -671,12 +671,12 @@ describe('FornecedorForm — (m) Etapa 263: a foto do fornecedor', () => {
     await renderEm('/compras/fornecedores/editar/7');
     await escolherArquivo(new File(['%PDF'], 'nota.pdf', { type: 'application/pdf' }));
     expect(campo('foto-erro').textContent).toBe('Formato de imagem não suportado');
-    expect(previa().getAttribute('src')).toBe('/api/uploads/fornecedores/fornecedor_7_123.png');
+    expect(previa().getAttribute('src')).toBe('/api/uploads/fornecedores/fornecedor_7_123.png?exp=1&sig=a');
     const grande = png();
     Object.defineProperty(grande, 'size', { value: 10 * 1024 * 1024 + 1 });
     await escolherArquivo(grande);
     expect(campo('foto-erro').textContent).toBe('Arquivo grande demais (máximo 10 MB)');
-    expect(previa().getAttribute('src')).toBe('/api/uploads/fornecedores/fornecedor_7_123.png');
+    expect(previa().getAttribute('src')).toBe('/api/uploads/fornecedores/fornecedor_7_123.png?exp=1&sig=a');
     await submeter();
     expect(api.put).toHaveBeenCalledTimes(1);
     expect(uploadFotoFornecedor).not.toHaveBeenCalled();

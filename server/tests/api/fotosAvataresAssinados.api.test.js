@@ -186,7 +186,9 @@ test('fiacao: assinadoresCrm criado com o segredo do JWT', () => {
   assert.match(fonteIndex, /const JWT_SECRET = resolveJwtSecret\(PERSISTENT_DATA_DIR\);[\s\S]{0,400}const assinadoresCrm = criarAssinadoresCrm\(JWT_SECRET\);/);
 });
 
-for (const [pasta, dir, ass1] of [['proposta-fotos', 'uploadsPropostaFotosDir', 'fotoProposta'], ['avatares', 'uploadsAvataresDir', 'avatares']]) {
+for (const [pasta, dir, ass1] of [['proposta-fotos', 'uploadsPropostaFotosDir', 'fotoProposta'], ['avatares', 'uploadsAvataresDir', 'avatares'],
+  ['fornecedores', 'uploadsFornecedoresDir', 'fornecedores'], ['grupos-compras', 'uploadsGruposComprasDir', 'gruposCompras'],
+  ['materiais-escritorio', 'uploadsMateriaisEscritorioDir', 'materiaisEscritorio']]) {
   test(`fiacao: /api/uploads/${pasta} = middleware do assinador -> static seguro -> 404 final`, () => {
     const usos = [...fonteIndex.matchAll(new RegExp(`app\\.use\\('/api/uploads/${pasta}',[^\\n]*`, 'g'))].map((m) => m.index);
     assert.strictEqual(usos.length, 2, `esperava 2 app.use para ${pasta}, achei ${usos.length}`);
@@ -257,12 +259,15 @@ test('fiacao: GET/POST /fotos, /duplicar e /restaurar devolvem url assinada', ()
 
 test('fiacao: nenhuma URL crua de avatar/foto da proposta montada pelo nome no servidor', () => {
   const fontes = [['index.js', fonteIndex],
-    ['templates/propostaPremiumV2.js', fs.readFileSync(path.join(SERVER, 'templates', 'propostaPremiumV2.js'), 'utf8')]];
-  const cru = /\/api\/uploads\/(avatares|proposta-fotos)\/\$\{|\/api\/uploads\/(avatares|proposta-fotos)\/'\s*\+/;
+    ['templates/propostaPremiumV2.js', fs.readFileSync(path.join(SERVER, 'templates', 'propostaPremiumV2.js'), 'utf8')],
+    ['routes/compras.js', fs.readFileSync(path.join(SERVER, 'routes', 'compras.js'), 'utf8')]];
+  const PASTAS_ASSINADAS = '(avatares|proposta-fotos|fornecedores|grupos-compras|materiais-escritorio)';
+  const cru = new RegExp(`/api/uploads/${PASTAS_ASSINADAS}/\\$\\{|/api/uploads/${PASTAS_ASSINADAS}/'(\\s*\\+|\\s*\\|\\|)`);
   const achados = fontes.filter(([, s]) => cru.test(s)).map(([f]) => f);
   assert.deepStrictEqual(achados, []);
   // controle do detector: o texto antigo seria acusado.
   assert.ok(cru.test("url: `/api/uploads/avatares/${filename}`"));
+  assert.ok(cru.test("url: '/api/uploads/fornecedores/' + filename"));
 });
 
 (async () => {

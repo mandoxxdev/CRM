@@ -150,7 +150,7 @@ const FornecedorFicha = ({
     let vivo = true;
     setCarregando(true);
     api.get(`/compras/fornecedores/${fornecedorId}`)
-      .then((r) => { if (vivo) { setForm(formDoServidor(r.data || {})); setFotoGravada(r.data?.foto || null); } })
+      .then((r) => { if (vivo) { setForm(formDoServidor(r.data || {})); setFotoGravada(r.data?.foto_src || null); } })
       .catch((e) => {
         if (vivo) setErro(e?.response?.data?.error || 'Não foi possível carregar o fornecedor');
       })

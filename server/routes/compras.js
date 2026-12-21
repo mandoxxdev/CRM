@@ -48,7 +48,7 @@
  * @param {Function} checkModulePermission   fabrica de middleware de permissao de modulo
  * @param {object} uploads  { uploadGrupoCompras, uploadFornecedor,
  *                            uploadsGruposComprasDir, uploadsFornecedoresDir,
- *                            gerarPdfDeHtml? } — Etapa 78: `gerarPdfDeHtml(html, opcoes) -> Buffer`
+ *                            assinadores (criarAssinadoresCrm), gerarPdfDeHtml? } — Etapa 78: `gerarPdfDeHtml(html, opcoes) -> Buffer`
  *                            (o Chromium da proposta, definido no `index.js`); sem ele o
  *                            `/documento.pdf` responde 503 e o `/documento` (HTML) segue de pe.
  */
@@ -110,9 +110,12 @@ const {
   uploadFornecedor,
   uploadsGruposComprasDir,
   uploadsFornecedoresDir,
+  // O endereco assinado das fotos (services/uploadsAssinadosCrm): vai no `foto_src` de quem lista e no `url` de quem envia.
+  assinadores: { fotoSrcFornecedor, fotoSrcGrupoCompras },
   // Etapa 78 (RN-78.05): HTML -> PDF pelo Chromium do `index.js`; ausente -> 503 na rota do PDF.
   gerarPdfDeHtml,
 } = uploads;
+const grupoComFoto = (g) => ({ ...g, foto_src: fotoSrcGrupoCompras(g.foto) });
 
 // ========== ROTAS MÓDULO COMPRAS ==========
 // Fornecedores
@@ -870,7 +873,7 @@ app.get('/api/compras/grupos', authenticateToken, checkModulePermission('compras
     : 'SELECT * FROM grupos_compras WHERE ativo = 1 ORDER BY COALESCE(numero, 999) ASC, ordem ASC, nome ASC';
   db.all(sql, [], (err, rows) => {
     if (err) return res.status(500).json({ error: err.message });
-    res.json(rows || []);
+    res.json((rows || []).map(grupoComFoto));
   });
 });
 app.get('/api/compras/grupos/:id', authenticateToken, checkModulePermission('compras'), (req, res) => {
@@ -881,7 +884,7 @@ app.get('/api/compras/grupos/:id', authenticateToken, checkModulePermission('com
   db.get(sql, [id], (err, row) => {
     if (err) return res.status(500).json({ error: err.message });
     if (!row) return res.status(404).json({ error: 'Grupo não encontrado' });
-    res.json(row);
+    res.json(grupoComFoto(row));
   });
 });
 app.post('/api/compras/grupos', authenticateToken, checkModulePermission('compras'), (req, res) => {
@@ -933,7 +936,7 @@ app.post('/api/compras/grupos/:id/foto', authenticateToken, checkModulePermissio
       if (oldFoto) {
         apagarDaPasta(uploadsGruposComprasDir, oldFoto);
       }
-      res.json({ foto: filename, url: '/api/uploads/grupos-compras/' + filename });
+      res.json({ foto: filename, url: fotoSrcGrupoCompras(filename) });
     });
   });
 });
@@ -962,7 +965,7 @@ app.post('/api/compras/grupos/:id/foto-base64', authenticateToken, checkModulePe
           if (oldFoto) {
             apagarDaPasta(uploadsGruposComprasDir, oldFoto);
           }
-          res.json({ foto: filename, url: '/api/uploads/grupos-compras/' + filename });
+          res.json({ foto: filename, url: fotoSrcGrupoCompras(filename) });
         });
       });
     });
@@ -987,7 +990,7 @@ app.get('/api/compras/grupos/:grupoId/fornecedores', authenticateToken, checkMod
   db.all(`SELECT * FROM fornecedores WHERE grupo_id = ?
           ORDER BY CASE WHEN status = 'inativo' THEN 1 ELSE 0 END, razao_social`, [grupoId], (err, rows) => {
     if (err) return res.status(500).json({ error: err.message });
-    res.json(rows || []);
+    res.json((rows || []).map((f) => ({ ...f, foto_src: fotoSrcFornecedor(f.foto) })));
   });
 });
 
@@ -1060,7 +1063,7 @@ app.post('/api/compras/fornecedores/:id/foto', authenticateToken, checkModulePer
       if (oldFoto) {
         apagarDaPasta(uploadsFornecedoresDir, oldFoto);
       }
-      res.json({ foto: filename, url: '/api/uploads/fornecedores/' + filename });
+      res.json({ foto: filename, url: fotoSrcFornecedor(filename) });
     });
   });
 });
@@ -1089,7 +1092,7 @@ app.post('/api/compras/fornecedores/:id/foto-base64', authenticateToken, checkMo
           if (oldFoto) {
             apagarDaPasta(uploadsFornecedoresDir, oldFoto);
           }
-          res.json({ foto: filename, url: '/api/uploads/fornecedores/' + filename });
+          res.json({ foto: filename, url: fotoSrcFornecedor(filename) });
         });
       });
     });

@@ -177,3 +177,10 @@ describe('GruposFornecedores — RN-103.06 grupos desativados e Reativar', () =>
     expect(container.querySelector('[data-testid="tela-grupo"]')).not.toBeNull();
   });
 });
+
+test('a foto do grupo usa o endereço que o servidor devolveu (foto_src)', async () => {
+  const foto_src = '/api/uploads/grupos-compras/g.png?exp=1&sig=a';
+  api.get.mockResolvedValue({ data: [{ ...ATIVO, foto: 'g.png', foto_src }, { ...ATIVO, id: 3, nome: 'Sem', foto: 'antiga.png' }] });
+  await render();
+  expect([...container.querySelectorAll('.grupo-card-foto-img')].map((i) => i.getAttribute('src'))).toEqual([foto_src]);
+});

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FiX, FiUploadCloud, FiTrash2 } from 'react-icons/fi';
 import api from '../services/api';
+import { urlDaFotoDoGrupoCompras } from '../utils/resolveUploadAssinadoUrl';
 import './ModalGrupoForm.css';
 
 const API_BASE = '/compras/grupos';
@@ -75,7 +76,7 @@ const ModalGrupoComprasForm = ({ isOpen, onClose, onSaved, grupo, totalGrupos = 
       const n = Number(grupo.numero);
       setNumero((n >= 10 && n % 10 === 0) ? n : 10);
       setOrdem(grupo.ordem ?? 0);
-      setPreviewUrl(grupo.foto ? getFotoUrl(grupo.foto) : null);
+      setPreviewUrl(urlDaFotoDoGrupoCompras(grupo.foto_src));
       setFotoFile(null);
     } else {
       setNome('');
@@ -86,13 +87,6 @@ const ModalGrupoComprasForm = ({ isOpen, onClose, onSaved, grupo, totalGrupos = 
     }
     setError('');
   }, [grupo, isOpen]);
-
-  function getFotoUrl(foto) {
-    if (!foto) return null;
-    if (typeof foto === 'string' && foto.startsWith('data:')) return foto;
-    const base = api.defaults.baseURL || '/api';
-    return base.replace(/\/api\/?$/, '') + '/api/uploads/grupos-compras/' + foto;
-  }
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];

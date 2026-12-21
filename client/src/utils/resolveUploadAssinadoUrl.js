@@ -14,6 +14,8 @@ import api from '../services/api';
  */
 export const PREFIXO_FOTO_PROPOSTA = '/api/uploads/proposta-fotos/';
 export const PREFIXO_AVATAR = '/api/uploads/avatares/';
+export const PREFIXO_FORNECEDOR = '/api/uploads/fornecedores/';
+export const PREFIXO_GRUPO_COMPRAS = '/api/uploads/grupos-compras/';
 
 export function resolverUrlAssinada(urlDoServidor, prefixo) {
   if (!urlDoServidor) return '';
@@ -32,3 +34,6 @@ export function resolverUrlAssinada(urlDoServidor, prefixo) {
 
 export const resolveFotoPropostaUrl = (url) => resolverUrlAssinada(url, PREFIXO_FOTO_PROPOSTA);
 export const resolveAvatarUrl = (fotoSrc) => resolverUrlAssinada(fotoSrc, PREFIXO_AVATAR);
+/** Compras: o `foto_src` do fornecedor e do grupo homologado; null sem foto. */
+export const urlDaFotoDoFornecedor = (fotoSrc) => resolverUrlAssinada(fotoSrc, PREFIXO_FORNECEDOR) || null;
+export const urlDaFotoDoGrupoCompras = (fotoSrc) => resolverUrlAssinada(fotoSrc, PREFIXO_GRUPO_COMPRAS) || null;

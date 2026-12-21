@@ -178,6 +178,7 @@ const semBase64 = (html) => html.replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+/
     quebrado.use(express.json());
     const auth = (req, res, next) => { req.user = { ...COMPRADOR }; next(); };
     require('../../routes/compras')(quebrado, db, auth, () => (req, res, next) => next(), {
+      assinadores: require('../../services/uploadsAssinadosCrm').criarAssinadoresCrm('segredo-de-teste'),
       uploadGrupoCompras: multer(), uploadFornecedor: multer(), uploadsGruposComprasDir: '', uploadsFornecedoresDir: '',
       gerarPdfDeHtml: async () => { throw new Error('Target closed'); },
     });
@@ -194,6 +195,7 @@ const semBase64 = (html) => html.replace(/data:image\/[a-z]+;base64,[A-Za-z0-9+/
     semPdf.use(express.json());
     const auth = (req, res, next) => { req.user = { ...COMPRADOR }; next(); };
     require('../../routes/compras')(semPdf, db, auth, () => (req, res, next) => next(), {
+      assinadores: require('../../services/uploadsAssinadosCrm').criarAssinadoresCrm('segredo-de-teste'),
       uploadGrupoCompras: multer(), uploadFornecedor: multer(), uploadsGruposComprasDir: '', uploadsFornecedoresDir: '',
     });
     const r = await request(semPdf).get(`/api/compras/pedidos/${pedidoId}/documento.pdf`);

@@ -14829,8 +14829,15 @@ app.get('/api/uploads/grupos-produtos/:arquivo', (req, res, next) => {
   });
 });
 app.use('/api/uploads/grupos-produtos', express.static(uploadsGruposDir, { setHeaders: cabecalhosUploadSeguro }));
-app.use('/api/uploads/grupos-compras', express.static(uploadsGruposComprasDir, { setHeaders: cabecalhosUploadSeguro }));
-app.use('/api/uploads/fornecedores', express.static(uploadsFornecedoresDir, { setHeaders: cabecalhosUploadSeguro }));
+// So com assinatura (12 h), como as fotos da proposta: o endereco sai no `foto_src` das rotas de Compras.
+app.use('/api/uploads/grupos-compras', assinadoresCrm.gruposCompras.middleware, express.static(uploadsGruposComprasDir, {
+  index: false, dotfiles: 'deny', setHeaders: cabecalhosUploadSeguro,
+}));
+app.use('/api/uploads/grupos-compras', (req, res) => res.status(404).end());
+app.use('/api/uploads/fornecedores', assinadoresCrm.fornecedores.middleware, express.static(uploadsFornecedoresDir, {
+  index: false, dotfiles: 'deny', setHeaders: cabecalhosUploadSeguro,
+}));
+app.use('/api/uploads/fornecedores', (req, res) => res.status(404).end());
 
 // ========== ROTAS DE PRODUTOS ==========
 app.get('/api/produtos', authenticateToken, exigirComercialNasPropostas, (req, res) => {
@@ -18053,7 +18060,11 @@ app.use('/api/uploads/proposta-fotos', assinadoresCrm.fotoProposta.middleware, e
 app.use('/api/uploads/proposta-fotos', (req, res) => res.status(404).end());
 
 // ========== ROTAS DE UPLOAD E DOWNLOAD DE IMAGENS DE MATERIAIS (ESCRITÓRIO) ==========
-app.use('/api/uploads/materiais-escritorio', express.static(uploadsMateriaisEscritorioDir, { setHeaders: cabecalhosUploadSeguro }));
+// So com assinatura (12 h): o endereco sai no `foto_url` das rotas do material de escritorio e da solicitacao.
+app.use('/api/uploads/materiais-escritorio', assinadoresCrm.materiaisEscritorio.middleware, express.static(uploadsMateriaisEscritorioDir, {
+  index: false, dotfiles: 'deny', setHeaders: cabecalhosUploadSeguro,
+}));
+app.use('/api/uploads/materiais-escritorio', (req, res) => res.status(404).end());
 
 // ========== ROTAS DE UPLOAD E DOWNLOAD DE LOGOS ==========
 // Servir arquivos estáticos de logos. CSP propria: o logo pode ser SVG com <style> interno, que a
@@ -18709,15 +18720,14 @@ app.get('/api/configuracoes', authenticateToken, requireAdministrativoConfig, (r
 app.get('/api/engenharia/materiais-escritorio', authenticateToken, checkAnyModulePermission(['engenharia', 'engenharia_projetos']), (req, res) => {
   db.all(
     `SELECT 
-       id, nome, descricao, unidade,
-       CASE WHEN foto IS NOT NULL AND foto != '' THEN ('/api/uploads/materiais-escritorio/' || foto) ELSE NULL END as foto_url
+       id, nome, descricao, unidade, foto
      FROM materiais_escritorio
      WHERE ativo = 1
      ORDER BY nome`,
     [],
     (err, rows) => {
       if (err) return res.status(500).json({ error: err.message });
-      res.json({ materiais: rows || [] });
+      res.json({ materiais: (rows || []).map(({ foto, ...m }) => ({ ...m, foto_url: assinadoresCrm.fotoUrlMaterialEscritorio(foto) })) });
     }
   );
 });
@@ -18727,15 +18737,13 @@ app.get('/api/engenharia/materiais-escritorio/admin', authenticateToken, checkMo
   if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Apenas admin' });
   db.all(
     `SELECT 
-       id, nome, descricao, unidade, ativo, created_at,
-       CASE WHEN foto IS NOT NULL AND foto != '' THEN ('/api/uploads/materiais-escritorio/' || foto) ELSE NULL END as foto_url,
-       foto
+       id, nome, descricao, unidade, ativo, created_at, foto
      FROM materiais_escritorio
      ORDER BY ativo DESC, nome`,
     [],
     (err, rows) => {
       if (err) return res.status(500).json({ error: err.message });
-      res.json({ materiais: rows || [] });
+      res.json({ materiais: (rows || []).map((m) => ({ ...m, foto_url: assinadoresCrm.fotoUrlMaterialEscritorio(m.foto) })) });
     }
   );
 });
@@ -18800,7 +18808,7 @@ app.post('/api/engenharia/materiais-escritorio/:id/foto', authenticateToken, che
     const filename = req.file.filename;
     db.run('UPDATE materiais_escritorio SET foto = ? WHERE id = ?', [filename, id], (e2) => {
       if (e2) return res.status(500).json({ error: e2.message });
-      res.json({ foto: filename, foto_url: `/api/uploads/materiais-escritorio/${filename}` });
+      res.json({ foto: filename, foto_url: assinadoresCrm.fotoUrlMaterialEscritorio(filename) });
     });
   });
 });
@@ -18943,7 +18951,7 @@ app.post('/api/solicitacoes-compra', authenticateToken, async (req, res) => {
       unidade: String(it.unidade || '').trim() || null,
       quantidade: Number(it.quantidade),
       valor_unitario: it.valor_unitario != null ? Number(it.valor_unitario) : null,
-      foto_url: String(it.foto_url || '').trim() || null,
+      foto_url: String(it.foto_url || '').trim().split('?')[0] || null, // sem o prazo do endereco: quem le recebe um novo
     })).filter((it) => it.nome && it.quantidade > 0);
     if (cleanItems.length === 0) return res.status(400).json({ error: 'Itens inválidos' });
 
@@ -19053,11 +19061,18 @@ app.get('/api/compras/solicitacoes-compra/:id', authenticateToken, checkModulePe
       if (err) return res.status(500).json({ error: err.message });
       if (!row) return res.status(404).json({ error: 'Não encontrada' });
       db.all(
-        `SELECT * FROM solicitacoes_compra_itens WHERE solicitacao_id = ? ORDER BY id`,
+        // A foto do material de escritorio e a do cadastro (pelo id), com endereco novo a cada leitura.
+        `SELECT i.*, m.foto AS foto_do_cadastro FROM solicitacoes_compra_itens i
+         LEFT JOIN materiais_escritorio m ON i.material_tipo = 'escritorio' AND m.id = i.material_id
+         WHERE i.solicitacao_id = ? ORDER BY i.id`,
         [id],
         (err2, itens) => {
           if (err2) return res.status(500).json({ error: err2.message });
-          res.json({ solicitacao: row, itens: itens || [] });
+          res.json({
+            solicitacao: row,
+            itens: (itens || []).map(({ foto_do_cadastro, ...it }) => (it.material_tipo === 'escritorio'
+              ? { ...it, foto_url: assinadoresCrm.fotoUrlMaterialEscritorio(foto_do_cadastro) } : it)),
+          });
         }
       );
     }
@@ -20347,7 +20362,7 @@ db.run(`CREATE TABLE IF NOT EXISTS oee_registros (
 // REGISTRADO ANTES de `routes/compras.js` de proposito: no Express a primeira rota registrada
 // vence, entao estas sombreiam a lista/GET :id/POST/PUT de fornecedor da Etapa 40 (que seguem
 // no arquivo da branch, intocadas, mas nunca respondem). Decisao B18 da integracao.
-require('./routes/compras/fornecedores')(app, db, authenticateToken, checkModulePermission);
+require('./routes/compras/fornecedores')(app, db, authenticateToken, checkModulePermission, assinadoresCrm);
 // Etapa 38: as 23 rotas de `/api/compras/*` que ficavam AQUI (e os 5 helpers de leitura de
 // planilha que elas usam) foram para `server/routes/compras.js`, VERBATIM e na mesma ORDEM.
 // Motivo: este arquivo nao e carregavel por teste (require-lo sobe o servidor), entao ZERO testes
@@ -20363,6 +20378,7 @@ require('./routes/compras')(app, db, authenticateToken, checkModulePermission, {
   uploadFornecedor,
   uploadsGruposComprasDir,
   uploadsFornecedoresDir,
+  assinadores: assinadoresCrm,
   // Etapa 78 (RN-78.05): o documento impresso do pedido de compra sai pelo Chromium da proposta.
   gerarPdfDeHtml,
 });

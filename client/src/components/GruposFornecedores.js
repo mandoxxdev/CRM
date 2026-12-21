@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import { urlDaFotoDoGrupoCompras } from '../utils/resolveUploadAssinadoUrl';
 import { toast } from 'react-toastify';
 import { FiTruck, FiChevronRight, FiPlus, FiEdit2, FiRotateCcw } from 'react-icons/fi';
 import ModalGrupoComprasForm from './ModalGrupoComprasForm';
@@ -61,13 +62,6 @@ const GruposFornecedores = () => {
     </button>
   );
 
-  const getFotoUrl = (foto) => {
-    if (!foto) return null;
-    if (foto.startsWith('data:')) return foto;
-    const base = api.defaults.baseURL || '/api';
-    return base.replace(/\/api\/?$/, '') + '/api/uploads/grupos-compras/' + foto;
-  };
-
   if (loading) {
     return (
       <div className="loading">
@@ -116,7 +110,7 @@ const GruposFornecedores = () => {
         ) : (
           ativos.map((g, index) => {
             const themeIndex = index % 3;
-            const fotoUrl = getFotoUrl(g.foto);
+            const fotoUrl = urlDaFotoDoGrupoCompras(g.foto_src);
             return (
               <div
                 key={g.id}

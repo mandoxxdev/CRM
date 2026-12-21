@@ -257,6 +257,7 @@ const textoDoHtml = (html) => String(html).replace(/<[^>]+>/g, ' ').replace(/\s+
   const authReal = (req, res, next) => { req.user = { ...usuarioReal }; next(); };
   const upStub = multer({ dest: path.join(os.tmpdir(), 'e171-upload-stub') });
   require('../../routes/compras')(appReal, db, authReal, portoes.checkModulePermission, {
+    assinadores: require('../../services/uploadsAssinadosCrm').criarAssinadoresCrm('segredo-de-teste'),
     uploadGrupoCompras: upStub, uploadFornecedor: upStub, uploadsGruposComprasDir: os.tmpdir(), uploadsFornecedoresDir: os.tmpdir(),
     gerarPdfDeHtml: async () => Buffer.from('%PDF'),
   });

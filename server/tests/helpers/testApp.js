@@ -258,7 +258,8 @@ async function createTestApp(options = {}) {
   // de fornecedor da Etapa 40 (que seguem dentro de `routes/compras.js`, intocadas). Integracao
   // B18: o pedido de compra da main (`routes/compras/pedidos.js`) foi DESCARTADO — o da branch
   // (`routes/compras.js` + `pedidoCompraService`) vence porque o recebimento depende dele.
-  require('../../routes/compras/fornecedores')(app, db, fakeAuth, checkModuloDoHarness);
+  const assinadoresDoHarness = require('../../services/uploadsAssinadosCrm').criarAssinadoresCrm('segredo-do-harness');
+  require('../../routes/compras/fornecedores')(app, db, fakeAuth, checkModuloDoHarness, assinadoresDoHarness);
 
   // Etapa 38: o modulo CORE Compras. Ate aqui o harness montava DOIS registradores e nenhum era
   // Compras — as 26 rotas de `/api/compras/*` viviam soltas em `server/index.js`, que nenhum teste
@@ -275,6 +276,7 @@ async function createTestApp(options = {}) {
     uploadFornecedor: uploadComprasStub,
     uploadsGruposComprasDir: uploadsComprasDir,
     uploadsFornecedoresDir: uploadsComprasDir,
+    assinadores: assinadoresDoHarness,
     // Etapa 78: o Chromium e FALSO aqui — o harness prova a fiacao do `/documento.pdf` (status,
     // headers, nome, o HTML e as opcoes entregues), nunca a renderizacao. Devolve `%PDF-FAKE\n` +
     // o HTML + `\n%OPCOES%` + as opcoes em JSON, para o teste afirmar o rodape que a rota montou.

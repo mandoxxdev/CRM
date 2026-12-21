@@ -113,7 +113,9 @@ function parseGrupoId(v) {
   return { valor: parseInt(s, 10) };
 }
 
-module.exports = function (app, db, authenticateToken, checkModulePermission) {
+module.exports = function (app, db, authenticateToken, checkModulePermission, { fotoSrcFornecedor }) {
+  /** `foto` continua o nome gravado; `foto_src` e o endereco assinado que a tela mostra (null sem foto). */
+  const comFoto = (f) => ({ ...f, foto_src: fotoSrcFornecedor(f.foto) });
   const guard = [authenticateToken, checkModulePermission('compras')];
 
   /** Devolve a literal da recusa, ou null quando o grupo existe e está ativo. */
@@ -161,7 +163,7 @@ module.exports = function (app, db, authenticateToken, checkModulePermission) {
     }
     sql += ' ORDER BY created_at DESC';
     try {
-      res.json(await dbAll(db, sql, params));
+      res.json((await dbAll(db, sql, params)).map(comFoto));
     } catch (err) {
       console.error('Erro ao listar fornecedores:', err);
       res.status(500).json({ error: err.message });
@@ -175,7 +177,7 @@ module.exports = function (app, db, authenticateToken, checkModulePermission) {
     try {
       const row = await dbGet(db, `SELECT ${COLUNAS_FICHA.join(', ')} FROM fornecedores WHERE id = ?`, [id]);
       if (!row) return res.status(404).json({ error: NAO_ENCONTRADO });
-      res.json(row);
+      res.json(comFoto(row));
     } catch (err) {
       console.error('Erro ao buscar fornecedor:', err);
       res.status(500).json({ error: err.message });

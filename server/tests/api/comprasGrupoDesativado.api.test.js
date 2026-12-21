@@ -224,7 +224,7 @@ function altersDe(arquivo, nomeDoArray) {
   const papp = express();
   papp.use(express.json());
   const passa = (req, res, next) => { req.user = COMPRAS; next(); };
-  require('../../routes/compras/fornecedores')(papp, pdb, passa, () => passa);
+  require('../../routes/compras/fornecedores')(papp, pdb, passa, () => passa, require('../../services/uploadsAssinadosCrm').criarAssinadoresCrm('segredo-de-teste'));
 
   await test('FK ON: fornecedor com grupo_id ORFAO (grupo apagado do banco) salva repetindo o grupo -> 200, sem reescrever a coluna', async () => {
     const fkList = await dbAll(pdb, 'PRAGMA foreign_key_list(fornecedores)');

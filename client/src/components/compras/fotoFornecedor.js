@@ -1,4 +1,5 @@
 import api from '../../services/api';
+import { urlDaFotoDoFornecedor } from '../../utils/resolveUploadAssinadoUrl';
 
 /**
  * A foto do fornecedor — uma coluna só (`fornecedores.foto`), duas telas: o grupo homologado
@@ -23,12 +24,8 @@ export function recusaDaFotoFornecedor(file) {
   return null;
 }
 
-export function getFotoUrlFornecedor(foto) {
-  if (!foto) return null;
-  if (typeof foto === 'string' && foto.startsWith('data:')) return foto;
-  const base = (api.defaults && api.defaults.baseURL) || '/api';
-  return base.replace(/\/api\/?$/, '') + '/api/uploads/fornecedores/' + foto;
-}
+/** Recebe o `foto_src` do servidor (o endereço assinado), nunca o nome gravado em `foto`. */
+export const getFotoUrlFornecedor = urlDaFotoDoFornecedor;
 
 export async function uploadFotoFornecedor(id, file) {
   const baseURL = ((api.defaults && api.defaults.baseURL) || '/api').replace(/\/$/, '');

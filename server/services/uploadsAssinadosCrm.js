@@ -30,6 +30,16 @@ const PASTAS = Object.freeze({
   frotasAnexos: Object.freeze({
     prefixo: '/api/uploads/frotas-anexos', dominio: 'frotas-anexos-v1', minutos: 120, baldeMinutos: 30,
   }),
+  // Fotos de cadastro (fornecedor, grupo homologado, material de escritorio): 12 h, a vida de uma tela de cadastro aberta no dia.
+  fornecedores: Object.freeze({
+    prefixo: '/api/uploads/fornecedores', dominio: 'fornecedores-v1', minutos: 720, baldeMinutos: 60,
+  }),
+  gruposCompras: Object.freeze({
+    prefixo: '/api/uploads/grupos-compras', dominio: 'grupos-compras-v1', minutos: 720, baldeMinutos: 60,
+  }),
+  materiaisEscritorio: Object.freeze({
+    prefixo: '/api/uploads/materiais-escritorio', dominio: 'materiais-escritorio-v1', minutos: 720, baldeMinutos: 60,
+  }),
 });
 
 // So o nome: o valor gravado e o nome do arquivo, mas um valor legado com caminho (ou com `..`)
@@ -65,7 +75,21 @@ function criarAssinadoresCrm(segredoRaiz) {
     return nome ? avatares.assinar(nome) : null;
   }
 
-  return { fotoProposta, avatares, assinarFotoProposta, comUrlFotoProposta, fotoSrcAvatar };
+  /** Foto de cadastro: a URL assinada, a imagem embutida (`data:`) como esta, ou null sem foto. */
+  const daPasta = (assinador) => (foto) => {
+    if (/^data:image\//i.test(String(foto || ''))) return String(foto);
+    const nome = nomeDoArquivo(foto);
+    return nome ? assinador.assinar(nome) : null;
+  };
+  const fornecedores = criarAssinadorUpload(segredoRaiz, PASTAS.fornecedores);
+  const gruposCompras = criarAssinadorUpload(segredoRaiz, PASTAS.gruposCompras);
+  const materiaisEscritorio = criarAssinadorUpload(segredoRaiz, PASTAS.materiaisEscritorio);
+
+  return {
+    fotoProposta, avatares, assinarFotoProposta, comUrlFotoProposta, fotoSrcAvatar,
+    fornecedores, gruposCompras, materiaisEscritorio,
+    fotoSrcFornecedor: daPasta(fornecedores), fotoSrcGrupoCompras: daPasta(gruposCompras), fotoUrlMaterialEscritorio: daPasta(materiaisEscritorio),
+  };
 }
 
 module.exports = { criarAssinadoresCrm, PASTAS };

@@ -96,20 +96,25 @@ const PNG_1PX = Buffer.from(
   await test('RN-263.05 a foto enviada pelo grupo aparece no GET da ficha; tirada na ficha, some da lista do grupo', async () => {
     const id = await criar('INTEGRA METAIS LTDA');
     const { foto, url } = await enviarFoto(id);
-    assert.strictEqual(url, `/api/uploads/fornecedores/${foto}`);
+    const assinado = new RegExp(`^/api/uploads/fornecedores/${foto}\\?exp=\\d+&sig=[0-9a-f]{32}$`);
+    assert.match(url, assinado);
     const ficha = await request(app).get(`/api/compras/fornecedores/${id}`);
     assert.strictEqual(ficha.status, 200);
     assert.strictEqual(ficha.body.foto, foto, 'a ficha le a foto do grupo');
+    assert.match(ficha.body.foto_src, assinado);
     // Salvar a ficha sem tocar na foto (sem a chave) e a lista do grupo continua com ela.
     await request(app).put(`/api/compras/fornecedores/${id}`).send(corpoDaFicha({ razao_social: 'INTEGRA METAIS LTDA' }));
     let lista = await request(app).get('/api/compras/grupos/4/fornecedores');
     assert.strictEqual(lista.body.find((f) => f.id === id).foto, foto, 'o grupo continua com a foto');
+    assert.match(lista.body.find((f) => f.id === id).foto_src, assinado);
+    assert.match((await request(app).get('/api/compras/fornecedores')).body.find((f) => f.id === id).foto_src, assinado);
     // Tirar na ficha tira do grupo.
     await request(app).put(`/api/compras/fornecedores/${id}`).send(corpoDaFicha({ razao_social: 'INTEGRA METAIS LTDA', foto: null }));
     lista = await request(app).get('/api/compras/grupos/4/fornecedores');
     assert.strictEqual(lista.body.find((f) => f.id === id).foto, null, 'o grupo perde a foto');
     const fichaDepois = await request(app).get(`/api/compras/fornecedores/${id}`);
     assert.strictEqual(fichaDepois.body.foto, null);
+    assert.strictEqual(fichaDepois.body.foto_src, null);
   });
 
   await ctx.close();

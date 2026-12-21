@@ -5,7 +5,7 @@
  * (`url` / `foto_src`) e só compõe a origem quando a base da API é absoluta — sem `/api/api`.
  */
 import api from '../services/api';
-import {
+import { urlDaFotoDoFornecedor, urlDaFotoDoGrupoCompras,
   resolveFotoPropostaUrl, resolveAvatarUrl, resolverUrlAssinada, PREFIXO_AVATAR,
 } from './resolveUploadAssinadoUrl';
 
@@ -44,4 +44,10 @@ test('vazio/nulo -> ""; blob/data/https passam direto', () => {
   for (const v of [null, undefined, '', '   ', 0, false]) expect(resolveAvatarUrl(v)).toBe('');
   expect(resolveFotoPropostaUrl('data:image/png;base64,AAA')).toBe('data:image/png;base64,AAA');
   expect(resolverUrlAssinada('blob:http://x/1', PREFIXO_AVATAR)).toBe('blob:http://x/1');
+});
+
+test('fotos do Compras: so o endereco que o servidor devolveu; sem foto, null', () => {
+  const F = '/api/uploads/fornecedores/f.png?exp=1&sig=a'; const G = '/api/uploads/grupos-compras/g.png?exp=1&sig=a';
+  expect([urlDaFotoDoFornecedor(F), urlDaFotoDoGrupoCompras(G)]).toEqual([F, G]);
+  expect([urlDaFotoDoFornecedor('f.png'), urlDaFotoDoGrupoCompras(F), urlDaFotoDoFornecedor(null)]).toEqual([null, null, null]);
 });
