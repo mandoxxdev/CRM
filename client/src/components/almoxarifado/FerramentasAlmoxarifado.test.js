@@ -1288,3 +1288,41 @@ describe('FerramentasAlmoxarifado — Etapa 351, série obrigatória na nova', (
     expect(chamadas[chamadas.length - 1][1].params).toEqual(expect.objectContaining({ sem_numero_serie: 1 }));
   });
 });
+
+/**
+ * Etapa 377 (D (177) 1, RN-377.17, B1871) — o historico de manutencoes da ferramenta: o botao "Manutenções" em cada linha (para todos que
+ * veem a lista, tambem sem a acao de gerenciar), a janela com inicio, fim, o que foi feito, a condicao e o destino por extenso.
+ */
+describe('Etapa 377 — historico de manutencoes', () => {
+  const HIST = [
+    { id: 902, data_inicio: '2026-12-10 01:30:00', data_fim: null, descricao: 'troca do mandril', condicao_retorno: null, destino: null, observacoes: null },
+    { id: 901, data_inicio: '2026-11-01 12:00:00', data_fim: '2026-11-03 12:00:00', descricao: 'revisao geral', condicao_retorno: 'COM_RESTRICAO',
+      destino: 'USO', observacoes: 'folga no eixo' },
+  ];
+  const janela = () => container.querySelector('[role="dialog"][aria-label="Histórico de manutenções"]');
+
+  test('[RN-377.17] abre a janela com a lista, por extenso, e a em andamento', async () => {
+    api.get.mockImplementation((url) => (url === '/almoxarifado/ferramentas/1/manutencoes' ? Promise.resolve({ data: HIST })
+      : url === '/almoxarifado/ferramentas' ? Promise.resolve({ data: FERRAMENTAS }) : Promise.resolve({ data: [] })));
+    await renderizar();
+    await clicar(botao('Manutenções', linhasFerramentas()[0]));
+    expect(api.get).toHaveBeenCalledWith('/almoxarifado/ferramentas/1/manutencoes');
+    const linhas = [...janela().querySelectorAll('tbody tr')].map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent));
+    expect(linhas[0].slice(1, 5)).toEqual(['Em andamento', 'troca do mandril', '—', '—']);
+    expect(linhas[0][0]).toBe('09/12/2026'); // 01h30 UTC de 10/12 e 22h30 de 09/12 em Brasilia
+    expect(linhas[1].slice(2)).toEqual(['revisao geral', 'Em uso com restrição', 'Volta ao uso', 'folga no eixo']);
+    await clicar(botao('Fechar', janela()));
+    expect(janela()).toBeNull();
+  });
+
+  test('[RN-377.17] sem manutencao: a frase; sem a acao de gerenciar o botao continua', async () => {
+    mockPode = (acao) => acao !== 'gerenciar_ferramentas';
+    try {
+      api.get.mockImplementation((url) => (url === '/almoxarifado/ferramentas' ? Promise.resolve({ data: FERRAMENTAS }) : Promise.resolve({ data: [] })));
+      await renderizar();
+      expect(botao('Iniciar manutenção', linhasFerramentas()[0])).toBeUndefined();
+      await clicar(botao('Manutenções', linhasFerramentas()[0]));
+      expect(janela().textContent).toContain('Esta ferramenta ainda não passou por manutenção.');
+    } finally { mockPode = () => true; }
+  });
+});

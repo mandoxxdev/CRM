@@ -3,7 +3,7 @@ import api from '../../services/api';
 import { toast } from 'react-toastify';
 import {
   FiRefreshCw, FiTool, FiPlus, FiUserCheck, FiCornerUpLeft, FiLock, FiUnlock,
-  FiSettings, FiCheckCircle, FiAlertTriangle, FiRotateCcw, FiCalendar, FiEdit2, FiFileText, FiSearch,
+  FiSettings, FiCheckCircle, FiAlertTriangle, FiRotateCcw, FiCalendar, FiEdit2, FiFileText, FiSearch, FiList,
 } from 'react-icons/fi';
 import { SkeletonTable } from '../SkeletonLoader';
 import { useAlmoxPermissoes } from '../../hooks/useAlmoxPermissoes';
@@ -572,6 +572,20 @@ const FerramentasAlmoxarifado = () => {
    * contrato congelado) — busca na hora do clique, mesmo espirito de abrir modal com dado extra
    * que ReservasAlmoxarifado.js usa antes de confirmar reserva.
    */
+  // Etapa 377 (D (177) 1, RN-377.17, B1871): o historico de manutencoes da ferramenta — a rota existia (so a usava o Concluir). Leitura:
+  // vale para quem ve a lista (a rota pede so o acesso ao modulo).
+  const [historicoManut, setHistoricoManut] = useState(null); // { ferramenta, linhas | null (carregando), erro }
+  const abrirHistoricoManutencao = async (ferramenta) => {
+    setHistoricoManut({ ferramenta, linhas: null, erro: null });
+    try {
+      const res = await api.get(`/almoxarifado/ferramentas/${ferramenta.id}/manutencoes`);
+      setHistoricoManut((h) => (h && h.ferramenta.id === ferramenta.id ? { ...h, linhas: Array.isArray(res.data) ? res.data : [] } : h));
+    } catch (err) {
+      const erro = err.response?.data?.error || 'Não foi possível carregar o histórico de manutenções';
+      setHistoricoManut((h) => (h && h.ferramenta.id === ferramenta.id ? { ...h, linhas: [], erro } : h));
+    }
+  };
+
   const abrirConcluirManutencao = async (ferramenta, evento) => {
     if (!bloquearSeNaoPode('gerenciar_ferramentas', evento)) return;
     try {
@@ -819,6 +833,11 @@ const FerramentasAlmoxarifado = () => {
                             )}
                           </td>
                           <td>
+                            {/* Etapa 377 (RN-377.17): o historico de manutencoes, para todos que veem a lista */}
+                            <button className="btn-almox-secondary" style={{ marginBottom: podeEscrever ? 6 : 0 }}
+                              onClick={() => abrirHistoricoManutencao(f)}>
+                              <FiList size={13} /> Manutenções
+                            </button>
                             {podeEscrever && (
                               <div className="almox-actions">
                                 {/* Etapa 187 (RN-187.08d, B1242): a baixada nao edita — o servidor recusa; Reverter baixa primeiro */}
@@ -1327,6 +1346,45 @@ const FerramentasAlmoxarifado = () => {
               <button className="btn-almox-primary" onClick={confirmar} disabled={salvando}>
                 {salvando ? 'Salvando...' : 'Iniciar'}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {historicoManut && (
+        <div className="almox-modal-overlay" onClick={() => setHistoricoManut(null)}>
+          <div className="almox-modal" role="dialog" aria-label="Histórico de manutenções" onClick={(e) => e.stopPropagation()}>
+            <div className="almox-modal-header">
+              <h2>Histórico de manutenções</h2>
+              <button className="almox-modal-close" aria-label="Fechar" onClick={() => setHistoricoManut(null)}>✕</button>
+            </div>
+            <div className="almox-modal-body">
+              <p style={{ marginTop: 0 }}><strong>{historicoManut.ferramenta.codigo_patrimonio}</strong> — {historicoManut.ferramenta.nome}</p>
+              {historicoManut.linhas === null ? <p>Carregando...</p>
+                : historicoManut.erro ? <p role="alert">{historicoManut.erro}</p>
+                  : historicoManut.linhas.length === 0 ? <p>Esta ferramenta ainda não passou por manutenção.</p>
+                    : (
+                      <table className="almox-table almox-historico-manutencao">
+                        <thead>
+                          <tr><th>Início</th><th>Fim</th><th>O que foi feito</th><th>Condição na volta</th><th>Destino</th><th>Observações</th></tr>
+                        </thead>
+                        <tbody>
+                          {historicoManut.linhas.map((m) => (
+                            <tr key={m.id}>
+                              <td>{formatarInstanteDoBanco(m.data_inicio, undefined, '—')}</td>
+                              <td>{m.data_fim ? formatarInstanteDoBanco(m.data_fim, undefined, '—') : <span className="almox-badge almox-badge-baixo">Em andamento</span>}</td>
+                              <td>{m.descricao}</td>
+                              <td>{CONDICOES_RETORNO.find((c) => c.value === m.condicao_retorno)?.label || (m.data_fim ? 'Não informada' : '—')}</td>
+                              <td>{DESTINOS_RETORNO.find((d) => d.value === m.destino)?.label || '—'}</td>
+                              <td>{m.observacoes || '—'}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    )}
+            </div>
+            <div className="almox-modal-footer">
+              <button className="btn-almox-secondary" onClick={() => setHistoricoManut(null)}>Fechar</button>
             </div>
           </div>
         </div>
