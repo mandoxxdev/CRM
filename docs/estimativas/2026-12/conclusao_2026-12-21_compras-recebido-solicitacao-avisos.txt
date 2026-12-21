@@ -1,0 +1,11 @@
+*Concluído — Compras: recebido, solicitação e avisos*
+_21/12/2026_
+
+1. Quanto já chegou de cada pedido — estimado 45min · realizado 30min
+2. Solicitação de material de escritório vira pedido de compra — estimado 1h · realizado 30min
+3. Aviso ao receber um pedido que não passou por aprovação — estimado 30min · realizado 30min
+4. Nome do pedido de cotação na comparação — estimado 30min · realizado 30min
+5. Número da OS já sugerido para o comprador — estimado 30min · realizado 30min
+
+*Total: estimado 3h15 · realizado 2h30*
+_O aviso de pedido ainda não aprovado aparece só quando a aprovação está em uso: algum pedido aprovado ou recusado há menos de 90 dias._

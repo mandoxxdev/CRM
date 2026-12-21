@@ -1,0 +1,26 @@
+*Planejamento — Frota: alertas, filtros e datas*
+_21/12/2026_
+
+*1. Alerta de veículo que saiu e não voltou*
+O painel passa a avisar quando uma viagem fica aberta por mais de 24 horas. Hoje a viagem esquecida prende o veículo e o motorista sem ninguém perceber.
+Tempo estimado: *30min*
+
+*2. Filtro por veículo e período*
+Abastecimentos, viagens e manutenções passam a ter filtro por veículo e por data.
+Tempo estimado: *45min*
+
+*3. Datas em dia/mês/ano*
+As datas das listas e do painel da Frota aparecem no formato brasileiro.
+Tempo estimado: *30min*
+
+*4. Ver todos os alertas*
+O painel mostra só os 15 primeiros alertas. Ganha um botão para ver todos.
+Tempo estimado: *30min*
+
+*5. Alerta de consumo alto da máquina*
+O painel avisa quando a máquina gasta bem mais do que o consumo esperado do cadastro, o que pode ser vazamento.
+Tempo estimado: *30min*
+
+*Total estimado: 2h45*
+_O alerta de consumo só funciona nas máquinas com o consumo esperado preenchido no cadastro._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
