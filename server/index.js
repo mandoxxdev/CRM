@@ -20438,46 +20438,7 @@ app.get('/api/financeiro/bancos', authenticateToken, checkModulePermission('fina
   });
 });
 
-// O painel saiu daqui para services/financeiro/painel.js (rota em routes/financeiroContas.js).
-// Delete genérico financeiro
-app.delete('/api/financeiro/:tipo/:id', authenticateToken, checkModulePermission('financeiro'), (req, res) => {
-  const { tipo, id } = req.params;
-  const tables = {
-    'contas-pagar': 'contas_pagar',
-    'contas-receber': 'contas_receber',
-    'fluxo-caixa': 'fluxo_caixa',
-    'bancos': 'bancos'
-  };
-
-  // Validação de input
-  if (!tipo || !id) {
-    return res.status(400).json({ error: 'Tipo e ID são obrigatórios' });
-  }
-
-  // Validar que o ID é numérico
-  const idNum = parseInt(id);
-  if (isNaN(idNum) || idNum <= 0) {
-    return res.status(400).json({ error: 'ID inválido' });
-  }
-
-  const table = tables[tipo];
-  if (!table) {
-    return res.status(400).json({ error: 'Tipo inválido' });
-  }
-
-  // Usar prepared statement para prevenir SQL injection
-  db.run(`DELETE FROM ${table} WHERE id = ?`, [idNum], function(err) {
-    if (err) {
-      console.error('Erro ao deletar:', err);
-      return res.status(500).json({ error: 'Erro ao excluir item' });
-    }
-    if (this.changes === 0) {
-      return res.status(404).json({ error: 'Item não encontrado' });
-    }
-    res.json({ message: 'Item excluído com sucesso' });
-  });
-});
-
+// O painel e o DELETE (`/api/financeiro/:tipo/:id`) sairam daqui para routes/financeiroContas.js (Financeiro 1).
 
 // ========== ROTAS MÓDULO OPERACIONAL ==========
 // CPF e salario do colaborador: so o administrador do sistema ou o do modulo Operacional le e grava. Para os demais os dois campos nao vem
