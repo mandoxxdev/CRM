@@ -1,0 +1,30 @@
+*Planejamento — segurança, 2ª parte*
+_21/12/2026_
+
+*1. Documento e salário dos colaboradores só para quem administra*
+Na área Operacional, o CPF e o salário dos colaboradores passam a aparecer só para o administrador do módulo. Hoje aparecem para todos que usam a área.
+Tempo estimado: *45min*
+
+*2. Lista de requisições por setor*
+A lista de requisições de um setor passa a mostrar só o que a pessoa pode abrir: as próprias ou, para quem trabalha no almoxarifado, todas.
+Tempo estimado: *45min*
+
+*3. Conta do administrador principal protegida*
+Só um administrador principal altera a senha, o e-mail e a situação de outro administrador principal.
+Tempo estimado: *45min*
+
+*4. Fotos de fornecedores e de materiais de escritório só com login*
+Hoje quem tem o endereço de uma dessas fotos consegue abrir sem entrar no sistema.
+Tempo estimado: *1h15*
+
+*5. Mensagens de erro sem detalhe interno*
+Quando algo falha, a tela passa a mostrar uma frase simples, e o detalhe técnico fica guardado só no sistema.
+Tempo estimado: *1h*
+
+*6. PDFs gerados sem acesso à rede interna*
+O gerador de PDF de pedidos e relatórios passa a montar o documento sem buscar nada fora dele.
+Tempo estimado: *45min*
+
+*Total estimado: 5h15*
+_Continuação da análise de segurança, também como complemento da semana de 14 a 19/12._
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
