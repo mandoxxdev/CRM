@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório da semana — Semana de 14/12 a 19/12/2026</title>
+<style>
+  :root { --tinta:#1f2a37; --suave:#5b6675; --linha:#e3e7ec; --fundo:#ffffff; --cartao:#f6f8fa; --tela:#2f80ed; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fundo); color:var(--tinta); font:16px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:21px; margin:40px 0 12px; border-bottom:2px solid var(--linha); padding-bottom:6px; }
+  h3 { font-size:17px; margin:24px 0 6px; }
+  .sub { color:var(--suave); margin:0 0 24px; }
+  .resumo { background:var(--cartao); border-left:4px solid var(--tela); padding:16px 20px; border-radius:6px; font-size:17px; }
+  .item { border:1px solid var(--linha); border-radius:8px; padding:16px 20px; margin:16px 0; }
+  .item p { margin:6px 0; } .rotulo { font-weight:600; color:var(--suave); }
+  table { border-collapse:collapse; width:100%; font-size:15px; } td, th { border-bottom:1px solid var(--linha); padding:8px; text-align:left; }
+  td:last-child, th:last-child { white-space:nowrap; }
+  figure { margin:12px 0; } figure img { width:100%; border:1px solid var(--linha); border-radius:6px; }
+  figure.estreita img { width:auto; max-width:100%; }
+  figcaption { color:var(--suave); font-size:14px; }
+  @media print { body { font-size:13.5px; line-height:1.45; } .resumo { font-size:14.5px; } main { padding:0; } h2, h3 { break-after:avoid; } h2 { margin-top:24px; } h3 { margin-top:4px; } tr { break-inside:avoid; } .item { break-inside:avoid; padding:10px 16px; margin:12px 0; } figure { break-inside:avoid; margin:8px 0; } figure img { width:auto; max-width:100%; max-height:62mm; } figure.estreita img { max-height:78mm; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>O que foi feito no sistema nesta semana</h1>
+  <p class="sub">Semana de 14/12 a 19/12/2026 · CRM GMP Industriais</p>
+
+  <p class="resumo">O Compras passou a juntar num só lugar as cotações da mesma compra, com prazo e comparação de preços; o EPI
+  ganhou data de troca, alerta e devolução; e a requisição passou a escolher a OS de uma lista. Por baixo, a entrega de material
+  passou a conferir tudo antes de tirar qualquer peça do estoque. Foram 22h45 de trabalho na semana, a maior parte no
+  Almoxarifado, mais 5h15 de complemento, feito em 21/12/2026, com a análise de segurança do sistema: 28h no
+  total.</p>
+
+  <h2>O que você já pode ver na tela</h2>
+
+  <div class="item">
+    <h3>Chegada de material: a quantidade já vem convertida</h3>
+    <p><span class="rotulo">Onde:</span> Almoxarifado → Recebimentos → Novo Recebimento → <b>Por Pedido de Compra</b></p>
+    <p><span class="rotulo">Antes:</span> quando a chapa era comprada em quilos e contada em peças no estoque, a tela só avisava, e
+    a conta ficava para quem recebia.</p>
+    <p><span class="rotulo">Agora:</span> a linha já traz a quantidade convertida pelo peso (350 kg de uma chapa de 7 kg viram 50
+    peças) e diz de onde veio a conta. O número pode ser corrigido antes de salvar. O aviso de unidade diferente passou a valer
+    também para par, caixa, litro e outras. A planilha de importação de pedidos aceita a unidade de compra e o peso.</p>
+    <figure class="estreita"><img src="prints/recebimento-conversao.png" alt="Item do recebimento com a quantidade convertida de quilos para peças"><figcaption>O
+    item comprado em quilos, com a quantidade em peças já calculada.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Pedido de cotação, com prazo e comparação</h3>
+    <p><span class="rotulo">Onde:</span> Compras → Cotações → <b>Pedidos de cotação</b></p>
+    <p><span class="rotulo">Antes:</span> as cotações da mesma compra ficavam soltas na lista, sem prazo. Para comparar, era
+    preciso marcar uma por uma.</p>
+    <p><span class="rotulo">Agora:</span> o comprador dá um nome e um prazo à compra que está cotando e liga a ela os preços que
+    recebe. Quando o prazo passa, aparece o selo <b>Prazo vencido</b>. Na lista de cotações, um filtro mostra só as daquele pedido,
+    e o botão <b>Comparar as cotações deste pedido</b> coloca todas lado a lado, até 6 de uma vez, com o menor preço de cada
+    material em destaque. O sistema não envia nada ao fornecedor.</p>
+    <figure><img src="prints/pedidos-de-cotacao.png" alt="Lista de pedidos de cotação com o selo Prazo vencido"><figcaption>Os
+    pedidos de cotação, com o prazo de cada um.</figcaption></figure>
+    <figure><img src="prints/cotacoes-comparar.png" alt="Comparação das cotações de um pedido"><figcaption>As três cotações do
+    mesmo pedido lado a lado, com o menor preço em verde.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>EPI: data de troca, alerta e devolução</h3>
+    <p><span class="rotulo">Onde:</span> Almoxarifado → Entrega de EPI → <b>Ficha por colaborador</b>; e Almoxarifado → Alertas</p>
+    <p><span class="rotulo">Antes:</span> o sistema guardava quando o EPI foi entregue, mas não dizia quando trocar, e não havia
+    como registrar a devolução.</p>
+    <p><span class="rotulo">Agora:</span> o cadastro do EPI, no Compras, tem os dias de uso, e a ficha mostra a data de troca de cada
+    entrega. A tela de Alertas lista as trocas vencidas e as que vencem em até 7 dias (prazo ajustável), só para o administrador e o
+    almoxarife. O botão <b>Devolver</b> registra a volta do EPI, que fica bloqueado até ser avaliado. A lista de entregas e o
+    relatório de EPI por colaborador também mostram a data da devolução.</p>
+    <figure class="estreita"><img src="prints/epi-ficha.png" alt="Ficha de EPI do colaborador com troca e devolução"><figcaption>A ficha do
+    colaborador, com a data de troca, o botão Devolver e um EPI já devolvido.</figcaption></figure>
+    <figure><img src="prints/epi-alerta-troca.png" alt="Alerta de troca de EPI"><figcaption>As trocas de EPI que estão
+    chegando.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>A requisição escolhe a OS de uma lista</h3>
+    <p><span class="rotulo">Onde:</span> Almoxarifado → Requisições → <b>Nova Requisição</b>; e Solicitar Material, em todos os
+    módulos</p>
+    <p><span class="rotulo">Antes:</span> o número da OS era digitado. Quem escrevia “42” para a “OS-042” não recebia o material
+    comprado para ela, que ficava preso na reserva.</p>
+    <p><span class="rotulo">Agora:</span> a OS é obrigatória e escolhida da lista das OS cadastradas. O rascunho pode continuar sem
+    OS, e as requisições antigas continuam mostrando o que foi digitado.</p>
+    <figure><img src="prints/requisicao-os-da-lista.png" alt="Nova requisição com a OS escolhida da lista"><figcaption>A nova
+    requisição, com a OS da lista.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Ferramentas: número de série obrigatório</h3>
+    <p><span class="rotulo">Onde:</span> Almoxarifado → <b>Ferramentas</b></p>
+    <p><span class="rotulo">Antes:</span> uma ferramenta podia ser cadastrada sem número de série, e ninguém via quais estavam
+    assim.</p>
+    <p><span class="rotulo">Agora:</span> a ferramenta nova só é salva com o número de série e o número de controle da etiqueta. As
+    antigas sem número de série aparecem com o selo <b>Completar</b>, e há um filtro só para elas.</p>
+    <figure><img src="prints/ferramentas-serie.png" alt="Lista de ferramentas com o selo Completar"><figcaption>As ferramentas que
+    ainda precisam do número de série.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>O motivo da lista também no inventário</h3>
+    <p><span class="rotulo">Onde:</span> Almoxarifado → Conferência → abrir uma conferência → <b>Concluir Conferência</b></p>
+    <p><span class="rotulo">Antes:</span> o porquê do ajuste do inventário ficava só no texto digitado, e o relatório juntava todos
+    os ajustes numa linha só.</p>
+    <p><span class="rotulo">Agora:</span> ao fechar a contagem, dá para escolher um motivo da lista, como “Erro de contagem”, e os
+    relatórios separam os ajustes por motivo. O motivo escolhido também passou a aparecer na lista de devoluções e no quadro de
+    detalhes da não conformidade. Quem administra pode tornar essa escolha obrigatória também ao desfazer um lançamento, bloquear, desbloquear e
+    devolver; vem desligado.</p>
+    <figure class="estreita"><img src="prints/inventario-motivo.png" alt="Concluir a conferência com o motivo da lista"><figcaption>O
+    fechamento da contagem, com o motivo da lista.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Contas vencidas marcadas no Financeiro</h3>
+    <p><span class="rotulo">Onde:</span> Financeiro → <b>Contas a Pagar</b> e <b>Contas a Receber</b></p>
+    <p><span class="rotulo">Antes:</span> a conta atrasada aparecia como pendente, e o cartão “Vencido” mostrava sempre zero.</p>
+    <p><span class="rotulo">Agora:</span> a conta com o vencimento passado aparece como <b>vencida</b>, o cartão soma essas contas e o
+    filtro encontra só elas. Em “Pendente” ficam as que ainda estão no prazo.</p>
+    <figure><img src="prints/contas-vencidas.png" alt="Contas a pagar com as vencidas marcadas"><figcaption>As contas vencidas, com a
+    soma no cartão.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Frota: aviso de km menor também no escritório</h3>
+    <p><span class="rotulo">Onde:</span> Frota → <b>Abastecimentos</b>, <b>Viagens</b> e <b>Manutenções</b></p>
+    <p><span class="rotulo">Antes:</span> pelo escritório, um km digitado errado, menor que o do veículo, era gravado sem aviso.</p>
+    <p><span class="rotulo">Agora:</span> a tela avisa e só grava se a pessoa confirmar, como já acontecia no portal do motorista. O
+    cadastro da máquina ganhou o consumo esperado em litros por hora, com alerta quando um abastecimento fica abaixo da metade
+    dele, e “Meus registros” mostra ao motorista o consumo de cada abastecimento.</p>
+    <figure class="estreita"><img src="prints/frota-km-menor.png" alt="Aviso de km menor no abastecimento"><figcaption>O aviso de km menor que o
+    atual, com a opção de confirmar.</figcaption></figure>
+  </div>
+
+  <h2>O que foi feito por baixo — e por que importa</h2>
+  <p>Parte do trabalho não muda a aparência das telas: é o “motor” que faz as contas e guarda as informações. Esta semana, no
+  motor:</p>
+
+  <div class="item">
+    <h3>A entrega confere tudo antes de tirar qualquer peça</h3>
+    <p><span class="rotulo">O problema:</span> em casos raros, com lote, número de série ou prateleira bloqueada, a entrega podia
+    ser recusada depois de parte do material já ter saído do estoque. Também podia tirar peças de uma prateleira bloqueada ou contar
+    peças que outro item já tinha separado. É como o caixa que passa metade da compra e só então descobre que o cartão não foi
+    aceito.</p>
+    <p><span class="rotulo">O que foi feito:</span> nesses casos o sistema passou a conferir a entrega inteira primeiro. A
+    prateleira bloqueada fica de fora, e as peças já separadas são descontadas. O número que a janela de entrega e a Fila de
+    Separação mostram passou a ser o que a entrega aceita, e a série que não pode sair junto aparece apagada, com o motivo ao
+    lado.</p>
+    <p><span class="rotulo">O que isso evita:</span> estoque que não bate depois de uma entrega recusada pela metade, e a tela
+    mostrando 2 peças quando só 1 pode sair.</p>
+  </div>
+
+  <div class="item">
+    <h3>O material volta a ser guardado para a OS reaberta</h3>
+    <p><span class="rotulo">O problema:</span> quando uma OS cancelada ou concluída era reaberta, o material comprado para ela
+    continuava solto no estoque. E uma reserva sobre um lote bloqueado era descontada duas vezes.</p>
+    <p><span class="rotulo">O que foi feito:</span> ao reabrir a OS, o sistema refaz as reservas com o que estiver livre, sem tirar
+    de ninguém, e avisa o que não coube. A reserva sobre lote bloqueado passou a contar uma vez só.</p>
+    <p><span class="rotulo">O que isso evita:</span> material da OS saindo para outro serviço, e requisição esperando peças que já
+    chegaram.</p>
+  </div>
+
+  <div class="item">
+    <h3>Aviso quando o material de cliente não é reservado</h3>
+    <p><span class="rotulo">O problema:</span> se chegava material de um cliente num pedido feito para a OS de outro, o sistema não
+    reservava o material, e ninguém ficava sabendo.</p>
+    <p><span class="rotulo">O que foi feito:</span> a tela passou a avisar na hora em que a nota é processada.</p>
+    <p><span class="rotulo">O que isso evita:</span> descobrir só na retirada que o material não estava guardado para a OS.</p>
+  </div>
+
+  <div class="item">
+    <h3>Alertas que só aparecem quando importam</h3>
+    <p><span class="rotulo">O problema:</span> na Frota, a revisão antiga continuava como vencida mesmo depois de feita a nova. A OS
+    cancelada ou já concluída contava entre as vencidas.</p>
+    <p><span class="rotulo">O que foi feito:</span> passou a valer só a revisão mais recente de cada veículo, e essas OS saíram das
+    vencidas.</p>
+    <p><span class="rotulo">O que isso evita:</span> alerta falso, que faz as pessoas pararem de olhar os alertas de verdade.</p>
+  </div>
+
+  <p>Também: a lista de Materiais ganhou o filtro “Baixo”; o gestor do almoxarifado passou a consultar o histórico do inventário;
+  a tela de configurações mostra só o que a pessoa pode mudar; a lista de setores deixou de mostrar a contagem de materiais para quem
+  não administra; e, na Frota, a tela antiga “Novo Checklist” saiu e o menu se ajusta sozinho quando o perfil da pessoa muda.</p>
+
+  <h2>Complemento da semana — feito em 21/12/2026</h2>
+  <p>A análise de segurança e a atualização dos programas de terceiros foram feitas em 21/12/2026, depois do fim da semana, e contam
+  como complemento dela. Na tabela de tempo, aparecem separadas.</p>
+
+  <div class="item">
+    <h3>Análise de segurança do sistema inteiro</h3>
+    <p><span class="rotulo">Por que foi feita:</span> o sistema guarda preços, contas e dados de clientes e fornecedores. A análise
+    conferiu quem entra, o que cada pessoa pode ver e mudar, e os arquivos enviados, nas 785 portas de entrada do sistema.</p>
+    <p><span class="rotulo">O que mudou:</span></p>
+    <ul>
+      <li>Quem erra a senha espera cada vez mais para tentar de novo. A senha certa entra na hora.</li>
+      <li>Trocar a senha fecha a conta em qualquer outro aparelho em que ela estava aberta.</li>
+      <li>O arquivo de nota do fornecedor abre só como texto e tem tamanho máximo.</li>
+      <li>O comprador consegue criar a OS pelo pedido de compra.</li>
+    </ul>
+    <p>Os pontos maiores que faltam ficaram listados, cada um com estimativa própria.</p>
+  </div>
+
+  <div class="item">
+    <h3>Programas de terceiros atualizados</h3>
+    <p><span class="rotulo">Por que foi feito:</span> o sistema usa programas prontos, feitos por outras empresas, para tarefas como
+    enviar e-mail e gerar PDF. Como o aplicativo do celular, eles recebem correções e precisam ser atualizados.</p>
+    <p><span class="rotulo">O que foi feito:</span> os que tinham atualização segura foram atualizados, e o sistema foi conferido de
+    novo. As trocas grandes ficaram listadas para decidir depois.</p>
+  </div>
+
+  <div class="item">
+    <h3>Cada pessoa vê o que é do seu trabalho</h3>
+    <p><span class="rotulo">Por que foi feito:</span> a análise mostrou informações que apareciam para mais gente do que o necessário.</p>
+    <p><span class="rotulo">O que mudou:</span></p>
+    <ul>
+      <li>CPF e salário dos colaboradores aparecem só para quem administra o Operacional.</li>
+      <li>Na lista de requisições do setor, cada pessoa vê as próprias. O administrador, o almoxarife e o gestor do almoxarifado veem
+      todas.</li>
+      <li>O cadastro de um administrador principal só é alterado por outro administrador principal.</li>
+      <li>As fotos de fornecedores e de materiais de escritório abrem só para quem entrou no sistema.</li>
+      <li>Quando algo falha, a tela mostra uma frase simples, sem texto técnico.</li>
+      <li>O PDF do pedido e dos relatórios é montado só com o que está no documento. A aparência é a mesma.</li>
+    </ul>
+  </div>
+
+  <h2 style="break-before: page">Tempo gasto</h2>
+  <table>
+    <tr><th>O que foi feito</th><th>Tempo</th></tr>
+    <tr><td>Almoxarifado: entrega e reserva (prateleira e lote bloqueados, peças já separadas, recusa antes de baixar, OS
+    reaberta)</td><td>6h15</td></tr>
+    <tr><td>Almoxarifado: motivo da lista, inventário e histórico</td><td>3h45</td></tr>
+    <tr><td>Almoxarifado: EPI (validade de uso, alerta de troca e devolução)</td><td>2h30</td></tr>
+    <tr><td>Almoxarifado: OS escolhida da lista, avisos, filtro e número de série das ferramentas</td><td>2h30</td></tr>
+    <tr><td>Compras: pedido de cotação, unidade e peso na chegada e na planilha</td><td>3h</td></tr>
+    <tr><td>Frota: revisão, km, consumo e menu</td><td>3h</td></tr>
+    <tr><td>Financeiro e ordens de serviço: vencidas; regra de quem configura</td><td>1h45</td></tr>
+    <tr><th>Subtotal da semana</th><th>22h45</th></tr>
+    <tr><td>Complemento, feito em 21/12: análise de segurança e atualização dos programas de terceiros</td><td>2h15</td></tr>
+    <tr><td>Complemento, feito em 21/12: cada pessoa vê o que é do seu trabalho, e avisos de falha mais simples</td><td>3h</td></tr>
+    <tr><th>Total</th><th>28h</th></tr>
+  </table>
+  <p>O tempo inclui entender o pedido, fazer, testar e conferir.</p>
+
+  <h2>Quer conferir?</h2>
+  <ol>
+    <li>Abra <b>Compras → Cotações → Pedidos de cotação</b>, crie um pedido com nome e prazo e ligue a ele duas cotações. Na lista de
+    cotações, filtre pelo pedido e clique em <b>Comparar as cotações deste pedido</b>.</li>
+    <li>Em <b>Compras → Materiais</b>, edite um EPI e preencha os <b>Dias de uso</b>. Depois registre uma entrega em <b>Almoxarifado →
+    Entrega de EPI</b> e veja a data de troca na <b>Ficha por colaborador</b>.</li>
+    <li>Abra <b>Almoxarifado → Requisições → Nova Requisição</b> e escolha a OS na lista.</li>
+    <li>Abra <b>Almoxarifado → Ferramentas</b> e marque <b>Sem número de série</b> para ver as que faltam completar.</li>
+    <li>Abra <b>Financeiro → Contas a Pagar</b> e filtre por <b>Vencido</b>.</li>
+  </ol>
+</main>
+</body>
+</html>

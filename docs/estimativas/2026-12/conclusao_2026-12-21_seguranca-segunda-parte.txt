@@ -1,0 +1,13 @@
+*Concluído — segurança, 2ª parte*
+_21/12/2026_
+
+1. Documento e salário dos colaboradores só para quem administra — estimado 45min · realizado 30min
+2. Lista de requisições por setor — estimado 45min · realizado 30min
+3. Conta do administrador principal protegida — estimado 45min · realizado 30min
+4. Fotos de fornecedores e de materiais de escritório só com login — estimado 1h15 · realizado 30min
+5. Mensagens de erro sem detalhe interno — estimado 1h · realizado 30min
+6. PDFs gerados sem acesso à rede interna — estimado 45min · realizado 30min
+
+*Total: estimado 5h15 · realizado 3h*
+_Complemento da semana de 14 a 19/12, feito em 21/12._
+_Quem estiver com o sistema aberto na hora da atualização precisa recarregar a página para ver as fotos._
