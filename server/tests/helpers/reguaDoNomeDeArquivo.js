@@ -9,7 +9,7 @@ const PASTA = /^(uploads\w*|dir|pasta\w*|\w*[pP]asta|\w*Dir)$/;
 const FEITO_PELO_CODIGO = [
   /^'[^'/\\]*'$/, /^\d+$/, // texto e numero fixos
   /^Date\.now\(\)$/, /^Math\.random\(\)\.toString\(36\)\.slice\(\d+, \d+\)$/,
-  /^path\.(basename|extname)\(/, /^(idParaNome|nomeSimples|nomeArquivoPdfOs|materialPhotoFilename)\(/, // devolvem nome sem barra
+  /^path\.(basename|extname)\(/, /^(idParaNome|nomeSimples|nomeArquivoPdfOs|materialPhotoFilename)\(/, // devolvem nome sem barra (os dois ultimos: conferidos em (g) de arquivoSoDaPasta)
   /^req\.file\.filename$/, /^img\.ext$/, // o nome que o multer deu; a extensao do mapa do extensaoSegura
   /^crypto\.createHash\('sha256'\)/,
 ];

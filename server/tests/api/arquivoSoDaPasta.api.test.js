@@ -9,7 +9,7 @@
  *   (d) valor ruim que ja estava gravado: trocar a imagem nao mexe em nada fora da pasta; clonar nao copia
  *   (e) o caminho normal: trocar a imagem apaga a antiga; clonar copia
  *   (f) o id da URL entra limpo no nome do arquivo gravado
- *   (g) na fonte das rotas dos cadastros, o nome juntado com a pasta e feito pelo proprio codigo (helpers/reguaDoNomeDeArquivo.js)
+ *   (g) na fonte (as rotas dos cadastros do index.js, e tudo em routes/ e services/), o nome juntado com a pasta e feito pelo proprio codigo (helpers/reguaDoNomeDeArquivo.js)
  *
  * Executar: cd server && node tests/api/arquivoSoDaPasta.api.test.js
  */
@@ -19,6 +19,8 @@ const os = require('os');
 const path = require('path');
 const { subirIndex } = require('../helpers/indexReal');
 const A = require('../../services/arquivoDaPasta');
+const { nomeArquivoPdfOs } = require('../../services/pdfOs');
+const { materialPhotoFilename } = require('../../services/almoxarifado/materialPhoto');
 const { conferirNomes } = require('../helpers/reguaDoNomeDeArquivo');
 
 let passed = 0; let failed = 0;
@@ -132,8 +134,15 @@ const ler = (f) => fs.readFileSync(path.join(__dirname, '..', '..', f), 'utf8');
 const ROTA_COBERTA = /^app\.\w+\('\/api\/(grupos|familias|clientes|produtos|uploads|conta|custos-viagens|engenharia|operacional)\b/;
 // O trecho da linha, no index.js: a rota em que ela esta.
 const nasRotasDosCadastros = (linhas, i) => { let k = i; while (k > 0 && !/^\S.*[({]\s*$/.test(linhas[k])) k -= 1; return ROTA_COBERTA.test(linhas[k]); };
+const arquivosDe = (d) => fs.readdirSync(path.join(__dirname, '..', '..', d), { withFileTypes: true })
+  .flatMap((e) => (e.isDirectory() ? arquivosDe(`${d}/${e.name}`) : e.name.endsWith('.js') ? [`${d}/${e.name}`] : []));
 // Conferidos a mao: a regua nao sabe provar, e o nome e do codigo.
 const CONFERIDOS = [
+  'fs.statSync(path.join(backupDir, f)).mtimeMs', // copias do banco: nomes lidos da propria pasta
+  'fs.unlinkSync(path.join(backupDir, nome))', // idem
+  'path.join(backupDir, `database-${stamp}.sqlite${suffix}`)', // data e sufixo fixo
+  "path.join(dir, `${hash}${det ? (EXT[det.tipo] || EXT[det.mime] || '') : '.bin'}`)", // sha256 e extensao da tabela
+  'path.join(dataDir, SECRETS_FILENAME)', // constante
   "path.join(pastaThumbs, `w${w}_${nome.replace(/\\.[^.]+$/, '')}.webp`)", // `nome` passou pelo path.basename e por /^[\w.-]+$/; `w` e numero
 ];
 const semConferidos = (achados) => achados.filter((a) => !CONFERIDOS.some((c) => a.includes(c)));
@@ -148,9 +157,16 @@ test('(g) regua na fonte', () => {
     '  for (const nome of fs.readdirSync(dir)) {\n  path.join(dir, nome);']) assert.strictEqual(pega(bom), 0, bom);
 
   const idx = conferirNomes(ler('index.js'), nasRotasDosCadastros);
-  const com = conferirNomes(ler('routes/compras.js'));
-  assert.ok(idx.vistos >= 9 && com.vistos >= 2, `a varredura achou ${idx.vistos} e ${com.vistos}`);
-  assert.deepStrictEqual(semConferidos([...idx.achados, ...com.achados]), []);
+  const outros = [...arquivosDe('routes'), ...arquivosDe('services')].map((f) => { const r = conferirNomes(ler(f)); return { vistos: r.vistos, achados: r.achados.map((a) => `${f}:${a}`) }; });
+  const vistos = outros.reduce((n, r) => n + r.vistos, 0);
+  assert.ok(idx.vistos >= 9 && vistos >= 20, `a varredura achou ${idx.vistos} e ${vistos}`);
+  const achados = [...idx.achados, ...outros.flatMap((r) => r.achados)];
+  assert.deepStrictEqual(semConferidos(achados), []);
+  assert.deepStrictEqual(CONFERIDOS.filter((c) => !achados.some((a) => a.includes(c))), [], 'conferido que nao existe mais: tirar da lista');
+  // as funcoes de nome que a regua aceita devolvem mesmo nome simples
+  for (const ruim of ['../a/b.png', '..\\a.png', 'a/../../b', '..']) {
+    for (const n of [nomeArquivoPdfOs(ruim, ruim, 1), materialPhotoFilename(ruim), A.idParaNome(ruim)]) assert.ok(!n || !/[\\/]/.test(n), `${ruim} -> ${n}`);
+  }
 });
 
 (async () => {

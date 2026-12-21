@@ -10,6 +10,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { idParaNome } = require('../arquivoDaPasta');
 const crypto = require('crypto');
 const { dbRun, dbGet, dbAll } = require('../compras/db');
 const { extrairNfe, ehXmlNfe } = require('./nfeXml');
@@ -96,7 +97,7 @@ async function registrarArquivos(db, { ordemId, arquivos, userId, pasta }) {
   if (!arquivos || arquivos.length === 0) throw erro(400, MSG.NENHUM);
   if (arquivos.length > MAX_ARQUIVOS) throw erro(400, MSG.MUITOS);
   if (arquivos.some((a) => a.buffer.length > MAX_BYTES)) throw erro(400, MSG.GRANDE);
-  const dir = path.join(pasta, String(ordemId));
+  const dir = path.join(pasta, idParaNome(ordemId));
   fs.mkdirSync(dir, { recursive: true });
   const saida = [];
   for (const a of arquivos) {

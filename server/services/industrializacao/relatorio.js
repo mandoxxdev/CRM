@@ -10,6 +10,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { idParaNome } = require('../arquivoDaPasta');
 const crypto = require('crypto');
 const XLSX = require('xlsx');
 const { dbRun, dbGet } = require('../compras/db');
@@ -296,9 +297,9 @@ async function gerarRelatorio(db, ordemId, opcoes) {
   const ult = await dbGet(db, 'SELECT MAX(versao) AS v FROM ind_apuracao WHERE ordem_id = ?', [ordemId]);
   const versao = (ult && ult.v ? ult.v : 0) + 1;
   const snapshot = await montarSnapshot(db, ordemId, { versao, geradoPor: userNome || null, baseUrl, segredo });
-  const dir = path.join(pasta, String(ordemId), 'relatorios');
+  const dir = path.join(pasta, idParaNome(ordemId), 'relatorios');
   fs.mkdirSync(dir, { recursive: true });
-  const base = `${snapshot.ordem.codigo}_v${versao}`;
+  const base = `${idParaNome(snapshot.ordem.codigo)}_v${idParaNome(versao)}`;
   const xlsxPath = path.join(dir, `${base}.xlsx`);
   fs.writeFileSync(xlsxPath, gerarXlsx(snapshot));
   // O PDF depende do Chromium do servidor. Se ele falhar, a versão sai só com a planilha (que já é o relatório completo) e a tela
