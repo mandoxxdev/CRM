@@ -363,6 +363,8 @@ const {
 const { gerarHTMLPropostaPremiumV2, substituirPlaceholdersProposta } = require('./templates/propostaPremiumV2');
 // Etapa 81: nosniff + CSP sandbox nos estaticos de /api/uploads (um .html enviado nao executa script).
 const contentDisposition = require('content-disposition');
+const { conferirToken } = require('./services/tokenSessao');
+const { criarLimiteDeLogin, enderecoDoLogin } = require('./services/limiteDeLogin');
 const { htmlDaSolicitacao } = require('./services/emailMaterialEscritorio');
 const { nomeSimples, arquivoNaPasta, apagarDaPasta, referenciaDeImagemValida, idParaNome } = require('./services/arquivoDaPasta');
 const { cabecalhosUploadSeguro, cabecalhosUploadLogo, extensaoSegura } = require('./services/almoxarifado/urlUpload');
@@ -662,22 +664,17 @@ const RATE_LIMIT_MAX = parseInt(process.env.RATE_LIMIT_MAX || '1500', 10);
 // noite de tres deploys seguidos (cada troca de conteiner recarrega as abas
 // abertas, e cada dashboard faz 10-15 chamadas) o balde encheu e todos os usuarios
 // passaram a receber 429 — telas vazias, "parece que zerou o banco". A chave agora:
-//   1. o USUARIO do token (payload decodificado sem verificar: isto so agrupa; quem
-//      autentica continua sendo authenticateToken, e um token forjado so ganharia
-//      um balde proprio) — porque a empresa sai por UM IP publico, e por IP
-//      continuaria sendo um balde para todos;
-//   2. sem token, o primeiro endereco do x-forwarded-for (o cliente) e, sem ele,
+//   1. o USUARIO do token, com a assinatura conferida — porque a empresa sai por UM
+//      IP publico, e por IP continuaria sendo um balde para todos. Este comentario
+//      dizia que dava para usar o id sem conferir a assinatura; estava errado:
+//      so o token conferido diz de quem e o balde;
+//   2. sem token valido, o primeiro endereco do x-forwarded-for (o cliente) e, sem ele,
 //      req.ip. O x-forwarded-for e forjavel, mas forjar so troca de balde.
 function chaveDoLimitador(req) {
   const auth = String(req.headers.authorization || '');
   if (auth.startsWith('Bearer ')) {
-    try {
-      const partes = auth.slice(7).split('.');
-      if (partes.length === 3) {
-        const payload = JSON.parse(Buffer.from(partes[1], 'base64url').toString('utf8'));
-        if (payload && payload.id != null) return `u:${payload.id}`;
-      }
-    } catch (e) { /* token fora do formato: cai no IP */ }
+    const payload = conferirToken(auth.slice(7), JWT_SECRET);
+    if (payload && payload.id != null) return `u:${payload.id}`;
   }
   const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
   return `ip:${xff || req.ip || (req.connection && req.connection.remoteAddress) || 'unknown'}`;
@@ -3370,21 +3367,43 @@ function buildAuthUserPayload(db, user, callback) {
   });
 }
 
+const limiteDeLogin = criarLimiteDeLogin();
+// Conferida quando o e-mail nao existe: a resposta demora o mesmo nos dois casos.
+const HASH_DE_NINGUEM = bcrypt.hashSync(require('crypto').randomBytes(16).toString('hex'), 10);
+
 app.post('/api/auth/login', (req, res) => {
-  const { email, senha } = req.body;
+  const { email, senha } = req.body || {};
 
   if (!email || !senha) {
     return res.status(400).json({ error: 'Email e senha são obrigatórios' });
   }
+  if (typeof email !== 'string' || typeof senha !== 'string') {
+    return res.status(400).json({ error: 'Email e senha inválidos: envie os dois como texto' });
+  }
 
-  db.get('SELECT * FROM usuarios WHERE email = ? AND ativo = 1', [email], (err, user) => {
+  const tentativa = limiteDeLogin.tentar(email, enderecoDoLogin(req));
+  if (tentativa.recusadoPorMs) {
+    const segundos = Math.ceil(tentativa.recusadoPorMs / 1000);
+    const minutos = Math.ceil(segundos / 60);
+    res.setHeader('Retry-After', String(segundos));
+    return res.status(429).json({
+      error: `Muitas tentativas com a senha errada. Aguarde ${minutos} minuto${minutos > 1 ? 's' : ''} e tente de novo.`,
+      code: 'MUITAS_TENTATIVAS',
+      retryAfter: segundos,
+    });
+  }
+
+  setTimeout(() => db.get('SELECT * FROM usuarios WHERE email = ? AND ativo = 1', [email], (err, user) => {
     if (err) {
+      tentativa.naoContar();
       return res.status(500).json({ error: err.message });
     }
 
-    if (!user || !bcrypt.compareSync(senha, user.senha)) {
+    const confere = bcrypt.compareSync(senha, String((user && user.senha) || HASH_DE_NINGUEM));
+    if (!user || !confere) {
       return res.status(401).json({ error: 'Email ou senha inválidos' });
     }
+    tentativa.acertou();
 
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role, is_superadmin: user.is_superadmin || 0 },
@@ -3398,7 +3417,7 @@ app.post('/api/auth/login', (req, res) => {
       }
       res.json({ token, user: userPayload });
     });
-  });
+  }), tentativa.esperarMs);
 });
 
 app.get('/api/auth/me', authenticateToken, (req, res) => {
