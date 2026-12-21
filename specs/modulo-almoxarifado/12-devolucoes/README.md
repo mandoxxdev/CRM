@@ -2,6 +2,10 @@
 
 > **+ Etapa 302 (2026-12-01, `858b12a0`, Fase 5 `88ad6783`; B1706): a devolução com série (*"informe 1,5 número(s) de série para 1,5 unidade(s) devolvida(s)"*) e o e-mail da devolução com vírgula (D (301) 2).** Continua 🟢.
 
+> **+ Etapa 377 (2026-12-21, Almoxarifado 1):** plano `docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`;
+> novidades, seção "Etapa 377".
+> - [x] a lista filtra por material, período e motivo da lista, no servidor (B1863). Fecha o filtro da **D (353) 3**; ordenar pelo motivo continua fora — `f49872fc`, `9040dad4`
+
 > **+ Etapa 301 (2026-12-01, `9e3aa3f7`; B1705): *"Devolução acima do entregue: a saída ⟨n⟩ entregou 0,3, já foram devolvidos 0,1 e restam 0,2"* (D (300) 1)** — seção "Etapa 301" no fim. Continua 🟢.
 
 > **✅ RESSALVA RESOLVIDA em 2026-09-29 (Etapa 45, `a425559..7f72e39`) — a devolução AO FORNECEDOR

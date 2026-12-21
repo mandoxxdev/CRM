@@ -110,6 +110,10 @@
 > checklist, que a spec não nomeava: **a separação não tem autor e não deixa rastro**. Nenhum item
 > mudou de estado.) Antes: 2026-08-11 (auditoria spec×código — esta spec estava congelada em 2026-08-02, anterior às Etapas 3, 4 e 6, e não refletia nada do que elas mudaram aqui)
 
+> **+ Etapa 377 (2026-12-21, Almoxarifado 1):** plano `docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`;
+> novidades, seção "Etapa 377".
+> - [x] a Fila (`separado_de` em cada item) e a lista de coleta dizem todas as prateleiras da caixa com a quantidade de cada (*"separado de A-01 (3 PC) · B-02 (2 PC)"*); só leitura, o *para entregar* não muda (B1867). Fecha a **D (270) 3** para a Fila e a coleta — `a0043c3d`
+
 ## Objetivo
 
 Listas de separação agrupadas, rota de picking, conferência dupla, montagem e identificação de kits.

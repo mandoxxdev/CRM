@@ -11,7 +11,11 @@
 > do núcleo" — separá-la faria o laço ficar aberto em dois documentos que ninguém cruza. O título
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
-> **Onde o desenvolvimento está (2026-12-21):** **Etapa 376 (Frota) fechada** — o painel avisa a viagem aberta há mais de 24 horas e o consumo alto da
+> **Onde o desenvolvimento está (2026-12-21):** **Etapa 377 (Almoxarifado) fechada** — filtros de material, OS, fornecedor e período em Movimentações,
+> Devoluções, Inspeções e Remessas; **Editar rascunho** da requisição; a Fila com as duas prateleiras; o histórico de manutenções da ferramenta; o EPI devolvido
+> em parte e o **Desfazer** da devolução; acabamento de textos (**B1862** a **B1877**; nenhuma pede resposta). **Próxima do Almoxarifado:** fim do plano da 377.
+>
+> *(Antes, no mesmo dia:)* **Etapa 376 (Frota) fechada** — o painel avisa a viagem aberta há mais de 24 horas e o consumo alto da
 > máquina, mostra todos os alertas, e as listas filtram por veículo e período (**B1856** a **B1861**; a **B1856** e a **B1858** pedem resposta).
 > **Próxima da Frota:** o mesmo filtro no Checklist e em Multas (plano da 376).
 >
@@ -5227,7 +5231,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16743,6 +16747,54 @@ ordem de quem já a usa. **Reversível** (`38455801`).
 as viagens abertas vêm antes. **Descartado:** abrir sempre com todos (empurraria os custos e os abastecimentos para baixo). **Reversível** (`b6243887`,
 `38455801`).
 
+**B1862 (NOVA, da Etapa 377; fecha parte da D (353) 3) — o filtro de Movimentações vai ao servidor, com limite de 200.** Material pelo código ou nome, OS da lista
+e o dia de Brasília, nas duas pontas. Antes o filtro olhava só as linhas já carregadas. A lista traz as 200 mais recentes do filtro e avisa quando há mais.
+**Descartado:** paginação com "carregar mais" (mais tela para uma lista que se resolve estreitando o filtro). **Reversível** (`f49872fc`).
+
+**B1863 (NOVA, da Etapa 377; fecha a D (353) 3) — Devoluções filtra por material, período e motivo da lista.** O motivo é o mesmo que a coluna mostra. Não há
+fornecedor: a devolução não tem um. A lista continua pela data; ordenar pelo motivo ficou de fora. **Reversível** (`f49872fc`, `9040dad4`).
+
+**B1864 (NOVA, da Etapa 377) — Inspeções filtra pelo fornecedor da nota.** O nome gravado no recebimento, não o cadastro do Compras de hoje. **Reversível** (`f49872fc`).
+
+**B1865 (NOVA, da Etapa 377) — Remessas filtra por terceiro, material de algum item e data de criação.** Ganhou a coluna *Criada em*, e o status sai por extenso.
+**Reversível** (`f49872fc`).
+
+**B1866 (NOVA, da Etapa 377; fecha a D (354) 4) — quem edita o rascunho.** O solicitante, ou o administrador do sistema (a mesma régua do envio). Só em *Rascunho*,
+conferido na gravação: se a requisição foi enviada no meio, a edição perde com a frase, e o rascunho nunca fica com itens pela metade. As validações são as da
+criação. **Descartado:** deixar o almoxarife editar o rascunho dos outros (rascunho é de quem pede). **Reversível** (`40b67880`).
+
+**B1867 (NOVA, da Etapa 377; fecha a D (270) 3) — a Fila e a lista de coleta dizem as duas prateleiras.** Com a quantidade de cada, a primeira na frente. Só texto:
+o *para entregar* da Fila não muda. **Reversível** (`a0043c3d`).
+
+**B1868 (NOVA, da Etapa 377) — enviar o rascunho passa pela trava da requisição.** Dois envios ao mesmo tempo mandavam duas vezes (o segundo refazia a aprovação
+automática). Agora o segundo recebe *"… não é mais rascunho: não foi enviada de novo"*. **Reversível** (`40b67880`).
+
+**B1869 (NOVA, da Etapa 377) — data torta no filtro é recusada.** Antes, data inválida ou período invertido davam lista vazia sem aviso; agora a tela avisa e não
+busca, e o servidor responde com a frase. A mesma régua da Frota (Etapa 376), num lugar só. **Reversível** (`f49872fc`).
+
+**B1870 (NOVA, da Etapa 377) — a busca de material continua sensível a acento.** *"oculos"* não acha *"Óculos"* (limite B1013 de toda busca do sistema).
+**Descartado:** mudar a busca do sistema inteiro nesta etapa. **Reversível**.
+
+**B1871 (NOVA, da Etapa 377; fecha a D (177) 1) — o histórico de manutenções é de leitura, para todos que veem Ferramentas.** **Reversível** (`7169f005`).
+
+**B1872 (NOVA, da Etapa 377; fecha a D (362) 1) — devolver parte do EPI.** O campo vem com o que falta voltar (entregue − já devolvido). Não passa do entregue, nem
+com dois cliques juntos: o segundo recebe *"A entrega … mudou: já voltaram N"*. **Descartado:** uma linha de devolução por peça. **Reversível** (`4f90c6cc`).
+
+**B1873 (NOVA, da Etapa 377) — o alerta de troca conta o que ficou com o colaborador.** A entrega devolvida em parte continua no alerta, com a coluna *Com o
+colaborador*; a ficha, o PDF e o relatório *EPI por colaborador* mostram *"2 de 5"*. **Reversível** (`4f90c6cc`).
+
+**B1874 (NOVA, da Etapa 377; fecha a D (362) 4) — desfazer a devolução de EPI é do administrador do Almoxarifado, com motivo.** A devolução fica gravada com
+*desfeita: motivo*; o desfazer é outro registro. **Descartado:** apagar a devolução; deixar o almoxarife desfazer. **Reversível** (`4f90c6cc`).
+
+**B1875 (NOVA, da Etapa 377) — o desfazer recusa se o EPI foi desbloqueado depois.** A peça pode já ter sido usada; o caminho é estornar o desbloqueio em
+Movimentações. Também recusa se o estoque não cobre mais as peças. **Reversível** (`4f90c6cc`).
+
+**B1876 (NOVA, da Etapa 377) — o desfazer é tudo ou nada.** Estorna as duas movimentações da devolução sob a trava do material; se algo falha no meio, refaz o que
+já tinha estornado e diz *"nada mudou"*. **Reversível** (`4f90c6cc`).
+
+**B1877 (NOVA, da Etapa 377) — status por extenso só na tela.** Cotações, pedidos, fornecedores e conferências mostram *Em Análise*, *Concluída*; a planilha do
+Compras continua com o valor gravado, como as datas da **B1860**. **Reversível** (`dbaeae26`, `0e7e25f9`).
+
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
 tentativas ao mesmo tempo do mesmo endereço recebem *"Muitas tentativas de login ao mesmo tempo. Aguarde alguns segundos e tente de novo."*.
@@ -23931,7 +23983,8 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   também guarda à parte as variáveis manuais deles. *(Na Etapa 143 a que não é lista passou a ser recusada, **B930**; a nula continua
   apagando.)*
 - **(177) O retorno da manutenção, o que ficou de fora.** (1) A tela não lista o histórico de manutenções de uma ferramenta (a condição e o
-  destino estão gravados, saem pela integração `GET /ferramentas/:id/manutencoes` e pela Auditoria). (2) Pela integração, uma ferramenta
+  destino estão gravados, saem pela integração `GET /ferramentas/:id/manutencoes` e pela Auditoria). *(**Resolvido na Etapa 377** — `7169f005`, botão
+  **Manutenções** na lista, **B1871**.)* (2) Pela integração, uma ferramenta
   *Baixada* ainda aceita **registrar calibração** e ser **editada** (a tela não oferece a calibração). *(**Resolvido na Etapa 187** —
   `3d45817f`: as duas são recusadas com *"Ferramenta baixada não pode ser calibrada (⟨nome⟩)"* / *"… editada (⟨nome⟩)"*, e a tela tira o
   **Editar** da baixada, `c643054e` — **B1240** a **B1243**.)* (3) A conclusão aceita a condição em
@@ -23948,7 +24001,8 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   primeira (a origem) segura: outra requisição pode separar de *B-02* o que esta separou de lá, e na entrega o que *B-02* não tiver mais sai no
   automático (**B1643**). (2) Itens separados em duas vezes **antes** desta mudança não ganham a segunda prateleira — o sistema não a
   reconstrói do histórico das rodadas; a segunda parte deles continua saindo no automático. (3) A **Fila de separação**, a dica "Pegar em" e a
-  lista de coleta impressa continuam mostrando só a primeira prateleira (*"separado de A-01"*). (4) Item com número de série: a parte de outra
+  lista de coleta impressa continuam mostrando só a primeira prateleira (*"separado de A-01"*). *(**Resolvido na Etapa 377** para a Fila e a lista
+  de coleta — `a0043c3d`, **B1867**: *"separado de A-01 (3 PC) · B-02 (2 PC)"*; a dica "Pegar em" continua sendo de onde pegar o que falta.)* (4) Item com número de série: a parte de outra
   prateleira sai pelas séries escolhidas, como antes; as frases gerais da separação (*"… sai de lá na entrega (se ainda estiver lá; senão, no
   automático)"*) não sabem se o material tem série. (5) A requisição cancelada ou encerrada com caixa continua mostrando *"separado de …"* no
   detalhe, como a origem já mostrava. (6) A rodada de **só lote** (lote sem endereço) não anota prateleira — sai no automático. (7) Como a outra prateleira não segura as peças
@@ -24017,13 +24071,18 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   acesso) continua só do Administrador. (3) A aba **Geral** de Configurações continua aparecendo para o administrador do sistema e para quem tem a
   permissão do Administrativo, e o servidor recusa a gravação dela a quem não é super nem administrador de módulo — a regra da *Geral* é outra
   (a mesma que decide as Propostas, área do Matheus) e a G9 pedia a barra de módulos. (4) Nenhum clique foi dado (**F (359)**).
-- **(362) A devolução de EPI, o que ficou de fora.** (1) Só a devolução **total** da entrega (**B1793**). (2) A devolução não tem assinatura do
+- **(362) A devolução de EPI, o que ficou de fora.** (1) Só a devolução **total** da entrega (**B1793**). *(**Resolvido na Etapa 377** — `4f90c6cc`, **B1872**.)* (2) A devolução não tem assinatura do
   colaborador nem impressão digital, e não entra na cadeia de integridade (**B1792**). (3) A lista **Entregas** e o relatório **EPI por
   colaborador** não mostram a devolução — só a ficha (tela e PDF). *(Entregue na Etapa 363, **B1798** a **B1800**.)* (4) A devolução registrada por engano não se desfaz pela tela: as movimentações
-  *DEVEPI-…* não se estornam (**B1794**); o caminho é o administrador. (5) A devolução de EPI não pede o motivo da lista, nem quando a caixa
+  *DEVEPI-…* não se estornam (**B1794**); o caminho é o administrador. *(**Resolvido na Etapa 377** — `4f90c6cc`: **Desfazer**, para o administrador do Almoxarifado, com motivo, **B1874** a **B1876**.)* (5) A devolução de EPI não pede o motivo da lista, nem quando a caixa
   **Devolução de material (tela Devoluções)** está marcada (Etapa 360) — ela é de outra tela. (6) EPI que passou a ter controle de série ou lote
   depois da entrega não se devolve (*"EPI ⟨código⟩ com controle de série/lote não é suportado nesta etapa"*). (7) Nenhum clique foi dado
   (**F (362)**).
+- **(377) Filtros, rascunho, Fila, manutenções e EPI em parte, o que ficou de fora.** (1) A busca de material continua sensível a acento (**B1870**).
+  (2) Devoluções filtra pelo motivo da lista, mas não ordena por ele. (3) O almoxarife não edita o rascunho dos outros (**B1866**). (4) A devolução de EPI continua
+  sem assinatura nem impressão digital (**B1792**), e EPI com controle de série ou lote continua sem devolução. (5) Desfazer não volta uma devolução de EPI cujo
+  material foi desbloqueado depois (**B1875**): primeiro o estorno do desbloqueio. (6) A planilha do Compras continua com o status gravado (**B1877**). (7) Nenhum
+  clique foi dado (**F (377)**).
 - **(376) A Frota, o que ficou de fora.** (1) O limite de 24 horas não se muda pela tela (**B1856**). (2) O motorista não recebe aviso no celular: quem vê é o
   gestor e o Consulta, no painel. (3) Checklist, Multas e Documentos continuam sem filtro por veículo e período. (4) A planilha não filtra por veículo
   (**B1859**). (5) O filtro lista só os veículos do cadastro; o excluído se acha pela busca, digitando a placa. (6) O consumo alto só vale com o **Consumo
@@ -24132,10 +24191,11 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   (2) O **rascunho** salvo antes desta etapa só com o número continua sendo enviado com ele e não liga à OS (**B1764**); as requisições já enviadas
   não são convertidas — continuam casando com a reserva da OS pelo texto. (3) A lista mostra as 300 OS mais recentes (no Almoxarifado, de qualquer
   status; fora dele, só as abertas) — a OS mais antiga que isso não aparece. (4) O rascunho sem OS continua sem ter como receber a OS depois (não
-  há edição de rascunho): é preciso fazer outro. (5) Nenhum clique foi dado (**F (354)**).
+  há edição de rascunho): é preciso fazer outro. *(**Resolvido na Etapa 377** — `40b67880`, **Editar rascunho**, **B1866**.)* (5) Nenhum clique foi dado (**F (354)**).
 - **(353) O motivo da lista na lista de devoluções e no documento da não conformidade, o que ficou de fora.** (1) O nome mostrado é o do
   cadastro **hoje**: renomear o motivo muda o nome nas linhas antigas (**B1758**). (2) Não há PDF da não conformidade; o documento é o painel de
-  detalhes, e a tabela das não conformidades não ganhou coluna (**B1760**). (3) A lista de devoluções não filtra nem ordena pelo motivo da lista.
+  detalhes, e a tabela das não conformidades não ganhou coluna (**B1760**). (3) A lista de devoluções não filtra nem ordena pelo motivo da lista. *(**Filtro resolvido na Etapa 377** — `9040dad4`, **B1863**; ordenar pelo motivo
+  continua fora.)*
   (4) O motivo continua guardado só no lançamento, não na devolução nem na não conformidade (**B1757**). (5) Nenhum clique foi dado (**F (353)**).
 - **(352) O motivo da lista no inventário, o que ficou de fora.** (1) O motivo não fica guardado na **conferência** — só em cada lançamento de
   ajuste (**B1754**). (2) A conclusão sem ajustes não guarda motivo (não há lançamento). (3) A obrigatória marcada em AJUSTE_INVENTARIO pega a
@@ -26172,6 +26232,9 @@ ainda íntegra; 403 para Produção, Compras e Gestor) e pelas telas (a coluna *
 literal, a troca da devolvida sem *(vencida)*, a linha do PDF e a altura da entrega com ela). Sabotagens: 8 do servidor e 7 das telas, todas
 vermelhas no cenário certo. Suítes medidas: servidor **774/777** arquivos (o rótulo da auditoria, corrigido em `1918b3eb`, e os 2 de Propostas que já
 falhavam), almoxarifado **44/0**, tela **322 suítes / 4011 testes**, build sem aviso. Vale 5 minutos: o roteiro da Etapa 362 no guia.
+
+**(377) Nenhum clique foi dado.** As regras foram provadas pela rota (EPI 15 cenários com corrida e sonda executada; filtros 8; rascunho 8; Fila 2;
+integração 2) e pela tela montada em teste. Falta percorrer o roteiro da Etapa 377 no guia, inclusive o Novo Recebimento rolando (a cor do título só se vê no navegador).
 
 **(376) Nenhum clique foi dado.** As regras foram provadas pela rota (12 cenários, com o portal, o painel e o motorista seguinte) e pela tela montada em teste (8).
 Falta percorrer o roteiro do guia da Frota (`docs/frotas/README.md`, Etapa 376) no navegador e no celular.
@@ -51603,6 +51666,60 @@ e os dois juntos saem. Com saldo sem lote na padrão livre, a Fila não limita p
 Revisor fresco, 180 cenários antes e depois: o item sozinho que prometia mais que a entrega aceita caiu de 17 para 0. Achou dois casos da Fila
 (itens de 2; e o irmão no automático que deixava de ser conferido no detalhe — uma regressão desta etapa), corrigidos e travados (RN-371.07 e
 .08) antes do fechamento; e dois registrados (**D (371)** 2 e 3).
+
+## Etapa 377 — Almoxarifado: filtros nas listas, editar o rascunho, as duas prateleiras na Fila, EPI devolvido em parte (2026-12-21)
+
+Achar uma movimentação antiga de um material exigia rolar a lista inteira; Devoluções, Inspeções e Remessas também não tinham filtro.
+Um rascunho de requisição com um item errado tinha de ser jogado fora. Peças separadas de duas prateleiras apareciam na Fila só com a primeira.
+O colaborador que devolvia 2 das 5 luvas não tinha como registrar: era tudo ou nada. Uma devolução de EPI registrada por engano não tinha volta pela tela.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Movimentações: só tipo e data | Material (código ou nome), **OS** da lista, **De** e **Até**; até 200 linhas, com aviso quando há mais (**B1862**) |
+| Devoluções, Inspeções e Remessas sem filtro (Remessas: só status) | Material, motivo da lista (Devoluções), fornecedor (Inspeções), terceiro (Remessas) e período (**B1863** a **B1865**) |
+| Rascunho errado: jogar fora e fazer outro | **Editar rascunho** no detalhe, no mesmo formulário da Nova Requisição (**B1866**) |
+| Fila e lista de coleta: *"separado de A-01"* | *"separado de A-01 (3 PC) · B-02 (2 PC)"* (**B1867**) |
+| Ferramentas: o histórico de manutenções não aparecia | Botão **Manutenções** em cada linha (**B1871**) |
+| EPI: só a devolução inteira | Quantidade a devolver, com o que falta já preenchido (**B1872**, **B1873**) |
+| Devolução de EPI errada: só pelo administrador do sistema, fora da tela | **Desfazer**, para o administrador do Almoxarifado, com motivo (**B1874** a **B1876**) |
+| Status `em_analise`, `CONCLUIDO`, *"nao estoque"*, *"(RN-05)"* | *Em Análise*, *Concluída*, *"não é estoque"*, sem códigos (**B1877**) |
+| Novo Recebimento: o conteúdo aparecia atrás do título ao rolar | O título fica por cima, opaco; o número da nota não fica espremido |
+
+### As regras, com o cenário exato
+
+1. **Movimentações.** Digite *PAR* em **Filtrar por material**, escolha a **OS** e **De** 01/12/2026: só as do parafuso, naquela OS, desde 01/12. Datas trocadas:
+   *"A data inicial (10/12/2026) é depois da data final (09/12/2026). Corrija o período."*, e a lista fica como estava. Com 200 linhas:
+   *"Mostrando as 200 movimentações mais recentes deste filtro. Para ver as anteriores, estreite o período ou escolha o material."* Nada achado:
+   *"Nenhuma movimentação com esses filtros."* **Limpar filtros** volta tudo.
+2. **Devoluções.** Material, período e **Todos os motivos da lista** (os desativados aparecem com *(desativado)*): *"Nenhuma devolução com esses filtros."*
+3. **Inspeções → Histórico.** **Filtrar por fornecedor** procura o fornecedor da nota do recebimento.
+4. **Remessas a terceiros.** Terceiro, material de algum item e o dia em que a remessa foi criada (coluna nova **Criada em**); o status sai por extenso
+   (*Enviada*, *Retorno parcial*) e o prazo em dia/mês/ano.
+5. **Editar rascunho.** Requisição em *Rascunho* criada por você → detalhe → **Editar rascunho**. O formulário abre preenchido; **Salvar Rascunho** grava, **Salvar e
+   enviar** grava e envia. Se outra pessoa (ou outra aba) enviou antes: *"A requisição REQ-… não é mais rascunho: não dá para editar. Atualize a tela para ver
+   como ela está."* Rascunho de outra pessoa: *"Apenas o solicitante pode editar o rascunho"*. Enviar duas vezes ao mesmo tempo: a segunda recebe *"A requisição
+   REQ-… não é mais rascunho: não foi enviada de novo. Atualize a tela."*
+6. **Fila de separação.** Caixa separada com 3 de *A-01* e 2 de *B-02*: a linha diz *"separado de A-01 (3 PC) · B-02 (2 PC)"*; a lista de coleta impressa diz
+   *"A-01 (3 PC) e B-02 (2 PC)"*. Com uma prateleira só, o texto de antes.
+7. **Ferramentas → Manutenções.** Janela com início, fim (ou *Em andamento*), o que foi feito, a condição e o destino por extenso. Sem manutenção:
+   *"Esta ferramenta ainda não passou por manutenção."*
+8. **EPI em parte.** Entrega de 5 luvas → **Devolver**: o campo vem com 5; ponha 2 → *"Ficam 3 com o colaborador."* A ficha mostra *"2 de 5 em 21/12/2026"* e o
+   alerta de troca continua (3 com ele). Pedir 6: *"A entrega ENT-… foi de 5: não dá para devolver 6"*. Dois cliques ao mesmo tempo:
+   *"A entrega ENT-… mudou: já voltaram 2. Confira a ficha antes de devolver de novo"*.
+9. **Desfazer a devolução.** Só o administrador do Almoxarifado vê **Desfazer**; o motivo é obrigatório. Depois: *"Devolução DEVEPI-… desfeita — o EPI voltou a
+   constar com o colaborador"*, a peça sai da Quarentena e do estoque, e a linha mostra *"desfeita: ⟨motivo⟩"*. Se o EPI foi desbloqueado depois: *"Não dá para
+   desfazer a devolução DEVEPI-…: o EPI ⟨código⟩ teve desbloqueio depois dela e a peça pode já ter sido usada. Se o desbloqueio foi engano, estorne-o em
+   Movimentações e tente de novo"*.
+
+### O que esta etapa NÃO cobre
+
+A busca continua sensível a acento (**B1870**); Devoluções não ordena pelo motivo; o rascunho só é editado pelo dono ou pelo administrador do sistema; a devolução
+de EPI continua sem assinatura; planilhas do Compras com o status gravado — **D (377)**. Nenhum clique foi dado — **F (377)**.
+
+Commits: `4f90c6cc` (EPI), `f49872fc` e `9040dad4` (filtros), `40b67880` (rascunho), `a0043c3d` (Fila), `7169f005` (Ferramentas), `dbaeae26` e `0e7e25f9`
+(acabamento), `83ab357b` (integração) e o fechamento. Plano: `docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`.
 
 ## Etapa 376 — Frota: a viagem que não voltou, filtros, datas e todos os alertas (2026-12-21)
 

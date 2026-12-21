@@ -2523,6 +2523,26 @@ Há linhas que o livro **não estorna de propósito**, cada uma com a porta cert
 
 Em material com número de série há duas guardas a mais, ambas verificadas **antes** de qualquer alteração: não se estorna uma entrada cujas séries já saíram (*"estorno de entrada recusado: ha series desta entrada ja movimentadas — estorne as saidas primeiro"*), nem uma saída cujas séries já voltaram por outro caminho (*"estorno de saida recusado: series desta saida ja reentraram no estoque — a devolucao ja repos o material"*). Se a série do material foi **desligada** depois da saída, o estorno de uma saída que baixou séries é recusado — ele devolveria a quantidade e deixaria as séries *Entregue*: *"Não é possível estornar: esta saída baixou ⟨n⟩ série(s) do material ⟨código⟩ e o controle por número de série foi desligado depois — o estorno devolveria o saldo sem devolver as séries. Religue o controle por número de série no cadastro do material e estorne de novo."* Religada a série, o estorno devolve as séries a *Em estoque*. (Se parte das séries dessa saída — ou todas — já voltou ao estoque por uma Entrada, a recusa é a das séries que reentraram, acima, e religar não adianta: o material já voltou, e o estorno o devolveria de novo. Vale mesmo que essa Entrada tenha sido estornada depois com a série desligada — a saída continua sem estorno, e o acerto, se for preciso, é por um **Ajuste**.) O estorno de saída espera a movimentação em curso daquele material, e o cadastro que desliga a série espera o estorno: os dois não se cruzam. E o **ajuste** de material com série não se estorna — o sistema não tem como saber com segurança quais séries desfazer: *"estorno de ajuste de material com serie recusado — faca um novo ajuste (ele pede as series)"*. O ajuste de material sem série continua estornável.
 
+### 6.11 Filtrar o livro e as outras listas
+
+**Movimentações**, **Devoluções**, **Inspeções → Histórico** e **Remessas a terceiros** têm a mesma barra de filtros, e quem filtra é o
+servidor (a lista inteira, não só o que já estava na tela):
+
+- **Filtrar por material** — o código ou o nome, em qualquer parte, maiúsculas ou minúsculas. O acento conta: *"oculos"* não acha
+  *"Óculos"*; e um nome gravado com duas letras acentuadas em caixas diferentes (*"Óculos Proteção"*) só é achado pela mesma grafia.
+  Em Remessas, vale o material de qualquer item da remessa.
+- **Data inicial** e **Data final** — o dia de Brasília, com as duas pontas incluídas: em Movimentações e Devoluções, o dia do lançamento;
+  em Inspeções, o dia da inspeção; em Remessas, o dia em que a remessa foi criada (coluna **Criada em**). Datas trocadas: a tela avisa
+  *"A data inicial (10/12/2026) é depois da data final (09/12/2026). Corrija o período."* e mantém a lista de antes; pela integração, a mesma
+  frase com recusa. Data que não existe (*30/02*): *"Data inicial inválida. Use o formato AAAA-MM-DD."*
+- **O que cada lista tem a mais:** Movimentações, o **tipo** e a **OS** (*Todas as OS* e as da lista do sistema); Devoluções, o **motivo da
+  lista** (os de devolução do cadastro, os desativados marcados *(desativado)*, porque linhas antigas os usam — vale o mesmo motivo que a
+  coluna mostra); Inspeções, o **fornecedor** (o nome gravado na nota do recebimento); Remessas, o **terceiro** e o status (por extenso:
+  *Aberta*, *Enviada*, *Retorno parcial*, *Encerrada*, *Cancelada*).
+- **Limpar filtros** volta tudo. Nada achado: *"Nenhuma movimentação com esses filtros."* (e o mesmo em cada lista).
+- **Movimentações mostra até 200 linhas**, as mais recentes do filtro. Com 200, aparece *"Mostrando as 200 movimentações mais recentes deste
+  filtro. Para ver as anteriores, estreite o período ou escolha o material."*
+
 ---
 
 ## 7. Requisições de material
@@ -2610,7 +2630,8 @@ Os status e as passagens permitidas entre eles são fixos; qualquer tentativa fo
   Projeto **inativo** é aceito. Com só o número da OS pela integração, sem casar com uma OS cadastrada, não há com o que comparar: o projeto é
   aceito, e é ele que vale para o material de cliente na entrega (o número que casa com uma OS conta como a OS escolhida, com as duas
   conferências acima).
-- **Rascunho é do dono.** Só o solicitante envia o próprio rascunho: *"Apenas o solicitante pode enviar o rascunho"*; e só rascunho pode ser enviado: *"Apenas rascunhos podem ser enviados"*.
+- **Rascunho é do dono.** Só o solicitante envia o próprio rascunho: *"Apenas o solicitante pode enviar o rascunho"*; e só rascunho pode ser enviado: *"Apenas rascunhos podem ser enviados"*. Dois envios ao mesmo tempo (dois cliques, duas abas): um envia e o outro recebe *"A requisição ⟨número⟩ não é mais rascunho: não foi enviada de novo. Atualize a tela."*
+- **Editar o rascunho.** No detalhe de um rascunho, o solicitante (ou o administrador do sistema) tem **Editar rascunho**, que abre o mesmo formulário da Nova Requisição, preenchido, com o título *"Editar rascunho ⟨número⟩"*. Muda-se tudo: tipo, OS, urgência, justificativa e a lista de itens; as validações são as da criação do rascunho. **Salvar Rascunho** grava e volta ao detalhe; **Salvar e enviar** grava e envia (se o envio for recusado, o rascunho fica salvo e a tela diz *"Rascunho ⟨número⟩ salvo, mas não foi enviado: ⟨motivo⟩"*). De outra pessoa: *"Apenas o solicitante pode editar o rascunho"*. Se a requisição foi enviada enquanto o formulário estava aberto: *"A requisição ⟨número⟩ não é mais rascunho: não dá para editar. Atualize a tela para ver como ela está."* — e nada muda: a gravação é tudo ou nada, o rascunho nunca fica com parte dos itens.
 - **O envio confere de novo se os materiais estão ativos.** Um rascunho salvo antes de um material dele ser inativado é recusado no envio, e continua rascunho, sem e-mail nem avaliação: *"O rascunho ⟨número⟩ tem material inativo: ⟨códigos⟩. Reative o material em Compras → Materiais, filtro Inativos (administrador do módulo Compras) ou cancele o rascunho e faça outro sem ele."* (7.8).
 - **A ordem dos itens é a do pedido.** Os itens são gravados e mostrados — no detalhe, no comprovante e na fila de separação — na ordem em que o solicitante os incluiu, tanto na tela do almoxarifado quanto na de requisição das outras áreas.
 
@@ -3780,6 +3801,7 @@ Quando o material é **de cliente**, o parêntese do estorno diz *"(perfil Admin
 - **O que outra requisição já separou dali não conta como livre.** Do saldo do endereço (no lote) escolhido, o sistema desconta também o que **outras requisições em andamento** já separaram de lá e ainda não entregaram — a parte que foi separada daquele endereço, tanto a da primeira prateleira de onde a outra requisição separou o item quanto a das outras prateleiras de onde ela separou o resto da caixa (abaixo); requisição entregue, cancelada ou excluída não conta. Se o que sobra não cobre a quantidade, a rodada é recusada e nada é gravado: *"Chapa 3mm: em A-01, lote L1 há 6 para esta separação, mas 4 já está separado dali para outra requisição (⟨número da requisição⟩); sobra 2, que não cobre a quantidade (4). Escolha outro endereço ou reabra a janela para ver a sugestão atual"*. Com mais de uma requisição: *"… mas 4 já estão separados dali para outras requisições (⟨número⟩, ⟨número⟩); …"*, na ordem em que as requisições foram criadas. Sem lote, a frase não tem o trecho *", lote …"* (*"em A-01 há 6 …"*). Quando outros itens do mesmo material nesta mesma requisição já saem do mesmo endereço, o saldo vem seguido de *" (já contando ⟨n⟩ desta requisição)"*. A sobra mostrada nunca é negativa. Se o saldo do endereço sozinho já não cobre, vale a recusa do item anterior (*"O saldo em A-01 …"*). A separação **automática** e a que escolhe **só o lote** não fazem esta conta (a entrega delas, no automático, já desconta o separado das outras — 7.5). A recusa aparece com a janela aberta, sem perder o digitado; o *"sobra"* da opção do **Sai de** é o mesmo número da recusa, contado quando a janela abriu. Quando a confirmação é recusada por saldo — toda recusa que termina em *"não cobre a quantidade"*: a do separado de outras, a do lote, a de *"O saldo em A-01 (3) não cobre a quantidade (5)"* —, a janela relê sozinha a lista do **Sai de** e a sugestão da fila: as opções passam a mostrar a sobra de agora, e o item cujo **Sai de** ainda é o que a sugestão escolheu (ou ficou no automático sem ninguém mexer) recebe a sugestão nova, com a frase de sempre; o que o almoxarife trocou à mão, o item com origem da separação e as quantidades ficam como estavam (se a prateleira escolhida ficou vazia, ela some da lista e o item passa a **"Qualquer endereço (automático)"**). Recusa por outro motivo (motivo da divergência, permissão) não relê nada.
 - **O lote escolhido não leva a peça presa.** Quando o **Sai de** tem lote (com endereço ou só o lote) e esse lote tem peça bloqueada nele ou em inspeção, a quantidade também tem de caber no que pode sair do lote inteiro: **pode sair do lote** = saldo do lote (em todos os endereços) − o que está **em inspeção** nele − o que está **bloqueado** nele (peça devolvida para Quarentena com o lote, peça reprovada na inspeção ainda sem destino, peça enviada a terceiro e não devolvida — a mesma conta da entrega automática) − o que **outras requisições em andamento** separaram desse lote, em qualquer endereço − o que **esta** requisição já separou dele em rodadas anteriores − o que os itens anteriores desta rodada já pedem do mesmo lote. Senão: *"Chapa 3mm: no lote L1 há 4 PC, mas só 3 podem sair nesta separação: 1 PC está bloqueada nele (quarentena, reprovação na inspeção ou com terceiro); não cobre a quantidade (4). Escolha outro lote ou separe menos"*, com as partes *"⟨n⟩ PC em inspeção"*, *"⟨n⟩ PC já separadas dele para outras requisições"*, *"⟨n⟩ PC já separadas dele por esta requisição"* e *"⟨n⟩ PC já pedidas nesta separação"* quando houver. Vem depois das recusas acima; separar exatamente o que pode sair do lote não pede motivo de divergência, e a janela já limita o máximo do item a esse número (menos o que esta requisição já separou do lote). Material com número de série e lote sem peça presa: como sempre.
 - **Ou grava tudo, ou nada** — como a quantidade: um item recusado recusa a rodada inteira.
+- **A Fila e a lista de coleta dizem todas as prateleiras.** Caixa separada de mais de um lugar: a linha do item na Fila de separação (10.6) diz *"separado de A-01 (3 PC) · B-02 (2 PC)"* — a origem primeiro, cada prateleira com a quantidade, e o lote quando houver (*"B-02 — lote L9 (2,5 PC)"*); a lista de coleta impressa diz *"A-01 (3 PC) e B-02 (2 PC)"*. Com uma prateleira só, o texto de antes.
 - O endereço escolhido vira a **origem da separação** do item, **com a quantidade** desta rodada, e a entrega sai dali (7.5). O item guarda a origem (o primeiro lugar com endereço) e, à parte, **as outras prateleiras** de onde a caixa foi separada, cada uma com quanto saiu dela. Regras de quem separa em mais de uma vez:
   - a 1ª rodada que diz o endereço, sobre item sem origem, vira a origem com a quantidade dela — mesmo que já houvesse material na caixa separado no automático (esse continua saindo no automático);
   - rodada do **mesmo lugar** soma à quantidade da origem (3 de A-01, depois 2 de A-01 → *"separado de A-01 (5 PC)"*). Na separação, "o mesmo lugar" é o mesmo endereço **e** o mesmo lote;
@@ -8502,6 +8524,11 @@ abaixo do código e do nome:
 O aviso **não bloqueia**: o empréstimo segue igual ao de qualquer ferramenta disponível. Se o texto já termina em ponto, exclamação ou
 interrogação, o aviso não acrescenta outro ponto.
 
+**O histórico de manutenções.** Cada linha da lista de ferramentas tem o botão **Manutenções**, para todos os usuários do módulo (é
+leitura). A janela lista, da mais nova para a mais antiga: **Início**, **Fim** (ou *Em andamento*), **O que foi feito**, **Condição na volta**
+(*Em condições de uso*, *Em uso com restrição*, *Inservível*; *Não informada* na concluída sem condição), **Destino** (*Volta ao uso* ou
+*Baixa (descarte)*) e **Observações**. Sem nenhuma: *"Esta ferramenta ainda não passou por manutenção."*
+
 Como o sistema decide se há restrição: vale a **última manutenção concluída em que a condição do item foi informada**. Se ela foi *Em uso
 com restrição*, o selo mostra o texto dela; se foi *Em condições de uso* ou *Inservível*, não há selo. Uma manutenção concluída **sem**
 condição (só possível pela integração) **não conta** — não apaga uma restrição anterior. Manutenção ainda aberta não conta. Duas concluídas
@@ -8763,22 +8790,37 @@ nome de colaborador de milhares de caracteres faria o topo da ficha passar da fo
 ### 21-bis.6 Devolução de EPI
 
 Quando o colaborador devolve um EPI recebido (troca de função, desligamento, EPI errado), quem entrega EPI (21-bis.1) registra a devolução
-na **Ficha por colaborador**: a coluna **Devolução** de cada entrega mostra o botão **Devolver** ou, se ela já voltou, *"Devolvido em
-dd/mm/aaaa"* (o dia de Brasília). O botão pergunta *"Registrar a devolução da entrega ⟨número⟩? O EPI volta ao estoque bloqueado, na
-Quarentena, para inspeção."* e, confirmado, responde *"Devolução ⟨número da devolução⟩ registrada — o EPI foi para a Quarentena"*.
+na **Ficha por colaborador**: a coluna **Devolução** de cada entrega lista as devoluções dela (*"2 em 21/12/2026"*) e, enquanto falta
+voltar alguma peça, o botão **Devolver**. A janela **Devolver EPI** pergunta **Quantas peças voltaram** — já preenchida com o que falta — e
+avisa *"Ficam ⟨N⟩ com o colaborador."*; acima do que falta, *"Dá para devolver no máximo ⟨N⟩"* e o botão não grava. **Registrar devolução**
+responde *"Devolução ⟨número da devolução⟩ registrada — o EPI foi para a Quarentena"*.
 
-- **Devolve a entrega inteira** — a quantidade toda; não há devolução de parte da entrega.
+- **Devolve a entrega inteira ou parte dela** — em quantas vezes for preciso, até o entregue. Na lista **Entregas**, a devolução em parte
+  aparece como *"2 de 5 em dd/mm/aaaa"*.
 - **O EPI volta bloqueado (Quarentena).** Duas movimentações, com a referência *DEVEPI-…* (o número da devolução) e o número da entrega no
   documento: uma **Entrada de devolução** (justificativa *"Devolução de EPI ⟨número da entrega⟩"*, sem o nome do colaborador) e um **Bloqueio**
   (motivo *"Devolução de EPI para quarentena"*). O físico e o bloqueado sobem a quantidade da entrega; o **disponível não muda** — o EPI usado
   só volta a ser entregue depois do **Desbloquear Material** da tela de Inspeções (15.3), que é a liberação da quarentena — ação de **Ajustar estoque** (Administrador e Gestor), não do Almoxarife.
-- **Uma vez só.** A entrega devolvida não tem mais o botão; pela integração, a segunda devolução responde *"A entrega ⟨número⟩ já foi devolvida
-  em dd/mm/aaaa"* e nada se move.
-- **Na ficha e no PDF.** A entrega devolvida mostra *"Devolvido em dd/mm/aaaa"* na tela e, no PDF, a linha *"Devolvido em: dd/mm/aaaa"* abaixo
+- **Até o entregue, nem com dois cliques.** A entrega devolvida inteira não tem mais o botão; pela integração, outra devolução responde *"A entrega
+  ⟨número⟩ já foi devolvida em dd/mm/aaaa"*. Pedir mais do que foi entregue: *"A entrega ⟨número⟩ foi de 5: não dá para devolver 6"*; mais do que
+  falta: *"A entrega ⟨número⟩ foi de 5 e já voltaram 2: dá para devolver no máximo 3"*. Se outra devolução da mesma entrega foi gravada depois de a
+  janela abrir: *"A entrega ⟨número⟩ mudou: já voltaram ⟨N⟩. Confira a ficha antes de devolver de novo"* — e nada se move.
+- **Na ficha e no PDF.** A entrega devolvida inteira mostra *"Devolvido em dd/mm/aaaa"* na tela e, no PDF, a linha *"Devolvido em: dd/mm/aaaa"*; a devolvida em parte, *"Devolvido: 2 de 5 (2 em 02/12/2026)"*. Abaixo
   do código do registro (e da troca prevista); a data de troca dela não sai como *(vencida)*. O registro da entrega não muda — o **Verificar**
   continua dizendo *"Íntegro"*. A devolução não tem assinatura do colaborador.
-- **No alerta.** A entrega devolvida sai do cartão **Troca de EPI** (21c-bis).
-- **Não se desfaz pela tela.** As duas movimentações da devolução não se estornam: *"Movimento da devolução de EPI não pode ser estornado pelo
+- **No alerta.** A entrega devolvida inteira sai do cartão **Troca de EPI** (21c-bis); a devolvida em parte continua, com a coluna **Com o
+  colaborador** dizendo quantas ficaram. O relatório **EPI por colaborador** ganhou a coluna **Qtd. devolvida**.
+- **Desfazer a devolução registrada por engano.** Só o perfil **Administrador** do almoxarifado vê o botão **Desfazer** ao lado de cada devolução. A
+  janela pede o **motivo** (obrigatório, até 500 caracteres) e avisa *"As ⟨N⟩ peças saem da Quarentena e do estoque, e voltam a constar com o
+  colaborador."*; **Desfazer devolução** responde *"Devolução ⟨número⟩ desfeita — o EPI voltou a constar com o colaborador"*. O sistema estorna as
+  duas movimentações da devolução (o **Bloqueio** e a **Entrada de devolução**), tudo ou nada; a devolução continua na ficha com *"desfeita: ⟨motivo⟩"*
+  e o desfazer fica na Auditoria (*Devolução de EPI desfeita*). Recusas (e nada muda): já desfeita — *"A devolução ⟨número⟩ já foi desfeita em
+  dd/mm/aaaa"*; o EPI foi desbloqueado depois da devolução — *"Não dá para desfazer a devolução ⟨número⟩: o EPI ⟨código⟩ teve desbloqueio depois dela
+  e a peça pode já ter sido usada. Se o desbloqueio foi engano, estorne-o em Movimentações e tente de novo"*; o estoque não cobre mais as peças —
+  *"Não dá para desfazer a devolução ⟨número⟩: o estoque do EPI ⟨código⟩ não cobre mais as ⟨N⟩ peças devolvidas. Confira o saldo em Movimentações"*.
+  Se algo falhar no meio, o sistema refaz o que já tinha estornado e responde *"Não foi possível desfazer a devolução de EPI: nada mudou, a devolução
+  continua valendo e o EPI continua na Quarentena. (…)"*.
+- **Não se estorna pelo livro.** As duas movimentações da devolução não se estornam em Movimentações: *"Movimento da devolução de EPI não pode ser estornado pelo
   livro — a ficha do colaborador continuaria dizendo que devolveu"*; e a referência *DEVEPI-* é reservada — lançá-la por outra tela responde
   *"A referência ⟨referência⟩ é reservada às devoluções de EPI — ela só é registrada pela devolução na ficha de EPI."* A **saída** da entrega
   continua sem estorno e sem devolução comum (21-bis.3), devolvida ou não — estorná-la creditaria o EPI de novo.
@@ -8788,7 +8830,11 @@ Quarentena, para inspeção."* e, confirmado, responde *"Devolução ⟨número 
 | A entrega não existe | *"Entrega de EPI #⟨id⟩ não encontrada"* |
 | A observação (opcional, pela integração) passa de 500 caracteres | *"Observação deve ter no máximo 500 caracteres"* |
 | O EPI passou a ter controle de série ou lote depois da entrega | *"EPI ⟨código⟩ com controle de série/lote não é suportado nesta etapa"* |
-| A entrega já foi devolvida | *"A entrega ⟨número⟩ já foi devolvida em dd/mm/aaaa"* |
+| A entrega já foi devolvida inteira | *"A entrega ⟨número⟩ já foi devolvida em dd/mm/aaaa"* |
+| A quantidade não é inteira maior que zero | *"A quantidade devolvida deve ser um número inteiro maior que zero"* |
+| Mais do que foi entregue | *"A entrega ⟨número⟩ foi de ⟨entregue⟩: não dá para devolver ⟨pedido⟩"* |
+| Mais do que falta voltar | *"A entrega ⟨número⟩ foi de ⟨entregue⟩ e já voltaram ⟨N⟩: dá para devolver no máximo ⟨falta⟩"* |
+| Outra devolução da entrega foi gravada depois de a janela abrir | *"A entrega ⟨número⟩ mudou: já voltaram ⟨N⟩. Confira a ficha antes de devolver de novo"* |
 
 Se a gravação da devolução falhar depois das movimentações, o sistema as desfaz e responde *"Não foi possível gravar a devolução de EPI —
 nada foi gravado: o EPI voltou a constar como entregue. Pode tentar de novo. (…)"*.

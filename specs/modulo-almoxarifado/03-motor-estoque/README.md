@@ -2,6 +2,10 @@
 
 > **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): as demais recusas do motor com vírgula — ajuste que deixaria o disponível negativo, lote no ajuste, saldo da prateleira na saída, livre do lote, baixa e retorno de terceiros, bloqueado, reserva, os estornos (saída devolvida, entrada de lote, inspeção, bloqueio, desbloqueio) e o aviso do ajuste abaixo da caixa (D (301) 2).** Continua 🟢.
 
+> **+ Etapa 377 (2026-12-21, Almoxarifado 1):** plano `docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`;
+> novidades, seção "Etapa 377".
+> - [x] o livro de movimentações filtra no servidor por material (código ou nome), OS e período (dia de Brasília, pontas incluídas), até 200 linhas com aviso; data torta ou período invertido → 400 com a frase (B1862, B1869) — `f49872fc`
+
 > **Status:** 🟢 — Etapa 1 entregue (2026-08-04): motor v2 com regra crítica/emergencial/centro de custo/custo médio, livro com filtros e extrato do item, estorno com motivo (backend + tela). A validação de vencido/lote reprovado que dependia da feature 10 foi entregue na Etapa 6, Task 3 (ver [10-lotes-series-etiquetas](../10-lotes-series-etiquetas/README.md)). · **Spec original:** seções 7 (fórmula de saldo), 13 (saídas), 30 (livro de movimentações)
 > **Última atualização:** 2026-12-01 (**Etapa 300** — o estorno de um Ajuste que não mudou o total mostra **0** na tela Movimentações e no Extrato
 > (D (298) 2), e as recusas de saldo do motor escrevem a fração com vírgula (D (299) 3); `58ae0492`, `d7231df7`; seção no fim.)

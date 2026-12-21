@@ -175,7 +175,9 @@ pernas faziam o motor creditar sem série (físico 4 com 2 peças, 8/300). Molde
 **Há outra trava, por requisição** (Etapa 93): `services/almoxarifado/travaPorRequisicao.js`
 (`serializarNaRequisicao`) serializa os cinco gestos do almoxarife numa requisição — separar,
 entregar e excluir (no serviço, valem para as duas rotas de exclusão) e liberar para retirada e
-encerrar (no corpo das rotas). **Não confunda os nomes:** `requisitionService.comTravaDaRequisicao` é a
+encerrar (no corpo das rotas). Desde a Etapa 377 (B1866, B1868) também os dois gestos do **solicitante** no rascunho:
+**enviar** (rota `/enviar`, com `AND status = 'RASCUNHO'` no `UPDATE`) e **editar** (`editarRascunho`, serviço) — duas pessoas ou abas no mesmo
+rascunho: uma vale, a outra recebe 409. **Não confunda os nomes:** `requisitionService.comTravaDaRequisicao` é a
 trava **por material** dos itens da requisição (acima); `travaPorRequisicao.serializarNaRequisicao` é
 a por requisição. Também não é reentrante (nenhuma das cinco chama outra; a rota de exclusão **não**
 se embrulha nela, porque o serviço já pega), e a ordem é sempre **requisição → material**: nunca pegue

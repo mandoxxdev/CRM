@@ -24,6 +24,10 @@
 > `null` e limpa o gravado"* para os 9 campos; desde a 351 **a série gravada não se apaga** (400). Ver a seção "Etapa 351", no fim. O status
 > não muda (🟢).
 
+> **+ Etapa 377 (2026-12-21, Almoxarifado 1):** plano `docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`;
+> novidades, seção "Etapa 377".
+> - [x] botão **Manutenções** em cada linha: o histórico (início, fim ou *Em andamento*, o que foi feito, condição, destino, observações), leitura para todos (B1871). Fecha a **D (177) 1** — `7169f005`
+
 >
 > **+ Etapa 199 (2026-11-05, `0da1e81b`): o PDF do termo de responsabilidade imprime o texto da versão como foi escrito — recuo e espaços repetidos ficam, tabulação como 4 espaços, nada passa da folha; o hash e o Verificar integridade não mudam (C447 resolvido, B1337)** — ver a seção "Etapa 199", no fim. O status não muda.
 >

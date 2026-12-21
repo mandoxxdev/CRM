@@ -2,6 +2,10 @@
 
 > **+ Etapa 300 (2026-12-01, `d7231df7`): a recusa da recontagem com vírgula — *"MAT-1 - 10,00% (limite 2,5%)"* (D (299) 3; B1704)** — seção "Etapa 300" no fim. O status não muda.
 
+> **+ Etapa 377 (2026-12-21, Almoxarifado 1):** plano `docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`;
+> novidades, seção "Etapa 377".
+> - [x] o aviso do Concluir sem código interno e o status da lista por extenso (*Aberta*, *Concluída*, *Cancelada*) (B1877) — `dbaeae26`
+
 > **+ Etapa 299 (2026-12-01, `064a7977`): a fração com vírgula na quantidade do sistema e na contada; a divergência e a acuracidade com duas casas e vírgula (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
 
 > **Status:** 🟢 no que as duas rodadas se propuseram — Etapa 10 (motor: `AJUSTE_INVENTARIO`

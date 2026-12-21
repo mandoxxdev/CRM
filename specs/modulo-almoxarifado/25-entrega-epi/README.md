@@ -39,6 +39,10 @@
 > `GET /epi/entregas` devolve `devolvido_em` e filtra por `situacao` (COM_O_COLABORADOR | DEVOLVIDA); o relatório ganha a 15ª coluna *Devolvido em*.
 > Ver a seção "Etapa 363", no fim. O status continua 🟡 (o que falta para 🟢 é o mesmo da 362).
 
+> **+ Etapa 377 (2026-12-21, Almoxarifado 1):** plano `docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`;
+> novidades, seção "Etapa 377".
+> - [x] devolução **em parte** (quantidade, padrão = o que falta; teto entregue − já devolvido conferido na trava e no comando; dois cliques → 409) e **Desfazer** a devolução (só ADMINISTRADOR, com motivo; estorna as duas pernas sob a trava do material, tudo ou nada; recusa com desbloqueio posterior); ficha, PDF, Entregas, alerta de troca (*Com o colaborador*) e relatório (*Qtd. devolvida*) coerentes (B1872 a B1876). Fecha a **D (362) 1** e **4** — `4f90c6cc`
+
 ## Por que é uma feature nova (25) e não a 16 nem a 05
 
 O requisito vem de dois lugares do documento de requisitos (`2026-08-02-requisitos-modulo-almoxarifado.md`): **13.1 Tipos de saída —

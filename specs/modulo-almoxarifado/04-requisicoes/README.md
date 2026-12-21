@@ -2,6 +2,10 @@
 
 > **+ Etapa 354 (2026-12-14, `4171803a`; B1761 a B1764): a OS da requisição é escolhida da lista de OS cadastradas nas duas telas (Nova Requisição e Solicitar Material) — o campo de texto saiu; o servidor liga à OS o texto que casa com uma só (integração, cópia); a requisição antiga com texto mostra *"⟨texto⟩ (digitada)"*, só leitura. **A seção da Etapa 172 dizia que o select obrigatório contrariaria a RN-A (P.O., 16/09); a decisão mudou em 14/12 (C426) — ver a nota lá** e a seção "Etapa 354" no fim. Continua 🟢.
 
+> **+ Etapa 377 (2026-12-21, Almoxarifado 1):** plano `docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`;
+> novidades, seção "Etapa 377".
+> - [x] **Editar rascunho** (`PUT /requisicoes/:id/rascunho`): só o solicitante ou o administrador do sistema, só em RASCUNHO conferido na gravação (409 *"… não é mais rascunho: não dá para editar …"*), tudo numa transação, as validações da criação; o envio do rascunho passa pela trava por requisição e o segundo envio simultâneo recebe 409 (B1866, B1868). Fecha a **D (354) 4** — `40b67880`
+
 > **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): a vírgula nas frases da separação e da entrega por endereço e por lote (*"em A-01 há 4,5 para esta entrega, mas …; sobra 2, que não cobre a quantidade (2,25)"*), no material crítico e na devolução à prateleira (D (301) 1)** — seção "Etapa 302" no fim. Continua 🟢.
 
 > **+ Etapa 301 (2026-12-01, `82107453`; B1705): a recusa da entrega com vírgula — *"não é possível entregar 0,3 PC. Máximo: 0,2 (…)"*, os finais do disponível negativo e da inspeção e as frases do lote que não pode sair (D (300) 1)** — seção "Etapa 301" no fim. Continua 🟢.

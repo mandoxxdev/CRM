@@ -5,7 +5,10 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-21 (Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-21 (Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **21/12/2026: Etapa 377 — filtros nas listas, editar o rascunho, as duas prateleiras na Fila, manutenções da ferramenta e EPI devolvido em parte.**
+> Roteiro na seção da Etapa 377. **Próxima do Almoxarifado:** fim do plano da 377 (`docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`).
 >
 > **21/12/2026: Etapa 376 (Frota) — viagem que não voltou, filtros, datas, todos os alertas e consumo alto.** Nada muda no Almoxarifado. Roteiro em `docs/frotas/README.md`,
 > Etapa 376. **Próxima da Frota:** plano da 376.
@@ -8031,6 +8034,48 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 377 — Filtros nas listas, editar o rascunho, as duas prateleiras na Fila, manutenções da ferramenta e EPI devolvido em parte (ENTREGUE — 2026-12-21)
+
+**Em uma frase:** as listas do Almoxarifado filtram por material, OS, fornecedor e período; o rascunho da requisição se edita; a Fila diz todas as
+prateleiras da caixa; a ferramenta mostra o histórico de manutenções; o EPI volta em parte e a devolução errada se desfaz.
+
+| Antes | Agora |
+|---|---|
+| Movimentações: só tipo e data | Material, **OS**, **Data inicial** e **Data final**; até 200 linhas, com aviso |
+| Devoluções, Inspeções, Remessas sem filtro | Material e período; motivo da lista (Devoluções), fornecedor (Inspeções), terceiro (Remessas) |
+| Rascunho errado: fazer outro | **Editar rascunho** |
+| Fila: *"separado de A-01"* | *"separado de A-01 (3 PC) · B-02 (2 PC)"* |
+| Manutenções da ferramenta: não apareciam | Botão **Manutenções** |
+| EPI: só a devolução inteira; sem volta | Quantidade a devolver; **Desfazer** (Administrador, com motivo) |
+| `em_analise`, `CONCLUIDO`, *"nao estoque"*, *"(RN-05)"* | *Em Análise*, *Concluída*, *"não é estoque"*, sem códigos |
+
+**Roteiro de teste manual (≈15 min):**
+
+1. **Movimentações**: digite parte do código de um material em **Filtrar por material**, escolha uma **OS** e uma **Data inicial**. **Confira:** só as daquele
+   material, naquela OS, a partir do dia. Ponha a **Data final** antes da inicial: *"A data inicial (…) é depois da data final (…). Corrija o período."* e a
+   lista não muda. **Limpar filtros**.
+2. **Devoluções**: filtre por material, por período e por **motivo da lista**. Sem resultado: *"Nenhuma devolução com esses filtros."*
+3. **Inspeções → Histórico**: **Filtrar por fornecedor** com parte do nome do fornecedor de uma nota.
+4. **Remessas a terceiros**: filtre por terceiro e período; **Confira:** a coluna **Criada em**, o status *Enviada* (não *ENVIADA*) e o prazo em dd/mm/aaaa.
+5. **Requisições → Nova** → **Salvar Rascunho**. Abra o rascunho → **Editar rascunho**: troque a quantidade de um item e tire outro → **Salvar Rascunho**. **Confira:** o
+   detalhe com a mudança. **Editar rascunho** de novo, em duas abas: envie numa, e salve na outra → *"A requisição REQ-… não é mais rascunho: não dá para editar.
+   Atualize a tela para ver como ela está."*
+6. **Fila de separação**: numa requisição aprovada, separe parte de um item de uma prateleira e o resto de outra (**Sai de**). **Confira** na Fila: *"separado de
+   A-01 (3 PC) · B-02 (2 PC)"*; imprima a lista de coleta: *"A-01 (3 PC) e B-02 (2 PC)"*.
+7. **Ferramentas** → **Manutenções** numa ferramenta que já foi para o conserto: início, fim, o que foi feito, condição e destino por extenso. Numa nova:
+   *"Esta ferramenta ainda não passou por manutenção."*
+8. **Entrega de EPI**: entregue 5 a um colaborador. **Ficha por colaborador → Devolver**: o campo vem com 5; ponha 2 → *"Ficam 3 com o colaborador."* →
+   **Registrar devolução**. **Confira:** *"2 em ⟨hoje⟩"* na coluna Devolução e o botão **Devolver** ainda lá; na aba **Entregas**, *"2 de 5 em ⟨hoje⟩"*; os
+   filtros **De** e **Até** com rótulo, sem ocupar a linha inteira.
+9. Como **Administrador**: **Desfazer** na devolução → motivo → **Desfazer devolução** → *"Devolução DEVEPI-… desfeita — o EPI voltou a constar com o
+   colaborador"*; a linha diz *"desfeita: ⟨motivo⟩"*. **Materiais**: físico e bloqueado 2 a menos. Como Almoxarife: o botão **Desfazer** não aparece.
+10. **Recebimentos → Novo Recebimento**, **Somente pela Nota Fiscal**: **Confira:** o campo **Nota Fiscal (nº)** com largura normal; role a janela: o título fica
+    por cima, sem o conteúdo aparecendo atrás. **Compras → Pedidos de cotação**: **Ver cotações** inteiro ao lado do lápis. **Compras → Cotações**: status
+    *Em Análise*.
+
+**O que esta etapa NÃO cobre:** busca sem acento (*"oculos"* não acha *"Óculos"*); ordenar Devoluções pelo motivo; o almoxarife editar o rascunho dos outros;
+assinatura na devolução de EPI; desfazer devolução de EPI já desbloqueado (estorne o desbloqueio antes); a planilha do Compras continua com o status gravado.
 
 ## Etapa 371 — O número para entregar com saldo sem lote e a Fila com dois itens da prateleira bloqueada (ENTREGUE — 2026-12-15)
 

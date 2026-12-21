@@ -2,6 +2,10 @@
 
 > **+ Etapa 301 (2026-12-01, `9e3aa3f7`; B1705): o excedente com vírgula — *"Quantidade recebida (2,5) maior que a esperada (2) no item #58"*, *"(1.000)"*; o número do item cru (D (300) 1)** — seção "Etapa 301" no fim. Continua 🟢.
 
+> **+ Etapa 377 (2026-12-21, Almoxarifado 1):** plano `docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`;
+> novidades, seção "Etapa 377".
+> - [x] Novo Recebimento: o título fixo opaco ao rolar (o tema o deixava transparente) e o número da nota sem espremer no modo *Somente pela Nota Fiscal* (B1877) — `dbaeae26`
+
 > **+ Etapa 299 (2026-12-01, `064a7977`): a fração com vírgula nos avisos *"Divergência"* e *"Acima do saldo"*, na recebida/esperada, no saldo pendente e na tabela de processar (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
 
 > **+ Etapa 176 (2026-10-22, `c1c04e1b`..`928f5bd6`): o recebimento informa a OS (opcional) — a NF de material de cliente sem pedido reserva para a OS escolhida; com pedido vale a OS viva do pedido; a guarda do dono recusa só sem pedido com a OS aberta (B1152/B1153)** — ver a seção "Etapa 176", no fim. O status não muda.

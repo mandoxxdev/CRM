@@ -2,6 +2,10 @@
 
 > **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): o retorno acima do enviado e o encerramento com o que nunca voltou com vírgula (D (301) 2).** Continua 🟢.
 
+> **+ Etapa 377 (2026-12-21, Almoxarifado 1):** plano `docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`;
+> novidades, seção "Etapa 377".
+> - [x] a lista de remessas filtra por terceiro, material de algum item e data de criação; coluna *Criada em*; status e prazo por extenso (B1865) — `f49872fc`
+
 > **+ Etapa 300 (2026-12-01, `d7231df7`): o aviso do *Rendimento* da transformação e a recusa do envio (*"disponivel 0,2 PC, a remessa pede 0,3"*) com vírgula (D (299) 3; B1704)** — seção "Etapa 300" no fim. O status não muda.
 
 > **+ Etapa 299 (2026-12-01, `064a7977`): a fração com vírgula no detalhe da remessa (Qtd, Retornado, Transformado, Baixado, Pendente), nos retornos recebidos e nas opções *"ainda no terceiro"* (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.

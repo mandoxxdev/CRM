@@ -2,6 +2,10 @@
 
 > **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): as recusas da não conformidade que sobravam (*"O lote L1 tem 0,5 UN em estoque, menos que o reprovado (1,5)"*, *"há 0,5 UN bloqueado(s), a reprovação foi de 1,5"*) e a mensagem do efeito (*"1,5 liberado(s) do bloqueio"*) com vírgula (D (301) 2).** Continua 🟢.
 
+> **+ Etapa 377 (2026-12-21, Almoxarifado 1):** plano `docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`;
+> novidades, seção "Etapa 377".
+> - [x] o histórico de inspeções filtra pelo fornecedor da nota e pelo período, no servidor (B1864) — `f49872fc`
+
 > **+ Etapa 301 (2026-12-01, `9e3aa3f7`; B1705): *"Informe o lote: só 0,5 UN bloqueado(s) sem lote — o resto está em lote (L1: 1,5)"*, as frases da não conformidade que o repetem e *"Aprovado + reprovado (0,3) …"* com vírgula (D (300) 1)** — seção "Etapa 301" no fim. Continua 🟢.
 
 > **+ Etapa 299 (2026-12-01, `064a7977`): a fração com vírgula na fila, no modal de decisão, nos lotes bloqueados do desbloqueio, na recusa local do fechamento e no histórico (D (298) 1; B1703)** — seção "Etapa 299" no fim. O status não muda.
