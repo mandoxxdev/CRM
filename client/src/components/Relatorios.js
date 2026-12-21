@@ -20,8 +20,11 @@ import ModalGrafico from './ModalGrafico';
 // Etapa 166 (RN-166.06, B1062): a Ultima Proposta (instante UTC do banco) no dia de Brasilia e o nome do PDF com o dia local
 import { formatarDataDoBanco, hojeLocalISO } from '../utils/dataLocal';
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import { applyPlugin } from 'jspdf-autotable';
 import './Relatorios.css';
+
+// O jspdf-autotable 5 nao se instala sozinho no jsPDF: sem esta linha, `doc.autoTable` nao existe e o PDF nao sai
+applyPlugin(jsPDF);
 
 const Relatorios = () => {
   const [loading, setLoading] = useState(true);

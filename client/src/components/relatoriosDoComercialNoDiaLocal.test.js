@@ -51,7 +51,7 @@ jest.mock('jspdf', () => function JsPdfFalso() {
   };
   return new Proxy(doc, { get: (alvo, p) => (p in alvo ? alvo[p] : () => undefined) });
 });
-jest.mock('jspdf-autotable', () => ({}));
+jest.mock('jspdf-autotable', () => ({ applyPlugin: () => {} }));
 
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 let container; let root; let respostas;
