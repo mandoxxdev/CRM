@@ -974,7 +974,7 @@ test('(p) exportar a aba Pedidos gera UMA LINHA POR ITEM, com Codigo, Quantidade
   expect(linhas[0]['Valor Unitário']).toBe(35);
   expect(typeof linhas[0]['Valor Unitário']).toBe('number');
   // E as colunas de leitura humana continuam lá.
-  expect(linhas[0]['Status']).toBe('Aprovado'); // Etapa 377 (RN-377.19): o status por extenso, como no filtro
+  expect(linhas[0]['Status']).toBe('aprovado');
   expect(String(linhas[0]['Valor Total'])).toContain('315');
 });
 

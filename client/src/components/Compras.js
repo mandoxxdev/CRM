@@ -325,7 +325,7 @@ const Compras = () => {
     'Quantidade': item ? item.quantidade : '',
     'Valor Unitário': item ? item.valor_unitario : '',
     'Valor Total': formatCurrency(pedido.valor_total),
-    'Status': pedido.status ? rotuloStatus('pedidos', pedido.status) : '',
+    'Status': pedido.status || '',
     'Data': formatDate(pedido.data_pedido),
     'Previsão Entrega': formatDate(pedido.previsao_entrega),
     // Etapa 39 (RN-D08). Campos do CABECALHO: repetem-se em todas as linhas do mesmo pedido, e
@@ -362,7 +362,7 @@ const Compras = () => {
             'Email': f.email || '',
             'Telefone': f.telefone || '',
             'Telefone vendedor': f.telefone_vendedor || '',
-            'Status': f.status ? rotuloStatus('fornecedores', f.status) : '',
+            'Status': f.status || '',
             // Etapa 170 (RN-170.02, B1080): o created_at e o CURRENT_TIMESTAMP (UTC) — o dia de Brasilia do instante, nao os 10
             // primeiros caracteres (o dia UTC: das 21h a meia-noite, o seguinte). Vazio/ilegivel: o que o formatDate ja devolvia.
             'Cadastrado em': formatarDataDoBanco(f.created_at, formatDate(f.created_at))
@@ -399,7 +399,7 @@ const Compras = () => {
             'Número': c.numero || '',
             'Fornecedor': c.fornecedor_nome || '',
             'Valor': formatCurrency(c.valor_total),
-            'Status': c.status ? rotuloStatus('cotacoes', c.status) : '',
+            'Status': c.status || '', // Etapa 377 (B1877): a planilha continua com o valor gravado (so a tela muda), como as datas da B1860
             'Data': formatDate(c.data_cotacao),
             'Validade': formatDate(c.validade),
             // Etapa 41 (RN-F14): o numero do pedido gerado, NO FIM — as 6 colunas acima ficam
