@@ -16,9 +16,8 @@
 const diaLocal = require('../services/diaLocal');
 const { condicaoDeBusca } = require('../services/buscaSemCaixa');
 
-const STATUS_OU_PENDENTE = "COALESCE(NULLIF(TRIM(status), ''), 'pendente')";
-const SITUACAO_SQL = `CASE WHEN ${STATUS_OU_PENDENTE} = 'pendente' AND substr(data_vencimento, 1, 10) < ? `
-  + `AND TRIM(COALESCE(data_vencimento, '')) <> '' THEN 'vencido' ELSE ${STATUS_OU_PENDENTE} END`;
+const { SITUACAO_SQL } = require('../services/financeiro/situacao');
+const { painelDoFinanceiro } = require('../services/financeiro/painel');
 
 function listarContas(db, tabela, colunasBusca) {
   return (req, res) => {
@@ -64,6 +63,16 @@ module.exports = function registrarContasFinanceiro(app, db, authenticateToken, 
   // Contas a Receber
   app.get('/api/financeiro/contas-receber', authenticateToken, checkModulePermission('financeiro'),
     listarContas(db, 'contas_receber', ['descricao', 'cliente']));
+
+  // Painel Financeiro
+  app.get('/api/financeiro/dashboard', authenticateToken, checkModulePermission('financeiro'), async (req, res) => {
+    try {
+      res.json(await painelDoFinanceiro(db, req.query));
+    } catch (e) {
+      console.error('[financeiro] painel:', e);
+      res.status(500).json({ error: 'Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema.' });
+    }
+  });
 };
 
 module.exports.SITUACAO_SQL = SITUACAO_SQL;
