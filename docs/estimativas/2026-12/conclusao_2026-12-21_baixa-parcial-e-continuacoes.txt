@@ -1,0 +1,11 @@
+*Concluído — baixa em parte e continuações*
+_21/12/2026_
+
+1. Pagar ou receber uma conta em parte — estimado 1h · realizado 30min
+2. Juros e desconto no pagamento — estimado 30min · realizado 30min
+3. Pedidos de compra: filtro "Falta receber" e recebido na planilha — estimado 30min · realizado 30min
+4. Frota: filtro em checklist e multas, e planilha por veículo — estimado 45min · realizado 30min
+5. Busca sem depender de acento — estimado 30min · realizado 30min
+
+*Total: estimado 3h15 · realizado 2h30*
+_No painel, a conta paga em duas vezes entra uma parte em cada mês. A conta parcial com vencimento passado aparece como vencida._
