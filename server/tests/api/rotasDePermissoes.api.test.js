@@ -278,7 +278,7 @@ const L2 = 'Apenas administradores podem gerenciar permissões';
   });
 
   await test('[RN-08] o portao da criacao da OS e o das outras rotas da OS (Comercial ou Operacional), que deixa passar por bypassModuleRestrictions', () => {
-    assert.ok(indexJs.includes("app.post('/api/operacional/ordens-servico', authenticateToken, exigirQuemCriaOS, (req, res) => {"), 'rota da OS');
+    assert.ok(/app\.post\('\/api\/operacional\/ordens-servico', authenticateToken, exigirQuemCriaOS, (async )?\(req, res\) => \{/.test(indexJs), 'rota da OS');
     const portao = fs.readFileSync(path.join(__dirname, '../../services/portaoDasPropostas.js'), 'utf8');
     assert.ok(portao.includes('if (bypassModuleRestrictions(req.user)) return next();'));
   });
