@@ -38,8 +38,8 @@ function diasDaCondicao(texto) {
   }
   const comUnidade = new RegExp(`\\d\\s*${UNIDADE}$`).test(t);
   if (!comUnidade) {
-    // sem "dias"/"ddl": so com duas ou mais parcelas separadas por barra, e nenhuma que se leia como mes de uma data
-    if (dias.length < 2 || !/^[\d /]+$/.test(t) || dias.slice(1).some((n) => n <= 12)) return null;
+    // sem "dias"/"ddl": so com duas ou mais parcelas separadas por barra, e que nao se leiam como dia/mes ("30/12") nem mes/ano ("12/26")
+    if (dias.length < 2 || !/^[\d /]+$/.test(t) || dias.slice(1).some((n) => n <= 12) || (dias.length === 2 && dias[0] <= 12)) return null;
   }
   return dias;
 }

@@ -404,6 +404,9 @@
 }
 
 .relatorio-grupo { margin-bottom: 10px; }
+.financeiro .data-table { width: 100%; } /* o tamanho vinha do CSS de outra tela, so quando ela ja tinha sido aberta */
+.relatorio-grupo .data-table th,
+.relatorio-grupo .data-table td { text-align: left; }
 
 .relatorio-grupo-titulo {
   display: flex;

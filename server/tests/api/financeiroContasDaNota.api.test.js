@@ -25,14 +25,14 @@ const ADMIN = { id: 1, nome: 'Adm F2', role: 'admin' };
     const aceita = {
       '28 ddl': [28], '28DDL': [28], '45 D.D.L.': [45], '45 d.d.l': [45], '30 dias': [30], '30 DIAS': [30], '1 dia': [1], '28 DD': [28], '28/56 DDL': [28, 56],
       '30/60/90': [30, 60, 90], '30 / 60 / 90 dias': [30, 60, 90], '30, 60 e 90 dias': [30, 60, 90], '28-56-84 ddl': [28, 56, 84], '28 ddl / 56 ddl': [28, 56],
-      '10/12 ddl': [10, 12], '7/14/21': [7, 14, 21], 'À vista': [0], 'A VISTA': [0], 'avista': [0], 'Boleto 28 DDL': [28], '30/60 dias no boleto': [30, 60],
+      '10/12 ddl': [10, 12], '7/14/21': [7, 14, 21], '15/30': [15, 30], '7/14 dias': [7, 14], 'À vista': [0], 'A VISTA': [0], 'avista': [0], 'Boleto 28 DDL': [28], '30/60 dias no boleto': [30, 60],
       '28 dias da emissão da nota': [28], ' 30  dias. ': [30],
     };
     for (const [t, d] of Object.entries(aceita)) assert.deepStrictEqual(diasDaCondicao(t), d, t);
   });
 
   await test('[RN-F2.01] o ambiguo nao vira data', async () => {
-    for (const t of [null, undefined, '', ' ', 30, '30', '10/12', '05/10/12', '15/10/2026', '2026-12-15', '30%', '30% + 30 dias', '50/50', '60/30', '30/30', '30/60/45', '0', '0/30',
+    for (const t of [null, undefined, '', ' ', 30, '30', '10/12', '12/26', '10/20', '05/10/12', '15/10/2026', '2026-12-15', '30%', '30% + 30 dias', '50/50', '60/30', '30/30', '30/60/45', '0', '0/30',
       'entrada + 30/60', '30 dias da entrega', '30 dias após o recebimento', '3x', '3x 30/60/90', '30/60/90 com 5% desconto', 'Boleto', 'PIX', 'Cartão de crédito',
       'À vista com desconto', 'antecipado', '28 ddl fora o mês', '400 dias', '1.000 dias', '30 dias ou à vista', '30//60 dias', '/30 dias', '30/60/', '-30 dias', '1/2 dias úteis', 'todo dia 10', '30 dias + 2']) {
       assert.strictEqual(diasDaCondicao(t), null, JSON.stringify(t));
