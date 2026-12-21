@@ -2117,30 +2117,9 @@ async function previaDaValidadeDosItens(db, itens) {
   return avisos;
 }
 
+/** Financeiro 2 (Etapa 373): uma conta por parcela da condicao do pedido — `{ contas, aviso }`, ou `null` sem a tabela do Financeiro. */
 async function gerarContaPagar(db, rec) {
-  const tableExists = await dbGet(db,
-    "SELECT name FROM sqlite_master WHERE type='table' AND name='contas_pagar'");
-  if (!tableExists) return null;
-
-  const descricao = `NF ${rec.nota_fiscal}${rec.nota_serie ? `/${rec.nota_serie}` : ''} — ${rec.numero}`;
-  const r = await dbRun(db, `INSERT INTO contas_pagar
-    (descricao, fornecedor, valor, data_vencimento, status, categoria, observacoes)
-    VALUES (?,?,?,?,?,?,?)`, [
-    descricao,
-    rec.fornecedor_nome || rec.fornecedor_cnpj || 'Fornecedor',
-    rec.valor_total_nota,
-    // Etapa 163 (B1044): o padrao no dia de Brasilia (era o UTC). INALCANCAVEL hoje — validarDadosProcessamento recusa o
-    // processamento sem data_entrada_nf antes de chegar aqui; mantido na forma segura e declarado (nenhum teste o alcanca).
-    rec.data_entrada_nf || require('../diaLocal').hojeLocalISO(),
-    'pendente',
-    'Material/Compras',
-    [
-      `Recebimento ${rec.numero}`,
-      rec.chave_nfe ? `Chave NF-e: ${rec.chave_nfe}` : null,
-      rec.pedido_compra_numero ? `Pedido: ${rec.pedido_compra_numero}` : null,
-    ].filter(Boolean).join(' | '),
-  ]);
-  return r.lastID;
+  return require('../financeiro/contasDaNota').gerarContasDaNota(db, rec);
 }
 
 /**
@@ -2299,7 +2278,8 @@ async function concluirProcessamentoNotaSobTrava(db, user, rec, recebimentoId, {
       + 'conta a pagar nao gerada por esta execucao');
     throw Object.assign(new Error(LITERAL_EM_PROCESSAMENTO), { status: 409 });
   }
-  const contasPagarId = await gerarContaPagar(db, rec);
+  const geradas = await gerarContaPagar(db, rec);
+  const contasPagarId = geradas && geradas.contas.length ? geradas.contas[0].id : null; // a primeira parcela; todas tem `recebimento_id`
 
   await dbRun(db, `UPDATE recebimentos_material_almoxarifado SET
     status = 'PROCESSADO', etapa_atual = 'CONCLUIDO',
@@ -2339,7 +2319,10 @@ async function concluirProcessamentoNotaSobTrava(db, user, rec, recebimentoId, {
   // Etapa 355 (RN-355.01/02, B1765): `avisos_reserva_os` pela mesma regra (so quando ha).
   return { success: true, status: STATUS.PROCESSADO, contas_pagar_id: contasPagarId,
     ...(avisosValidade.length ? { avisos_validade: avisosValidade } : {}),
-    ...(avisosReservaOs.length ? { avisos_reserva_os: avisosReservaOs } : {}) };
+    ...(avisosReservaOs.length ? { avisos_reserva_os: avisosReservaOs } : {}),
+    // Financeiro 2: so quando ha mais de uma parcela / quando o vencimento pede conferencia
+    ...(geradas && geradas.contas.length > 1 ? { contas_pagar: geradas.contas } : {}),
+    ...(geradas && geradas.aviso ? { aviso_vencimento: geradas.aviso } : {}) };
 }
 
 async function aprovarRecebimento(db, user, recebimentoId, opts = {}) {
@@ -3282,7 +3265,9 @@ async function getRecebimento(db, id) {
 
   // Etapa 176 (RN-176.08, M4): o `os_id` efetivo e o `os_numero` vivo, pela mesma regua da lista.
   const [comOs] = await comOsEfetiva(db, [rec]);
-  return { ...comOs, itens, pedido_compra };
+  // Financeiro 2: so quando a nota gerou mais de uma parcela
+  const parcelas = rec.contas_pagar_id ? await require('../financeiro/contasDaNota').quantidadeDeContas(db, rec.id) : 0;
+  return { ...comOs, itens, pedido_compra, ...(parcelas > 1 ? { contas_pagar_quantidade: parcelas } : {}) };
 }
 
 module.exports = {

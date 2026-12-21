@@ -161,6 +161,22 @@ describe('[RN-194.08] validade do lote no modal Processar', () => {
     expect(toast.warn).not.toHaveBeenCalled();
   });
 
+  // Financeiro 2 (Etapa 373, RN-F2.04): as parcelas e o vencimento a conferir
+  test('(iv-b) Etapa 373: tres parcelas no sucesso; o aviso do vencimento vira toast.warn persistente; o painel diz quantas contas', async () => {
+    const AVISO = 'Confira o vencimento da conta a pagar: ficou em 04/08/2026, o dia da entrada, porque o pedido de compra está sem condição de pagamento.';
+    respostaProcessar = { success: true, status: 'PROCESSADO', contas_pagar_id: 77, contas_pagar: [{ id: 77 }, { id: 78 }, { id: 79 }], aviso_vencimento: AVISO };
+    await abrirModal();
+    const antes = api.get.getMockImplementation();
+    api.get.mockImplementation((url) => (url === '/almoxarifado/recebimentos/194'
+      ? Promise.resolve({ data: { ...DETALHE, contas_pagar_id: 77, contas_pagar_quantidade: 3 } }) : antes(url)));
+    await clicar(confirmar());
+    expect(toast.success).toHaveBeenCalledWith('Nota processada — estoque atualizado e 3 contas a pagar geradas!');
+    expect(toast.warn).toHaveBeenCalledTimes(1);
+    expect(toast.warn).toHaveBeenCalledWith(AVISO, { autoClose: false });
+    await esperarEfeitos();
+    expect(container.textContent).toContain('3 contas a pagar geradas, uma por parcela. Verifique em Contas a Pagar');
+  });
+
   // Etapa 355 (RN-355.03, C430): a nota de material de cliente que nao reservou para a OS (o dono nao bate) — o aviso vem do servidor em
   // `avisos_reserva_os` e vira um toast.warn persistente, como o da validade (antes so ia para o log do servidor).
   test('(v) Etapa 355: avisos_reserva_os da resposta viram toast.warn persistentes, depois do sucesso, junto dos de validade', async () => {

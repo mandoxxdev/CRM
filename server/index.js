@@ -19672,7 +19672,13 @@ db.run(`CREATE TABLE IF NOT EXISTS contas_pagar (
   observacoes TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-)`);
+)`, (errCreate) => {
+  if (errCreate) { console.error('Erro ao criar contas_pagar:', errCreate.message); return; }
+  // Financeiro 2: a nota que gerou a conta (uma por parcela). ALTER no callback do CREATE: no banco novo a tabela ja existe quando ele chega.
+  db.run('ALTER TABLE contas_pagar ADD COLUMN recebimento_id INTEGER', (e) => {
+    if (e && !e.message.includes('duplicate')) console.error('Erro ao adicionar recebimento_id em contas_pagar:', e.message);
+  });
+});
 
 db.run(`CREATE TABLE IF NOT EXISTS contas_receber (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

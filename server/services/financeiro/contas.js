@@ -84,8 +84,9 @@ function lerVencimento(v) {
   return v;
 }
 
-async function ehDeNota(db, t, id) {
+async function ehDeNota(db, t, { id, recebimento_id }) {
   if (t.tabela !== 'contas_pagar') return false;
+  if (recebimento_id) return true; // desde a Etapa 373, toda parcela; as de antes, pelo recebimento, abaixo
   // o schema do almoxarifado cria a tabela em segundo plano na subida: sem ela, nao ha nota
   const existe = await dbGet(db, "SELECT 1 AS n FROM sqlite_master WHERE type = 'table' AND name = 'recebimentos_material_almoxarifado'");
   if (!existe) return false;
@@ -99,7 +100,8 @@ async function ler(db, t, id) {
 }
 
 async function detalhe(db, t, id) {
-  return { ...(await ler(db, t, id)), de_nota: await ehDeNota(db, t, id) };
+  const conta = await ler(db, t, id);
+  return { ...conta, de_nota: await ehDeNota(db, t, conta) };
 }
 
 /** A versao que a tela abriu (`updated_at`, opcional): se a conta mudou depois, recusa em vez de gravar por cima. */

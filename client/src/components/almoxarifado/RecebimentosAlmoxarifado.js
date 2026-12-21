@@ -665,9 +665,13 @@ const RecebimentosAlmoxarifado = () => {
     setErroProcessar(null);
     try {
       const res = await api.post(`/almoxarifado/recebimentos/${detalhe.id}/processar`, { destinos });
-      toast.success(res.data.contas_pagar_id
-        ? 'Nota processada — estoque atualizado e conta a pagar gerada!'
-        : 'Nota processada — estoque atualizado!');
+      const parcelas = (res.data.contas_pagar || []).length;
+      let mensagem = 'Nota processada — estoque atualizado!';
+      if (res.data.contas_pagar_id) mensagem = 'Nota processada — estoque atualizado e conta a pagar gerada!';
+      if (parcelas > 1) mensagem = `Nota processada — estoque atualizado e ${parcelas} contas a pagar geradas!`;
+      toast.success(mensagem);
+      // Financeiro 2: a condicao de pagamento do pedido nao deu o vencimento; nao some sozinho porque pede uma conferencia
+      if (res.data.aviso_vencimento) toast.warn(res.data.aviso_vencimento, { autoClose: false });
       // Etapa 194 (RN-194.08): a validade da nota que divergiu do lote, a que preencheu o lote ou a que nao valeu. O texto vem do
       // servidor; o toast nao some sozinho porque pede uma conferencia (molde da 191).
       (res.data?.avisos_validade || []).forEach((a) => toast.warn(a, { autoClose: false }));
@@ -1394,7 +1398,9 @@ const RecebimentosAlmoxarifado = () => {
                 )}
                 {detalhe.contas_pagar_id && (
                   <div className="almox-hint-banner" style={{ marginTop: 12, fontSize: '0.8rem' }}>
-                    Conta a pagar #{detalhe.contas_pagar_id} gerada. Verifique em{' '}
+                    {detalhe.contas_pagar_quantidade > 1
+                      ? `${detalhe.contas_pagar_quantidade} contas a pagar geradas, uma por parcela.`
+                      : `Conta a pagar #${detalhe.contas_pagar_id} gerada.`} Verifique em{' '}
                     <Link to="/financeiro/contas-pagar">Contas a Pagar</Link>.
                   </div>
                 )}
