@@ -428,7 +428,7 @@ test('[RN-152.01/02, integracao] o vendedor (so o Comercial) faz a viagem inteir
   ok(await j('DELETE', `/custos-viagens/${dup[1].id}`, u.T));
   assert.deepStrictEqual(await all('SELECT id FROM custos_viagens WHERE id = ?', [dup[1].id]), [], 'apagar nao apagou o custo');
   const [s500, x500] = await j('DELETE', `/custos-viagens/${id}`, u.T);
-  assert.deepStrictEqual([s500, /FOREIGN KEY/.test(x500.error)], [500, true], `C359: o custo editado apagou? ${s500} ${JSON.stringify(x500)}`);
+  assert.deepStrictEqual([s500, x500.error], [500, require('../../services/respostaSemErroDoMotor').MSG_FALHA], `C359: o custo editado apagou? ${s500} ${JSON.stringify(x500)}`);
   assert.strictEqual((await all('SELECT COUNT(*) AS n FROM custos_viagens WHERE id = ?', [id]))[0].n, 1);
   // o /:id continua o de antes: um numero que nao existe e 404
   const [s404, x404] = await j('GET', '/custos-viagens/987654', u.T);

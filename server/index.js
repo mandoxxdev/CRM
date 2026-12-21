@@ -244,6 +244,7 @@ const archiver = require('archiver');
 // Etapa 85 (RN-85.01/02): o require sobe para ca porque o `multer` abaixo ja depende dele.
 const { decodificarImagemBase64, filtroImagemMulter, multerComLimiteNoErro, tratarArquivoGrandeDemais, tratarErroFormatoImagem } = require('./services/imagemUpload');
 const { tratarErroGlobalApi } = require('./services/errosApi');
+const { respostaSemErroDoMotor } = require('./services/respostaSemErroDoMotor');
 // Etapa 156 (RN-156.03/04, C361, C370, C371): o servico de mapas com prazo e a cidade sem caixa nem acento — os chamadores nao mudam.
 const { obterCoordenadasCidade, normalizarNome, termoDaConsulta, coordenadaGuardada, coordenadaPlausivel, geocodificarEndereco } = require('./services/coordenadas');
 // Etapa 159 (RN-159.02, C385): a busca de texto acha a letra acentuada em qualquer caixa (o LIKE do SQLite so ignora a caixa sem acento)
@@ -565,6 +566,10 @@ function cabecalhosDeSeguranca(req, res, next) {
   next();
 }
 app.use(cabecalhosDeSeguranca);
+// O 5xx leva uma frase para a tela; o texto do banco/Node fica no log. Antes de todas as rotas, inclusive as dos modulos.
+app.use(respostaSemErroDoMotor);
+// O tratador padrao do Express (fora de /api) responde so o nome do status, sem o rastro do erro, exceto em `development`.
+if (process.env.NODE_ENV !== 'development') app.set('env', 'production');
 const httpServer = http.createServer(app);
 const PORT = process.env.PORT || 5000;
 const JWT_SECRET = resolveJwtSecret(PERSISTENT_DATA_DIR);

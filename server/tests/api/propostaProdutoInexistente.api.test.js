@@ -329,7 +329,7 @@ test('[RN-144.04, F5 r2] itens/descricoes com o UPDATE falhando: 500 que chega, 
   await descer();
   ctx.T = await subir({ FALHA_SQL_INJETADA: '^UPDATE proposta_itens SET descricao_tabela', FALHA_SQL_MSG: 'SQLITE_BUSY: database is locked' });
   const [s, x] = await responde('PUT', `/propostas/${id}/itens/descricoes`, { descricoes: [{ item_id: i1, texto: 'Z' }] });
-  assert.deepStrictEqual([s, x], [500, { error: 'SQLITE_BUSY: database is locked' }]);
+  assert.deepStrictEqual([s, x], [500, { error: require('../../services/respostaSemErroDoMotor').MSG_OCUPADO }]);
   assert.deepStrictEqual(await descTabela(id), [null, null]);
   // a metade positiva: sem a falha (o servidor de volta ao normal) grava
   await descer();

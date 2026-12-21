@@ -129,7 +129,7 @@ test('[RN-11] a renumeracao que falha no ultimo passo: 500, nenhum numero muda, 
     const rRenum = await pRenum;
     const feitas = await Promise.all(edicoes);
     assert.strictEqual(rRenum[0], 500, `a renumeracao nao falhou: ${JSON.stringify(rRenum)}`);
-    assert.match(String(rRenum[1] && rRenum[1].error), /falha injetada 138/);
+    assert.strictEqual(rRenum[1] && rRenum[1].error, require('../../services/respostaSemErroDoMotor').MSG_FALHA); // o texto do banco fica no log
     assert.deepStrictEqual(await numeros(), antes, 'a renumeracao que falhou mudou numero');
     let perdidasRodada = 0;
     for (const [id, tel, st] of feitas) {

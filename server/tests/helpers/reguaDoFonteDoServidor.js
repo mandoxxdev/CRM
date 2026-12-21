@@ -50,7 +50,7 @@ const REGISTROS_NAO_LITERAIS_MEDIDOS = [
   `${path.join('services', 'chat', 'socket.js')}: io.use(criarAuthSocket(jwtSecret, db));`,
   "index.js: app.use('/api', rateLimit);", "index.js: app.use('/api', (req, res, next) => {", "index.js: app.use('/api', tratarErroFormatoImagem);",
   "index.js: app.use('/api', tratarArquivoGrandeDemais);", "index.js: app.use('/api', tratarErroGlobalApi);",
-  'index.js: app.use(cabecalhosDeSeguranca);', 'index.js: app.use((req, res, next) => {', "index.js: app.use(cors({ exposedHeaders: ['Content-Disposition'] }));",
+  'index.js: app.use(cabecalhosDeSeguranca);', 'index.js: app.use(respostaSemErroDoMotor);', 'index.js: app.use((req, res, next) => {', "index.js: app.use(cors({ exposedHeaders: ['Content-Disposition'] }));",
   "index.js: app.use(express.json({ limit: '15mb' }));", 'index.js: app.use(express.static(clientBuildPath, { etag: true, lastModified: true, maxAge: 0 }));',
   'index.js: app.use(rotasModulos);',
   `${path.join('services', 'almoxarifado', 'origemRequisicao.js')}: * \`authenticateToken\` faz \`req.user = user\`, SUBSTITUINDO o objeto. Um \`app.use(prefixo, ...,`,

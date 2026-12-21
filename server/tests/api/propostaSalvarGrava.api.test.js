@@ -122,7 +122,7 @@ const SALVAR_NADA = (m) => `Erro ao gravar os itens da proposta (${m}). Nada foi
 const SALVAR_ANTIGOS = (m) => `Erro ao gravar os itens da proposta (${m}). Os outros dados da proposta foram salvos, mas os itens continuam os de antes — confira e salve de novo.`;
 const SALVAR_REPETIDOS = (m, n) => `Erro ao gravar os itens da proposta (${m}). A proposta ${n} ficou com itens repetidos — recarregue, confira os itens e salve de novo.`;
 const DESCONTO_PUT = 'Não é possível alterar o status de uma proposta com desconto acima de 5% sem aprovação prévia. A proposta deve permanecer como rascunho até que a autorização seja aprovada.';
-const GAT = 'SQLITE_CONSTRAINT: falha do gatilho';
+const GAT = require('../../services/respostaSemErroDoMotor').TRECHO; // o texto do banco fica no log
 const INJ = 'falha injetada pelo teste';
 
 const contar = async () => {

@@ -207,7 +207,8 @@ test('[RN-163.01, C407] o campo presente ainda grava: vazio zera o fim, as horas
   assert.strictEqual((await linha(id)).tipo_atividade, '');
   const [sn, rn] = await j('PUT', `/operacional/atividades-colaboradores/${id}`, { tipo_atividade: null, descricao: 'nao deve gravar' });
   assert.strictEqual(sn, 500, JSON.stringify(rn));
-  assert.ok(/NOT NULL/.test(rn.error), JSON.stringify(rn));
+  // a tela recebe a frase simples; o texto do banco fica no log (respostaSemErroDoMotor)
+  assert.strictEqual(rn.error, require('../../services/respostaSemErroDoMotor').MSG_FALHA);
   assert.strictEqual((await linha(id)).descricao, null, 'o 500 nao gravou nada');
 });
 

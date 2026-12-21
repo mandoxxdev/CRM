@@ -105,6 +105,7 @@ const ctx = {};
 const COLUNAS = ['CODIGO', 'DESCRICAO', 'PRECO'];
 const planilha = (marca, n = 5) => Array.from({ length: n }, (_, k) => ({ CODIGO: `P${k + 1}`, DESCRICAO: `${marca} ITEM ${k + 1}`, PRECO: `${(k + 1) * 10},00` }));
 const criar = (tok, nome, itens) => j('POST', '/comercial/listas-precos', tok, { nome, arquivo_nome: `${nome}.xlsx`, colunas: COLUNAS, itens }, 60000);
+const { TRECHO } = require('../../services/respostaSemErroDoMotor'); // o texto do banco fica no log
 const msgNaoCriada = (detalhe) => `Erro ao gravar as linhas da lista de preços (${detalhe}). A lista não foi criada — importe a planilha de novo.`;
 const msgIncompleta = (detalhe, nome) => `Erro ao gravar as linhas da lista de preços (${detalhe}). A lista "${nome}" ficou incompleta — exclua-a e importe a planilha de novo.`;
 const listasCom = (nome) => all('SELECT id, total_itens FROM listas_precos WHERE nome = ?', [nome]);
@@ -158,7 +159,7 @@ test('[RN-149.06] a linha 150 de 200 recusada pelo banco (o 2o bloco): 500 com a
   await run(GATILHO_LINHA);
   try {
     const [s, x] = await criar(ctx.u.T, 'ALVO 149 A', planilha('ALVO', 200));
-    assert.deepStrictEqual([s, x], [500, { error: msgNaoCriada('SQLITE_CONSTRAINT: linha recusada pelo teste') }]);
+    assert.deepStrictEqual([s, x], [500, { error: msgNaoCriada(TRECHO) }]);
     await pausa(1000);
     assert.deepStrictEqual([await listasCom('ALVO 149 A'), await todasAsLinhas()], [[], 0], 'a lista ou as linhas gravadas antes da falha ficaram');
     // a vizinha (o gatilho so pega o ALVO) continua criando — a falha nao deixou o banco preso
@@ -189,7 +190,7 @@ test('[RN-149.06] a linha recusada e o desfazer tambem recusado: 500 com a frase
   try {
     // Fase 2 M-5: a frase usa o nome gravado (aparado), nao o que chegou
     const [s, x] = await criar(ctx.u.T, '  ALVO 149 B  ', planilha('ALVO', 200));
-    assert.deepStrictEqual([s, x], [500, { error: msgIncompleta('SQLITE_CONSTRAINT: linha recusada pelo teste', 'ALVO 149 B') }]);
+    assert.deepStrictEqual([s, x], [500, { error: msgIncompleta(TRECHO, 'ALVO 149 B') }]);
     assert.strictEqual((await linhasDe('ALVO 149 B')).length, 100, 'a frase diz "ficou incompleta" — o 1o bloco esta la');
   } finally {
     await run('DROP TRIGGER IF EXISTS e149_recusa_linha');
@@ -207,7 +208,7 @@ test('[RN-149.06, Fase 5 r3 L8] a linha recusada e o DELETE da propria lista rec
     BEGIN SELECT RAISE(ABORT, 'lista presa pelo teste'); END`);
   try {
     const [s, x] = await criar(ctx.u.T, 'ALVO 149 C', planilha('ALVO', 200));
-    assert.deepStrictEqual([s, x], [500, { error: msgIncompleta('SQLITE_CONSTRAINT: linha recusada pelo teste', 'ALVO 149 C') }]);
+    assert.deepStrictEqual([s, x], [500, { error: msgIncompleta(TRECHO, 'ALVO 149 C') }]);
     assert.deepStrictEqual([(await listasCom('ALVO 149 C')).length, (await linhasDe('ALVO 149 C')).length], [1, 0], 'a lista ficou (sem linhas), como a frase diz');
   } finally {
     await run('DROP TRIGGER IF EXISTS e149_recusa_linha');
@@ -234,7 +235,7 @@ test('[RN-149.06] SQLITE_BUSY no 3o bloco: 503 (o client repete), nada fica; a f
     ctx.T = await subir({ FALHA_SQL_INJETADA: 'INSERT INTO listas_precos_itens|DELETE FROM listas_precos_itens', FALHA_SQL_PULAR: '2', FALHA_SQL_MSG: 'SQLITE_BUSY: database is locked' });
     await logar(ctx.u);
     const [sb, xb] = await criar(ctx.u.T, 'BUSY INCOMPLETA 149', planilha('BI', 250));
-    assert.deepStrictEqual([sb, xb], [500, { error: msgIncompleta('SQLITE_BUSY: database is locked', 'BUSY INCOMPLETA 149') }]);
+    assert.deepStrictEqual([sb, xb], [500, { error: msgIncompleta(TRECHO, 'BUSY INCOMPLETA 149') }]);
     assert.strictEqual((await linhasDe('BUSY INCOMPLETA 149')).length, 200);
     await descer();
     ctx.T = await subir({ FALHA_SQL_INJETADA: 'INSERT INTO listas_precos \\(' });

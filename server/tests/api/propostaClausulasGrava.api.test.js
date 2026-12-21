@@ -120,7 +120,7 @@ const INI_PARTE = (m) => `Erro ao copiar as cláusulas da proposta (${m}). A pro
 const ORD_LEITURA = (m) => `Erro ao gravar a nova ordem das cláusulas (${m}). A ordem não foi alterada — salve de novo.`;
 const ORD_MANTIDA = (m) => `Erro ao gravar a nova ordem das cláusulas (${m}). A ordem anterior foi mantida — salve de novo.`;
 const ORD_MISTURADA = (m) => `Erro ao gravar a nova ordem das cláusulas (${m}). A ordem ficou misturada — confira as cláusulas antes de enviar a proposta e salve de novo.`;
-const GATILHO = 'SQLITE_CONSTRAINT: falha do gatilho';
+const GATILHO = require('../../services/respostaSemErroDoMotor').TRECHO; // o texto do banco fica no log
 
 // o modelo de contrato padrao que o boot semeia (o inicializar o escolhe para a proposta sem familia) — lido no preparo
 let N_DEFAULT = 0; let MODELO_PADRAO = null; let TITULOS_PADRAO = [];
@@ -310,7 +310,7 @@ test('[RN-147.05/06, Fase 5 r3 R12/R13] BUSY com o desfazer FALHANDO nao vira 50
   await alvo(pid, 'delete');
   await comFalha({ FALHA_SQL_INJETADA: '^INSERT INTO proposta_clausulas', FALHA_SQL_METODOS: 'run', FALHA_SQL_PULAR: '2', FALHA_SQL_MSG: BUSY }, async () => {
     const [s, x] = await responde('POST', `/propostas/${pid}/clausulas/inicializar`);
-    assert.deepStrictEqual([s, x], [500, { error: INI_PARTE(BUSY) }]);
+    assert.deepStrictEqual([s, x], [500, { error: INI_PARTE(GATILHO) }]);
     await pausa(200);
     assert.deepStrictEqual((await clausulas(pid)).map((c) => c.ordem), [0, 1], 'as duas gravadas antes do BUSY');
   });
@@ -319,7 +319,7 @@ test('[RN-147.05/06, Fase 5 r3 R12/R13] BUSY com o desfazer FALHANDO nao vira 50
   const antes = await clausulas(pOrd);
   await comFalha({ FALHA_SQL_INJETADA: '^UPDATE proposta_clausulas SET ordem', FALHA_SQL_METODOS: 'run', FALHA_SQL_PULAR: '2', FALHA_SQL_MSG: BUSY }, async () => {
     const [s, x] = await responde('PUT', `/propostas/${pOrd}/clausulas/reordenar`, { ordem: antes.map((c) => c.id).reverse() });
-    assert.deepStrictEqual([s, x], [500, { error: ORD_MISTURADA(BUSY) }]);
+    assert.deepStrictEqual([s, x], [500, { error: ORD_MISTURADA(GATILHO) }]);
   });
 });
 

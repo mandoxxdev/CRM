@@ -247,7 +247,7 @@ test('[RN-151.01/02/03, RN-154.01, C349] fonte: as 18 com o exigirComercialNasPr
   varrer(SERVER_DIR);
   assert.deepStrictEqual(fora, [], 'rota registrada fora do index.js escaparia desta regua');
   assert.deepStrictEqual(naoLiterais.sort(), [
-    'index.js: app.use(cabecalhosDeSeguranca);', 'index.js: app.use((req, res, next) => {', "index.js: app.use(cors({ exposedHeaders: ['Content-Disposition'] }));",
+    'index.js: app.use(cabecalhosDeSeguranca);', 'index.js: app.use(respostaSemErroDoMotor);', 'index.js: app.use((req, res, next) => {', "index.js: app.use(cors({ exposedHeaders: ['Content-Disposition'] }));",
     "index.js: app.use(express.json({ limit: '15mb' }));", 'index.js: app.use(express.static(clientBuildPath, { etag: true, lastModified: true, maxAge: 0 }));',
     'index.js: app.use(rotasModulos);',
     `${path.join('services', 'almoxarifado', 'origemRequisicao.js')}: * \`authenticateToken\` faz \`req.user = user\`, SUBSTITUINDO o objeto. Um \`app.use(prefixo, ...,`,
