@@ -139,7 +139,7 @@ const PedidosDeCotacao = () => {
                     <td>{p.observacao || '-'}</td>
                     <td>
                       <div className="action-buttons">
-                        <Link to={urlDaAbaDoPedido(p.id)} className="btn-secondary" data-testid={`ver-cotacoes-${p.id}`}>Ver cotações</Link>
+                        <Link to={urlDaAbaDoPedido(p.id)} className="btn-secondary" style={{ whiteSpace: 'nowrap', flexShrink: 0 }} data-testid={`ver-cotacoes-${p.id}`}>Ver cotações</Link>
                         <button type="button" className="btn-icon" title="Editar" data-testid={`editar-pedido-cotacao-${p.id}`} onClick={() => editar(p)}>
                           <FiEdit />
                         </button>

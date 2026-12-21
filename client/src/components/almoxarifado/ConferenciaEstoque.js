@@ -24,6 +24,8 @@ import './Almoxarifado.css';
 const TOLERANCIA_DEFAULT_PLACEHOLDER = '2';
 
 const formatMoeda = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+// Etapa 377 (RN-377.19): o selo da lista por extenso (era ABERTO / CONCLUIDO / CANCELADO, sem acento).
+const ROTULO_STATUS_CONFERENCIA = { ABERTO: 'Aberta', CONCLUIDO: 'Concluída', CANCELADO: 'Cancelada' };
 
 const ConferenciaEstoque = () => {
   const { bloquearSeNaoPode, pode } = useAlmoxPermissoes();
@@ -515,7 +517,7 @@ const ConferenciaEstoque = () => {
               <div className="almox-modal-body">
                 <p>
                   {aplicarAjustes
-                    ? 'Os saldos serão ajustados automaticamente conforme a contagem, passando pelo motor de estoque (movimentação AJUSTE_INVENTARIO).'
+                    ? 'Os saldos serão ajustados automaticamente conforme a contagem, com um ajuste de inventário registrado nas movimentações.'
                     : 'A contagem será encerrada sem alterar nenhum saldo — as divergências ficam apenas registradas.'}
                 </p>
                 {aplicarAjustes && (
@@ -594,7 +596,7 @@ const ConferenciaEstoque = () => {
           <button
             className="btn-almox-secondary"
             onClick={(e) => { if (!bloquearSeNaoPode('inventario', e)) return; handleAbrirAcuracidade(); }}
-            title="Métricas de acurácia derivadas das conferências concluídas (RN-06)"
+            title="Métricas de acurácia calculadas a partir das conferências concluídas"
           >
             Acuracidade
           </button>
@@ -654,7 +656,7 @@ const ConferenciaEstoque = () => {
                 <tr key={c.id}>
                   <td style={{ fontWeight: 700, fontFamily: 'monospace' }}>{c.numero}</td>
                   <td>
-                    <span className={`almox-badge almox-badge-${c.status.toLowerCase()}`}>{c.status}</span>
+                    <span className={`almox-badge almox-badge-${c.status.toLowerCase()}`}>{ROTULO_STATUS_CONFERENCIA[c.status] || c.status}</span>
                     {/* Etapa 18: o cancelamento passou a exigir motivo e a gravar autor/data —
                         sem mostrar aqui, o usuário digita a justificativa e ela some da tela no
                         instante seguinte (achado A1 da revisão de costura: dado escrito e

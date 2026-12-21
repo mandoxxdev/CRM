@@ -377,7 +377,7 @@ const AlertasAlmoxarifado = () => {
         <>
           <p style={{ fontSize: '0.78rem', color: 'var(--gmp-text-light)', margin: '0 0 12px' }}>
             Resolver a condição (entregar a requisição, calibrar a ferramenta...) tira o alerta
-            daqui na hora — a fila da tela de Notificações não muda (RN-05).
+            daqui na hora — a fila da tela de Notificações não muda.
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             {alertas.map((a) => {

@@ -1046,3 +1046,11 @@ describe('Etapa 367 — pedido de cotacao na aba Cotacoes', () => {
     expect('pedido_cotacao_id' in chamadasCotacoes[chamadasCotacoes.length - 1]).toBe(false);
   }, 20000);
 });
+
+// Etapa 377 (RN-377.19): o selo de status da cotacao por extenso, com os rotulos do filtro ("Em Análise", nao "em_analise").
+test('[RN-377.19] selo de status da cotacao por extenso', async () => {
+  cotacoesDoBanco = [{ ...COTACOES_E41[0], id: 780, status: 'em_analise' }, { ...COTACOES_E41[0], id: 781, status: 'aprovado' }];
+  await renderizarEm('/compras/cotacoes');
+  expect(celulasDaLinha(0)[7].textContent).toBe('Em Análise');
+  expect(celulasDaLinha(1)[7].textContent).toBe('Aprovado');
+}, 10000);

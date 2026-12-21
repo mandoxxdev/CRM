@@ -1917,3 +1917,12 @@
 .almox-filtro-data { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--gmp-text-light); }
 .almox-filtro-data .almox-input { width: auto; }
 .almox-aviso-periodo { margin: -12px 0 16px; color: #b45309; font-size: 0.85rem; }
+
+/* Etapa 377 (RN-377.20): o cabecalho e o rodape das janelas sao fixos ao rolar (sticky), mas o tema do app os deixava transparentes
+   (apple-theme.css, `.almox-modal-header { background: transparent !important }`) — o conteudo aparecia por tras do titulo ao rolar.
+   Pintam com a cor da janela (a mesma do transparente parado) e ficam acima dos campos posicionados. */
+.almox-modal .almox-modal-header,
+.almox-modal .almox-modal-footer {
+  background: var(--gmp-surface) !important;
+  z-index: 3;
+}

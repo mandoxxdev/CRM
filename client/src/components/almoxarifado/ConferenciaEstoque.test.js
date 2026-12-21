@@ -924,3 +924,18 @@ describe('[RN-359.05] ConferenciaEstoque — o botao Historico abre a trilha do 
     expect(container.querySelector('[data-testid="conferencias-historico"]')).toBeNull();
   });
 });
+
+// Etapa 377 (RN-377.19): o selo da lista por extenso (era ABERTO / CONCLUIDO, sem acento).
+describe('Etapa 377 — status da conferencia por extenso', () => {
+  test('[RN-377.19] Aberta, Concluída e Cancelada na lista', async () => {
+    api.get.mockImplementation((url) => (url === '/almoxarifado/conferencias' ? Promise.resolve({ data: [
+      CONFERENCIAS[0],
+      { ...CONFERENCIAS[0], id: 3, numero: 'CONF-0003', status: 'CONCLUIDO' },
+      { ...CONFERENCIAS[0], id: 4, numero: 'CONF-0004', status: 'CANCELADO' },
+    ] }) : Promise.resolve({ data: [] })));
+    await renderizar();
+    const selos = [...container.querySelectorAll('.almox-badge')].map((b) => b.textContent);
+    expect(selos).toEqual(expect.arrayContaining(['Aberta', 'Concluída', 'Cancelada']));
+    expect(texto()).not.toMatch(/CONCLUIDO|CANCELADO/);
+  });
+});

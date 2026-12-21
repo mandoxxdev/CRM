@@ -716,7 +716,7 @@ const FerramentasAlmoxarifado = () => {
         <div>
           <h1><FiTool size={20} /> Ferramentas</h1>
           <p>
-            {aba === 'FERRAMENTAS' && (loading ? 'Carregando...' : `${ferramentas.length} ferramenta(s) · patrimônio emprestável, nao estoque`)}
+            {aba === 'FERRAMENTAS' && (loading ? 'Carregando...' : `${ferramentas.length} ferramenta(s) · patrimônio emprestável, não é estoque`)}
             {aba === 'EMPRESTIMOS' && (loadingEmp ? 'Carregando...' : `${emprestimos.length} empréstimo(s)`)}
             {aba === 'CALIBRACOES' && (loadingCal ? 'Carregando...' : `${painel.vencidas.length} vencida(s) · ${painel.a_vencer.length} a vencer`)}
             {aba === 'TERMO' && 'Termo de responsabilidade que o colaborador assina ao retirar uma ferramenta'}
@@ -1153,7 +1153,7 @@ const FerramentasAlmoxarifado = () => {
                   Exige calibração (instrumento de medição)
                 </label>
                 <small style={{ color: 'var(--gmp-text-light)', fontSize: '0.75rem' }}>
-                  Marcada, o empréstimo recusa sem calibração vigente registrada (RN-03).
+                  Marcada, o empréstimo recusa sem calibração vigente registrada.
                 </small>
               </div>
               <div className="almox-field almox-form-full">
@@ -1474,7 +1474,7 @@ const FerramentasAlmoxarifado = () => {
               </div>
               {modal.ferramenta.status === 'EMPRESTADA' && (
                 <p style={{ fontSize: '0.75rem', color: 'var(--gmp-text-light)' }}>
-                  Esta ferramenta está emprestada — registrar avaria ou perda encerra o empréstimo aberto (RN-05).
+                  Esta ferramenta está emprestada — registrar avaria ou perda encerra o empréstimo aberto.
                 </p>
               )}
             </div>

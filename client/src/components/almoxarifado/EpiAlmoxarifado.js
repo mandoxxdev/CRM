@@ -462,8 +462,13 @@ const EpiAlmoxarifado = () => {
               <option value="">Todos os EPIs</option>
               {epis.map((m) => <option key={m.id} value={m.id}>{rotuloMaterial(m)}</option>)}
             </select>
-            <input className="almox-input" type="date" aria-label="De" value={filtros.de} onChange={(e) => setFiltro('de', e.target.value)} />
-            <input className="almox-input" type="date" aria-label="Até" value={filtros.ate} onChange={(e) => setFiltro('ate', e.target.value)} />
+            {/* Etapa 377 (RN-377.21): as datas do tamanho do campo, com o rotulo ao lado — antes ocupavam a linha inteira */}
+            <label className="almox-filtro-data">De
+              <input className="almox-input" type="date" aria-label="De" value={filtros.de} onChange={(e) => setFiltro('de', e.target.value)} />
+            </label>
+            <label className="almox-filtro-data">Até
+              <input className="almox-input" type="date" aria-label="Até" value={filtros.ate} onChange={(e) => setFiltro('ate', e.target.value)} />
+            </label>
             <select className="almox-select" aria-label="Filtrar por situação" value={filtros.situacao}
               onChange={(e) => setFiltro('situacao', e.target.value)}>
               <option value="">Todas as situações</option>

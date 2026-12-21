@@ -46,6 +46,9 @@ const rotuloOsDoPedido = (pedido) => {
   return '';
 };
 
+// Etapa 377 (RN-377.19): o selo de status por extenso ("Em Análise", nao "em_analise"), com os rotulos do filtro da aba.
+const rotuloStatus = (aba, status) => (OPCOES_STATUS[aba] || []).find(([v]) => v === status)?.[1] || status;
+
 const Compras = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -322,7 +325,7 @@ const Compras = () => {
     'Quantidade': item ? item.quantidade : '',
     'Valor Unitário': item ? item.valor_unitario : '',
     'Valor Total': formatCurrency(pedido.valor_total),
-    'Status': pedido.status || '',
+    'Status': pedido.status ? rotuloStatus('pedidos', pedido.status) : '',
     'Data': formatDate(pedido.data_pedido),
     'Previsão Entrega': formatDate(pedido.previsao_entrega),
     // Etapa 39 (RN-D08). Campos do CABECALHO: repetem-se em todas as linhas do mesmo pedido, e
@@ -359,7 +362,7 @@ const Compras = () => {
             'Email': f.email || '',
             'Telefone': f.telefone || '',
             'Telefone vendedor': f.telefone_vendedor || '',
-            'Status': f.status || '',
+            'Status': f.status ? rotuloStatus('fornecedores', f.status) : '',
             // Etapa 170 (RN-170.02, B1080): o created_at e o CURRENT_TIMESTAMP (UTC) — o dia de Brasilia do instante, nao os 10
             // primeiros caracteres (o dia UTC: das 21h a meia-noite, o seguinte). Vazio/ilegivel: o que o formatDate ja devolvia.
             'Cadastrado em': formatarDataDoBanco(f.created_at, formatDate(f.created_at))
@@ -396,7 +399,7 @@ const Compras = () => {
             'Número': c.numero || '',
             'Fornecedor': c.fornecedor_nome || '',
             'Valor': formatCurrency(c.valor_total),
-            'Status': c.status || '',
+            'Status': c.status ? rotuloStatus('cotacoes', c.status) : '',
             'Data': formatDate(c.data_cotacao),
             'Validade': formatDate(c.validade),
             // Etapa 41 (RN-F14): o numero do pedido gerado, NO FIM — as 6 colunas acima ficam
@@ -461,7 +464,7 @@ const Compras = () => {
                       className="status-badge" 
                       style={{ backgroundColor: getStatusColor(fornecedor.status) + '20', color: getStatusColor(fornecedor.status) }}
                     >
-                      {fornecedor.status || 'ativo'}
+                      {rotuloStatus('fornecedores', fornecedor.status || 'ativo')}
                     </span>
                   </td>
                   <td>
@@ -535,7 +538,7 @@ const Compras = () => {
                       className="status-badge" 
                       style={{ backgroundColor: getStatusColor(pedido.status) + '20', color: getStatusColor(pedido.status) }}
                     >
-                      {pedido.status || 'pendente'}
+                      {rotuloStatus('pedidos', pedido.status || 'pendente')}
                     </span>
                     {/* Etapa 317 (RN-317.07): o motivo embaixo do status; quem e quando no `title`. */}
                     {pedido.status === 'cancelado' && pedido.cancelado_motivo && (
@@ -663,7 +666,7 @@ const Compras = () => {
                       className="status-badge" 
                       style={{ backgroundColor: getStatusColor(cotacao.status) + '20', color: getStatusColor(cotacao.status) }}
                     >
-                      {cotacao.status || 'em_analise'}
+                      {rotuloStatus('cotacoes', cotacao.status || 'em_analise')}
                     </span>
                   </td>
                   {/* Etapa 41 (RN-F14): o pedido gerado desta cotacao (`pedido_id`/`pedido_numero`

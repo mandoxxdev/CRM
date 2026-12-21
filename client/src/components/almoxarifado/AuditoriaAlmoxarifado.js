@@ -224,7 +224,7 @@ const AuditoriaAlmoxarifado = () => {
           {soInventario ? (
             <p data-testid="auditoria-so-inventario">Trilha do inventário — quem abriu, contou, concluiu ou cancelou cada conferência, e quando. Somente leitura.</p>
           ) : (
-            <p>Trilha de auditoria do almoxarifado — quem mexeu em quê, quando, e o que mudou. Somente leitura (RN-09).</p>
+            <p>Trilha de auditoria do almoxarifado — quem mexeu em quê, quando, e o que mudou. Somente leitura.</p>
           )}
         </div>
         <div className="almox-header-actions">
@@ -305,8 +305,7 @@ const AuditoriaAlmoxarifado = () => {
           </div>
 
           <p style={{ fontSize: '0.78rem', color: 'var(--gmp-text-light)', margin: '0 0 12px' }}>
-            O período é inclusivo nos dois extremos, no horário de Brasília (RN-04) — o servidor
-            converte para UTC antes de consultar, porque a trilha é gravada em UTC.
+            O período é inclusivo nos dois extremos, no horário de Brasília.
           </p>
 
           {erro ? (

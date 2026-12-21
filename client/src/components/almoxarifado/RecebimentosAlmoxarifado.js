@@ -1479,7 +1479,8 @@ const RecebimentosAlmoxarifado = () => {
                     </select>
                   </div>
                 ) : (
-                  <div className="almox-form-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                  <div className="almox-form-grid" style={{ gridTemplateColumns: 'minmax(150px, 1fr) minmax(0, 2fr)' }}>
+                    {/* Etapa 377 (RN-377.20): minmax(0, …) — o select de fornecedores (nomes longos) alargava a coluna e espremia a nota */}
                     <div className="almox-field">
                       <label className="almox-label">Nota Fiscal (nº)</label>
                       <input className="almox-input" value={form.nota_fiscal}
@@ -1491,7 +1492,7 @@ const RecebimentosAlmoxarifado = () => {
                       <input className="almox-input" style={{ marginBottom: 6 }} value={buscaFornecedor}
                         onChange={(e) => setBuscaFornecedor(e.target.value)}
                         placeholder="Buscar fornecedor (nome ou CNPJ)..." aria-label="Buscar fornecedor" />
-                      <select className="almox-select" value="" onChange={(e) => selecionarFornecedor(e.target.value)}>
+                      <select className="almox-select" style={{ width: '100%', minWidth: 0 }} value="" onChange={(e) => selecionarFornecedor(e.target.value)}>
                         <option value="">Digite ou selecione...</option>
                         {fornecedores.map((f) => (
                           <option key={f.id} value={f.id}>{f.razao_social} — {f.cnpj || (f.cpf ? `CPF ${f.cpf}` : '')}</option>
