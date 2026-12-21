@@ -10,7 +10,7 @@ const { dbAll } = require('./db');
 const { hojeLocalISO } = require('../diaLocal');
 const { ITENS_CHECKLIST, LEGADO_DE_ITEM, situacaoDoRegistro } = require('./schema');
 const {
-  diasAte, registroComItens, comLitrosPorHora, diaDaMultaSql, lerPeriodo,
+  diasAte, registroComItens, comLitrosPorHora, diaDaMultaSql, diaDaViagemSql, lerPeriodo,
 } = require('./frotasService');
 
 const SITUACAO_VEICULO = { ativo: 'Ativo', manutencao: 'Em manutenção', inativo: 'Inativo', vendido: 'Vendido' };
@@ -71,11 +71,13 @@ async function abaCadastro(db, hoje) {
 }
 
 async function abaViagens(db, periodo) {
-  const f = filtroPeriodo('vi.data_saida', periodo);
-  const rows = await dbAll(db, `SELECT vi.*, v.placa, m.nome AS motorista_nome FROM frotas_viagens vi
+  const regua = diaDaViagemSql('vi'); // Etapa 376 (RN-376.04): a da lista — sem saida, o dia de Brasilia do lancamento
+  const f = filtroPeriodo(regua.sql, periodo);
+  const paramsF = f.params.flatMap((p) => [...regua.params, p]);
+  const rows = await dbAll(db, `SELECT vi.*, v.placa, m.nome AS motorista_nome, ${regua.sql} AS dia_regua FROM frotas_viagens vi
     JOIN frotas_veiculos v ON v.id = vi.veiculo_id
     LEFT JOIN frotas_motoristas m ON m.id = vi.motorista_id
-    WHERE 1=1${f.sql} ORDER BY vi.data_saida, vi.id`, f.params);
+    WHERE 1=1${f.sql} ORDER BY vi.data_saida, vi.id`, [...regua.params, ...paramsF]);
   const linhas = [['Data', 'Veículo', 'Condutor', 'Finalidade', 'Origem', 'Destino', 'Saída', 'Retorno', 'KM Inicial', 'KM Final', 'KM Percorrido', 'Status', 'Observações',
     'Horímetro Inicial', 'Horímetro Final']]; // Etapa 3 (RN-F3.11)
   for (const r of rows) {
@@ -87,7 +89,7 @@ async function abaViagens(db, periodo) {
       : (r.km_saida != null && r.km_retorno != null ? Number(r.km_retorno) - Number(r.km_saida) : '');
     // Frota Etapa 8 (RN-F8.22): Condutor = quem dirigiu de fato (funcionario, carro liberado) quando ha; senao o motorista
     linhas.push([
-      dia(r.data_saida) || dia(r.created_at), r.placa, vazio(r.condutor_nome || r.motorista_nome), vazio(r.finalidade), vazio(r.origem), vazio(r.destino),
+      dia(r.dia_regua), r.placa, vazio(r.condutor_nome || r.motorista_nome), vazio(r.finalidade), vazio(r.origem), vazio(r.destino),
       hora(r.data_saida), retorno, vazio(r.km_saida), vazio(r.km_retorno), kmRodado, STATUS_VIAGEM[r.status] || vazio(r.status),
       vazio(r.observacoes), vazio(r.horimetro_saida), vazio(r.horimetro_retorno),
     ]);

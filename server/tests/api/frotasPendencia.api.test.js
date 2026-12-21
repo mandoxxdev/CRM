@@ -289,8 +289,9 @@ test('RN-F6.04 (Fase 5) com mais de 15 alertas, o painel mostra as pendencias MA
   ctx.limparCacheDashboard();
   const d = (await como(ADMIN, 'get', '/api/frotas/dashboard')).body;
   assert(d.alertasCount > 15, `cenario: mais de 15 alertas (${d.alertasCount})`);
-  assert.strictEqual(d.alertas.length, 15);
-  assert(d.alertas.some((a) => a.tipo === 'checklist' && a.referencia_id === velha.id), 'a de 90 dias esta nos 15');
+  // Etapa 376 (C19, RN-376.06): o painel recebe todos; quem mostra 15 e abre o resto e a tela
+  assert.strictEqual(d.alertas.length, d.alertasCount);
+  assert(d.alertas.slice(0, 15).some((a) => a.tipo === 'checklist' && a.referencia_id === velha.id), 'a de 90 dias esta nos 15');
   const datas = (await como(ADMIN, 'get', '/api/frotas/alertas')).body.filter((a) => a.tipo === 'checklist').map((a) => a.data);
   assert.deepStrictEqual(datas, [...datas].sort(), 'pendencias da mais antiga para a mais nova');
   // limpa para os cenarios seguintes (o do cache precisa caber nos 15)

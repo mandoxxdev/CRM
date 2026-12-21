@@ -3,7 +3,7 @@
  */
 
 const { dbRun, dbGet, dbAll } = require('./db');
-const { hojeLocalISO, modificadorDoFuso } = require('../diaLocal');
+const { hojeLocalISO, modificadorDoFuso, instanteDoBancoNoFuso, dataDoBancoBR } = require('../diaLocal');
 const { naFilaDeViagens } = require('./filaDeViagens');
 // Etapa 210 (RN-210.05): as buscas das listas acham a letra acentuada em qualquer caixa
 const { condicaoDeBusca } = require('../buscaSemCaixa');
@@ -641,7 +641,8 @@ async function deleteMotorista(db, id) {
 
 // ── Manutenções ──────────────────────────────────────────────────────────────
 
-async function listManutencoes(db, { search, veiculo_id, tipo } = {}, user) {
+async function listManutencoes(db, { search, veiculo_id, tipo, data_inicio, data_fim } = {}, user) {
+  const f = filtroDoPeriodo('substr(m.data_manutencao, 1, 10)', lerPeriodo({ data_inicio, data_fim })); // Etapa 376 (RN-376.03)
   let sql = `SELECT m.*, v.placa, v.modelo as veiculo_modelo
     FROM frotas_manutencoes m
     JOIN frotas_veiculos v ON m.veiculo_id = v.id
@@ -658,6 +659,8 @@ async function listManutencoes(db, { search, veiculo_id, tipo } = {}, user) {
     sql += ' AND m.tipo = ?';
     params.push(tipo);
   }
+  sql += f.sql;
+  params.push(...f.params);
   const s = buildSearchWhere(['m.descricao', 'm.oficina', 'v.placa'], search);
   sql += s.clause;
   params.push(...s.params);
@@ -827,7 +830,8 @@ async function deleteManutencao(db, id) {
 
 // ── Abastecimentos ───────────────────────────────────────────────────────────
 
-async function listAbastecimentos(db, { search, veiculo_id } = {}, user) {
+async function listAbastecimentos(db, { search, veiculo_id, data_inicio, data_fim } = {}, user) {
+  const f = filtroDoPeriodo('substr(a.data_abastecimento, 1, 10)', lerPeriodo({ data_inicio, data_fim })); // Etapa 376 (RN-376.03)
   let sql = `SELECT a.*, v.placa, m.nome as motorista_nome
     FROM frotas_abastecimentos a
     JOIN frotas_veiculos v ON a.veiculo_id = v.id
@@ -844,6 +848,8 @@ async function listAbastecimentos(db, { search, veiculo_id } = {}, user) {
     sql += ' AND a.veiculo_id = ?';
     params.push(veiculo_id);
   }
+  sql += f.sql;
+  params.push(...f.params);
   const s = buildSearchWhere(['v.placa', 'a.posto'], search);
   sql += s.clause;
   params.push(...s.params);
@@ -858,25 +864,28 @@ async function listAbastecimentos(db, { search, veiculo_id } = {}, user) {
  * menor do mesmo veiculo (ordem `horimetro ASC, id ASC`, so linhas com horimetro); horas = horimetro − o do anterior; L/h = litros
  * DESTE ÷ horas, 2 casas. Sem anterior: horas e L/h nulos; horas ≤ 0: L/h nulo. Olha so o horimetro da linha (B39): uma linha com km
  * e horimetro tem km/L e L/h. O anterior e procurado entre TODAS as linhas do veiculo, fora do filtro de quem pede (periodo, motorista).
- * Devolve Map id -> { horas_desde_anterior, consumo_litros_hora } das linhas com horimetro dos veiculos pedidos.
+ * Devolve Map id -> { horas_desde_anterior, consumo_litros_hora, anterior_depois } das linhas com horimetro dos veiculos pedidos.
+ * Etapa 376 (RN-376.07): `anterior_depois` = o anterior pelas horas tem data DEPOIS do proprio (um dos horimetros esta trocado).
  */
 async function litrosPorHora(db, veiculoIds) {
   const ids = [...new Set((veiculoIds || []).map(Number).filter(Number.isFinite))];
   const mapa = new Map();
   if (!ids.length) return mapa;
-  const linhas = await dbAll(db, `SELECT id, veiculo_id, horimetro_abastecimento AS h, litros FROM frotas_abastecimentos
+  const linhas = await dbAll(db, `SELECT id, veiculo_id, horimetro_abastecimento AS h, litros, substr(data_abastecimento, 1, 10) AS dia FROM frotas_abastecimentos
     WHERE horimetro_abastecimento IS NOT NULL AND veiculo_id IN (${ids.map(() => '?').join(',')})
     ORDER BY veiculo_id, horimetro_abastecimento ASC, id ASC`, ids);
   let anterior = null;
   for (const l of linhas) {
     let horas = null;
     let lph = null;
+    let anteriorDepois = false;
     if (anterior && anterior.veiculo_id === l.veiculo_id) {
       const diff = Number(l.h) - Number(anterior.h);
       horas = Math.round(diff * 1e6) / 1e6;
+      anteriorDepois = String(anterior.dia || '') > String(l.dia || '');
       if (horas > 0 && Number(l.litros) > 0) lph = Math.round((Number(l.litros) / horas) * 100) / 100;
     }
-    mapa.set(l.id, { horas_desde_anterior: horas, consumo_litros_hora: lph });
+    mapa.set(l.id, { horas_desde_anterior: horas, consumo_litros_hora: lph, anterior_depois: anteriorDepois });
     anterior = l;
   }
   return mapa;
@@ -941,6 +950,17 @@ function filtroDoPeriodo(expr, { data_inicio: inicio, data_fim: fim } = {}) {
 function diaDaMultaSql(alias = 'mu') {
   return {
     sql: `COALESCE(NULLIF(substr(${alias}.data_infracao, 1, 10), ''), date(${alias}.created_at, ?))`,
+    params: [modificadorDoFuso()],
+  };
+}
+
+/**
+ * Etapa 376 (RN-376.04): o dia de uma viagem para o periodo — o da saida; sem ela (a solicitada ainda sem data), o dia de Brasilia em que
+ * foi lancada. A mesma regua na lista e na planilha (antes a planilha filtrava so pela saida e a viagem sem saida sumia com periodo).
+ */
+function diaDaViagemSql(alias = 'vi') {
+  return {
+    sql: `COALESCE(NULLIF(substr(${alias}.data_saida, 1, 10), ''), date(${alias}.created_at, ?))`,
     params: [modificadorDoFuso()],
   };
 }
@@ -1242,7 +1262,9 @@ async function deleteDocumento(db, id) {
 
 // ── Viagens ──────────────────────────────────────────────────────────────────
 
-async function listViagens(db, { search, veiculo_id, status } = {}, user) {
+async function listViagens(db, { search, veiculo_id, status, data_inicio, data_fim } = {}, user) {
+  const dia = diaDaViagemSql('vi'); // Etapa 376 (RN-376.03/04)
+  const f = filtroDoPeriodo(dia.sql, lerPeriodo({ data_inicio, data_fim }));
   let sql = `SELECT vi.*, v.placa, m.nome as motorista_nome
     FROM frotas_viagens vi
     JOIN frotas_veiculos v ON vi.veiculo_id = v.id
@@ -1257,6 +1279,8 @@ async function listViagens(db, { search, veiculo_id, status } = {}, user) {
   }
   if (veiculo_id) { sql += ' AND vi.veiculo_id = ?'; params.push(veiculo_id); }
   if (status) { sql += ' AND vi.status = ?'; params.push(status); }
+  sql += f.sql;
+  params.push(...f.params.flatMap((p) => [...dia.params, p]));
   // Frota Etapa 8 (ajuste 22): + condutor — o gestor acha a viagem por quem dirigiu
   const s = buildSearchWhere(['vi.destino', 'vi.finalidade', 'v.placa', 'vi.condutor_nome'], search);
   sql += s.clause;
@@ -1910,7 +1934,7 @@ const REVISAO_VIGENTE_SQL = `m.id = (SELECT m2.id FROM frotas_manutencoes m2
  * Etapa 357 (D12, RN-357.08): a regra do consumo baixo da maquina, NUMA funcao so (trocar o limiar e trocar uma constante). O L/h de um
  * abastecimento abaixo de LIMIAR_CONSUMO_MAQUINA (50%) do esperado alerta; sem o esperado (ou sem L/h calculado), nao. Abaixo, e nao
  * acima: litros por hora muito menores que o normal costumam ser horimetro ou litros digitados errado, ou combustivel que nao foi para
- * a maquina — decisao registrada na B123.
+ * a maquina — decisao registrada na B125 da Frota (este comentario dizia B123: estava errado). O ACIMA ganhou regra propria na Etapa 376.
  */
 const LIMIAR_CONSUMO_MAQUINA = 0.5;
 function consumoMaquinaAbaixoDoEsperado(litrosPorHoraDoAbastecimento, esperado) {
@@ -1922,8 +1946,91 @@ function consumoMaquinaAbaixoDoEsperado(litrosPorHoraDoAbastecimento, esperado) 
 }
 const duasCasasBR = (n) => Number(n).toFixed(2).replace('.', ',');
 
-async function getAlertas(db, hoje = hojeLocalISO()) {
-  const alertas = [];
+/**
+ * Etapa 376 (C34, RN-376.07, B1858): o consumo ALTO da maquina — o espelho do baixo: metade A MAIS que o esperado (1,5x), como o baixo e
+ * metade a menos. Recebe a linha do litrosPorHora. O intervalo curto nao conta (completar o tanque 1 h depois da 20 L/h sem vazamento
+ * nenhum), nem o anterior com data depois do proprio (um dos horimetros foi digitado errado).
+ */
+const LIMIAR_CONSUMO_ALTO_MAQUINA = 1.5;
+const HORAS_MINIMAS_CONSUMO_ALTO = 5;
+function consumoMaquinaAcimaDoEsperado(consumo, esperado) {
+  if (!consumo || consumo.consumo_litros_hora == null || consumo.anterior_depois) return false;
+  const e = Number(esperado);
+  if (!Number.isFinite(e) || e <= 0) return false;
+  return Number(consumo.horas_desde_anterior) >= HORAS_MINIMAS_CONSUMO_ALTO
+    && Number(consumo.consumo_litros_hora) > e * LIMIAR_CONSUMO_ALTO_MAQUINA;
+}
+
+/**
+ * Etapa 376 (C4, RN-376.01, B1856): ha quantas horas em andamento a viagem vira alerta. O Frota nao tem tabela de configuracoes; o numero
+ * mora so aqui (o titulo do alerta sai dele).
+ */
+const HORAS_VIAGEM_SEM_RETORNO = 24;
+
+/** O relogio de Brasilia de `agora` como 'AAAA-MM-DD HH:MM:SS' — a mesma forma da saida, para comparar como texto. */
+const relogioLocal = (agora) => instanteDoBancoNoFuso(agora.toISOString().slice(0, 19).replace('T', ' '));
+
+/**
+ * Etapa 376 (RN-376.01): desde quando a viagem esta aberta, no relogio de Brasilia: { momento: 'AAAA-MM-DD HH:MM', hora, lancamento }.
+ * A saida digitada ja e hora local. So com o dia, conta do fim dele (pode ter saido a noite: melhor avisar mais tarde que a toa). Sem
+ * saida ou com data impossivel, o lancamento (`created_at`, UTC). Nada legivel -> null.
+ */
+function inicioDaViagem(v) {
+  const s = momentoDaViagem(v.data_saida);
+  if (s && dataDoBancoBR(s.dia)) return { momento: `${s.dia} ${s.hora || '23:59'}`, hora: s.hora, lancamento: false };
+  const c = momentoDaViagem(instanteDoBancoNoFuso(v.created_at));
+  return c ? { momento: `${c.dia} ${c.hora || '23:59'}`, hora: c.hora, lancamento: true } : null;
+}
+
+const diaEHoraBR = (dia, hora) => `${dia.split('-').reverse().join('/')}${hora ? ` às ${hora}` : ''}`;
+
+/**
+ * Etapa 376 (C4, RN-376.01/02): as viagens em andamento ha mais de HORAS_VIAGEM_SEM_RETORNO. Aberta, ela tira o carro da lista da Saida e
+ * impede o motorista de sair com outro. Por isso a do veiculo excluido so aparece quando ainda prende um motorista.
+ */
+async function alertasDeViagemAberta(db, agora) {
+  const limite = relogioLocal(new Date(agora.getTime() - HORAS_VIAGEM_SEM_RETORNO * 3600000));
+  const abertas = await dbAll(db, `SELECT vi.id, vi.veiculo_id, vi.motorista_id, vi.data_saida, vi.data_retorno, vi.destino, vi.condutor_nome,
+      vi.created_at, v.placa, v.ativo AS veiculo_ativo, m.nome AS motorista_nome
+    FROM frotas_viagens vi
+    JOIN frotas_veiculos v ON vi.veiculo_id = v.id
+    LEFT JOIN frotas_motoristas m ON vi.motorista_id = m.id
+    WHERE vi.status = 'em_andamento' AND (v.ativo = 1 OR vi.motorista_id IS NOT NULL)`);
+  return abertas
+    .map((v) => ({ v, inicio: inicioDaViagem(v) }))
+    // ha MAIS de 24 h: o minuto da saida, com zero segundos, antes do limite
+    .filter(({ inicio }) => inicio && `${inicio.momento}:00` < limite)
+    .sort((a, b) => (a.inicio.momento < b.inicio.momento ? -1 : a.inicio.momento > b.inicio.momento ? 1 : a.v.id - b.v.id))
+    .map(({ v, inicio }) => {
+      const dia = inicio.momento.slice(0, 10);
+      const quando = diaEHoraBR(dia, inicio.hora);
+      const quem = v.motorista_nome ? `${v.motorista_nome} ` : 'Motorista não informado: ';
+      const retorno = momentoDaViagem(v.data_retorno);
+      let frase;
+      if (inicio.lancamento) frase = `${v.motorista_nome ? `${v.motorista_nome}: ` : quem}viagem lançada em ${quando}, sem a hora da saída, e ainda sem retorno`;
+      else if (retorno) frase = `${quem}saiu em ${quando}; retorno em ${diaEHoraBR(retorno.dia, retorno.hora)}, mas a viagem não foi concluída`;
+      else frase = `${quem}saiu em ${quando} e ainda não registrou o retorno`;
+      const partes = [frase];
+      if (v.condutor_nome) partes.push(`Condutor: ${v.condutor_nome}`);
+      if (v.destino) partes.push(`Destino: ${v.destino}`);
+      return {
+        tipo: 'viagem',
+        severidade: 'alto',
+        titulo: `Viagem aberta há mais de ${HORAS_VIAGEM_SEM_RETORNO} horas — ${v.placa}${v.veiculo_ativo ? '' : ' (veículo excluído)'}`,
+        descricao: partes.join(' · '),
+        data: dia,
+        dias_restantes: null, // nao e vencimento (como o checklist)
+        referencia_id: v.id,
+        veiculo_id: v.veiculo_id,
+        placa: v.placa,
+        motorista_nome: v.motorista_nome || null,
+      };
+    });
+}
+
+async function getAlertas(db, hoje = hojeLocalISO(), agora = new Date()) {
+  // Etapa 376: primeiro as viagens — entre os alertas de mesma gravidade (a ordenacao final e estavel), a que prende carro e motorista
+  const alertas = await alertasDeViagemAberta(db, agora);
 
   const docs = await dbAll(db, `SELECT d.*, v.placa FROM frotas_documentos d
     JOIN frotas_veiculos v ON d.veiculo_id = v.id
@@ -1953,7 +2060,7 @@ async function getAlertas(db, hoje = hojeLocalISO()) {
       tipo: 'cnh',
       severidade: dias != null && dias < 0 ? 'critico' : 'alto',
       titulo: `CNH — ${m.nome}`,
-      descricao: `Categoria ${m.cnh_categoria || '-'} vence em ${m.cnh_validade}`,
+      descricao: `Categoria ${m.cnh_categoria || '-'} vence em ${dataDoBancoBR(String(m.cnh_validade).slice(0, 10)) || m.cnh_validade}`,
       data: m.cnh_validade,
       dias_restantes: dias,
       referencia_id: m.id,
@@ -2060,14 +2167,19 @@ async function getAlertas(db, hoje = hojeLocalISO()) {
     WHERE a.horimetro_abastecimento IS NOT NULL AND v.ativo = 1 AND v.consumo_lh_esperado IS NOT NULL
     AND a.data_abastecimento >= date(?, '-60 days')
     ORDER BY a.data_abastecimento DESC, a.id DESC`, [hoje]);
-  (await comLitrosPorHora(db, abastecimentosDeMaquina)).forEach((a) => {
-    if (!consumoMaquinaAbaixoDoEsperado(a.consumo_litros_hora, a.consumo_lh_esperado)) return;
+  // Etapa 376 (C34, RN-376.07): e o L/h acima do limiar do consumo alto
+  const consumoDaMaquina = await litrosPorHora(db, abastecimentosDeMaquina.map((a) => a.veiculo_id));
+  abastecimentosDeMaquina.forEach((a) => {
+    const c = consumoDaMaquina.get(a.id);
+    const alto = consumoMaquinaAcimaDoEsperado(c, a.consumo_lh_esperado);
+    if (!alto && !consumoMaquinaAbaixoDoEsperado(c?.consumo_litros_hora, a.consumo_lh_esperado)) return;
     const dia = String(a.data_abastecimento || '').slice(0, 10).split('-').reverse().join('/');
     alertas.push({
       tipo: 'consumo',
       severidade: 'medio',
-      titulo: `Consumo baixo — ${a.placa}`,
-      descricao: `Abastecimento de ${dia}: ${duasCasasBR(a.consumo_litros_hora)} L/h (esperado ${duasCasasBR(a.consumo_lh_esperado)} L/h)`,
+      titulo: `Consumo ${alto ? 'alto' : 'baixo'} — ${a.placa}`,
+      descricao: `Abastecimento de ${dia}: ${duasCasasBR(c.consumo_litros_hora)} L/h (esperado ${duasCasasBR(a.consumo_lh_esperado)} L/h)${
+        alto ? '. Confira se há vazamento ou erro de digitação' : ''}`,
       data: a.data_abastecimento,
       referencia_id: a.veiculo_id,
       veiculo_id: a.veiculo_id,
@@ -2129,7 +2241,7 @@ async function getDashboard(db) {
     osAbertas: counters?.osAbertas || 0,
     manutencoesVencidas: manutencoesVencidas?.total || 0,
     alertasCount: alertas.length,
-    alertas: alertas.slice(0, 15),
+    alertas, // Etapa 376 (C19, RN-376.06): todos — a tela mostra 15 e o "Ver todos"; antes o corte era aqui e o resto so existia no numero
     viagensAbertas: counters?.viagensAbertas || 0,
     checklistsHoje: counters?.checklistsHoje || 0,
     ultimosAbastecimentos,
@@ -2227,7 +2339,8 @@ module.exports = {
   listDocumentos, createDocumento, updateDocumento, deleteDocumento,
   listViagens, createViagem, updateViagem, aprovarViagem, deleteViagem,
   listChecklists, createChecklist, deleteChecklist,
-  getDashboard, getAlertas, diasAte, consumoMaquinaAbaixoDoEsperado, LIMIAR_CONSUMO_MAQUINA, // Etapa 357 (D12)
+  getDashboard, getAlertas, diasAte, consumoMaquinaAbaixoDoEsperado, LIMIAR_CONSUMO_MAQUINA,
+  consumoMaquinaAcimaDoEsperado, LIMIAR_CONSUMO_ALTO_MAQUINA, HORAS_MINIMAS_CONSUMO_ALTO, HORAS_VIAGEM_SEM_RETORNO, diaDaViagemSql, // Etapas 357 e 376
   relatorioCustosPorVeiculo, relatorioConsumo, lerPeriodo, lerKmDoGestor,
   // Frota Etapa 4
   litrosPorHora, comLitrosPorHora, filtroDoPeriodo, diaDaMultaSql,

@@ -164,13 +164,21 @@ module.exports = function registerFrotasRoutes(app, db, authenticateToken, check
     if (updateFn) {
       const perm = opts.updatePerm || 'registrar_operacoes';
       app.put(`/api/frotas/${base}/:id`, ...frotaAuth, requirePermission(perm), async (req, res) => {
-        try { res.json(await updateFn(db, req.params.id, req.body, req.user)); } catch (e) { handleError(res, e); }
+        try {
+          const row = await updateFn(db, req.params.id, req.body, req.user);
+          if (opts.mudaAlerta) limparCacheDashboard();
+          res.json(row);
+        } catch (e) { handleError(res, e); }
       });
     }
     if (deleteFn) {
       const perm = opts.deletePerm || 'gerenciar_veiculos';
       app.delete(`/api/frotas/${base}/:id`, ...frotaAuth, requirePermission(perm), async (req, res) => {
-        try { res.json(await deleteFn(db, req.params.id)); } catch (e) { handleError(res, e); }
+        try {
+          const r = await deleteFn(db, req.params.id);
+          if (opts.mudaAlerta) limparCacheDashboard();
+          res.json(r);
+        } catch (e) { handleError(res, e); }
       });
     }
   };
@@ -229,7 +237,11 @@ module.exports = function registerFrotasRoutes(app, db, authenticateToken, check
   });
 
   app.post('/api/frotas/portal/registros', ...frotaAuth, requirePermission('registrar_operacoes'), async (req, res) => {
-    try { res.status(201).json(await portalService.registrar(db, req.user, req.body)); } catch (e) { handleError(res, e); }
+    try {
+      const r = await portalService.registrar(db, req.user, req.body);
+      limparCacheDashboard(); // Etapa 376: o Retorno tira o alerta da viagem aberta
+      res.status(201).json(r);
+    } catch (e) { handleError(res, e); }
   });
 
   app.post('/api/frotas/portal/abastecimentos', ...frotaAuth, requirePermission('registrar_operacoes'), async (req, res) => {
@@ -377,7 +389,8 @@ module.exports = function registerFrotasRoutes(app, db, authenticateToken, check
     frotasService.createViagem,
     frotasService.updateViagem,
     frotasService.deleteViagem,
-    { deletePerm: 'gerenciar_veiculos', createOpcoes: PERGUNTAR_LEITURA_MENOR }
+    // Etapa 376 (RN-376.02): concluir ou excluir a viagem apaga o alerta dela — o painel (cache de 30 s, um so para todos) e refeito
+    { deletePerm: 'gerenciar_veiculos', createOpcoes: PERGUNTAR_LEITURA_MENOR, mudaAlerta: true }
   );
 
   app.post('/api/frotas/viagens/:id/aprovar', ...frotaAuth, requirePermission('aprovar_viagens'), async (req, res) => {

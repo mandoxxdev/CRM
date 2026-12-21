@@ -313,8 +313,8 @@ test('[RN-164.04, T4, B1046] o painel: combustivel do mes, checklists de hoje, m
   assert.strictEqual(p.manutencoesVencidas, 2, 'o veiculo da revisao de ontem (a de hoje nao venceu) e o do km ja alcancado (1000 >= 1000)');
   const [, lista] = await j('GET', '/frotas/alertas');
   assert.strictEqual(p.alertasCount, lista.length, 'o painel conta os mesmos alertas da rota');
-  // Fase 5 r3 G26: os 15 do painel sao os 15 primeiros da rota (os mesmos dias e cores), sem cair na lista da rota
-  assert.deepStrictEqual(p.alertas, lista.slice(0, 15), 'os alertas do painel = os da rota');
+  // Fase 5 r3 G26: os do painel sao os da rota (os mesmos dias e cores). Etapa 376 (C19): todos, nao mais os 15 primeiros
+  assert.deepStrictEqual(p.alertas, lista, 'os alertas do painel = os da rota');
   assert.deepStrictEqual([alerta(lista, 'documento', ctx.doc.d0).dias_restantes, alerta(lista, 'documento', ctx.doc.d0).severidade], [0, 'alto']);
   const [, venc] = await j('GET', '/frotas/documentos?vencendo=1');
   assert.ok(ids(venc).includes(ctx.doc.d0), 'T4: o documento de HOJE na lista vencendo, no alerta (0, alto) e no painel');
