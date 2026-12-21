@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-14 — Etapa 367 (Compras): pedido de cotação.** Em **Compras → Cotações → Pedidos de cotação** o comprador dá um nome e um
+> **Onde o desenvolvimento está:** **2026-12-21 — Etapa 375 (Compras) fechada:** a lista e o pedido aberto mostram quanto já chegou; a solicitação aprovada
+> vira pedido com **Gerar pedido**; o recebimento avisa do pedido não aprovado; a comparação mostra o pedido de cotação; o número da OS vem sugerido (**B1846** a
+> **B1855**; a **B1852** pede resposta). **Próxima:** recebido no Excel e filtro do que falta receber (plano da 375). Antes: **2026-12-14 — Etapa 367 (Compras): pedido de cotação.** Em **Compras → Cotações → Pedidos de cotação** o comprador dá um nome e um
 > prazo à compra que está cotando e liga a ele as cotações que recebe; a aba filtra pelo pedido e **Comparar as cotações deste pedido** abre
 > todas de uma vez (até 6). Prazo vencido marcado. Nada é enviado ao fornecedor (B150; seção "Etapa 367" abaixo). Antes: **2026-12-14 — Etapa 364 (almoxarifado) fechou a B141 (3):** a reserva de **outro** departamento ou OS
 > sobre um lote bloqueado deixa de contar duas vezes — a requisição que espera recebe o material bom da nota nova (B149; detalhes em
@@ -1428,6 +1430,29 @@
   pedido de compra nem comparação. `9c357cc1`, `91127a0b`, `09feb1fe`, `ce9aab19`.
 
 
+*(Da Etapa 375 em diante, as decisões do Compras seguem a numeração única do sistema.)*
+
+- **B1846 (NOVA, da Etapa 375) — recebido: soma com uma unidade, itens completos com várias.** 40 kg mais 3 pç não é número nenhum. **Descartado:**
+  percentual (esconde qual item falta) e converter tudo para kg (nem todo item tem peso). `d20b362d`.
+- **B1847 (NOVA, da Etapa 375) — completo é por material.** O mesmo material em duas linhas conta junto, como no recebimento; o excesso de um não paga a falta
+  de outro; frete e serviço ficam fora. O status *Recebido* posto à mão não muda o número: só a entrada no Almoxarifado conta. `d20b362d`.
+- **B1848 (NOVA, da Etapa 375) — a solicitação guarda o pedido.** Uma solicitação, um pedido vivo; cancelado ou excluído, gera outro. Nada é gravado até o
+  **Salvar pedido**. **Descartado:** gravar o pedido no clique (nasceria sem fornecedor). `d20b362d`.
+- **B1849 (NOVA, da Etapa 375) — item sem material no cadastro, o comprador escolhe.** O pedido exige material do cadastro, e o de escritório é outra lista.
+  Vem escolhido só o que tem o mesmo nome (sem acento e sem caixa) de **um** material ativo. O que ficar sem material não entra e não trava o pedido.
+  **Descartado:** criar o material sozinho; aceitar item só com texto (não teria como ser recebido). `d20b362d`.
+- **B1850 (NOVA, da Etapa 375) — a decisão da solicitação vale uma vez.** Só a pendente se aprova ou rejeita. **Descartado:** deixar trocar (apagaria a
+  decisão de outra pessoa sem ninguém ver). `d20b362d`.
+- **B1851 (NOVA, da Etapa 375) — receber pedido não aprovado: avisa, não bloqueia.** A carga está na porta. O *Enviado* não avisa: enviar não exige aprovação
+  (D-320). `df922ffd`.
+- **B1852 (NOVA, da Etapa 375) — quando avisar do pendente. Pede sua resposta.** Não há chave "usar aprovação"; o aviso liga sozinho se algum pedido foi aprovado
+  ou recusado nos últimos 90 dias. Recusado e cancelado avisam sempre. **Pergunta:** serve assim, ou prefere uma chave em Configurações? `df922ffd`.
+- **B1853 (NOVA, da Etapa 375) — o nome do pedido de cotação** vai no título quando todas as cotações são dele; senão, em cada coluna. `10c95178`.
+- **B1854 (NOVA, da Etapa 375) — quem vê o próximo número da OS** é quem pode criar OS (Comercial, Operacional ou Compras; B1820). Só essa leitura. `b49797ef`.
+- **B1855 (NOVA, da Etapa 375) — a sugestão não reserva o número.** Quem salva primeiro fica com ele; o outro é recusado com o próximo livre. Maiúsculas e espaços
+  não fazem um número diferente. **Descartado:** reservar ao abrir a janela (deixaria buracos na sequência). `b49797ef`.
+  **Reversíveis**, todas.
+
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
   Trocar é editar a constante `LEGENDA_ABC` em `MaterialAlmoxarifadoForm.js`.
@@ -1659,6 +1684,62 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+## Etapa 375 — Quanto já chegou do pedido, solicitação que vira pedido e avisos (2026-12-21)
+
+**Em uma frase.** O comprador vê na lista quanto já chegou de cada pedido e transforma a solicitação aprovada em pedido sem digitar de novo; quem recebe
+é avisado quando o pedido não foi aprovado.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| A lista de pedidos não dizia quanto chegou | Coluna **Recebido**: *40 de 100 kg* ou *1 de 3 itens (1 em parte)* (**B1846**) |
+| O pedido aberto também não | O total no alto e a coluna **Recebido** em cada item |
+| Aprovar a solicitação só mudava a situação | **Gerar pedido** abre o pedido preenchido (**B1848**) |
+| A solicitação não dizia no que deu | *Pedido 000123 (pendente)*, na fila, no detalhe e em *Minhas solicitações* |
+| Uma tela velha trocava a decisão de outra pessoa | A decisão vale uma vez (**B1850**) |
+| Quem recebia não sabia que o pedido não foi aprovado | Aviso ao escolher o pedido; não bloqueia (**B1851**) |
+| A comparação não dizia de qual compra eram as cotações | Nome e prazo na tela, na impressão e na planilha (**B1853**) |
+| O comprador abria **+ Nova OS** sem número | O próximo número já vem (**B1854**) |
+| *Número de OS já existe* | A frase diz o próximo livre (**B1855**) |
+
+### Por baixo do capô
+- O recebido da lista inteira vem de uma consulta só. A solicitação guarda o pedido, e a conferência de "já virou pedido" é feita na gravação: dois
+  cliques ao mesmo tempo dão um pedido só. A coluna nova nasce sozinha no primeiro início do servidor.
+
+### As regras, com o cenário exato
+1. **Recebido.** Pedido de 100 kg com 40 recebidos → *40 de 100 kg*. Com itens em kg e em pç: *1 de 3 itens (1 em parte)*. Sem item de material: *-*.
+2. **Gerar pedido.** Compras → **Solicitações de Compra**, numa aprovada, o carrinho **Gerar pedido**. No alto do pedido: *"Itens da solicitação #12
+   (Engenharia): escolha o fornecedor, confira e clique em Salvar pedido — nada foi gravado ainda."*.
+3. **Item sem material no cadastro.** Fica no quadro **Itens da solicitação que ainda não estão no pedido**; **Escolher material** busca pelo nome, e o
+   **+** põe o material com a quantidade da solicitação. O que ficar no quadro não entra no pedido.
+4. **Unidade diferente:** *"Confira a quantidade de Caneta azul: a solicitação pede 3 cx e o material é controlado em UN."*.
+5. **Duas vezes não:** *"A solicitação #12 já virou o pedido 000090. Para gerar outro, cancele esse pedido antes."*. Cancelado o pedido, o botão volta.
+6. **Duas pessoas decidindo:** a segunda recebe *"A solicitação #12 já está aprovada. Atualize a tela."*, e a lista se atualiza.
+7. **Aviso ao receber** (Almoxarifado → Recebimentos → Novo Recebimento → Pedido de compra). Pendente: *"Este pedido ainda não foi aprovado pelo Compras.
+   Você pode receber, mas avise o Compras."*. Recusado: *"Este pedido foi recusado na aprovação do Compras. Você pode receber, mas confirme com o Compras
+   antes."*. Cancelado: *"Este pedido foi cancelado pelo Compras. Você pode receber, mas confirme com o Compras antes."*.
+8. **Comparar cotações** do mesmo pedido: *"Pedido de cotação: Chapas de dezembro — prazo 30/12/2026"*, com *(Prazo vencido)* se passou.
+9. **Número repetido:** *"Já existe uma OS com o número OS-012. O próximo número livre é OS-013."*; o campo passa para OS-013, a não ser que o número tenha
+   sido digitado à mão.
+
+### Roteiro de teste manual (≈8 min)
+1. **Compras → Pedidos:** confira a coluna **Recebido** num pedido já recebido em parte; abra-o e confira item por item.
+2. Peça um material de escritório; em **Compras → Solicitações de Compra**, aprove e clique no carrinho. Escolha o material que faltar, o fornecedor e
+   **Salvar pedido**.
+3. Volte às solicitações: o pedido aparece embaixo da decisão, sem o carrinho. Cancele o pedido: o carrinho volta.
+4. **Almoxarifado → Recebimentos → Novo Recebimento → Pedido de compra:** escolha um pedido *Pendente* e um *Aprovado*. O aviso só aparece no primeiro.
+5. **Cotações:** compare duas do mesmo pedido de cotação; **Imprimir** e **Exportar Excel** (folha *Cotações*, duas últimas colunas).
+6. Com um usuário que só tem Compras: pedido novo → **+ Nova OS**. O número vem preenchido.
+
+### O que a etapa NÃO cobre
+- O **Recebido** não vai no Excel da lista. O aviso aparece ao criar o recebimento, não nos já criados. O pedido *Enviado* sem aprovação não avisa.
+- Pedido cancelado que volta a valer depois de a solicitação gerar outro fica sem a ligação.
+- Nenhum clique foi dado: as regras foram provadas pela rota (15 cenários), pelo servidor de verdade (4) e por testes de tela (13). 23 sabotagens, todas
+  vermelhas. **Não foram vistos** o quadro dos itens no celular nem a folha impressa.
+
+Commits: `10c95178`, `b49797ef`, `df922ffd`, `d20b362d` e o fechamento. Spec: `specs/modulo-compras/recebido-solicitacao-e-avisos/`.
 
 ## Etapa 367 — Pedido de cotação: um nome e um prazo para as cotações da mesma compra (2026-12-14)
 

@@ -4710,6 +4710,16 @@ Quando a forma é **Pedido de compra**, o recebimento deixa de ser uma digitaç�
 
 **O que a tela carrega.** Escolhido o pedido, aparece o bloco **"Itens do pedido"** com uma linha para cada item daquele pedido: o nome e o código do material, o texto **"Saldo pendente: N"** e um campo de quantidade ao lado, já editável.
 
+**Pedido que o Compras não aprovou.** Acima dos itens aparece um aviso; o recebimento continua possível:
+
+| Pedido | Aviso |
+|---|---|
+| *Pendente* ou *Em Análise* | *"Este pedido ainda não foi aprovado pelo Compras. Você pode receber, mas avise o Compras."* |
+| *Rejeitado* | *"Este pedido foi recusado na aprovação do Compras. Você pode receber, mas confirme com o Compras antes."* |
+| *Cancelado* | *"Este pedido foi cancelado pelo Compras. Você pode receber, mas confirme com o Compras antes."* |
+
+O primeiro aviso só aparece quando o Compras usa a aprovação: algum pedido foi aprovado ou recusado nos últimos 90 dias.
+
 **Item comprado numa unidade diferente da do estoque.** O Compras escolhe, em cada item do pedido, a **unidade de compra** — kg, pç ou m
 (14b) —, mas o recebimento conta sempre na unidade do **estoque** do material, a que aparece ao lado do campo. Quando as duas não são da
 mesma família, a linha mostra um aviso em laranja, abaixo do código e do saldo, e — se houver peso para fazer a conta — **já converte**.
@@ -5153,7 +5163,7 @@ uma **cotação** com um clique (14c.9) — nos três casos ele é o mesmo docum
 ### 14b.1 A lista de pedidos
 
 A aba mostra, por pedido: **Número**, **Fornecedor**, **Valor Total**, **Data Pedido**, **Previsão
-Entrega**, **Status**, **OS** (o número da OS para a qual o pedido foi feito, ou `-` no pedido para estoque — 14b.2b) e os botões de
+Entrega**, **Recebido**, **Status**, **OS** (o número da OS para a qual o pedido foi feito, ou `-` no pedido para estoque — 14b.2b) e os botões de
 **editar**, **copiar** (cria um pedido novo a partir deste — 14b.2), **prévia**, **documento** e **cancelar** (14b.4). O pedido cancelado continua na lista, com *Motivo: …* embaixo do status (passando
 o mouse, aparece quem cancelou e quando), e o filtro de status *Cancelado* o acha. O **Exportar Excel** traz a mesma coluna **OS**. Há busca por número do pedido ou razão
 social do fornecedor, filtro por status, a caixa **"Só atrasados"** e o botão **Exportar Excel**. Sem
@@ -5166,10 +5176,10 @@ tamanho do atraso (14b.1b).
 **As datas são mostradas exatamente como estão gravadas no pedido**, sem conversão de fuso: um pedido
 com previsão `2026-09-16` aparece como **16/09/2026** em qualquer horário e em qualquer máquina.
 
-**A lista não mostra quanto do pedido já chegou.** Quantidade pedida, quantidade recebida, saldo
-pendente e a situação do recebimento (**ABERTO / PARCIAL / RECEBIDO**) são calculados pelo sistema,
-mas aparecem **linha a linha no formulário de recebimento** (14.1c), não aqui. O **Status** desta
-lista é outra coisa: é a declaração do comprador sobre o andamento do pedido.
+**A coluna Recebido** diz quanto do pedido já entrou pelo Almoxarifado, na unidade em que foi comprado. Com uma unidade só, a soma: *40 de 100 kg*. Com unidades
+diferentes, os itens completos: *1 de 3 itens (1 em parte)*. O que chegou a mais num material não cobre a falta de outro. Item sem material do cadastro (frete,
+serviço) não conta; se não houver outro, aparece `-`. O pedido aberto para editar mostra o mesmo total no alto e uma coluna **Recebido** em cada item, sobre o que
+está gravado. A coluna não vai no Excel. O **Status** é outra coisa: é a declaração do comprador sobre o andamento do pedido.
 
 ### 14b.1b Atraso — quando o sistema marca um pedido como atrasado
 
@@ -5460,11 +5470,13 @@ por cima do pedido, com: **Número da OS** (já preenchido com o próximo númer
 cadastra a OS com status *pendente*, fecha a janela e deixa a OS nova **escolhida** no campo **OS** do pedido; os itens que estavam com a OS
 anterior do pedido passam para ela (o item trocado à mão para outra OS fica como está), e o item adicionado depois já vem com ela. O resto
 do pedido — fornecedor, datas, itens, quantidades e valores — fica exatamente como estava, e o pedido **não** é salvo: falta salvá-lo. Sem
-número, a janela avisa *"Informe o número da OS."*; com um número que já existe, *"Número de OS já existe"*. Qualquer recusa aparece dentro
-da janela, que fica aberta, e o pedido não muda. Quem não tem acesso ao módulo da Fábrica recebe o número vazio, com o aviso *"Não foi
+número, a janela avisa *"Informe o número da OS."*; com um número que já existe, *"Já existe uma OS com o número OS-012. O próximo número livre é OS-013."* — e o
+campo passa para o número livre, a não ser que o número tenha sido digitado à mão. Maiúsculas e espaços não fazem um número diferente. A sugestão não
+reserva o número: se duas pessoas abrem a janela juntas, quem salva primeiro fica com ele. Qualquer recusa aparece dentro
+da janela, que fica aberta, e o pedido não muda. Se o próximo número não puder ser lido, o campo vem vazio, com o aviso *"Não foi
 possível sugerir o próximo número — digite o número da OS."* — digitando o número, salva normalmente. **Cancelar**, o **×** e **Esc** fecham
-sem cadastrar nada; clicar fora da janela não fecha. O botão não aparece no pedido que já teve recebimento. Hoje o sistema não restringe
-quem cadastra OS: qualquer usuário que edita o pedido consegue. Cliente, prazos e o detalhe técnico da OS são completados em **Fábrica →
+sem cadastrar nada; clicar fora da janela não fecha. O botão não aparece no pedido que já teve recebimento. Cadastra OS
+quem tem o Comercial, a Fábrica ou o Compras. Cliente, prazos e o detalhe técnico da OS são completados em **Fábrica →
 Ordens de Serviço**, abrindo a OS pelo número.
 
 **Pedido antigo com OS digitada.** Pedidos feitos quando ainda era possível digitar a OS guardam o texto: ele aparece na lista (coluna
@@ -5861,6 +5873,23 @@ recusa é:
 > um administrador."*
 
 Quem decide é sempre o servidor (seção 5.2): o botão escondido na tela é conveniência, não barreira.
+
+### 14b.8b Solicitação de compra que vira pedido (Compras → Solicitações de Compra)
+
+A solicitação de material de escritório feita por um setor chega em **Compras → Solicitações de Compra**, onde é aprovada ou rejeitada. A decisão vale uma vez:
+se outra pessoa já decidiu, *"A solicitação #12 já está aprovada. Atualize a tela."*, e a lista se atualiza.
+
+Na aprovada, o carrinho **Gerar pedido** abre o pedido novo já preenchido com os itens, as quantidades e os preços informados. **Nada é gravado** até escolher o
+fornecedor e clicar em **Salvar pedido**.
+
+- O item com o mesmo nome de um material do cadastro já vem escolhido. Os outros ficam no quadro **Itens da solicitação que ainda não estão no pedido**: clique em
+  **Escolher material**, ache o material e clique no **+**; ele entra com a quantidade da solicitação. O que ficar no quadro não entra no pedido. Nenhum material é
+  cadastrado sozinho.
+- Se a solicitação pede numa unidade e o material é controlado em outra, a tela avisa: *"Confira a quantidade de Caneta azul: a solicitação pede 3 cx e o material é
+  controlado em UN."*.
+- Salvo o pedido, a solicitação mostra *Pedido 000123 (pendente)*, também em **Minhas solicitações** de quem pediu, e o pedido mostra de qual solicitação veio.
+- Cada solicitação gera um pedido: *"A solicitação #12 já virou o pedido 000090. Para gerar outro, cancele esse pedido antes."*. Cancelado ou excluído o pedido, o
+  **Gerar pedido** volta.
 
 ### 14b.9 Departamentos (Compras → Departamentos)
 
@@ -6301,6 +6330,9 @@ travadas até desmarcar uma. A seleção **continua valendo ao buscar ou filtrar
 marcá-la e limpar a busca — as três seguem marcadas, e o número do botão conta também as que a busca escondeu (o limite de seis também).
 Excluir uma cotação marcada tira ela da seleção.
 
+Se as cotações são do mesmo **pedido de cotação** (14c.11), o nome e o prazo dele aparecem acima da tabela, com *(Prazo vencido)* se o prazo já passou; se são de
+pedidos diferentes, ou só algumas têm pedido, o nome vai na coluna de cada uma. Saem também na impressão.
+
 A tela **Comparar cotações** é **só consulta** — nada é gravado, nenhum status muda e nenhum pedido é gerado (para gerar, volte à lista e use
 **Gerar pedido**, 14c.9). Ela mostra:
 
@@ -6338,7 +6370,8 @@ falhar). O botão não aparece enquanto a tela carrega nem quando ela mostra uma
   diferentes mostra *"Unidades diferentes — compare com cuidado"* no lugar do fornecedor; sem destaque, as duas ficam vazias. Se nenhuma
   das cotações tem itens, a folha tem uma linha só: *"Nenhuma das cotações tem itens"*.
 - **Cotações** — uma linha por cotação: *Cotação* (o número), *Fornecedor*, *Data*, *Validade* (DD/MM/AAAA), *Vencida* (*Sim*/*Não*),
-  *Situação* (*Em análise*, *Aprovado*, *Rejeitado* ou *Cancelado*), *Itens cotados*, *Materiais na comparação* e *Valor total* (número).
+  *Situação* (*Em análise*, *Aprovado*, *Rejeitado* ou *Cancelado*), *Itens cotados*, *Materiais na comparação*, *Valor total* (número), *Pedido de cotação* e
+  *Prazo do pedido de cotação*.
 
 Cotação sem número aparece nos títulos como *"#⟨id⟩"*; duas cotações com o mesmo número ganham *" (#⟨id⟩)"* na segunda, para uma coluna
 não apagar a outra. A planilha não leva cores.
