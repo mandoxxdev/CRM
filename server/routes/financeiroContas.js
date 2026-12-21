@@ -14,6 +14,8 @@
  * Financeiro 1 (Etapa 372, B1825 a B1831): criar, editar, dar baixa, desfazer e excluir — as regras em services/financeiro/contas.js. O painel
  * e o DELETE generico (`/:tipo/:id`, tambem do fluxo de caixa e dos bancos) vieram do `index.js` para ca.
  *
+ * Financeiro 2 (Etapa 373): criar e editar no fluxo de caixa e nos bancos (services/financeiro/caixa.js); as duas listas vieram do `index.js`.
+ *
  * O hoje e lido a cada pedido (`diaLocal.hojeLocalISO()` pelo objeto do modulo, para o teste poder fixar o relogio).
  */
 const diaLocal = require('../services/diaLocal');
@@ -21,13 +23,14 @@ const { condicaoDeBusca } = require('../services/buscaSemCaixa');
 
 const { SITUACAO_SQL } = require('../services/financeiro/situacao');
 const contas = require('../services/financeiro/contas');
+const { relatorioDeContas } = require('../services/financeiro/relatorio');
 const { painelDoFinanceiro } = require('../services/financeiro/painel');
 const { registrarAlteracao, reais, dia } = require('../services/financeiro/registroAlteracao');
-const { dbRun } = require('../services/almoxarifado/db');
+const caixa = require('../services/financeiro/caixa');
 
 const MSG_FALHA = 'Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema.';
-const TABELAS_SEM_REGRA = new Map([['fluxo-caixa', 'fluxo_caixa'], ['bancos', 'bancos']]);
 const ROTULOS = {
+  data: 'data', nome: 'nome', banco: 'banco', agencia: 'agência', conta: 'número da conta', saldo: 'saldo', tipo: 'tipo',
   descricao: 'descrição', fornecedor: 'fornecedor', cliente: 'cliente', valor: 'valor', data_vencimento: 'vencimento', categoria: 'categoria', observacoes: 'observações',
 };
 
@@ -87,8 +90,9 @@ const rota = (fn) => async (req, res) => {
 
 const nomeDa = (t, c) => `${t.nome} nº ${c.id} "${c.descricao}"`;
 const valorDe = (campo, v) => {
-  if (campo === 'valor') return reais(v);
-  if (campo === 'data_vencimento') return dia(v);
+  if (campo === 'valor' || campo === 'saldo') return reais(v);
+  if (campo === 'data_vencimento' || campo === 'data') return dia(v);
+  if (v === 'saida') return 'saída';
   return v ? `"${v}"` : 'vazio';
 };
 
@@ -133,6 +137,52 @@ function acoesDaConta(db, t) {
   };
 }
 
+/** As listas do fluxo de caixa e dos bancos: sairam do `index.js` (Financeiro 2) com o filtro e a ordem de antes. */
+const listarFluxo = (db) => (req, res) => {
+  const inicio = diaLocal.inicioDoPeriodoLocalISO(req.query.periodo); // Etapa 164 (RN-164.08): no calendario de Brasilia; sem periodo, `null`
+  db.all(`SELECT * FROM fluxo_caixa${inicio ? ' WHERE data >= ?' : ''} ORDER BY data DESC, id DESC`, inicio ? [inicio] : [], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    return res.json(rows);
+  });
+};
+const listarBancos = (db) => (req, res) => {
+  const busca = condicaoDeBusca(['nome', 'banco'], req.query.search); // Etapa 210 (RN-210.05): pela regua sem caixa
+  db.all(`SELECT * FROM bancos${busca.sql ? ` WHERE ${busca.sql}` : ''} ORDER BY nome ASC`, busca.sql ? busca.params : [], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    return res.json(rows);
+  });
+};
+
+/** O nome no registro, e o resumo do que foi criado ou excluido. */
+const FRASES_DO_CAIXA = {
+  'fluxo-caixa': {
+    nome: (l) => `Lançamento do fluxo de caixa nº ${l.id} "${l.descricao}"`, genero: 'o', acao: 'lancamento',
+    resumo: (l) => `${l.tipo === 'entrada' ? 'entrada' : 'saída'} de ${reais(l.valor)} em ${dia(l.data)}`,
+  },
+  bancos: { nome: (b) => `Conta bancária nº ${b.id} "${b.nome}"`, genero: 'a', acao: 'banco', resumo: (b) => `saldo ${reais(b.saldo)}` },
+};
+
+function acoesDoCaixa(db, tipo) {
+  const t = caixa.TIPOS[tipo];
+  const f = FRASES_DO_CAIXA[tipo];
+  return {
+    detalhe: rota(async (req, res) => { res.json(await caixa.ler(db, t, idDaRota(req))); }),
+    criar: rota(async (req, res) => {
+      const item = await caixa.criar(db, t, req.body);
+      await registrarAlteracao(db, req, `criar_${f.acao}`, `${f.nome(item)} criad${f.genero}: ${f.resumo(item)}.`);
+      res.status(201).json(item);
+    }),
+    editar: rota(async (req, res) => {
+      const { antes, item, mudou } = await caixa.editar(db, t, idDaRota(req), req.body);
+      if (mudou.length) {
+        const oQue = mudou.map((k) => `${ROTULOS[k]} de ${valorDe(k, antes[k])} para ${valorDe(k, item[k])}`).join('; ');
+        await registrarAlteracao(db, req, `editar_${f.acao}`, `${f.nome(antes)} alterad${f.genero}: ${oQue}.`);
+      }
+      res.json(item);
+    }),
+  };
+}
+
 module.exports = function registrarContasFinanceiro(app, db, authenticateToken, checkModulePermission) {
   const portao = checkModulePermission('financeiro');
   const pagar = acoesDaConta(db, contas.TIPOS['contas-pagar']);
@@ -158,14 +208,36 @@ module.exports = function registrarContasFinanceiro(app, db, authenticateToken, 
 
   app.get('/api/financeiro/dashboard', authenticateToken, portao, rota(async (req, res) => { res.json(await painelDoFinanceiro(db, req.query)); }));
 
+  app.get('/api/financeiro/relatorios/contas-pagar', authenticateToken, portao, rota(async (req, res) => {
+    res.json(await relatorioDeContas(db, contas.TIPOS['contas-pagar'], req.query));
+  }));
+  app.get('/api/financeiro/relatorios/contas-receber', authenticateToken, portao, rota(async (req, res) => {
+    res.json(await relatorioDeContas(db, contas.TIPOS['contas-receber'], req.query));
+  }));
+
+  const fluxo = acoesDoCaixa(db, 'fluxo-caixa');
+  app.get('/api/financeiro/fluxo-caixa', authenticateToken, portao, listarFluxo(db));
+  app.get('/api/financeiro/fluxo-caixa/sugestoes', authenticateToken, portao, rota(async (req, res) => { res.json({ categorias: await caixa.categorias(db) }); }));
+  app.get('/api/financeiro/fluxo-caixa/:id', authenticateToken, portao, fluxo.detalhe);
+  app.post('/api/financeiro/fluxo-caixa', authenticateToken, portao, fluxo.criar);
+  app.put('/api/financeiro/fluxo-caixa/:id', authenticateToken, portao, fluxo.editar);
+
+  const bancos = acoesDoCaixa(db, 'bancos');
+  app.get('/api/financeiro/bancos', authenticateToken, portao, listarBancos(db));
+  app.get('/api/financeiro/bancos/:id', authenticateToken, portao, bancos.detalhe);
+  app.post('/api/financeiro/bancos', authenticateToken, portao, bancos.criar);
+  app.put('/api/financeiro/bancos/:id', authenticateToken, portao, bancos.editar);
+
   // Fluxo de caixa e bancos (as contas tem a exclusao propria, acima)
   app.delete('/api/financeiro/:tipo/:id', authenticateToken, portao, rota(async (req, res) => {
-    const tabela = TABELAS_SEM_REGRA.get(req.params.tipo);
-    if (!tabela) return res.status(400).json({ error: 'Tipo inválido' });
+    const { tipo } = req.params;
+    if (!Object.keys(caixa.TIPOS).includes(tipo)) return res.status(400).json({ error: 'Tipo inválido' });
     const id = idDaRota(req);
     if (!id) return res.status(400).json({ error: 'ID inválido' });
-    const r = await dbRun(db, `DELETE FROM ${tabela} WHERE id = ?`, [id]);
-    if (!r.changes) return res.status(404).json({ error: 'Item não encontrado' });
+    const item = await caixa.excluir(db, caixa.TIPOS[tipo], id);
+    if (!item) return res.status(404).json({ error: 'Item não encontrado' });
+    const f = FRASES_DO_CAIXA[tipo];
+    await registrarAlteracao(db, req, `excluir_${f.acao}`, `${f.nome(item)} excluíd${f.genero}: ${f.resumo(item)}.`);
     return res.json({ message: 'Item excluído com sucesso' });
   }));
 };

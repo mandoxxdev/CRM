@@ -20396,55 +20396,7 @@ require('./routes/compras')(app, db, authenticateToken, checkModulePermission, {
 // posicao de registro (busca, periodo e ordem iguais), e ganharam a situacao *vencido* (calculada na consulta, nunca gravada). Este arquivo nao carrega em teste; aquele sim.
 require('./routes/financeiroContas')(app, db, authenticateToken, checkModulePermission);
 
-// Fluxo de Caixa
-app.get('/api/financeiro/fluxo-caixa', authenticateToken, checkModulePermission('financeiro'), (req, res) => {
-  const { periodo } = req.query;
-  let query = 'SELECT * FROM fluxo_caixa WHERE 1=1';
-  const params = [];
-
-  if (periodo && periodo !== 'todos') {
-    // Etapa 164 (RN-164.08, B1049): o inicio do periodo no calendario de Brasilia (antes, o TZ do processo)
-    const inicio = diaLocal.inicioDoPeriodoLocalISO(periodo);
-    if (inicio) {
-      query += ' AND data >= ?';
-      params.push(inicio);
-    }
-  }
-
-  query += ' ORDER BY data DESC';
-
-  db.all(query, params, (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    res.json(rows);
-  });
-});
-
-// Bancos
-app.get('/api/financeiro/bancos', authenticateToken, checkModulePermission('financeiro'), (req, res) => {
-  const { search } = req.query;
-  let query = 'SELECT * FROM bancos WHERE 1=1';
-  const params = [];
-
-  // Etapa 210 (RN-210.05): pela regua sem caixa
-  const buscaBancos = condicaoDeBusca(['nome', 'banco'], search);
-  if (buscaBancos.sql) {
-    query += ` AND ${buscaBancos.sql}`;
-    params.push(...buscaBancos.params);
-  }
-
-  query += ' ORDER BY nome ASC';
-
-  db.all(query, params, (err, rows) => {
-    if (err) {
-      return res.status(500).json({ error: err.message });
-    }
-    res.json(rows);
-  });
-});
-
-// O painel e o DELETE (`/api/financeiro/:tipo/:id`) sairam daqui para routes/financeiroContas.js (Financeiro 1).
+// O painel e o DELETE (`/api/financeiro/:tipo/:id`) sairam daqui para o mesmo arquivo (Financeiro 1), e o fluxo de caixa e os bancos tambem (Financeiro 2).
 
 // ========== ROTAS MÓDULO OPERACIONAL ==========
 // CPF e salario do colaborador: so o administrador do sistema ou o do modulo Operacional le e grava. Para os demais os dois campos nao vem

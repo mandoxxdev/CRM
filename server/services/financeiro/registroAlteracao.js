@@ -6,7 +6,7 @@
 const { dbGet, dbRun } = require('../almoxarifado/db');
 const { nomeDoModulo } = require('../modulosSistema');
 
-const reais = (v) => `R$ ${Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const reais = (v) => `${Number(v) < 0 ? '-' : ''}R$ ${Math.abs(Number(v || 0)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const dia = (v) => (v ? String(v).slice(0, 10).split('-').reverse().join('/') : '-');
 
 async function registrarAlteracao(db, req, acao, detalhes) {

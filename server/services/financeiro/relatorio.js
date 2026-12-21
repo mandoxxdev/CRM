@@ -1,0 +1,96 @@
+/**
+ * Financeiro 2 (Etapa 373; RN-F2.09 a 11, B1836/B1837) — o relatorio de contas a pagar e a receber, em grupos com subtotal.
+ *
+ * Agrupado por pessoa (fornecedor/cliente), por vencimento (faixas a partir do hoje de Brasilia) ou por categoria. O periodo e pelo VENCIMENTO,
+ * com as duas pontas incluidas; quem poe periodo deixa de fora a conta sem vencimento. "Vencida" segue a regua do painel: em aberto (parcial
+ * inclusive) com vencimento antes de hoje. A cancelada so aparece quando pedida: somada com as outras, mostraria um total que ninguem deve.
+ */
+const { dbAll } = require('../almoxarifado/db');
+const diaLocal = require('../diaLocal');
+const { erroComMensagemUsuario: recusa } = require('../errosApi');
+const { statusDa, soData } = require('./contas');
+const { centavos, dataValida } = require('./campos');
+
+const SITUACOES = ['aberto', 'vencidas', 'a_vencer', 'baixadas', 'canceladas', 'todas'];
+const AGRUPAR = ['pessoa', 'vencimento', 'categoria'];
+const FAIXAS = ['Vencidas', 'Vencem em até 7 dias', 'Vencem de 8 a 30 dias', 'Vencem de 31 a 60 dias', 'Vencem depois de 60 dias', 'Sem data de vencimento'];
+
+/** `vencida`, `a_vencer`, `baixada` ou `cancelada`. */
+function classeDa(conta, t, hoje) {
+  const status = statusDa(conta);
+  if (status === t.quitado) return 'baixada';
+  if (status === 'cancelado') return 'cancelada';
+  const venc = soData(conta.data_vencimento).trim();
+  return venc && venc < hoje ? 'vencida' : 'a_vencer';
+}
+const ENTRA = {
+  aberto: (c) => c === 'vencida' || c === 'a_vencer',
+  vencidas: (c) => c === 'vencida',
+  a_vencer: (c) => c === 'a_vencer',
+  baixadas: (c) => c === 'baixada',
+  canceladas: (c) => c === 'cancelada',
+  todas: (c) => c !== 'cancelada',
+};
+const NO_TOTAL = { vencida: 'vencidas', a_vencer: 'a_vencer', baixada: 'baixadas', cancelada: 'canceladas' };
+
+/** A faixa da conta: `[ordem, nome]`. */
+function faixaDa(conta, t, hoje) {
+  if (conta.classe === 'vencida') return [0, FAIXAS[0]];
+  if (conta.classe === 'baixada') return [6, t.quitado === 'pago' ? 'Já pagas' : 'Já recebidas'];
+  if (conta.classe === 'cancelada') return [7, 'Canceladas'];
+  const venc = soData(conta.data_vencimento).trim();
+  if (!venc) return [5, FAIXAS[5]];
+  const i = [7, 30, 60].findIndex((n) => venc <= diaLocal.somarDiasISO(hoje, n));
+  return i < 0 ? [4, FAIXAS[4]] : [i + 1, FAIXAS[i + 1]];
+}
+
+function lerData(v, nome) {
+  if (v === undefined || v === '') return null;
+  if (!dataValida(v)) throw recusa(`Data ${nome} inválida.`);
+  return v;
+}
+
+async function relatorioDeContas(db, t, query = {}) {
+  const situacao = query.situacao || 'aberto';
+  const agrupar = query.agrupar || 'pessoa';
+  if (!SITUACOES.includes(situacao)) throw recusa('Situação inválida.');
+  if (!AGRUPAR.includes(agrupar)) throw recusa('Agrupamento inválido.');
+  const de = lerData(query.de, 'inicial');
+  const ate = lerData(query.ate, 'final');
+  if (de && ate && de > ate) throw recusa('A data inicial não pode ser depois da final.');
+
+  const hoje = diaLocal.hojeLocalISO();
+  const VENCE = "substr(TRIM(COALESCE(data_vencimento, '')), 1, 10)";
+  const linhas = await dbAll(db, `SELECT id, descricao, ${t.pessoa} AS pessoa, valor, data_vencimento, ${t.dataBaixa} AS data_baixa, status, categoria
+    FROM ${t.tabela} WHERE ${VENCE} >= ? AND ${VENCE} <= ? AND (${VENCE} <> '' OR ?)
+    ORDER BY COALESCE(NULLIF(${VENCE}, ''), '9999'), id`, [de || '', ate || '9999', !de && !ate ? 1 : 0]);
+
+  const grupos = new Map();
+  const totais = { quantidade: 0, total: 0, vencidas: 0, a_vencer: 0, baixadas: 0, canceladas: 0 };
+  for (const linha of linhas.map((l) => ({ ...l, classe: classeDa(l, t, hoje) })).filter((l) => ENTRA[situacao](l.classe))) {
+    const [ordem, escrito] = agrupar === 'vencimento' ? faixaDa(linha, t, hoje) : [0, String(linha[agrupar] || '').trim().replace(/\s+/g, ' ')];
+    const chave = escrito.toLocaleLowerCase('pt-BR'); // "Aço SA" e "AÇO SA" sao a mesma pessoa
+    if (!grupos.has(chave)) {
+      const semNome = agrupar === 'categoria' ? 'Sem categoria' : `Sem ${t.pessoa}`;
+      grupos.set(chave, { nome: escrito || semNome, ordem: escrito ? ordem : 1, quantidade: 0, total: 0, contas: [] });
+    }
+    const g = grupos.get(chave);
+    const valor = centavos(linha.valor) || 0;
+    g.quantidade += 1;
+    g.total += valor;
+    g.contas.push(linha);
+    totais.quantidade += 1;
+    totais.total += valor;
+    totais[NO_TOTAL[linha.classe]] += valor;
+  }
+  const { quantidade, ...somas } = totais;
+  return {
+    hoje, situacao, agrupar, de, ate,
+    totais: { quantidade, ...Object.fromEntries(Object.entries(somas).map(([k, v]) => [k, v / 100])) },
+    grupos: [...grupos.values()]
+      .sort((a, b) => a.ordem - b.ordem || b.total - a.total || a.nome.localeCompare(b.nome, 'pt-BR'))
+      .map((g) => ({ nome: g.nome, quantidade: g.quantidade, total: g.total / 100, contas: g.contas })),
+  };
+}
+
+module.exports = { relatorioDeContas };

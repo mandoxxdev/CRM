@@ -13,6 +13,7 @@
 const { dbGet, dbAll, dbRun } = require('../almoxarifado/db');
 const diaLocal = require('../diaLocal');
 const { erroComMensagemUsuario: recusa } = require('../errosApi');
+const { AGORA, mesmoValor, dataValida, lerTexto, lerValor: lerValorDe } = require('./campos');
 const { STATUS_OU_PENDENTE, SITUACAO_SQL } = require('./situacao');
 
 const TIPOS = {
@@ -25,10 +26,6 @@ const TIPOS = {
     nome: 'Conta a receber', feita: 'recebida', data: 'data do recebimento', cadastro: 'clientes',
   },
 };
-const VALOR_MAXIMO = 999999999.99;
-const AGORA = "strftime('%Y-%m-%d %H:%M:%f', 'now')";
-const LIMITES = { descricao: [255, 'A descrição'], fornecedor: [255, 'O fornecedor'], cliente: [255, 'O cliente'], categoria: [100, 'A categoria'], observacoes: [2000, 'As observações'] };
-
 const M = {
   NAO_ENCONTRADA: 'Conta não encontrada. Atualize a lista.',
   ALTERADA: 'Esta conta foi alterada enquanto estava aberta aqui. Atualize a lista e tente de novo.',
@@ -49,34 +46,9 @@ const M = {
   DATA_FUTURA: (t) => `A ${t.data} não pode ser futura.`,
 };
 
+const lerValor = (v) => lerValorDe(v, M);
 const statusDa = (c) => String(c.status || '').trim() || 'pendente';
-const centavos = (v) => Math.round(Number(v) * 100);
-const mesmoValor = (veio, gravado) => (typeof veio === 'number' || (typeof veio === 'string' && veio.trim() !== '')) && centavos(veio) === centavos(gravado);
 const soData = (v) => (v ? String(v).slice(0, 10) : '');
-
-/** `AAAA-MM-DD` de verdade, entre 2000 e 2100 (o campo de data aceita "0026-12-21" no meio da digitacao). */
-function dataValida(v) {
-  return typeof v === 'string' && /^(20\d{2}|2100)-/.test(v) && diaLocal.somarDiasISO(v, 0) === v;
-}
-
-function lerTexto(v, campo) {
-  if (v === null || v === undefined) return null;
-  const [maximo, nome] = LIMITES[campo];
-  if (typeof v !== 'string') throw recusa(`${nome} tem um formato inválido.`);
-  const texto = v.trim();
-  if (texto.length > maximo) throw recusa(`${nome} pode ter no máximo ${maximo} caracteres.`);
-  return texto || null;
-}
-
-/** Numero, ou texto so com ponto decimal ("1500.50"). O formato brasileiro e lido na tela: aqui "1.500" seria ambiguo. */
-function lerValor(v) {
-  const n = typeof v === 'number' ? v : (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v.trim()) ? Number(v) : NaN);
-  if (!Number.isFinite(n) || n <= 0) throw recusa(M.VALOR);
-  if (n > VALOR_MAXIMO) throw recusa(M.VALOR_MAXIMO);
-  const redondo = centavos(n) / 100;
-  if (Math.abs(redondo - n) > 1e-6) throw recusa(M.CENTAVOS);
-  return redondo;
-}
 
 function lerVencimento(v) {
   if (v === null || v === undefined || v === '') throw recusa(M.VENCIMENTO);
