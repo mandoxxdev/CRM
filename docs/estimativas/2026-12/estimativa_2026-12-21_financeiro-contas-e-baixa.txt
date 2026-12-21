@@ -1,0 +1,17 @@
+*Planejamento — Financeiro: contas e baixa*
+_21/12/2026_
+
+*1. Contas a pagar: criar e editar pela tela*
+Os botões de nova conta e de editar passam a abrir um formulário com descrição, fornecedor, valor, vencimento, categoria e observações. Hoje eles não abrem nada, e a conta só nasce pela nota fiscal.
+Tempo estimado: *2h*
+
+*2. Contas a receber: criar e editar pela tela*
+O mesmo formulário, com o cliente no lugar do fornecedor.
+Tempo estimado: *1h*
+
+*3. Dar baixa: marcar como paga ou recebida*
+Um botão na linha da conta registra a data do pagamento ou do recebimento. O cartão "Pago" e o painel do Financeiro passam a somar essas contas. Uma baixa feita por engano pode ser desfeita.
+Tempo estimado: *1h30*
+
+*Total estimado: 4h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
