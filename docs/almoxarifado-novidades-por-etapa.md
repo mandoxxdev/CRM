@@ -12,7 +12,7 @@
 > deste arquivo continua dizendo "almoxarifado" por causa dos links que já apontam para ele.
 >
 > **Onde o desenvolvimento está (2026-12-21):** **segurança e pacotes** (núcleo do sistema, não é etapa do almoxarifado) — login, troca de
-> senha, nomes de arquivo, arquivos da industrialização, cabeçalhos e pacotes atualizados (**B1818** a **B1820**; seção "Segurança e pacotes").
+> senha, nomes de arquivo, arquivos da industrialização, cabeçalhos e pacotes atualizados (**B1818** a **B1824**; seção "Segurança e pacotes" e a 2ª parte dela).
 > As **Etapas 370 e 371** (15/12) também estão fechadas. **Próxima do almoxarifado:** a **D (370)** 1 (plano da 371).
 >
 > *(Antes, 2026-12-14:)* **Etapas 368 e 369 fechadas** — **(368)** a entrega que vai ser recusada é recusada antes de
@@ -11551,7 +11551,7 @@ agora o formulário recusa com a mesma frase, *"Não é possível desativar o pr
 gravava o campo vazio, e desde a **B845** isso tranca o usuário fora (e o último super administrador também, porque a trava dele conta o
 vazio como ativo) — agora, sem o campo, fica o que está gravado. A consulta **A79** acha quem ficou assim antes. **Reversível.**
 
-**B853 (NOVA, da Etapa 132; do núcleo) — EM ABERTO: o administrador do sistema que não é super pode desativar um super administrador?**
+**B853 (NOVA, da Etapa 132; do núcleo) — RESPONDIDA em 21/12/2026 pela opção (b), ver B1821: o administrador do sistema que não é super pode desativar um super administrador?**
 Medido na revisão: o botão de inativar só exige gerenciar usuários — o administrador do sistema desativa um super administrador (só o
 **último** super ativo é protegido); a **exclusão** já exige ser super. **Hoje:** pode (não mudou nada). **Opção (a)** — manter: quem
 gerencia usuários desativa qualquer um, menos o último super. **Opção (b)** — desativar (e editar) um super só por outro super, como a
@@ -16621,6 +16621,22 @@ confundem). Ninguém sai do sistema na publicação (`143d6542`).
 (o **+ Nova OS** do pedido de compra foi feito para o comprador); os demais recebem *"Acesso negado ao módulo"*. Antes, quem não era
 administrador recebia um erro. A hora extra é aprovada sempre em nome de quem está logado. **Descartado:** só Comercial e Operacional.
 **Reversível** (`05dcf545`, `1b5d2ca1`).
+
+**B1821 (NOVA, de 21/12/2026; do núcleo — responde a B853 e a C279 pelo caminho reversível) — só super altera super.** O cadastro inteiro (dados,
+senha, papel e situação) de um super administrador só muda por outro: *"Só um Super Administrador pode alterar o cadastro de um Super
+Administrador"*. **Consequência:** para tirar um super que saiu da empresa é preciso outro super. **Descartado:** proteger só alguns campos.
+**Reversível** (`c2f432be`).
+
+**B1822 (NOVA, de 21/12/2026; do Operacional) — CPF e salário do colaborador.** Só o administrador do sistema ou do Operacional vê e grava. Quando
+outra pessoa salva o cadastro, os valores guardados ficam. **Reversível** (`a5b03efc`).
+
+**B1823 (NOVA, de 21/12/2026) — a lista de requisições de um setor.** Administrador, almoxarife e gestor do almoxarifado veem todas as do setor, e
+agora também abrem o detalhe delas; os demais veem as suas. **Descartado:** cada setor ver as dos colegas — pode ser pedido por alguém que
+acompanhava as dos outros. **Reversível** (`9a20aee3`).
+
+**B1824 (NOVA, de 21/12/2026; do núcleo) — a falha do sistema em frase simples.** Quando algo falha por dentro, a tela diz *"Não foi possível
+concluir. Tente novamente; se continuar, avise o administrador do sistema."* e o detalhe fica no registro do servidor. As recusas de regra não
+mudam. Vale para todas as telas, também Propostas e Lista de Preços, sem mexer nelas. **Reversível** (`f49aaecf`).
 
 **B1817 (NOVA, da Etapa 371 — fecha a D (369) 5) — a Fila com dois itens separados da prateleira que foi bloqueada.** A Fila contava a parte
 de cada um como saindo de lá; mostrava 1 e 1 e os dois juntos eram recusados. **Escolhido:** a parte de cada um disputa os lotes no automático,
@@ -51451,6 +51467,25 @@ versão do Node da publicação.
 - Nenhum clique foi dado; as provas são pela rota e pelos testes de tela.
 
 Commits: pacotes `c4f35ba7`; segurança `a5a684d5` a `5d65d168` (13 commits).
+
+### 2ª parte (21/12/2026)
+
+| Antes | Agora |
+|---|---|
+| CPF e salário do colaborador para toda a área Operacional | Só para quem administra (**B1822**) |
+| A lista de requisições do setor mostrava as de todos | Cada um vê as suas; administrador, almoxarife e gestor veem e abrem todas (**B1823**) |
+| O cadastro do super administrador mudava por qualquer administrador | Só por outro super (**B1821**) |
+| Fotos de fornecedor e de material de escritório com endereço fixo | Endereço com validade de 12 horas, dado pelo sistema a quem está logado |
+| Falha mostrava texto técnico | Frase simples (**B1824**) |
+
+**Para conferir:** (1) **Usuários**, como administrador comum: a linha do super não tem Editar nem Inativar. (2) **Operacional → Colaboradores →
+editar**, com usuário comum: sem CPF e Salário Base; salve e confira, como administrador, que os valores continuam lá. (3) **Compras → Fornecedores**:
+as fotos aparecem. (4) **Compras → pedido → PDF**: o documento sai como antes.
+
+**Na publicação:** quem estiver com o sistema aberto vê essas fotos quebradas até recarregar a página. **Ficou de fora:** as imagens usadas pelas
+Propostas. Nenhum clique foi dado; as provas são pela rota, pelos testes de tela e pelo PDF real do pedido (3 páginas, igual ao de antes).
+
+Commits: `a5b03efc` a `ed7f882d` (6 commits).
 
 ## Onde estamos e o que vem a seguir
 

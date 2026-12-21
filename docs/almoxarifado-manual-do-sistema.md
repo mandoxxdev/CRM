@@ -1569,6 +1569,17 @@ tentativas ao mesmo tempo, do mesmo lugar, recebem *"Muitas tentativas de login 
 Trocar a senha encerra as outras sessões da conta: quem trocou continua logado, e os outros aparelhos voltam ao login com *"A senha desta conta foi
 trocada. Entre com a senha nova."*. A senha tem no mínimo 6 e no máximo 200 caracteres.
 
+### 5.2d-ter Dados reservados e falhas do sistema
+
+**CPF e salário do colaborador** (Operacional → Colaboradores) aparecem e são gravados só para o administrador do sistema ou do Operacional. Os
+demais usam o cadastro sem esses campos, e salvar não apaga o que está guardado.
+
+**Requisições de um setor:** o administrador do sistema e os perfis Administrador, Almoxarife e Gestor do almoxarifado veem e abrem todas; os demais
+veem as próprias, e por isso o filtro **Somente minhas solicitações** não aparece para eles.
+
+**Quando o sistema falha por dentro**, a tela mostra *"Não foi possível concluir. Tente novamente; se continuar, avise o administrador do
+sistema."* As recusas por regra continuam com a mensagem de cada regra.
+
 ### 5.2e Usuário desativado ou excluído
 
 O sistema relê o cadastro de quem está usando a cada ação. Usuário **desativado ou excluído** — mesmo com a sessão ainda aberta — tem a ação seguinte recusada com
@@ -1670,6 +1681,13 @@ recusada sem gravar nada, com
 > *"Senha inválida: envie a senha como texto"*
 
 Ao editar, a senha vazia (ou ausente) mantém a senha atual. O campo *ativo* segue 5.2e.
+
+**O cadastro de um super administrador só muda por outro.** Dados, e-mail, senha, papel e situação: para os demais, inclusive o administrador do
+sistema, a gravação é recusada com
+
+> *"Só um Super Administrador pode alterar o cadastro de um Super Administrador"*
+
+Na lista, a linha do super aparece sem **Editar** e sem **Inativar** para quem não pode.
 
 **O último super administrador ativo.** Rebaixar ou desativar o último super administrador ativo (o que entra no sistema) é recusado: pelo
 formulário com *"Não é possível remover ou desativar o último Super Administrador ativo do sistema"*, pelo botão de inativar com *"Não é
