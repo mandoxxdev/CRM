@@ -4145,12 +4145,17 @@ app.post('/api/usuarios', authenticateToken, requireManageUsers, (req, res) => {
   );
 });
 
+// O cadastro de um super administrador (dados, senha, papel, situacao) so muda por um super administrador (B853, C279).
+const LITERAL_SO_SUPER_EDITA_SUPER = 'Só um Super Administrador pode alterar o cadastro de um Super Administrador';
+const recusaEditarSuper = (ator, alvo) => !isSuperAdmin(ator) && isTruthyFlag(alvo.is_superadmin);
+
 app.put('/api/usuarios/:id', authenticateToken, requireManageUsers, (req, res) => {
   const { id } = req.params;
 
-  db.get('SELECT id, email, ativo FROM usuarios WHERE id = ?', [id], (lookupErr, existing) => {
+  db.get('SELECT id, email, ativo, is_superadmin FROM usuarios WHERE id = ?', [id], (lookupErr, existing) => {
     if (lookupErr) return res.status(500).json({ error: lookupErr.message });
     if (!existing) return res.status(404).json({ error: 'Usuário não encontrado' });
+    if (recusaEditarSuper(req.user, existing)) return res.status(403).json({ error: LITERAL_SO_SUPER_EDITA_SUPER });
 
   // Etapa 135 (C283, RN-09): e-mail presente que nao e texto (inclusive nulo) -> 400, nada gravado. Sem o campo segue o de hoje (o
   // NOT NULL da coluna, 500 — preso em superPadraoNoBoot; declarado em D).
@@ -4159,7 +4164,7 @@ app.put('/api/usuarios/:id', authenticateToken, requireManageUsers, (req, res) =
   }
 
   // Etapa 134 (C280, RN-03): quem nao e super nao poe o e-mail do administrador padrao em quem nao o tinha (editar quem ja o tem, com
-  // o e-mail igual, segue — a regua de quem edita super e a B853).
+  // o e-mail igual, segue; se ele for super, a recusa e a de cima).
   if (!isSuperAdmin(req.user) && superPadrao.ehEmailDoSuperPadrao(req.body && req.body.email)
     && !superPadrao.ehEmailDoSuperPadrao(existing.email)) {
     return res.status(403).json({ error: superPadrao.LITERAL_EMAIL_RESERVADO });
@@ -4349,12 +4354,20 @@ app.patch('/api/usuarios/:id/status', authenticateToken, requireManageUsers, (re
     return res.status(403).json({ error: 'Não é possível desativar o próprio usuário' });
   }
 
-  const guard = ativo === 0
-    ? wouldRemoveLastSuperAdmin(db, id, { deactivate: true })
-    : Promise.resolve(false);
+  const alvo = new Promise((ok, no) => {
+    db.get('SELECT id, is_superadmin FROM usuarios WHERE id = ?', [id], (err, linha) => (err ? no(err) : ok(linha)));
+  });
+  const guard = alvo.then((linha) => {
+    if (linha && recusaEditarSuper(req.user, linha)) {
+      res.status(403).json({ error: LITERAL_SO_SUPER_EDITA_SUPER });
+      return null;
+    }
+    return ativo === 0 ? wouldRemoveLastSuperAdmin(db, id, { deactivate: true }) : false;
+  });
 
   guard
     .then((blocked) => {
+      if (blocked === null) return undefined;
       if (blocked) {
         return res.status(403).json({
           error: 'Não é possível desativar o último Super Administrador ativo do sistema',

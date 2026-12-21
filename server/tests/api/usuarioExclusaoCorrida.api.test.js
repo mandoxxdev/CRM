@@ -324,7 +324,7 @@ test('[RN-05] o ultimo super editando a si mesmo sem o campo: 200 e continua sup
   assert.deepStrictEqual([st2, x2 && x2.error], [403, L_ULTIMO_PUT]);
 });
 
-test('[RN-05] quem nao e super: o campo continua ignorado (nao promove, nao rebaixa)', async () => {
+test('[RN-05] quem nao e super: nao promove (campo ignorado) nem rebaixa (o cadastro do super e so de super: 403)', async () => {
   await soOSemente();
   const adm = await criar({ nome: 'Admin Comum', role: 'admin' });
   const tokAdm = await login(adm.email, ctx.senha);
@@ -332,7 +332,7 @@ test('[RN-05] quem nao e super: o campo continua ignorado (nao promove, nao reba
   const c = await criar({ nome: 'Comum Tres' });
   assert.strictEqual((await j('PUT', `/usuarios/${c.id}`, tokAdm, corpo(c, { ativo: 1, is_superadmin: 1 })))[0], 200);
   assert.strictEqual(Number((await linha(c.id)).is_superadmin), 0, 'o admin comum promoveu');
-  assert.strictEqual((await j('PUT', `/usuarios/${s.id}`, tokAdm, corpo(s, { ativo: 1, is_superadmin: 0 })))[0], 200);
+  assert.strictEqual((await j('PUT', `/usuarios/${s.id}`, tokAdm, corpo(s, { ativo: 1, is_superadmin: 0 })))[0], 403);
   assert.strictEqual(Number((await linha(s.id)).is_superadmin), 1, 'o admin comum rebaixou');
 });
 

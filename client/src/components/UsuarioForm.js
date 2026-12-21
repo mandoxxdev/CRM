@@ -24,6 +24,8 @@ const UsuarioForm = () => {
   const effectiveActor = actorUser ?? currentUser;
   const actorIsSuperAdmin = isSuperAdmin(effectiveActor);
   const actorCanManageUsers = isSystemAdmin(effectiveActor);
+  const [alvoEhSuper, setAlvoEhSuper] = useState(false);
+  const soLeitura = alvoEhSuper && !actorIsSuperAdmin; // o servidor recusa
   const [loading, setLoading] = useState(false);
   const [loadingGrupos, setLoadingGrupos] = useState(false);
   const [grupos, setGrupos] = useState([]);
@@ -92,6 +94,7 @@ const UsuarioForm = () => {
       
       console.log('📝 Dados do usuário a serem definidos:', usuarioData);
       setFormData(usuarioData);
+      setAlvoEhSuper(isSuperAdmin(response.data));
       setModulosAdmin(parseAdminModulos(response.data.admin_modulos));
       
       // Carregar módulos permitidos do usuário
@@ -346,6 +349,12 @@ const UsuarioForm = () => {
           Cancelar
         </button>
       </div>
+
+      {soLeitura && (
+        <p className="admin-note" role="alert">
+          <FiShield /> Só um Super Administrador pode alterar o cadastro de um Super Administrador.
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="form">
         <div className="form-section">
@@ -728,7 +737,7 @@ const UsuarioForm = () => {
         )}
 
         <div className="form-actions">
-          <button type="submit" disabled={loading} className="btn-primary">
+          <button type="submit" disabled={loading || soLeitura} className="btn-primary">
             {loading ? 'Salvando...' : id ? 'Atualizar Usuário' : 'Criar Usuário'}
           </button>
         </div>

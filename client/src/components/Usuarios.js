@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { formatarInstanteDoBanco } from '../utils/dataLocal'; // Etapa 168 (RN-168.01/02, B1069): o cadastro no relogio de Brasilia
 import { useAuth } from '../context/AuthContext';
-import { canDeleteUsers, canManageUsers, parseAdminModulos } from '../utils/systemPermissions';
+import { canDeleteUsers, canManageUsers, isSuperAdmin, parseAdminModulos } from '../utils/systemPermissions';
 import { MODULOS_META, modulosDoUsuario } from '../constants/modulosMeta';
 import { toast } from 'react-toastify';
 import { FiPlus, FiSearch, FiEdit, FiTrash2, FiUser, FiShield, FiDownload, FiStar, FiUserX, FiUserCheck } from 'react-icons/fi';
@@ -17,6 +17,8 @@ const Usuarios = ({ deferMs = 200 }) => {
   const effectiveActor = currentUser;
   const podeGerenciar = canManageUsers(effectiveActor); // inativar / reativar
   const podeExcluir = canDeleteUsers(effectiveActor); // apagar definitivamente (super admin)
+  // O cadastro de um super administrador só muda por outro (o servidor recusa).
+  const podeAlterar = (usuario) => isSuperAdmin(effectiveActor) || !isSuperAdmin(usuario);
   const [usuarios, setUsuarios] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -294,10 +296,10 @@ const Usuarios = ({ deferMs = 200 }) => {
                   </td>
                   <td>
                     <div className="action-buttons">
-                      <Link to={`/admin/usuarios/editar/${usuario.id}`} className="btn-icon" title="Editar">
+                      {podeAlterar(usuario) && <Link to={`/admin/usuarios/editar/${usuario.id}`} className="btn-icon" title="Editar">
                         <FiEdit />
-                      </Link>
-                      {podeGerenciar && String(usuario.id) !== String(currentUser?.id) && (
+                      </Link>}
+                      {podeGerenciar && podeAlterar(usuario) && String(usuario.id) !== String(currentUser?.id) && (
                         <button
                           onClick={() => handleToggleAtivo(usuario)}
                           className="btn-icon"
