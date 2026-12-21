@@ -335,6 +335,7 @@ export const ENTITY_CONFIGS = {
     breadcrumb: 'Multas',
     newLabel: 'Nova Multa',
     searchPlaceholder: 'Buscar por placa, descrição...',
+    filtroVeiculoPeriodo: true, // Etapa 378 (RN-378.02): pela data da infracao; sem ela, pelo dia do lancamento
     columns: [
       colunaData('data_infracao', 'Data'),
       { key: 'placa', label: 'Placa', bold: true },
@@ -488,6 +489,7 @@ export const ENTITY_CONFIGS = {
     newLabel: 'Novo Checklist',
     semNovo: true,
     searchPlaceholder: 'Buscar por placa...',
+    filtroVeiculoPeriodo: true, // Etapa 378 (RN-378.01): pela data do checklist
     readOnlyEdit: true,
     // Frota Etapa 6 (RN-F6.06): Tratar pendência / Desfazer tratamento na linha (so ADMIN_FROTA — o componente confere).
     AcoesDaLinha: AcoesDaPendencia,

@@ -1077,7 +1077,10 @@ async function deleteAbastecimento(db, id) {
 
 // ── Multas ───────────────────────────────────────────────────────────────────
 
-async function listMultas(db, { search, veiculo_id, status_pagamento } = {}, user) {
+async function listMultas(db, { search, veiculo_id, status_pagamento, data_inicio, data_fim } = {}, user) {
+  // Etapa 378 (RN-378.02): o dia da multa — a data da infracao; sem ela, o dia de Brasilia do lancamento (a regua do custo e da planilha)
+  const dia = diaDaMultaSql('mu');
+  const f = filtroDoPeriodo(dia.sql, lerPeriodo({ data_inicio, data_fim }));
   let sql = `SELECT mu.*, v.placa, mot.nome as motorista_nome
     FROM frotas_multas mu
     JOIN frotas_veiculos v ON mu.veiculo_id = v.id
@@ -1092,6 +1095,8 @@ async function listMultas(db, { search, veiculo_id, status_pagamento } = {}, use
   }
   if (veiculo_id) { sql += ' AND mu.veiculo_id = ?'; params.push(veiculo_id); }
   if (status_pagamento) { sql += ' AND mu.status_pagamento = ?'; params.push(status_pagamento); }
+  sql += f.sql;
+  params.push(...f.params.flatMap((p) => [...dia.params, p]));
   const s = buildSearchWhere(['mu.descricao', 'v.placa', 'mu.numero_auto'], search);
   sql += s.clause;
   params.push(...s.params);
@@ -1830,7 +1835,8 @@ async function inserirRegistro(db, user, r) {
   return registroComItens(await dbGet(db, 'SELECT * FROM frotas_checklists WHERE id = ?', [ins.lastID]));
 }
 
-async function listChecklists(db, { search, veiculo_id } = {}, user) {
+async function listChecklists(db, { search, veiculo_id, data_inicio, data_fim } = {}, user) {
+  const f = filtroDoPeriodo('substr(c.data_checklist, 1, 10)', lerPeriodo({ data_inicio, data_fim })); // Etapa 378 (RN-378.01): a data do checklist
   const esc = await escopoDoUsuario(db, user); // RN-F1.14
   // Frota Etapa 6 (RN-F6.05): a descricao da manutencao ligada ao tratamento (null se nao ha ou se ela foi excluida). Para quem tem
   // escopo (motorista), null: ele so ve as manutencoes que lancou (listManutencoes) — Fase 2, 6 (B63).
@@ -1847,6 +1853,8 @@ async function listChecklists(db, { search, veiculo_id } = {}, user) {
     params.push(esc.motoristaId);
   }
   if (veiculo_id) { sql += ' AND c.veiculo_id = ?'; params.push(veiculo_id); }
+  sql += f.sql;
+  params.push(...f.params);
   const s = buildSearchWhere(['v.placa', 'c.observacoes'], search);
   sql += s.clause;
   params.push(...s.params);

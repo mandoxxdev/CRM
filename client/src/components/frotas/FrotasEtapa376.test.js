@@ -8,7 +8,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Routes, Route, Link } from 'react-router-dom';
 import FrotasDashboard from './FrotasDashboard';
-import { FrotasViagens, FrotasAbastecimentos, FrotasManutencoes, FrotasMultas, filtrosDoEndereco } from './FrotasEntityPage';
+import { FrotasViagens, FrotasAbastecimentos, FrotasManutencoes, FrotasDocumentos, filtrosDoEndereco } from './FrotasEntityPage';
 import { ENTITY_CONFIGS, dataDaLista } from './frotasEntityConfigs';
 import { dataPronta } from './periodo';
 import { invalidateFrotasDashboardCache } from '../../utils/frotasApi';
@@ -53,7 +53,7 @@ async function abrir(rota) {
           <Route path="/frota/viagens" element={<FrotasViagens />} />
           <Route path="/frota/abastecimentos" element={<FrotasAbastecimentos />} />
           <Route path="/frota/manutencoes" element={<FrotasManutencoes />} />
-          <Route path="/frota/multas" element={<FrotasMultas />} />
+          <Route path="/frota/documentos" element={<FrotasDocumentos />} />
         </Routes>
       </MemoryRouter>,
     );
@@ -93,7 +93,8 @@ test('RN-376.05 toda coluna de data das listas sai em dd/mm/aaaa', () => {
   colunas.forEach(([, c]) => expect(c.format({ [c.key]: '2026-03-01' })).toBe('01/03/2026'));
 });
 
-test('RN-376.03 veiculo e periodo vao ao servidor nas tres listas; Limpar filtros volta tudo; Multas nao tem', async () => {
+// Etapa 378: Multas e Checklist ganharam o filtro (FrotasEtapa378.test.js); a tela sem ele passou a ser Documentos
+test('RN-376.03 veiculo e periodo vao ao servidor nas tres listas; Limpar filtros volta tudo; Documentos nao tem', async () => {
   for (const [rota, linha] of [
     ['abastecimentos', { id: 1, veiculo_id: 5, placa: 'AAA0376', data_abastecimento: '2026-12-01', litros: 3 }],
     ['manutencoes', { id: 1, veiculo_id: 5, placa: 'AAA0376', data_manutencao: '2026-12-01' }],
@@ -114,8 +115,8 @@ test('RN-376.03 veiculo e periodo vao ao servidor nas tres listas; Limpar filtro
     act(() => root.unmount());
     root = createRoot(container);
   }
-  await abrir('/frota/multas');
-  expect(container.textContent).toContain('Multas e Infrações');
+  await abrir('/frota/documentos');
+  expect(container.textContent).toContain('Documentos');
   expect([veiculo(), datas().length]).toEqual([null, 0]);
 });
 
@@ -159,7 +160,7 @@ test('RN-376.02 o endereco so liga filtro que a tela mostra', () => {
   const v = ENTITY_CONFIGS.viagens;
   expect(filtrosDoEndereco(v, '?veiculo_id=5&status=em_andamento&x=1')).toEqual({ veiculo_id: '5', status: 'em_andamento' });
   expect(filtrosDoEndereco(v, '?veiculo_id=abc&status=inventado&data_inicio=ontem')).toEqual({});
-  expect(filtrosDoEndereco(ENTITY_CONFIGS.multas, '?veiculo_id=5')).toEqual({});
+  expect(filtrosDoEndereco(ENTITY_CONFIGS.documentos, '?veiculo_id=5')).toEqual({}); // Etapa 378: Multas passou a ter
   expect(filtrosDoEndereco(v, '')).toEqual({});
 });
 

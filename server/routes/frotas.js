@@ -325,6 +325,7 @@ module.exports = function registerFrotasRoutes(app, db, authenticateToken, check
     try {
       const { buffer, nomeArquivo } = await exportacaoService.exportarPlanilha(db, {
         data_inicio: req.query.data_inicio || null, data_fim: req.query.data_fim || null,
+        veiculo_id: req.query.veiculo_id || null, // Etapa 378 (RN-378.03): a planilha de um veiculo so
       });
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       res.setHeader('Content-Disposition', `attachment; filename="${nomeArquivo}"`);

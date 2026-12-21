@@ -32,6 +32,12 @@ const FrotasRelatorios = () => {
   const [periodo, setPeriodo] = useState({ data_inicio: '', data_fim: '' });
   const [exportando, setExportando] = useState(false);
   const [periodoAplicado, setPeriodoAplicado] = useState({});
+  // Etapa 378 (RN-378.03): o veiculo so da planilha — as tabelas desta tela ja sao uma linha por veiculo
+  const [veiculos, setVeiculos] = useState([]);
+  const [veiculoPlanilha, setVeiculoPlanilha] = useState('');
+  useEffect(() => {
+    api.get('/frotas/veiculos').then((r) => setVeiculos(Array.isArray(r?.data) ? r.data : [])).catch(() => setVeiculos([]));
+  }, []);
 
   // Frota Etapa 1 (T7, RN-F1.18): a planilha no formato da que a empresa usa hoje, com o periodo desta tela.
   const exportar = async () => {
@@ -39,7 +45,7 @@ const FrotasRelatorios = () => {
     if (invertido) { toast.error(invertido); return; }
     setExportando(true);
     try {
-      await baixarPlanilhaFrota(periodo);
+      await baixarPlanilhaFrota({ ...periodo, veiculo_id: veiculoPlanilha });
     } catch (err) {
       toast.error(await mensagemDoServidor(err, 'Não foi possível gerar a planilha'));
     } finally {
@@ -122,6 +128,18 @@ const FrotasRelatorios = () => {
           onChange={(e) => setPeriodo((p) => ({ ...p, data_fim: e.target.value }))}
         />
         <button type="button" className="frotas-btn frotas-btn-primary frotas-btn-sm" onClick={load}>Filtrar período</button>
+        <label className="frotas-filtro-data">
+          Planilha de
+          <select
+            className="frotas-filter-select"
+            aria-label="Veículo da planilha"
+            value={veiculoPlanilha}
+            onChange={(e) => setVeiculoPlanilha(e.target.value)}
+          >
+            <option value="">Todos os veículos</option>
+            {veiculos.map((v) => <option key={v.id} value={v.id}>{v.placa}</option>)}
+          </select>
+        </label>
       </div>
       {avisoDoPeriodoInvertido(periodo) && (
         <p className="frotas-aviso-linha frotas-periodo-invertido" role="alert" data-testid="periodo-invertido">

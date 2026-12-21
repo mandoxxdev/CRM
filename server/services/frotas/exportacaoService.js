@@ -2,11 +2,13 @@
  * Frotas Etapa 1 (RN-F1.18) — exportacao no formato da planilha "Controle de Frota GMP" que o escritorio usa hoje
  * (specs/modulo-frotas/00-processo-atual). Seis abas, na ordem da planilha, e desde a Etapa 4 a setima, Multas, no fim. O periodo (data_inicio/data_fim, opcionais) filtra
  * Viagens (data_saida), Checklist, Abastecimentos e Manutencoes; Cadastro e Documentos saem inteiros.
+ * Etapa 378 (RN-378.03): veiculo_id (opcional) faz o mesmo nas cinco abas de lancamento (Viagens, Checklist, Abastecimentos,
+ * Manutencoes, Multas); Cadastro e Documentos continuam inteiros, como no periodo (B1883).
  *
  * Datas saem como texto 'AAAA-MM-DD' (o que o banco guarda) — B11 em docs/frotas/novidades-por-etapa.md.
  */
 const XLSX = require('xlsx');
-const { dbAll } = require('./db');
+const { dbAll, dbGet } = require('./db');
 const { hojeLocalISO } = require('../diaLocal');
 const { ITENS_CHECKLIST, LEGADO_DE_ITEM, situacaoDoRegistro } = require('./schema');
 const {
@@ -45,6 +47,11 @@ function filtroPeriodo(coluna, { data_inicio: inicio, data_fim: fim } = {}) {
   return { sql: partes.length ? ` AND ${partes.join(' AND ')}` : '', params };
 }
 
+/** Etapa 378 (RN-378.03): o filtro do veiculo de uma aba de lancamento ('' quando a planilha e de todos). */
+function filtroVeiculo(alias, { veiculo_id: veiculoId } = {}) {
+  return veiculoId ? { sql: ` AND ${alias}.veiculo_id = ?`, params: [veiculoId] } : { sql: '', params: [] };
+}
+
 async function abaCadastro(db, hoje) {
   const veiculos = await dbAll(db, `SELECT v.*, t.nome AS tipo_nome, m.nome AS motorista_nome FROM frotas_veiculos v
     LEFT JOIN frotas_tipos_veiculo t ON t.id = v.tipo_id
@@ -74,10 +81,11 @@ async function abaViagens(db, periodo) {
   const regua = diaDaViagemSql('vi'); // Etapa 376 (RN-376.04): a da lista — sem saida, o dia de Brasilia do lancamento
   const f = filtroPeriodo(regua.sql, periodo);
   const paramsF = f.params.flatMap((p) => [...regua.params, p]);
+  const fv = filtroVeiculo('vi', periodo);
   const rows = await dbAll(db, `SELECT vi.*, v.placa, m.nome AS motorista_nome, ${regua.sql} AS dia_regua FROM frotas_viagens vi
     JOIN frotas_veiculos v ON v.id = vi.veiculo_id
     LEFT JOIN frotas_motoristas m ON m.id = vi.motorista_id
-    WHERE 1=1${f.sql} ORDER BY vi.data_saida, vi.id`, [...regua.params, ...paramsF]);
+    WHERE 1=1${f.sql}${fv.sql} ORDER BY vi.data_saida, vi.id`, [...regua.params, ...paramsF, ...fv.params]);
   const linhas = [['Data', 'Veículo', 'Condutor', 'Finalidade', 'Origem', 'Destino', 'Saída', 'Retorno', 'KM Inicial', 'KM Final', 'KM Percorrido', 'Status', 'Observações',
     'Horímetro Inicial', 'Horímetro Final']]; // Etapa 3 (RN-F3.11)
   for (const r of rows) {
@@ -104,10 +112,11 @@ function textoAvarias(avarias) {
 
 async function abaChecklist(db, periodo) {
   const f = filtroPeriodo('c.data_checklist', periodo);
+  const fv = filtroVeiculo('c', periodo);
   const rows = await dbAll(db, `SELECT c.*, v.placa, m.nome AS motorista_nome FROM frotas_checklists c
     JOIN frotas_veiculos v ON v.id = c.veiculo_id
     LEFT JOIN frotas_motoristas m ON m.id = c.motorista_id
-    WHERE 1=1${f.sql} ORDER BY c.data_checklist, c.horario, c.id`, f.params);
+    WHERE 1=1${f.sql}${fv.sql} ORDER BY c.data_checklist, c.horario, c.id`, [...f.params, ...fv.params]);
   const linhas = [['Data', 'Horário', 'Tipo', 'Veículo', 'Condutor', 'KM', 'Combustível', ...ITENS_CHECKLIST.map((i) => i.rotulo), 'Avarias', 'Status Geral', 'Observações',
     'Horímetro', // Etapa 3 (RN-F3.11)
     'Pendência tratada em', 'Tratada por', 'O que foi feito']]; // Frota Etapa 6 (RN-F6.05): no FIM (B41)
@@ -136,11 +145,12 @@ async function abaChecklist(db, periodo) {
 
 async function abaAbastecimentos(db, periodo) {
   const f = filtroPeriodo('a.data_abastecimento', periodo);
+  const fv = filtroVeiculo('a', periodo);
   // Frota Etapa 4 (RN-F4.11): o L/h da mesma funcao da lista e do relatorio (o anterior pode estar fora do periodo — RN-F4.08)
   const rows = await comLitrosPorHora(db, await dbAll(db, `SELECT a.*, v.placa, m.nome AS motorista_nome FROM frotas_abastecimentos a
     JOIN frotas_veiculos v ON v.id = a.veiculo_id
     LEFT JOIN frotas_motoristas m ON m.id = a.motorista_id
-    WHERE 1=1${f.sql} ORDER BY a.data_abastecimento, a.id`, f.params));
+    WHERE 1=1${f.sql}${fv.sql} ORDER BY a.data_abastecimento, a.id`, [...f.params, ...fv.params]));
   const linhas = [['Data', 'Veículo', 'Condutor', 'KM', 'Litros', 'Valor Total R$', 'Preço por Litro', 'KM desde Abastec. Anterior', 'Consumo km/L', 'Posto', 'Observações',
     'Horímetro', 'Horas desde Abastec. Anterior', 'Consumo L/h']]; // Etapa 3 (RN-F3.11); Etapa 4 (RN-F4.11)
   for (const a of rows) {
@@ -157,9 +167,10 @@ async function abaAbastecimentos(db, periodo) {
 
 async function abaManutencoes(db, periodo) {
   const f = filtroPeriodo('mt.data_manutencao', periodo);
+  const fv = filtroVeiculo('mt', periodo);
   const rows = await dbAll(db, `SELECT mt.*, v.placa FROM frotas_manutencoes mt
     JOIN frotas_veiculos v ON v.id = mt.veiculo_id
-    WHERE 1=1${f.sql} ORDER BY mt.data_manutencao, mt.id`, f.params);
+    WHERE 1=1${f.sql}${fv.sql} ORDER BY mt.data_manutencao, mt.id`, [...f.params, ...fv.params]);
   const linhas = [['Data', 'Veículo', 'Tipo', 'Serviço', 'Fornecedor', 'KM Serviço', 'Custo R$', 'Próxima Revisão KM', 'Próxima Revisão Data', 'Status', 'Observações']];
   for (const m of rows) {
     linhas.push([
@@ -194,10 +205,11 @@ async function abaMultas(db, periodo) {
   const regua = diaDaMultaSql('mu');
   const f = filtroPeriodo(regua.sql, periodo);
   const paramsF = f.params.flatMap((p) => [...regua.params, p]);
+  const fv = filtroVeiculo('mu', periodo);
   const rows = await dbAll(db, `SELECT mu.*, v.placa, mot.nome AS motorista_nome, ${regua.sql} AS dia_regua FROM frotas_multas mu
     JOIN frotas_veiculos v ON v.id = mu.veiculo_id
     LEFT JOIN frotas_motoristas mot ON mot.id = mu.motorista_id
-    WHERE 1=1${f.sql} ORDER BY dia_regua, mu.id`, [...regua.params, ...paramsF]);
+    WHERE 1=1${f.sql}${fv.sql} ORDER BY dia_regua, mu.id`, [...regua.params, ...paramsF, ...fv.params]);
   const linhas = [['Data', 'Veículo', 'Condutor', 'Infração', 'Valor R$', 'Pontos', 'Vencimento', 'Status', 'Nº do Auto', 'Observações']];
   for (const m of rows) {
     linhas.push([
@@ -208,9 +220,25 @@ async function abaMultas(db, periodo) {
   return linhas;
 }
 
+/**
+ * Etapa 378 (RN-378.03): o veiculo da planilha. Vazio = todos. Torto -> 400; inexistente -> 404 (antes de montar: uma planilha vazia
+ * calada parece "sem lancamentos"). O excluido (ativo = 0) sai: o historico dele continua no banco.
+ */
+async function lerVeiculoDaPlanilha(db, bruto) {
+  if (bruto === undefined || bruto === null || bruto === '') return null;
+  if (!/^[1-9]\d*$/.test(String(bruto))) {
+    const err = new Error('Veículo inválido.'); err.status = 400; throw err;
+  }
+  const v = await dbGet(db, 'SELECT id, placa FROM frotas_veiculos WHERE id = ?', [Number(bruto)]);
+  if (!v) { const err = new Error('Veículo não encontrado.'); err.status = 404; throw err; }
+  return v;
+}
+
 /** Monta o .xlsx e devolve `{ buffer, nomeArquivo }`. */
 async function exportarPlanilha(db, periodoBruto = {}) {
   const periodo = lerPeriodo(periodoBruto); // Frota Etapa 12 (RN-F12.05/06/07): torta ou invertido -> 400, antes de montar
+  const veiculo = await lerVeiculoDaPlanilha(db, periodoBruto.veiculo_id);
+  if (veiculo) periodo.veiculo_id = veiculo.id;
   const hoje = hojeLocalISO();
   const livro = XLSX.utils.book_new();
   const abas = [
@@ -226,7 +254,9 @@ async function exportarPlanilha(db, periodoBruto = {}) {
     XLSX.utils.book_append_sheet(livro, XLSX.utils.aoa_to_sheet(linhas), nome);
   }
   const buffer = XLSX.write(livro, { type: 'buffer', bookType: 'xlsx' });
-  return { buffer, nomeArquivo: `controle-de-frota-${hoje}.xlsx` };
+  // Etapa 378: a planilha de um veiculo leva a placa no nome (so letras, numeros e hifen: o nome vai no cabecalho do download)
+  const placa = veiculo ? String(veiculo.placa || '').replace(/[^A-Za-z0-9-]/g, '') : '';
+  return { buffer, nomeArquivo: `controle-de-frota-${placa ? `${placa}-` : ''}${hoje}.xlsx` };
 }
 
 module.exports = { exportarPlanilha };

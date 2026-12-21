@@ -120,11 +120,13 @@ function nomeDoArquivo(headers, fallback) {
 /**
  * Frota Etapa 1 (T7, RN-F1.18): baixa a planilha no formato da que a empresa usa hoje (GET /frotas/exportar.xlsx).
  * `periodo` = { data_inicio, data_fim }, cada um opcional; vazio nao vai na URL (Cadastro e Documentos saem inteiros).
+ * Etapa 378 (RN-378.03): `veiculo_id` (opcional) faz a planilha de um veiculo so nas abas de lancamento.
  */
 export async function baixarPlanilhaFrota(periodo = {}) {
   const params = {};
   if (periodo.data_inicio) params.data_inicio = periodo.data_inicio;
   if (periodo.data_fim) params.data_fim = periodo.data_fim;
+  if (periodo.veiculo_id) params.veiculo_id = periodo.veiculo_id;
   const res = await api.get('/frotas/exportar.xlsx', { params, responseType: 'blob' });
   const hoje = new Date();
   const dois = (n) => String(n).padStart(2, '0');
