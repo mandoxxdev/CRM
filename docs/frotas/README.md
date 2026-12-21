@@ -1,7 +1,7 @@
 # Módulo Frota — guia do que existe hoje
 
 > **Onde paramos:** **Etapa 378 — o filtro por veículo e período no Checklist Diário e em Multas, e a planilha de um veículo só — entregue em 2026-12-21**
-> (`28510a5a`): as duas listas ganharam a escolha do veículo e as datas **De** e **Até**; **Relatórios** ganhou **Planilha de**, que baixa a planilha de uma
+> (`f7551ed6`): as duas listas ganharam a escolha do veículo e as datas **De** e **Até**; **Relatórios** ganhou **Planilha de**, que baixa a planilha de uma
 > placa só. Roteiro: "Roteiro de teste manual (Etapa 378…)". Antes: **Etapa 376 — a viagem que não voltou, filtros, datas, todos os alertas e consumo alto — entregue em 2026-12-21** (`b6243887`, `38455801`): o
 > painel avisa a viagem aberta há mais de 24 horas, com **Ver viagem**, e o *"Consumo alto"* da máquina; **Ver todos (N)** mostra os alertas além dos 15; Abastecimentos,
 > Viagens e Manutenções filtram por veículo e período; as datas aparecem em dia/mês/ano. Roteiro: "Roteiro de teste manual (Etapa 376…)". Antes: **Etapa 357 — o km menor pergunta também nas telas do escritório e o consumo esperado da máquina — entregue em

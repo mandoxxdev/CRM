@@ -41,7 +41,7 @@ preencher na próxima.
 
 ## Continuação feita — Etapa 378 (21/12/2026)
 
-- [x] **Recebido no Excel e filtro "Falta receber" na lista de pedidos** (a próxima tarefa abaixo, como estava escrita) — `e67133e4`. Medido antes: o
+- [x] **Recebido no Excel e filtro "Falta receber" na lista de pedidos** (a próxima tarefa abaixo, como estava escrita) — `7677bd7d`. Medido antes: o
   **Só atrasados** é filtro do **servidor** (`?atrasados=1`, `server/routes/compras.js`, depois de montar a linha), então o *Falta receber* foi para o mesmo
   ponto: `?falta_receber=1` com `faltaReceber` em `server/services/compras/recebidoDoPedido.js` (`itens > 0`, `completos < itens`, status fora de
   `cancelado`/`rejeitado`; o `recebido` posto à mão com falta fica). Excel: *Itens*, *Itens completos*, *Recebido* no fim de `linhaExportPedido`.
@@ -64,7 +64,7 @@ pedido "completo"; escrever isso numa decisão B, ou repartir a soma do material
 a régua da 375; (3) a importação não pode ler as duas (conferir `CHAVES_*` em `pedidoCompraService.js`); (4) testes (h) e (171c) de `Compras.test.js`
 congelam a ordem das colunas. Teste de tela em `Compras.test.js` (molde (378c)); não muda servidor.
 
-## Próxima tarefa detalhada (escrita na Etapa 375 — feita na 378, `e67133e4`)
+## Próxima tarefa detalhada (escrita na Etapa 375 — feita na 378, `7677bd7d`)
 
 **Recebido no Excel e filtro "falta receber" na lista de pedidos.** A lista já traz `recebido` (RN-375.01). Em `client/src/components/Compras.js`: três
 colunas no fim da exportação (*Itens*, *Itens completos*, *Recebido*, este com `textoDoRecebido`) e uma caixa *Falta receber* ao lado de *Só atrasados*,

@@ -1,6 +1,6 @@
 # Recebido por pedido, solicitação que vira pedido e avisos (Compras)
 
-> **Status:** 🟢 entregue na Etapa 375 (21/12/2026): `10c95178`, `b49797ef`, `df922ffd`, `d20b362d`. **Etapa 378** (21/12/2026, `e67133e4`, **B1878**, **B1879**): filtro *Falta receber* e o recebido no Excel da lista. Decisões **B1846** a **B1855** de
+> **Status:** 🟢 entregue na Etapa 375 (21/12/2026): `10c95178`, `b49797ef`, `df922ffd`, `d20b362d`. **Etapa 378** (21/12/2026, `7677bd7d`, **B1878**, **B1879**): filtro *Falta receber* e o recebido no Excel da lista. Decisões **B1846** a **B1855** de
 > `docs/compras-novidades-por-etapa.md`. Plano: `docs/superpowers/plans/2026-12-21-compras-etapa375-recebido-solicitacao-avisos.md`.
 
 ## Regras
@@ -28,8 +28,8 @@
 - [x] Aviso no recebimento — `df922ffd`
 - [x] Nome e prazo na comparação — `10c95178`
 - [x] Próximo número da OS e repetido — `b49797ef`
-- [x] Recebido no Excel da lista (*Itens*, *Itens completos*, *Recebido*) — `e67133e4` (Etapa 378)
-- [x] Caixa *Falta receber* na lista de pedidos — `e67133e4` (Etapa 378)
+- [x] Recebido no Excel da lista (*Itens*, *Itens completos*, *Recebido*) — `7677bd7d` (Etapa 378)
+- [x] Caixa *Falta receber* na lista de pedidos — `7677bd7d` (Etapa 378)
 - [ ] Quanto chegou e quanto falta **de cada item** no Excel — próxima tarefa do plano da 375.
 - [ ] Aviso na lista de recebimentos já criados — **fora**: ele aparece ao escolher o pedido no *Novo Recebimento*.
 

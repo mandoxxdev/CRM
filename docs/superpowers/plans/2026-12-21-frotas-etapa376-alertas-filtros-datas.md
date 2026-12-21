@@ -47,7 +47,7 @@ conhecido. Desta: a preencher na próxima.
 
 ## Continuação — Etapa 378 (item 4): Checklist, Multas e a planilha de um veículo
 
-- [x] **O mesmo filtro no Checklist Diário e em Multas, e a planilha por veículo** (era a próxima tarefa desta etapa) — `28510a5a`. Medido antes: o
+- [x] **O mesmo filtro no Checklist Diário e em Multas, e a planilha por veículo** (era a próxima tarefa desta etapa) — `f7551ed6`. Medido antes: o
   campo, o endereço e o aviso já funcionavam; `listChecklists`/`listMultas` aceitavam `veiculo_id`; a planilha só era pedida pelo Painel (inteira) e
   pelos Relatórios (com período). Feito: `data_inicio`/`data_fim` nas duas listas (Checklist pela `data_checklist`; Multas por `diaDaMultaSql`, parâmetros
   repetidos por ponta); `exportarPlanilha` com `veiculo_id` nas cinco abas de lançamento (Cadastro e Documentos inteiros), 400 torto, 404 inexistente,

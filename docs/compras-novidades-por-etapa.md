@@ -1456,10 +1456,10 @@
 - **B1878 (NOVA, da Etapa 378) — "Falta receber" é filtro do servidor, com a régua da coluna Recebido.** Fica o pedido com algum item não completo, fora o
   cancelado e o rejeitado; o *Recebido* posto à mão com item faltando fica (B1847); pedido só com frete ou serviço não entra. Soma com **Só atrasados**, status e
   busca. **Descartado:** filtrar só na tela (o **Só atrasados** é do servidor, e os dois têm de somar igual) e tirar o status *Recebido* (esconderia a falta
-  real). `e67133e4`.
+  real). `7677bd7d`.
 - **B1879 (NOVA, da Etapa 378) — o recebido no Excel é do pedido.** *Itens* e *Itens completos* como número, *Recebido* com o texto da tela; repetidos em cada
   linha de item, no fim, como o *Atrasado*. Sem o resumo: vazios e "-". **Descartado:** percentual (esconde qual item falta) e o recebido de cada item agora
-  (vira a próxima tarefa). `e67133e4`. **Reversíveis**, as duas.
+  (vira a próxima tarefa). `7677bd7d`. **Reversíveis**, as duas.
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1729,7 +1729,7 @@ quem cobrar do fornecedor. O Excel da lista leva quanto já chegou de cada pedid
 - Nenhum clique foi dado: as regras foram provadas pela rota (5 cenários) e por testes de tela (3, mais 2 que acompanham a ordem das colunas). 4
   sabotagens, todas vermelhas.
 
-Commits: `e67133e4` e o fechamento. Spec: `specs/modulo-compras/recebido-solicitacao-e-avisos/`.
+Commits: `7677bd7d` e o fechamento. Spec: `specs/modulo-compras/recebido-solicitacao-e-avisos/`.
 
 ## Etapa 375 — Quanto já chegou do pedido, solicitação que vira pedido e avisos (2026-12-21)
 

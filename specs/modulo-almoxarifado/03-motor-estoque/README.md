@@ -7,7 +7,7 @@
 >   Inspeções → Histórico (fornecedor), Remessas (terceiro e material), a lista de Materiais (também a do Compras), o usuário do relatório
 >   Histórico de movimentações, Requisições por departamento, pedidos e fornecedores do Recebimento, Retalhos, Ferramentas e Empréstimos:
 >   *"oculos"* acha *"Óculos"*/*"ÓCULOS"*, *"acao"* acha *"AÇÃO"*, *"óculos integração"* acha *"Óculos Integração"*; `condicaoDeBusca` com
->   `{ semAcento: true }` (um `GLOB` por coluna, 3–6× a busca atual em 10 mil linhas; o `REPLACE` escrito no plano media 20–30×) — `6bf42514`
+>   `{ semAcento: true }` (um `GLOB` por coluna, 3–6× a busca atual em 10 mil linhas; o `REPLACE` escrito no plano media 20–30×) — `04a4476a`
 > - [ ] os filtros que a tela faz no navegador (seletores da Nova requisição e do Novo recebimento, Estoques Mínimos, Perfis, aprovadores)
 >   ainda contam o acento (B1890) — a próxima tarefa do plano da 377. O resto do sistema fica com a regra B1013 (B1889).
 

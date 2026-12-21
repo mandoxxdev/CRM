@@ -25,13 +25,13 @@
 ### Etapa 378 — Checklist, Multas e a planilha de um veículo
 
 - [x] **RN-378.01** — Checklist Diário filtra por veículo e período no servidor, pela **data do checklist** (`data_checklist`), com as pontas; torto ou
-  invertido → 400; o escopo do motorista continua valendo. `28510a5a`
+  invertido → 400; o escopo do motorista continua valendo. `f7551ed6`
 - [x] **RN-378.02** — Multas, o mesmo, pelo dia da multa (`diaDaMultaSql`: a data da infração; sem ela, o dia de Brasília do lançamento) — a régua do
-  custo por veículo e da aba Multas. Soma ao filtro **Status** que já havia. `28510a5a`
+  custo por veículo e da aba Multas. Soma ao filtro **Status** que já havia. `f7551ed6`
 - [x] **RN-378.03** — `GET /api/frotas/exportar.xlsx?veiculo_id`: as cinco abas de lançamento (Viagens e KM, Checklist, Abastecimentos, Manutenções, Multas)
   só com o veículo; **Cadastro Frota** e **Documentos** inteiros, como no período; soma ao período; o arquivo vira
   `controle-de-frota-(placa)-(data).xlsx`. Torto → 400 *"Veículo inválido."*; inexistente → 404 *"Veículo não encontrado."*; o excluído sai (é o
-  histórico). Na tela, **Relatórios** ganhou **Planilha de** (*Todos os veículos* ou a placa), que só vale para a planilha. `28510a5a`
+  histórico). Na tela, **Relatórios** ganhou **Planilha de** (*Todos os veículos* ou a placa), que só vale para a planilha. `f7551ed6`
 
 ## Contratos
 
