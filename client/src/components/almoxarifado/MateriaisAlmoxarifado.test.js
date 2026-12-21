@@ -129,6 +129,14 @@ async function renderizar() {
   for (let i = 0; i < 30 && !container.querySelector('tbody tr'); i += 1) {
     await act(async () => { await new Promise((r) => setTimeout(r, 100)); });
   }
+  // E espera a lista parar de recarregar: com a maquina carregada, a busca do debounce chegava DEPOIS do
+  // clique e trocava as linhas; o botao clicado ja tinha saido da tela e o modal nao abria (falha
+  // intermitente vista 3 vezes na suite inteira em 21/12/2026, sempre verde sozinha). Teto de 3s.
+  let chamadas = -1;
+  for (let i = 0; i < 10 && chamadas !== api.get.mock.calls.length; i += 1) {
+    chamadas = api.get.mock.calls.length;
+    await act(async () => { await new Promise((r) => setTimeout(r, 300)); });
+  }
 }
 
 const linhaDe = (codigo) => [...container.querySelectorAll('tbody tr')]
