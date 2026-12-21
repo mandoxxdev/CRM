@@ -33,6 +33,7 @@ const requisitionCreateService = require('../services/almoxarifado/requisitionCr
 const { listarProjetosAux, projetoDaOsSql } = require('../services/almoxarifado/projetosAux'); // Etapa 260 (RN-260.03/04)
 const alertService = require('../services/almoxarifado/alertService');
 const { canDeleteAlmoxRequisicao } = require('../services/systemPermissions');
+const { abreRequisicaoAlheia } = require('../services/almoxarifado/permissions');
 const { validate } = require('../services/almoxarifado/validation');
 const { RequisicaoSchema } = require('../services/almoxarifado/schemas');
 
@@ -239,6 +240,15 @@ module.exports = function registerRequisicoesMaterialRoutes(app, db, authenticat
 
 
 
+    // O setor inteiro so para quem abre a requisicao alheia (a regua do detalhe); os demais recebem as suas daquele setor.
+    if (setor && minha !== '1' && !abreRequisicaoAlheia(req.user)) {
+
+      sql += ' AND r.solicitante_id = ?';
+
+      params.push(req.user.id);
+
+    }
+
     if (minha === '1') {
 
       sql += ' AND r.solicitante_id = ?';
@@ -305,9 +315,7 @@ module.exports = function registerRequisicoesMaterialRoutes(app, db, authenticat
 
         const isOwner = reqRow.solicitante_id === req.user.id;
 
-        const isAdmin = req.user.role === 'admin';
-
-        if (!isOwner && !isAdmin) {
+        if (!isOwner && !abreRequisicaoAlheia(req.user)) {
 
           return res.status(403).json({ error: 'Sem permissão para ver esta requisição' });
 

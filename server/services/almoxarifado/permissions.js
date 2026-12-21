@@ -295,6 +295,11 @@ function can(user, acao) {
   return allowed.includes(perfil);
 }
 
+/** Abre requisicao de outra pessoa fora da tela do almoxarifado: quem aprova requisicoes (Administrador, Almoxarife, Gestor). Os demais, so as suas. */
+function abreRequisicaoAlheia(user) {
+  return can(user, 'aprovar_requisicao');
+}
+
 function requirePermission(acao) {
   return (req, res, next) => {
     if (can(req.user, acao)) return next();
@@ -316,4 +321,4 @@ function requireAlgumaPermissao(acoes) {
   };
 }
 
-module.exports = { PERFIS, ACAO_PERFIS, getPerfilFromUser, can, requirePermission, requireAlgumaPermissao };
+module.exports = { PERFIS, ACAO_PERFIS, getPerfilFromUser, can, abreRequisicaoAlheia, requirePermission, requireAlgumaPermissao };

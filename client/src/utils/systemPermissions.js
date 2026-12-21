@@ -90,6 +90,13 @@ export function podeGravarConfigAlmox(user) {
   return isSuperAdmin(user) || isModuleAdmin(user, 'almoxarifado') || hasAlmoxAdminPerfil(user);
 }
 
+// Fora da tela do almoxarifado, quem abre a requisicao de outra pessoa — copia de `abreRequisicaoAlheia` do servidor
+// (server/services/almoxarifado/permissions.js). Quem decide e o servidor; aqui so esconde o filtro que nao teria efeito.
+export function abreRequisicaoAlheia(user) {
+  return isSystemAdmin(user) || isModuleAdmin(user, 'almoxarifado')
+    || ['ADMINISTRADOR', 'ALMOXARIFE', 'GESTOR'].includes(String(user?.perfil_almoxarifado || ''));
+}
+
 export function hasFrotaAdminPerfil(user) {
   return String(user?.perfil_frota || '').toUpperCase() === 'ADMIN_FROTA';
 }

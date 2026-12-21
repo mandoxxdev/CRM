@@ -4,7 +4,7 @@ import api from '../../services/api';
 import { resolveMaterialPhotoUrl } from '../../utils/resolveMaterialPhotoUrl';
 import { toast } from 'react-toastify';
 import { useAuth } from '../../context/AuthContext';
-import { canDeleteAlmoxRequisicao, isSystemAdmin } from '../../utils/systemPermissions';
+import { abreRequisicaoAlheia, canDeleteAlmoxRequisicao, isSystemAdmin } from '../../utils/systemPermissions';
 import { prefixarAlmoxarifado } from '../../utils/localizacaoLabel';
 import { SkeletonTable } from '../SkeletonLoader';
 import AlmoxPageHeader, { REQUISICAO_FLOW, getRequisicaoStepIndex } from './AlmoxPageHeader';
@@ -679,6 +679,8 @@ const RequisicoesList = () => {
     searchParams.get('aprovacoes_valor') === '1'
   );
   const [souAprovadorValor, setSouAprovadorValor] = useState(false);
+  // Fora do almoxarifado, quem não abre a requisição dos outros só tem as suas: o filtro não aparece.
+  const escolheMinhas = warehouseMode || abreRequisicaoAlheia(user);
   const [filtroMinha, setFiltroMinha] = useState(
     warehouseMode ? searchParams.get('minha') === '1' : true
   );
@@ -2038,12 +2040,12 @@ const RequisicoesList = () => {
           <option value="">Todos os tipos</option>
           {Object.entries(TIPO_REQUISICAO_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.875rem', color: 'var(--gmp-text)' }}>
+        {escolheMinhas && <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: '0.875rem', color: 'var(--gmp-text)' }}>
           <input type="checkbox" checked={filtroMinha} onChange={e => setFiltroMinha(e.target.checked)} />
           {warehouseMode ? 'Apenas minhas' : 'Somente minhas solicitações'}
-        </label>
-        {(filtroStatus || filtroMinha || filtroAprovacoesValor || filtroTipo) && (
-          <button className="btn-almox-secondary" onClick={() => { setFiltroStatus(''); setFiltroMinha(false); setFiltroAprovacoesValor(false); setFiltroTipo(''); }}>
+        </label>}
+        {(filtroStatus || (escolheMinhas && filtroMinha) || filtroAprovacoesValor || filtroTipo) && (
+          <button className="btn-almox-secondary" onClick={() => { setFiltroStatus(''); setFiltroMinha(!escolheMinhas); setFiltroAprovacoesValor(false); setFiltroTipo(''); }}>
             <FiFilter size={13} /> Limpar
           </button>
         )}
