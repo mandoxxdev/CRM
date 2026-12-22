@@ -1,0 +1,11 @@
+*Concluído — continuações, 2ª parte*
+_21/12/2026_
+
+1. Avisos dos formulários do Almoxarifado em português — estimado 45min · realizado 30min
+2. Relatório do Financeiro pelo dia do pagamento — estimado 45min · realizado 30min
+3. Filtros das telas do Almoxarifado sem depender de acento — estimado 30min · realizado 30min
+4. Recebido de cada item na planilha de pedidos — estimado 30min · realizado 30min
+5. Frota: aviso de quilometragem fora do normal — estimado 30min · realizado 30min
+
+*Total: estimado 3h · realizado 2h30*
+_O aviso de quilometragem aparece acima de 2.000 km (ou 200 horas na máquina) a mais que o último registro. Ele só pede confirmação, não impede de gravar._
