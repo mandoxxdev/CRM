@@ -58,7 +58,7 @@
 > (quantidade contra o **pedido** no POST) ficou declarada fora e é a Etapa 37.
 > **(1) `d02b9f4` — enum de `tipo_recebimento` nas duas portas.** `TIPOS_RECEBIMENTO` (fonte única
 > em `schema.js`) validado por Zod `z.looseObject` nos dois schemas, literal
-> *"forma de recebimento inválida (use NOTA_FISCAL ou PEDIDO_COMPRA)"*. O `z.looseObject` **não** é
+> *"forma de recebimento inválida (use NOTA_FISCAL ou PEDIDO_COMPRA)"* *(Desde a Etapa 381, **B1917**: *"forma de recebimento inválida (use Somente pela Nota Fiscal ou Por Pedido de Compra)"*.)*. O `z.looseObject` **não** é
 > preciosismo: `z.object` faz *strip* de `nota_fiscal` e `itens`, e todo POST válido viraria 400
 > *"Inclua ao menos um item"* — medido por sonda antes de escrever. Sonda que gravava
 > `'BANANA<script>'` com 201 passou a 400.
@@ -431,7 +431,7 @@ Todos os tipos de entrada da spec, conferência documental e física estruturada
   > `PEDIDO_COMPRA`) está fechado em `TIPOS_RECEBIMENTO` (fonte única em `schema.js`) e **validado
   > nas duas portas de escrita** — `POST /almoxarifado/recebimentos` e
   > `PUT /almoxarifado/recebimentos/:id/fiscal` —, com a literal
-  > *"forma de recebimento inválida (use NOTA_FISCAL ou PEDIDO_COMPRA)"*. Antes disso o valor do
+  > *"forma de recebimento inválida (use NOTA_FISCAL ou PEDIDO_COMPRA)"* *(Desde a Etapa 381, **B1917**: *"forma de recebimento inválida (use Somente pela Nota Fiscal ou Por Pedido de Compra)"*.)*. Antes disso o valor do
   > body era gravado cru: `'BANANA<script>'` entrava com 201 (sonda executada).
   > **O que NÃO está feito, e não é código:** ampliar a lista para os dez tipos da spec 8.1
   > continua sendo **decisão de negócio**, e esbarra no ponto (2) — as features 11–15 estão 🟢 e

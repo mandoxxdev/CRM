@@ -265,7 +265,8 @@ Só exibição — nenhuma rota, consulta, valor gravado ou porta de saldo mudou
 
 - `PUT /api/almoxarifado/manutencoes/:id/concluir` aceita `condicao` (`OK`, `COM_RESTRICAO`, `INSERVIVEL`; opcional — **B1140**) e
   `destino` (`USO` padrão, `BAIXA`). Recusas antes de qualquer escrita, nesta ordem: *"Condição inválida (use OK, COM_RESTRICAO ou
-  INSERVIVEL)"*, *"Destino inválido (use USO ou BAIXA)"*, *"Ferramenta inservível não volta ao uso — escolha a baixa"*, *"Descreva a
+  INSERVIVEL)"*, *"Destino inválido (use USO ou BAIXA)"* *(desde a Etapa 381, **B1917**: *"Condição inválida (use Em condições de uso, Em uso com restrição ou
+  Inservível)"* e *"Destino inválido (use Volta ao uso ou Baixa)"*)*, *"Ferramenta inservível não volta ao uso — escolha a baixa"*, *"Descreva a
   restrição nas observações"*, *"Informe o motivo da baixa nas observações"*; depois as de antes (404 *"Manutenção não encontrada"*, a
   anomalia). Resposta `{ success, status }` (RN-177.01..05).
 - Estado novo **BAIXADA** (`toolStateMachine.js`: `EM_MANUTENCAO → BAIXADA`, `BAIXADA → DISPONIVEL`). Não empresta, não entra em

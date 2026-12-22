@@ -106,6 +106,8 @@ Todas `tronco` (uma pessoa só na árvore; o pedido proibiu a suíte inteira e m
 
 ## Próxima tarefa detalhada
 
+*(Feita na Etapa 381 — `ddb19d0f`, B1916; o (b) abaixo também, `02fe51f0`, B1918. Plano: `2026-12-21-crm-etapa381-continuacoes-3.md`.)*
+
 **Ligar colaborador a usuário no cadastro do colaborador (B1905, o "depois dela" da 379).** Hoje "a própria hora extra" (RN-379.05) é reconhecida por quem
 **lançou** (`horas_extras.registrado_por`) ou pelo **e-mail** do colaborador igual ao do usuário logado; colaborador sem e-mail, ou com e-mail diferente,
 escapa da regra.

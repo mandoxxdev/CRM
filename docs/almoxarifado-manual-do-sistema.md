@@ -152,12 +152,19 @@ nome do campo como a tela o chama**, seguido do motivo: *"Dados inválidos — F
 da cotação: data da cotação inválida (use AAAA-MM-DD)"*. Campo de um item da lista leva a posição do item, contando do 1: *"Dados inválidos —
 Quantidade (item 2): quantidade deve ser maior que zero"* é a quantidade do segundo item. Quando há mais de um campo errado, os avisos vêm juntos,
 separados por ponto e vírgula. Alguns nomes: a situação aparece como *Situação*, a OS como *OS*, o IPI do material como *Percentual de IPI*, os dias de
-uso do EPI como *Dias de uso do EPI*, o número e o código do lote como *Lote*.
+uso do EPI como *Dias de uso do EPI*, o lote escolhido da lista como *Lote* e o código do lote digitado na entrada como *Código do lote*.
 
 Quando o campo não tem frase própria, o motivo é um destes: *"campo obrigatório"* (não veio), *"valor inválido (deve ser um número)"* (ou *"um número
 inteiro"*, *"um texto"*, *"uma lista"*, *"sim ou não"*), *"não pode ficar em branco"*, *"deve ser maior que 0"*, *"deve ser no mínimo N"*, *"deve ser no
-máximo N"*, *"deve ter no máximo N caracteres"*, *"inclua pelo menos um"*, *"valor inválido (use A, B)"* (com as opções aceitas), *"e-mail inválido"*,
+máximo N"*, *"deve ter no máximo N caracteres"*, *"inclua pelo menos um"*, *"valor inválido (use A, B)"* (com as opções aceitas, escritas como texto: *"valor inválido (use Ordem produção, Instalação externa, …)"*), *"e-mail inválido"*,
 *"formato inválido"*.
+
+Quando a recusa lista as opções aceitas, ela as escreve como a tela as mostra, não como o sistema as guarda: *"forma de recebimento inválida (use Somente
+pela Nota Fiscal ou Por Pedido de Compra)"*, *"situação do pedido inválida (use Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido ou
+Cancelado)"*, *"Situação do lote inválida. Use Ativo, Bloqueado ou Reprovado."*, *"Condição inválida (use Em condições de uso, Em uso com restrição ou
+Inservível)"*, *"Destino inválido (use Volta ao uso ou Baixa)"*, *"Destino inválido. Os destinos finais são Vendida e Descartada."*, *"Perfil inválido. Use
+um de: Administrador, Almoxarife, Compras, Produção, Engenharia, Gestor, Consulta, Qualidade."*, *"Tipo inválido (use Excesso, Sem consumo ou Obsoleto)"*.
+Na tela esses campos são listas fechadas; a recusa só aparece para quem manda o pedido por fora (uma integração, uma tela aberta há muito tempo).
 
 ---
 
@@ -982,7 +989,7 @@ Recusas da liberação: *"justificativa obrigatoria para liberar o vencimento do
 - uma saída citando um lote **vencido** e sem liberação é recusada com a mensagem acima; citando um lote **bom**, a peça sai **daquele lote** — e a parte *"Sem lote atribuído"* não muda;
 - lote inexistente: *"Lote nao encontrado para este material: ⟨código⟩"* (pelo número: *"Lote nao encontrado"*); lote de outro material: *"O lote informado pertence a outro material"*; lote bloqueado ou reprovado: a mensagem de situação acima; mais do que o lote tem: *"Saldo insuficiente no lote ⟨código⟩. Disponível: ⟨n⟩ ⟨unidade⟩"*;
 - uma entrada (ou devolução) com um lote que ainda não existe cria o lote, com a validade informada; as regras da validade são as da seção 4.3b;
-- o lote vazio, só com espaços ou nulo conta como "sem lote"; o número do lote que não é um inteiro positivo, ou o código que não é texto, é recusado com *"Dados inválidos — Lote: …"*, com o motivo: para o número do lote, *"valor inválido (deve ser um número)"* (veio texto), *"deve ser maior que 0"* ou *"valor inválido (deve ser um número inteiro)"*; para o código, *"valor inválido (deve ser um texto)"*;
+- o lote vazio, só com espaços ou nulo conta como "sem lote"; o número do lote que não é um inteiro positivo, ou o código que não é texto, é recusado com o motivo: para o número do lote, *"Dados inválidos — Lote: valor inválido (deve ser um número)"* (veio texto), *"… deve ser maior que 0"* ou *"… valor inválido (deve ser um número inteiro)"*; para o código, *"Dados inválidos — Código do lote: valor inválido (deve ser um texto)"*;
 - o **Ajuste** por essa porta não leva o lote: ele ajusta o total do material, sem mexer na divisão por lote. (Pela movimentação da tela **Movimentações**, chamada por integração, o Ajuste pode indicar o lote — 6.2.)
 
 ### 4.3b A validade digitada numa Entrada
@@ -1566,7 +1573,8 @@ prevista e o item. O **Painel da produção** guarda os números por 30 segundos
 os números de agora, e a primeira abertura depois de qualquer registro da produção (uma parada, um apontamento, uma OP) também. Em
 **Paradas**, o quadro *"Paradas em andamento"* mostra todas as paradas abertas; o histórico abaixo mostra as mais recentes. Nas
 **Atividades** e nas **Horas Extras** da Fábrica, a caixa de busca filtra a lista já carregada — o colaborador, o tipo, a descrição e a OS
-nas atividades; o colaborador e o tipo nas horas extras —, com a mesma regra de maiúsculas, sem pedir a lista de novo.
+nas atividades; o colaborador, o tipo e o motivo da rejeição nas horas extras —, sem pedir a lista de novo; ali nem a caixa nem o acento contam, dos
+dois lados (*"joao"* acha *"JOÃO SILVA"*, *"angela"* acha *"MARIA ÂNGELA"*).
 
 **O último filtro vale, e o dia é o de Brasília, na Fábrica.** Nas listas da Fábrica — Ordens de Serviço, Ordens de Produção, Máquinas,
 Colaboradores (também na recarga automática a cada 30 segundos), Equipamentos, Presença, Atividades e Horas Extras — trocar os filtros
@@ -1586,7 +1594,8 @@ Em **Colaboradores**, o seletor *Setor* oferece todos os setores que a tela já 
 **Corrigir horas extras, presença e atividades.** Quem tem o Operacional registra os três e corrige a atividade em andamento. Corrigir, **aprovar** e
 rejeitar hora extra, e corrigir presença, é do administrador do sistema ou do Operacional; os outros não veem esses botões (pela rota, aprovar recebe
 *"Só o administrador do sistema ou do Operacional pode aprovar hora extra."*). **Ninguém aprova a própria hora extra:** nem quem a lançou, nem o
-colaborador dela (o e-mail do colaborador igual ao de quem está logado). Nesses casos o **Aprovar** aparece travado, com a explicação *"Você não pode
+colaborador dela — o colaborador ligado a quem está logado pelo campo **Usuário do sistema** do cadastro, ou, no colaborador sem esse campo preenchido,
+o e-mail do colaborador igual ao de quem está logado (sem diferença de maiúsculas). O colaborador ligado a outra pessoa não é "meu" mesmo com o meu e-mail. Nesses casos o **Aprovar** aparece travado, com a explicação *"Você não pode
 aprovar a sua própria hora extra. Peça a outro gestor."*, e o servidor recusa com *"Você lançou esta hora extra e não pode aprová-la. Peça a outro
 gestor."* ou *"Esta hora extra é sua e não pode ser aprovada por você. Peça a outro gestor."*. Vale também para o administrador. A hora extra lançada
 antes desta regra não guarda quem a lançou: para ela só vale a regra do colaborador. Cada correção fica em
@@ -1621,8 +1630,12 @@ resto (tema, filtros) fica. Se a sessão expira sozinha, o rascunho fica, para c
 
 ### 5.2d-ter Dados reservados e falhas do sistema
 
-**CPF e salário do colaborador** (Operacional → Colaboradores) aparecem e são gravados só para o administrador do sistema ou do Operacional. Os
-demais usam o cadastro sem esses campos, e salvar não apaga o que está guardado.
+**CPF, salário e Usuário do sistema do colaborador** (Operacional → Colaboradores) aparecem e são gravados só para o administrador do sistema ou do
+Operacional. Os demais usam o cadastro sem esses campos, e salvar não apaga o que está guardado. O **Usuário do sistema** diz qual usuário é aquele
+colaborador (vale para a regra da própria hora extra): a lista traz *"Nenhum"* e os usuários ativos como *"NOME (e-mail)"* — o já ligado aparece mesmo
+inativo, com *"— inativo"*. *"Nenhum"* desliga. Um usuário fica ligado a um colaborador só: escolher o mesmo em outro recebe *"Este usuário já está
+ligado ao colaborador ⟨nome⟩."* e nada é gravado (de dois cadastros salvos ao mesmo tempo com o mesmo usuário, só um liga); um usuário que não existe,
+*"Usuário do sistema não encontrado. Escolha um da lista."*.
 
 **Requisições de um setor:** o administrador do sistema e os perfis Administrador, Almoxarife e Gestor do almoxarifado veem e abrem todas; os demais
 veem as próprias, e por isso o filtro **Somente minhas solicitações** não aparece para eles.
@@ -4714,7 +4727,7 @@ Um recebimento é o documento que registra a chegada física do material no galp
 
 **São só essas duas, e o sistema recusa qualquer outra.** A forma de recebimento é um de dois valores — *Nota fiscal* ou *Pedido de compra* — e nada além disso é aceito, nem ao criar o recebimento nem ao preencher os dados fiscais depois. Quem enviar outro valor por fora da tela (uma integração, um script) recebe:
 
-> *"Dados inválidos — Tipo de recebimento: forma de recebimento inválida (use NOTA_FISCAL ou PEDIDO_COMPRA)"*
+> *"Dados inválidos — Tipo de recebimento: forma de recebimento inválida (use Somente pela Nota Fiscal ou Por Pedido de Compra)"*
 
 **Cada item exige quantidade numérica maior que zero.** Item sem quantidade, com quantidade zero, negativa ou com texto no lugar do número é recusado, e a recusa nomeia o item e o campo:
 
@@ -5588,9 +5601,9 @@ encontrado"*.
 | Quantidade **vazia, zero ou negativa** na tela | A tela recusa antes de chamar o servidor e diz quais itens: *"Itens sem quantidade: ⟨códigos dos materiais⟩ — a quantidade deve ser um número maior que zero."* — o mesmo aviso já aparece abaixo dos itens enquanto o pedido é montado, e o campo fica vermelho |
 | Quantidade **zero, negativa ou não numérica** por outro caminho (integração, planilha) | *"quantidade do item do pedido deve ser um número maior que zero"* |
 | Item em **pç** ou **m** sem **peso total** (14b.2) | A tela recusa antes de chamar o servidor: *"Itens sem peso: ⟨códigos dos materiais⟩ — informe o peso total (kg) de cada item."* — o mesmo aviso aparece abaixo dos itens e o campo fica vermelho; por outro caminho, o servidor recusa com a mesma frase |
-| Unidade de compra fora de kg, pç ou m, ou peso total zero ou negativo (por outro caminho) | *"Dados inválidos — itens.N.unidade_compra: unidade_compra deve ser kg, pç ou m"* ou *"… itens.N.peso_total: peso_total deve ser maior que zero"* |
+| Unidade de compra fora de kg, pç ou m, ou peso total zero ou negativo (por outro caminho) | *"Dados inválidos — Unidade de compra (item N): a unidade de compra deve ser kg, pç ou m"* ou *"Dados inválidos — Peso total (item N): o peso total deve ser maior que zero"* |
 | Valor unitário **negativo** | *"valor unitário do item não pode ser negativo"* |
-| **Status** fora dos sete valores | *"status do pedido inválido (use pendente, aprovado, rejeitado, em_analise, enviado, recebido ou cancelado)"* |
+| **Status** fora dos sete valores | *"situação do pedido inválida (use Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido ou Cancelado)"* |
 | **Status** *Cancelado* escolhido por outro caminho que não o botão **Cancelar** (integração, ou o formulário aberto antes desta mudança) | *"Para cancelar, use o botão Cancelar e informe o motivo."* — e **nada** é gravado. Salvar um pedido que **já estava** cancelado, com o mesmo status, continua valendo |
 | **Status** *Aprovado* ou *Rejeitado* escolhido por quem não aprova pedidos de compra (por outro caminho, ou o formulário aberto antes desta mudança) | *"Só quem aprova pedidos de compra (administrador do Compras) pode aprovar ou recusar."* — e **nada** é gravado. Salvar um pedido que **já estava** aprovado (ou rejeitado), com o mesmo status, continua valendo (14b.4d) |
 | Cancelar **sem motivo**, ou com menos de 5 letras | *"Informe o motivo do cancelamento (pelo menos 5 caracteres)."* — na janela, que fica aberta |
@@ -5710,8 +5723,8 @@ Escolha o status e clique em **Salvar pedido**:
 - deu certo: aparece *"Status do pedido atualizado"* e a tela volta para a lista;
 - falhou: a faixa vermelha diz *"Não foi possível atualizar o status do pedido."*;
 - pedido apagado nesse meio tempo: *"Pedido de compra não encontrado"*;
-- status fora dos sete valores (só alcançável fora da tela): *"status do pedido inválido (use
-  pendente, aprovado, rejeitado, em_analise, enviado, recebido ou cancelado)"*.
+- status fora dos sete valores (só alcançável fora da tela): *"situação do pedido inválida (use
+  Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido ou Cancelado)"*.
 
 **O que esse salvamento faz, exatamente: grava o status e nada mais.** Nenhuma linha de item é
 tocada, o **valor total não é recalculado** e a quantidade já recebida de cada linha permanece
@@ -6305,7 +6318,7 @@ linha.
 | Lista de itens que **não é uma lista** (só por outro caminho) | *"Dados inválidos — Itens: itens da cotação devem ser uma lista"* |
 | **Data** que não seja uma data | *"Dados inválidos — Data da cotação: data da cotação inválida (use AAAA-MM-DD)"* |
 | **Validade** que não seja uma data | *"Dados inválidos — Validade: validade da cotação inválida (use AAAA-MM-DD)"* |
-| **Status** fora dos quatro valores | *"Dados inválidos — Situação: status da cotação inválido (use em_analise, aprovado, rejeitado ou cancelado)"* |
+| **Status** fora dos quatro valores | *"Dados inválidos — Situação: situação da cotação inválida (use Em Análise, Aprovado, Rejeitado ou Cancelado)"* |
 | Fornecedor que **não existe** | *"Fornecedor não encontrado"* — e **nada** é gravado |
 | Fornecedor **inativo**, numa cotação nova ou trocando o fornecedor de uma cotação (pela tela só acontece com a lista aberta antes de ele ser inativado) | *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo na cotação"* — e **nada** é gravado. Salvar a cotação que **já era** dele continua valendo (14c.3) |
 | Cotação que **não existe** (abrir ou editar) | *"Cotação não encontrada"* |
@@ -7911,9 +7924,9 @@ Botão **Encerrar**. Se ainda houver material no terceiro, o sistema **exige diz
 
 Mais **justificativa**, também obrigatória. Sem destino, a recusa **diz quanto está em jogo e abre item por item**:
 
-> *"A remessa REM-MTHK5F35ABC12345 tem 75 KG que nunca voltaram (CHP-0001: 50 KG; CHP-0002: 25 KG). Para encerrar, informe o destino desse saldo: PERDA_NO_TERCEIRO ou CONSUMIDO_NO_PROCESSO, mais a justificativa."*
+> *"A remessa REM-MTHK5F35ABC12345 tem 75 KG que nunca voltaram (CHP-0001: 50 KG; CHP-0002: 25 KG). Para encerrar, informe o destino desse saldo: Perda no terceiro ou Consumido no processo, mais a justificativa."*
 
-Sem justificativa: *"Encerrar remessa com saldo pendente exige justificativa alem do destino"*. Destino fora da lista: *"Destino de encerramento invalido: … Validos: PERDA_NO_TERCEIRO, CONSUMIDO_NO_PROCESSO"*.
+Sem justificativa: *"Encerrar remessa com saldo pendente exige justificativa alem do destino"*. Destino fora da lista: *"Destino de encerramento inválido. Use Perda no terceiro ou Consumido no processo."*.
 
 Os dois destinos dão **baixa definitiva**: a quantidade sai do patrimônio **e** da retenção, ao mesmo tempo, para **todos** os itens pendentes. Por que exigir destino e não só um texto livre: texto livre não tira o saldo da retenção, e a remessa ficaria encerrada com material preso para sempre em um estado que ninguém mais olharia.
 
@@ -9281,7 +9294,7 @@ deles), e cada
 linha com destinatários, tentativas, o motivo literal da última falha e as datas de criação e
 envio. Filtro de status inválido pela API responde:
 
-> `Status inválido (use PENDENTE, ENVIADO ou FALHA)`
+> `Status inválido (use Pendente, Enviado ou Falha)`
 
 - **Reenviar** (por linha): volta a notificação para a fila e processa na hora. Em linha **já
   enviada**, o botão pede confirmação — `Esta notificação já foi enviada. Reenviar mesmo assim
@@ -9510,7 +9523,7 @@ entradas por compra; um texto que não é nome nem código não traz nada — e 
   (ENTRADA pega entrada de compra, manual, por devolução, retalho etc.; aceita minúsculas). Os grupos
   **se sobrepõem**: o ajuste positivo está em ENTRADA e em AJUSTE, e o negativo em SAIDA e em AJUSTE —
   não some grupos. Outra palavra é recusada:
-  *"Grupo de movimento inválido: COMPRAS (use ENTRADA, SAIDA, AJUSTE, DEVOLUCAO ou TRANSFERENCIA)"*.
+  *"Grupo de movimento inválido: COMPRAS (use Entrada, Saída, Ajuste, Devolução ou Transferência)"*.
 - **Usuário (parte do nome)** — um `%`, `_` ou `\` digitado vale como letra. Os espaços das pontas não contam e maiúsculas e minúsculas
   são equivalentes, inclusive nas letras acentuadas (*"joão"* acha *"JOÃO"*); o acento conta, e um nome antigo com letras acentuadas
   maiúsculas e minúsculas misturadas só é achado com a mesma grafia.

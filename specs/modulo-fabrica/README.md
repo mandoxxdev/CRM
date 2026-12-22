@@ -5,7 +5,7 @@ A Fábrica nasceu antes das specs. O histórico de antes deste mapa (filtros, di
 
 | # | Feature | Status | Spec |
 |---|---|---|---|
-| 01 | Hora extra, presença e atividade: corrigir e rejeitar | 🟡 entregue e testado (Etapa 374, `1ad199bb`, `7aacdca1`; Etapa 379, `f1d7a2b3`: aprovar só quem administra, nunca a própria); para 🟢 falta o clique na tela e a resposta à B1839 e à B1841 | `01-hora-extra-presenca-atividade/README.md` |
+| 01 | Hora extra, presença e atividade: corrigir e rejeitar | 🟡 entregue e testado (Etapa 374, `1ad199bb`, `7aacdca1`; Etapa 379, `f1d7a2b3`: aprovar só quem administra, nunca a própria; Etapa 381, `ddb19d0f` e `02fe51f0`: colaborador ligado ao usuário, buscas sem acento); para 🟢 falta o clique na tela e a resposta à B1839 e à B1841 | `01-hora-extra-presenca-atividade/README.md` |
 | 02 | OS da ordem de produção, histórico do item, planilha dos relatórios, datas e situações | 🟡 entregue e testado (Etapa 374, `63196a94`, `7aacdca1`); falta o clique na tela | `02-ordem-quadro-e-relatorios/README.md` |
 | 03 | Reabrir a hora extra aprovada ou rejeitada | 🔴 não existe (B1839) | — |
 

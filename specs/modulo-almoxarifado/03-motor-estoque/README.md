@@ -2,6 +2,12 @@
 
 > **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): as demais recusas do motor com vírgula — ajuste que deixaria o disponível negativo, lote no ajuste, saldo da prateleira na saída, livre do lote, baixa e retorno de terceiros, bloqueado, reserva, os estornos (saída devolvida, entrada de lote, inspeção, bloqueio, desbloqueio) e o aviso do ajuste abaixo da caixa (D (301) 2).** Continua 🟢.
 
+> **+ Etapa 381 (2026-12-21, continuações 3; B1917):** plano `docs/superpowers/plans/2026-12-21-crm-etapa381-continuacoes-3.md`.
+> - [x] as frases próprias das recusas do Almoxarifado e do Compras dizem as opções como a tela, não o código: *"forma de recebimento inválida (use Somente
+>   pela Nota Fiscal ou Por Pedido de Compra)"* (era *"use NOTA_FISCAL ou PEDIDO_COMPRA"*), situação do lote, condição e destino da ferramenta, destino da
+>   remessa e do sucateamento, perfil, tipo do estoque parado, status da notificação, grupo do relatório, tipo da movimentação v1; a lista genérica do Zod
+>   (*"valor inválido (use Ordem produção, …)"*); o lote digitado sai *"Código do lote"* e o escolhido *"Lote"* (antes os dois *"Lote"*) — `3f613e0b`; a unidade de compra e o peso total do item do pedido sem o nome da coluna — `1d8c8eb0`
+
 > **+ Etapa 380 (2026-12-21, continuações 2; B1911, B1913):** plano `docs/superpowers/plans/2026-12-21-crm-etapa380-continuacoes-2.md`.
 > - [x] os filtros feitos na tela do Almoxarifado (seletores de material da Nova requisição e do Novo recebimento, Estoques Mínimos, Liberação por Valor,
 >   Perfis de Acesso, aprovadores das Regras) não contam o acento, dos dois lados (`casaBuscaSemAcento` em `client/src/utils/buscaNoNavegador.js`; B1913,

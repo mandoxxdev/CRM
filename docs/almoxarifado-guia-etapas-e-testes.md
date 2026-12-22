@@ -5,7 +5,11 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-21 (Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-21 (Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **21/12/2026: Etapa 381 — continuações, 3ª parte (Operacional, Almoxarifado e Compras).** O colaborador ligado ao **Usuário do sistema**; as recusas
+> listam as opções como a tela mostra; as buscas de Horas Extras e Atividades sem acento. Roteiro na seção da Etapa 381. **Próxima:** fim de
+> `docs/superpowers/plans/2026-12-21-crm-etapa381-continuacoes-3.md`.
 >
 > **21/12/2026: Etapa 380 — continuações, 2ª parte (Almoxarifado, Compras, Financeiro e Frota).** Avisos de campo errado com o nome do campo; **Pagamentos do
 > período** no Financeiro; filtros da tela sem acento; recebido e falta de cada item no Excel dos pedidos; o portal da Frota pergunta o km muito maior. Roteiro
@@ -8047,6 +8051,34 @@ continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total
 de novidades.
 
 
+## Etapa 381 — O colaborador ligado ao usuário, as recusas com as opções da tela e as buscas do Operacional sem acento (ENTREGUE — 2026-12-21)
+
+**Em uma frase:** o cadastro do colaborador diz qual usuário do sistema ele é, e o gestor ligado não aprova a sua própria hora extra mesmo com outro e-mail;
+os avisos de formulário listam as opções pelo nome da tela; e as buscas de Horas Extras e Atividades acham *"João"* digitando *"joao"*. *(Operacional,
+Almoxarifado e Compras.)*
+
+| Antes | Agora |
+|---|---|
+| A própria hora extra só pelo e-mail do colaborador | Também pelo **Usuário do sistema** do colaborador; a ligação vence o e-mail (**B1916**) |
+| *"forma de recebimento inválida (use NOTA_FISCAL ou PEDIDO_COMPRA)"* | *"forma de recebimento inválida (use Somente pela Nota Fiscal ou Por Pedido de Compra)"* (**B1917**) |
+| O lote digitado e o escolhido saíam os dois *"Lote"* no aviso | *"Código do lote"* e *"Lote"* (**B1917**) |
+| *"angela"* não achava *"MARIA ÂNGELA"* em Horas Extras | Acha, também em Atividades (**B1918**) |
+
+**Roteiro de teste manual (≈8 min):**
+
+1. Entre como administrador do Operacional. **Operacional → Colaboradores → Editar** um colaborador: o campo **Usuário do sistema** (*"Nenhum"* e os usuários
+   ativos, *"NOME (e-mail)"*). Escolha o seu usuário → **Salvar**.
+2. **Editar** outro colaborador, escolha o mesmo usuário → **Salvar** → *"Este usuário já está ligado ao colaborador CARLA SOUZA."* (o nome do primeiro);
+   nada muda.
+3. Peça a outra pessoa para lançar uma hora extra do colaborador ligado a você. **Horas Extras**: o **Aprovar** dela vem travado (*"Você não pode aprovar a
+   sua própria hora extra. Peça a outro gestor."*), mesmo que o e-mail do colaborador seja outro.
+4. Entre com quem só tem o módulo Operacional: **Editar** colaborador não mostra **Usuário do sistema**.
+5. **Horas Extras**, busca **angela** (sem acento) → a hora extra de quem tem *Ângela* no nome. **Atividades**, **joao** → a do *João*.
+6. As frases da **B1917** só aparecem por fora da tela (integração ou tela antiga aberta): na tela os campos são listas fechadas.
+
+**O que a etapa não cobre:** ligar sozinho os colaboradores antigos pelo e-mail; mostrar na lista de colaboradores a quem cada um está ligado; as frases da
+Frota que ainda citam códigos e a recusa de permissão do sucateamento. Nenhum clique foi dado.
+
 ## Etapa 380 — Avisos com o nome do campo, pagamentos do período, filtros sem acento, recebido por item e o km muito maior (ENTREGUE — 2026-12-21)
 
 **Em uma frase:** o aviso de formulário diz o campo como a tela mostra; o Financeiro lista o que foi pago em cada dia; os filtros da tela do Almoxarifado
@@ -8076,7 +8108,7 @@ um km com um dígito a mais. *(Almoxarifado, Compras, Financeiro e Frota.)*
    completo em `docs/frotas/README.md`, Etapa 380.)
 
 **O que a etapa não cobre:** as frases próprias que ainda citam códigos (*"use NOTA_FISCAL ou PEDIDO_COMPRA"*); o número e o código do lote saem os dois como
-*Lote*; o relatório de um mês fechado muda quando um pagamento é desfeito (**B1912**); os filtros da tela fora do Almoxarifado continuam contando o acento; a
+*Lote* *(os dois feitos na Etapa 381)*; o relatório de um mês fechado muda quando um pagamento é desfeito (**B1912**); os filtros da tela fora do Almoxarifado continuam contando o acento; a
 pergunta do km muito maior nas telas do escritório (**B1915**). Nenhum clique foi dado.
 
 ## Etapa 379 — Regras de acesso: quem entra, quem aprova, senha de 8, rascunho que some ao sair e recusas sem código (ENTREGUE — 2026-12-21)
