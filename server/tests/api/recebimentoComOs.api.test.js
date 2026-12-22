@@ -165,7 +165,7 @@ const EM_ESPERA = ['AGUARDANDO_ESTOQUE', 'AGUARDANDO_COMPRA'];
       // eslint-disable-next-line no-await-in-loop
       const r = await postNf([{ m: m.id, q: 1 }], { os_id: v });
       assert.strictEqual(r.status, 400, `${v}: ${JSON.stringify(r.body)}`);
-      assert.strictEqual(r.body.error, 'Dados inválidos — os_id: OS inválida', 'a regua da 171/172 (Zod)');
+      assert.strictEqual(r.body.error, 'Dados inválidos — OS: OS inválida', 'a regua da 171/172 (Zod)');
     }
     // a mesma regua no SERVICO, para quem chama sem passar pelo Zod
     await assert.rejects(receiptService.criarRecebimento(db, ADMIN, { tipo_recebimento: 'NOTA_FISCAL', os_id: 'abc',

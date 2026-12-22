@@ -144,10 +144,10 @@ const MSG_VENCIDO = (c, d) => `Lote ${c} vencido em ${d} nao pode sair para cons
 
   // ── RN-202.04 — forma do lote = a da v2; null/vazio = sem lote ───────────────────────────────────────────────────────────
   for (const [campo, valor, msg] of [
-    ['lote_id', '12', 'Dados inválidos — lote_id: Invalid input: expected number, received string'],
-    ['lote_id', 0, 'Dados inválidos — lote_id: Too small: expected number to be >0'],
-    ['lote_id', 1.5, 'Dados inválidos — lote_id: Invalid input: expected int, received number'],
-    ['lote', 5, 'Dados inválidos — lote: Invalid input: expected string, received number'],
+    ['lote_id', '12', 'Dados inválidos — Lote: valor inválido (deve ser um número)'],
+    ['lote_id', 0, 'Dados inválidos — Lote: deve ser maior que 0'],
+    ['lote_id', 1.5, 'Dados inválidos — Lote: valor inválido (deve ser um número inteiro)'],
+    ['lote', 5, 'Dados inválidos — Lote: valor inválido (deve ser um texto)'],
   ]) {
     await test(`[RN-202.04] forma: ${campo} = ${JSON.stringify(valor)} -> 400 literal do zod, nada gravado`, async () => {
       const { m, LV, LB } = await cenario();

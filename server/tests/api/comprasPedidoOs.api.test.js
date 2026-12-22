@@ -38,7 +38,7 @@ const ADMIN = { id: 1711, nome: 'Admin E171', role: 'admin' };
 const COMPRADOR = { id: 1712, nome: 'Comprador E171', role: 'user' };
 const SEM_COMPRAS = { id: 1713, nome: 'Producao E171', role: 'user' };
 
-const ERRO_OS_INVALIDA = 'Dados inválidos — os_id: OS inválida';
+const ERRO_OS_INVALIDA = 'Dados inválidos — OS: OS inválida';
 const textoDoHtml = (html) => String(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 (async () => {

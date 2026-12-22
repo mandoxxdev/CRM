@@ -345,7 +345,7 @@ async function prepararRequisicao(db, payload, { isRascunho }) {
   const itensQtd = itens.map((item, i) => {
     const q = Q.qtd(item.quantidade);
     if (!(q > 0)) {
-      const err = new Error(`Dados inválidos — itens.${i}.quantidade: quantidade deve ser maior que zero`);
+      const err = new Error(`Dados inválidos — Quantidade (item ${i + 1}): quantidade deve ser maior que zero`);
       err.status = 400;
       throw err;
     }

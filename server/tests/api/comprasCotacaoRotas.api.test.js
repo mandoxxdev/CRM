@@ -72,7 +72,7 @@ const ADMIN = { id: 98, nome: 'Admin E40 T3', role: 'admin', is_superadmin: 1, e
     for (const v of [undefined, '3', 0]) {
       const r = await post({ numero: num(), fornecedor_id: v });
       assert.strictEqual(r.status, 400, JSON.stringify(v));
-      assert.strictEqual(r.body.error, `Dados inválidos — fornecedor_id: ${S.FORNECEDOR_COTACAO_OBRIGATORIO}`);
+      assert.strictEqual(r.body.error, `Dados inválidos — Fornecedor: ${S.FORNECEDOR_COTACAO_OBRIGATORIO}`);
     }
     const r = await post({ numero: num(), fornecedor_id: 999999 });
     assert.strictEqual(r.status, 400);
@@ -90,15 +90,15 @@ const ADMIN = { id: 98, nome: 'Admin E40 T3', role: 'admin', is_superadmin: 1, e
     assert.strictEqual(l.data_cotacao, null);
     assert.strictEqual(l.validade, '2026-12-31');
     const r1 = await post({ numero: num(), fornecedor_id: fA, data_cotacao: '31/12/2026' });
-    assert.strictEqual(r1.body.error, `Dados inválidos — data_cotacao: ${S.DATA_COTACAO_INVALIDA}`);
+    assert.strictEqual(r1.body.error, `Dados inválidos — Data da cotação: ${S.DATA_COTACAO_INVALIDA}`);
     const r2 = await post({ numero: num(), fornecedor_id: fA, validade: '31/12/2026' });
-    assert.strictEqual(r2.body.error, `Dados inválidos — validade: ${S.VALIDADE_COTACAO_INVALIDA}`);
+    assert.strictEqual(r2.body.error, `Dados inválidos — Validade: ${S.VALIDADE_COTACAO_INVALIDA}`);
   });
 
   await test('(5) RN-E10 status "aprovada" -> 400 literal; "aprovado" grava', async () => {
     const r = await post({ numero: num(), fornecedor_id: fA, status: 'aprovada' });
     assert.strictEqual(r.status, 400);
-    assert.strictEqual(r.body.error, `Dados inválidos — status: ${S.STATUS_COTACAO_INVALIDO}`);
+    assert.strictEqual(r.body.error, `Dados inválidos — Situação: ${S.STATUS_COTACAO_INVALIDO}`);
     const r2 = await post({ numero: num(), fornecedor_id: fA, status: 'aprovado' });
     assert.strictEqual(r2.body.status, 'aprovado');
   });
@@ -107,7 +107,7 @@ const ADMIN = { id: 98, nome: 'Admin E40 T3', role: 'admin', is_superadmin: 1, e
     for (const v of ['10', -1]) {
       const r = await post({ numero: num(), fornecedor_id: fA, valor_total: v });
       assert.strictEqual(r.status, 400, JSON.stringify(v));
-      assert.strictEqual(r.body.error, `Dados inválidos — valor_total: ${S.VALOR_COTACAO_NEGATIVO}`);
+      assert.strictEqual(r.body.error, `Dados inválidos — Valor total: ${S.VALOR_COTACAO_NEGATIVO}`);
     }
     const r = await post({ numero: num(), fornecedor_id: fA, valor_total: 12.5 });
     assert.strictEqual(r.body.valor_total, 12.5);
@@ -142,7 +142,7 @@ const ADMIN = { id: 98, nome: 'Admin E40 T3', role: 'admin', is_superadmin: 1, e
   await test('(9) RN-E07 numero so espacos -> 400 literal do schema', async () => {
     const r = await post({ numero: '   ', fornecedor_id: fA });
     assert.strictEqual(r.status, 400);
-    assert.strictEqual(r.body.error, `Dados inválidos — numero: ${S.NUMERO_COTACAO_OBRIGATORIO}`);
+    assert.strictEqual(r.body.error, `Dados inválidos — Número: ${S.NUMERO_COTACAO_OBRIGATORIO}`);
   });
 
   await test('(10) pelo SERVICO: criarCotacao com fornecedor apagado -> erro 400 com a literal; numeroDuplicado e a mesma frase da rota', async () => {

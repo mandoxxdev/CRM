@@ -35,7 +35,7 @@ function test(name, fn) {
 const ADMIN = { id: 90, nome: 'Admin E39', role: 'admin' };
 const SEM_PERFIL = { id: 94, nome: 'Chao de Fabrica E39', role: 'usuario' }; // cai em PRODUCAO
 
-const ERRO_IPI = 'Dados inválidos — itens.0.ipi_percentual: ipi_percentual deve estar entre 0 e 100';
+const ERRO_IPI = 'Dados inválidos — Percentual de IPI (item 1): ipi_percentual deve estar entre 0 e 100';
 const NAO_ENCONTRADO = 'Pedido de compra não encontrado';
 
 (async () => {

@@ -274,7 +274,7 @@ process.on('exit', (code) => {
       setor: 'Comercial', urgencia: 'NORMAL', os_referencia: 'OS-96', itens: [{ material_id: m, quantidade: 1 }, { material_id: m, quantidade: 0.0000004 }],
     });
     assert.strictEqual(cr.status, 400, JSON.stringify(cr.body));
-    assert.strictEqual(cr.body.error, 'Dados inválidos — itens.1.quantidade: quantidade deve ser maior que zero');
+    assert.strictEqual(cr.body.error, 'Dados inválidos — Quantidade (item 2): quantidade deve ser maior que zero');
     assert.strictEqual((await dbGet(db, 'SELECT COUNT(*) n FROM requisicoes_almoxarifado')).n, antes);
   });
   await test('[96 RN-06] (Fase 5, R1) legado 1/3 (item, reserva e reservado crus): separar o pendente e entregar o entregavel -> ENTREGUE, reserva CONSUMIDA, reservado 0, fora da fila', async () => {

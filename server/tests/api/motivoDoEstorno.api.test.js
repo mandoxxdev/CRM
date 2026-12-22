@@ -124,8 +124,8 @@ const URL_MOT = '/api/almoxarifado/motivos-movimentacao';
       [{ motivo_id: motInativo.id }, `O motivo "${motInativo.nome}" está desativado`],
       [{ motivo_id: motPerda.id }, `O motivo "${motPerda.nome}" não serve para movimentação do tipo ESTORNO`],
       [{ motivo_id: motEstorno.id, justificativa: { a: 1 } }, 'justificativa deve ser texto'],
-      [{}, 'Dados inválidos — motivo: motivo é obrigatório'],
-      [{ motivo: '' }, 'Dados inválidos — motivo: motivo é obrigatório'],
+      [{}, 'Dados inválidos — Motivo: motivo é obrigatório'],
+      [{ motivo: '' }, 'Dados inválidos — Motivo: motivo é obrigatório'],
     ];
     const antes = await saldo();
     for (const [body, msg] of casos) {

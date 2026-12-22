@@ -251,7 +251,7 @@ const PEDIDO_418_LISTA = {
 };
 
 const LITERAL_400_PUT = 'Pedido de compra PC-2026-418 já teve recebimento — não pode mais ser editado';
-const LITERAL_400_ZOD = 'Dados inválidos — itens.0.quantidade: quantidade do item do pedido deve ser um número maior que zero';
+const LITERAL_400_ZOD = 'Dados inválidos — Quantidade (item 1): quantidade do item do pedido deve ser um número maior que zero';
 const LITERAL_SEM_ITEM = 'Inclua ao menos um item no pedido de compra';
 const LITERAL_AVISO_PRECO = 'Sem preço o custo médio do material não é alimentado no recebimento.';
 const LITERAL_AVISO_NUMERO = 'O número do pedido é gerado pelo sistema.';

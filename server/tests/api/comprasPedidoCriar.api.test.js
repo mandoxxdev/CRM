@@ -59,15 +59,15 @@ const COMPRADOR = { id: 66, nome: 'Comprador E38', role: 'user' };
 
 // As literais do contrato 2 do plano, VERBATIM. Estao aqui em constante para que o `grep` de uma
 // frase ache o dono e o teste na mesma varredura.
-const ERRO_FORNECEDOR = 'Dados inválidos — fornecedor_id: fornecedor do pedido é obrigatório';
-const ERRO_ITENS = 'Dados inválidos — itens: inclua ao menos um item no pedido de compra';
-const ERRO_MATERIAL_ITEM = 'Dados inválidos — itens.0.material_id: material do item é obrigatório';
-const ERRO_QTD = 'Dados inválidos — itens.0.quantidade: quantidade do item do pedido deve ser um número maior que zero';
-const ERRO_VALOR = 'Dados inválidos — itens.0.valor_unitario: valor unitário do item não pode ser negativo';
-const ERRO_STATUS = 'Dados inválidos — status: status do pedido inválido (use pendente, aprovado, rejeitado, em_analise, enviado, recebido ou cancelado)';
+const ERRO_FORNECEDOR = 'Dados inválidos — Fornecedor: fornecedor do pedido é obrigatório';
+const ERRO_ITENS = 'Dados inválidos — Itens: inclua ao menos um item no pedido de compra';
+const ERRO_MATERIAL_ITEM = 'Dados inválidos — Material (item 1): material do item é obrigatório';
+const ERRO_QTD = 'Dados inválidos — Quantidade (item 1): quantidade do item do pedido deve ser um número maior que zero';
+const ERRO_VALOR = 'Dados inválidos — Valor unitário (item 1): valor unitário do item não pode ser negativo';
+const ERRO_STATUS = 'Dados inválidos — Situação: status do pedido inválido (use pendente, aprovado, rejeitado, em_analise, enviado, recebido ou cancelado)';
 // Onda de correcao, F3: as duas colunas `DATE` passaram a ser declaradas no schema.
-const ERRO_PREVISAO = 'Dados inválidos — previsao_entrega: previsão de entrega inválida (use AAAA-MM-DD)';
-const ERRO_DATA_PEDIDO = 'Dados inválidos — data_pedido: data do pedido inválida (use AAAA-MM-DD)';
+const ERRO_PREVISAO = 'Dados inválidos — Previsão de entrega: previsão de entrega inválida (use AAAA-MM-DD)';
+const ERRO_DATA_PEDIDO = 'Dados inválidos — Data do pedido: data do pedido inválida (use AAAA-MM-DD)';
 
 const contarPedidos = async (db) => (await dbGet(db, 'SELECT COUNT(*) as n FROM pedidos_compra')).n;
 

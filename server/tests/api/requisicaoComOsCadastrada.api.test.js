@@ -3,7 +3,7 @@
  *
  * RN-172.02/03 e emendas C2/I2/I4/I6 do plano
  * `docs/superpowers/plans/2026-10-22-almoxarifado-etapa172-requisicao-com-os-cadastrada-e-cesta-com-os.md`:
- * - `os_id` invalido -> 400 `OS inválida` (Zod: `Dados inválidos — os_id: OS inválida`); OS inexistente -> 400
+ * - `os_id` invalido -> 400 `OS inválida` (Zod: `Dados inválidos — OS: OS inválida`); OS inexistente -> 400
  *   `OS #<id> não encontrada`; ESSA ordem vem antes da `exigirOS` (I6).
  * - Com `os_id`, o servidor grava `os_referencia = numero_os` (C2), na criacao e no rascunho; OS fechada e aceita.
  * - Sem `os_id`, nada muda (RN-172.01: o numero livre continua — `requisicaoExigeOS` trava isso sem mudanca).
@@ -32,7 +32,7 @@ const COMERCIAL = { id: 1732, nome: 'Vendedor E172T1', role: 'usuario', email: '
 const ADMIN = { id: 1733, nome: 'Admin E172T1', role: 'admin', is_superadmin: 1, email: 'e172t1a@test.com' };
 
 const LITERAL_OS = 'Informe o número da OS: toda saída de material precisa estar vinculada a uma OS';
-const ZOD_OS_INVALIDA = 'Dados inválidos — os_id: OS inválida';
+const ZOD_OS_INVALIDA = 'Dados inválidos — OS: OS inválida';
 const AUX = '/api/requisicoes-material/aux/ordens-servico';
 
 (async () => {

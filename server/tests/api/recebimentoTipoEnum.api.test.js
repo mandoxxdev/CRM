@@ -26,7 +26,7 @@ function test(name, fn) {
 
 const ADMIN = { id: 64, nome: 'Admin Etapa 36', role: 'admin' };
 const SEM_PERFIL = { id: 65, nome: 'Chao de Fabrica', role: 'usuario' };   // cai em PRODUCAO
-const LITERAL = 'Dados inválidos — tipo_recebimento: '
+const LITERAL = 'Dados inválidos — Tipo de recebimento: '
   + 'forma de recebimento inválida (use NOTA_FISCAL ou PEDIDO_COMPRA)';
 
 (async () => {
@@ -179,9 +179,9 @@ const LITERAL = 'Dados inválidos — tipo_recebimento: '
    * `material_id`, `lote`, `series`, `observacoes` — quinta encarnacao do defeito comentado em
    * schemas.js. E `itens` continua `.optional()`: no caminho PEDIDO_COMPRA o body nao traz itens.
    */
-  const QTD_ITEM_INVALIDA = 'Dados inválidos — itens.0.quantidade: '
+  const QTD_ITEM_INVALIDA = 'Dados inválidos — Quantidade (item 1): '
     + 'quantidade do item deve ser um número maior que zero';
-  const QTD_ESPERADA_INVALIDA = 'Dados inválidos — itens.0.quantidade_esperada: '
+  const QTD_ESPERADA_INVALIDA = 'Dados inválidos — Quantidade esperada (item 1): '
     + 'quantidade esperada do item deve ser um número maior que zero';
 
   await test('(7) R6: quantidade de item nao numerica e recusada na porta, com literal em portugues', async () => {

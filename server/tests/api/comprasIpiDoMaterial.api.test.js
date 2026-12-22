@@ -26,7 +26,7 @@ const ADMIN = { id: 3230, nome: 'Admin E323', role: 'admin', is_superadmin: 1, e
 const ADMIN_COMPRAS = { id: 3231, nome: 'Chefe de Compras E323', role: 'usuario', admin_modulos: ['compras'], email: 'chefe323@test.com' };
 const ALMOXARIFE = { id: 3232, nome: 'Almoxarife E323', role: 'usuario', perfil_almoxarifado: 'ALMOXARIFE', email: 'almox323@test.com' };
 
-const LITERAL = 'Dados inválidos — ipi_percentual: IPI deve estar entre 0 e 100, com até 2 casas decimais';
+const LITERAL = 'Dados inválidos — Percentual de IPI: IPI deve estar entre 0 e 100, com até 2 casas decimais';
 
 (async () => {
   const { app, db, setUser, close } = await createTestApp({ user: ADMIN });

@@ -93,7 +93,7 @@ async function criarMaterial(db, codigo, qtd = 100) {
     const res = await request(app).post('/api/almoxarifado/movimentacoes/v2')
       .send({ material_id: mat, tipo: 'ENTRADA', quantidade: 'dez' });
     assert.strictEqual(res.status, 400);
-    assert.ok(res.body.error.includes('quantidade'), res.body.error);
+    assert.strictEqual(res.body.error, 'Dados inválidos — Quantidade: valor inválido (deve ser um número)');
   });
 
   await close();

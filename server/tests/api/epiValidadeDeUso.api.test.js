@@ -36,7 +36,7 @@ const ALMOXARIFE = { id: 3612, nome: 'Almox E361', role: 'user', email: 'a361@te
 const COMPRAS = { id: 3613, nome: 'Compras E361', role: 'user', email: 'p361@test.com', perfil_almoxarifado: 'COMPRAS' };
 const GESTOR = { id: 3614, nome: 'Gestor E361', role: 'user', email: 'g361@test.com', perfil_almoxarifado: 'GESTOR' };
 
-const LITERAL = 'Dados inválidos — epi_dias_uso: Dias de uso do EPI deve ser um número inteiro entre 1 e 3650';
+const LITERAL = 'Dados inválidos — Dias de uso do EPI: Dias de uso do EPI deve ser um número inteiro entre 1 e 3650';
 const CHAVE = 'EPI_TROCA_VENCENDO';
 
 (async () => {

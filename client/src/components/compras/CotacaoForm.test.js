@@ -337,11 +337,11 @@ test('(g) RN-E16 o select de status mostra so as opcoes da aba, e trocar de aba 
 // Politica da etapa (D3/D11): a tela nao valida o que o servidor ja valida; a literal do Zod
 // (`VALOR_COTACAO_NEGATIVO`, `schemas.js`) e o que o comprador le. Este cenario mede a composicao
 // client<->servidor: `-1` sai da tela como numero, o `validate()` responde
-// `{ error: 'Dados inválidos — valor_total: ...' }` (`validation.js`) e a faixa mostra isso.
+// `{ error: 'Dados inválidos — Valor total: ...' }` (`validation.js`) e a faixa mostra isso.
 // O `min="0"` em si e medido no (d): em jsdom o submit por evento nao roda a validacao nativa,
 // entao este cenario passaria mesmo com o atributo — e o (d) que cai na sabotagem.
 test('(h) F4 valor_total -1 viaja no POST e o 400 do servidor aparece em role=alert', async () => {
-  const LITERAL_400 = 'Dados inválidos — valor_total: valor total da cotação não pode ser negativo';
+  const LITERAL_400 = 'Dados inválidos — Valor total: valor total da cotação não pode ser negativo';
   api.post.mockImplementation(() => Promise.reject({ response: { status: 400, data: { error: LITERAL_400 } } }));
   await renderizarEm('/compras/cotacoes/nova');
   digitar(porTestId('cotacao-numero'), 'COT-NEG');
@@ -436,13 +436,13 @@ test('(m) RN-F05 remover uma linha e salvar -> PUT com 1 item', async () => {
 });
 
 test('(n) 400 de item do servidor vai para role=alert com a literal', async () => {
-  api.post.mockImplementation(() => Promise.reject({ response: { status: 400, data: { error: 'Dados inválidos — itens.0.quantidade: quantidade do item da cotação deve ser um número maior que zero' } } }));
+  api.post.mockImplementation(() => Promise.reject({ response: { status: 400, data: { error: 'Dados inválidos — Quantidade (item 1): quantidade do item da cotação deve ser um número maior que zero' } } }));
   await renderizarEm('/compras/cotacoes/nova');
   digitar(porTestId('cotacao-numero'), 'COT-9');
   await selecionar(porTestId('cotacao-fornecedor'), '312');
   await adicionar912();
   await submeter();
-  expect(alertas()).toContain('itens.0.quantidade: quantidade do item da cotação');
+  expect(alertas()).toContain('Quantidade (item 1): quantidade do item da cotação');
   expect(toast.error).not.toHaveBeenCalled();
   expect(toast.success).not.toHaveBeenCalled();
   expect(texto()).toContain('Nova cotação'); // ficou no form
