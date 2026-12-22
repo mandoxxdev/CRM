@@ -8,6 +8,9 @@
  * Etapa 380 (continuação 2, B1913): as irmãs `normalizarBuscaSemAcento`/`casaBuscaSemAcento` tiram também as marcas (o acento, a cedilha,
  * o til), dos dois lados — a mesma régua das buscas do servidor do Almoxarifado (B1888: "oculos" acha "Óculos"). Usadas nos filtros
  * feitos na tela do Almoxarifado; fora dele `casaBusca` continua contando o acento (B1889).
+ *
+ * Continuacao 3 (Etapa 381, B1918): as duas telas do Operacional (Horas Extras e Atividades) passaram para `casaBuscaSemAcento`; nenhuma
+ * tela usa mais `casaBusca` (fica, com o teste dela, para quem precisar que o acento conte).
  */
 
 /** A forma comparável de um termo ou de um valor. */

@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import { FiPlus, FiSearch, FiCheckCircle, FiXCircle, FiEdit } from 'react-icons/fi';
 import { SkeletonTable } from '../SkeletonLoader';
 import HoraExtraForm from './HoraExtraForm';
-import { casaBusca } from '../../utils/buscaNoNavegador';
+import { casaBuscaSemAcento } from '../../utils/buscaNoNavegador';
 import { dia, fraseDoErro, horas, porExtenso } from '../../utils/rotulosFabrica';
 import { useAuth } from '../../context/AuthContext';
 import { isSystemAdmin, isModuleAdmin } from '../../utils/systemPermissions';
@@ -70,7 +70,7 @@ const HorasExtras = () => {
   };
 
   // Etapa 160 (RN-160.05, C394): a caixa Buscar nao ia a lugar nenhum — filtra a lista carregada nas colunas mostradas
-  const visiveis = horasExtras.filter((he) => casaBusca(search, he.colaborador_nome, he.tipo_hora_extra, porExtenso(he.tipo_hora_extra), he.motivo_rejeicao));
+  const visiveis = horasExtras.filter((he) => casaBuscaSemAcento(search, he.colaborador_nome, he.tipo_hora_extra, porExtenso(he.tipo_hora_extra), he.motivo_rejeicao));
 
   if (showForm) {
     return <HoraExtraForm horaExtra={selectedHoraExtra} onClose={() => { setShowForm(false); setSelectedHoraExtra(null); loadHorasExtras(); }} />;

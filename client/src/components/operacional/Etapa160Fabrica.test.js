@@ -159,7 +159,14 @@ describe('[RN-160.05, C394] a busca das atividades e das horas extras filtra no 
     await digitar(input, 'os-160');
     expect(linhas().length).toBe(1);
     expect(linhas()[0]).toContain('PEDRO');
-    await digitar(input, 'manutencao'); // Fase 5 r3 C12: sem cedilha, so o tipo casa
+    await digitar(input, 'manutencao'); // Fase 5 r3 C12; desde a Etapa 381 (B1918) sem cedilha casa tambem a descricao
+    expect(linhas().length).toBe(1);
+    expect(linhas()[0]).toContain('MARIA');
+    // Continuacao 3 (Etapa 381, B1918): o acento nao conta, dos dois lados (a regua do Almoxarifado, B1913)
+    await digitar(input, 'joao');
+    expect(linhas().length).toBe(1);
+    expect(linhas()[0]).toContain('JOÃO SILVA');
+    await digitar(input, 'mánutencão da bômba');
     expect(linhas().length).toBe(1);
     expect(linhas()[0]).toContain('MARIA');
     await digitar(input, 'nada160');
@@ -184,6 +191,13 @@ describe('[RN-160.05, C394] a busca das atividades e das horas extras filtra no 
     await digitar(input, 'FERIADO');
     expect(linhas().length).toBe(1);
     expect(linhas()[0]).toContain('MARIA ÂNGELA');
+    // Continuacao 3 (Etapa 381, B1918): "angela" acha "ÂNGELA" e "joão" acha so o JOÃO
+    await digitar(input, 'angela');
+    expect(linhas().length).toBe(1);
+    expect(linhas()[0]).toContain('MARIA ÂNGELA');
+    await digitar(input, 'Joao Silva');
+    expect(linhas().length).toBe(1);
+    expect(linhas()[0]).toContain('JOÃO SILVA');
     await digitar(input, 'nada160'); // Fase 5 r3 C21
     expect(container.textContent).toContain('Nenhuma hora extra encontrada');
     expect(api.get.mock.calls.length).toBe(n0);

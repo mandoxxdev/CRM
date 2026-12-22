@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 import { FiPlus, FiSearch, FiCheckCircle, FiEdit } from 'react-icons/fi';
 import { SkeletonTable } from '../SkeletonLoader';
 import AtividadeForm from './AtividadeForm';
-import { casaBusca } from '../../utils/buscaNoNavegador';
+import { casaBuscaSemAcento } from '../../utils/buscaNoNavegador';
 import { diaEHora, fraseDoErro, porExtenso } from '../../utils/rotulosFabrica';
 import './Operacional.css';
 
@@ -62,7 +62,7 @@ const AtividadesColaboradores = () => {
   };
 
   // Etapa 160 (RN-160.05, C394): a caixa Buscar nao ia a lugar nenhum — filtra a lista carregada nas colunas mostradas
-  const visiveis = atividades.filter((a) => casaBusca(search, a.colaborador_nome, a.tipo_atividade, porExtenso(a.tipo_atividade), a.descricao, a.numero_os));
+  const visiveis = atividades.filter((a) => casaBuscaSemAcento(search, a.colaborador_nome, a.tipo_atividade, porExtenso(a.tipo_atividade), a.descricao, a.numero_os));
 
   if (showForm) {
     return <AtividadeForm atividade={selectedAtividade} onClose={() => { setShowForm(false); setSelectedAtividade(null); loadAtividades(); }} />;
