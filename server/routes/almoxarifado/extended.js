@@ -876,7 +876,7 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
       // `?requisicao_id=1&requisicao_id=2` tambem e 400). Inexistente conta todas (nao ha caixa dela para tirar).
       const rq = req.query.requisicao_id;
       if (rq !== undefined && (typeof rq !== 'string' || !/^[1-9]\d*$/.test(rq))) {
-        return res.status(400).json({ error: 'requisicao_id inválido' });
+        return res.status(400).json({ error: 'A requisição informada é inválida.' }); // Etapa 379 (RN-379.09): era 'requisicao_id inválido'
       }
       const rows = await stockService.consultarSaldosPorLocalizacao(db, req.params.materialId);
       // Etapa 201 (T1, RN-201.01/02, B1343): por linha, a parte guardada das caixas vivas de OUTRAS requisicoes no par da linha e o que
@@ -1604,7 +1604,7 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
   app.get('/api/almoxarifado/devolucoes/saidas-elegiveis', auth, async (req, res) => {
     try {
       const materialId = Number(req.query.material_id);
-      if (!materialId) return res.status(400).json({ error: 'material_id é obrigatório' });
+      if (!materialId) return res.status(400).json({ error: 'Escolha o material.' }); // Etapa 379 (RN-379.09): era 'material_id é obrigatório'
       // Etapa 204 (B1363): `antes_de` opcional = a pagina seguinte (cursor). A validacao e do servico; `?limite=` nao
       // existe de proposito (B1366 — a pagina e fixa em 30).
       // Etapa 253 (C477): `busca` opcional (requisicao, OS ou data) — validada no servico; ausente = a resposta de sempre.
@@ -3012,7 +3012,7 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
     }
     const { tipo_uso } = req.body;
     if (!['administrativo', 'industrial'].includes(tipo_uso)) {
-      return res.status(400).json({ error: 'tipo_uso deve ser administrativo ou industrial' });
+      return res.status(400).json({ error: 'O uso deve ser administrativo ou industrial.' }); // Etapa 379 (RN-379.09): era o nome da coluna
     }
     try {
       await sectorMaterialService.ensureSetoresRequisicao(db);

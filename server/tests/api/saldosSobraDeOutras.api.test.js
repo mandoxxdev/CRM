@@ -269,11 +269,11 @@ process.on('exit', (code) => {
     for (const q of ['', 'abc', '0', '-1', '1.5', ' 1', '01']) {
       const r = await como('ALMOX').get(`${API}/estoque/${m.id}/saldos?requisicao_id=${encodeURIComponent(q)}`);
       assert.strictEqual(r.status, 400, `"${q}": ${r.status}`);
-      assert.deepStrictEqual(r.body, { error: 'requisicao_id inválido' }, `"${q}"`);
+      assert.deepStrictEqual(r.body, { error: 'A requisição informada é inválida.' }, `"${q}"`);
     }
     const arr = await como('ALMOX').get(`${API}/estoque/${m.id}/saldos?requisicao_id=1&requisicao_id=2`);
     assert.strictEqual(arr.status, 400, `array: ${arr.status}`);
-    assert.deepStrictEqual(arr.body, { error: 'requisicao_id inválido' });
+    assert.deepStrictEqual(arr.body, { error: 'A requisição informada é inválida.' });
     assert.deepStrictEqual(par(await saldos(m, '?requisicao_id=999999'), B01.id, L1), [6, 4, 2]);
   });
 

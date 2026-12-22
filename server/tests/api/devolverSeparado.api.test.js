@@ -19,6 +19,10 @@
  * Executar: cd server && node tests/api/devolverSeparado.api.test.js
  */
 const assert = require('assert');
+// Etapa 379 (RN-379.09): a frase traz a situacao como a tela mostra; os rotulos escritos aqui, nao lidos do codigo (senao o teste confere o
+// codigo com ele mesmo).
+const ROTULO = {ENTREGUE: 'Entregue', ENCERRADA: 'Encerrada', CANCELADO: 'Cancelada', PENDENTE: 'Pendente'};
+const rotuloDoStatus = (s) => { if (!ROTULO[s]) throw new Error(`sem rotulo no teste: ${s}`); return ROTULO[s]; };
 // Etapa 300 (D (299) 3, B1704): as recusas de saldo escrevem o numero em pt-BR (virgula na fracao, ponto no milhar)
 const br = (n) => Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 6 });
 const request = require('supertest');
@@ -136,7 +140,7 @@ process.on('exit', (code) => {
     assert.deepStrictEqual([...maquina.TRANSICOES.PRONTA_PARA_RETIRADA].sort(),
       ['EM_SEPARACAO', 'ENTREGUE', 'PARCIALMENTE_ATENDIDA']);
     assert.deepStrictEqual(maquina.validarTransicao('PRONTA_PARA_RETIRADA', 'PRONTA_PARA_RETIRADA'),
-      { ok: false, erro: 'Transição inválida: PRONTA_PARA_RETIRADA → PRONTA_PARA_RETIRADA' });
+      { ok: false, erro: 'A requisição está "Pronta para retirada" e não pode passar para "Pronta para retirada". Atualize a tela.' });
   });
 
   await test('[98 RN-00] STATUS_COM_CAIXA, PODE_SEPARAR e PODE_ENTREGAR nao mudam com a seta', async () => {
@@ -154,7 +158,7 @@ process.on('exit', (code) => {
     assert.strictEqual(await status(c.R), 'PRONTA_PARA_RETIRADA');
     const l2 = await liberar(c.R);
     assert.strictEqual(l2.status, 400);
-    assert.strictEqual(l2.body.error, 'Transição inválida: PRONTA_PARA_RETIRADA → PRONTA_PARA_RETIRADA');
+    assert.strictEqual(l2.body.error, 'A requisição está "Pronta para retirada" e não pode passar para "Pronta para retirada". Atualize a tela.');
     assert.strictEqual(await status(c.R), 'PRONTA_PARA_RETIRADA');
   });
 
@@ -316,7 +320,7 @@ process.on('exit', (code) => {
   });
 
   await test('[98 RN-02] status fora de STATUS_COM_CAIXA -> D1 (Entregue, Encerrada, Cancelado, Pendente); excluida e inexistente -> 404 D0', async () => {
-    const D1 = (st) => `Só é possível devolver à prateleira o que está separado numa requisição em andamento (status atual: ${st})`;
+    const D1 = (st) => `Só é possível devolver à prateleira o que está separado numa requisição em andamento (situação: ${rotuloDoStatus(st)})`;
     const e = await montagem();
     assert.strictEqual((await entregar(e.R, [[e.ids[0], 4]])).status, 200);
     await recusa(devolver(e.R, [[e.ids[0], 1]]), 400, D1('ENTREGUE'));

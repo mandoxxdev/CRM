@@ -378,7 +378,7 @@ function portaoLimitado(p, rotulo) {
       afirmaPerdedor: (rP, ctx) => {
         assert.strictEqual(ctx.idPerdedor, R, 'o UPDATE cancelado era o de R (R2 so aprova depois)');
         assert.strictEqual(rP.status, 400, JSON.stringify(rP.body));
-        assert.strictEqual(rP.body.error, 'Transição inválida: CANCELADO → APROVADO');
+        assert.strictEqual(rP.body.error, 'A requisição está "Cancelada" e não pode passar para "Aprovada". Atualize a tela.');
       },
     });
   });

@@ -123,7 +123,7 @@ async function itemDoMaterial(db, confId, materialId) {
       .put(`/api/almoxarifado/conferencias/${confConcluida.id}/item/${itemConcluida.id}`)
       .send({ quantidade_contada: 5 });
     assert.strictEqual(tentativaConcluida.status, 400, JSON.stringify(tentativaConcluida.body));
-    assert.strictEqual(tentativaConcluida.body.error, 'Conferência não está aberta (status atual: CONCLUIDO)');
+    assert.strictEqual(tentativaConcluida.body.error, 'Conferência não está aberta (situação: Concluída)');
 
     const matCancelada = await novoMaterial(db, { qtd: 100 });
     const confCancelada = await abrirConferencia(app);
@@ -137,7 +137,7 @@ async function itemDoMaterial(db, confId, materialId) {
       .put(`/api/almoxarifado/conferencias/${confCancelada.id}/item/${itemCancelada.id}`)
       .send({ quantidade_contada: 5 });
     assert.strictEqual(tentativaCancelada.status, 400, JSON.stringify(tentativaCancelada.body));
-    assert.strictEqual(tentativaCancelada.body.error, 'Conferência não está aberta (status atual: CANCELADO)');
+    assert.strictEqual(tentativaCancelada.body.error, 'Conferência não está aberta (situação: Cancelada)');
   });
 
   await test('RN-06b: aplicar_ajustes sem justificativa_ajuste recusa 400 antes de tocar em qualquer material', async () => {

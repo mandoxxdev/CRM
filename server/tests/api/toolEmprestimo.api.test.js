@@ -31,7 +31,7 @@ async function novaFerramenta(db, extra = {}) {
     const fid = await novaFerramenta(db);
     await emprestarComTermo(app, db, fid, { colaborador_nome: 'Joao' }).expect(201);
     const r = await emprestarComTermo(app, db, fid, { colaborador_nome: 'Maria' }).expect(400);
-    assert.strictEqual(r.body.error, 'Ferramenta não está disponível (status atual: EMPRESTADA)');
+    assert.strictEqual(r.body.error, 'Ferramenta não está disponível (situação: Emprestada)');
     await close();
   });
 
@@ -42,7 +42,7 @@ async function novaFerramenta(db, extra = {}) {
       emprestarComTermo(app, db, fid, { colaborador_nome: 'A' }),
       emprestarComTermo(app, db, fid, { colaborador_nome: 'B' }),
     ]);
-    // Etapa 180 (I1): o perdedor recebe 400 "nao esta disponivel (status atual: EMPRESTADA)" se chegou depois do vencedor, ou 409
+    // Etapa 180 (I1): o perdedor recebe 400 "nao esta disponivel (situação: Emprestada)" se chegou depois do vencedor, ou 409
     // "A ferramenta não está disponível" se passou das conferencias junto e perdeu o claim na transacao (C2).
     const codes = [a.status, b.status].sort();
     assert.ok(codes[0] === 201 && (codes[1] === 400 || codes[1] === 409), `esperava 1 vitoria e 1 recusa, veio ${codes}`);
@@ -56,7 +56,7 @@ async function novaFerramenta(db, extra = {}) {
     const { app, db, close } = await createTestApp();
     const fid = await novaFerramenta(db, { status: 'BLOQUEADA' });
     const r = await emprestarComTermo(app, db, fid, { colaborador_nome: 'Joao' }).expect(400);
-    assert.strictEqual(r.body.error, 'Ferramenta não está disponível (status atual: BLOQUEADA)');
+    assert.strictEqual(r.body.error, 'Ferramenta não está disponível (situação: Bloqueada)');
     await close();
   });
 

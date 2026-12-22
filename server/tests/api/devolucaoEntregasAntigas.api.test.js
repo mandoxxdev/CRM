@@ -154,7 +154,7 @@ const lista = (app, m, antes) => request(app).get(`${API}/devolucoes/saidas-eleg
       assert.strictEqual(r.body.error, MSG_NAO_ACHOU(v));
     }
     const semMat = await request(app).get(`${API}/devolucoes/saidas-elegiveis?antes_de=abc`);
-    assert.deepStrictEqual([semMat.status, semMat.body.error], [400, 'material_id é obrigatório']);
+    assert.deepStrictEqual([semMat.status, semMat.body.error], [400, 'Escolha o material.']);
     const matInex = await request(app).get(`${API}/devolucoes/saidas-elegiveis?material_id=99999999&antes_de=abc`);
     assert.deepStrictEqual([matInex.status, matInex.body.error], [400, 'Material não encontrado']);
     // Cursor estornado entre dois cliques (B1365): E[10] some da lista, mas ancora.

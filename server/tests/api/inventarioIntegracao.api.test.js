@@ -181,7 +181,7 @@ const ALMOXARIFE = { id: 3, nome: 'Almoxarife', role: 'usuario', perfil_almoxari
     const putEmConcluida = await request(app).put(`/api/almoxarifado/conferencias/${confId}/item/${itemRow.id}`)
       .send({ quantidade_contada: 5 });
     assert.strictEqual(putEmConcluida.status, 400, JSON.stringify(putEmConcluida.body));
-    assert.strictEqual(putEmConcluida.body.error, 'Conferência não está aberta (status atual: CONCLUIDO)');
+    assert.strictEqual(putEmConcluida.body.error, 'Conferência não está aberta (situação: Concluída)');
 
     // ── Passo 14: POST /movimentacoes/:id/cancelar na AJUSTE_INVENTARIO recem-criada -> RN-10, ──
     // ── 400 — o caminho de correcao e uma nova conferencia, nao estorno. ──

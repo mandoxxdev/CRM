@@ -1,3 +1,4 @@
+const { rotuloDoStatus, ROTULOS_RECEBIMENTO } = require('../rotuloDeStatus'); // Etapa 379 (RN-379.09): a situacao como a tela mostra
 const crypto = require('crypto');
 const { dbRun, dbGet, dbAll } = require('./db');
 // Etapa 36 (RN-11): o enum de `tipo_recebimento` tem fonte UNICA em schema.js — quem grava (aqui) e
@@ -1248,7 +1249,7 @@ async function avancarWorkflow(db, user, recebimentoId, acao, opcoes = {}) {
   const t = transicoes[acao];
   if (!t) throw Object.assign(new Error('Ação de workflow inválida'), { status: 400 });
   if (!t.de.includes(rec.status)) {
-    throw Object.assign(new Error(`Não é possível "${acao}" no status atual (${rec.status})`), { status: 400 });
+    throw Object.assign(new Error(`Não é possível "${acao}" com o recebimento na situação "${rotuloDoStatus(rec.status, ROTULOS_RECEBIMENTO)}"`), { status: 400 });
   }
 
   if (t.handler === 'processar') {

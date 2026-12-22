@@ -7,7 +7,7 @@
  * transições. ZERO linhas de produção nesta task: a Fase 0 mediu por SONDA EXECUTADA que o servidor
  * já recusa —
  *   POST /:id/workflow {acao:'processar'} num EM_CONFERENCIA
- *     -> 400 {"error":"Não é possível \"processar\" no status atual (EM_CONFERENCIA)"}
+ *     -> 400 {"error":"Não é possível \"processar\" com o recebimento na situação \"Em Conferência\""}
  *   POST /:id/workflow {acao:'inexistente'}
  *     -> 400 {"error":"Ação de workflow inválida"}
  * O que não existia era a RÉGUA. Este arquivo é a régua.
@@ -31,6 +31,10 @@
  * Executar: cd server && node tests/api/recebimentoWorkflowOrdem.api.test.js
  */
 const assert = require('assert');
+// Etapa 379 (RN-379.09): a frase traz a situacao como a tela mostra; os rotulos escritos aqui, nao lidos do codigo (senao o teste confere o
+// codigo com ele mesmo).
+const ROTULO = {RECEBIDO: 'Recebido — Almoxarifado', EM_CONFERENCIA: 'Em Conferência', EM_ENTRADA_NF: 'Entrada de NF'};
+const rotuloDoStatus = (s) => { if (!ROTULO[s]) throw new Error(`sem rotulo no teste: ${s}`); return ROTULO[s]; };
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet } = require('../../services/almoxarifado/db');
@@ -47,7 +51,7 @@ const ADMIN = { id: 64, nome: 'Admin Workflow E36', role: 'admin' };
 
 // As literais congeladas do contrato 4 do plano. Escritas como funcao porque o status entra na
 // mensagem — e e exatamente esse pedaco que prova que a barreira de ordem foi a autora do 400.
-const foraDeOrdem = (acao, status) => `Não é possível "${acao}" no status atual (${status})`;
+const foraDeOrdem = (acao, status) => `Não é possível "${acao}" com o recebimento na situação "${rotuloDoStatus(status)}"`;
 const ACAO_INVALIDA = 'Ação de workflow inválida';
 const NAO_ENCONTRADO = 'Recebimento não encontrado';
 
@@ -116,7 +120,7 @@ const NAO_ENCONTRADO = 'Recebimento não encontrado';
 
     // "ANTES de olhar o status" nao e retorica: a MESMA acao desconhecida tem de dar a MESMA
     // mensagem generica em outro status. Se a checagem de acao viesse depois da de ordem, aqui
-    // sairia `Nao e possivel "inexistente" no status atual (EM_CONFERENCIA)`.
+    // sairia `Nao e possivel "inexistente" com o recebimento na situacao "Em Conferência"`.
     assert.strictEqual((await workflow(id, 'iniciar_conferencia')).status, 200);
     const res2 = await workflow(id, 'inexistente');
     assert.strictEqual(res2.status, 400, JSON.stringify(res2.body));

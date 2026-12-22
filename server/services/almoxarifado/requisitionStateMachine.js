@@ -6,6 +6,7 @@
  * "Máquina de estados". Padrão: objeto declarativo + validador — mesmo estilo de
  * movementRules.js (REGRAS_VINCULO + avaliarRegrasVinculo).
  */
+const { rotuloDoStatus } = require('../rotuloDeStatus'); // Etapa 379 (RN-379.09): a situacao como a tela mostra
 const { dbGet, dbAll } = require('./db');
 const { disponivelSql } = require('./availabilitySql');
 const Q = require('./quantidade'); // Etapa 101: a regua da caixa (B524)
@@ -131,10 +132,13 @@ const CANCELAVEIS_OUTROS_MODULOS = Object.freeze(['PENDENTE', 'APROVADO', 'AGUAR
  * transição inválida → 400").
  * @returns {{ok:true}|{ok:false, erro:string}}
  */
+// Etapa 379 (RN-379.09): a recusa diz a situacao como a tela mostra (era "Transição inválida: CANCELADO → APROVADO").
+const transicaoInvalida = (de, para) => `A requisição está "${rotuloDoStatus(de)}" e não pode passar para "${rotuloDoStatus(para)}". Atualize a tela.`;
+
 function validarTransicao(statusAtual, novoStatus) {
   const permitidos = TRANSICOES[statusAtual] || [];
   if (!permitidos.includes(novoStatus)) {
-    return { ok: false, erro: `Transição inválida: ${statusAtual} → ${novoStatus}` };
+    return { ok: false, erro: transicaoInvalida(statusAtual, novoStatus) };
   }
   return { ok: true };
 }
@@ -319,6 +323,7 @@ async function calcularStatusPosAprovacao(db, requisicaoId) {
 
 module.exports = {
   TRANSICOES,
+  transicaoInvalida, // Etapa 379 (RN-379.09)
   STATUS_PARCIALMENTE_RESERVADA,
   STATUS_TOTALMENTE_RESERVADA,
   PODE_SEPARAR,

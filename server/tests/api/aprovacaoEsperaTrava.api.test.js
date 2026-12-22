@@ -312,7 +312,7 @@ function segurar(m) {
       const codes = rs.map((x) => x.status).sort();
       assert.deepStrictEqual(codes, [200, 400], `rodada ${i}: ${JSON.stringify(rs.map((x) => x.body))}`);
       const perdeu = rs.find((x) => x.status === 400);
-      assert.strictEqual(perdeu.body.error, 'Transição inválida: TOTALMENTE_RESERVADA → APROVADO', `rodada ${i}`);
+      assert.strictEqual(perdeu.body.error, 'A requisição está "Totalmente reservada" e não pode passar para "Aprovada". Atualize a tela.', `rodada ${i}`);
       // eslint-disable-next-line no-await-in-loop
       const at = await ativas(R);
       assert.deepStrictEqual(at.map((x) => Number(x.quantidade)), [4], `rodada ${i}: reservas ${JSON.stringify(at)}`);

@@ -62,7 +62,7 @@ function test(name, fn) {
 
     // 7. emprestar ferramenta avariada: RN-02, mensagem literal citando AVARIADA
     const rnAvariada = await emprestarComTermo(app, db, fid, { colaborador_nome: 'Maria' }).expect(400);
-    assert.strictEqual(rnAvariada.body.error, 'Ferramenta não está disponível (status atual: AVARIADA)');
+    assert.strictEqual(rnAvariada.body.error, 'Ferramenta não está disponível (situação: Avariada)');
 
     // 8. RN-07: inicia manutencao sobre AVARIADA (Task 4)
     const manut = await request(app).post(`/api/almoxarifado/ferramentas/${fid}/manutencoes`)

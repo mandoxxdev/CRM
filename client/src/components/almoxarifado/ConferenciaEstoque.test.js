@@ -775,7 +775,7 @@ describe('ConferenciaEstoque — RN-03: cancelar conferência exige motivo (>= 5
   });
 
   test('erro do servidor (400 de status) chega ao usuário com a mensagem literal e o modal continua aberto', async () => {
-    const mensagem = 'Conferência não está aberta (status atual: CONCLUIDO)';
+    const mensagem = 'Conferência não está aberta (situação: Concluída)';
     api.put.mockRejectedValueOnce({ response: { status: 400, data: { error: mensagem } } });
     await renderizar();
     await clicar(botao('Cancela esta contagem'));

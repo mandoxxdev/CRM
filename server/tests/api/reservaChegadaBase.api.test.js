@@ -8,6 +8,10 @@
  * Executar: cd server && node tests/api/reservaChegadaBase.api.test.js
  */
 const assert = require('assert');
+// Etapa 379 (RN-379.09): a frase traz a situacao como a tela mostra; os rotulos escritos aqui, nao lidos do codigo (senao o teste confere o
+// codigo com ele mesmo).
+const ROTULO = {AGUARDANDO_ESTOQUE: 'Aguardando estoque', ENTREGUE: 'Entregue', EM_SEPARACAO: 'Em separação', CANCELADO: 'Cancelada', PARCIALMENTE_ATENDIDA: 'Parcialmente atendida', TOTALMENTE_RESERVADA: 'Totalmente reservada', APROVADO: 'Aprovada'};
+const rotuloDoStatus = (s) => { if (!ROTULO[s]) throw new Error(`sem rotulo no teste: ${s}`); return ROTULO[s]; };
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 const { dbRun, dbGet } = require('../../services/almoxarifado/db');
@@ -89,7 +93,7 @@ let seq = 0;
       ['TOTALMENTE_RESERVADA', 'ENTREGUE'], ['AGUARDANDO_ESTOQUE', 'APROVADO']]) {
       const r = sm.validarTransicao(de, para);
       assert.strictEqual(r.ok, false, `${de} -> ${para} devia ser recusada`);
-      assert.strictEqual(r.erro, `Transição inválida: ${de} → ${para}`);
+      assert.strictEqual(r.erro, `A requisição está "${rotuloDoStatus(de)}" e não pode passar para "${rotuloDoStatus(para)}". Atualize a tela.`);
     }
   });
 

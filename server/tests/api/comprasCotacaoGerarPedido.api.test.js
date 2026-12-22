@@ -95,7 +95,7 @@ const ADMIN = { id: 101, nome: 'Admin E41 T2 Gerar', role: 'admin', is_superadmi
     for (const s of ['rejeitado', 'cancelado']) {
       const c = await cotar([{ material_id: mA, quantidade: 1 }], { status: s });
       const r = await gerar(c.id);
-      assert.strictEqual(r.status, 400, s); assert.strictEqual(r.body.error, `cotação ${s} não pode gerar pedido`);
+      assert.strictEqual(r.status, 400, s); assert.strictEqual(r.body.error, `A cotação está "${s === "rejeitado" ? "Rejeitada" : "Cancelada"}" e não pode gerar pedido`);
     }
     const ok = await cotar([{ material_id: mA, quantidade: 1 }], { status: 'em_analise' });
     assert.strictEqual((await gerar(ok.id)).status, 201);

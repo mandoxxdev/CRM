@@ -791,7 +791,7 @@ const esperarFila = async (R, ms = 3000) => {
     assert.ok(!g.erro, g.erro && g.erro.message);
     assert.strictEqual(g.disparos, 1);
     assert.strictEqual(lib.status, 400, `liberar: ${lib.status} ${JSON.stringify(lib.body)}`);
-    assert.strictEqual(lib.body.error, 'Transição inválida: ENTREGUE → PRONTA_PARA_RETIRADA');
+    assert.strictEqual(lib.body.error, 'A requisição está "Entregue" e não pode passar para "Pronta para retirada". Atualize a tela.');
     const f = await foto(x);
     assert.strictEqual(f.status, 'ENTREGUE', `status ${f.status} (a liberacao gravou por cima)`);
     assert.strictEqual((await trilhaDe(x.R, 'LIBERACAO_RETIRADA')).length, 0);

@@ -142,7 +142,7 @@ const PNG = Buffer.from('89504E470D0A1A0A0000000D4948445200000001000000010806000
     const r4 = await comAuditoriaFalhando('ferramenta', 'MANUTENCAO_FIM',
       () => request(app).put(`${api}/manutencoes/${r3.body.id}/concluir`).send({}));
     assert.strictEqual(r4.status, 400, `concluir com anomalia: ${corpo(r4)}`);
-    assert.ok(/status atual: BLOQUEADA/.test(r4.body.error), corpo(r4));
+    assert.ok(/situação: Bloqueada/.test(r4.body.error), corpo(r4));
     assert.ok((await dbGet(db, 'SELECT data_fim FROM manutencoes_ferramenta_almoxarifado WHERE id = ?', [r3.body.id])).data_fim);
 
     await dbRun(db, "UPDATE ferramentas_almoxarifado SET status = 'PERDIDA' WHERE id = ?", [f]);

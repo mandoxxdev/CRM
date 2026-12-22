@@ -536,7 +536,7 @@ const EM_ESPERA = ['AGUARDANDO_ESTOQUE', 'AGUARDANDO_COMPRA'];
       a = await request(app).put(`${API}/requisicoes/${R}/aprovar`).send({});
     } finally { reservaDaOs.reservasDaOsParaRequisicao = original; }
     assert.strictEqual(a.status, 400, JSON.stringify(a.body));
-    assert.strictEqual(a.body.error, 'Transição inválida: CANCELADA → APROVADO');
+    assert.strictEqual(a.body.error, 'A requisição está "Cancelada" e não pode passar para "Aprovada". Atualize a tela.');
     assert.strictEqual(await holdReq(R), 0, 'a reserva da requisicao foi desfeita');
     const rs = await ativasOs(m);
     assert.deepStrictEqual(rs.map((x) => [x.id === r0.id, Number(x.quantidade), x.os_id]), [[true, 4, os.id], [false, 6, os.id]]);

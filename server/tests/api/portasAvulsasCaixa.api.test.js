@@ -856,7 +856,7 @@ const S = (c, un, lista) => ` — ${br(c)} ${un} estão separados para ${lista}$
         placar.push(`${variante}: ${rs.map((x) => x.status).sort().join('/')} livro ${livro} auditoria ${conclusoes}`);
         const perdedora = rs.find((x) => x.status !== 200);
         if (i === 0 && perdedora) {
-          recusou(rota(perdedora), 'Conferência não está aberta (status atual: CONCLUIDO)', `${variante}: a perdedora`);
+          recusou(rota(perdedora), 'Conferência não está aberta (situação: Concluída)', `${variante}: a perdedora`);
         }
       }
     }

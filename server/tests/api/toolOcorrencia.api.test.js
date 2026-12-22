@@ -78,7 +78,7 @@ async function novaFerramenta(db, extra = {}) {
 
     // ferramenta perdida nao pode ser emprestada de novo
     const r2 = await emprestarComTermo(app, db, fid, { colaborador_nome: 'Maria' }).expect(400);
-    assert.strictEqual(r2.body.error, 'Ferramenta não está disponível (status atual: PERDIDA)');
+    assert.strictEqual(r2.body.error, 'Ferramenta não está disponível (situação: Perdida)');
     await close();
   });
 
@@ -148,7 +148,7 @@ async function novaFerramenta(db, extra = {}) {
       .field('tipo', 'AVARIA')
       .field('descricao', 'tentando registrar sobre ferramenta bloqueada')
       .expect(400);
-    assert.strictEqual(r.body.error, 'Ferramenta não pode registrar ocorrência (status atual: BLOQUEADA)');
+    assert.strictEqual(r.body.error, 'Ferramenta não pode registrar ocorrência (situação: Bloqueada)');
 
     const linhas = await dbAll(db, 'SELECT * FROM ocorrencias_ferramenta_almoxarifado WHERE ferramenta_id = ?', [fid]);
     assert.strictEqual(linhas.length, 0, 'nenhuma ocorrencia deveria ter sido criada');

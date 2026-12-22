@@ -271,7 +271,7 @@ const statusDe = async (db, reqId) => (await dbGet(db,
     // liberar-retirada exige EM_SEPARACAO (TRANSICOES); direto do status novo é inválido
     const res = await request(app).put(`/api/almoxarifado/requisicoes/${reqId}/liberar-retirada`).send({});
     assert.strictEqual(res.status, 400, `esperava 400, veio ${res.status}: ${JSON.stringify(res.body)}`);
-    assert.ok(/Transição inválida/i.test(res.body.error || ''), res.body.error);
+    assert.ok(/não pode passar para/i.test(res.body.error || ''), res.body.error);
     assert.strictEqual(await statusDe(db, reqId), 'TOTALMENTE_RESERVADA', 'status mudou apesar do 400');
 
     // encerrar também: ENCERRADA só sai de ENTREGUE/PARCIALMENTE_ATENDIDA

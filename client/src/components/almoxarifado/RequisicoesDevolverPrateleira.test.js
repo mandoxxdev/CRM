@@ -432,9 +432,9 @@ describe('Etapa 98 — Ajustar Separação e o achado 1(a) da Fase 2', () => {
   test('[98 T4] "Separar de novo para conferir": o erro do servidor vai ao toast', async () => {
     requisicao = PARCIAL_SEM_CONFERENCIA();
     await renderizar();
-    api.put.mockRejectedValue(erro(400, 'Transição inválida'));
+    api.put.mockRejectedValue(erro(400, 'A requisição está "Entregue" e não pode passar para "Pronta para retirada". Atualize a tela.'));
     await act(async () => { botaoPorTexto('Separar de novo para conferir').click(); });
-    expect(toast.error).toHaveBeenCalledWith('Transição inválida');
+    expect(toast.error).toHaveBeenCalledWith('A requisição está "Entregue" e não pode passar para "Pronta para retirada". Atualize a tela.');
   });
 
   test('[98 T4] não aparece com a conferência gravada, sem conferência obrigatória, nem em Em Separação', async () => {

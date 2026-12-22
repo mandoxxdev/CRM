@@ -27,6 +27,7 @@
  * correcao da 41 (F2), `comprasCotacaoFkProducao.api.test.js` prova a ORDEM com a FK LIGADA (segundo
  * banco com a DDL de producao): sabotagem de ordem passa no harness e cai la.
  */
+const { rotuloDoStatus } = require('../rotuloDeStatus'); // Etapa 379 (RN-379.09): a situacao como a tela mostra
 const { dbRun, dbGet, dbAll } = require('../almoxarifado/db');
 const pedidoCompraService = require('./pedidoCompraService');
 const { erro, assertFornecedor, assertFornecedorAtivo, resolverItens } = pedidoCompraService;
@@ -46,7 +47,7 @@ const FORNECEDOR_INATIVO_CONVERSAO = 'Fornecedor inativo — reative-o em Compra
 const FORNECEDOR_INATIVO_COTACAO = 'Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo na cotação';
 const STATUS_QUE_NAO_GERA = ['rejeitado', 'cancelado'];
 const numeroDuplicado = (numero) => `Já existe uma cotação com o número ${numero}`;
-const cotacaoStatusNaoGera = (status) => `cotação ${status} não pode gerar pedido`;
+const cotacaoStatusNaoGera = (status) => `A cotação está "${rotuloDoStatus(status)}" e não pode gerar pedido`;
 const cotacaoJaGerouPedido = (numero, pc) => `Cotação ${numero} já gerou o pedido ${pc}`;
 const cotacaoJaGerouPedidoExclusao = (numero, pc) => `${cotacaoJaGerouPedido(numero, pc)} — não pode ser excluída`;
 const cotacaoJaGerouPedidoEdicao = (numero, pc) => `${cotacaoJaGerouPedido(numero, pc)} — não pode mais ser editada`;

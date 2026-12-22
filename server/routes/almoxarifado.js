@@ -2,6 +2,7 @@
  * Módulo Almoxarifado — GMP INDUSTRIAIS
  * Rotas: materiais, movimentações, conferências de estoque
  */
+const { rotuloDoStatus } = require('../services/rotuloDeStatus'); // Etapa 379 (RN-379.09): a situacao como a tela mostra
 
 const path = require('path');
 const fs = require('fs');
@@ -1868,7 +1869,7 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
       const conf = await dbGet(db, `SELECT status, dupla_contagem, numero FROM conferencias_almoxarifado WHERE id = ?`, [req.params.id]);
       if (!conf) return res.status(404).json({ error: 'Conferência não encontrada' });
       if (conf.status !== 'ABERTO') {
-        return res.status(400).json({ error: `Conferência não está aberta (status atual: ${conf.status})` });
+        return res.status(400).json({ error: `Conferência não está aberta (situação: ${rotuloDoStatus(conf.status)})` });
       }
 
       // Etapa 18: `ma.codigo` entrou no SELECT (nao estava em escopo) — o log da contagem grava
@@ -2032,7 +2033,7 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
       // Etapa 97 (Fase 5, item 3): este gate le FORA de qualquer trava — duas conclusoes simultaneas passavam as duas
       // (200/200) e gravavam dois AJUSTE_INVENTARIO por item (e duas auditorias de CONCLUSAO). Quem decide agora e o
       // compare-and-set do status (`fecharSeAberta`, abaixo); este gate so poupa o trabalho de quem ja chega atrasado.
-      const naoAberta = (status) => ({ error: `Conferência não está aberta (status atual: ${status})` });
+      const naoAberta = (status) => ({ error: `Conferência não está aberta (situação: ${rotuloDoStatus(status)})` });
       const statusAtual = async () => (await dbGet(db, `SELECT status FROM conferencias_almoxarifado WHERE id = ?`, [req.params.id])).status;
       if (conf.status !== 'ABERTO') {
         return res.status(400).json(naoAberta(conf.status));
@@ -2325,7 +2326,7 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
       }
 
       if (conf.status !== 'ABERTO') {
-        return res.status(400).json({ error: `Conferência não está aberta (status atual: ${conf.status})` });
+        return res.status(400).json({ error: `Conferência não está aberta (situação: ${rotuloDoStatus(conf.status)})` });
       }
 
       const motivoLimpo = String(motivo).trim();
@@ -2346,7 +2347,7 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
         // Perdeu a corrida entre o dbGet e este UPDATE. Mesma resposta do caminho sequencial
         // (o status ja mudou), sem auditar um cancelamento que nao vigorou.
         const atual = await dbGet(db, `SELECT status FROM conferencias_almoxarifado WHERE id = ?`, [req.params.id]);
-        return res.status(400).json({ error: `Conferência não está aberta (status atual: ${atual?.status || 'DESCONHECIDO'})` });
+        return res.status(400).json({ error: `Conferência não está aberta (situação: ${rotuloDoStatus(atual?.status)})` });
       }
 
       // Quantas contagens foram jogadas fora — o numero que faz o cancelamento doer no log.
@@ -4495,7 +4496,7 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
       // qualquer usuário autenticado aprove uma requisição bloqueada por valor sem passar
       // pela permissão dedicada.
       if (reqRow.status !== 'PENDENTE') {
-        return res.status(400).json({ error: `Transição inválida: ${reqRow.status} → APROVADO` });
+        return res.status(400).json({ error: requisitionStateMachine.transicaoInvalida(reqRow.status, 'APROVADO') });
       }
 
       // Pós-aprovação: se nenhum item tem saldo disponível, a requisição não fica em
@@ -4563,7 +4564,7 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
           await requisitionService.desfazerReservas(db, req.user, reserva.reservas);
           const atual = await dbGet(db, 'SELECT status FROM requisicoes_almoxarifado WHERE id = ?', [req.params.id]);
           const msgGate = await approvalRulesService.mensagemGateAtual(db, req.params.id);
-          return { venceu: false, erro400: msgGate || `Transição inválida: ${atual?.status} → APROVADO` };
+          return { venceu: false, erro400: msgGate || requisitionStateMachine.transicaoInvalida(atual?.status, 'APROVADO') };
         }
         return { venceu: true, statusFinal, reservas: reserva.reservas };
       });

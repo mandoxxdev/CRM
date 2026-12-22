@@ -5,6 +5,7 @@
  * de estoque). Aqui ficam as operações que NÃO movem saldo — troca de dono e o job de vencimento,
  * que só reusa `liberarReserva`.
  */
+const { rotuloDoStatus } = require('../rotuloDeStatus'); // Etapa 379 (RN-379.09): a situacao como a tela mostra
 const { dbAll, dbGet, dbRun } = require('./db');
 const { registrarAuditoria, registrarAuditoriaDoAto } = require('./audit');
 const stockService = require('./stockService');
@@ -103,7 +104,7 @@ async function transferirReserva(db, user, reservaId, data = {}) {
   }
   if (reserva.status !== 'ATIVA') {
     throw Object.assign(
-      new Error(`Somente reserva ATIVA pode ser transferida (status atual: ${reserva.status})`),
+      new Error(`Somente reserva ATIVA pode ser transferida (situação: ${rotuloDoStatus(reserva.status)})`),
       { status: 400 },
     );
   }

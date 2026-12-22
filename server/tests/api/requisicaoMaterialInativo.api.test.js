@@ -483,7 +483,7 @@ const E3 = (nome) => `${nome}: material inativo não pode ser separado. ${REATIV
     await dbRun(db, "UPDATE requisicoes_almoxarifado SET status = 'REJEITADO' WHERE id = ?", [r0.id]);
     r = await aprovar(r0.id);
     assert.strictEqual(r.status, 400, JSON.stringify(r.body));
-    assert.strictEqual(r.body.error, 'Transição inválida: REJEITADO → APROVADO');
+    assert.strictEqual(r.body.error, 'A requisição está "Rejeitada" e não pode passar para "Aprovada". Atualize a tela.');
   });
 
   console.log(`\n${passed} passaram, ${failed} falharam`);

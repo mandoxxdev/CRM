@@ -1,3 +1,4 @@
+const { rotuloDoStatus } = require('../rotuloDeStatus'); // Etapa 379 (RN-379.09): a situacao como a tela mostra
 const { dbRun, dbAll, dbGet } = require('./db');
 const { registrarAuditoriaDoAto } = require('./audit');
 const { STATUS } = require('./toolStateMachine');
@@ -126,7 +127,7 @@ async function emprestarFerramenta(db, user, ferramentaId, data) {
     [STATUS.EMPRESTADA, ferramentaId, STATUS.DISPONIVEL]);
   if (claim.changes === 0) {
     const atual = await dbGet(db, 'SELECT status FROM ferramentas_almoxarifado WHERE id = ?', [ferramentaId]);
-    throw Object.assign(new Error(`Ferramenta não está disponível (status atual: ${atual.status})`), { status: 400 });
+    throw Object.assign(new Error(`Ferramenta não está disponível (situação: ${rotuloDoStatus(atual.status)})`), { status: 400 });
   }
 
   const r = await dbRun(db, `INSERT INTO emprestimos_ferramenta_almoxarifado
@@ -198,7 +199,7 @@ async function bloquearFerramenta(db, user, ferramentaId, data) {
   if (claim.changes === 0) {
     const atual = await dbGet(db, 'SELECT status FROM ferramentas_almoxarifado WHERE id = ?', [ferramentaId]);
     if (!atual) throw Object.assign(new Error('Ferramenta não encontrada'), { status: 404 });
-    throw Object.assign(new Error(`Ferramenta não pode ser bloqueada (status atual: ${atual.status})`), { status: 400 });
+    throw Object.assign(new Error(`Ferramenta não pode ser bloqueada (situação: ${rotuloDoStatus(atual.status)})`), { status: 400 });
   }
   // Etapa 121 (C252, B784): o ato ja esta gravado — a falha da Auditoria vai ao log e nao o derruba
   await registrarAuditoriaDoAto(db, { entidade: 'ferramenta', entidade_id: Number(ferramentaId), acao: 'BLOQUEIO',
@@ -214,7 +215,7 @@ async function desbloquearFerramenta(db, user, ferramentaId, data) {
   if (claim.changes === 0) {
     const atual = await dbGet(db, 'SELECT status FROM ferramentas_almoxarifado WHERE id = ?', [ferramentaId]);
     if (!atual) throw Object.assign(new Error('Ferramenta não encontrada'), { status: 404 });
-    throw Object.assign(new Error(`Ferramenta não está bloqueada (status atual: ${atual.status})`), { status: 400 });
+    throw Object.assign(new Error(`Ferramenta não está bloqueada (situação: ${rotuloDoStatus(atual.status)})`), { status: 400 });
   }
   // Etapa 121 (C252, B784): o ato ja esta gravado — a falha da Auditoria vai ao log e nao o derruba
   await registrarAuditoriaDoAto(db, { entidade: 'ferramenta', entidade_id: Number(ferramentaId), acao: 'DESBLOQUEIO',
@@ -250,7 +251,7 @@ async function iniciarManutencao(db, user, ferramentaId, data) {
   if (!origem) {
     const atual = await dbGet(db, 'SELECT status FROM ferramentas_almoxarifado WHERE id = ?', [ferramentaId]);
     if (!atual) throw Object.assign(new Error('Ferramenta não encontrada'), { status: 404 });
-    throw Object.assign(new Error(`Ferramenta não pode entrar em manutenção (status atual: ${atual.status})`), { status: 400 });
+    throw Object.assign(new Error(`Ferramenta não pode entrar em manutenção (situação: ${rotuloDoStatus(atual.status)})`), { status: 400 });
   }
 
   // Compensacao (espelha emprestarFerramenta): o claim ja tirou a ferramenta de circulacao: se o
@@ -344,7 +345,7 @@ async function concluirManutencao(db, user, manutencaoId, data = {}) {
       usuario_id: user.id, usuario_nome: user.nome || user.email,
       dados_novos: { manutencao_id: Number(manutencaoId), anomalia: 'ferramenta_nao_estava_em_manutencao', status_atual: atual ? atual.status : null,
         condicao, destino_pedido: destino } });
-    throw Object.assign(new Error(`Estado da ferramenta mudou durante a conclusão da manutenção (status atual: ${atual ? atual.status : 'desconhecido'})`), { status: 400 });
+    throw Object.assign(new Error(`Estado da ferramenta mudou durante a conclusão da manutenção (situação: ${rotuloDoStatus(atual && atual.status)})`), { status: 400 });
   }
 
   // Etapa 121 (C252, B784): o ato ja esta gravado — a falha da Auditoria vai ao log e nao o derruba
@@ -373,7 +374,7 @@ async function reencontrarFerramenta(db, user, ferramentaId, data) {
   if (claim.changes === 0) {
     const atual = await dbGet(db, 'SELECT status FROM ferramentas_almoxarifado WHERE id = ?', [ferramentaId]);
     if (!atual) throw Object.assign(new Error('Ferramenta não encontrada'), { status: 404 });
-    throw Object.assign(new Error(`Ferramenta não está perdida (status atual: ${atual.status})`), { status: 400 });
+    throw Object.assign(new Error(`Ferramenta não está perdida (situação: ${rotuloDoStatus(atual.status)})`), { status: 400 });
   }
   // Etapa 121 (C252, B784): o ato ja esta gravado — a falha da Auditoria vai ao log e nao o derruba
   await registrarAuditoriaDoAto(db, { entidade: 'ferramenta', entidade_id: Number(ferramentaId), acao: 'REENCONTRO',
@@ -390,7 +391,7 @@ async function reverterBaixa(db, user, ferramentaId, data) {
   if (claim.changes === 0) {
     const atual = await dbGet(db, 'SELECT status FROM ferramentas_almoxarifado WHERE id = ?', [ferramentaId]);
     if (!atual) throw Object.assign(new Error('Ferramenta não encontrada'), { status: 404 });
-    throw Object.assign(new Error(`Ferramenta não está baixada (status atual: ${atual.status})`), { status: 400 });
+    throw Object.assign(new Error(`Ferramenta não está baixada (situação: ${rotuloDoStatus(atual.status)})`), { status: 400 });
   }
   await registrarAuditoriaDoAto(db, { entidade: 'ferramenta', entidade_id: Number(ferramentaId), acao: 'REVERSAO_BAIXA',
     usuario_id: user.id, usuario_nome: user.nome || user.email,
@@ -441,7 +442,7 @@ async function registrarOcorrencia(db, user, ferramentaId, data, fotoPath) {
   if (!origem) {
     const atual = await dbGet(db, 'SELECT status FROM ferramentas_almoxarifado WHERE id = ?', [ferramentaId]);
     if (!atual) throw Object.assign(new Error('Ferramenta não encontrada'), { status: 404 });
-    throw Object.assign(new Error(`Ferramenta não pode registrar ocorrência (status atual: ${atual.status})`), { status: 400 });
+    throw Object.assign(new Error(`Ferramenta não pode registrar ocorrência (situação: ${rotuloDoStatus(atual.status)})`), { status: 400 });
   }
 
   const r = await dbRun(db, `INSERT INTO ocorrencias_ferramenta_almoxarifado

@@ -13,6 +13,7 @@
  * Sem linha (o claim perdeu, ou a versao mudou), nada entra; depois do COMMIT, a releitura pelo `numero` decide 201 ou 409.
  * O HMAC (segredo fora do banco) cobre so a fotografia + a evidencia (vinculo pelo `numero`, molde `camposDoRegistro` do EPI).
  */
+const { rotuloDoStatus } = require('../rotuloDeStatus'); // Etapa 379 (RN-379.09): a situacao como a tela mostra
 const path = require('path');
 const { dbGet, dbAll, dbRun } = require('./db');
 const evidencia = require('./evidenciaAssinaturaService');
@@ -238,7 +239,7 @@ async function emprestarComTermo(db, user, ferramentaId, dados, { arquivo, dir, 
   }
   // A literal de sempre para quem chega com a ferramenta ja fora de DISPONIVEL (a tela e os testes da 9b leem o status). Quem
   // decide e o claim dentro da transacao — perder ali e o 409 abaixo.
-  if (ferr.status !== STATUS.DISPONIVEL) throw erro(`Ferramenta não está disponível (status atual: ${ferr.status})`);
+  if (ferr.status !== STATUS.DISPONIVEL) throw erro(`Ferramenta não está disponível (situação: ${rotuloDoStatus(ferr.status)})`);
 
   const arquivoSha256 = evidencia.sha256Arquivo(caminho);
   if (!arquivoSha256) throw erro('A assinatura do colaborador é obrigatória');

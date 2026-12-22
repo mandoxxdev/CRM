@@ -368,7 +368,7 @@ process.on('exit', (code) => {
     const s2 = await separar(x, 1);
     assert.strictEqual(s2.status, 400, JSON.stringify(s2.body));
     const e = await encerrar(ALMOX, x);
-    assert.strictEqual(e.status, 400); assert.strictEqual(e.body.error, 'Transição inválida: CANCELADO → ENCERRADA');
+    assert.strictEqual(e.status, 400); assert.strictEqual(e.body.error, 'A requisição está "Cancelada" e não pode passar para "Encerrada". Atualize a tela.');
     assert.strictEqual((await foto(x)).separado, 0);
   });
 

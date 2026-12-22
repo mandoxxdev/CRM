@@ -123,7 +123,7 @@ const PRODUCAO = { id: 3, nome: 'Chao', email: 'chao@test.com' };
 
   await test('[RN-02 9b] ferramenta fora de DISPONIVEL: a literal de sempre com o status, nada gravado', async () => {
     const fid = await novaFerramenta({ status: 'BLOQUEADA' });
-    await recusa(fid, { colaborador_nome: 'ANA DO CADASTRO' }, 400, 'Ferramenta não está disponível (status atual: BLOQUEADA)');
+    await recusa(fid, { colaborador_nome: 'ANA DO CADASTRO' }, 400, 'Ferramenta não está disponível (situação: Bloqueada)');
   });
 
   await test('[I3] idempotencia ANTES do claim: o reenvio com a mesma chave devolve o emprestimo (200, reutilizada) e nao grava', async () => {

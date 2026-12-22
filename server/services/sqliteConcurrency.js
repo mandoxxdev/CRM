@@ -305,6 +305,8 @@ function installProcessGuards() {
   });
 }
 
+const { MSG_FALHA: MSG_FALHA_DO_BANCO } = require('./respostaSemErroDoMotor'); // Etapa 379: a mesma frase do middleware
+
 /** Express helper: 503 + Retry-After on SQLITE_BUSY instead of 500/crash. */
 function respondDbError(res, err, context = 'database') {
   if (isSqliteBusy(err)) {
@@ -315,7 +317,10 @@ function respondDbError(res, err, context = 'database') {
       context,
     });
   }
-  return res.status(500).json({ error: err?.message || 'Erro interno do banco de dados' });
+  // Etapa 379 (RN-379.09, B1910): o texto do banco fica no log do servidor; a tela recebe a frase simples (era err.message cru). O
+  // middleware respostaSemErroDoMotor ja trocava o texto que reconhece como do motor; aqui nada do erro de banco sai, reconhecido ou nao.
+  console.error(`[500] ${context} — erro original: ${err && err.stack ? err.stack : err}`);
+  return res.status(500).json({ error: MSG_FALHA_DO_BANCO });
 }
 
 module.exports = {

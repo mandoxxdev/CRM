@@ -155,14 +155,14 @@ const concluir = (app, mid, corpo) => request(app).put(`/api/almoxarifado/manute
     const { app, db, close } = await createTestApp();
     const fid = await novaFerramenta(db, { status: 'BAIXADA' });
     const e = await emprestarComTermo(app, db, fid, { colaborador_nome: 'Ana' }).expect(400);
-    assert.strictEqual(e.body.error, 'Ferramenta não está disponível (status atual: BAIXADA)');
+    assert.strictEqual(e.body.error, 'Ferramenta não está disponível (situação: Baixada)');
     const m = await request(app).post(`/api/almoxarifado/ferramentas/${fid}/manutencoes`).send({ descricao: 'x' }).expect(400);
-    assert.strictEqual(m.body.error, 'Ferramenta não pode entrar em manutenção (status atual: BAIXADA)');
+    assert.strictEqual(m.body.error, 'Ferramenta não pode entrar em manutenção (situação: Baixada)');
     const o = await request(app).post(`/api/almoxarifado/ferramentas/${fid}/ocorrencias`)
       .field('tipo', 'AVARIA').field('descricao', 'x').expect(400);
-    assert.strictEqual(o.body.error, 'Ferramenta não pode registrar ocorrência (status atual: BAIXADA)');
+    assert.strictEqual(o.body.error, 'Ferramenta não pode registrar ocorrência (situação: Baixada)');
     const b = await request(app).post(`/api/almoxarifado/ferramentas/${fid}/bloquear`).send({ justificativa: 'motivo qualquer' }).expect(400);
-    assert.strictEqual(b.body.error, 'Ferramenta não pode ser bloqueada (status atual: BAIXADA)');
+    assert.strictEqual(b.body.error, 'Ferramenta não pode ser bloqueada (situação: Baixada)');
     assert.strictEqual(await statusDe(db, fid), 'BAIXADA');
     await close();
   });
@@ -184,7 +184,7 @@ const concluir = (app, mid, corpo) => request(app).put(`/api/almoxarifado/manute
     const { app, db, close } = await createTestApp();
     const fid = await novaFerramenta(db);
     const r = await request(app).post(`/api/almoxarifado/ferramentas/${fid}/reverter-baixa`).send({ justificativa: 'motivo qualquer' }).expect(400);
-    assert.strictEqual(r.body.error, 'Ferramenta não está baixada (status atual: DISPONIVEL)');
+    assert.strictEqual(r.body.error, 'Ferramenta não está baixada (situação: Disponível)');
     const r2 = await request(app).post('/api/almoxarifado/ferramentas/999999/reverter-baixa').send({ justificativa: 'motivo qualquer' }).expect(404);
     assert.strictEqual(r2.body.error, 'Ferramenta não encontrada');
     const fb = await novaFerramenta(db, { status: 'BAIXADA' });
@@ -241,7 +241,7 @@ const concluir = (app, mid, corpo) => request(app).put(`/api/almoxarifado/manute
     // fixture direta: alguem tirou a ferramenta de EM_MANUTENCAO por fora (o caminho anomalo de sempre)
     await dbRun(db, "UPDATE ferramentas_almoxarifado SET status = 'BLOQUEADA' WHERE id = ?", [fid]);
     const r = await concluir(app, mid, { condicao: 'INSERVIVEL', destino: 'BAIXA', observacoes: 'Motor queimado' }).expect(400);
-    assert.strictEqual(r.body.error, 'Estado da ferramenta mudou durante a conclusão da manutenção (status atual: BLOQUEADA)');
+    assert.strictEqual(r.body.error, 'Estado da ferramenta mudou durante a conclusão da manutenção (situação: Bloqueada)');
     assert.strictEqual(await statusDe(db, fid), 'BLOQUEADA');
     const m = await manutencao(db, mid);
     assert.ok(m.data_fim, 'a manutencao continua fechada (como antes)');

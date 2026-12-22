@@ -11,6 +11,10 @@
  * Executar: cd server && node tests/api/segundaConferencia.api.test.js
  */
 const assert = require('assert');
+// Etapa 379 (RN-379.09): a frase traz a situacao como a tela mostra; os rotulos escritos aqui, nao lidos do codigo (senao o teste confere o
+// codigo com ele mesmo).
+const ROTULO = {APROVADO: 'Aprovada', PRONTA_PARA_RETIRADA: 'Pronta para retirada', PARCIALMENTE_ATENDIDA: 'Parcialmente atendida'};
+const rotuloDoStatus = (s) => { if (!ROTULO[s]) throw new Error(`sem rotulo no teste: ${s}`); return ROTULO[s]; };
 const request = require('supertest');
 const { createTestApp } = require('../helpers/testApp');
 // Etapa 211 (RN-211.02): a familia so se grava pelo Compras; este arquivo prepara/prova familias pela rota do almoxarifado (o MESMO
@@ -174,7 +178,7 @@ const conferirDireto = (db, reqId, user) => dbRun(db, `UPDATE requisicoes_almoxa
       // eslint-disable-next-line no-await-in-loop
       const res = await conferirPelaRota(reqId, ALMOX_B);
       assert.strictEqual(res.status, 400, `${status}: ${JSON.stringify(res.body)}`);
-      assert.strictEqual(res.body.error, `Só é possível conferir uma requisição em separação (status atual: ${status})`);
+      assert.strictEqual(res.body.error, `Só é possível conferir uma requisição em separação (situação: ${rotuloDoStatus(status)})`);
       // eslint-disable-next-line no-await-in-loop
       assert.strictEqual((await linha(db, reqId)).conferido_por_id, null);
     }

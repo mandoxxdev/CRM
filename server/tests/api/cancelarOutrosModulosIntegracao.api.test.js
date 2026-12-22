@@ -356,7 +356,7 @@ const comPrazo = (p, ms, rotulo) => Promise.race([
     afirmarGancho(g, 'E');
     assert.strictEqual(cancel && cancel.status, 200, `cancelamento: ${cancel && JSON.stringify(cancel.body)}`);
     assert.strictEqual(ap.status, 400, `aprovar: ${ap.status} ${JSON.stringify(ap.body)}`);
-    assert.strictEqual(ap.body.error, 'Transição inválida: CANCELADO → APROVADO');
+    assert.strictEqual(ap.body.error, 'A requisição está "Cancelada" e não pode passar para "Aprovada". Atualize a tela.');
     assert.strictEqual(await st(R), 'CANCELADO');
     await afirmarTrilhaCancel(R, 'PENDENTE', 'requisicoes-material');
     const rs = await reservasDe(R);

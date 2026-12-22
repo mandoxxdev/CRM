@@ -56,7 +56,7 @@ async function novaFerramenta(db, extra = {}) {
     await emprestarComTermo(app, db, fid, { colaborador_nome: 'Joao' }).expect(201);
     const r = await request(app).post(`/api/almoxarifado/ferramentas/${fid}/bloquear`)
       .send({ justificativa: 'tentando bloquear emprestada' }).expect(400);
-    assert.strictEqual(r.body.error, 'Ferramenta não pode ser bloqueada (status atual: EMPRESTADA)');
+    assert.strictEqual(r.body.error, 'Ferramenta não pode ser bloqueada (situação: Emprestada)');
     await close();
   });
 
@@ -78,7 +78,7 @@ async function novaFerramenta(db, extra = {}) {
     const fid = await novaFerramenta(db);
     const r = await request(app).post(`/api/almoxarifado/ferramentas/${fid}/desbloquear`)
       .send({ justificativa: 'nada pra desbloquear' }).expect(400);
-    assert.strictEqual(r.body.error, 'Ferramenta não está bloqueada (status atual: DISPONIVEL)');
+    assert.strictEqual(r.body.error, 'Ferramenta não está bloqueada (situação: Disponível)');
     await close();
   });
 
@@ -88,7 +88,7 @@ async function novaFerramenta(db, extra = {}) {
     await emprestarComTermo(app, db, fid, { colaborador_nome: 'Joao' }).expect(201);
     const r = await request(app).post(`/api/almoxarifado/ferramentas/${fid}/manutencoes`)
       .send({ descricao: 'Revisao geral' }).expect(400);
-    assert.strictEqual(r.body.error, 'Ferramenta não pode entrar em manutenção (status atual: EMPRESTADA)');
+    assert.strictEqual(r.body.error, 'Ferramenta não pode entrar em manutenção (situação: Emprestada)');
     await close();
   });
 
@@ -112,7 +112,7 @@ async function novaFerramenta(db, extra = {}) {
 
     // emprestar durante a manutencao falha
     const eR = await emprestarComTermo(app, db, fid, { colaborador_nome: 'Joao' }).expect(400);
-    assert.strictEqual(eR.body.error, 'Ferramenta não está disponível (status atual: EM_MANUTENCAO)');
+    assert.strictEqual(eR.body.error, 'Ferramenta não está disponível (situação: Em manutenção)');
 
     // concluir preenche data_fim, ferramenta volta DISPONIVEL e passa a emprestar
     await request(app).put(`/api/almoxarifado/manutencoes/${m.body.id}/concluir`)
@@ -161,7 +161,7 @@ async function novaFerramenta(db, extra = {}) {
     const fid = await novaFerramenta(db);
     const r = await request(app).post(`/api/almoxarifado/ferramentas/${fid}/reencontrar`)
       .send({ justificativa: 'achada no deposito' }).expect(400);
-    assert.strictEqual(r.body.error, 'Ferramenta não está perdida (status atual: DISPONIVEL)');
+    assert.strictEqual(r.body.error, 'Ferramenta não está perdida (situação: Disponível)');
     await close();
   });
 
@@ -247,7 +247,7 @@ async function novaFerramenta(db, extra = {}) {
 
     const r = await request(app).put(`/api/almoxarifado/manutencoes/${m.body.id}/concluir`)
       .send({}).expect(400);
-    assert.strictEqual(r.body.error, 'Estado da ferramenta mudou durante a conclusão da manutenção (status atual: BLOQUEADA)');
+    assert.strictEqual(r.body.error, 'Estado da ferramenta mudou durante a conclusão da manutenção (situação: Bloqueada)');
 
     // a linha de manutencao FOI fechada (claim 1 e irreversivel por design) mesmo com a recusa.
     const linha = await dbGet(db, 'SELECT * FROM manutencoes_ferramenta_almoxarifado WHERE id = ?', [m.body.id]);

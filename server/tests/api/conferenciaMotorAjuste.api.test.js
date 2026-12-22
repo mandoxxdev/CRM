@@ -205,7 +205,7 @@ async function contar(app, confId, itemId, quantidade) {
     const segunda = await request(app).put(`/api/almoxarifado/conferencias/${conf.id}/concluir`)
       .send({ aplicar_ajustes: true, justificativa_ajuste: 'Tentativa de concluir de novo' });
     assert.strictEqual(segunda.status, 400, JSON.stringify(segunda.body));
-    assert.strictEqual(segunda.body.error, 'Conferência não está aberta (status atual: CONCLUIDO)');
+    assert.strictEqual(segunda.body.error, 'Conferência não está aberta (situação: Concluída)');
 
     const mov = await dbAll(db, `SELECT * FROM movimentacoes_almoxarifado WHERE tipo = 'AJUSTE_INVENTARIO' AND material_id = ?`, [mat.id]);
     assert.strictEqual(mov.length, 1, 'o replay nao pode ter gravado uma segunda movimentacao');
@@ -275,7 +275,7 @@ async function contar(app, confId, itemId, quantidade) {
 
     const res = await request(app).put(`/api/almoxarifado/conferencias/${conf.id}/concluir`).send({});
     assert.strictEqual(res.status, 400, JSON.stringify(res.body));
-    assert.strictEqual(res.body.error, 'Conferência não está aberta (status atual: CANCELADO)');
+    assert.strictEqual(res.body.error, 'Conferência não está aberta (situação: Cancelada)');
   });
 
   await close();

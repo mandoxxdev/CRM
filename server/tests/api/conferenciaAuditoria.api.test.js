@@ -338,7 +338,7 @@ async function auditorias(db, confId, acao) {
     const res = await request(app).put(`/api/almoxarifado/conferencias/${conf.id}/cancelar`)
       .send({ motivo: 'Tentando cancelar depois de concluir' });
     assert.strictEqual(res.status, 400, `esperava 400, veio ${res.status}: ${JSON.stringify(res.body)}`);
-    assert.strictEqual(res.body.error, 'Conferência não está aberta (status atual: CONCLUIDO)');
+    assert.strictEqual(res.body.error, 'Conferência não está aberta (situação: Concluída)');
 
     const depois = await dbGet(db, 'SELECT status FROM conferencias_almoxarifado WHERE id = ?', [conf.id]);
     assert.strictEqual(depois.status, 'CONCLUIDO', 'conferencia concluida nao pode ser cancelada');

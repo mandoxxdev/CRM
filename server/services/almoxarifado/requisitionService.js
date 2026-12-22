@@ -1,6 +1,7 @@
 /**
  * Requisições de material — atendimento parcial com validação de estoque
  */
+const { rotuloDoStatus } = require('../rotuloDeStatus'); // Etapa 379 (RN-379.09): a situacao como a tela mostra
 const { dbRun, dbGet, dbAll } = require('./db');
 const { registrarAuditoria } = require('./audit');
 const { disponivelSql } = require('./availabilitySql');
@@ -1490,7 +1491,7 @@ async function conferirSeparacao(db, requisicaoId, user) {
     throw err;
   }
   if (reqRow.status !== 'EM_SEPARACAO') {
-    const err = new Error(`Só é possível conferir uma requisição em separação (status atual: ${reqRow.status})`);
+    const err = new Error(`Só é possível conferir uma requisição em separação (situação: ${rotuloDoStatus(reqRow.status)})`);
     err.status = 400;
     throw err;
   }
@@ -5670,7 +5671,7 @@ async function devolverSemTrava(db, requisicaoId, dados, user) {
   const reqRow = await dbGet(db, 'SELECT * FROM requisicoes_almoxarifado WHERE id = ?', [requisicaoId]);
   if (!reqRow || Number(reqRow.ativo ?? 1) === 0) throw erroDevolucao(404, 'Requisição não encontrada');
   if (!STATUS_COM_CAIXA.includes(reqRow.status)) {
-    throw erroDevolucao(400, `Só é possível devolver à prateleira o que está separado numa requisição em andamento (status atual: ${reqRow.status})`);
+    throw erroDevolucao(400, `Só é possível devolver à prateleira o que está separado numa requisição em andamento (situação: ${rotuloDoStatus(reqRow.status)})`);
   }
   // (3) TODAS as recusas antes da primeira escrita — tudo ou nada (RN-02). B511: o que a separacao pula em silencio
   // (quantidade <= 0, nao numerica, item repetido) aqui e 400: e um gesto de TIRAR, com motivo.
