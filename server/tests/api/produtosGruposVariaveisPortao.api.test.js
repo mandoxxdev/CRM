@@ -413,7 +413,7 @@ test('[RN-150.03] clonar produto continua so do administrador: o Comercial e o O
 // ── por usuario, decide como a tela ───────────────────────────────────────────────────────
 test('[RN-150.01/02/04] por usuario: o catalogo decide como a tela do Comercial; o produto pelo codigo, como a OS (Comercial ou Fabrica); as variaveis, como o Comercial ou Configuracoes', async () => {
   const esperado = {
-    semNada: [200, 200, 200], diretaComercial: [200, 200, 200], grupoComercial: [200, 200, 200], grupoVazio: [200, 200, 200],
+    semNada: [403, 403, 403], diretaComercial: [200, 200, 200], grupoComercial: [200, 200, 200], grupoVazio: [403, 403, 403],
     superU: [200, 200, 200], roleAdmin: [200, 200, 200], soOperacional: [403, 200, 403], grupoOperacional: [403, 200, 403],
     operacionalGrupoInativo: [403, 403, 403], operacionalPermissao0: [403, 403, 403], comercialPermissao0: [403, 403, 403],
     soAlmox: [403, 403, 403], soEngProjetos: [403, 403, 403], adminComercialComAdministrativo: [403, 403, 200],

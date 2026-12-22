@@ -16,6 +16,8 @@ import FloatingBallsBackground from './FloatingBallsBackground';
 import { resetModuleSplashSession } from './ProtectedModuleRoute';
 import { bypassModuleRestrictions } from '../utils/systemPermissions';
 import { nivelAcessoUsuario, modulosDaSelecao, MODULOS_LIBERADOS_SEM_PERMISSAO_SELECAO } from '../constants/modulosMeta';
+// Etapa 379 (RN-379.01): sem permissão nenhuma não há módulo — a tela diz o que fazer.
+export const LITERAL_SEM_AREA = 'Você ainda não tem acesso a nenhuma área. Peça ao administrador do sistema para liberar.';
 
 // Etapa 109 (G7): os cartoes saem de constants/modulosMeta.js (fonte unica do cliente) — mesmos nomes,
 // descricoes, rotas, icones, cores e a ordem desta tela (MODULOS_ORDEM_SELECAO).
@@ -528,7 +530,7 @@ const TipoSelecao = ({ onClose, forceShow = false }) => {
                 <p className="tipo-selecao__empty">
                   {busca.trim()
                     ? 'Nenhum módulo encontrado para esta busca.'
-                    : 'Nenhum módulo disponível para o seu perfil.'}
+                    : LITERAL_SEM_AREA}
                 </p>
               )}
             </section>

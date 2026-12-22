@@ -15,6 +15,8 @@ import { modulosConcediveis } from '../constants/modulosMeta';
 // Etapa 109 (G7): os cartoes "Modulos de Acesso" saem de constants/modulosMeta.js (fonte unica do cliente):
 // os 12 de sempre (as 11 telas + relatorios), as descricoes de sempre; engenharia com o nome do modulo (B60).
 const todosModulos = modulosConcediveis();
+// Etapa 379 (RN-379.03): sem nenhum módulo marcado o usuário não entra em área nenhuma (a regra antiga liberava o Comercial).
+export const LITERAL_SEM_MODULO = 'Este usuário ainda não tem acesso a nenhuma área. Marque pelo menos um módulo abaixo.';
 
 const UsuarioForm = () => {
   const { id } = useParams();
@@ -533,6 +535,13 @@ const UsuarioForm = () => {
             Selecione os módulos de acesso e, separadamente, em quais o usuário será administrador do módulo
             (configurações e ações privilegiadas dentro do módulo).
           </p>
+          {/* Etapa 379 (RN-379.03): sem módulo nenhum o usuário não entra em nada — avisa, não bloqueia (o administrador pode dar depois). */}
+          {formData.role !== 'admin' && formData.is_superadmin !== 1 && modulosSelecionados.length === 0 && (
+            <p className="usuario-form__sem-acesso" role="alert" data-testid="aviso-sem-modulo"
+              style={{ marginTop: '0.75rem', padding: '0.6rem 0.8rem', borderRadius: 6, background: '#fff4e5', color: '#8a4b00', border: '1px solid #f5c27a' }}>
+              {LITERAL_SEM_MODULO}
+            </p>
+          )}
           <div className="modulos-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem', marginTop: '1rem' }}>
             {todosModulos && todosModulos.length > 0 ? todosModulos.map(modulo => {
               const isSelected = modulosSelecionados.includes(modulo.value);

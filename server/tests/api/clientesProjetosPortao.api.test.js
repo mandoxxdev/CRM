@@ -415,7 +415,7 @@ test('[RN-151.03, RN-154.01, integracao] o cliente e o projeto criados pelo Come
 // ── por usuario, decide como a tela ───────────────────────────────────────────────────────
 test('[RN-151.01/02/03, RN-154.01] por usuario: as 18 decidem como a tela do Comercial; as duas listas, como a tela de algum dos tres modulos', async () => {
   const esperado = {
-    semNada: 200, diretaComercial: 200, grupoComercial: 200, grupoVazio: 200, superU: 200, roleAdmin: 200,
+    semNada: 403, diretaComercial: 200, grupoComercial: 200, grupoVazio: 403, superU: 200, roleAdmin: 200,
     comercialGrupoInativo: 403, comercialPermissao0: 403, comercialGrupo0: 403, soAlmox: 403, soOperacional: 403, soEngProjetos: 403,
     adminComercialComAdministrativo: 403, grupoAlmox: 403,
   };

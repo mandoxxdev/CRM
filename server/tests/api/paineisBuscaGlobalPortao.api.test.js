@@ -405,7 +405,7 @@ test('[RN-153.01/02, integracao] o vendedor (so o Comercial) abre o painel (com 
 // ── por usuario, decide como a tela ───────────────────────────────────────────────────────
 test('[RN-153.01/02] por usuario: as 7 e a busca decidem como a tela do Comercial (a linha "relatorios" do cadastro de usuario nao abre)', async () => {
   const esperado = {
-    semNada: 200, diretaComercial: 200, grupoComercial: 200, grupoVazio: 200, superU: 200, roleAdmin: 200,
+    semNada: 403, diretaComercial: 200, grupoComercial: 200, grupoVazio: 403, superU: 200, roleAdmin: 200,
     comercialGrupoInativo: 403, comercialPermissao0: 403, comercialGrupo0: 403, soAlmox: 403, soOperacional: 403, soEngProjetos: 403,
     adminComercialComAdministrativo: 403, grupoAlmox: 403, soLinhaRelatorios: 403,
   };

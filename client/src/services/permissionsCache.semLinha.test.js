@@ -17,10 +17,12 @@ const ONZE = ['comercial', 'compras', 'financeiro', 'operacional', 'engenharia',
 const COMUM = { id: 7, role: 'usuario' };
 const liberados = (permissoes) => ONZE.filter((m) => hasModuleAccess(permissoes, m, COMUM));
 
-test('RN-111.08 sem nenhuma linha (lista vazia, null ou undefined): Comercial e Frota — e Admin não', () => {
-  expect(liberados([])).toEqual(['comercial', 'frota']);
-  expect(liberados(null)).toEqual(['comercial', 'frota']);
-  expect(liberados(undefined)).toEqual(['comercial', 'frota']);
+// Etapa 379 (RN-379.01): até a 378 o sem linha passava no Comercial e na Frota (B63, B949); agora não passa em nada.
+test('[RN-379.01] sem nenhuma linha (lista vazia, null ou undefined): nenhum módulo', () => {
+  expect(liberados([])).toEqual([]);
+  expect(liberados(null)).toEqual([]);
+  expect(liberados(undefined)).toEqual([]);
+  expect(liberados([{ modulo: 'frota', permissao: 1 }])).toEqual(['frota']); // a metade positiva
 });
 
 test('RN-111.08 com qualquer linha, só o que a linha concede (Comercial e Frota deixam de vir de graça)', () => {

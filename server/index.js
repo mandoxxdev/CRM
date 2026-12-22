@@ -291,6 +291,8 @@ const { diffItensParaLog, nomeDe, resumoLado, mesclarItensPreservandoCampos, idI
 const { planoReligacao, repararVariaveisManuais, planoMaterializacao } = require('./variaveisManuaisItens');
 const { presente, montarSetParcial } = require('./atualizacaoParcial');
 const { administraColaboradores } = require('./services/operacional/comum');
+// Etapa 379 (RN-379.02): a migracao unica do usuario sem permissao nenhuma.
+const { migrarQuemDependiaDoComercialSemPermissao } = require('./services/acessoSemPermissao');
 const { lerMargemDesconto, MSG_MARGEM_INVALIDA } = require('./margemDesconto');
 // Etapa 140 (C301-C303): quem libera o desconto acima de 5% e com que aprovacao ele casa.
 const aprovacaoDesconto = require('./aprovacaoDesconto');
@@ -3027,7 +3029,14 @@ function executeMigrations(callback) {
     }
   });
 
-  db.run('SELECT 1', finish);
+  // Etapa 379 (RN-379.02, B1904): uma vez so, quem dependia do "sem permissao = Comercial" ganha o Comercial explicito; a API so
+  // abre depois (o finish), para ninguem entrar sem o Comercial no meio. Falha nao trava o boot: registra e tenta no proximo.
+  migrarQuemDependiaDoComercialSemPermissao(db)
+    .then(({ aplicada, concedidos }) => {
+      if (aplicada) console.log(`✅ Acesso sem permissao: Comercial explicito para ${concedidos.length} usuario(s)`);
+    })
+    .catch((e) => console.error('❌ Migracao do acesso sem permissao nao concluida:', e.message))
+    .then(() => db.run('SELECT 1', finish));
   }); // db.serialize
 }
 

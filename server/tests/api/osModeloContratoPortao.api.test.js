@@ -348,7 +348,7 @@ test('[RN-148.04] a imagem do produto que o gerar-pdf busca por HTTP interno fic
 // ── RN-148.01/02: por usuario, decide como a tela ─────────────────────────────────────────
 test('[RN-148.01/02] por usuario: o modelo de contrato decide como a tela do Comercial; a OS, como a do Comercial ou a da Fabrica', async () => {
   const esperado = {
-    semNada: [200, 200], diretaComercial: [200, 200], grupoComercial: [200, 200], grupoVazio: [200, 200], superU: [200, 200], roleAdmin: [200, 200],
+    semNada: [403, 403], diretaComercial: [200, 200], grupoComercial: [200, 200], grupoVazio: [403, 403], superU: [200, 200], roleAdmin: [200, 200],
     soOperacional: [403, 200], grupoOperacional: [403, 200], operacionalGrupoInativo: [403, 403], operacionalPermissao0: [403, 403],
     comercialPermissao0: [403, 403], soAlmox: [403, 403], operacionalGrupo0: [403, 403], soEngProjetos: [403, 403], adminComercialComAdministrativo: [403, 403],
   };

@@ -384,7 +384,7 @@ test('[RN-149.03] clonar continua so do administrador: o Comercial e o barrado t
 // ── por usuario, decide como a tela ───────────────────────────────────────────────────────
 test('[RN-149.01/02/04] por usuario: o cadastro decide como a tela do Comercial; as 8, como o Comercial ou Configuracoes; a lista de OS, como a Fabrica', async () => {
   const esperado = {
-    semNada: [200, 200, 403], diretaComercial: [200, 200, 403], grupoComercial: [200, 200, 403], grupoVazio: [200, 200, 403],
+    semNada: [403, 403, 403], diretaComercial: [200, 200, 403], grupoComercial: [200, 200, 403], grupoVazio: [403, 403, 403],
     superU: [200, 200, 200], roleAdmin: [200, 200, 200], soOperacional: [403, 403, 200], grupoOperacional: [403, 403, 200],
     operacionalGrupoInativo: [403, 403, 403], operacionalPermissao0: [403, 403, 403], comercialPermissao0: [403, 403, 403],
     soAlmox: [403, 403, 403], soEngProjetos: [403, 403, 403], adminComercialComAdministrativo: [403, 200, 403],

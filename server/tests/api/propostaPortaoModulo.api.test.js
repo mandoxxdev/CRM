@@ -314,7 +314,7 @@ test('[RN-145.02] o GET /api/propostas/:id sem Comercial nem Operacional: 403 co
 // ── RN-145.04: por usuario, o portao decide como a tela ───────────────────────────────────
 test('[RN-145.04, Fase 2 I-3] para cada usuario, o portao decide o que a tela decide sobre as permissoes do GET /api/usuarios/:id/grupos', async () => {
   const esperado = {
-    semNada: 200, diretaComercial: 200, grupoComercial: 200, grupoVazio: 200, soGrupoInativo: 200, admin: 200, superU: 200,
+    semNada: 403, diretaComercial: 200, grupoComercial: 200, grupoVazio: 403, soGrupoInativo: 403, admin: 200, superU: 200,
     soOperacional: 403, soAlmox: 403, grupoInativoComAlmox: 403, diretaZeroComercial: 403, orfaoComercial: 403, grupoSoOperacional: 403,
     comercialPermissao0: 403, almoxOutraAcao: 403, adminDoModuloComercial: 403, roleAdmin: 200,
   };
@@ -336,7 +336,7 @@ test('[RN-146.06, C321] GET /api/comercial/ordens-servico: o portao das proposta
   const reg = FONTE.split('\n').filter((l) => /app\.\w+\(\s*["'`]\/api\/comercial\/ordens-servico["'`]/.test(l));
   assert.strictEqual(reg.length, 1, 'esperava um registro da rota');
   assert.ok(reg[0].includes("'/api/comercial/ordens-servico', authenticateToken, exigirComercialNasPropostas, "), reg[0]);
-  const esperado = { semNada: 200, diretaComercial: 200, grupoComercial: 200, grupoVazio: 200, superU: 200, roleAdmin: 200,
+  const esperado = { semNada: 403, diretaComercial: 200, grupoComercial: 200, grupoVazio: 403, superU: 200, roleAdmin: 200,
     soOperacional: 403, soAlmox: 403, grupoSoOperacional: 403, comercialPermissao0: 403 };
   const linhas = [];
   for (const k of Object.keys(esperado)) {
@@ -350,7 +350,7 @@ test('[RN-146.06, C321] GET /api/comercial/ordens-servico: o portao das proposta
 });
 
 test('[RN-145.01] a metade positiva: quem a tela deixa abrir o Comercial gera proposta e grava no preview', async () => {
-  for (const k of ['semNada', 'diretaComercial', 'grupoComercial', 'grupoVazio']) {
+  for (const k of ['diretaComercial', 'grupoComercial']) { // Etapa 379 (RN-379.01): sem linha nenhuma ja nao abre o Comercial
     const u = ctx.u[k];
     const [s, x] = await j('POST', '/propostas/gerar-automatica', u.T, { cliente_id: ctx.clienteId, produtos: [{ id: ctx.produto }] });
     assert.strictEqual(s, 200, `${k}: ${JSON.stringify(x)}`);

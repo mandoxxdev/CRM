@@ -397,6 +397,8 @@ testComFalha('SQLITE_BUSY: database is locked', '[RN-141.06] conferencia com o b
       const [s, c] = await j('POST', '/usuarios', ctx.T, { nome: k, email, senha: 'Senha!141', cargo: 'C', role: 'usuario', setor: '', ...extra });
       assert.strictEqual(s, 200, `criar ${k}: ${s} ${JSON.stringify(c)}`);
       ctx.id[k] = c.id;
+      // Etapa 379 (RN-379.01): sem permissao nenhuma o usuario ja nao entra no Comercial — ganha o modulo, como na tela.
+      await run("INSERT INTO permissoes (usuario_id, grupo_id, modulo, acao, permissao) VALUES (?, NULL, 'comercial', 'visualizar', 1)", [c.id]);
       const [ls, l] = await j('POST', '/auth/login', null, { email, senha: 'Senha!141' });
       assert.strictEqual(ls, 200, `login ${k}`);
       ctx.tok[k] = l.token;

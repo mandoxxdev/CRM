@@ -177,10 +177,12 @@ export function modulosConcediveis() {
  * quem acessa o quê — decisão do P.O. (B63 de docs/compras-novidades-por-etapa.md); o teste cruzado
  * modulosClienteServidor.api.test.js lê estas duas listas como texto e cai se alguém mexer.
  */
+// Etapa 379 (RN-379.01, B1904): as duas VAZIAS — sem permissão nenhuma, nenhum módulo (até a 378: portão ['comercial', 'frota'], seleção
+// ['comercial']). Admin do sistema e super passam antes de chegar aqui.
 // Portão de rota (`hasModuleAccess`): o usuário sem nenhuma linha de permissão entra nestes.
-export const MODULOS_LIBERADOS_SEM_PERMISSAO_PORTAO = ['comercial', 'frota'];
+export const MODULOS_LIBERADOS_SEM_PERMISSAO_PORTAO = [];
 // Seleção de módulos (`TipoSelecao`): sem linha, sem usuário ou com a busca de permissões falhando, estes ficam liberados.
-export const MODULOS_LIBERADOS_SEM_PERMISSAO_SELECAO = ['comercial'];
+export const MODULOS_LIBERADOS_SEM_PERMISSAO_SELECAO = [];
 
 // Rotas dos módulos, o prefixo mais longo primeiro ('/engenharia-projetos' antes de '/engenharia').
 const ROTAS_POR_TAMANHO = Object.keys(MODULOS_META)

@@ -111,3 +111,41 @@ test('RN-109.12 o usuário carregado vem com Compras e Relatórios marcados; sal
   const gravados = api.post.mock.calls.filter(([url]) => url === '/permissoes').map(([, body]) => body.modulo);
   expect(gravados.sort()).toEqual(['compras', 'relatorios']);
 });
+
+// ── Etapa 379 (RN-379.03): o aviso de "sem nenhum módulo" ──
+async function renderNovo() {
+  await act(async () => {
+    root.render(
+      <MemoryRouter initialEntries={['/admin/usuarios/novo']}>
+        <Routes><Route path="/admin/usuarios/novo" element={<UsuarioForm />} /></Routes>
+      </MemoryRouter>
+    );
+  });
+  await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+}
+const aviso = () => container.querySelector('[data-testid="aviso-sem-modulo"]');
+
+test('[RN-379.03] usuário novo sem módulo: o aviso aparece; marcar um módulo o tira; administrador não tem aviso', async () => {
+  await renderNovo();
+  expect(cartoes().length).toBe(12); // a metade positiva: a seção está na tela
+  expect(aviso()?.textContent).toBe('Este usuário ainda não tem acesso a nenhuma área. Marque pelo menos um módulo abaixo.');
+  const compras = cartoes().find((c) => rotulo(c) === 'Compras');
+  await act(async () => { compras.querySelector('.modulo-card-header input[type="checkbox"]').click(); });
+  expect(aviso()).toBeNull();
+  await act(async () => { compras.querySelector('.modulo-card-header input[type="checkbox"]').click(); });
+  expect(aviso()).not.toBeNull();
+  const papel = container.querySelector('select[name="role"]');
+  await act(async () => {
+    const set = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
+    set.call(papel, 'admin');
+    papel.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  expect(papel.value).toBe('admin');
+  expect(aviso()).toBeNull();
+});
+
+test('[RN-379.03] o usuário carregado com módulos não mostra o aviso', async () => {
+  await renderEditar();
+  expect(cartoes().filter((c) => c.querySelector('.modulo-card-header input[type="checkbox"]').checked).length).toBe(2);
+  expect(aviso()).toBeNull();
+});

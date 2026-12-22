@@ -363,12 +363,12 @@ test('[RN-154.02, integracao com a 145 e a 149] o vendedor recebe o lembrete e s
 // ── por usuario, decide como a tela ───────────────────────────────────────────────────────
 test('[RN-154.01/02] por usuario: as 2 listas decidem como a tela de algum dos tres modulos; os lembretes, como a tela do Comercial', async () => {
   const listas = {
-    semNada: 200, diretaComercial: 200, grupoComercial: 200, grupoVazio: 200, superU: 200, roleAdmin: 200,
+    semNada: 403, diretaComercial: 200, grupoComercial: 200, grupoVazio: 403, superU: 200, roleAdmin: 200,
     comercialGrupoInativo: 200, comercialPermissao0: 403, comercialGrupo0: 200, soAlmox: 200, soOperacional: 200, soEngProjetos: 403,
     adminComercialComAdministrativo: 403, grupoAlmox: 200, soCompras: 403, soFinanceiro: 403, soFrota: 403, soEngenharia: 403, almoxAdmin: 200,
   };
   const lembrete = {
-    semNada: 1, diretaComercial: 1, grupoComercial: 1, grupoVazio: 1, superU: 1, roleAdmin: 1, comercialGrupoInativo: 0, comercialPermissao0: 0,
+    semNada: 0, diretaComercial: 1, grupoComercial: 1, grupoVazio: 0, superU: 1, roleAdmin: 1, comercialGrupoInativo: 0, comercialPermissao0: 0,
     comercialGrupo0: 0, soAlmox: 0, soOperacional: 0, soEngProjetos: 0, adminComercialComAdministrativo: 0, grupoAlmox: 0, soCompras: 0,
     soFinanceiro: 0, soFrota: 0, soEngenharia: 0, almoxAdmin: 0,
   };

@@ -30,11 +30,12 @@ const { DEFAULT_MODULOS_TIPO } = require('../../services/modulosTipoConfigServic
 const ARQ_CLIENTE = path.join(__dirname, '..', '..', '..', 'client', 'src', 'constants', 'modulosMeta.js');
 
 /** Le `export const NOME = [ 'a', 'b' ];` do arquivo do cliente. Falha alto se nao achar. */
-function listaDoCliente(src, nome) {
+function listaDoCliente(src, nome, { podeVazia = false } = {}) {
   const m = src.match(new RegExp(`export const ${nome} = \\[([^\\]]*)\\];`));
   assert.ok(m, `lista ${nome} nao encontrada em modulosMeta.js (o teste nao pode passar vazio)`);
   const itens = (m[1].match(/'([^']+)'/g) || []).map((s) => s.slice(1, -1));
-  assert.ok(itens.length > 0, `lista ${nome} vazia em modulosMeta.js`);
+  // Etapa 379 (RN-379.01): as listas do "sem linha" sao vazias de proposito; a regex acima ja prova que a lista foi achada.
+  if (!podeVazia) assert.ok(itens.length > 0, `lista ${nome} vazia em modulosMeta.js`);
   return itens;
 }
 /** Le `export const NOME = { chave: 'Nome', ... };` do arquivo do cliente. Falha alto se nao achar. */
@@ -143,25 +144,25 @@ const menos = (a, b) => a.filter((x) => !b.includes(x));
     assert.deepStrictEqual(diferentes, []);
   });
 
-  /* ── RN-111.08 "sem nenhuma linha de permissao": tres portoes, divergencia CONGELADA (B63) ── */
-  test('RN-111.08 sem linha: portao do cliente libera comercial e frota, a selecao e o servidor so comercial — congelado (B63)', () => {
+  /* ── RN-379.01 "sem nenhuma linha de permissao": os tres portoes VAZIOS (ate a 378 divergiam — B63, B949) ── */
+  test('[RN-379.01] sem linha: portao do cliente, selecao e servidor nao liberam nada', () => {
     const { MODULOS_LIBERADOS_SEM_GRUPO } = require('../../services/modulosSistema');
-    const portao = listaDoCliente(src, 'MODULOS_LIBERADOS_SEM_PERMISSAO_PORTAO');
-    const selecao = listaDoCliente(src, 'MODULOS_LIBERADOS_SEM_PERMISSAO_SELECAO');
+    const portao = listaDoCliente(src, 'MODULOS_LIBERADOS_SEM_PERMISSAO_PORTAO', { podeVazia: true });
+    const selecao = listaDoCliente(src, 'MODULOS_LIBERADOS_SEM_PERMISSAO_SELECAO', { podeVazia: true });
     assert.ok(Array.isArray(MODULOS_LIBERADOS_SEM_GRUPO), 'MODULOS_LIBERADOS_SEM_GRUPO nao exportado por modulosSistema');
     assert.deepStrictEqual(
       {
         portao: ordenado(portao), selecao: ordenado(selecao), servidor: ordenado(MODULOS_LIBERADOS_SEM_GRUPO),
         soNoPortao: ordenado(menos(portao, MODULOS_LIBERADOS_SEM_GRUPO)),
       },
-      { portao: ['comercial', 'frota'], selecao: ['comercial'], servidor: ['comercial'], soNoPortao: ['frota'] },
-      'a regra do "sem linha" mudou num dos portoes — atualize a B63 de docs/compras-novidades-por-etapa.md e este teste'
+      { portao: [], selecao: [], servidor: [], soNoPortao: [] },
+      'a regra do "sem linha" mudou num dos portoes — atualize a RN-379.01 (plano da Etapa 379), a B63 de docs/compras-novidades-por-etapa.md e este teste'
     );
   });
 
   test('[RN-145.04] o portao das propostas usa a lista "sem linha" da TELA, igual a do cliente, e o le sem literal proprio', () => {
     const { MODULOS_LIBERADOS_SEM_LINHA_NA_TELA } = require('../../services/modulosSistema');
-    const portao = listaDoCliente(src, 'MODULOS_LIBERADOS_SEM_PERMISSAO_PORTAO');
+    const portao = listaDoCliente(src, 'MODULOS_LIBERADOS_SEM_PERMISSAO_PORTAO', { podeVazia: true });
     assert.ok(Array.isArray(MODULOS_LIBERADOS_SEM_LINHA_NA_TELA), 'MODULOS_LIBERADOS_SEM_LINHA_NA_TELA nao exportado por modulosSistema');
     assert.deepStrictEqual(ordenado(MODULOS_LIBERADOS_SEM_LINHA_NA_TELA), ordenado(portao),
       'a lista "sem linha" do portao das propostas divergiu da do portao de rota do cliente (RN-145.04)');

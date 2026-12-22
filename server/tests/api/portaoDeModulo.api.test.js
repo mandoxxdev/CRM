@@ -69,33 +69,35 @@ const all = (db, sql, p = []) => new Promise((ok, ko) => db.all(sql, p, (e, r) =
   }
   async function ultimoLog() { await Promise.all(registros); return (await all(db, 'SELECT * FROM logs_auditoria ORDER BY id DESC LIMIT 1'))[0]; }
 
-  await test('RN-111.08 sem permissao e sem grupo: so comercial (congelado — B63)', async () => {
-    assert.deepStrictEqual(await liberados(1), ['comercial']);
+  await test('[RN-379.01] sem permissao e sem grupo: nenhum modulo (ate a 378 era o Comercial — B63/B949)', async () => {
+    assert.deepStrictEqual(await liberados(1), []);
   });
   await test('RN-111.08 em grupo ativo sem a linha: nada, nem comercial ("sem grupo" nao e "sem linha")', async () => {
     assert.deepStrictEqual(await liberados(2), []);
   });
-  await test('RN-111.08 permissao direta so de compras, sem grupo: compras E comercial (o cliente nega comercial)', async () => {
-    assert.deepStrictEqual(await liberados(3), ['comercial', 'compras']);
+  await test('[RN-379.01] permissao direta so de compras, sem grupo: so compras (servidor e tela agora concordam)', async () => {
+    assert.deepStrictEqual(await liberados(3), ['compras']);
   });
   await test('RN-111.08 grupo ativo com almoxarifado: so almoxarifado', async () => {
     assert.deepStrictEqual(await liberados(4), ['almoxarifado']);
   });
-  await test('RN-111.08 so em grupo inativo: conta como sem grupo — comercial (a linha do grupo inativo nao vale)', async () => {
-    assert.deepStrictEqual(await liberados(5), ['comercial']);
+  await test('[RN-379.01] so em grupo inativo: a linha do grupo inativo nao vale — nenhum modulo', async () => {
+    assert.deepStrictEqual(await liberados(5), []);
   });
   await test('admin do sistema passa em todos', async () => {
     assert.deepStrictEqual(await liberados(6), ONZE);
   });
 
-  await test('RN-111.08 checkAnyModulePermission: sem grupo libera se a lista tem comercial; recusa as engenharias', async () => {
-    assert.strictEqual((await passa(portoes.checkAnyModulePermission(['engenharia', 'comercial']), 1)).status, 'next');
+  await test('[RN-379.01] checkAnyModulePermission: sem grupo e sem linha recusa mesmo com comercial na lista; recusa as engenharias', async () => {
+    assert.strictEqual((await passa(portoes.checkAnyModulePermission(['engenharia', 'comercial']), 1)).status, 403);
+    assert.strictEqual((await passa(portoes.checkAnyModulePermission(['engenharia', 'compras']), 3)).status, 'next');
     const r = await passa(portoes.checkAnyModulePermission(['engenharia', 'engenharia_projetos']), 1);
     assert.deepStrictEqual([r.status, r.body], [403, { error: 'Acesso negado ao módulo', modulo: ['engenharia', 'engenharia_projetos'] }]);
     assert.strictEqual((await passa(portoes.checkAnyModulePermission(['almoxarifado', 'frota']), 4)).status, 'next');
     assert.strictEqual((await passa(portoes.checkAnyModulePermission(['comercial', 'frota']), 2)).status, 403);
-    // lista vazia cai no portao de comercial
-    assert.strictEqual((await passa(portoes.checkAnyModulePermission([]), 1)).status, 'next');
+    // lista vazia cai no portao de comercial (o admin passa; sem linha, nao)
+    assert.strictEqual((await passa(portoes.checkAnyModulePermission([]), 6)).status, 'next');
+    assert.strictEqual((await passa(portoes.checkAnyModulePermission([]), 1)).status, 403);
     assert.strictEqual((await passa(portoes.checkAnyModulePermission([]), 2)).status, 403);
   });
 
@@ -121,8 +123,8 @@ const all = (db, sql, p = []) => new Promise((ok, ko) => db.all(sql, p, (e, r) =
   await test('liberar nao grava log (metade negativa com a positiva acima)', async () => {
     await Promise.all(registros);
     const antes = (await all(db, 'SELECT COUNT(*) AS n FROM logs_auditoria'))[0].n;
-    await passa(portoes.checkModulePermission('comercial'), 1);
-    await passa(portoes.checkModulePermission('almoxarifado'), 4);
+    assert.strictEqual((await passa(portoes.checkModulePermission('compras'), 3)).status, 'next');
+    assert.strictEqual((await passa(portoes.checkModulePermission('almoxarifado'), 4)).status, 'next');
     await Promise.all(registros);
     assert.strictEqual((await all(db, 'SELECT COUNT(*) AS n FROM logs_auditoria'))[0].n, antes);
     assert.ok(antes > 0, 'o cenario anterior tinha de ter gravado');

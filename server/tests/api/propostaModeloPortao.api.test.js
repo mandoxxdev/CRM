@@ -315,11 +315,11 @@ test('[RN-147.01/02] a metade positiva: quem tem o Comercial le e grava o modelo
 // ── RN-147.01: por usuario, o modelo e as listas decidem como a tela ─────────────────────
 test('[RN-147.01/02] por usuario: o modelo decide o que a tela decide (Comercial, ou Administrativo + administrador do Comercial); as listas, so o Comercial', async () => {
   const esperado = {
-    semNada: [200, 200], diretaComercial: [200, 200], grupoComercial: [200, 200], grupoVazio: [200, 200], superU: [200, 200], roleAdmin: [200, 200],
+    semNada: [403, 403], diretaComercial: [200, 200], grupoComercial: [200, 200], grupoVazio: [403, 403], superU: [200, 200], roleAdmin: [200, 200],
     soOperacional: [403, 403], soAlmox: [403, 403], comercialPermissao0: [403, 403], adminComercialSoAlmox: [403, 403],
     adminComercialComAdministrativo: [200, 403], adminComercialAdministrativoGrupo: [200, 403], administrativoSemAdmin: [403, 403],
     adminComercialAdministrativoInativo: [403, 403], adminComercialAdministrativoPermissao0: [403, 403],
-    adminAdministrativoComAdministrativo: [403, 403], adminComercialSemLinha: [200, 200],
+    adminAdministrativoComAdministrativo: [403, 403], adminComercialSemLinha: [403, 403], // Etapa 379 (RN-379.01): sem linha nenhuma, nem o administrador do Comercial entra
   };
   const linhas = [];
   for (const k of Object.keys(esperado)) {

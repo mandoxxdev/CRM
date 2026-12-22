@@ -1,9 +1,9 @@
 {
   "_sobre": "Etapa 145 (C317, RN-145.04): a mesma tabela roda contra temModuloComoATela (server/services/portaoDasPropostas.js, em server/tests/api/propostaPortaoModulo.api.test.js) e contra hasModuleAccess (client/src/services/permissionsCache.js, em client/src/services/permissionsCache.portaoComoATela.test.js). Se uma das duas reguas mudar sozinha, um dos testes cai. 'modulos' com mais de um = basta um.",
   "casos": [
-    { "nome": "sem linha nenhuma: Comercial entra (B63)", "user": { "id": 7, "role": "usuario" }, "linhas": [], "modulos": ["comercial"], "espera": true },
+    { "nome": "sem linha nenhuma: Comercial nao entra (Etapa 379, RN-379.01; ate a 378 entrava — B63)", "user": { "id": 7, "role": "usuario" }, "linhas": [], "modulos": ["comercial"], "espera": false },
     { "nome": "sem linha nenhuma: Operacional nao entra", "user": { "id": 7, "role": "usuario" }, "linhas": [], "modulos": ["operacional"], "espera": false },
-    { "nome": "sem linha nenhuma: Comercial ou Operacional entra (pelo Comercial)", "user": { "id": 7, "role": "usuario" }, "linhas": [], "modulos": ["comercial", "operacional"], "espera": true },
+    { "nome": "sem linha nenhuma: Comercial ou Operacional nao entra (RN-379.01)", "user": { "id": 7, "role": "usuario" }, "linhas": [], "modulos": ["comercial", "operacional"], "espera": false },
     { "nome": "so a linha de outro modulo: Comercial nao entra", "user": { "id": 7, "role": "usuario" }, "linhas": [{ "modulo": "almoxarifado", "permissao": 1 }], "modulos": ["comercial"], "espera": false },
     { "nome": "a linha do Comercial com permissao 0 conta como linha: nao entra", "user": { "id": 7, "role": "usuario" }, "linhas": [{ "modulo": "comercial", "permissao": 0 }], "modulos": ["comercial"], "espera": false },
     { "nome": "a linha do Comercial com permissao 1: entra", "user": { "id": 7, "role": "usuario" }, "linhas": [{ "modulo": "compras", "permissao": 1 }, { "modulo": "comercial", "permissao": 1 }], "modulos": ["comercial"], "espera": true },
@@ -19,6 +19,6 @@
     { "nome": "Etapa 148: a linha do Operacional com permissao 0 - o par Comercial ou Operacional nao entra", "user": { "id": 7, "role": "usuario" }, "linhas": [{ "modulo": "operacional", "permissao": 0 }], "modulos": ["comercial", "operacional"], "espera": false },
     { "nome": "Etapa 148: so a linha de Engenharia / Projetos - o par Comercial ou Operacional nao entra", "user": { "id": 8, "role": "usuario" }, "linhas": [{ "modulo": "engenharia_projetos", "permissao": 1 }], "modulos": ["comercial", "operacional"], "espera": false },
     { "nome": "Etapa 148: so a linha do Operacional num par com o Comercial pelo admin do modulo - admin_modulos nao abre o par", "user": { "id": 7, "role": "usuario", "admin_modulos": ["comercial", "operacional"] }, "linhas": [{ "modulo": "almoxarifado", "permissao": 1 }], "modulos": ["comercial", "operacional"], "espera": false },
-    { "nome": "frota sem linha nenhuma entra (o portao da tela)", "user": { "id": 7, "role": "usuario" }, "linhas": [], "modulos": ["frota"], "espera": true }
+    { "nome": "frota sem linha nenhuma nao entra (RN-379.01; ate a 378 a casca abria)", "user": { "id": 7, "role": "usuario" }, "linhas": [], "modulos": ["frota"], "espera": false }
   ]
 }

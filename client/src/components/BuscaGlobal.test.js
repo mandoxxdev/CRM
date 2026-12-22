@@ -239,8 +239,8 @@ describe('[RN-155.02, C364, B999] sem o Comercial a busca diz por que e nao busc
     expect(podeUsarBuscaGlobal({ id: 1 }, null)).toBeNull();
     expect(podeUsarBuscaGlobal({ id: 1 }, SO_ALMOXARIFADO)).toBe(false);
     expect(podeUsarBuscaGlobal({ id: 1 }, COM_COMERCIAL)).toBe(true);
-    // sem nenhuma linha de permissao, a moldura deixa entrar no Comercial (MODULOS_LIBERADOS_SEM_PERMISSAO_PORTAO) — a busca tambem
-    expect(podeUsarBuscaGlobal({ id: 1 }, { permissoes: [] })).toBe(true);
+    // Etapa 379 (RN-379.01): sem nenhuma linha de permissao a moldura nao deixa entrar no Comercial — a busca tambem nao (ate a 378, deixava)
+    expect(podeUsarBuscaGlobal({ id: 1 }, { permissoes: [] })).toBe(false);
     expect(podeUsarBuscaGlobal({ id: 1 }, { permissoes: [{ modulo: 'comercial', permissao: 0 }, { modulo: 'almoxarifado', permissao: 1 }] })).toBe(false);
   });
 

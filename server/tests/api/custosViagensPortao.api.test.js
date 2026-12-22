@@ -446,7 +446,7 @@ test('[RN-152.01/02, integracao] o vendedor (so o Comercial) faz a viagem inteir
 // ── por usuario, decide como a tela ───────────────────────────────────────────────────────
 test('[RN-152.01] por usuario: as 19 decidem como a tela do Comercial (a linha "custos_viagens" da aba antiga de Permissoes nao abre)', async () => {
   const esperado = {
-    semNada: 200, diretaComercial: 200, grupoComercial: 200, grupoVazio: 200, superU: 200, roleAdmin: 200,
+    semNada: 403, diretaComercial: 200, grupoComercial: 200, grupoVazio: 403, superU: 200, roleAdmin: 200,
     comercialGrupoInativo: 403, comercialPermissao0: 403, comercialGrupo0: 403, soAlmox: 403, soOperacional: 403, soEngProjetos: 403,
     adminComercialComAdministrativo: 403, grupoAlmox: 403, soLinhaCustos: 403,
   };

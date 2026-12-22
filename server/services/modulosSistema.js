@@ -48,15 +48,19 @@ const MODULOS_SISTEMA = [
  * de rota libera tambem frota a quem nao tem nenhuma linha; a selecao, so comercial — e "sem linha" nao e "sem
  * grupo": quem esta num grupo sem a linha nao ganha nem comercial aqui). Alinhar muda quem acessa o que — decisao
  * do P.O. (B63); o teste cruzado congela as tres.
+ *
+ * Etapa 379 (RN-379.01, B1904): VAZIA — sem permissao nenhuma, nenhum modulo (ate a 378: ['comercial']). Quem dependia da regra antiga
+ * ganhou o Comercial explicito na migracao unica de services/acessoSemPermissao.js.
  */
-const MODULOS_LIBERADOS_SEM_GRUPO = ['comercial'];
+const MODULOS_LIBERADOS_SEM_GRUPO = [];
 
 /**
  * Etapa 145 (C317, RN-145.04): o que o portao de rota da TELA (`hasModuleAccess`) libera ao usuario sem NENHUMA linha de permissao —
  * o espelho de `MODULOS_LIBERADOS_SEM_PERMISSAO_PORTAO` (client/src/constants/modulosMeta.js). E a regua do portao das propostas
  * (services/portaoDasPropostas.js). O teste cruzado modulosClienteServidor.api.test.js cai se as duas listas divergirem.
+ * Etapa 379 (RN-379.01): VAZIA (ate a 378: ['comercial', 'frota']).
  */
-const MODULOS_LIBERADOS_SEM_LINHA_NA_TELA = ['comercial', 'frota'];
+const MODULOS_LIBERADOS_SEM_LINHA_NA_TELA = [];
 
 /** As chaves em que o servidor grava "administrador do modulo" (antigo MODULE_ADMIN_KEYS). */
 function chavesComAdminDeModulo() {
