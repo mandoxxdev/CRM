@@ -4,9 +4,18 @@ import { toast } from 'react-toastify';
 import { Link } from 'react-router-dom';
 import { FiCheckCircle, FiXCircle, FiSearch, FiFilter, FiEye, FiShoppingCart } from 'react-icons/fi';
 import { rotuloDoPedido, urlDoPedidoNovo } from './compras/solicitacaoParaPedido';
+import * as AuthDoSistema from '../context/AuthContext';
+import { isSystemAdmin } from '../utils/systemPermissions';
 import './ComprasSolicitacoesCompra.css';
 
+// Etapa 379 (RN-379.06): quem fez a solicitação não a aprova (o administrador do sistema pode). A frase é a do servidor.
+export const PROPRIA_NAO_APROVA = 'Você fez esta solicitação e não pode aprová-la. Peça a outra pessoa do Compras.';
+// A tela também roda fora do AuthProvider (os testes a montam solta): sem provedor, ninguém é dono de nada e o servidor decide.
+const useAuthDaTela = AuthDoSistema.useAuthOpcional || AuthDoSistema.useAuth || (() => null);
+
 export default function ComprasSolicitacoesCompra() {
+  const usuario = useAuthDaTela()?.user || null;
+  const ehPropria = (r) => Boolean(usuario?.id) && !isSystemAdmin(usuario) && String(r.solicitante_usuario_id) === String(usuario.id);
   const [loading, setLoading] = useState(true);
   const [solicitacoes, setSolicitacoes] = useState([]);
   const [q, setQ] = useState('');
@@ -163,7 +172,9 @@ export default function ComprasSolicitacoesCompra() {
                           className="csc-iconbtn ok"
                           type="button"
                           onClick={() => { setSelected(r); setDecision({ open: true, acao: 'aprovar', motivo: '' }); }}
-                          title="Aprovar"
+                          disabled={ehPropria(r)}
+                          title={ehPropria(r) ? PROPRIA_NAO_APROVA : 'Aprovar'}
+                          aria-label="Aprovar"
                         >
                           <FiCheckCircle />
                         </button>

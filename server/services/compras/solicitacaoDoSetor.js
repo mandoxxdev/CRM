@@ -10,10 +10,13 @@
  */
 const { dbGet, dbAll, dbRun } = require('../almoxarifado/db');
 const { erroComMensagemUsuario: recusa } = require('../errosApi');
+const { isSystemAdmin } = require('../systemPermissions');
 const pedidoCompraService = require('./pedidoCompraService');
 
 const NAO_ENCONTRADA = 'Solicitação de compra não encontrada';
 const ROTULO = { pendente: 'pendente', aprovada: 'aprovada', rejeitada: 'rejeitada', cancelada: 'cancelada' };
+// Etapa 379 (RN-379.06, B1906): quem fez a solicitacao nao a aprova; o administrador do sistema pode. Rejeitar a propria continua.
+const PROPRIA = 'Você fez esta solicitação e não pode aprová-la. Peça a outra pessoa do Compras.';
 const naoAprovada = (s) => `A solicitação #${s.id} está ${ROTULO[s.status] || s.status}. Só a solicitação aprovada gera pedido.`;
 const jaVirouPedido = (s) => `A solicitação #${s.id} já virou o pedido ${s.pedido_numero}. Para gerar outro, cancele esse pedido antes.`;
 
@@ -76,13 +79,18 @@ async function criarPedidoDaSolicitacao(db, dados, user) {
 }
 
 /** Aprova ou rejeita. So a pendente: a decisao de quem chegou primeiro nao e trocada pela de quem estava com a tela velha. */
-async function decidir(db, idBruto, { acao, motivo }, usuarioId) {
+async function decidir(db, idBruto, { acao, motivo }, user) {
+  const usuarioId = user.id;
   const id = lerId(idBruto);
   const status = { aprovar: 'aprovada', rejeitar: 'rejeitada' }[acao];
   if (!status) throw recusa('Ação inválida');
-  const r = await dbRun(db, "UPDATE solicitacoes_compra SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pendente'", [status, id]);
+  // RN-379.06: a conferencia vai no proprio UPDATE (quem pediu nao muda entre a leitura e a gravacao, mas assim nao ha leitura a mais).
+  const outroAprova = status === 'aprovada' && !isSystemAdmin(user);
+  const r = await dbRun(db, `UPDATE solicitacoes_compra SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pendente'
+    ${outroAprova ? 'AND solicitante_usuario_id IS NOT ?' : ''}`, outroAprova ? [status, id, usuarioId] : [status, id]);
   if (!r.changes) {
     const s = await lerSolicitacao(db, id);
+    if (outroAprova && s.status === 'pendente' && Number(s.solicitante_usuario_id) === Number(usuarioId)) throw recusa(PROPRIA, 403);
     throw recusa(`A solicitação #${s.id} já está ${ROTULO[s.status] || s.status}. Atualize a tela.`, 409);
   }
   await dbRun(db, 'INSERT INTO solicitacoes_compra_decisoes (solicitacao_id, decisor_usuario_id, acao, motivo) VALUES (?, ?, ?, ?)',

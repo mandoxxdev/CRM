@@ -190,6 +190,32 @@ const ADMIN = { id: 1, nome: 'Compradora E375', role: 'admin', is_superadmin: 1,
     assert.deepStrictEqual([s.status, s.ultima_acao, s.decisor_nome], ['aprovada', 'aprovar', 'Compradora E375']);
     assert.strictEqual((await dbGet(db, 'SELECT COUNT(*) n FROM solicitacoes_compra_decisoes WHERE solicitacao_id = ?', [id])).n, 1);
   });
+  await test('[RN-379.06] quem fez a solicitacao nao a aprova (rejeitar a propria pode); outra pessoa do Compras aprova; o administrador aprova a propria', async () => {
+    const COMPRADOR = { id: 3, nome: 'Comprador E379', role: 'usuario', email: 'k379@test.com' };
+    await dbRun(db, "INSERT OR IGNORE INTO usuarios (id, nome, email, role) VALUES (3, 'Comprador E379', 'k379@test.com', 'usuario')");
+    await dbRun(db, "INSERT INTO permissoes (usuario_id, modulo, acao, permissao) VALUES (3, 'compras', 'visualizar', 1)");
+    const PROPRIA = 'Você fez esta solicitação e não pode aprová-la. Peça a outra pessoa do Compras.';
+    setUser({ ...COMPRADOR });
+    try {
+      const { id } = await ped('post', '/solicitacoes-compra', { setor: 'Compras', itens: [{ nome: 'Toner', quantidade: 1 }] }, 200);
+      await recusa('post', `/compras/solicitacoes-compra/${id}/decisao`, { acao: 'aprovar' }, 403, PROPRIA);
+      assert.strictEqual((await naLista(id)).status, 'pendente');
+      assert.strictEqual((await dbGet(db, 'SELECT COUNT(*) n FROM solicitacoes_compra_decisoes WHERE solicitacao_id = ?', [id])).n, 0);
+      const outra = (await ped('post', '/solicitacoes-compra', { setor: 'Compras', itens: [{ nome: 'Papel', quantidade: 1 }] }, 200)).id;
+      await ped('post', `/compras/solicitacoes-compra/${outra}/decisao`, { acao: 'rejeitar', motivo: 'PEDI ERRADO' }, 200);
+      assert.strictEqual((await naLista(outra)).status, 'rejeitada');
+      // a de outra pessoa o comprador aprova
+      await dbRun(db, "INSERT OR IGNORE INTO usuarios (id, nome, email, role) VALUES (4, 'Outra E379', 'o379@test.com', 'usuario')");
+      setUser({ id: 4, nome: 'Outra E379', role: 'usuario', email: 'o379@test.com' });
+      const doEngenheiro = (await ped('post', '/solicitacoes-compra', { setor: 'Engenharia', itens: [{ nome: 'Lapis', quantidade: 1 }] }, 200)).id;
+      setUser({ ...COMPRADOR });
+      await ped('post', `/compras/solicitacoes-compra/${doEngenheiro}/decisao`, { acao: 'aprovar' }, 200);
+      setUser({ ...ADMIN });
+      await ped('post', `/compras/solicitacoes-compra/${id}/decisao`, { acao: 'aprovar' }, 200);
+      const daAdmin = (await ped('post', '/solicitacoes-compra', { setor: 'Compras', itens: [{ nome: 'Fita', quantidade: 1 }] }, 200)).id;
+      await ped('post', `/compras/solicitacoes-compra/${daAdmin}/decisao`, { acao: 'aprovar' }, 200);
+    } finally { setUser({ ...ADMIN }); }
+  });
   await test('(b6) sem o modulo Compras: pede e ve as suas, mas nao ve a fila, nao decide e nao gera pedido', async () => {
     setUser({ id: 2, nome: 'Engenheiro E375', role: 'usuario', email: 'e375@test.com' });
     try {

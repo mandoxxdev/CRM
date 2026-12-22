@@ -13,9 +13,9 @@ const test = (n, f) => testes.push([n, f]);
 let S;
 const pessoa = async (k, modulo) => {
   const email = `${k}@t.com`;
-  const id = (await S.pedir('POST', '/api/usuarios', { token: S.token, body: { nome: k, email, senha: 'Senha!1', role: 'usuario' } })).body.id;
+  const id = (await S.pedir('POST', '/api/usuarios', { token: S.token, body: { nome: k, email, senha: 'Senha!12', role: 'usuario' } })).body.id;
   await S.run("INSERT INTO permissoes (usuario_id, grupo_id, modulo, acao, permissao) VALUES (?, NULL, ?, 'visualizar', 1)", [id, modulo]);
-  return (await S.entrar(email, 'Senha!1')).body.token;
+  return (await S.entrar(email, 'Senha!12')).body.token;
 };
 const proximo = (token) => S.pedir('GET', '/api/operacional/ordens-servico/proximo-numero', { token });
 const criarOs = (token, numero_os) => S.pedir('POST', '/api/operacional/ordens-servico', { token, body: { numero_os, tipo_os: 'fabricacao', data_abertura: '2026-12-21' } });
@@ -55,7 +55,12 @@ test('(c) dois compradores salvam o mesmo numero ao mesmo tempo: um fica com ele
 test('(d) banco novo: a solicitacao aprovada vira pedido e a lista de pedidos traz o recebido', async () => {
   const forn = (await S.run("INSERT INTO fornecedores (razao_social, cnpj, status) VALUES ('F375', '55666777000376', 'ativo')")).lastID;
   const mat = (await S.run("INSERT INTO materiais_almoxarifado (codigo, nome, unidade, quantidade_atual, ativo) VALUES ('M375R', 'CANETA', 'UN', 0, 1)")).lastID;
-  const { id } = (await S.pedir('POST', '/api/solicitacoes-compra', { token: compras, body: { setor: 'Engenharia', itens: [{ nome: 'Caneta', quantidade: 3 }] } })).body;
+  // Etapa 379 (RN-379.06): quem pede nao aprova — a solicitacao e de outra pessoa; a do proprio comprador e recusada
+  const setor = await pessoa('eng379', 'engenharia');
+  const propria = (await S.pedir('POST', '/api/solicitacoes-compra', { token: compras, body: { setor: 'Compras', itens: [{ nome: 'Toner', quantidade: 1 }] } })).body.id;
+  assert.deepStrictEqual(await S.pedir('POST', `/api/compras/solicitacoes-compra/${propria}/decisao`, { token: compras, body: { acao: 'aprovar' } }).then((r) => [r.status, r.body.error]),
+    [403, 'Você fez esta solicitação e não pode aprová-la. Peça a outra pessoa do Compras.']);
+  const { id } = (await S.pedir('POST', '/api/solicitacoes-compra', { token: setor, body: { setor: 'Engenharia', itens: [{ nome: 'Caneta', quantidade: 3 }] } })).body;
   assert.strictEqual((await S.pedir('POST', `/api/compras/solicitacoes-compra/${id}/decisao`, { token: compras, body: { acao: 'aprovar' } })).status, 200);
   const dados = await S.pedir('GET', `/api/compras/solicitacoes-compra/${id}/para-pedido`, { token: compras });
   assert.strictEqual(dados.body.itens[0].material.id, mat);

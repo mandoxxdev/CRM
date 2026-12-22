@@ -98,5 +98,5 @@ module.exports = (app, db, authenticateToken, checkModulePermission, assinadores
   app.get('/api/compras/solicitacoes-compra/:id/para-pedido', ...doCompras, rota((req) => solicitacaoDoSetor.dadosParaOPedido(db, req.params.id)));
 
   app.post('/api/compras/solicitacoes-compra/:id/decisao', ...doCompras,
-    rota((req) => solicitacaoDoSetor.decidir(db, req.params.id, req.body || {}, req.user.id)));
+    rota((req) => solicitacaoDoSetor.decidir(db, req.params.id, req.body || {}, req.user)));
 };
