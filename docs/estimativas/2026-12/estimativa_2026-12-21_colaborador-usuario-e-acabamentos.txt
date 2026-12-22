@@ -1,0 +1,17 @@
+*Planejamento — colaborador ligado ao usuário e acabamentos*
+_21/12/2026_
+
+*1. Ligar o colaborador ao usuário do sistema*
+O cadastro do colaborador ganha o campo "Usuário do sistema". Assim o sistema reconhece com certeza a hora extra da própria pessoa, mesmo quando o e-mail do colaborador é diferente ou está vazio.
+Tempo estimado: *1h*
+
+*2. Avisos que ainda citam códigos internos*
+Alguns avisos de formulário ainda mostram palavras como "NOTA_FISCAL". Eles passam a usar o nome que aparece na tela.
+Tempo estimado: *30min*
+
+*3. Buscas do Operacional sem depender de acento*
+As duas buscas do Operacional que filtram na própria tela passam a achar "João" digitando "joao".
+Tempo estimado: *30min*
+
+*Total estimado: 2h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
