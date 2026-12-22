@@ -62,7 +62,9 @@ async function novoMaterial(db, qtd = 100) {
   await test('status invalido em criarOuObterLote e recusado; status ausente nasce ATIVO', async () => {
     const mat = await novoMaterial(db);
     await assert.rejects(() => lotService.criarOuObterLote(db, ADMIN,
-      { material_id: mat, codigo: 'L-STATUS-INVALIDO', status: 'CANCELADO' }), /status/i);
+      { material_id: mat, codigo: 'L-STATUS-INVALIDO', status: 'CANCELADO' }),
+      // Continuacao 3 (Etapa 381, B1917): a frase diz as situacoes como a tela de Lotes (era "status de lote invalido: ... Use ATIVO, ...")
+      (e) => { assert.strictEqual(e.message, 'Situação do lote inválida. Use Ativo, Bloqueado ou Reprovado.'); return true; });
     const linhas = await dbAll(db,
       'SELECT id FROM lotes_almoxarifado WHERE material_id = ? AND codigo = ?', [mat, 'L-STATUS-INVALIDO']);
     assert.strictEqual(linhas.length, 0, 'status invalido nao deveria ter criado o lote');
@@ -109,7 +111,7 @@ async function novoMaterial(db, qtd = 100) {
     const mat = await novoMaterial(db);
     const lote = await lotService.criarOuObterLote(db, ADMIN, { material_id: mat, codigo: 'L-INVALIDO' });
     await assert.rejects(() => lotService.mudarStatusLote(db, ADMIN, lote.id, 'VENCIDO', 'tentativa'),
-      /status/i);
+      (e) => { assert.strictEqual(e.message, 'Situação do lote inválida. Use Ativo, Bloqueado ou Reprovado.'); return true; });
   });
 
   await close();

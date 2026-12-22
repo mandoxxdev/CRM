@@ -270,7 +270,8 @@ const LEDGER_CONF = 'backfill_conferencia_finalizada_em';
     const r = await request(app).patch(`/api/compras/pedidos/${p.id}/status`).send({ status: 'RECEBIDO' });
     if (r.status === 400) {
       // a rota so aceita os status em minusculas: o caso e inalcancavel por ela (medido na Fase 5, r3 P4)
-      assert.ok(/status do pedido inv/i.test(r.body.error || ''), JSON.stringify(r.body));
+      // Continuacao 3 (Etapa 381, B1917): so o texto mudou (o enum continua em minusculas); era "status do pedido inválido (use pendente, ...)"
+      assert.strictEqual(r.body.error, 'Dados inválidos — Situação: situação do pedido inválida (use Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido ou Cancelado)');
     } else {
       assert.strictEqual(r.status, 200, JSON.stringify(r.body));
     }
