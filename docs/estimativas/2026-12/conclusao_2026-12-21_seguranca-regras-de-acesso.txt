@@ -1,0 +1,12 @@
+*Concluído — regras de acesso e senhas*
+_21/12/2026_
+
+1. Usuário novo começa sem acesso a nada — estimado 45min · realizado 30min
+2. Quem aprova a hora extra — estimado 45min · realizado 30min
+3. Comprador não aprova a própria solicitação — estimado 30min · realizado 30min
+4. Senha com pelo menos 8 caracteres — estimado 30min · realizado 30min
+5. Rascunho do pedido apagado ao sair — estimado 30min · realizado 30min
+6. Mensagens de erro sem termos internos — estimado 30min · realizado 30min
+
+*Total: estimado 3h30 · realizado 3h*
+_Quem já usa o sistema continua vendo o que via. Quem tem senha de 6 ou 7 caracteres continua entrando até trocar._
