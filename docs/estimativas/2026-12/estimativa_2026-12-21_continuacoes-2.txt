@@ -1,0 +1,25 @@
+*Planejamento — continuações, 2ª parte*
+_21/12/2026_
+
+*1. Avisos dos formulários do Almoxarifado em português*
+Quando um campo vem errado, o aviso passa a dizer o nome do campo como na tela, por exemplo "Quantidade (item 1)", em vez do nome interno.
+Tempo estimado: *45min*
+
+*2. Relatório do Financeiro pelo dia do pagamento*
+O relatório passa a responder "quanto foi pago (ou recebido) em dezembro", pela data de cada pagamento, além do vencimento.
+Tempo estimado: *45min*
+
+*3. Filtros das telas do Almoxarifado sem depender de acento*
+Os campos de busca que filtram a lista na própria tela, como o seletor de material da Nova Requisição, passam a achar "Óculos" digitando "oculos".
+Tempo estimado: *30min*
+
+*4. Recebido de cada item na planilha de pedidos*
+A planilha dos pedidos de compra passa a mostrar quanto chegou de cada item, não só do pedido inteiro.
+Tempo estimado: *30min*
+
+*5. Frota: aviso de quilometragem fora do normal*
+No lançamento pelo portal, se o km digitado for muito maior que o último registrado, o sistema pede confirmação antes de gravar.
+Tempo estimado: *30min*
+
+*Total estimado: 3h*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
