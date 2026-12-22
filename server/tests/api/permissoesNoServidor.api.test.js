@@ -7,8 +7,8 @@
  *   RN-06 o salvar do UsuarioForm (PUT do cadastro -> DELETE dos modulos -> POST de cada modulo) e a aba Permissoes pelo super com
  *         papel `usuario` e pelo papel `Admin`; o alvo passa no portao do modulo que ganhou e perde o que tiraram; a aba Logs; o
  *         administrador do modulo `admin` e o comum recusados com o literal de hoje, sem mudar nada
- *   RN-08 (Fase 2 C1) o portao da OS deixa o super com papel usuario e o Admin criar; o comum sem linha de permissao cria tambem (a regua
- *         da tela, que lhe abre o Comercial; antes 500, C277 — quem so tem outro modulo: osEHoraExtraPorQuemPode)
+ *   RN-08 (Fase 2 C1) o portao da OS deixa o super com papel usuario e o Admin criar; o comum com o Comercial cria tambem (antes 500,
+ *         C277 — quem so tem outro modulo: osEHoraExtraPorQuemPode). Sem linha nenhuma, desde a Etapa 379 (B1904), 403.
  *   RN-07 (C274) apagar a mensagem pelo endereco com zero (`/conversas/0<id>/...`) avisa a sala da conversa
  *
  * Sobe com pasta de dados vazia numa porta livre (molde: chatSocketInativoNoServidor.api.test.js).
@@ -202,14 +202,22 @@ test('[RN-06] a aba Permissoes pelo super e pelo Admin: grupo, membro, permissao
   }
 });
 
-test('[RN-08] a OS (Fase 2 C1): o super com papel usuario e o Admin criam; o comum que a tela admite no Comercial tambem (C277)', async () => {
+test('[RN-08] a OS (Fase 2 C1): o super com papel usuario e o Admin criam; o comum com o Comercial tambem (C277); sem linha nenhuma, nao (B1904)', async () => {
   const corpo = (n) => ({ numero_os: `OS-133-${n}`, tipo_os: 'Manutencao', data_abertura: '2026-10-16' });
   for (const quem of ['S', 'A']) {
     const [s, x] = await j('POST', '/operacional/ordens-servico', ctx.tok[quem], corpo(quem));
     assert.strictEqual(s, 200, `${quem}: ${s} ${JSON.stringify(x)}`);
   }
+  // Etapa 379 (B1904): sem linha nenhuma, o comum nao entra mais no Comercial (antes a tela o admitia pela regra 'sem linha'); quem
+  // dependia disso ganha o Comercial gravado na subida. A C277 continua: o comum COM o Comercial cria a OS.
+  const [ns, nx] = await j('POST', '/operacional/ordens-servico', ctx.tok.C, corpo('C0'));
+  assert.deepStrictEqual([ns, nx && nx.error], [403, 'Acesso negado ao módulo'], 'sem linha nenhuma');
+  const [gs] = await j('POST', '/permissoes', ctx.T, { usuario_id: ctx.id.C, grupo_id: null, modulo: 'comercial', acao: 'visualizar', permissao: 1,
+    restricao_cliente_id: null, restricao_regiao: null });
+  assert.strictEqual(gs, 200, 'o Admin da o Comercial ao comum');
   const [cs, cx] = await j('POST', '/operacional/ordens-servico', ctx.tok.C, corpo('C'));
-  assert.strictEqual(cs, 200, `o comum: ${JSON.stringify(cx)}`);
+  assert.strictEqual(cs, 200, `o comum com o Comercial: ${JSON.stringify(cx)}`);
+  // (os testes seguintes usam o comum so como quem age, nunca como alvo: a linha do Comercial nao muda o que eles provam)
 });
 
 test('[RN-06/RN-04] a aba Logs pelo super e pelo Admin: 200; /verificar do super diz admin', async () => {

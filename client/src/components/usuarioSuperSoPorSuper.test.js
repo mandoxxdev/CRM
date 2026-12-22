@@ -35,7 +35,8 @@ const botoes = async (ator) => {
 const formulario = async (ator, id) => {
   mockAtor = ator;
   await act(async () => { root.render(<MemoryRouter initialEntries={[`/u/${id}`]}><Routes><Route path="/u/:id" element={<UsuarioForm />} /></Routes></MemoryRouter>); }); await esperar();
-  return [container.querySelector('[role=alert]')?.textContent.trim(), container.querySelector('button[type=submit]').disabled];
+  // Etapa 379 (RN-379.03): o aviso de usuario sem modulo tambem e role=alert; aqui conta so o da trava do super (o outro e conferido abaixo).
+  return [container.querySelector('[role=alert]:not([data-testid=aviso-sem-modulo])')?.textContent.trim(), container.querySelector('button[type=submit]').disabled];
 };
 const ADM = { id: 1, role: 'admin', is_superadmin: 0 }; const SUP = { id: 2, role: 'admin', is_superadmin: 1 };
 
@@ -46,4 +47,9 @@ test('a lista', async () => {
 });
 test.each([[ADM, 7, ['Só um Super Administrador pode alterar o cadastro de um Super Administrador.', true]], [ADM, 8, [undefined, false]], [SUP, 7, [undefined, false]]])('o formulário %#', async (ator, id, esperado) => {
   expect(await formulario(ator, id)).toEqual(esperado);
+});
+
+test('[RN-379.03] o comum sem modulo aberto pelo administrador: o aviso de sem acesso aparece, e o salvar continua livre', async () => {
+  expect(await formulario(ADM, 8)).toEqual([undefined, false]);
+  expect(container.querySelector('[data-testid=aviso-sem-modulo]').textContent).toBe('Este usuário ainda não tem acesso a nenhuma área. Marque pelo menos um módulo abaixo.');
 });

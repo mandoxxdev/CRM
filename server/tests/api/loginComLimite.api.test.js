@@ -102,7 +102,7 @@ test('(c) senha com mais de 200 caracteres', async () => {
   const grande = 'Aa1!'.repeat(60);
   const nova = (senha, email = 'grande@t.com') => S.pedir('POST', '/api/usuarios', { token: S.token, body: { nome: 'G', email, senha, role: 'usuario' } });
   const c = await nova(grande); assert.deepStrictEqual([c.status, c.body.error], [400, 'Senha deve ter no máximo 200 caracteres']);
-  const id = (await nova('Senha!1')).body.id;
+  const id = (await nova('Senha!12')).body.id;
   const e = await S.pedir('PUT', `/api/usuarios/${id}`, { token: S.token, body: { nome: 'G', email: 'grande@t.com', role: 'usuario', senha: grande } });
   assert.deepStrictEqual([e.status, e.body.error], [400, 'Senha deve ter no máximo 200 caracteres']);
   const k = await S.pedir('PUT', '/api/conta/senha', { token: S.token, body: { senha_atual: S.seed.senha, nova_senha: grande } });
