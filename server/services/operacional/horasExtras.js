@@ -39,7 +39,21 @@ const LEITORES = {
   observacoes: (v) => lerTexto(v, 2000, 'As observações'),
 };
 
-const COM_NOMES = `SELECT he.*, c.nome AS colaborador_nome FROM horas_extras he LEFT JOIN colaboradores c ON he.colaborador_id = c.id WHERE he.id = ?`;
+const COM_NOMES = `SELECT he.*, c.nome AS colaborador_nome, c.email AS colaborador_email FROM horas_extras he LEFT JOIN colaboradores c ON he.colaborador_id = c.id WHERE he.id = ?`;
+
+// Etapa 379 (RN-379.05, B1905): ninguem aprova a propria hora extra — nem quem a lancou, nem o colaborador dela. O colaborador nao tem ligacao
+// com usuario; a regua e o e-mail do cadastro do colaborador igual ao do usuario (sem caixa nem espaco; vazio nao casa com ninguem).
+const LANCOU = 'Você lançou esta hora extra e não pode aprová-la. Peça a outro gestor.';
+const E_SUA = 'Esta hora extra é sua e não pode ser aprovada por você. Peça a outro gestor.';
+const emailLimpo = (v) => String(v == null ? '' : v).trim().toLowerCase();
+/** 'lancou' | 'sua' | null — de quem pergunta. A linha precisa de `registrado_por` e de `colaborador_email`. */
+function deQuemE(he, user) {
+  if (!he || !user) return null;
+  if (he.registrado_por != null && Number(he.registrado_por) === Number(user.id)) return 'lancou';
+  const doColaborador = emailLimpo(he.colaborador_email);
+  if (doColaborador && doColaborador === emailLimpo(user.email)) return 'sua';
+  return null;
+}
 async function ler(db, id) {
   const he = await dbGet(db, COM_NOMES, [id]);
   if (!he) throw recusa(NAO_ENCONTRADA, 404);
@@ -51,12 +65,13 @@ function exigirPendente(he, oQue) {
   if (s !== 'pendente') throw recusa(`Esta hora extra já foi ${s === 'aprovado' ? 'aprovada' : 'rejeitada'} e não pode ser ${oQue}. Atualize a lista.`, 409);
 }
 
-async function criar(db, corpo) {
+async function criar(db, corpo, usuarioId = null) {
   const c = corpo || {};
   if (vazio(c.colaborador_id) || vazio(c.data) || vazio(c.horas_extras)) throw recusa('Colaborador, data e horas extras são obrigatórios');
   const novo = {};
   for (const [campo, lerCampo] of Object.entries(LEITORES)) novo[campo] = await lerCampo(c[campo], db); // eslint-disable-line no-await-in-loop
   novo.valor_total = total(novo.horas_extras, novo.valor_hora_extra);
+  novo.registrado_por = usuarioId; // RN-379.05: quem esta logado; o corpo do pedido nao escolhe
   const colunas = Object.keys(novo);
   const r = await dbRun(db, `INSERT INTO horas_extras (${colunas.join(', ')}) VALUES (${colunas.map(() => '?').join(', ')})`, Object.values(novo));
   return r.lastID;
@@ -85,9 +100,12 @@ async function recusarPorMudanca(db, id, oQue) {
   throw recusa(ALTERADA, 409);
 }
 
-async function aprovar(db, id, usuarioId, corpo) {
+async function aprovar(db, id, user, corpo) {
+  const usuarioId = user.id;
   const antes = await ler(db, id);
   exigirPendente(antes, 'aprovada');
+  const propria = deQuemE(antes, user);
+  if (propria) throw recusa(propria === 'lancou' ? LANCOU : E_SUA, 403);
   conferirVersao(corpo || {}, antes, ALTERADA);
   if (!await gravarSeIgual(db, 'horas_extras', antes, { status: 'aprovado', aprovado_por: usuarioId })) await recusarPorMudanca(db, id, 'aprovada');
   return antes;
@@ -106,4 +124,4 @@ async function rejeitar(db, id, usuarioId, corpo) {
   return { antes, motivo };
 }
 
-module.exports = { criar, corrigir, aprovar, rejeitar };
+module.exports = { criar, corrigir, aprovar, rejeitar, deQuemE };

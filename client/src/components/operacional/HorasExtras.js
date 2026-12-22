@@ -12,8 +12,11 @@ import { isSystemAdmin, isModuleAdmin } from '../../utils/systemPermissions';
 import RejeitarHoraExtraModal from './RejeitarHoraExtraModal';
 import './Operacional.css';
 
+// Etapa 379 (RN-379.05): o servidor recusa a propria com a frase dele; a tela trava antes e diz por que.
+export const PROPRIA_NAO_APROVA = 'Você não pode aprovar a sua própria hora extra. Peça a outro gestor.';
+
 const HorasExtras = () => {
-  // Etapa 374 (B1838): corrigir e rejeitar e do administrador do sistema ou do Operacional; quem decide e o servidor
+  // Etapa 374 (B1838): corrigir e rejeitar e do administrador do sistema ou do Operacional; desde a 379 (RN-379.04), aprovar tambem; quem decide e o servidor
   const { user } = useAuth();
   const administra = isSystemAdmin(user) || isModuleAdmin(user, 'operacional');
   const [horasExtras, setHorasExtras] = useState([]);
@@ -129,9 +132,13 @@ const HorasExtras = () => {
                     <td>
                       {he.status === 'pendente' && (
                         <>
-                          <button className="btn-icon" onClick={() => handleAprovar(he)} title="Aprovar" aria-label="Aprovar">
-                            <FiCheckCircle />
-                          </button>
+                          {/* Etapa 379 (RN-379.04/05): aprovar e de quem administra; a propria (lancada por mim ou minha) fica travada, com o porque */}
+                          {administra && (
+                            <button className="btn-icon" onClick={() => handleAprovar(he)} disabled={he.propria === 1}
+                              title={he.propria === 1 ? PROPRIA_NAO_APROVA : 'Aprovar'} aria-label="Aprovar">
+                              <FiCheckCircle />
+                            </button>
+                          )}
                           {administra && (
                             <>
                               <button className="btn-icon" onClick={() => setRejeitando(he)} title="Rejeitar" aria-label="Rejeitar">

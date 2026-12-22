@@ -122,15 +122,32 @@ describe('telas', () => {
     for (const n of ['CAIO', 'DORA']) expect(linha(n).querySelectorAll('button')).toHaveLength(0);
   });
 
-  test.each([['quem so tem o modulo', COMUM], ['o administrador de outro modulo', OUTRO]])('[RN-FB.02] %s so aprova hora extra e nao corrige presenca', async (_n, user) => {
+  test.each([['quem so tem o modulo', COMUM], ['o administrador de outro modulo', OUTRO]])('[RN-FB.02, RN-379.04] %s nao aprova hora extra (desde a 379) e nao corrige presenca', async (_n, user) => {
     mockAuth.user = user;
     await montar(<HorasExtras />);
     await ate(() => linha('ANA'));
-    expect([...linha('ANA').querySelectorAll('button')].map((b) => b.title)).toEqual(['Aprovar']);
+    expect(linha('ANA').textContent).toContain('Pendente');
+    expect(linha('ANA').querySelectorAll('button')).toHaveLength(0);
     await montar(<ControlePresenca />);
     await ate(() => linha('ANA') && texto().includes('Retorno Almoço'));
     expect(linha('ANA').querySelectorAll('button')).toHaveLength(0);
     expect(texto()).not.toContain('Ações');
+  });
+
+  test('[RN-379.05] a hora extra propria (a lista diz) tem o Aprovar travado com o porque; rejeitar e editar continuam', async () => {
+    respostas['/operacional/horas-extras'] = [{ ...HE, propria: 1 }, { ...HE, id: 12, colaborador_nome: 'EVA', propria: 0 }];
+    await montar(<HorasExtras />);
+    await ate(() => linha('ANA') && linha('EVA'));
+    const minha = botao('Você não pode aprovar a sua própria hora extra. Peça a outro gestor.', linha('ANA'));
+    expect(minha.disabled).toBe(true);
+    expect(minha.getAttribute('aria-label')).toBe('Aprovar');
+    await clicar(minha);
+    expect(api.put).not.toHaveBeenCalled();
+    expect([...linha('ANA').querySelectorAll('button')].map((b) => b.title).slice(1)).toEqual(['Rejeitar', 'Editar']);
+    const outra = botao('Aprovar', linha('EVA'));
+    expect(outra.disabled).toBe(false);
+    await clicar(outra);
+    expect(api.put).toHaveBeenCalledWith('/operacional/horas-extras/12/aprovar', { updated_at: 'v1' });
   });
 
   test('[RN-FB.03] rejeitar: sem motivo nao envia; a recusa do servidor fica na janela e a lista se atualiza; dois cliques, um envio', async () => {

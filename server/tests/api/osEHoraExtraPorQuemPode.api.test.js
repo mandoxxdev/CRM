@@ -2,7 +2,7 @@
  * Quem cria a OS e quem aprova a hora extra (pelo `index.js` de verdade):
  *   (a) criar OS: o Comercial, o Operacional ou o Compras (o "+ Nova OS" do pedido de compra), pela regua da tela (exigirQuemCriaOS); quem so tem outro modulo -> 403 e
  *       nada gravado. Antes, todo usuario que nao fosse administrador recebia 500 (C277)
- *   (b) aprovar hora extra grava sempre quem esta logado
+ *   (b) aprovar hora extra grava sempre quem esta logado (desde a Etapa 379, so quem administra o Operacional aprova)
  *
  * Executar: cd server && node tests/api/osEHoraExtraPorQuemPode.api.test.js
  */
@@ -15,13 +15,13 @@ const test = (n, f) => testes.push([n, f]);
 let S;
 const pessoa = async (k, modulo) => {
   const email = `${k}@t.com`;
-  const id = (await S.pedir('POST', '/api/usuarios', { token: S.token, body: { nome: k, email, senha: 'Senha!1', role: 'usuario' } })).body.id;
+  const id = (await S.pedir('POST', '/api/usuarios', { token: S.token, body: { nome: k, email, senha: 'Senha!12', role: 'usuario' } })).body.id;
   if (modulo) await S.run('INSERT INTO permissoes (usuario_id, grupo_id, modulo, acao, permissao) VALUES (?, NULL, ?, \'visualizar\', 1)', [id, modulo]);
-  return { id, token: (await S.entrar(email, 'Senha!1')).body.token };
+  return { id, token: (await S.entrar(email, 'Senha!12')).body.token };
 };
 
-test('(a) criar a OS: Comercial, Operacional, Compras e quem a tela admite sem linha', async () => {
-  for (const [k, modulo, status] of [['com', 'comercial', 200], ['ope', 'operacional', 200], ['sem', null, 200], ['eng', 'engenharia', 403], ['cmp', 'compras', 200], ['alm', 'almoxarifado', 403]]) {
+test('(a) criar a OS: Comercial, Operacional, Compras; sem linha nenhuma, nao (Etapa 379, RN-379.01)', async () => {
+  for (const [k, modulo, status] of [['com', 'comercial', 200], ['ope', 'operacional', 200], ['sem', null, 403], ['eng', 'engenharia', 403], ['cmp', 'compras', 200], ['alm', 'almoxarifado', 403]]) {
     const p = await pessoa(k, modulo);
     const r = await S.pedir('POST', '/api/operacional/ordens-servico', { token: p.token, body: { numero_os: `OS-Q-${k}`, tipo_os: 'fabricacao', data_abertura: '2026-12-14' } });
     assert.strictEqual(r.status, status, `${k}: ${JSON.stringify(r.body)}`);
@@ -35,6 +35,8 @@ test('(a) criar a OS: Comercial, Operacional, Compras e quem a tela admite sem l
 
 test('(b) a hora extra e aprovada em nome de quem esta logado', async () => {
   const p = await pessoa('apr', 'operacional');
+  // Etapa 379 (RN-379.04): aprovar e de quem administra o Operacional
+  await S.run('UPDATE usuarios SET admin_modulos = ? WHERE id = ?', ['["operacional"]', p.id]);
   const id = (await S.run("INSERT INTO horas_extras (colaborador_id, data, horas_extras) VALUES (1, '2026-12-14', 2)")).lastID;
   const r = await S.pedir('PUT', `/api/operacional/horas-extras/${id}/aprovar`, { token: p.token, body: { aprovado_por: 1 } });
   assert.strictEqual(r.status, 200, JSON.stringify(r.body));

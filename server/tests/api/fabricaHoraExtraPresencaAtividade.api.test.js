@@ -26,7 +26,7 @@ const OUTRO_LIDER = { id: 14, nome: 'Lider Compras', role: 'user', email: 'o@t.c
 const DATAS = 'created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP';
 // as formas do index.js
 const DDL = [
-  `CREATE TABLE IF NOT EXISTS colaboradores (id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL, setor TEXT, cargo TEXT, status TEXT DEFAULT 'ativo', disponivel INTEGER DEFAULT 1)`,
+  `CREATE TABLE IF NOT EXISTS colaboradores (id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL, setor TEXT, cargo TEXT, status TEXT DEFAULT 'ativo', disponivel INTEGER DEFAULT 1, email TEXT)`,
   'CREATE TABLE IF NOT EXISTS ordens_servico (id INTEGER PRIMARY KEY AUTOINCREMENT, numero_os TEXT, status TEXT)',
   `CREATE TABLE IF NOT EXISTS os_itens (id INTEGER PRIMARY KEY AUTOINCREMENT, os_id INTEGER, descricao TEXT, etapa_fabricacao TEXT, status_item TEXT, ${DATAS})`,
   `CREATE TABLE IF NOT EXISTS status_fabricacao (id INTEGER PRIMARY KEY AUTOINCREMENT, os_id INTEGER NOT NULL, item_id INTEGER, etapa TEXT NOT NULL, status TEXT NOT NULL,
@@ -37,7 +37,7 @@ const DDL = [
     hora_entrada_almoco TIME, hora_saida_almoco TIME, horas_trabalhadas REAL, horas_extras REAL DEFAULT 0, status TEXT DEFAULT 'presente', motivo_ausencia TEXT, observacoes TEXT, ${DATAS},
     UNIQUE(colaborador_id, data))`,
   `CREATE TABLE IF NOT EXISTS horas_extras (id INTEGER PRIMARY KEY AUTOINCREMENT, colaborador_id INTEGER NOT NULL, data DATE NOT NULL, horas_extras REAL NOT NULL, tipo_hora_extra TEXT DEFAULT 'normal',
-    motivo TEXT, aprovado_por INTEGER, status TEXT DEFAULT 'pendente', valor_hora_extra REAL, valor_total REAL, observacoes TEXT, ${DATAS}, motivo_rejeicao TEXT, rejeitado_por INTEGER)`,
+    motivo TEXT, aprovado_por INTEGER, status TEXT DEFAULT 'pendente', valor_hora_extra REAL, valor_total REAL, observacoes TEXT, ${DATAS}, motivo_rejeicao TEXT, rejeitado_por INTEGER, registrado_por INTEGER)`,
   `CREATE TABLE IF NOT EXISTS logs_auditoria (id INTEGER PRIMARY KEY AUTOINCREMENT, usuario_id INTEGER, usuario_nome TEXT, usuario_email TEXT, tipo TEXT NOT NULL,
     modulo TEXT, nome_modulo TEXT, acao TEXT, detalhes TEXT, ip_address TEXT, user_agent TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`,
   'CREATE TABLE IF NOT EXISTS usuarios (id INTEGER PRIMARY KEY, nome TEXT, email TEXT)',
@@ -73,7 +73,8 @@ const SO_ADM = 'Só o administrador do sistema ou do Operacional pode corrigir o
   // ── hora extra ──
   const he = async (extra = {}) => {
     const colaborador_id = extra.colaborador_id || await pessoa();
-    const { id } = await ok(ped('post', '/horas-extras', { colaborador_id, data: '2026-12-18', horas_extras: '2', valor_hora_extra: '30.5', motivo: 'ENTREGA', ...extra }));
+    // Etapa 379 (RN-379.05): lancada pelo Comum — quem lanca nao aprova, e o Lider (o usuario padrao) aprova a dos outros.
+    const { id } = await como(extra.por || COMUM, () => ok(ped('post', '/horas-extras', { colaborador_id, data: '2026-12-18', horas_extras: '2', valor_hora_extra: '30.5', motivo: 'ENTREGA', ...extra, por: undefined })));
     return linha('horas_extras', id);
   };
 
@@ -144,7 +145,7 @@ const SO_ADM = 'Só o administrador do sistema ou do Operacional pode corrigir o
 
     await test('[RN-FB.04] so a pendente muda: aprovada ou rejeitada recusa corrigir, aprovar e rejeitar', async () => {
       const a = await he(); const r = await he();
-      await como(COMUM, () => ok(ped('put', `/horas-extras/${a.id}/aprovar`, {})));
+      await ok(ped('put', `/horas-extras/${a.id}/aprovar`, {}));
       assert.strictEqual((await ultimoLog()).acao, 'aprovar_hora_extra');
       await ok(ped('put', `/horas-extras/${r.id}/rejeitar`, { motivo: 'X' }));
       for (const [x, foi] of [[a, 'aprovada'], [r, 'rejeitada']]) {
@@ -153,7 +154,7 @@ const SO_ADM = 'Só o administrador do sistema ou do Operacional pode corrigir o
         await recusa(ped('put', `/horas-extras/${x.id}/aprovar`, {}), 409, f('aprovada'));
         await recusa(ped('put', `/horas-extras/${x.id}/rejeitar`, { motivo: 'Y' }), 409, f('rejeitada'));
       }
-      assert.strictEqual((await linha('horas_extras', a.id)).aprovado_por, 10);
+      assert.strictEqual((await linha('horas_extras', a.id)).aprovado_por, 11);
       assert.strictEqual((await linha('horas_extras', r.id)).motivo_rejeicao, 'X');
     });
 
@@ -186,6 +187,65 @@ const SO_ADM = 'Só o administrador do sistema ou do Operacional pode corrigir o
         await recusa(ped('put', `/atividades-colaboradores/${id}`, { status: 'concluida' }), 404, 'Atividade não encontrada');
       }
       assert.strictEqual((await linha('horas_extras', x.id)).status, 'pendente');
+    });
+
+    // ── Etapa 379 (RN-379.04/05): quem aprova e ninguem aprova a propria ──
+    const SO_ADM_APROVA = 'Só o administrador do sistema ou do Operacional pode aprovar hora extra.';
+    const LANCOU = 'Você lançou esta hora extra e não pode aprová-la. Peça a outro gestor.';
+    const E_SUA = 'Esta hora extra é sua e não pode ser aprovada por você. Peça a outro gestor.';
+
+    await test('[RN-379.04] aprovar: so o administrador do sistema ou do Operacional; quem so tem o modulo e o administrador de outro modulo, 403 sem gravar', async () => {
+      const x = await he();
+      for (const u of [COMUM, OUTRO_LIDER]) await como(u, () => recusa(ped('put', `/horas-extras/${x.id}/aprovar`, {}), 403, SO_ADM_APROVA));
+      assert.deepStrictEqual(await linha('horas_extras', x.id), x, 'nada mudou');
+      await ok(ped('put', `/horas-extras/${x.id}/aprovar`, { updated_at: x.updated_at }));
+      assert.deepStrictEqual([(await linha('horas_extras', x.id)).status, (await linha('horas_extras', x.id)).aprovado_por], ['aprovado', 11]);
+      const y = await he();
+      await como(ADMIN, () => ok(ped('put', `/horas-extras/${y.id}/aprovar`, {})));
+      assert.strictEqual((await linha('horas_extras', y.id)).aprovado_por, 12);
+    });
+
+    await test('[RN-379.05] quem lancou nao aprova (nem o administrador); outro gestor aprova; rejeitar a que lancou continua permitido', async () => {
+      const x = await he({ por: LIDER });
+      assert.strictEqual(x.registrado_por, 11, 'grava quem lancou');
+      await recusa(ped('put', `/horas-extras/${x.id}/aprovar`, {}), 403, LANCOU);
+      assert.strictEqual((await linha('horas_extras', x.id)).status, 'pendente');
+      await como(ADMIN, () => ok(ped('put', `/horas-extras/${x.id}/aprovar`, {})));
+      const y = await he({ por: ADMIN });
+      await como(ADMIN, () => recusa(ped('put', `/horas-extras/${y.id}/aprovar`, {}), 403, LANCOU));
+      await ok(ped('put', `/horas-extras/${y.id}/aprovar`, {}));
+      const z = await he({ por: LIDER });
+      await ok(ped('put', `/horas-extras/${z.id}/rejeitar`, { motivo: 'LANCEI ERRADO' }));
+      assert.strictEqual((await linha('horas_extras', z.id)).status, 'rejeitado');
+      // o corpo do pedido nao troca quem lancou
+      const { id } = await como(COMUM, () => ok(ped('post', '/horas-extras', { colaborador_id: x.colaborador_id, data: '2026-12-19', horas_extras: 1, registrado_por: 11 })));
+      assert.strictEqual((await linha('horas_extras', id)).registrado_por, 10);
+    });
+
+    await test('[RN-379.05] o colaborador da hora extra (o e-mail do cadastro e o do usuario, sem caixa nem espaco) nao a aprova; outro gestor aprova', async () => {
+      const eu = await pessoa();
+      await dbRun(db, 'UPDATE colaboradores SET email = ? WHERE id = ?', ['  L@T.COM ', eu]);
+      const x = await he({ colaborador_id: eu });
+      await recusa(ped('put', `/horas-extras/${x.id}/aprovar`, {}), 403, E_SUA);
+      assert.strictEqual((await linha('horas_extras', x.id)).status, 'pendente');
+      await como(ADMIN, () => ok(ped('put', `/horas-extras/${x.id}/aprovar`, {})));
+      // e-mail vazio no cadastro nao casa com ninguem
+      const semEmail = await pessoa();
+      await dbRun(db, "UPDATE colaboradores SET email = '' WHERE id = ?", [semEmail]);
+      const y = await he({ colaborador_id: semEmail });
+      await como({ ...LIDER, email: '' }, () => ok(ped('put', `/horas-extras/${y.id}/aprovar`, {})));
+    });
+
+    await test('[RN-379.05] a lista diz, para quem pergunta, qual e propria — sem mostrar o e-mail do colaborador', async () => {
+      const eu = await pessoa();
+      await dbRun(db, 'UPDATE colaboradores SET email = ? WHERE id = ?', ['l@t.com', eu]);
+      const [minhaPorLancar, minhaPorSer, deOutro] = [await he({ por: LIDER }), await he({ colaborador_id: eu }), await he()];
+      const lista = await ok(ped('get', '/horas-extras?status=pendente'));
+      const de = (id) => lista.find((y) => y.id === id);
+      assert.deepStrictEqual([de(minhaPorLancar.id).propria, de(minhaPorSer.id).propria, de(deOutro.id).propria], [1, 1, 0]);
+      assert.ok(lista.every((y) => !('colaborador_email' in y) && !('email' in y)), 'a lista nao leva o e-mail');
+      const doComum = await como(COMUM, () => ok(ped('get', '/horas-extras?status=pendente')));
+      assert.deepStrictEqual([doComum.find((y) => y.id === minhaPorLancar.id).propria, doComum.find((y) => y.id === deOutro.id).propria], [0, 1]);
     });
 
     // ── presenca ──

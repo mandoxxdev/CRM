@@ -15,9 +15,9 @@ const ped = async (u, m, url, body) => { const r = await S.pedir(m, `/api${url}`
 const ok = async (...a) => { const [s, b] = await ped(...a); assert.ok(s === 200 || s === 201, `${s} ${JSON.stringify(b)}`); return b; };
 const pessoa = async (nome, extra = {}) => {
   const email = `${nome}@t.com`;
-  const id = (await S.pedir('POST', '/api/usuarios', { token: S.token, body: { nome, email, senha: 'Senha!1', role: 'usuario', ...extra } })).body.id;
+  const id = (await S.pedir('POST', '/api/usuarios', { token: S.token, body: { nome, email, senha: 'Senha!12', role: 'usuario', ...extra } })).body.id;
   await S.run('INSERT INTO permissoes (usuario_id, grupo_id, modulo, acao, permissao) VALUES (?, NULL, \'operacional\', \'visualizar\', 1)', [id]);
-  return { id, token: (await S.entrar(email, 'Senha!1')).body.token };
+  return { id, token: (await S.entrar(email, 'Senha!12')).body.token };
 };
 let seq = 0;
 const colaborador = async () => { seq += 1; return (await ok(lider, 'POST', '/operacional/colaboradores', { nome: `COLABORADOR ${seq}`, matricula: `M${seq}` })).id; };
@@ -34,6 +34,20 @@ test('hora extra: registrada por um, corrigida e rejeitada pelo administrador do
   const r = await daLista('/operacional/horas-extras?status=rejeitado', id);
   assert.deepStrictEqual([r.motivo_rejeicao, r.rejeitador_nome], ['SEM PEDIDO', (await S.get('SELECT nome FROM usuarios WHERE id = ?', [lider.id])).nome]);
   assert.strictEqual((await S.get("SELECT COUNT(*) n FROM logs_auditoria WHERE modulo = 'operacional' AND acao IN ('corrigir_hora_extra', 'rejeitar_hora_extra') AND usuario_id = ?", [lider.id])).n, 2);
+});
+
+test('[RN-379.04/05] hora extra pelo servidor de verdade: quem so tem o modulo nao aprova; quem lancou nao aprova a sua; o administrador do Operacional aprova a dos outros', async () => {
+  const c = await colaborador();
+  const { id } = await ok(comum, 'POST', '/operacional/horas-extras', { colaborador_id: String(c), data: '2026-12-19', horas_extras: '1' });
+  assert.deepStrictEqual(await S.get('SELECT registrado_por FROM horas_extras WHERE id = ?', [id]), { registrado_por: comum.id }, 'a coluna nasce no boot e grava quem lancou');
+  assert.deepStrictEqual(await ped(comum, 'PUT', `/operacional/horas-extras/${id}/aprovar`, {}), [403, { error: 'Só o administrador do sistema ou do Operacional pode aprovar hora extra.' }]);
+  assert.strictEqual((await daLista('/operacional/horas-extras', id)).propria, 0);
+  await ok(lider, 'PUT', `/operacional/horas-extras/${id}/aprovar`, {});
+  const doLider = (await ok(lider, 'POST', '/operacional/horas-extras', { colaborador_id: String(c), data: '2026-12-20', horas_extras: '1' })).id;
+  assert.strictEqual((await daLista('/operacional/horas-extras', doLider)).propria, 1);
+  assert.deepStrictEqual(await ped(lider, 'PUT', `/operacional/horas-extras/${doLider}/aprovar`, {}),
+    [403, { error: 'Você lançou esta hora extra e não pode aprová-la. Peça a outro gestor.' }]);
+  assert.strictEqual((await S.get('SELECT status FROM horas_extras WHERE id = ?', [doLider])).status, 'pendente');
 });
 
 test('presenca: entrada de manha, saida a tarde por quem nao administra, correcao pelo administrador', async () => {

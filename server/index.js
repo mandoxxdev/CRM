@@ -19931,6 +19931,8 @@ db.run(`CREATE TABLE IF NOT EXISTS horas_extras (
   // Etapa 374: a rejeicao guarda o motivo e quem rejeitou
   db.run(`ALTER TABLE horas_extras ADD COLUMN motivo_rejeicao TEXT`, () => {});
   db.run(`ALTER TABLE horas_extras ADD COLUMN rejeitado_por INTEGER`, () => {});
+  // Etapa 379 (RN-379.05): quem lancou (ninguem aprova a propria). Nula nas lancadas antes: so o colaborador confere nelas.
+  db.run(`ALTER TABLE horas_extras ADD COLUMN registrado_por INTEGER`, () => {});
 });
 
 // Tabela de Etapas de Fabricação (Configuração)

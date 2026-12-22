@@ -3,7 +3,8 @@
  * extras. Moravam soltas no `server/index.js` (que nenhum teste carrega sozinho); vieram na mesma posicao de registro, com o mesmo portao do
  * modulo Operacional. As regras de cada um estao em services/operacional.
  *
- * Corrigir e rejeitar hora extra e corrigir presenca: so quem administra (`administraColaboradores`). Aprovar continua com quem tem o modulo.
+ * Corrigir e rejeitar hora extra e corrigir presenca: so quem administra (`administraColaboradores`). Desde a Etapa 379
+ * (RN-379.04/05) aprovar tambem, e ninguem aprova a propria (services/operacional/horasExtras.js, `deQuemE`).
  */
 const { dbGet, dbAll, dbRun } = require('../services/almoxarifado/db');
 const { registroDoModulo, reais, dia } = require('../services/registroAlteracao');
@@ -15,6 +16,8 @@ const atividades = require('../services/operacional/atividades');
 const registrarAlteracao = registroDoModulo('operacional');
 const MSG_FALHA = 'Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema.';
 const SO_QUEM_ADMINISTRA = 'Só o administrador do sistema ou do Operacional pode corrigir ou rejeitar um registro.';
+// Etapa 379 (RN-379.04, B1905): aprovar hora extra passou a ser de quem administra, como corrigir e rejeitar.
+const SO_QUEM_APROVA = 'Só o administrador do sistema ou do Operacional pode aprovar hora extra.';
 
 /** A recusa (4xx, com `mensagemUsuario`) sai com a sua frase; o resto e falha do sistema. */
 const rota = (fn) => async (req, res) => {
@@ -82,6 +85,7 @@ async function apontar(db, req, res) {
 module.exports = function registrarPessoasDoOperacional(app, db, authenticateToken, checkModulePermission) {
   const portao = checkModulePermission('operacional');
   const soQuemAdministra = exigirQuemAdministra(SO_QUEM_ADMINISTRA);
+  const soQuemAprova = exigirQuemAdministra(SO_QUEM_APROVA);
   const idDe = (req) => idDaRota(req.params.id);
 
   app.post('/api/operacional/producao/apontar', authenticateToken, portao, rota((req, res) => apontar(db, req, res)));
@@ -132,14 +136,19 @@ module.exports = function registrarPessoasDoOperacional(app, db, authenticateTok
 
   // Horas extras
   const daHoraExtra = (he) => `Hora extra de ${valorDe('colaborador_id', he)} em ${dia(he.data)} (${horas(he.horas_extras)})`;
-  app.get('/api/operacional/horas-extras', authenticateToken, portao, rota(listar(db, `SELECT he.*, c.nome as colaborador_nome, c.setor, u.nome as aprovador_nome, r.nome as rejeitador_nome
+  // RN-379.05: cada linha diz se e `propria` de quem pergunta (a tela trava o Aprovar); o e-mail do colaborador so serve a conta e nao sai.
+  const listarHorasExtras = listar(db, `SELECT he.*, c.nome as colaborador_nome, c.setor, c.email AS colaborador_email, u.nome as aprovador_nome, r.nome as rejeitador_nome
     FROM horas_extras he
     LEFT JOIN colaboradores c ON he.colaborador_id = c.id
     LEFT JOIN usuarios u ON he.aprovado_por = u.id
     LEFT JOIN usuarios r ON he.rejeitado_por = r.id`,
-  [['colaborador_id', 'he.colaborador_id = ?'], ['status', 'he.status = ?'], ['data_inicio', 'he.data >= ?'], ['data_fim', 'he.data <= ?']], 'he.data DESC')));
+  [['colaborador_id', 'he.colaborador_id = ?'], ['status', 'he.status = ?'], ['data_inicio', 'he.data >= ?'], ['data_fim', 'he.data <= ?']], 'he.data DESC');
+  app.get('/api/operacional/horas-extras', authenticateToken, portao, rota(async (req, res) => {
+    const resposta = { json: (linhas) => res.json(linhas.map(({ colaborador_email: _email, ...he }) => ({ ...he, propria: horasExtras.deQuemE({ ...he, colaborador_email: _email }, req.user) ? 1 : 0 }))) };
+    await listarHorasExtras(req, resposta);
+  }));
   app.post('/api/operacional/horas-extras', authenticateToken, portao, rota(async (req, res) => {
-    res.json({ id: await horasExtras.criar(db, req.body), message: 'Horas extras registradas com sucesso' });
+    res.json({ id: await horasExtras.criar(db, req.body, req.user.id), message: 'Horas extras registradas com sucesso' });
   }));
   app.put('/api/operacional/horas-extras/:id', authenticateToken, portao, soQuemAdministra, rota(async (req, res) => {
     const r = await horasExtras.corrigir(db, idDe(req), req.body);
@@ -147,8 +156,8 @@ module.exports = function registrarPessoasDoOperacional(app, db, authenticateTok
     res.json({ message: 'Horas extras corrigidas com sucesso' });
   }));
   // Quem aprova e quem esta logado; o nome de outra pessoa no corpo do pedido nao vale.
-  app.put('/api/operacional/horas-extras/:id/aprovar', authenticateToken, portao, rota(async (req, res) => {
-    const he = await horasExtras.aprovar(db, idDe(req), req.user.id, req.body);
+  app.put('/api/operacional/horas-extras/:id/aprovar', authenticateToken, portao, soQuemAprova, rota(async (req, res) => {
+    const he = await horasExtras.aprovar(db, idDe(req), req.user, req.body);
     await registrarAlteracao(db, req, 'aprovar_hora_extra', `${daHoraExtra(he)} aprovada.`);
     res.json({ message: 'Horas extras aprovadas com sucesso' });
   }));
