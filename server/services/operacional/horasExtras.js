@@ -39,17 +39,20 @@ const LEITORES = {
   observacoes: (v) => lerTexto(v, 2000, 'As observações'),
 };
 
-const COM_NOMES = `SELECT he.*, c.nome AS colaborador_nome, c.email AS colaborador_email FROM horas_extras he LEFT JOIN colaboradores c ON he.colaborador_id = c.id WHERE he.id = ?`;
+const COM_NOMES = `SELECT he.*, c.nome AS colaborador_nome, c.email AS colaborador_email, c.usuario_id AS colaborador_usuario_id FROM horas_extras he LEFT JOIN colaboradores c ON he.colaborador_id = c.id WHERE he.id = ?`;
 
 // Etapa 379 (RN-379.05, B1905): ninguem aprova a propria hora extra — nem quem a lancou, nem o colaborador dela. O colaborador nao tem ligacao
 // com usuario; a regua e o e-mail do cadastro do colaborador igual ao do usuario (sem caixa nem espaco; vazio nao casa com ninguem).
+// Continuacao 3 (Etapa 381, B1916): o colaborador ligado a um usuario (`colaboradores.usuario_id`) e desse usuario, e so dele — a ligacao
+// vence o e-mail; o e-mail fica de reserva para o colaborador sem ligacao (os antigos).
 const LANCOU = 'Você lançou esta hora extra e não pode aprová-la. Peça a outro gestor.';
 const E_SUA = 'Esta hora extra é sua e não pode ser aprovada por você. Peça a outro gestor.';
 const emailLimpo = (v) => String(v == null ? '' : v).trim().toLowerCase();
-/** 'lancou' | 'sua' | null — de quem pergunta. A linha precisa de `registrado_por` e de `colaborador_email`. */
+/** 'lancou' | 'sua' | null — de quem pergunta. A linha precisa de `registrado_por`, `colaborador_usuario_id` e `colaborador_email`. */
 function deQuemE(he, user) {
   if (!he || !user) return null;
   if (he.registrado_por != null && Number(he.registrado_por) === Number(user.id)) return 'lancou';
+  if (he.colaborador_usuario_id != null) return Number(he.colaborador_usuario_id) === Number(user.id) ? 'sua' : null;
   const doColaborador = emailLimpo(he.colaborador_email);
   if (doColaborador && doColaborador === emailLimpo(user.email)) return 'sua';
   return null;

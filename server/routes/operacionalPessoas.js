@@ -136,15 +136,18 @@ module.exports = function registrarPessoasDoOperacional(app, db, authenticateTok
 
   // Horas extras
   const daHoraExtra = (he) => `Hora extra de ${valorDe('colaborador_id', he)} em ${dia(he.data)} (${horas(he.horas_extras)})`;
-  // RN-379.05: cada linha diz se e `propria` de quem pergunta (a tela trava o Aprovar); o e-mail do colaborador so serve a conta e nao sai.
-  const listarHorasExtras = listar(db, `SELECT he.*, c.nome as colaborador_nome, c.setor, c.email AS colaborador_email, u.nome as aprovador_nome, r.nome as rejeitador_nome
+  // RN-379.05: cada linha diz se e `propria` de quem pergunta (a tela trava o Aprovar); o e-mail e a ligacao do colaborador (B1916) so
+  // servem a conta e nao saem.
+  const listarHorasExtras = listar(db, `SELECT he.*, c.nome as colaborador_nome, c.setor, c.email AS colaborador_email, c.usuario_id AS colaborador_usuario_id, u.nome as aprovador_nome, r.nome as rejeitador_nome
     FROM horas_extras he
     LEFT JOIN colaboradores c ON he.colaborador_id = c.id
     LEFT JOIN usuarios u ON he.aprovado_por = u.id
     LEFT JOIN usuarios r ON he.rejeitado_por = r.id`,
   [['colaborador_id', 'he.colaborador_id = ?'], ['status', 'he.status = ?'], ['data_inicio', 'he.data >= ?'], ['data_fim', 'he.data <= ?']], 'he.data DESC');
   app.get('/api/operacional/horas-extras', authenticateToken, portao, rota(async (req, res) => {
-    const resposta = { json: (linhas) => res.json(linhas.map(({ colaborador_email: _email, ...he }) => ({ ...he, propria: horasExtras.deQuemE({ ...he, colaborador_email: _email }, req.user) ? 1 : 0 }))) };
+    const resposta = { json: (linhas) => res.json(linhas.map(({ colaborador_email: _email, colaborador_usuario_id: _ligado, ...he }) => ({
+      ...he, propria: horasExtras.deQuemE({ ...he, colaborador_email: _email, colaborador_usuario_id: _ligado }, req.user) ? 1 : 0,
+    }))) };
     await listarHorasExtras(req, resposta);
   }));
   app.post('/api/operacional/horas-extras', authenticateToken, portao, rota(async (req, res) => {

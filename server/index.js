@@ -291,6 +291,7 @@ const { diffItensParaLog, nomeDe, resumoLado, mesclarItensPreservandoCampos, idI
 const { planoReligacao, repararVariaveisManuais, planoMaterializacao } = require('./variaveisManuaisItens');
 const { presente, montarSetParcial } = require('./atualizacaoParcial');
 const { administraColaboradores } = require('./services/operacional/comum');
+const colaboradorUsuario = require('./services/operacional/colaboradorUsuario');
 // Etapa 379 (RN-379.02): a migracao unica do usuario sem permissao nenhuma.
 const { migrarQuemDependiaDoComercialSemPermissao } = require('./services/acessoSemPermissao');
 const { lerMargemDesconto, MSG_MARGEM_INVALIDA } = require('./margemDesconto');
@@ -19678,7 +19679,11 @@ db.run(`CREATE TABLE IF NOT EXISTS colaboradores (
   observacoes TEXT,
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-)`);
+)`, () => {
+  // Continuacao 3 (Etapa 381, B1916): o usuario do sistema que e este colaborador (a propria hora extra, RN-379.05). Nula nos antigos:
+  // neles o e-mail igual continua valendo. Um usuario liga a no maximo um colaborador (conferido no comando, colaboradorUsuario.js).
+  db.run(`ALTER TABLE colaboradores ADD COLUMN usuario_id INTEGER`, () => {});
+});
 
 // Tabela de Ordens de Serviço (OS)
 db.run(`CREATE TABLE IF NOT EXISTS ordens_servico (
@@ -20257,7 +20262,8 @@ require('./routes/financeiroContas')(app, db, authenticateToken, checkModulePerm
 // na resposta (nem servem de busca) e o que vier deles no corpo e ignorado: o que esta gravado fica como esta.
 const colaboradorPara = (user, linha) => {
   if (administraColaboradores(user)) return linha;
-  const { cpf, salario_base, ...resto } = linha;
+  // Continuacao 3 (B1916): a ligacao com o usuario do sistema tambem e so de quem administra
+  const { cpf, salario_base, usuario_id, ...resto } = linha;
   return resto;
 };
 // Colaboradores
@@ -20386,7 +20392,7 @@ app.get('/api/operacional/colaboradores/:id', authenticateToken, checkModulePerm
   });
 });
 
-app.post('/api/operacional/colaboradores', authenticateToken, checkModulePermission('operacional'), (req, res) => {
+app.post('/api/operacional/colaboradores', authenticateToken, checkModulePermission('operacional'), async (req, res) => {
   normalizarMaiusculas(req.body, ['nome', 'cargo', 'setor', 'observacoes']);
   const { nome, cpf, matricula, cargo, setor, telefone, email, data_admissao, salario_base, tipo_contrato, status, disponivel, observacoes } = req.body;
   
@@ -20394,22 +20400,35 @@ app.post('/api/operacional/colaboradores', authenticateToken, checkModulePermiss
     return res.status(400).json({ error: 'Nome é obrigatório' });
   }
   const grava = administraColaboradores(req.user);
+  // Continuacao 3 (B1916): o usuario do sistema, so de quem administra; a conferencia "um usuario, um colaborador" vai no comando
+  let usuarioId = null;
+  try {
+    usuarioId = grava ? ((await colaboradorUsuario.lerUsuarioDoSistema(db, req.body.usuario_id)) ?? null) : null;
+  } catch (e) {
+    if (e.mensagemUsuario) return res.status(e.status).json({ error: e.mensagemUsuario });
+    return res.status(500).json({ error: 'Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema.' });
+  }
 
-  db.run(`INSERT INTO colaboradores (nome, cpf, matricula, cargo, setor, telefone, email, data_admissao, salario_base, tipo_contrato, status, disponivel, observacoes)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [nome, (grava && cpf) || null, matricula || null, cargo || null, setor || null, telefone || null, email || null, data_admissao || null, (grava && salario_base) || null, tipo_contrato || null, status || 'ativo', disponivel !== undefined ? disponivel : 1, observacoes || null],
-    function(err) {
+  db.run(`INSERT INTO colaboradores (nome, cpf, matricula, cargo, setor, telefone, email, data_admissao, salario_base, tipo_contrato, status, disponivel, observacoes, usuario_id)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+    WHERE ? IS NULL OR NOT EXISTS (SELECT 1 FROM colaboradores WHERE usuario_id = ?)`,
+    [nome, (grava && cpf) || null, matricula || null, cargo || null, setor || null, telefone || null, email || null, data_admissao || null, (grava && salario_base) || null, tipo_contrato || null, status || 'ativo', disponivel !== undefined ? disponivel : 1, observacoes || null, usuarioId, usuarioId, usuarioId],
+    async function(err) {
       if (err) {
         if (err.message.includes('UNIQUE constraint')) {
           return res.status(400).json({ error: 'CPF ou Matrícula já cadastrado' });
         }
         return res.status(500).json({ error: err.message });
       }
+      if (this.changes === 0) {
+        const r = await colaboradorUsuario.recusaDaLigacao(db, usuarioId).catch(() => null);
+        return res.status(409).json({ error: r ? r.mensagemUsuario : 'Este usuário já está ligado a outro colaborador.' });
+      }
       res.json({ id: this.lastID, message: 'Colaborador criado com sucesso' });
     });
 });
 
-app.put('/api/operacional/colaboradores/:id', authenticateToken, checkModulePermission('operacional'), (req, res) => {
+app.put('/api/operacional/colaboradores/:id', authenticateToken, checkModulePermission('operacional'), async (req, res) => {
   const { id } = req.params;
   normalizarMaiusculas(req.body, ['nome', 'cargo', 'setor', 'observacoes']);
   const { nome, cpf, matricula, cargo, setor, telefone, email, data_admissao, salario_base, tipo_contrato, status, disponivel, observacoes } = req.body;
@@ -20418,10 +20437,21 @@ app.put('/api/operacional/colaboradores/:id', authenticateToken, checkModulePerm
   const grava = administraColaboradores(req.user);
   const gravaCpf = grava && cpf !== undefined ? 1 : 0;
   const gravaSalario = grava && salario_base !== undefined ? 1 : 0;
+  // Continuacao 3 (B1916): o usuario do sistema, so de quem administra; o UPDATE so grava se nenhum OUTRO colaborador tem o usuario
+  let usuarioId;
+  try {
+    usuarioId = grava ? await colaboradorUsuario.lerUsuarioDoSistema(db, req.body.usuario_id) : undefined;
+  } catch (e) {
+    if (e.mensagemUsuario) return res.status(e.status).json({ error: e.mensagemUsuario });
+    return res.status(500).json({ error: 'Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema.' });
+  }
+  const gravaUsuario = usuarioId !== undefined ? 1 : 0;
+  const ligacao = usuarioId === undefined ? null : usuarioId;
   
-  db.run(`UPDATE colaboradores SET nome = ?, cpf = CASE WHEN ? THEN ? ELSE cpf END, matricula = ?, cargo = ?, setor = ?, telefone = ?, email = ?, data_admissao = ?, salario_base = CASE WHEN ? THEN ? ELSE salario_base END, tipo_contrato = ?, status = ?, disponivel = ?, observacoes = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-    [nome, gravaCpf, cpf || null, matricula || null, cargo || null, setor || null, telefone || null, email || null, data_admissao || null, gravaSalario, salario_base || null, tipo_contrato || null, status || 'ativo', disponivel !== undefined ? disponivel : 1, observacoes || null, id],
-    function(err) {
+  db.run(`UPDATE colaboradores SET nome = ?, cpf = CASE WHEN ? THEN ? ELSE cpf END, matricula = ?, cargo = ?, setor = ?, telefone = ?, email = ?, data_admissao = ?, salario_base = CASE WHEN ? THEN ? ELSE salario_base END, tipo_contrato = ?, status = ?, disponivel = ?, observacoes = ?, usuario_id = CASE WHEN ? THEN ? ELSE usuario_id END, updated_at = CURRENT_TIMESTAMP
+    WHERE id = ? AND (? IS NULL OR NOT EXISTS (SELECT 1 FROM colaboradores o WHERE o.usuario_id = ? AND o.id <> colaboradores.id))`,
+    [nome, gravaCpf, cpf || null, matricula || null, cargo || null, setor || null, telefone || null, email || null, data_admissao || null, gravaSalario, salario_base || null, tipo_contrato || null, status || 'ativo', disponivel !== undefined ? disponivel : 1, observacoes || null, gravaUsuario, ligacao, id, ligacao, ligacao],
+    async function(err) {
       if (err) {
         if (err.message.includes('UNIQUE constraint')) {
           return res.status(400).json({ error: 'CPF ou Matrícula já cadastrado' });
@@ -20429,7 +20459,11 @@ app.put('/api/operacional/colaboradores/:id', authenticateToken, checkModulePerm
         return res.status(500).json({ error: err.message });
       }
       if (this.changes === 0) {
-        return res.status(404).json({ error: 'Colaborador não encontrado' });
+        // nao gravou: ou o colaborador nao existe, ou o usuario ja esta ligado a outro
+        const existe = ligacao !== null && await new Promise((ok) => db.get('SELECT id FROM colaboradores WHERE id = ?', [id], (e, r) => ok(!e && !!r)));
+        if (!existe) return res.status(404).json({ error: 'Colaborador não encontrado' });
+        const r = await colaboradorUsuario.recusaDaLigacao(db, ligacao, Number(id) || 0).catch(() => null);
+        return res.status(409).json({ error: r ? r.mensagemUsuario : 'Este usuário já está ligado a outro colaborador.' });
       }
       res.json({ message: 'Colaborador atualizado com sucesso' });
     });

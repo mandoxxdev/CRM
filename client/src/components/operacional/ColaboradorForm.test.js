@@ -72,6 +72,46 @@ describe('CPF e salario', () => {
   });
 });
 
+// Continuacao 3 (Etapa 381, B1916): o "Usuario do sistema" — so quem administra o Operacional ve, carrega a lista e manda.
+describe('Usuario do sistema', () => {
+  const rotulos = () => [...container.querySelectorAll('label')].map((l) => l.textContent.trim());
+  const seletor = () => [...container.querySelectorAll('.form-group')].find((g) => g.querySelector('label')?.textContent.trim() === 'Usuário do sistema')?.querySelector('select');
+  const salvar = async () => { await act(async () => { container.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }); return api.put.mock.calls[0][1]; };
+  const USUARIOS = [{ id: 5, nome: 'ANA LIMA', email: 'ana@t.com', ativo: 1 }, { id: 6, nome: 'BRUNO', email: 'b@t.com', ativo: 0 }, { id: 7, nome: 'CAIO', email: 'c@t.com', ativo: 1 }];
+  beforeEach(() => { api.put.mockReset(); api.put.mockResolvedValue({}); api.get.mockReset(); api.get.mockResolvedValue({ data: USUARIOS }); });
+  afterEach(() => { mockUser = { id: 1, role: 'usuario' }; });
+
+  test.each([[{ role: 'usuario' }], [{ role: 'usuario', admin_modulos: ['compras'] }]])('%j nao ve, nao carrega a lista e nao manda', async (u) => {
+    mockUser = { id: 1, ...u };
+    await act(async () => { root.render(<ColaboradorForm onClose={() => {}} colaborador={{ id: 7, nome: 'Ana', usuario_id: 5 }} />); });
+    expect(rotulos()).not.toContain('Usuário do sistema');
+    expect(api.get).not.toHaveBeenCalledWith('/usuarios');
+    expect(await salvar()).not.toHaveProperty('usuario_id');
+  });
+
+  test('quem administra o Operacional ve os ativos (e o ligado, mesmo inativo), escolhe e manda; "Nenhum" desliga', async () => {
+    mockUser = { id: 1, role: 'usuario', admin_modulos: ['operacional'] };
+    await act(async () => { root.render(<ColaboradorForm onClose={() => {}} colaborador={{ id: 9, nome: 'Bruno', usuario_id: 6 }} />); });
+    expect(api.get).toHaveBeenCalledWith('/usuarios');
+    const s = seletor();
+    expect([...s.options].map((o) => o.textContent)).toEqual(['Nenhum', 'ANA LIMA (ana@t.com)', 'BRUNO (b@t.com) — inativo', 'CAIO (c@t.com)']);
+    expect(s.value).toBe('6');
+    act(() => { s.value = '7'; s.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect((await salvar()).usuario_id).toBe('7');
+    api.put.mockClear();
+    act(() => { s.value = ''; s.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect((await salvar()).usuario_id).toBe('');
+  });
+
+  test('a lista que nao carrega deixa o campo so com "Nenhum" e o ligado', async () => {
+    mockUser = { id: 1, role: 'admin' };
+    api.get.mockRejectedValue(new Error('x'));
+    await act(async () => { root.render(<ColaboradorForm onClose={() => {}} colaborador={{ id: 9, nome: 'Bruno', usuario_id: 6 }} />); });
+    expect([...seletor().options].map((o) => o.value)).toEqual(['', '6']);
+    expect(seletor().value).toBe('6');
+  });
+});
+
 /** Localiza o input pelo rotulo visivel, e nao por posicao no formulario. */
 function campoTelefone() {
   const grupo = [...container.querySelectorAll('.form-group')].find(

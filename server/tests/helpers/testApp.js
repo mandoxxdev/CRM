@@ -234,8 +234,9 @@ async function createTestApp(options = {}) {
     disponivel INTEGER DEFAULT 1,
     observacoes TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-  )`);
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    usuario_id INTEGER
+  )`); // usuario_id: Continuacao 3 (Etapa 381, B1916), o ALTER do callback do CREATE no index.js
 
   // Diretório temporário para uploads (multer do módulo exige um PERSISTENT_DATA_DIR)
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'almox-test-'));

@@ -26,7 +26,7 @@ const OUTRO_LIDER = { id: 14, nome: 'Lider Compras', role: 'user', email: 'o@t.c
 const DATAS = 'created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP';
 // as formas do index.js
 const DDL = [
-  `CREATE TABLE IF NOT EXISTS colaboradores (id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL, setor TEXT, cargo TEXT, status TEXT DEFAULT 'ativo', disponivel INTEGER DEFAULT 1, email TEXT)`,
+  `CREATE TABLE IF NOT EXISTS colaboradores (id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL, setor TEXT, cargo TEXT, status TEXT DEFAULT 'ativo', disponivel INTEGER DEFAULT 1, email TEXT, usuario_id INTEGER)`,
   'CREATE TABLE IF NOT EXISTS ordens_servico (id INTEGER PRIMARY KEY AUTOINCREMENT, numero_os TEXT, status TEXT)',
   `CREATE TABLE IF NOT EXISTS os_itens (id INTEGER PRIMARY KEY AUTOINCREMENT, os_id INTEGER, descricao TEXT, etapa_fabricacao TEXT, status_item TEXT, ${DATAS})`,
   `CREATE TABLE IF NOT EXISTS status_fabricacao (id INTEGER PRIMARY KEY AUTOINCREMENT, os_id INTEGER NOT NULL, item_id INTEGER, etapa TEXT NOT NULL, status TEXT NOT NULL,
@@ -246,6 +246,20 @@ const SO_ADM = 'Só o administrador do sistema ou do Operacional pode corrigir o
       assert.ok(lista.every((y) => !('colaborador_email' in y) && !('email' in y)), 'a lista nao leva o e-mail');
       const doComum = await como(COMUM, () => ok(ped('get', '/horas-extras?status=pendente')));
       assert.deepStrictEqual([doComum.find((y) => y.id === minhaPorLancar.id).propria, doComum.find((y) => y.id === deOutro.id).propria], [0, 1]);
+    });
+
+    await test('[B1916] o colaborador ligado ao usuario: a ligacao vence o e-mail (minha com outro e-mail; de outro com o meu e-mail, nao)', async () => {
+      const [meu, deOutro] = [await pessoa(), await pessoa()];
+      await dbRun(db, 'UPDATE colaboradores SET email = ?, usuario_id = 11 WHERE id = ?', ['nada@t.com', meu]);
+      await dbRun(db, 'UPDATE colaboradores SET email = ?, usuario_id = 12 WHERE id = ?', ['l@t.com', deOutro]);
+      const [x, y] = [await he({ colaborador_id: meu }), await he({ colaborador_id: deOutro })];
+      const lista = await ok(ped('get', '/horas-extras?status=pendente'));
+      assert.deepStrictEqual([lista.find((h) => h.id === x.id).propria, lista.find((h) => h.id === y.id).propria], [1, 0]);
+      assert.ok(lista.every((h) => !('colaborador_usuario_id' in h)), 'a lista nao leva a ligacao');
+      await recusa(ped('put', `/horas-extras/${x.id}/aprovar`, {}), 403, E_SUA);
+      await ok(ped('put', `/horas-extras/${y.id}/aprovar`, {}));
+      const z = await he({ colaborador_id: deOutro });
+      await como(ADMIN, () => recusa(ped('put', `/horas-extras/${z.id}/aprovar`, {}), 403, E_SUA));
     });
 
     // ── presenca ──

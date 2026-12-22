@@ -24,9 +24,29 @@ const ColaboradorForm = ({ colaborador, onClose }) => {
     tipo_contrato: 'clt',
     status: 'ativo',
     disponivel: 1,
-    observacoes: ''
+    observacoes: '',
+    usuario_id: ''
   });
   const [loading, setLoading] = useState(false);
+  // Continuacao 3 (Etapa 381, B1916): o usuário do sistema que é este colaborador (a própria hora extra). A lista de usuários é dado
+  // pessoal: só quem administra o Operacional a carrega; quem decide quem grava é o servidor.
+  const [usuarios, setUsuarios] = useState([]);
+  useEffect(() => {
+    if (!veDadosPessoais) return undefined;
+    let vivo = true;
+    (async () => {
+      try {
+        const r = await api.get('/usuarios');
+        if (vivo) setUsuarios(Array.isArray(r?.data) ? r.data : []);
+      } catch (_) {
+        if (vivo) setUsuarios([]);
+      }
+    })();
+    return () => { vivo = false; };
+  }, [veDadosPessoais]);
+  const ligadoId = formData.usuario_id === '' ? '' : String(formData.usuario_id);
+  const opcoesDeUsuario = usuarios.filter((u) => Number(u.ativo) !== 0 || String(u.id) === ligadoId);
+  const ligadoForaDaLista = ligadoId !== '' && !opcoesDeUsuario.some((u) => String(u.id) === ligadoId);
 
   useEffect(() => {
     if (colaborador) {
@@ -44,7 +64,8 @@ const ColaboradorForm = ({ colaborador, onClose }) => {
         tipo_contrato: colaborador.tipo_contrato || 'clt',
         status: colaborador.status || 'ativo',
         disponivel: colaborador.disponivel !== undefined ? colaborador.disponivel : 1,
-        observacoes: colaborador.observacoes || ''
+        observacoes: colaborador.observacoes || '',
+        usuario_id: colaborador.usuario_id != null ? String(colaborador.usuario_id) : ''
       });
     }
   }, [colaborador]);
@@ -53,7 +74,7 @@ const ColaboradorForm = ({ colaborador, onClose }) => {
     e.preventDefault();
     setLoading(true);
 
-    const { cpf, salario_base, ...comuns } = formData;
+    const { cpf, salario_base, usuario_id, ...comuns } = formData;
     const corpo = veDadosPessoais ? formData : comuns;
     try {
       if (colaborador) {
@@ -132,6 +153,16 @@ const ColaboradorForm = ({ colaborador, onClose }) => {
               <option value="inativo">Inativo</option>
             </select>
           </div>
+          {veDadosPessoais && <div className="form-group">
+            <label>Usuário do sistema</label>
+            <select value={ligadoId} onChange={(e) => setFormData({ ...formData, usuario_id: e.target.value })}>
+              <option value="">Nenhum</option>
+              {opcoesDeUsuario.map((u) => (
+                <option key={u.id} value={String(u.id)}>{u.nome}{u.email ? ` (${u.email})` : ''}{Number(u.ativo) === 0 ? ' — inativo' : ''}</option>
+              ))}
+              {ligadoForaDaLista && <option value={ligadoId}>Usuário nº {ligadoId}</option>}
+            </select>
+          </div>}
           <div className="form-group">
             <label>Disponível</label>
             <select value={formData.disponivel} onChange={(e) => setFormData({ ...formData, disponivel: parseInt(e.target.value) })}>
