@@ -23,6 +23,8 @@ const L_SENHA = 'Senha inválida: envie a senha como texto';
 const L_ATIVO = 'Ativo inválido: envie 1 (ativo) ou 0 (inativo)';
 const L_ULTIMO_PUT = 'Não é possível remover ou desativar o último Super Administrador ativo do sistema';
 const L_ACESSO_NEGADO = 'Acesso negado — apenas administradores do sistema';
+// Seguranca 2 (c2f432be): quem perdeu a corrida ja nao e super e o alvo ainda e - recusa valida, vista na suite inteira em 21/12/2026
+const L_SO_SUPER = 'Só um Super Administrador pode alterar o cadastro de um Super Administrador';
 const L_ULTIMO_PATCH = 'Não é possível desativar o último Super Administrador ativo do sistema';
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -203,7 +205,7 @@ test('[RN-10] PUT: dois supers se rebaixando ao mesmo tempo — em toda rodada u
     // (200 sem rebaixar ninguem — Fase 2 M1). O que nao pode: os dois rebaixarem (zero super ativo — o defeito de antes, 10/10).
     assert.strictEqual(ativos.length, 1, `rodada ${i}: ${JSON.stringify(r)} — supers ativos ${JSON.stringify(ativos)}`);
     for (const [st, x] of r) {
-      assert.ok(st === 200 || (st === 403 && [L_ULTIMO_PUT, L_ACESSO_NEGADO].includes(x && x.error)), `rodada ${i}: ${JSON.stringify(r)}`);
+      assert.ok(st === 200 || (st === 403 && [L_ULTIMO_PUT, L_ACESSO_NEGADO, L_SO_SUPER].includes(x && x.error)), `rodada ${i}: ${JSON.stringify(r)}`);
     }
     contagem[r.map((x) => x[0]).sort().join('/')] = (contagem[r.map((x) => x[0]).sort().join('/')] || 0) + 1;
     ator = ativos[0] === ator.id ? ator : novo;
