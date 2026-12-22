@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório da semana — Semana de 20/12 a 26/12/2026</title>
+<style>
+  :root { --tinta:#1f2a37; --suave:#5b6675; --linha:#e3e7ec; --fundo:#ffffff; --cartao:#f6f8fa; --tela:#2f80ed; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fundo); color:var(--tinta); font:16px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:21px; margin:40px 0 12px; border-bottom:2px solid var(--linha); padding-bottom:6px; }
+  h3 { font-size:17px; margin:24px 0 6px; }
+  .sub { color:var(--suave); margin:0 0 24px; }
+  .resumo { background:var(--cartao); border-left:4px solid var(--tela); padding:16px 20px; border-radius:6px; font-size:17px; }
+  .item { border:1px solid var(--linha); border-radius:8px; padding:16px 20px; margin:16px 0; }
+  .item p { margin:6px 0; } .rotulo { font-weight:600; color:var(--suave); }
+  table { border-collapse:collapse; width:100%; font-size:15px; } td, th { border-bottom:1px solid var(--linha); padding:8px; text-align:left; }
+  td:last-child, th:last-child { white-space:nowrap; }
+  figure { margin:12px 0; } figure img { width:100%; border:1px solid var(--linha); border-radius:6px; }
+  figure.estreita img { width:auto; max-width:100%; }
+  figcaption { color:var(--suave); font-size:14px; }
+  @media print { body { font-size:13.5px; line-height:1.45; } .resumo { font-size:14.5px; } main { padding:0; } h2, h3 { break-after:avoid; } h2 { margin-top:24px; } h3 { margin-top:4px; } tr { break-inside:avoid; } .item { break-inside:avoid; padding:10px 16px; margin:12px 0; } figure { break-inside:avoid; margin:8px 0; } figure img { width:auto; max-width:100%; max-height:62mm; } figure.estreita img { max-height:78mm; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>O que foi feito no sistema nesta semana</h1>
+  <p class="sub">Semana de 20/12 a 26/12/2026 · CRM GMP Industriais</p>
+
+  <p class="resumo">O Financeiro passou a funcionar pela tela: as contas são criadas, corrigidas e pagas, também em parte, com juros
+  e desconto, e há um relatório do que foi pago em cada dia. A Fábrica, o Compras, a Frota e o Almoxarifado ganharam filtros,
+  alertas e correções que faltavam, e as buscas passaram a achar a palavra mesmo sem o acento. Foram 27h de trabalho na semana,
+  divididas entre o Financeiro, a Fábrica, o Compras, a Frota, o Almoxarifado e as regras de acesso.</p>
+
+  <h2>O que você já pode ver na tela</h2>
+
+  <div class="item">
+    <h3>Financeiro: contas criadas e pagas pela tela, também em parte</h3>
+    <p><span class="rotulo">Onde:</span> Financeiro → <b>Contas a Pagar</b>, <b>Contas a Receber</b> e <b>Relatórios</b></p>
+    <p><span class="rotulo">Antes:</span> as contas só nasciam das notas, e não havia como criar, corrigir ou dar baixa pela tela. A
+    conta era paga inteira ou não era. Os relatórios diziam “em desenvolvimento”.</p>
+    <p><span class="rotulo">Agora:</span> a conta é criada e corrigida pela tela. O botão <b>Pagar</b> aceita um valor menor que o da
+    conta, com juros ou multa e desconto; a conta fica em aberto com “falta R$ …” na lista, e cada pagamento pode ser desfeito. A conta
+    que vem da nota nasce com o vencimento do pedido, uma por parcela. O painel conta cada pagamento no mês em que foi feito. Os
+    relatórios agrupam as contas com total e saem em planilha, e o novo <b>Pagamentos do período</b> mostra o que foi pago em cada
+    dia. O Fluxo de Caixa e as contas bancárias também passaram a abrir o formulário.</p>
+    <figure class="estreita"><img src="prints/financeiro-pagar-em-parte.png" alt="Janela Pagar conta com um pagamento em parte"><figcaption>Uma
+    conta de R$ 1.000,00 com R$ 400,00 pagos e R$ 10,00 de juros: faltam R$ 600,00.</figcaption></figure>
+    <figure><img src="prints/financeiro-pagamentos-do-periodo.png" alt="Relatório de pagamentos do período"><figcaption>O relatório de
+    pagamentos, dia a dia, com juros e desconto.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Compras: quanto já chegou de cada pedido</h3>
+    <p><span class="rotulo">Onde:</span> Compras → <b>Pedidos de Compra</b>; e Compras → <b>Solicitações de Compra</b></p>
+    <p><span class="rotulo">Antes:</span> a lista de pedidos não dizia quanto já tinha chegado, e a solicitação aprovada tinha de ser
+    digitada de novo para virar pedido.</p>
+    <p><span class="rotulo">Agora:</span> a coluna <b>Recebido</b> mostra, por exemplo, “40 de 100 kg”, e o filtro <b>Falta receber</b>
+    deixa só os pedidos que ainda esperam material. A planilha de pedidos diz o que chegou e o que falta de cada item. A solicitação
+    aprovada vira pedido com o botão <b>Gerar pedido</b>, já preenchido. Quem recebe um pedido que não passou pela aprovação do Compras
+    vê um aviso, e o comprador já recebe o próximo número de OS sugerido.</p>
+    <figure><img src="prints/compras-falta-receber.png" alt="Lista de pedidos com o filtro Falta receber"><figcaption>Os pedidos que
+    ainda falta receber, com a coluna Recebido.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Frota: veículo que saiu e não voltou, filtros e datas</h3>
+    <p><span class="rotulo">Onde:</span> Frota → <b>Dashboard Frota</b>; e Frota → Viagens, Abastecimentos, Manutenções, Checklist
+    Diário e Multas</p>
+    <p><span class="rotulo">Antes:</span> uma viagem esquecida em aberto não aparecia em lugar nenhum, as listas não filtravam por
+    veículo nem por período, e algumas datas saíam no formato do computador.</p>
+    <p><span class="rotulo">Agora:</span> o painel avisa quando uma viagem está aberta há mais de 24 horas, com o botão <b>Ver
+    viagem</b>, e quando a máquina gasta bem mais combustível que o esperado. As listas filtram por veículo e período, as datas aparecem
+    em dia/mês/ano, o painel mostra todos os alertas, e há uma planilha só de um veículo. No celular do motorista, um km com um dígito a
+    mais pede confirmação antes de gravar.</p>
+    <figure class="estreita"><img src="prints/frota-alerta-viagem.png" alt="Alerta de viagem aberta há mais de 24 horas"><figcaption>O
+    aviso da viagem que ainda não registrou o retorno.</figcaption></figure>
+    <figure><img src="prints/frota-viagens-filtro.png" alt="Lista de viagens filtrada pelo veículo"><figcaption>Ao clicar em Ver viagem,
+    a lista já vem filtrada pelo veículo.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Almoxarifado: buscas sem acento, mais filtros e EPI devolvido em parte</h3>
+    <p><span class="rotulo">Onde:</span> Almoxarifado → <b>Movimentações</b>, Devoluções, Inspeções, Remessas a Terceiros, Requisições
+    e <b>Entrega de EPI</b></p>
+    <p><span class="rotulo">Antes:</span> Movimentações só filtrava por tipo e data, e “valvula” não achava “Válvula”. O rascunho da
+    requisição não se editava, e o EPI só podia ser devolvido inteiro.</p>
+    <p><span class="rotulo">Agora:</span> as listas filtram por material, OS, fornecedor e período, e as buscas acham a palavra com ou
+    sem acento. O rascunho da requisição tem o botão <b>Editar rascunho</b>. A Fila de Separação diz todas as prateleiras de onde o item
+    saiu, e a ferramenta mostra o histórico de manutenções. Na devolução do EPI, a tela pergunta quantas peças voltaram, e uma devolução
+    registrada por engano pode ser desfeita pelo administrador. Os avisos dos formulários passaram a dizer o nome do campo como a tela
+    mostra.</p>
+    <figure><img src="prints/almox-movimentacoes-busca.png" alt="Movimentações filtradas por valvula sem acento"><figcaption>“valvula”,
+    digitado sem acento, acha as válvulas.</figcaption></figure>
+    <figure class="estreita"><img src="prints/epi-devolucao-em-parte.png" alt="Devolução de uma parte do EPI"><figcaption>Das duas peças
+    entregues, uma volta e a outra fica com o colaborador.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Colaborador ligado ao usuário do sistema</h3>
+    <p><span class="rotulo">Onde:</span> Operacional → Colaboradores → <b>Editar</b></p>
+    <p><span class="rotulo">Antes:</span> o sistema só sabia qual colaborador era a pessoa pelo e-mail, e o e-mail nem sempre era o
+    mesmo.</p>
+    <p><span class="rotulo">Agora:</span> o cadastro do colaborador tem o campo <b>Usuário do sistema</b>. Com ele ligado, ninguém
+    aprova a própria hora extra, mesmo com outro e-mail. O campo aparece só para quem administra o Operacional, e um usuário não pode
+    ficar ligado a dois colaboradores.</p>
+    <figure><img src="prints/colaborador-usuario-do-sistema.png" alt="Cadastro do colaborador com o campo Usuário do sistema"><figcaption>O
+    campo Usuário do sistema no cadastro do colaborador (o e-mail foi escondido no print).</figcaption></figure>
+  </div>
+
+  <h2>O que foi feito por baixo — e por que importa</h2>
+  <p>Parte do trabalho não muda a aparência das telas: é o “motor” que faz as contas e guarda as informações. Esta semana, no
+  motor:</p>
+
+  <div class="item">
+    <h3>Fábrica: o que foi lançado errado passa a ter conserto</h3>
+    <p><span class="rotulo">O problema:</span> hora extra, presença e atividade não se corrigiam depois de lançadas, e a presença somava
+    o almoço em vez de descontar: das 8h às 17h dava 10h, quando o certo é 8h.</p>
+    <p><span class="rotulo">O que foi feito:</span> a hora extra passou a ser rejeitada com motivo e corrigida, a presença e a atividade
+    ganharam o botão de editar, e a conta do almoço foi corrigida. A ordem de produção escolhe a OS de uma lista, o quadro de produção
+    mostra o histórico do item, e os relatórios de produção saem em planilha. Os registros antigos de presença mudam quando forem
+    abertos e salvos de novo.</p>
+    <p><span class="rotulo">O que isso evita:</span> horas pagas a mais por uma conta errada, e um lançamento errado que ficava para
+    sempre.</p>
+  </div>
+
+  <div class="item">
+    <h3>Cada aprovação feita por outra pessoa</h3>
+    <p><span class="rotulo">O problema:</span> quem tinha o Operacional aprovava hora extra, inclusive a própria, e o comprador aprovava
+    a solicitação de compra que ele mesmo fez. Um usuário novo, sem nenhuma permissão marcada, já entrava no Comercial.</p>
+    <p><span class="rotulo">O que foi feito:</span> a hora extra passou a ser aprovada só por quem administra, e nunca a própria; a
+    solicitação de compra é aprovada por outra pessoa; o usuário novo começa sem acesso a nada, com um aviso no cadastro. As senhas novas
+    têm de ter pelo menos 8 caracteres, e quem já tem senha mais curta continua entrando até trocar. Ao sair do sistema, o rascunho do
+    pedido de compra é apagado. Quem já usava o sistema continua vendo o que via.</p>
+    <p><span class="rotulo">O que isso evita:</span> a mesma pessoa pedir e aprovar, que é como assinar o próprio vale.</p>
+  </div>
+
+  <div class="item">
+    <h3>Programas de terceiros atualizados</h3>
+    <p><span class="rotulo">Por que foi feito:</span> o sistema usa programas prontos, feitos por outras empresas, para gerar PDF, ler
+    planilhas, compactar arquivos e trocar de tela. Como o aplicativo do celular, eles recebem correções e precisam ser atualizados.</p>
+    <p><span class="rotulo">O que foi feito:</span> a segunda parte das atualizações. Os PDFs de pedido e de OS e a cópia de segurança
+    foram conferidos e saem iguais aos de antes.</p>
+  </div>
+
+  <div class="item">
+    <h3>Avisos em português, sem códigos</h3>
+    <p><span class="rotulo">O problema:</span> algumas recusas mostravam textos internos, como “EM_MANUTENCAO” ou “itens.1.quantidade”,
+    que só fazem sentido para quem fez o sistema.</p>
+    <p><span class="rotulo">O que foi feito:</span> os avisos passaram a dizer a situação e o campo como a tela mostra: “Ferramenta não
+    está disponível (situação: Em manutenção)”, “Quantidade (item 2)”.</p>
+    <p><span class="rotulo">O que isso evita:</span> a pessoa sem saber o que corrigir no formulário.</p>
+  </div>
+
+  <p>Também: dois cliques seguidos em “Enviar” no mesmo rascunho de requisição deixaram de mandar a requisição duas vezes; no painel do
+  Financeiro, a conta recebida num mês diferente do vencimento deixou de ser somada duas vezes; e as buscas de Horas Extras e
+  Atividades acham o nome com ou sem acento.</p>
+
+  <h2 style="break-before: page">Tempo gasto</h2>
+  <table>
+    <tr><th>O que foi feito</th><th>Tempo</th></tr>
+    <tr><td>Financeiro: criar, editar e dar baixa nas contas; vencimento da nota, fluxo de caixa, bancos e relatórios</td><td>3h30</td></tr>
+    <tr><td>Fábrica: corrigir hora extra, presença e atividade; OS em lista, histórico e planilhas</td><td>3h30</td></tr>
+    <tr><td>Compras e Frota: quanto já chegou, solicitação que vira pedido e avisos; alertas, filtros e datas</td><td>5h</td></tr>
+    <tr><td>Almoxarifado: buscas, editar o rascunho, prateleiras na Fila, manutenções da ferramenta e EPI devolvido em parte</td><td>3h30</td></tr>
+    <tr><td>Continuações: pagar em parte com juros e desconto, pagamentos do período, “Falta receber”, filtros da Frota, busca sem
+    acento, avisos com o nome do campo e colaborador ligado ao usuário</td><td>6h30</td></tr>
+    <tr><td>Regras de acesso e senhas; programas de terceiros atualizados</td><td>5h</td></tr>
+    <tr><th>Total</th><th>27h</th></tr>
+  </table>
+  <p>O tempo inclui entender o pedido, fazer, testar e conferir.</p>
+
+  <h2>Quer conferir?</h2>
+  <ol>
+    <li>Abra <b>Financeiro → Contas a Pagar → Nova Conta a Pagar</b>, crie uma conta de R$ 1.000,00 e clique em <b>Pagar</b> com R$
+    400,00 e R$ 10,00 de juros. A lista mostra “falta R$ 600,00”.</li>
+    <li>Em <b>Financeiro → Relatórios</b>, escolha <b>Pagamentos do período</b>: o pagamento aparece no dia em que foi feito.</li>
+    <li>Abra <b>Compras → Pedidos de Compra</b> e marque <b>Falta receber</b>.</li>
+    <li>No <b>Dashboard Frota</b>, veja os alertas; em <b>Viagens</b>, escolha um veículo e um período.</li>
+    <li>Em <b>Almoxarifado → Movimentações</b>, digite o nome de um material sem acento.</li>
+    <li>Em <b>Operacional → Colaboradores</b>, clique em <b>Editar</b> e escolha o <b>Usuário do sistema</b>.</li>
+  </ol>
+</main>
+</body>
+</html>
