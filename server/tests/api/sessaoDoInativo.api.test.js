@@ -115,7 +115,9 @@ function rodar(mw, user) {
   await test('[RN-06 F5-r2 M2] outro erro do banco: 500 e o pedido nao segue (nem com o papel do token, nem como comum)', async () => {
     const quebrado = { get: (sql, p, cb) => cb(new Error('SQLITE_IOERR: disco')) };
     const r = await rodar(enrichUserFromDb(quebrado), tokenAdmin(3));
-    assert.deepStrictEqual([r.proximo, r.status, r.corpo], [false, 500, { error: 'SQLITE_IOERR: disco' }]);
+    // Etapa 379 (B1910): o texto do banco vai para o log do servidor; a tela recebe a frase simples.
+    assert.deepStrictEqual([r.proximo, r.status, r.corpo],
+      [false, 500, { error: 'Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema.' }]);
   });
 
   await test('[RN-06 F5-r2 M2] BUSY ou erro na leitura do perfil (almoxarifado ou frota): 503/500, nao vira Producao naquele pedido', async () => {

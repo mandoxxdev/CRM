@@ -64,10 +64,9 @@ async function criarRequisicao(db, { status, itens, solicitanteId = 1 }) {
   });
 
   await test('validarTransicao: transição inválida -> {ok:false, erro cita ambos}', async () => {
+    // Etapa 379 (B1909): cita as duas situações como a tela as mostra (antes, os códigos PENDENTE e ENTREGUE).
     const r = validarTransicao('PENDENTE', 'ENTREGUE');
-    assert.strictEqual(r.ok, false);
-    assert.ok(r.erro.includes('PENDENTE'), r.erro);
-    assert.ok(r.erro.includes('ENTREGUE'), r.erro);
+    assert.deepStrictEqual(r, { ok: false, erro: 'A requisição está "Pendente" e não pode passar para "Entregue". Atualize a tela.' });
   });
 
   const ADMIN_USER = { id: 1, nome: 'Admin Teste', role: 'admin', is_superadmin: 1, email: 'admin@test.com' };
