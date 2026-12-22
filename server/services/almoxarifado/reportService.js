@@ -283,7 +283,7 @@ async function relatorioHistoricoMovimentacoes(db, filters = {}) {
     const g = GRUPOS_MOVIMENTO[String(filters.grupo).toUpperCase()];
     if (!g) {
       throw Object.assign(new Error(
-        `Grupo de movimento inválido: ${filters.grupo} (use ENTRADA, SAIDA, AJUSTE, DEVOLUCAO ou TRANSFERENCIA)`,
+        `Grupo de movimento inválido: ${filters.grupo} (use Entrada, Saída, Ajuste, Devolução ou Transferência)`, // Continuacao 3 (B1917): como a tela
       ), { status: 400 });
     }
     if (g.like) { sql += ' AND m.tipo LIKE ?'; params.push(g.like); } else {

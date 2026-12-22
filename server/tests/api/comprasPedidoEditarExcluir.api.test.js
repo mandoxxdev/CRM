@@ -86,7 +86,7 @@ const EXCLUIDO = 'Pedido de compra excluído com sucesso';
 const FORNECEDOR_COM_PEDIDOS = 'Fornecedor possui pedidos de compra — não pode ser excluído';
 // A MESMA literal de status do contrato 2 (o `PUT` reusa o schema do `POST`): os 7 valores, e
 // `PARCIAL`/`RECEBIDO` de fora porque sao a DERIVACAO do almoxarifado, nao valor gravavel.
-const ERRO_STATUS = 'Dados inválidos — Situação: status do pedido inválido (use pendente, aprovado, rejeitado, em_analise, enviado, recebido ou cancelado)';
+const ERRO_STATUS = 'Dados inválidos — Situação: situação do pedido inválida (use Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido ou Cancelado)';
 
 (async () => {
   const { app, db, setUser, close } = await createTestApp({ user: ADMIN });

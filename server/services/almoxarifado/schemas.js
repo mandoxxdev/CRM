@@ -851,7 +851,8 @@ const AnexoCreateSchema = z.object({
 // operador veria texto diferente dependendo de qual porta recusou. A mensagem e propria porque o
 // `z.enum` nu do Zod 4.4.3 responde EM INGLES e sem o valor recebido (medido na Fase 0), o que
 // quebra a convencao de mensagens em portugues deste modulo.
-const TIPO_RECEBIMENTO_INVALIDO = 'forma de recebimento inválida (use NOTA_FISCAL ou PEDIDO_COMPRA)';
+// Continuacao 3 (Etapa 381, B1917): as opcoes como a tela as mostra (RecebimentosAlmoxarifado.js), nao o codigo guardado.
+const TIPO_RECEBIMENTO_INVALIDO = 'forma de recebimento inválida (use Somente pela Nota Fiscal ou Por Pedido de Compra)';
 
 // `looseObject`, NUNCA `object`: `validate()` substitui `req.body` por `parsed.data` e `z.object`
 // descarta chave nao declarada — com `object`, `nota_fiscal` e `itens` SOMEM e todo POST valido
@@ -891,6 +892,7 @@ const RecebimentoFiscalSchema = z.looseObject({
 });
 
 module.exports = {
+  TIPO_RECEBIMENTO_INVALIDO,
   CentroCustoSchema, AlmoxarifadoSchema, MovimentacaoSchema, TIPOS_MOVIMENTO_ROTA,
   LoteDaMovimentacaoV1Schema, // Etapa 202 (B1351): a v1 o usa; lista fechada — sem esta linha a v1 morre em undefined.safeParse
 

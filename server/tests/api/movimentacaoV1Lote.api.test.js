@@ -147,7 +147,7 @@ const MSG_VENCIDO = (c, d) => `Lote ${c} vencido em ${d} nao pode sair para cons
     ['lote_id', '12', 'Dados inválidos — Lote: valor inválido (deve ser um número)'],
     ['lote_id', 0, 'Dados inválidos — Lote: deve ser maior que 0'],
     ['lote_id', 1.5, 'Dados inválidos — Lote: valor inválido (deve ser um número inteiro)'],
-    ['lote', 5, 'Dados inválidos — Lote: valor inválido (deve ser um texto)'],
+    ['lote', 5, 'Dados inválidos — Código do lote: valor inválido (deve ser um texto)'],
   ]) {
     await test(`[RN-202.04] forma: ${campo} = ${JSON.stringify(valor)} -> 400 literal do zod, nada gravado`, async () => {
       const { m, LV, LB } = await cenario();
@@ -177,7 +177,7 @@ const MSG_VENCIDO = (c, d) => `Lote ${c} vencido em ${d} nao pode sair para cons
   await test('[ordem] tipo invalido com lote_id em texto -> a recusa do tipo (como hoje), nao a do zod', async () => {
     const { m, LV, LB } = await cenario();
     await recusaSemEfeito(m, [LV, LB], { tipo: 'XPTO', quantidade: 1, motivo: 'x', lote_id: '12' },
-      'Tipo inválido. Use ENTRADA, SAIDA, AJUSTE ou DEVOLUCAO');
+      'Tipo inválido. Use Entrada, Saída, Ajuste ou Devolução.');
   });
   await test('[ordem] saida sem motivo com lote_id em texto -> a recusa do motivo (como hoje)', async () => {
     const { m, LV, LB } = await cenario();

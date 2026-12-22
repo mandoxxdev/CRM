@@ -27,7 +27,7 @@ function test(name, fn) {
 const ADMIN = { id: 64, nome: 'Admin Etapa 36', role: 'admin' };
 const SEM_PERFIL = { id: 65, nome: 'Chao de Fabrica', role: 'usuario' };   // cai em PRODUCAO
 const LITERAL = 'Dados inválidos — Tipo de recebimento: '
-  + 'forma de recebimento inválida (use NOTA_FISCAL ou PEDIDO_COMPRA)';
+  + 'forma de recebimento inválida (use Somente pela Nota Fiscal ou Por Pedido de Compra)';
 
 (async () => {
   const { app, db, setUser, close } = await createTestApp({ user: ADMIN });

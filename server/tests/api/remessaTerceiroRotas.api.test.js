@@ -291,7 +291,8 @@ const emTerceiros = async (db, id) => (await dbGet(db,
     assert.strictEqual(enc.status, 400, JSON.stringify(enc.body));
     // A mensagem do servico chega INTACTA, com os numeros: um catch generico ("erro ao encerrar")
     // deixaria o operador sem saber quanto esta em jogo nem o que digitar.
-    assert.match(enc.body.error, /PERDA_NO_TERCEIRO/);
+    // Continuacao 3 (Etapa 381, B1917): os destinos como a tela, nao o codigo
+    assert.match(enc.body.error, /informe o destino desse saldo: Perda no terceiro ou Consumido no processo, mais a justificativa\.$/);
     assert.match(enc.body.error, /30/);
   });
 

@@ -57,7 +57,7 @@ const SEM_PERFIL = { id: 74, nome: 'Chao de Fabrica Int', role: 'usuario' };   /
 // As literais das TRES guardas, congeladas. Escritas como funcao quando carregam dado do estado —
 // e justamente esse pedaco que prova QUAL guarda respondeu.
 const ENUM_INVALIDO = 'Dados inválidos — Tipo de recebimento: '
-  + 'forma de recebimento inválida (use NOTA_FISCAL ou PEDIDO_COMPRA)';
+  + 'forma de recebimento inválida (use Somente pela Nota Fiscal ou Por Pedido de Compra)';
 const nfDuplicada = (nf, numero) => `Nota fiscal ${nf} já lançada no recebimento ${numero} `
   + 'para este fornecedor';
 const semFlag = (recebida, esperada, itemId) => `Quantidade recebida (${recebida}) maior que a `

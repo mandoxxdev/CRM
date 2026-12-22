@@ -610,8 +610,9 @@ async function remessaCom(db, itens, extra = {}) {
       (e) => {
         assert.strictEqual(e.status, 400);
         assert.match(e.message, /30/, 'a mensagem nao nomeia a quantidade pendente');
-        assert.match(e.message, /PERDA_NO_TERCEIRO/);
-        assert.match(e.message, /CONSUMIDO_NO_PROCESSO/);
+        // Continuacao 3 (Etapa 381, B1917): as opcoes como a tela, nao o codigo
+        assert.match(e.message, /Para encerrar, informe o destino desse saldo: Perda no terceiro ou Consumido no processo, mais a justificativa\.$/);
+        assert.doesNotMatch(e.message, /PERDA_NO_TERCEIRO|CONSUMIDO_NO_PROCESSO/);
         return true;
       });
     assert.strictEqual(await statusDa(db, remessa.id), 'RETORNO_PARCIAL');
@@ -632,7 +633,7 @@ async function remessaCom(db, itens, extra = {}) {
     await svc.registrarRetorno(db, ADMIN, remessa.id, { itens: [{ item_remessa_id: itemId, quantidade: 70 }] });
     await assert.rejects(
       () => svc.encerrarRemessa(db, ADMIN, remessa.id, { destino: 'SUMIU', justificativa: 'x' }),
-      /PERDA_NO_TERCEIRO/);
+      (e) => { assert.strictEqual(e.message, 'Destino de encerramento inválido. Use Perda no terceiro ou Consumido no processo.'); return true; });
   });
 
   await test('encerrar com perda no terceiro zera o em_terceiros e baixa o fisico', async () => {

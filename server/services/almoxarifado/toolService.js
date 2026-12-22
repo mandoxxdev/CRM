@@ -307,10 +307,12 @@ function validarRetorno(data) {
   const destino = data.destino == null || data.destino === '' ? 'USO' : String(data.destino);
   const observacoes = String(data.observacoes || '').trim();
   if (condicao !== null && !CONDICOES_RETORNO.includes(condicao)) {
-    throw Object.assign(new Error('Condição inválida (use OK, COM_RESTRICAO ou INSERVIVEL)'), { status: 400 });
+    // Continuacao 3 (Etapa 381, B1917): as condicoes como a tela de Ferramentas as mostra
+    throw Object.assign(new Error('Condição inválida (use Em condições de uso, Em uso com restrição ou Inservível)'), { status: 400 });
   }
   if (!Object.prototype.hasOwnProperty.call(DESTINOS_RETORNO, destino)) {
-    throw Object.assign(new Error('Destino inválido (use USO ou BAIXA)'), { status: 400 });
+    // Continuacao 3 (Etapa 381, B1917): as opcoes como a tela as mostra, nao o codigo guardado
+    throw Object.assign(new Error('Destino inválido (use Volta ao uso ou Baixa)'), { status: 400 });
   }
   if (condicao === 'INSERVIVEL' && destino === 'USO') {
     throw Object.assign(new Error('Ferramenta inservível não volta ao uso — escolha a baixa'), { status: 400 });

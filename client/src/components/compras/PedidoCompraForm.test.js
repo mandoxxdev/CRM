@@ -1087,7 +1087,7 @@ test('(r2) com teve_recebimento 0 nao ha faixa, os campos ficam livres e o salva
 // ── (r3) F4 o erro do PATCH chega ao DOM, como o do PUT ──────────────────────────────────────
 test('(r3) a recusa do PATCH aparece em role=alert e o formulario fica de pe', async () => {
   detalhe418 = PEDIDO_418_RECEBIDO;
-  const LITERAL_400_STATUS = 'status do pedido inválido (use pendente, aprovado, rejeitado, em_analise, enviado, recebido ou cancelado)';
+  const LITERAL_400_STATUS = 'situação do pedido inválida (use Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido ou Cancelado)';
   api.patch.mockImplementation(() => Promise.reject({
     response: { status: 400, data: { error: LITERAL_400_STATUS } },
   }));

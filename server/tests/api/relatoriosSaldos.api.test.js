@@ -211,7 +211,7 @@ const ADMIN = { id: 1, nome: 'Admin Teste', role: 'admin' };
     assert.deepStrictEqual((await hist({ grupo: 'AJUSTE' })).map((l) => l.tipo), ['AJUSTE_INVENTARIO']);
     const bad = await request(app).get('/api/almoxarifado/relatorios/historico-movimentacoes').query({ grupo: 'COMPRAS' });
     assert.strictEqual(bad.status, 400);
-    assert.strictEqual(bad.body.error, 'Grupo de movimento inválido: COMPRAS (use ENTRADA, SAIDA, AJUSTE, DEVOLUCAO ou TRANSFERENCIA)');
+    assert.strictEqual(bad.body.error, 'Grupo de movimento inválido: COMPRAS (use Entrada, Saída, Ajuste, Devolução ou Transferência)');
   });
 
   await test('(6b) CADA grupo pega a lista inteira dele (SAIDA, DEVOLUCAO, TRANSFERENCIA) e o grupo aceita minuscula', async () => {

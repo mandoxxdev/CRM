@@ -892,7 +892,8 @@ async function registrarDestino(db, user, id, data = {}) {
   const { destino, valor_venda: valorVenda = null, comprovante_arquivo: comprovante = null } = data;
 
   if (!sm.DESTINOS_FINAIS.includes(destino)) {
-    throw erro(`Destino invalido: ${destino}. Os destinos finais sao ${sm.DESTINOS_FINAIS.join(' e ')}.`);
+    // Continuacao 3 (Etapa 381, B1917): as opcoes como a tela as mostra, nao o codigo guardado
+    throw erro('Destino inválido. Os destinos finais são Vendida e Descartada.');
   }
   // Repetida aqui (o Zod ja recusa na rota) porque este servico tambem e chamado direto, onde o
   // schema nao passa — mesma disciplina de `quantidade_baixa` em scrapService.gerarRetalho.

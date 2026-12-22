@@ -46,7 +46,7 @@ const concluir = (app, mid, corpo) => request(app).put(`/api/almoxarifado/manute
     const { app, db, close } = await createTestApp();
     const { fid, mid } = await emManutencao(app, db);
     const r = await concluir(app, mid, { condicao: 'RUIM', destino: 'USO' }).expect(400);
-    assert.strictEqual(r.body.error, 'Condição inválida (use OK, COM_RESTRICAO ou INSERVIVEL)');
+    assert.strictEqual(r.body.error, 'Condição inválida (use Em condições de uso, Em uso com restrição ou Inservível)');
     assert.strictEqual((await manutencao(db, mid)).data_fim, null);
     assert.strictEqual(await statusDe(db, fid), 'EM_MANUTENCAO');
     await close();
@@ -56,7 +56,7 @@ const concluir = (app, mid, corpo) => request(app).put(`/api/almoxarifado/manute
     const { app, db, close } = await createTestApp();
     const { fid, mid } = await emManutencao(app, db);
     const r = await concluir(app, mid, { condicao: 'OK', destino: 'LIXO' }).expect(400);
-    assert.strictEqual(r.body.error, 'Destino inválido (use USO ou BAIXA)');
+    assert.strictEqual(r.body.error, 'Destino inválido (use Volta ao uso ou Baixa)');
     assert.strictEqual((await manutencao(db, mid)).data_fim, null);
     assert.strictEqual(await statusDe(db, fid), 'EM_MANUTENCAO');
     await close();

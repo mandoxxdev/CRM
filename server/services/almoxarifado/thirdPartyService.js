@@ -31,6 +31,8 @@ const { condicaoDeBusca } = require('../buscaSemCaixa'); // Etapa 377
 const { lerPeriodo, filtroDoPeriodoSql } = require('../periodo');
 
 const DESTINOS_ENCERRAMENTO = ['PERDA_NO_TERCEIRO', 'CONSUMIDO_NO_PROCESSO'];
+// Continuacao 3 (Etapa 381, B1917): as recusas dizem os destinos como o select da tela (RemessasTerceirosAlmoxarifado.js), nao o codigo
+const DESTINOS_NA_TELA = 'Perda no terceiro ou Consumido no processo';
 /** destino do encerramento -> tipo de movimento que o executa (Task 4). */
 const TIPO_MOVIMENTO_DESTINO = {
   PERDA_NO_TERCEIRO: 'PERDA_TERCEIRO',
@@ -634,11 +636,11 @@ async function encerrarRemessa(db, user, remessaId, data = {}) {
       const unidadeTotal = unidades.length === 1 && unidades[0] ? ` ${unidades[0]}` : '';
       throw erro(`A remessa ${remessa.numero} tem ${numeroPtBr(total)}${unidadeTotal} que nunca voltaram `
         + `(${pendentes.map((p) => `${p.material_codigo}: ${numeroPtBr(p.pendente)} ${p.unidade || ''}`.trim()).join('; ')}). `
-        + `Para encerrar, informe o destino desse saldo: ${DESTINOS_ENCERRAMENTO.join(' ou ')}, `
+        + `Para encerrar, informe o destino desse saldo: ${DESTINOS_NA_TELA}, `
         + 'mais a justificativa.');
     }
     if (!DESTINOS_ENCERRAMENTO.includes(destino)) {
-      throw erro(`Destino de encerramento invalido: ${destino}. Validos: ${DESTINOS_ENCERRAMENTO.join(', ')}`);
+      throw erro(`Destino de encerramento inválido. Use ${DESTINOS_NA_TELA}.`);
     }
     if (!justificativa || !String(justificativa).trim()) {
       throw erro('Encerrar remessa com saldo pendente exige justificativa alem do destino');

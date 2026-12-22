@@ -192,7 +192,8 @@ async function criarOuObterLote(db, user, dados) {
   let status = 'ATIVO';
   if (dados.status != null) {
     if (!STATUS_LOTE.includes(dados.status)) {
-      throw erro(`status de lote invalido: ${dados.status}. Use ${STATUS_LOTE.join(', ')}`);
+      // Continuacao 3 (Etapa 381, B1917): as situacoes como a tela de Lotes as mostra, nao o codigo
+      throw erro('Situação do lote inválida. Use Ativo, Bloqueado ou Reprovado.');
     }
     status = dados.status;
   }
@@ -294,7 +295,7 @@ async function redefinirValidadeDoLoteVazio(db, user, loteId, antigaISO, novaISO
 async function mudarStatusLote(db, user, loteId, novoStatus, justificativa) {
   const motivo = justificativa == null ? '' : String(justificativa).trim();
   if (!STATUS_LOTE.includes(novoStatus)) {
-    throw erro(`status de lote invalido: ${novoStatus}. Use ${STATUS_LOTE.join(', ')}`);
+    throw erro('Situação do lote inválida. Use Ativo, Bloqueado ou Reprovado.');
   }
   if (!motivo) throw erro('justificativa obrigatoria para mudar o status do lote');
 

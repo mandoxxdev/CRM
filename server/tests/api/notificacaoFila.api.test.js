@@ -317,7 +317,7 @@ async function setMaxTentativas(db, valor) {
 
     const resInvalido = await request(app).get('/api/almoxarifado/notificacoes?status=XYZ');
     assert.strictEqual(resInvalido.status, 400, JSON.stringify(resInvalido.body));
-    assert.strictEqual(resInvalido.body.error, 'Status inválido (use PENDENTE, ENVIADO ou FALHA)');
+    assert.strictEqual(resInvalido.body.error, 'Status inválido (use Pendente, Enviado ou Falha)');
 
     // resumo do CONJUNTO INTEIRO (delta — banco compartilhado entre os testes deste arquivo).
     const depoisResumo = (await request(app).get('/api/almoxarifado/notificacoes')).body.resumo;

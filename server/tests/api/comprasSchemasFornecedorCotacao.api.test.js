@@ -86,7 +86,7 @@ const msgs = (r) => (r.success ? '' : r.error.issues.map((i) => `${i.path.join('
     const r = S.FornecedorSchema.safeParse({ razao_social: 'A', status: 'x' });
     assert.ok(!r.success);
     assert.strictEqual(msgs(r), `status: ${S.STATUS_FORNECEDOR_INVALIDO}`);
-    assert.strictEqual(S.STATUS_FORNECEDOR_INVALIDO, 'status do fornecedor inválido (use ativo ou inativo)');
+    assert.strictEqual(S.STATUS_FORNECEDOR_INVALIDO, 'situação do fornecedor inválida (use Ativo ou Inativo)');
     assert.strictEqual(S.FornecedorSchema.safeParse({ razao_social: 'A' }).data.status, undefined);
   });
   await test('(h) looseObject: chave desconhecida (cidade) SOBREVIVE ao parse', () => {
@@ -133,7 +133,7 @@ const msgs = (r) => (r.success ? '' : r.error.issues.map((i) => `${i.path.join('
   await test('(n) RN-E10 status "aprovada" (feminino) -> literal com as 4 opcoes', () => {
     const r = S.CotacaoSchema.safeParse({ numero: 'C', fornecedor_id: 1, status: 'aprovada' });
     assert.strictEqual(msgs(r), `status: ${S.STATUS_COTACAO_INVALIDO}`);
-    assert.strictEqual(S.STATUS_COTACAO_INVALIDO, 'status da cotação inválido (use em_analise, aprovado, rejeitado ou cancelado)');
+    assert.strictEqual(S.STATUS_COTACAO_INVALIDO, 'situação da cotação inválida (use Em Análise, Aprovado, Rejeitado ou Cancelado)');
     assert.deepStrictEqual(S.STATUS_COTACAO, ['em_analise', 'aprovado', 'rejeitado', 'cancelado']);
   });
   await test('(o) RN-E11 valor_total "10" e -1 -> VALOR_COTACAO_NEGATIVO; 0 e 12.5 passam', () => {

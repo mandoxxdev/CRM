@@ -656,6 +656,10 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
   // runtime, e ainda seria sobrescrito por syncModuleAdminProfiles no próximo save do
   // usuário. A UI precisa saber disso para não oferecer um select que não tem efeito.
   const PERFIS_VALIDOS = Object.values(PERFIS);
+  const ROTULO_PERFIL = {
+    ADMINISTRADOR: 'Administrador', ALMOXARIFE: 'Almoxarife', COMPRAS: 'Compras', PRODUCAO: 'Produção', ENGENHARIA: 'Engenharia', GESTOR: 'Gestor',
+    CONSULTA: 'Consulta', QUALIDADE: 'Qualidade',
+  };
 
   function classificarPerfil(u, perfilExplicito) {
     let mods = [];
@@ -754,7 +758,8 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
       }
 
       if (!PERFIS_VALIDOS.includes(perfil)) {
-        return res.status(400).json({ error: `Perfil inválido. Use um de: ${PERFIS_VALIDOS.join(', ')}` });
+        // Continuacao 3 (Etapa 381, B1917): os perfis como a aba Perfis de Acesso os mostra (PERFIS_INFO), nao o codigo
+        return res.status(400).json({ error: `Perfil inválido. Use um de: ${PERFIS_VALIDOS.map((p) => ROTULO_PERFIL[p] || p).join(', ')}.` });
       }
 
       await dbRun(db, `
@@ -2521,7 +2526,7 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
       // `tipo` VAZIO e o "Todos" do select da tela — trata como ausente, nao como erro
       // (Fase 2: `?tipo=` tomava 400 e a propria tela nova quebrava).
       if (tipo && !['EXCESSO', 'SEM_CONSUMO', 'OBSOLETO'].includes(tipo)) {
-        return res.status(400).json({ error: 'Tipo inválido (use EXCESSO, SEM_CONSUMO ou OBSOLETO)' });
+        return res.status(400).json({ error: 'Tipo inválido (use Excesso, Sem consumo ou Obsoleto)' }); // Continuacao 3 (B1917): como o filtro da tela
       }
       res.json(await purchaseService.estoqueParado(db, tipo || undefined));
     } catch (e) { handleError(res, e); }
@@ -2546,7 +2551,8 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
     try {
       const { status, evento } = req.query;
       if (status && !notificationQueueService.STATUS_VALIDOS.includes(status)) {
-        return res.status(400).json({ error: 'Status inválido (use PENDENTE, ENVIADO ou FALHA)' });
+        // Continuacao 3 (Etapa 381, B1917): as opcoes como a tela as mostra, nao o codigo guardado
+        return res.status(400).json({ error: 'Status inválido (use Pendente, Enviado ou Falha)' });
       }
 
       // Resumo do CONJUNTO INTEIRO (semantica da Etapa 11: cards de resumo nao seguem o filtro

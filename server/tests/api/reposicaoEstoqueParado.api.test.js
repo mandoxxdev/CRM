@@ -127,7 +127,7 @@ function itemDe(res, materialId) { return res.body.itens.find((i) => i.material_
 
     const resInvalido = await estoqueParado(app, { tipo: 'QUALQUER' });
     assert.strictEqual(resInvalido.status, 400, JSON.stringify(resInvalido.body));
-    assert.strictEqual(resInvalido.body.error, 'Tipo inválido (use EXCESSO, SEM_CONSUMO ou OBSOLETO)');
+    assert.strictEqual(resInvalido.body.error, 'Tipo inválido (use Excesso, Sem consumo ou Obsoleto)');
 
     // resumo e da lista COMPLETA, mesmo com o filtro aplicado.
     assert.ok(resExcesso.body.resumo.sem_consumo >= 1, JSON.stringify(resExcesso.body.resumo));

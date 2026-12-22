@@ -496,6 +496,10 @@ const JUST = 'chapa oxidada no patio, sem recuperacao';
       () => scrapDisposalService.registrarDestino(db, ALMOXARIFE, s.id, { destino: 'VENDIDA', valor_venda: 0 }),
       /valor/i);
     assert.strictEqual((await linha(db, s.id)).status, 'APROVADO', 'mudou o status mesmo recusando');
+    // Continuacao 3 (Etapa 381, B1917): o destino fora da lista diz as opcoes como a tela, nao o codigo
+    await assert.rejects(
+      () => scrapDisposalService.registrarDestino(db, ALMOXARIFE, s.id, { destino: 'DOADA' }),
+      (e) => { assert.strictEqual(e.message, 'Destino inválido. Os destinos finais são Vendida e Descartada.'); return true; });
 
     await scrapDisposalService.registrarDestino(db, ALMOXARIFE, s.id, {
       destino: 'VENDIDA', valor_venda: 850.75, comprovante_arquivo: 'uploads/nf-sucata.pdf' });

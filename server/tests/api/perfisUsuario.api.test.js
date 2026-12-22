@@ -109,6 +109,8 @@ const acharUsuario = (body, id) => body.usuarios.find((u) => u.id === id);
   await test('PUT com perfil inexistente -> 400', async () => {
     const res = await request(app).put('/api/almoxarifado/perfis-usuario/100').send({ perfil: 'CHEFAO' });
     assert.strictEqual(res.status, 400, JSON.stringify(res.body));
+    // Continuacao 3 (Etapa 381, B1917): os perfis como a aba Perfis de Acesso, nao o codigo
+    assert.strictEqual(res.body.error, 'Perfil inválido. Use um de: Administrador, Almoxarife, Compras, Produção, Engenharia, Gestor, Consulta, Qualidade.');
     const row = await dbGet(db, 'SELECT perfil FROM perfil_almoxarifado_usuario WHERE usuario_id = 100');
     assert.ok(!row, 'nada deveria ter sido gravado');
   });

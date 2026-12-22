@@ -72,7 +72,7 @@ const erroDe = (schema, corpo) => formatZodError(schema.safeParse(corpo).error);
       'A: valor inválido (deve ser um número)',
       'B: valor inválido (deve ser um número inteiro)',
       'C: não pode ficar em branco',
-      'D: valor inválido (use NOTA, PEDIDO)',
+      'D: valor inválido (use Nota, Pedido)',
       'E: inclua pelo menos um',
       'F: deve ser no máximo 100',
       'G: deve ter no máximo 3 caracteres',
@@ -80,6 +80,28 @@ const erroDe = (schema, corpo) => formatZodError(schema.safeParse(corpo).error);
     ].join('; '));
     assert.strictEqual(erroDe(z.object({ q: z.number().positive() }), { q: 0 }), 'Q: deve ser maior que 0');
     assert.strictEqual(erroDe(z.object({ q: z.number().min(0.5) }), { q: 0 }), 'Q: deve ser no mínimo 0,5');
+  });
+
+  // ── Continuacao 3 (Etapa 381, item 2, B1917) — as opcoes pelo nome, e o lote de dois jeitos ───────────────────────────
+  await test('[RN-381.03] a lista de opções do Zod sai legível: sem sublinhado, com acento, sigla de uma letra intacta', () => {
+    const S = z.object({ t: z.enum(['ORDEM_PRODUCAO', 'INSTALACAO_EXTERNA', 'ASSISTENCIA_TECNICA', 'MANUTENCAO']), c: z.enum(['A', 'B', 'C']), p: z.enum(['PECA', 'SOBRA']) });
+    assert.strictEqual(erroDe(S, { t: 'X', c: 'D', p: 'Y' }), [
+      'T: valor inválido (use Ordem produção, Instalação externa, Assistência técnica, Manutenção)',
+      'C: valor inválido (use A, B, C)',
+      'P: valor inválido (use Peça, Sobra)',
+    ].join('; '));
+  });
+  await test('[RN-381.04] o número do lote e o lote escolhido não saem os dois "Lote": lote -> "Código do lote", lote_id -> "Lote"', () => {
+    const S = z.object({ lote: z.string().optional(), lote_id: z.number().int().positive().optional() });
+    assert.strictEqual(erroDe(S, { lote: 5, lote_id: 'x' }), 'Código do lote: valor inválido (deve ser um texto); Lote: valor inválido (deve ser um número)');
+  });
+  await test('[RN-381.03] as frases próprias do Almoxarifado e do Compras dizem as opções como a tela', () => {
+    const SA = require('../../services/almoxarifado/schemas');
+    const SC = require('../../services/compras/schemas');
+    assert.strictEqual(SA.TIPO_RECEBIMENTO_INVALIDO, 'forma de recebimento inválida (use Somente pela Nota Fiscal ou Por Pedido de Compra)');
+    assert.strictEqual(SC.STATUS_PEDIDO_INVALIDO, 'situação do pedido inválida (use Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido ou Cancelado)');
+    assert.strictEqual(SC.STATUS_FORNECEDOR_INVALIDO, 'situação do fornecedor inválida (use Ativo ou Inativo)');
+    assert.strictEqual(SC.STATUS_COTACAO_INVALIDO, 'situação da cotação inválida (use Em Análise, Aprovado, Rejeitado ou Cancelado)');
   });
 
   // ── Pela rota real (o `validate` montado nas rotas) ─────────────────────────────────────────────────────────────────────
@@ -91,6 +113,12 @@ const erroDe = (schema, corpo) => formatZodError(schema.safeParse(corpo).error);
       .send({ material_id: m, tipo: 'SAIDA', quantidade: 1, motivo: 'x', lote_id: '12' });
     assert.strictEqual(r.status, 400, JSON.stringify(r.body));
     assert.strictEqual(r.body.error, 'Dados inválidos — Lote: valor inválido (deve ser um número)');
+  });
+
+  await test('[RN-381.03] situação do lote fora da lista: as opções como a tela de Lotes (o perfil: perfisUsuario.api.test.js)', async () => {
+    const lotService = require('../../services/almoxarifado/lotService');
+    await assert.rejects(() => lotService.mudarStatusLote(db, ADMIN, 1, 'VENCIDO', 'x'),
+      (e) => { assert.strictEqual(e.message, 'Situação do lote inválida. Use Ativo, Bloqueado ou Reprovado.'); return true; });
   });
 
   terminou = true;

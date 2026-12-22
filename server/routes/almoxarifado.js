@@ -1481,7 +1481,8 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
     const comCadastro = req.body.motivo_id !== undefined && req.body.motivo_id !== null;
 
     if (!['ENTRADA', 'SAIDA', 'AJUSTE', 'DEVOLUCAO'].includes(tipo)) {
-      return res.status(400).json({ error: 'Tipo inválido. Use ENTRADA, SAIDA, AJUSTE ou DEVOLUCAO' });
+      // Continuacao 3 (Etapa 381, B1917): as opcoes como a tela as mostra, nao o codigo guardado
+      return res.status(400).json({ error: 'Tipo inválido. Use Entrada, Saída, Ajuste ou Devolução.' });
     }
     // Etapa 342 (B1721, RN-342.02/.03): porta MANUAL — com o tipo marcado em Configuracoes → Motivos, sem `motivo_id` e 400. Antes da
     // exigencia antiga de texto: a literal nova diz o que fazer (escolher da lista). Na rota, nunca no motor.

@@ -16,7 +16,7 @@
  * trazia frase propria, a frase do Zod em ingles ("Invalid input: expected number, received string"). As frases padrao do Zod
  * agora sao traduzidas pelo `issue.code`; a frase propria do schema (em portugues) passa inteira.
  */
-const { rotuloDoCampo } = require('../rotuloDeCampo');
+const { rotuloDoCampo, rotuloDoValor } = require('../rotuloDeCampo');
 
 const TIPOS = Object.freeze({
   number: 'um número', int: 'um número inteiro', string: 'um texto', boolean: 'sim ou não', array: 'uma lista',
@@ -50,7 +50,7 @@ function fraseDoZod(issue) {
     }
     case 'invalid_value':
       return Array.isArray(issue.values) && issue.values.length > 1
-        ? `valor inválido (use ${issue.values.map(String).join(', ')})`
+        ? `valor inválido (use ${issue.values.map(rotuloDoValor).join(', ')})` // Continuacao 3 (B1917): a opcao legivel, nao o codigo
         : 'valor inválido';
     case 'invalid_format':
       if (issue.format === 'email') return 'e-mail inválido';

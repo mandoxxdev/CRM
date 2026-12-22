@@ -34,6 +34,9 @@ const CAMPOS = Object.freeze({
   localizacao_padrao_id: 'Localização padrão',
   material_origem_id: 'Material de origem',
   lote_origem_id: 'Lote de origem',
+  // Continuacao 3 (Etapa 381, B1917): `lote` e o codigo digitado na Entrada; `lote_id` e o lote escolhido da lista ("Lote", pela regra
+  // geral). Antes os dois saiam "Lote" — a tela de Lotes chama o primeiro de "Código".
+  lote: 'Código do lote',
   os_origem_id: 'OS de origem',
   projeto_origem_id: 'Projeto de origem',
   responsavel_colaborador_id: 'Responsável',
@@ -71,7 +74,8 @@ const PALAVRAS = Object.freeze({
   proprietario: 'proprietário', familia: 'família', subfamilia: 'subfamília', modulo: 'módulo', devolucao: 'devolução',
   devolucoes: 'devoluções', permissoes: 'permissões', reutilizavel: 'reutilizável', exportavel: 'exportável', rotulo: 'rótulo',
   acao: 'ação', referencia: 'referência', requisicao: 'requisição', urgencia: 'urgência', tolerancia: 'tolerância',
-  servico: 'serviço', necessidade: 'necessidade', periodo: 'período', saida: 'saída', area: 'área', fisico: 'físico',
+  servico: 'serviço', necessidade: 'necessidade', producao: 'produção', instalacao: 'instalação', assistencia: 'assistência',
+  manutencao: 'manutenção', analise: 'análise', peca: 'peça', pecas: 'peças', emergencia: 'emergência', inservivel: 'inservível', restricao: 'restrição', periodo: 'período', saida: 'saída', area: 'área', fisico: 'físico',
   icms: 'ICMS', ncm: 'NCM', cnpj: 'CNPJ', ipi: 'IPI', os: 'OS', ca: 'CA', epi: 'EPI', abc: 'ABC', nf: 'NF',
 });
 
@@ -81,6 +85,17 @@ function rotuloDoNome(nome) {
   const semId = chave.replace(/_id$/, '') || chave;
   const palavras = semId.split(/_+/).filter(Boolean).map((p) => PALAVRAS[p.toLowerCase()] || p.toLowerCase());
   const texto = palavras.join(' ');
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+/**
+ * Continuacao 3 (Etapa 381, B1917): uma opcao de lista fechada como texto legivel ("ORDEM_PRODUCAO" -> "Ordem produção"), para o
+ * "valor inválido (use ...)" do Zod. Sigla de uma letra ("A") e o que nao for texto de letras e sublinhado passam como estao.
+ */
+function rotuloDoValor(v) {
+  const t = String(v);
+  if (t.length < 2 || !/^[A-Za-z]+(_[A-Za-z]+)*$/.test(t)) return t;
+  const texto = t.split('_').map((p) => PALAVRAS[p.toLowerCase()] || p.toLowerCase()).join(' ');
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
@@ -116,4 +131,4 @@ function rotuloDoCampo(caminho) {
   return contexto.length ? `${principal} (${contexto.join(', ')})` : principal;
 }
 
-module.exports = { rotuloDoCampo, rotuloDoNome, CAMPOS };
+module.exports = { rotuloDoCampo, rotuloDoNome, rotuloDoValor, CAMPOS };

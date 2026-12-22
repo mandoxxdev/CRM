@@ -64,7 +64,7 @@ const ERRO_ITENS = 'Dados inválidos — Itens: inclua ao menos um item no pedid
 const ERRO_MATERIAL_ITEM = 'Dados inválidos — Material (item 1): material do item é obrigatório';
 const ERRO_QTD = 'Dados inválidos — Quantidade (item 1): quantidade do item do pedido deve ser um número maior que zero';
 const ERRO_VALOR = 'Dados inválidos — Valor unitário (item 1): valor unitário do item não pode ser negativo';
-const ERRO_STATUS = 'Dados inválidos — Situação: status do pedido inválido (use pendente, aprovado, rejeitado, em_analise, enviado, recebido ou cancelado)';
+const ERRO_STATUS = 'Dados inválidos — Situação: situação do pedido inválida (use Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido ou Cancelado)';
 // Onda de correcao, F3: as duas colunas `DATE` passaram a ser declaradas no schema.
 const ERRO_PREVISAO = 'Dados inválidos — Previsão de entrega: previsão de entrega inválida (use AAAA-MM-DD)';
 const ERRO_DATA_PEDIDO = 'Dados inválidos — Data do pedido: data do pedido inválida (use AAAA-MM-DD)';

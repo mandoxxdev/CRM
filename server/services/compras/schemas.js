@@ -67,7 +67,16 @@ const ITENS_PEDIDO_VAZIO = 'inclua ao menos um item no pedido de compra';
 const MATERIAL_ITEM_OBRIGATORIO = 'material do item é obrigatório';
 const QTD_ITEM_PEDIDO_INVALIDA = 'quantidade do item do pedido deve ser um número maior que zero';
 const VALOR_UNITARIO_ITEM_NEGATIVO = 'valor unitário do item não pode ser negativo';
-const STATUS_PEDIDO_INVALIDO = `status do pedido inválido (use ${STATUS_PEDIDO_COMPRA.slice(0, -1).join(', ')} ou ${STATUS_PEDIDO_COMPRA[STATUS_PEDIDO_COMPRA.length - 1]})`;
+// Continuacao 3 (Etapa 381, B1917): as situacoes como a tela as mostra (PedidoCompraForm.js, STATUS), nao o codigo guardado.
+const ROTULO_STATUS_COMPRAS = Object.freeze({
+  pendente: 'Pendente', aprovado: 'Aprovado', rejeitado: 'Rejeitado', em_analise: 'Em Análise', enviado: 'Enviado', recebido: 'Recebido',
+  cancelado: 'Cancelado', ativo: 'Ativo', inativo: 'Inativo',
+});
+const opcoesDaTela = (lista) => {
+  const r = lista.map((v) => ROTULO_STATUS_COMPRAS[v] || v);
+  return r.length > 1 ? `${r.slice(0, -1).join(', ')} ou ${r[r.length - 1]}` : r.join('');
+};
+const STATUS_PEDIDO_INVALIDO = `situação do pedido inválida (use ${opcoesDaTela(STATUS_PEDIDO_COMPRA)})`;
 
 /**
  * ── AS DUAS COLUNAS `DATE` PASSAM A SER VALIDADAS (onda de correcao, F3: achados I2/RN e I1/UX) ─
@@ -313,7 +322,7 @@ const PedidoStatusSchema = z.object({
 const STATUS_FORNECEDOR = ['ativo', 'inativo'];
 const RAZAO_SOCIAL_OBRIGATORIA = 'Razão social é obrigatória'; // a literal que a rota ja usava (:544/:564)
 const GRUPO_FORNECEDOR_INVALIDO = 'grupo do fornecedor inválido';
-const STATUS_FORNECEDOR_INVALIDO = `status do fornecedor inválido (use ${STATUS_FORNECEDOR.join(' ou ')})`;
+const STATUS_FORNECEDOR_INVALIDO = `situação do fornecedor inválida (use ${opcoesDaTela(STATUS_FORNECEDOR)})`;
 
 const textoOpcional = z.preprocess(
   (v) => (v == null ? null : String(v).trim()),
@@ -347,7 +356,7 @@ const FornecedorSchema = z.looseObject({
 const STATUS_COTACAO = ['em_analise', 'aprovado', 'rejeitado', 'cancelado'];
 const NUMERO_COTACAO_OBRIGATORIO = 'número da cotação é obrigatório';
 const FORNECEDOR_COTACAO_OBRIGATORIO = 'fornecedor da cotação é obrigatório';
-const STATUS_COTACAO_INVALIDO = `status da cotação inválido (use ${STATUS_COTACAO.slice(0, -1).join(', ')} ou ${STATUS_COTACAO[STATUS_COTACAO.length - 1]})`;
+const STATUS_COTACAO_INVALIDO = `situação da cotação inválida (use ${opcoesDaTela(STATUS_COTACAO)})`;
 const VALOR_COTACAO_NEGATIVO = 'valor total da cotação não pode ser negativo';
 const DATA_COTACAO_INVALIDA = 'data da cotação inválida (use AAAA-MM-DD)';
 const VALIDADE_COTACAO_INVALIDA = 'validade da cotação inválida (use AAAA-MM-DD)';
