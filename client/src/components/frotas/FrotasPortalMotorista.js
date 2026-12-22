@@ -125,8 +125,12 @@ function rotuloVeiculo(v) {
 const ROTULO_LEITURA = { km: 'KM atual (o que está no painel)', horimetro: 'Horímetro atual (horas no painel)' };
 const UNIDADE_LEITURA = { km: 'km', horimetro: 'h' };
 export const MSG_AVISO_MENOR = 'Menor que o último registrado. Confira o painel antes de salvar.';
-/** Os 409 da RN-F3.01/05: o mesmo corpo com `confirmar_km_menor: true` grava. Qualquer outro erro nao se confirma. */
-const CODES_LEITURA_MENOR = ['KM_MENOR_QUE_ATUAL', 'HORIMETRO_MENOR_QUE_ATUAL'];
+/**
+ * Os 409 da RN-F3.01/05 (leitura menor que a ultima) e, desde a Etapa 380 (RN-380.05/06), da leitura MUITO maior que a ultima: o mesmo
+ * corpo com `confirmar_km_menor: true` grava. Qualquer outro erro nao se confirma. O limite do "muito maior" e do servidor
+ * (KM_SALTO_QUE_PERGUNTA em frotasService.js); a tela so mostra a frase dele.
+ */
+const CODES_LEITURA_MENOR = ['KM_MENOR_QUE_ATUAL', 'HORIMETRO_MENOR_QUE_ATUAL', 'KM_MUITO_MAIOR_QUE_ATUAL', 'HORIMETRO_MUITO_MAIOR_QUE_ATUAL'];
 
 const numeroPt = (n) => Number(n).toLocaleString('pt-BR');
 /** Sem veiculo (ou medicao desconhecida) a regua e a de km, como sempre foi. */

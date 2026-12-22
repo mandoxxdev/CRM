@@ -53,12 +53,14 @@ async function montar() {
   const veic = (id) => dbGet(ctx.db, 'SELECT km_atual, horimetro_atual, cor FROM frotas_veiculos WHERE id = ?', [id]);
   // "abrir o cadastro" = a linha da lista, como o FrotasEntityPage faz
   const lerDaLista = async (id) => (await gestor('get', '/api/frotas/veiculos')).body.find((x) => x.id === id);
+  // Etapa 380 (RN-380.05): o salto grande (18.000 num carro de 1.800) passou a perguntar no portal; aqui o motorista CONFIRMA, que e
+  // justamente o caso do C16 (o numero errado confirmado vira o km do veiculo e o gestor corrige no cadastro).
   const lancarKm = async (km) => {
-    const r = await ana('post', '/api/frotas/portal/abastecimentos', { veiculo_id: car.id, km, litros: 30 });
+    const r = await ana('post', '/api/frotas/portal/abastecimentos', { veiculo_id: car.id, km, litros: 30, confirmar_km_menor: true });
     assert.strictEqual(r.status, 201, JSON.stringify(r.body));
   };
   const lancarHoras = async (horimetro) => {
-    const r = await ana('post', '/api/frotas/portal/abastecimentos', { veiculo_id: maq.id, horimetro, litros: 30 });
+    const r = await ana('post', '/api/frotas/portal/abastecimentos', { veiculo_id: maq.id, horimetro, litros: 30, confirmar_km_menor: true });
     assert.strictEqual(r.status, 201, JSON.stringify(r.body));
   };
   /** O corpo que a tela manda: o formulario inteiro (o lido) + as mudancas + leituras_lidas do que leu. */

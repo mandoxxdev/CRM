@@ -269,6 +269,38 @@ describe('Portal: 409 de leitura menor e "Confirmar mesmo assim"', () => {
     }]);
   });
 
+  // Etapa 380 (RN-380.05/06): o km MUITO MAIOR que o ultimo tambem pergunta, com code proprio; o mesmo botao confirma com o mesmo campo
+  test('[RN-380.06] inspecao: 409 KM_MUITO_MAIOR_QUE_ATUAL -> a frase do servidor e o botao; confirmar reenvia com confirmar_km_menor', async () => {
+    const MSG_MAIOR = 'KM muito maior que o último registrado no veículo: 18.000 km digitados, 1.800 km registrados (16.200 km a mais). '
+      + 'Confira o hodômetro antes de salvar.';
+    api.post.mockRejectedValueOnce(conflito(MSG_MAIOR, 'KM_MUITO_MAIOR_QUE_ATUAL'));
+    await renderizar();
+    await clicar(botao('Inspeção'));
+    digitar('veiculo_id', '1');
+    digitar('km', '18000');
+    await responderItens();
+    await enviar();
+    expect(container.querySelector('[role="alert"]').textContent).toBe(MSG_MAIOR);
+    await clicar(botao('Confirmar mesmo assim'));
+    const [primeiro, segundo] = api.post.mock.calls;
+    expect(segundo[1]).toEqual({ ...primeiro[1], confirmar_km_menor: true });
+    expect(toast.success).toHaveBeenCalled();
+  });
+
+  test('[RN-380.06] abastecimento da maquina: 409 HORIMETRO_MUITO_MAIOR_QUE_ATUAL tambem se confirma', async () => {
+    api.post.mockRejectedValueOnce(conflito('Horímetro muito maior que o último registrado no veículo.', 'HORIMETRO_MUITO_MAIOR_QUE_ATUAL'));
+    await renderizar();
+    await clicar(botao('Abastecimento'));
+    digitar('veiculo_id', '2');
+    digitar('horimetro', '900');
+    digitar('litros', '20');
+    digitar('data', '2026-10-23');
+    await enviar();
+    await clicar(botao('Confirmar mesmo assim'));
+    expect(api.post).toHaveBeenCalledTimes(2);
+    expect(api.post.mock.calls[1][1].confirmar_km_menor).toBe(true);
+  });
+
   test('mudar o numero desarma a confirmacao (registro e abastecimento)', async () => {
     api.post.mockRejectedValueOnce(conflito(MSG_KM, 'KM_MENOR_QUE_ATUAL'));
     await renderizar();

@@ -77,7 +77,12 @@ function lerLeitura(b, medicao) {
  * Frota Etapa 3 (A8, RN-F3.01/02/05): leitura MENOR que a atual pergunta (409 com `code`); `confirmar_km_menor: true` grava. Desde a
  * Etapa 357 (B36) a regua mora no frotasService — as telas do gestor perguntam com a MESMA frase (uma copia so).
  */
-const { conferirMenorQueAtual } = frotasService;
+const { conferirMenorQueAtual, conferirMuitoMaiorQueAtual } = frotasService;
+/** RN-F3.01/05 e RN-380.05: a leitura menor que a ultima e a muito maior (Etapa 380) perguntam; a mesma confirmacao vale para as duas. */
+function conferirLeituraDoPortal(veiculo, medicao, leitura, confirmar) {
+  conferirMenorQueAtual(veiculo, medicao, leitura, confirmar);
+  conferirMuitoMaiorQueAtual(veiculo, medicao, leitura, confirmar);
+}
 
 /** O veiculo sobe a leitura da regua dele (RN-F1.08 no km; RN-F3.04 no horimetro — o km nao muda). */
 async function subirLeitura(db, veiculoId, medicao, leitura) {
@@ -231,7 +236,7 @@ async function registrar(db, user, body) {
   if (b.tipo === 'inspecao') {
     const veiculo = await veiculoDoPortal(db, b.veiculo_id);
     acertarMedicao(veiculo);
-    conferirMenorQueAtual(veiculo, medicao, leitura, confirmar); // RN-F3.01/05
+    conferirLeituraDoPortal(veiculo, medicao, leitura, confirmar); // RN-F3.01/05, RN-380.05
     const registro = await frotasService.inserirRegistro(db, user, { ...registroBase, ...leituras(), veiculo_id: veiculo.id });
     await subirLeitura(db, veiculo.id, medicao, leitura); // RN-F1.08 / RN-F3.04
     return { registro, viagem: null };
@@ -251,7 +256,7 @@ async function registrar(db, user, body) {
       const condutor = frotasService.lerCondutor(b.condutor_nome); // RN-F8.18: > 120 -> 400
       if (Number(veiculo.uso_funcionarios) === 1 && !condutor) throw erro(400, MSG_CONDUTOR_OBRIGATORIO); // RN-F8.18/19
       acertarMedicao(veiculo);
-      conferirMenorQueAtual(veiculo, medicao, leitura, confirmar); // RN-F3.01/05 (dentro da fila: le o km_atual da hora)
+      conferirLeituraDoPortal(veiculo, medicao, leitura, confirmar); // RN-F3.01/05, RN-380.05 (dentro da fila: le o km_atual da hora)
       const { km, horimetro } = leituras();
       // B8: a viagem ja aprovada para este veiculo e motorista vira a desta saida (em vez de uma segunda)
       const aprovada = await dbGet(db, `SELECT id FROM frotas_viagens
@@ -299,7 +304,7 @@ async function registrar(db, user, body) {
     frotasService.conferirKmDoRetorno(aberta.km_saida, km); // RN-F1.07
     frotasService.conferirHorimetroDoRetorno(aberta.horimetro_saida, horimetro); // RN-F3.06
     frotasService.conferirDataDoRetorno(aberta.data_saida, dataHora); // Fase5-3
-    if (veiculo) conferirMenorQueAtual(veiculo, medicao, leitura, confirmar); // RN-F3.01/05, depois das duras (RN-F3.03)
+    if (veiculo) conferirLeituraDoPortal(veiculo, medicao, leitura, confirmar); // RN-F3.01/05, RN-380.05, depois das duras (RN-F3.03)
     const kmRodado = km != null && aberta.km_saida != null ? km - Number(aberta.km_saida) : null;
     const up = await dbRun(db, `UPDATE frotas_viagens SET km_retorno = ?, horimetro_retorno = ?, data_retorno = ?, km_rodado = ?,
       status = 'concluida', updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'em_andamento'`,
@@ -332,7 +337,7 @@ async function registrarAbastecimento(db, user, body) {
   const data = lerData(b.data);
   const veiculo = await veiculoDoPortal(db, b.veiculo_id);
   if (medicaoDe(veiculo) !== medicao) { medicao = medicaoDe(veiculo); leitura = lerLeitura(b, medicao); }
-  conferirMenorQueAtual(veiculo, medicao, leitura, b.confirmar_km_menor); // RN-F3.01/05
+  conferirLeituraDoPortal(veiculo, medicao, leitura, b.confirmar_km_menor); // RN-F3.01/05, RN-380.05
   // o motorista_id e o do vinculo (o corpo nao escolhe); o km/L e o da RN-F1.11 — a leitura de horas fica fora dele (RN-F3.04)
   const horas = medicao === 'horimetro';
   return frotasService.createAbastecimento(db, user, {

@@ -1312,6 +1312,33 @@ function conferirMenorQueAtual(veiculo, medicao, leitura, confirmar) {
 }
 
 /**
+ * Etapa 380 (continuacao 2, C16, RN-380.05 a 07, B1915): quanto a leitura pode passar da ultima sem perguntar. Um km digitado a mais
+ * (18.000 num carro de 1.800), gravado, virava o km_atual e todo lancamento certo depois perguntava "KM menor que o atual". O Frota nao
+ * tem tabela de configuracoes (B1856): os numeros moram so aqui. O que passa do limite pergunta, nunca bloqueia.
+ */
+const KM_SALTO_QUE_PERGUNTA = 2000;
+const HORAS_SALTO_QUE_PERGUNTA = 200;
+
+/**
+ * Etapa 380 (RN-380.05/06/07): a leitura MUITO MAIOR que a ultima do veiculo para e pergunta (409 com code proprio), confirmada pelo
+ * mesmo `confirmar_km_menor: true` do menor (o nome do campo fica, para nao mudar o contrato do portal). O primeiro lancamento (atual 0)
+ * nao pergunta. So o portal chama (as telas do gestor perguntam so o menor, B1915). Roda depois das recusas duras (RN-F3.03).
+ */
+function conferirMuitoMaiorQueAtual(veiculo, medicao, leitura, confirmar) {
+  if (confirmar === true || leitura == null || !Number.isFinite(Number(leitura))) return;
+  const horas = medicao === 'horimetro';
+  const atual = Number(horas ? veiculo.horimetro_atual : veiculo.km_atual) || 0;
+  const salto = Number(leitura) - atual;
+  if (atual <= 0 || salto <= (horas ? HORAS_SALTO_QUE_PERGUNTA : KM_SALTO_QUE_PERGUNTA)) return;
+  if (horas) {
+    throw erro(409, `Horímetro muito maior que o último registrado no veículo: ${numeroBR(leitura)} h digitadas, ${numeroBR(atual)} h `
+      + `registradas (${numeroBR(salto)} h a mais). Confira o painel antes de salvar.`, 'HORIMETRO_MUITO_MAIOR_QUE_ATUAL');
+  }
+  throw erro(409, `KM muito maior que o último registrado no veículo: ${numeroBR(leitura)} km digitados, ${numeroBR(atual)} km `
+    + `registrados (${numeroBR(salto)} km a mais). Confira o hodômetro antes de salvar.`, 'KM_MUITO_MAIOR_QUE_ATUAL');
+}
+
+/**
  * Etapa 357 (B36/D10, RN-357.01/02/04): a pergunta nas telas do gestor — so ao CRIAR (as rotas passam `opcoes.perguntarLeituraMenor`;
  * o PUT nao pergunta, RN-357.03). Cada leitura contra a dela (o km contra km_atual, depois o horimetro contra horimetro_atual): o
  * formulario do gestor tem os dois campos (B39). Le o veiculo da hora; veiculo inexistente nao pergunta (o resto da rota decide).
@@ -2326,7 +2353,7 @@ module.exports = {
   litrosPorHora, comLitrosPorHora, filtroDoPeriodo, diaDaMultaSql,
   // Frotas Etapa 1
   listUsuariosVinculaveis, motoristaDoUsuario, escopoDoUsuario, erroNaoVinculado, registroComItens, inserirRegistro,
-  validarItens, conferirViagemUnica, conferirKmDoRetorno, conferirMenorQueAtual, conferirLeiturasDoGestor, updateKmVeiculoSeMaior, MSG_VEICULO_EM_USO, MSG_MOTORISTA_EM_VIAGEM,
+  validarItens, conferirViagemUnica, conferirKmDoRetorno, conferirMenorQueAtual, conferirMuitoMaiorQueAtual, KM_SALTO_QUE_PERGUNTA, HORAS_SALTO_QUE_PERGUNTA, conferirLeiturasDoGestor, updateKmVeiculoSeMaior, MSG_VEICULO_EM_USO, MSG_MOTORISTA_EM_VIAGEM,
   // Frota Etapa 3
   updateHorimetroVeiculoSeMaior, conferirHorimetroDoRetorno,
   // Frota Etapa 11
