@@ -48,20 +48,20 @@ function appWith(schema) {
       .send({ material_id: 1, quantidade: 0 });
     assert.strictEqual(res.status, 400);
     assert.ok(typeof res.body.error === 'string', 'error deve ser string');
-    assert.ok(res.body.error.includes('quantidade'), `error deve citar o campo: ${res.body.error}`);
+    assert.ok(res.body.error.includes('Quantidade:'), `error deve citar o campo pelo rotulo da tela (Etapa 380, B1911): ${res.body.error}`);
   });
 
   await test('erro em item aninhado aponta o caminho (itens.0.quantidade)', async () => {
     const res = await request(appWith(ReqSchema)).post('/t')
       .send({ itens: [{ material_id: 1, quantidade: -2 }] });
     assert.strictEqual(res.status, 400);
-    assert.ok(res.body.error.includes('itens.0.quantidade'), `caminho ausente: ${res.body.error}`);
+    assert.ok(res.body.error.includes('Quantidade (item 1):'), `posicao do item contada do 1 ausente: ${res.body.error}`);
   });
 
   await test('body vazio em schema com campos obrigatorios retorna 400', async () => {
     const res = await request(appWith(MovSchema)).post('/t').send({});
     assert.strictEqual(res.status, 400);
-    assert.ok(res.body.error.includes('material_id'), `error deve citar material_id: ${res.body.error}`);
+    assert.ok(res.body.error.includes('Material:'), `error deve citar Material: ${res.body.error}`);
   });
 
   console.log(`\n${passed} passed, ${failed} failed`);

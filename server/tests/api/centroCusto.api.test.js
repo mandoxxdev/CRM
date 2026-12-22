@@ -31,7 +31,7 @@ function test(name, fn) {
     const res = await request(app).post('/api/almoxarifado/centros-custo')
       .send({ nome: 'Sem código' });
     assert.strictEqual(res.status, 400);
-    assert.ok(res.body.error.includes('codigo'), res.body.error);
+    assert.ok(res.body.error.includes('Código: campo obrigatório'), res.body.error);
   });
 
   await test('GET lista apenas ativos por padrao', async () => {
