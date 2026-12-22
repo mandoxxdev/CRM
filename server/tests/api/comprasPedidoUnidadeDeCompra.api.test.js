@@ -21,8 +21,7 @@ function test(name, fn) {
 
 // Literais escritas aqui, e nao importadas: importar afirmaria "o servico concorda consigo mesmo".
 const semPeso = (codigos) => `Itens sem peso: ${codigos} — informe o peso total (kg) de cada item.`;
-const UNIDADE_INVALIDA = 'unidade_compra deve ser kg, pç ou m';
-const PESO_INVALIDO = 'peso_total deve ser maior que zero';
+// Continuacao 3 (Etapa 381, B1917): as frases do 330c dizem o campo como a tela ("unidade_compra deve ser ..." citava a coluna); escritas no teste
 
 const SUPER = { id: 3300, nome: 'Super E330', role: 'admin', is_superadmin: 1, email: 'super330@test.com' };
 
@@ -78,10 +77,10 @@ const SUPER = { id: 3300, nome: 'Super E330', role: 'admin', is_superadmin: 1, e
     const a = await novoMaterial();
     let r = await post({ itens: [{ material_id: a.id, quantidade: 1, unidade_compra: 'cx', peso_total: 2 }] });
     assert.strictEqual(r.status, 400);
-    assert.ok(String(r.body.error).includes(UNIDADE_INVALIDA), r.body.error);
+    assert.strictEqual(r.body.error, 'Dados inválidos — Unidade de compra (item 1): a unidade de compra deve ser kg, pç ou m');
     r = await post({ itens: [{ material_id: a.id, quantidade: 1, unidade_compra: 'pc', peso_total: 0 }] });
     assert.strictEqual(r.status, 400);
-    assert.ok(String(r.body.error).includes(PESO_INVALIDO), r.body.error);
+    assert.strictEqual(r.body.error, 'Dados inválidos — Peso total (item 1): o peso total deve ser maior que zero');
   });
 
   console.log('\nRN-330.02/04 — kg: peso = quantidade; o GET devolve unidade de compra e peso; total = quantidade x preco');

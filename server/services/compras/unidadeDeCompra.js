@@ -14,8 +14,9 @@
  */
 const UNIDADES_DE_COMPRA = ['kg', 'pc', 'm'];
 const ROTULO_UNIDADE_DE_COMPRA = { kg: 'kg', pc: 'pç', m: 'm' };
-const UNIDADE_COMPRA_INVALIDA = 'unidade_compra deve ser kg, pç ou m';
-const PESO_TOTAL_INVALIDO = 'peso_total deve ser maior que zero';
+// Continuacao 3 (Etapa 381, B1917): o campo como a tela, nao o nome da coluna
+const UNIDADE_COMPRA_INVALIDA = 'a unidade de compra deve ser kg, pç ou m';
+const PESO_TOTAL_INVALIDO = 'o peso total deve ser maior que zero';
 
 const mensagemItensSemPeso = (rotulos) => `Itens sem peso: ${[...new Set(rotulos)].join(', ')} — informe o peso total (kg) de cada item.`;
 
