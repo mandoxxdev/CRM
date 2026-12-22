@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { casaBusca } from '../../utils/buscaNoNavegador';
+import { casaBuscaSemAcento } from '../../utils/buscaNoNavegador';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
@@ -695,7 +695,7 @@ const TabEstoquesMinimos = ({ podeGravar = true }) => {
   };
 
   // Etapa 160 (RN-160.06, C395): aparado; material sem nome nao quebra
-  const materiaisFiltrados = materiais.filter(m => casaBusca(buscaFiltro, m.nome, m.codigo));
+  const materiaisFiltrados = materiais.filter(m => casaBuscaSemAcento(buscaFiltro, m.nome, m.codigo));
 
   const countEditados = Object.keys(editados).length;
 
@@ -2545,7 +2545,7 @@ const TabLiberacaoValor = ({ podeGravar = true }) => {
   };
 
   // Etapa 160 (RN-160.06, C395; Fase 2 I5): testava o termo aparado mas comparava sem aparar (" ana" nao achava "Ana")
-  const usuariosFiltrados = usuarios.filter((u) => casaBusca(buscaUsuario, u.nome, u.email));
+  const usuariosFiltrados = usuarios.filter((u) => casaBuscaSemAcento(buscaUsuario, u.nome, u.email));
 
   if (loading) return <div className="almox-loading"><FiRefreshCw size={16} style={{ animation: 'spin 1s linear infinite' }} /> Carregando...</div>;
 
@@ -2680,7 +2680,7 @@ const TabPerfisAcesso = () => {
   };
 
   // Etapa 160 (RN-160.06, C395; Fase 2 I5): testava o termo aparado mas comparava sem aparar (" ana" nao achava "Ana")
-  const filtrados = usuarios.filter((u) => casaBusca(busca, u.nome, u.email));
+  const filtrados = usuarios.filter((u) => casaBuscaSemAcento(busca, u.nome, u.email));
 
   if (loading) return <div className="almox-loading"><FiRefreshCw size={16} style={{ animation: 'spin 1s linear infinite' }} /> Carregando...</div>;
 

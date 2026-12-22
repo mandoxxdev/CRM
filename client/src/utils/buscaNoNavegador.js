@@ -4,6 +4,10 @@
  * O termo e cada valor passam pela mesma forma: texto (nulo e não texto viram ''; número vira o texto dele), composto (NFC — o "ção"
  * colado de um PDF vem decomposto), aparado e em minúsculas pelo JavaScript (que baixa a letra acentuada: "SÃO" → "são"). O acento
  * conta, como nas buscas do servidor ("sao" não acha "SÃO" — B1013).
+ *
+ * Etapa 380 (continuação 2, B1913): as irmãs `normalizarBuscaSemAcento`/`casaBuscaSemAcento` tiram também as marcas (o acento, a cedilha,
+ * o til), dos dois lados — a mesma régua das buscas do servidor do Almoxarifado (B1888: "oculos" acha "Óculos"). Usadas nos filtros
+ * feitos na tela do Almoxarifado; fora dele `casaBusca` continua contando o acento (B1889).
  */
 
 /** A forma comparável de um termo ou de um valor. */
@@ -18,4 +22,16 @@ export function casaBusca(termo, ...valores) {
   const t = normalizarBusca(termo);
   if (!t) return true;
   return valores.some((v) => normalizarBusca(v).includes(t));
+}
+
+/** A forma comparável sem acento: a de `normalizarBusca`, decomposta (NFD) e sem as marcas ("Ação" → "acao"). */
+export function normalizarBuscaSemAcento(x) {
+  return normalizarBusca(x).normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+/** Como `casaBusca`, sem contar o acento ("valvula" acha "VÁLVULA", "óculos" acha "OCULOS"). */
+export function casaBuscaSemAcento(termo, ...valores) {
+  const t = normalizarBuscaSemAcento(termo);
+  if (!t) return true;
+  return valores.some((v) => normalizarBuscaSemAcento(v).includes(t));
 }

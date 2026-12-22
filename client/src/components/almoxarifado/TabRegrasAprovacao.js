@@ -14,7 +14,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import { casaBusca } from '../../utils/buscaNoNavegador';
+import { casaBuscaSemAcento } from '../../utils/buscaNoNavegador';
 import { FiEdit2, FiPlus, FiRefreshCw, FiSave, FiX } from 'react-icons/fi';
 import api from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -188,7 +188,7 @@ const TabRegrasAprovacao = () => {
   }
 
   // Etapa 160 (RN-160.06, C395): testava o termo aparado mas comparava sem aparar (" ana" nao achava "Ana")
-  const usuariosFiltrados = usuarios.filter((u) => casaBusca(busca, u.nome, u.email));
+  const usuariosFiltrados = usuarios.filter((u) => casaBuscaSemAcento(busca, u.nome, u.email));
 
   return (
     <div style={{ maxWidth: 900 }}>

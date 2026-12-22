@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { casaBusca, normalizarBusca } from '../../utils/buscaNoNavegador';
+import { casaBuscaSemAcento, normalizarBusca } from '../../utils/buscaNoNavegador';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import { toast } from 'react-toastify';
@@ -1033,7 +1033,7 @@ const RecebimentosAlmoxarifado = () => {
 
   // Etapa 160 (RN-160.06, C395): o minimo de 2 letras e a busca medem o termo aparado; material sem nome nao quebra
   const materiaisFiltrados = normalizarBusca(buscaMat).length >= 2
-    ? materiais.filter((m) => casaBusca(buscaMat, m.nome, m.codigo)).slice(0, 6)
+    ? materiais.filter((m) => casaBuscaSemAcento(buscaMat, m.nome, m.codigo)).slice(0, 6)
     : [];
 
   // `undefined` e nao `0` quando nao ha detalhe (achado F2 da revisao final da Etapa 35): este e o

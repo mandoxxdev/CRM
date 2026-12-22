@@ -73,6 +73,10 @@ test('[RN-160.06, C395] Nova requisicao: " parafuso " acha o material (aparado);
   expect(sugestoes().some((t) => t.includes('VÁLVULA'))).toBe(false);
   await digitar(input, 'válvula');
   expect(sugestoes().some((t) => t.includes('VÁLVULA ESFERA'))).toBe(true);
+  // Etapa 380 (RN-380.03, B1913): o acento nao conta, como na busca do servidor
+  await digitar(input, 'valvula');
+  expect(sugestoes().some((t) => t.includes('VÁLVULA ESFERA'))).toBe(true);
+  expect(sugestoes().some((t) => t.includes('PARAFUSO M8'))).toBe(false);
   await digitar(input, 'sem-nome');
   expect(sugestoes().some((t) => t.includes('SEM-NOME-160'))).toBe(true);
   for (const curto of ['  ', ' p ']) {
@@ -105,6 +109,8 @@ test('[RN-160.06, C395, Fase 5 r3 C46/C47] Novo recebimento: o seletor de materi
   expect(sugestoes()).toEqual(['PAR-08 — PARAFUSO M8']);
   await digitar(input, 'válvula');
   expect(sugestoes()).toEqual(['VAL-01 — VÁLVULA ESFERA']);
+  await digitar(input, 'valvula'); // Etapa 380 (RN-380.03): sem acento acha o acentuado
+  expect(sugestoes()).toEqual(['VAL-01 — VÁLVULA ESFERA']);
   await digitar(input, 'sem-nome');
   expect(sugestoes()).toEqual(['SEM-NOME-160 — ']);
   for (const curto of ['  ', ' p ']) {
@@ -131,6 +137,8 @@ test('[RN-160.06, C395] Regras de aprovacao: " ana" acha a Ana (antes, comparava
   await digitar(input, ' ana');
   expect(nomes()).toEqual(['Ana Gestora']);
   await digitar(input, 'GESTORA ');
+  expect(nomes()).toEqual(['Ana Gestora']);
+  await digitar(input, 'ána'); // Etapa 380 (RN-380.03): o termo acentuado acha o gravado sem acento
   expect(nomes()).toEqual(['Ana Gestora']);
   await digitar(input, '  ');
   expect(nomes()).toEqual(['Ana Gestora', 'Bia']);
@@ -166,6 +174,9 @@ describe('[RN-160.06, C395, Fase 5 r3 C48-C50] os filtros das Configuracoes apar
     await digitar(filtro, ' parafuso ');
     expect(codigos().length).toBe(1);
     expect(codigos()[0]).toContain('M-001');
+    await digitar(filtro, 'párafuso'); // Etapa 380 (RN-380.03): o acento nao conta
+    expect(codigos().length).toBe(1);
+    expect(codigos()[0]).toContain('M-001');
     await digitar(filtro, 'm-sem');
     expect(codigos().length).toBe(1);
     expect(codigos()[0]).toContain('M-SEM-NOME');
@@ -177,6 +188,8 @@ describe('[RN-160.06, C395, Fase 5 r3 C48-C50] os filtros das Configuracoes apar
     const nomes = () => [...container.querySelectorAll('label span')].map((s) => s.textContent).filter((t) => /Ana|Bruno/.test(t) && !t.includes('@'));
     await digitar(input, ' ana');
     expect(nomes()).toEqual(['Ana Aprovadora']);
+    await digitar(input, 'ána'); // Etapa 380 (RN-380.03)
+    expect(nomes()).toEqual(['Ana Aprovadora']);
     await digitar(input, 'nada160');
     expect(nomes()).toEqual([]);
   });
@@ -186,6 +199,9 @@ describe('[RN-160.06, C395, Fase 5 r3 C48-C50] os filtros das Configuracoes apar
     expect(input).toBeTruthy();
     const linhasDe = () => [...container.querySelectorAll('tbody tr')].map((tr) => tr.textContent);
     await digitar(input, ' bruno ');
+    expect(linhasDe().length).toBe(1);
+    expect(linhasDe()[0]).toContain('Bruno Perfil');
+    await digitar(input, 'brúno'); // Etapa 380 (RN-380.03)
     expect(linhasDe().length).toBe(1);
     expect(linhasDe()[0]).toContain('Bruno Perfil');
     await digitar(input, 'ana@');

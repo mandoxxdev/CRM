@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { casaBusca, normalizarBusca } from '../../utils/buscaNoNavegador';
+import { casaBuscaSemAcento, normalizarBusca } from '../../utils/buscaNoNavegador';
 import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
 import api from '../../services/api';
 import { resolveMaterialPhotoUrl } from '../../utils/resolveMaterialPhotoUrl';
@@ -193,7 +193,7 @@ const RequisicaoForm = () => {
   useEffect(() => {
     // Etapa 160 (RN-160.06, C395): o minimo de 2 letras e a busca medem o termo aparado; material sem nome nao quebra
     if (normalizarBusca(busca).length < 2) { setResultados([]); return; }
-    const filtered = materiais.filter(m => casaBusca(busca, m.nome, m.codigo)).slice(0, 8);
+    const filtered = materiais.filter(m => casaBuscaSemAcento(busca, m.nome, m.codigo)).slice(0, 8);
     setResultados(filtered);
   }, [busca, materiais]);
 
