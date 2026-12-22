@@ -80,11 +80,16 @@ function colunasDoResumo(t, a) {
  */
 function pagamentosEfetivos(t) {
   const diaAntigo = `substr(COALESCE(NULLIF(TRIM(c.${t.dataBaixa}), ''), c.data_vencimento), 1, 10)`;
+  // Etapa 380 (relatorio pelo dia do pagamento): + o id do pagamento (nulo na antiga), juros, desconto, descricao e pessoa da conta, e
+  // `antiga` (1 = a conta quitada antes da 378, sem linha). Quem le escolhe as colunas: o painel continua lendo so as de antes.
   return `SELECT c.id AS conta_id, substr(p.data, 1, 10) AS dia, p.principal_centavos AS principal,
-      p.principal_centavos + p.juros_centavos - p.desconto_centavos AS valor_pago, c.categoria AS categoria
+      p.principal_centavos + p.juros_centavos - p.desconto_centavos AS valor_pago, c.categoria AS categoria,
+      p.id AS pagamento_id, p.juros_centavos AS juros, p.desconto_centavos AS desconto, c.descricao AS descricao, c.${t.pessoa} AS pessoa,
+      0 AS antiga
     FROM ${TABELA} p JOIN ${t.tabela} c ON c.id = p.conta_id WHERE p.conta_tipo = '${t.tabela}'
     UNION ALL
-    SELECT c.id, ${diaAntigo}, ${valorCentavos('c')}, ${valorCentavos('c')}, c.categoria FROM ${t.tabela} c WHERE ${quitadaAntiga(t, 'c')}`;
+    SELECT c.id, ${diaAntigo}, ${valorCentavos('c')}, ${valorCentavos('c')}, c.categoria, NULL, 0, 0, c.descricao, c.${t.pessoa}, 1
+    FROM ${t.tabela} c WHERE ${quitadaAntiga(t, 'c')}`;
 }
 
 /**

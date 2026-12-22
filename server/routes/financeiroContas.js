@@ -23,7 +23,7 @@ const { condicaoDeBusca } = require('../services/buscaSemCaixa');
 
 const { SITUACAO_SQL } = require('../services/financeiro/situacao');
 const contas = require('../services/financeiro/contas');
-const { relatorioDeContas } = require('../services/financeiro/relatorio');
+const { relatorioDeContas, relatorioDePagamentos } = require('../services/financeiro/relatorio');
 const { painelDoFinanceiro } = require('../services/financeiro/painel');
 const { registrarAlteracao, reais, dia } = require('../services/financeiro/registroAlteracao');
 const caixa = require('../services/financeiro/caixa');
@@ -243,6 +243,13 @@ module.exports = function registrarContasFinanceiro(app, db, authenticateToken, 
   }));
   app.get('/api/financeiro/relatorios/contas-receber', authenticateToken, portao, rota(async (req, res) => {
     res.json(await relatorioDeContas(db, contas.TIPOS['contas-receber'], req.query));
+  }));
+  // Etapa 380: pelo dia do pagamento (ou do recebimento), com os pagamentos da baixa em parte
+  app.get('/api/financeiro/relatorios/pagamentos-pagar', authenticateToken, portao, rota(async (req, res) => {
+    res.json(await relatorioDePagamentos(db, contas.TIPOS['contas-pagar'], req.query));
+  }));
+  app.get('/api/financeiro/relatorios/pagamentos-receber', authenticateToken, portao, rota(async (req, res) => {
+    res.json(await relatorioDePagamentos(db, contas.TIPOS['contas-receber'], req.query));
   }));
 
   const fluxo = acoesDoCaixa(db, 'fluxo-caixa');

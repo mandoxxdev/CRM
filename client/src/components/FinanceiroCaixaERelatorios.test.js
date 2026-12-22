@@ -234,6 +234,49 @@ describe('telas', () => {
     expect(botao('Exportar Excel').disabled).toBe(true);
   });
 
+  // Etapa 380 (RN-F4.06): o relatorio pelo dia do pagamento — tipo proprio, periodo do mes corrente, sem situacao, linhas por pagamento
+  const PAGAMENTOS = {
+    hoje: '2026-12-14', agrupar: 'dia', de: '2026-12-01', ate: '2026-12-31',
+    totais: { quantidade: 2, principal: 1100, juros: 12.5, desconto: 2.5, valor_pago: 1110 },
+    grupos: [
+      { nome: '03/12/2026', quantidade: 1, total: 500, pagamentos: [{ id: null, conta_id: 2, dia: '2026-12-03', descricao: 'NF 2', pessoa: 'ACO SA', categoria: 'FIXAS', principal: 500, juros: 0, desconto: 0, valor_pago: 500, antiga: true }] },
+      { nome: '05/12/2026', quantidade: 1, total: 610, pagamentos: [{ id: 7, conta_id: 1, dia: '2026-12-05', descricao: 'NF 1', pessoa: 'BETA', categoria: null, principal: 600, juros: 12.5, desconto: 2.5, valor_pago: 610, antiga: false }] },
+    ],
+  };
+  test('relatorio pelo dia do pagamento: periodo do mes no pedido, sem situacao, cartoes, linha por pagamento e a planilha', async () => {
+    respostas['/financeiro/relatorios/contas-pagar'] = RELATORIO;
+    respostas['/financeiro/relatorios/pagamentos-pagar'] = PAGAMENTOS;
+    await montar('relatorios');
+    await ate(() => texto().includes('ACO SA'));
+    expect([...el('rel-tipo').options].map((o) => o.textContent)).toEqual(['Contas a pagar', 'Contas a receber', 'Pagamentos do período', 'Recebimentos do período']);
+    await digitar(el('rel-tipo'), 'pagamentos-pagar');
+    await ate(() => texto().includes('03/12/2026'));
+    expect(api.get.mock.calls.at(-1)).toEqual(['/financeiro/relatorios/pagamentos-pagar', { params: { agrupar: 'dia', de: `${HOJE.slice(0, 8)}01`, ate: HOJE } }]);
+    expect(el('rel-situacao')).toBeNull();
+    expect([...el('rel-agrupar').options].map((o) => o.textContent)).toEqual(['Dia', 'Fornecedor', 'Categoria']);
+    expect(container.querySelector('label[for="rel-de"]').textContent).toBe('Data do pagamento de');
+    expect(texto()).toContain('Conta paga antes da baixa em parte entra como um pagamento do valor todo, no dia da baixa (sem essa data, no vencimento).');
+    expect([...container.querySelectorAll('.summary-card')].map((c) => c.textContent.replace(/\s/g, ' '))).toEqual(
+      ['Total pago (2 pagamentos)R$ 1.110,00', 'PrincipalR$ 1.100,00', 'Juros/multaR$ 12,50', 'DescontoR$ 2,50']);
+    const titulos = [...container.querySelectorAll('.relatorio-grupo-titulo')];
+    expect(titulos[1].textContent.replace(/\s/g, ' ')).toBe('05/12/20261 pagamentoR$ 610,00');
+    await clicar(titulos[1]);
+    expect([...container.querySelectorAll('tbody td')].map((d) => d.textContent.replace(/\s/g, ' '))).toEqual(
+      ['05/12/2026', 'NF 1', 'BETA', '-', 'R$ 600,00', 'R$ 12,50', 'R$ 2,50', 'R$ 610,00']);
+    await clicar(botao('Exportar Excel'));
+    const [folhas, nome] = exportMultipleSheets.mock.calls[0];
+    expect(nome).toBe('relatorio_pagamentos_2026-12-01_a_2026-12-31');
+    expect(folhas[0]).toEqual({ name: 'Resumo', data: [{ Grupo: '03/12/2026', Pagamentos: 1, Total: 500 }, { Grupo: '05/12/2026', Pagamentos: 1, Total: 610 }, { Grupo: 'TOTAL', Pagamentos: 2, Total: 1110 }] });
+    expect(folhas[1].name).toBe('Pagamentos');
+    expect(folhas[1].data[1]).toEqual({ Grupo: '05/12/2026', 'Data do pagamento': '05/12/2026', 'Descrição': 'NF 1', Fornecedor: 'BETA', Categoria: '', Principal: 600, 'Juros/multa': 12.5, Desconto: 2.5, 'Total pago': 610 });
+    await digitar(el('rel-agrupar'), 'pessoa');
+    expect(api.get.mock.calls.at(-1)[1]).toEqual({ params: { agrupar: 'pessoa', de: `${HOJE.slice(0, 8)}01`, ate: HOJE } });
+    // volta para contas: os filtros das contas continuam os dela
+    await digitar(el('rel-tipo'), 'contas-pagar');
+    await ate(() => el('rel-situacao'));
+    expect(api.get.mock.calls.at(-1)).toEqual(['/financeiro/relatorios/contas-pagar', { params: { agrupar: 'pessoa', situacao: 'aberto', de: '', ate: '' } }]);
+  });
+
   test('painel: Exportar Relatório gera a planilha do mes escolhido', async () => {
     respostas['/financeiro/dashboard'] = {
       receitaMensal: 10, despesasMensal: 4, lucroLiquido: 6, receitaVariacao: 0, despesasVariacao: 0, lucroVariacao: 0, contasReceber: { total: 1 }, contasPagar: { total: 2 }, saldoBancario: -3,

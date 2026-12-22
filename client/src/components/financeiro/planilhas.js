@@ -36,6 +36,26 @@ export const exportarRelatorioDeContas = (relatorio, t) => {
   exportMultipleSheets([{ name: 'Resumo', data: resumo }, { name: 'Contas', data: contas }], `relatorio_${t.rota.replace('-', '_')}_${relatorio.hoje}`);
 };
 
+/** Etapa 380: o relatorio pelo dia do pagamento (ou do recebimento), como esta na tela: o resumo por grupo e uma linha por pagamento. */
+export const exportarRelatorioDePagamentos = (relatorio, t) => {
+  const resumo = relatorio.grupos.map((g) => ({ Grupo: g.nome, [`${t.lancamento[0].toUpperCase()}${t.lancamento.slice(1)}s`]: g.quantidade, Total: g.total }));
+  resumo.push({ Grupo: 'TOTAL', [`${t.lancamento[0].toUpperCase()}${t.lancamento.slice(1)}s`]: relatorio.totais.quantidade, Total: relatorio.totais.valor_pago });
+  const linhas = relatorio.grupos.flatMap((g) => g.pagamentos.map((p) => ({
+    Grupo: g.nome,
+    [t.rotuloData]: dia(p.dia),
+    'Descrição': p.descricao,
+    [t.rotuloPessoa]: p.pessoa || '',
+    Categoria: p.categoria || '',
+    Principal: Number(p.principal) || 0,
+    'Juros/multa': Number(p.juros) || 0,
+    Desconto: Number(p.desconto) || 0,
+    [t.total]: Number(p.valor_pago) || 0,
+  })));
+  const nome = t.quitado === 'pago' ? 'pagamentos' : 'recebimentos';
+  exportMultipleSheets([{ name: 'Resumo', data: resumo }, { name: nome[0].toUpperCase() + nome.slice(1), data: linhas }],
+    `relatorio_${nome}_${relatorio.de}_a_${relatorio.ate}`);
+};
+
 export const exportarFluxoDeCaixa = (lancamentos) => {
   exportToExcel(lancamentos.map((l) => {
     const valor = Math.abs(Number(l.valor) || 0);

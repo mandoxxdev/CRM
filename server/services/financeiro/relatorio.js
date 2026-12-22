@@ -106,4 +106,60 @@ async function relatorioDeContas(db, t, query = {}) {
   };
 }
 
-module.exports = { relatorioDeContas };
+/**
+ * Etapa 380 (continuacao 2; RN-F4.01 a F4.05) — o relatorio pelo DIA DO PAGAMENTO: "quanto paguei (ou recebi) em dezembro". Cada linha e um
+ * pagamento da Etapa 378, no dia dele; a conta quitada antes dela (sem linha de pagamento) vale um pagamento do valor todo no dia da baixa e,
+ * sem a data da baixa, no vencimento (B1894, a regua do painel: `pagamentos.pagamentosEfetivos`). A conta em aberto sem pagamento nao entra.
+ * Periodo obrigatorio (as duas pontas, incluidas). Desfazer um pagamento apaga a linha: o relatorio de um mes ja fechado muda (B1912).
+ * Totais em centavos inteiros: principal, juros, desconto e valor pago (principal + juros - desconto); o total do grupo e o valor pago.
+ */
+const AGRUPAR_PAGAMENTOS = ['dia', 'pessoa', 'categoria'];
+
+async function relatorioDePagamentos(db, t, query = {}) {
+  const agrupar = query.agrupar || 'dia';
+  if (!AGRUPAR_PAGAMENTOS.includes(agrupar)) throw recusa('Agrupamento inválido.');
+  const de = lerData(query.de, 'inicial');
+  const ate = lerData(query.ate, 'final');
+  if (!de || !ate) throw recusa('Informe o período: a data inicial e a data final.');
+  if (de > ate) throw recusa('A data inicial não pode ser depois da final.');
+
+  await pagamentos.garantirPagamentos(db);
+  const linhas = await dbAll(db, `SELECT * FROM (${pagamentos.pagamentosEfetivos(t)}) WHERE dia >= ? AND dia <= ?
+    ORDER BY dia, conta_id, COALESCE(pagamento_id, 0)`, [de, ate]);
+
+  const grupos = new Map();
+  const totais = { quantidade: 0, principal: 0, juros: 0, desconto: 0, valor_pago: 0 };
+  for (const l of linhas) {
+    const escrito = agrupar === 'dia'
+      ? l.dia.split('-').reverse().join('/')
+      : String(l[agrupar] || '').trim().replace(/\s+/g, ' ');
+    const chave = escrito.toLocaleLowerCase('pt-BR');
+    if (!grupos.has(chave)) {
+      const semNome = agrupar === 'categoria' ? 'Sem categoria' : `Sem ${t.pessoa}`;
+      grupos.set(chave, { nome: escrito || semNome, ordem: escrito ? 0 : 1, quantidade: 0, total: 0, pagamentos: [] });
+    }
+    const g = grupos.get(chave);
+    g.quantidade += 1;
+    g.total += l.valor_pago;
+    g.pagamentos.push({
+      id: l.pagamento_id, conta_id: l.conta_id, dia: l.dia, descricao: l.descricao, pessoa: l.pessoa, categoria: l.categoria,
+      principal: l.principal / 100, juros: l.juros / 100, desconto: l.desconto / 100, valor_pago: l.valor_pago / 100, antiga: l.antiga === 1,
+    });
+    totais.quantidade += 1;
+    totais.principal += l.principal;
+    totais.juros += l.juros;
+    totais.desconto += l.desconto;
+    totais.valor_pago += l.valor_pago;
+  }
+  const { quantidade, ...somas } = totais;
+  const lista = [...grupos.values()];
+  // por dia: na ordem do calendario (as linhas ja vem por dia); por pessoa/categoria: o maior total primeiro, como o relatorio de contas
+  if (agrupar !== 'dia') lista.sort((a, b) => a.ordem - b.ordem || b.total - a.total || a.nome.localeCompare(b.nome, 'pt-BR'));
+  return {
+    hoje: diaLocal.hojeLocalISO(), agrupar, de, ate,
+    totais: { quantidade, ...Object.fromEntries(Object.entries(somas).map(([k, v]) => [k, v / 100])) },
+    grupos: lista.map((g) => ({ nome: g.nome, quantidade: g.quantidade, total: g.total / 100, pagamentos: g.pagamentos })),
+  };
+}
+
+module.exports = { relatorioDeContas, relatorioDePagamentos };
