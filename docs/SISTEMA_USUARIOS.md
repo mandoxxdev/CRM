@@ -118,7 +118,7 @@ Todos os componentes principais agora têm filtro por usuário:
 
 - ✅ Senhas criptografadas com bcrypt
 - ✅ Validação de email único
-- ✅ Validação de senha mínima (6 caracteres)
+- ✅ Validação de senha mínima (8 caracteres; a senha antiga mais curta continua entrando até ser trocada)
 - ✅ Proteção contra auto-exclusão
 - ✅ Tokens JWT com expiração
 

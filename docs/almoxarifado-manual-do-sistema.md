@@ -1569,8 +1569,13 @@ dia lançado. Em **Atividades**, o botão **Finalizar** conclui a atividade com 
 Em **Colaboradores**, o seletor *Setor* oferece todos os setores que a tela já mostrou (não encolhe ao filtrar), e o filtro
 *Trabalho* filtra a lista na tela, sem pedir de novo.
 
-**Corrigir horas extras, presença e atividades.** Quem tem o Operacional registra os três, aprova hora extra e corrige a atividade em andamento. Corrigir e
-rejeitar hora extra, e corrigir presença, é do administrador do sistema ou do Operacional; os outros não veem esses botões. Cada correção fica em
+**Corrigir horas extras, presença e atividades.** Quem tem o Operacional registra os três e corrige a atividade em andamento. Corrigir, **aprovar** e
+rejeitar hora extra, e corrigir presença, é do administrador do sistema ou do Operacional; os outros não veem esses botões (pela rota, aprovar recebe
+*"Só o administrador do sistema ou do Operacional pode aprovar hora extra."*). **Ninguém aprova a própria hora extra:** nem quem a lançou, nem o
+colaborador dela (o e-mail do colaborador igual ao de quem está logado). Nesses casos o **Aprovar** aparece travado, com a explicação *"Você não pode
+aprovar a sua própria hora extra. Peça a outro gestor."*, e o servidor recusa com *"Você lançou esta hora extra e não pode aprová-la. Peça a outro
+gestor."* ou *"Esta hora extra é sua e não pode ser aprovada por você. Peça a outro gestor."*. Vale também para o administrador. A hora extra lançada
+antes desta regra não guarda quem a lançou: para ela só vale a regra do colaborador. Cada correção fica em
 **Logs**, com o valor de antes e o de depois.
 
 - **Hora extra.** Só a pendente muda. **Rejeitar** pede o motivo (*"Informe o motivo da rejeição."*), que aparece na linha com o nome de quem rejeitou. A
@@ -1594,7 +1599,11 @@ Errar a senha várias vezes faz a resposta demorar cada vez mais, até 4 segundo
 tentativas ao mesmo tempo, do mesmo lugar, recebem *"Muitas tentativas de login ao mesmo tempo. Aguarde alguns segundos e tente de novo."*.
 
 Trocar a senha encerra as outras sessões da conta: quem trocou continua logado, e os outros aparelhos voltam ao login com *"A senha desta conta foi
-trocada. Entre com a senha nova."*. A senha tem no mínimo 6 e no máximo 200 caracteres.
+trocada. Entre com a senha nova."*. A senha nova tem no mínimo 8 e no máximo 200 caracteres: em **Minha conta → Alterar senha**, a mais curta recebe
+*"A nova senha deve ter pelo menos 8 caracteres"*. A senha antiga mais curta continua entrando até ser trocada.
+
+**Sair do sistema** (botão **Sair**) apaga deste navegador os rascunhos do pedido de compra que estavam guardados, de qualquer usuário da máquina. O
+resto (tema, filtros) fica. Se a sessão expira sozinha, o rascunho fica, para continuar depois de entrar de novo.
 
 ### 5.2d-ter Dados reservados e falhas do sistema
 
@@ -1694,7 +1703,7 @@ Ligar o servidor **nunca apaga** usuário — qualquer nome é aceito e permanec
 ### 5.2h Criar e editar usuário — o que o servidor confere
 
 Além das regras de quem pode (5.2f, 5.2g), ao criar um usuário o servidor exige nome, e-mail e senha (*"Nome, email e senha são
-obrigatórios"*) e senha de pelo menos 6 caracteres (*"Senha deve ter no mínimo 6 caracteres"*). O e-mail tem de ser **texto**: ao criar ou
+obrigatórios"*) e senha de pelo menos 8 caracteres (*"Senha deve ter no mínimo 8 caracteres"*; a mesma frase ao editar com senha nova). O e-mail tem de ser **texto**: ao criar ou
 ao editar, um e-mail enviado como número, lista ou outro formato — por uma integração; a tela sempre manda texto — é recusado sem gravar
 nada, com
 
@@ -5917,7 +5926,9 @@ Quem decide é sempre o servidor (seção 5.2): o botão escondido na tela é co
 ### 14b.8b Solicitação de compra que vira pedido (Compras → Solicitações de Compra)
 
 A solicitação de material de escritório feita por um setor chega em **Compras → Solicitações de Compra**, onde é aprovada ou rejeitada. A decisão vale uma vez:
-se outra pessoa já decidiu, *"A solicitação #12 já está aprovada. Atualize a tela."*, e a lista se atualiza.
+se outra pessoa já decidiu, *"A solicitação #12 já está aprovada. Atualize a tela."*, e a lista se atualiza. **Quem fez a solicitação não a aprova:** o
+**Aprovar** dela aparece travado, e o servidor recusa com *"Você fez esta solicitação e não pode aprová-la. Peça a outra pessoa do Compras."*. Rejeitar a
+própria continua possível. O administrador do sistema aprova a própria.
 
 Na aprovada, o carrinho **Gerar pedido** abre o pedido novo já preenchido com os itens, as quantidades e os preços informados. **Nada é gravado** até escolher o
 fornecedor e clicar em **Salvar pedido**.

@@ -5,7 +5,11 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-21 (Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-21 (Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **21/12/2026: Etapa 379 — regras de acesso (núcleo, Operacional e Compras).** Sem permissão nenhuma, nenhum módulo; hora extra e solicitação de compra
+> não se aprovam pela própria pessoa; senha de 8; **Sair** apaga o rascunho do pedido de compra; recusas com a situação por extenso. Roteiro na seção da
+> Etapa 379. **Antes de publicar:** **A119**. **Próxima:** fim de `docs/superpowers/plans/2026-12-21-crm-etapa379-regras-de-acesso.md`.
 >
 > **21/12/2026: Etapa 378 — pagar em parte com juros e desconto (Financeiro), Falta receber (Compras), filtros e planilha por veículo (Frota) e busca sem
 > acento (Almoxarifado).** Roteiro na seção da Etapa 378. **Próximas:** Financeiro, fim de `docs/superpowers/plans/2026-12-21-financeiro-etapa378-baixa-parcial.md`;
@@ -8038,6 +8042,41 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 379 — Regras de acesso: quem entra, quem aprova, senha de 8, rascunho que some ao sair e recusas sem código (ENTREGUE — 2026-12-21)
+
+**Em uma frase:** quem não tem permissão nenhuma não entra em módulo nenhum; hora extra só é aprovada por quem administra, e ninguém aprova a própria;
+quem fez a solicitação de compra não a aprova; senha nova com 8 caracteres; sair apaga o rascunho do pedido de compra; e as recusas dizem a situação
+por extenso. *(Núcleo, Operacional e Compras; está aqui porque este guia também registra o núcleo.)*
+
+| Antes | Agora |
+|---|---|
+| Usuário sem permissão nenhuma entrava no Comercial | Não entra em nada; o cadastro avisa *"Este usuário ainda não tem acesso a nenhuma área. Marque pelo menos um módulo abaixo."* (**B1904**) |
+| Quem já dependia disso | Continua vendo o Comercial: na primeira subida, ganha o Comercial gravado (**B1904**) |
+| Qualquer um com o Operacional aprovava hora extra, inclusive a própria | Só o administrador do sistema ou do Operacional, e nunca a própria (**B1905**) |
+| O comprador aprovava a solicitação que ele mesmo fez | Outra pessoa aprova; o administrador do sistema pode (**B1906**) |
+| Senha de 6 caracteres | 8; a antiga mais curta continua entrando (**B1907**) |
+| O rascunho do pedido de compra ficava no navegador depois de sair | **Sair** apaga (**B1908**) |
+| *"Ferramenta não está disponível (status atual: EM_MANUTENCAO)"* | *"Ferramenta não está disponível (situação: Em manutenção)"* (**B1909**) |
+| *"Transição inválida: CANCELADO → APROVADO"* | *"A requisição está "Cancelada" e não pode passar para "Aprovada". Atualize a tela."* |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. **Admin → Usuários → Novo usuário**, papel comum, sem marcar módulo. **Confira:** o aviso *"Este usuário ainda não tem acesso a nenhuma área.
+   Marque pelo menos um módulo abaixo."*; marque um módulo e ele some. Salve sem módulo, entre com ele: a tela de módulos diz *"Você ainda não tem
+   acesso a nenhuma área. Peça ao administrador do sistema para liberar."*.
+2. Na mesma tela, senha *Abc!123* (7): *"A senha deve ter pelo menos 8 caracteres"*; com *Abc!1234* salva.
+3. **Minha conta → Alterar senha**, nova com 7: *"A nova senha deve ter pelo menos 8 caracteres"*.
+4. **Operacional → Horas Extras**, com usuário que tem o Operacional mas não o administra: sem **Aprovar**. Como administrador do Operacional, lance uma
+   hora extra: o **Aprovar** dela fica travado, com *"Você não pode aprovar a sua própria hora extra. Peça a outro gestor."*. Outro administrador aprova.
+5. **Compras → Solicitações de Compra**, com um comprador que fez uma solicitação: o **Aprovar** dela fica travado, com *"Você fez esta solicitação e
+   não pode aprová-la. Peça a outra pessoa do Compras."*; **Rejeitar** continua.
+6. **Compras → Pedidos → Novo pedido**: preencha um item, espere o rascunho ser guardado, clique em **Sair** e entre de novo: o formulário volta vazio.
+7. **Almoxarifado → Ferramentas**: tente emprestar uma ferramenta em manutenção: *"Ferramenta não está disponível (situação: Em manutenção)"*.
+
+**O que a etapa não cobre:** a hora extra lançada antes desta etapa não guarda quem a lançou (só a regra do colaborador vale para ela); o
+*"Dados inválidos — campo: …"* dos formulários do Almoxarifado e as listas de códigos de filtros só chamados por fora da tela continuam; o erro sem
+situação conhecida do Almoxarifado estendido continua com a frase que o sistema escreveu (**B1910**). Nenhum clique foi dado.
 
 ## Etapa 378 — Pagar em parte com juros e desconto, pedidos que falta receber, filtros da Frota e busca sem acento (ENTREGUE — 2026-12-21)
 

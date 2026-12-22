@@ -1,6 +1,7 @@
 # 01 — Hora extra, presença e atividade: corrigir e rejeitar
 
-> **Status:** 🟡 entregue em 21/12/2026 (Etapa 374, `1ad199bb` servidor e `7aacdca1` telas). Falta o clique na tela e a resposta à B1839 e à B1841.
+> **Status:** 🟡 entregue em 21/12/2026 (Etapa 374, `1ad199bb` servidor e `7aacdca1` telas). **Etapa 379** (21/12/2026, `f1d7a2b3`, **B1905**): aprovar
+> passou a ser de quem administra, e ninguém aprova a própria. Falta o clique na tela e a resposta à B1839 e à B1841.
 
 Os três formulários de edição existiam, mas o da hora extra e o da presença chamavam rotas inexistentes, e o da atividade ignorava a troca do
 colaborador, da OS e do início sem avisar (C408).
@@ -8,7 +9,14 @@ colaborador, da OS e do início sem avisar (C408).
 ## Regras
 
 - **RN-FB.01** Hora extra: colaborador da lista, data válida, horas maiores que zero e até 24, valor por hora não negativo. O total é horas × valor.
-- **RN-FB.02** Corrigir e rejeitar hora extra, e corrigir presença: só o administrador do sistema ou do Operacional. Aprovar continua com quem tem o módulo.
+- **RN-FB.02** Corrigir, **aprovar** e rejeitar hora extra, e corrigir presença: só o administrador do sistema ou do Operacional. *(Esta linha dizia
+  "Aprovar continua com quem tem o módulo" — valeu até a Etapa 379, que mudou a regra: RN-379.04, B1905.)* Recusa ao aprovar (403): *"Só o
+  administrador do sistema ou do Operacional pode aprovar hora extra."*
+- **RN-379.05** Ninguém aprova a própria hora extra — nem quem a **lançou** (`horas_extras.registrado_por`, gravado no `POST`), nem o **colaborador**
+  dela (e-mail do colaborador igual ao do usuário, sem diferença de maiúsculas). Vale para o administrador. Recusas (403): *"Você lançou esta hora
+  extra e não pode aprová-la. Peça a outro gestor."* e *"Esta hora extra é sua e não pode ser aprovada por você. Peça a outro gestor."* A lista
+  devolve `propria` (1/0, para quem pergunta; o e-mail do colaborador não sai) e a tela trava **Aprovar** com *"Você não pode aprovar a sua própria
+  hora extra. Peça a outro gestor."*
 - **RN-FB.03** Rejeitar exige motivo (até 500 caracteres); o motivo e quem rejeitou aparecem na lista.
 - **RN-FB.04** Só a hora extra **pendente** muda. O estado e a versão lida são conferidos no `WHERE` da gravação: o segundo de dois gestos é recusado (409).
 - **RN-FB.05** Corrigir presença refaz as horas. Um registro por colaborador e dia. Ausente, férias e licença ficam sem horário.
@@ -26,17 +34,18 @@ Tudo sob `/api/operacional`, com o módulo Operacional. Nos `PUT`, `updated_at` 
 | Porta | Corpo | Observação |
 |---|---|---|
 | `POST /horas-extras`, `PUT /horas-extras/:id` | os campos (no `PUT`, os que mudam) | `PUT`: administrador |
-| `PUT /horas-extras/:id/aprovar` | `updated_at` | quem tem o módulo |
+| `PUT /horas-extras/:id/aprovar` | `updated_at` | administrador, e não a própria (Etapa 379; era quem tem o módulo) |
 | `PUT /horas-extras/:id/rejeitar` | `motivo`, `updated_at` | administrador |
 | `POST /controle-presenca`, `PUT /controle-presenca/:id` | os campos | `PUT`: administrador |
 | `POST /atividades-colaboradores`, `PUT /atividades-colaboradores/:id` | os campos (no `PUT`, os que mudam) | quem tem o módulo |
 
 Rotas em `server/routes/operacionalPessoas.js`; regras em `server/services/operacional/`. Colunas novas: `horas_extras.motivo_rejeicao` e
-`horas_extras.rejeitado_por`, criadas sozinhas na subida.
+`horas_extras.rejeitado_por` (e `horas_extras.registrado_por`, Etapa 379; a hora extra lançada antes fica com ele vazio — só a regra do colaborador vale para ela), criadas sozinhas na subida.
 
 ## Checklist
 
 - [x] Rotas, regras, registro em Logs — `1ad199bb`
 - [x] Botões, janela de rejeição, formulários — `7aacdca1`
+- [x] Aprovar só por quem administra, nunca a própria; `propria` na lista; botão travado — `f1d7a2b3` (Etapa 379)
 - [ ] Reabrir hora extra decidida — aguarda a resposta à **B1839**
 - [ ] Refazer as horas dos registros antigos de presença — aguarda a resposta à **B1841**

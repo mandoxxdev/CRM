@@ -223,8 +223,9 @@ inclusive quando ela chega pela integração, com a mesma regra que decide se o 
 Quem não pode recebe *"Acesso negado ao módulo"*, e a tentativa fica registrada em **Administração → Logs**. Os arquivos enviados para a
 proposta (fotos, cotação, PDF anexo) são recusados antes de chegar ao servidor. **Exceção:** a ordem de serviço do Operacional busca os
 itens na proposta de origem — por isso quem tem o **Operacional** consegue abrir uma proposta para leitura (só a leitura de uma proposta;
-o resto continua exigindo o Comercial). **Para tirar o acesso de alguém de fato, desative o usuário**: retirar a última permissão de uma
-pessoa a deixa sem permissão nenhuma — e quem não tem permissão nenhuma entra no Comercial.
+o resto continua exigindo o Comercial). Quem não tem permissão nenhuma **não entra em módulo nenhum** (antes entrava no Comercial): o usuário novo só
+vê o que lhe for dado, e retirar a última permissão de alguém tira o acesso de fato. O cadastro do usuário avisa: *"Este usuário ainda não tem acesso
+a nenhuma área. Marque pelo menos um módulo abaixo."* (administradores entram em tudo e não recebem o aviso).
 
 #### 3.3.1 Lista de Propostas
 
@@ -766,8 +767,7 @@ obrigatório"*).
 
 **Quem vê a lista.** A lista de ordens de serviço do Comercial segue a mesma regra de acesso das propostas (seção 3.3): quem o
 Comercial deixa entrar vê a lista; os outros recebem *"Acesso negado ao módulo"*. Criar e editar a OS usa as regras do **Operacional**
-(o número da OS e os itens dela): quem só tem o acesso ao Comercial pela regra de "nenhuma permissão" pode ver a lista e não conseguir
-criar a OS.
+(o número da OS e os itens dela): quem tem só o Comercial pode ver a lista e não conseguir criar a OS.
 
 **Quem abre uma OS.** Abrir uma OS para editar, ver os itens dela, gerar o PDF e baixá-lo exige o **Comercial ou o Operacional** — as duas
 telas que abrem a OS com os itens e o PDF (**Comercial → Ordens de Serviço**, pelo lápis, e a tela de detalhes da OS da Fábrica) —, com a mesma regra de acesso das propostas

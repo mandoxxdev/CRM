@@ -5,7 +5,9 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-21 — Etapa 378 (Compras):** caixa **Falta receber** na lista de pedidos e o recebido no Excel da lista (**B1878**,
+> **Onde o desenvolvimento está:** **2026-12-21 — Etapa 379:** quem fez a solicitação de compra não a aprova (**B1906**); **Sair** apaga o rascunho do pedido
+> (**B1908**); a cotação que não gera pedido diz a situação por extenso (**B1909**); sem permissão nenhuma, nenhum módulo (**B1904**, responde a B63). Antes:
+> **2026-12-21 — Etapa 378 (Compras):** caixa **Falta receber** na lista de pedidos e o recebido no Excel da lista (**B1878**,
 > **B1879**). **Próxima:** quanto chegou e quanto falta de cada item no Excel (plano da 375). Antes: **2026-12-21 — Etapa 375 (Compras) fechada:** a lista e o pedido aberto mostram quanto já chegou; a solicitação aprovada
 > vira pedido com **Gerar pedido**; o recebimento avisa do pedido não aprovado; a comparação mostra o pedido de cotação; o número da OS vem sugerido (**B1846** a
 > **B1855**; a **B1852** pede resposta). Antes: **2026-12-14 — Etapa 367 (Compras): pedido de cotação.** Em **Compras → Cotações → Pedidos de cotação** o comprador dá um nome e um
@@ -540,7 +542,8 @@
   módulos e no cadastro de usuário. Alinhar a "Admin" mudaria o log (linhas novas com outro nome que as antigas);
   alinhar a "Administração" mudaria o cartão. Decida se quer um nome só. Reversível: um commit por tela.
 - **B63 — Etapa 111 (G17): o usuário "sem nenhuma linha de permissão" vê coisas diferentes em três lugares — medido,
-  congelado num teste, NÃO alinhado (decisão sua, perto do G9).** Hoje: (a) a **seleção de módulos** libera só
+  congelado num teste, NÃO alinhado (decisão sua, perto do G9).** *(**Respondida na Etapa 379, B1904:** os três lugares agora concordam — sem
+  permissão nenhuma, nenhum módulo; quem dependia da regra ganha o Comercial gravado na subida. O texto abaixo é o de antes.)* Hoje: (a) a **seleção de módulos** libera só
   Comercial; (b) o **portão de rota** do navegador libera Comercial **e Frota** — digitando `/frota` no endereço a casca
   do módulo abre (splash e menu) e cada tela responde "Acesso negado ao módulo" do servidor, gravando uma linha de frota
   no log a cada chamada; (c) o **servidor** libera Comercial só a quem **não está em grupo ativo nenhum** — quem está num
@@ -1460,6 +1463,11 @@
 - **B1879 (NOVA, da Etapa 378) — o recebido no Excel é do pedido.** *Itens* e *Itens completos* como número, *Recebido* com o texto da tela; repetidos em cada
   linha de item, no fim, como o *Atrasado*. Sem o resumo: vazios e "-". **Descartado:** percentual (esconde qual item falta) e o recebido de cada item agora
   (vira a próxima tarefa). `7677bd7d`. **Reversíveis**, as duas.
+- **B1906 (NOVA, da Etapa 379) — quem fez a solicitação de compra não a aprova.** Aprovar recusa o solicitante com *"Você fez esta solicitação e não pode
+  aprová-la. Peça a outra pessoa do Compras."* (403); o **administrador do sistema** aprova a própria. A conferência vai na própria gravação; a já decidida
+  continua com o aviso de sempre. A tela trava o **Aprovar** da própria. **Descartado:** barrar também o **Rejeitar** da própria (rejeitar só desiste do
+  pedido); estender ao pedido de compra (ali quem aprova já é o administrador do Compras, B127); liberar o administrador do Compras na própria (o pedido
+  dizia "admin", lido como administrador do sistema — se for para liberar também o do Compras, é uma linha). `3cd3dc74`. **Reversível.**
 
 ### D. Dúvidas para você (ou para o P.O.)
 - **D-35** — O que A, B e C significam **para a GMP**? A legenda atual é a definição genérica.
@@ -1692,6 +1700,26 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+## Etapa 379 — Quem fez a solicitação não a aprova, rascunho que some ao sair e a cotação que diz a situação (2026-12-21)
+
+**Em uma frase.** A solicitação de compra feita pelo próprio comprador precisa de outra pessoa para ser aprovada; **Sair** apaga do navegador o pedido em
+preenchimento; e a cotação que não pode gerar pedido diz a situação por extenso. *(Parte da Etapa 379, que também mudou regras de acesso do sistema
+inteiro: detalhes em `docs/almoxarifado-novidades-por-etapa.md`, seção da Etapa 379, **B1904** a **B1910**.)*
+
+| Antes | Agora |
+|---|---|
+| O comprador aprovava a solicitação que ele mesmo fez | **Aprovar** travado na dele: *"Você fez esta solicitação e não pode aprová-la. Peça a outra pessoa do Compras."* (**B1906**) |
+| O rascunho do pedido novo ficava no navegador depois de **Sair** | **Sair** apaga (**B1908**) |
+| *"cotação rejeitado não pode gerar pedido"* | *"A cotação está "Rejeitada" e não pode gerar pedido"* (**B1909**) |
+| Quem não tinha permissão nenhuma entrava no Comercial (**B63**) | Não entra em nada; quem dependia disso ganha o Comercial na subida (**B1904**) |
+
+**Para demonstrar:** (1) com um comprador, faça uma solicitação e abra **Compras → Solicitações de Compra**: o **Aprovar** dela está travado, com a frase ao
+parar o mouse; **Rejeitar** continua. Com outro comprador, aprove. (2) **Pedidos → Novo pedido**, preencha um item, espere alguns segundos, **Sair** e entre de
+novo: o formulário volta vazio.
+
+**O que não cobre:** a regra vale para a solicitação dos setores; o pedido de compra continua com a aprovação do administrador do Compras (B127). Nenhum
+clique foi dado. Commits `3cd3dc74`, `fef013d8`, `eda73702`.
 
 ## Etapa 378 — "Falta receber" na lista de pedidos e o recebido no Excel (2026-12-21)
 

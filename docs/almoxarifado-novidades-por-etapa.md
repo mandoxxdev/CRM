@@ -16,7 +16,11 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
-> *(Depois, no mesmo dia:)* **Pacotes, 2ª parte** (núcleo, não é etapa do almoxarifado) — publicação no Node 22, gerador de PDF 26, leitor de
+> *(Depois, no mesmo dia:)* **Etapa 379 (núcleo, Operacional e Compras)** — sem permissão nenhuma, nenhum módulo (quem dependia ganha o Comercial na
+> subida); hora extra e solicitação de compra não se aprovam pela própria pessoa; senha de 8; **Sair** apaga o rascunho do pedido de compra; recusas com a
+> situação por extenso (**B1904** a **B1910**; antes de publicar, a **A119**). **Próxima:** fim de `docs/superpowers/plans/2026-12-21-crm-etapa379-regras-de-acesso.md`.
+>
+> *(Antes, no mesmo dia:)* **Pacotes, 2ª parte** (núcleo, não é etapa do almoxarifado) — publicação no Node 22, gerador de PDF 26, leitor de
 > planilhas do fabricante, sqlite3 6, archiver 8 e react-router 7 (**B1900** a **B1903**; na publicação, a **A118**; seção "Pacotes, 2ª parte").
 >
 > *(Antes, no mesmo dia:)* **Etapa 377 (Almoxarifado) fechada** — filtros de material, OS, fornecedor e período em Movimentações,
@@ -1290,9 +1294,10 @@ Consolidado aqui de propósito, para ser revisado de uma vez. Cada item repete, 
 está detalhado na seção da etapa correspondente e no
 `docs/almoxarifado-guia-etapas-e-testes.md` — **esta é a lista curta; lá está o passo a passo.**
 
-### A. Cento e dezoito itens para rodar em produção ANTES do deploy — cento e doze são consulta, quatro são ação fora do sistema, um é ação na tela antes de liberar o uso, e um é uma limpeza de disco que roda sozinha
+### A. Cento e dezenove itens para rodar em produção ANTES do deploy — cento e treze são consulta, quatro são ação fora do sistema, um é ação na tela antes de liberar o uso, e um é uma limpeza de disco que roda sozinha
 
-*(**Atualizado em 2026-12-21 (Pacotes, 2ª parte) de cento e dezessete para cento e dezoito**, com a **A118** — a imagem da
+*(**Atualizado em 2026-12-21 (Etapa 379) de cento e dezoito para cento e dezenove**, com a **A119** — quem ganha o Comercial na subida e o que muda
+para os usuários. Antes: **atualizado em 2026-12-21 (Pacotes, 2ª parte) de cento e dezessete para cento e dezoito**, com a **A118** — a imagem da
 publicação muda de Node. **Ação na publicação**, não é consulta.)*
 
 *(**Atualizado em 2026-11-13 (Etapa 234) de cento e dezesseis para cento e dezessete**, com a **A117** — as saídas antigas de peça com série
@@ -5252,12 +5257,34 @@ mesma literal roda no teste da etapa, que prova que ela acha a saída antiga e n
    commit anterior a `cd6966d4` (`727020d8`), sabendo que isso volta também o que veio depois. A imagem antiga é reconstruída com o Node 20. O banco não
    muda de formato com o sqlite3 6 (mesmo arquivo `database.sqlite`), então voltar não pede nada no banco.
 
+**A119 (NOVA, de 21/12/2026 — consulta e conferência, Etapa 379) — quem ganha o Comercial na subida, e o que muda para os usuários.** Antes de
+publicar, rode no banco de produção:
+
+```sql
+-- quem NÃO é administrador e não tem nenhuma linha de permissão (direta ou de grupo ativo): na primeira subida ganha o Comercial gravado
+SELECT u.id, u.nome, u.email, u.role, u.ativo FROM usuarios u
+WHERE LOWER(TRIM(COALESCE(u.role, ''))) <> 'admin' AND COALESCE(u.is_superadmin, 0) <> 1
+  AND NOT EXISTS (SELECT 1 FROM permissoes p WHERE p.usuario_id = u.id AND p.grupo_id IS NULL)
+  AND NOT EXISTS (SELECT 1 FROM usuarios_grupos ug JOIN grupos_permissoes g ON g.id = ug.grupo_id AND g.ativo = 1
+                  JOIN permissoes p ON p.grupo_id = g.id WHERE ug.usuario_id = u.id);
+```
+
+1. **Os que a consulta lista continuam vendo o Comercial** (a subida grava; o log diz *"Acesso sem permissao: Comercial explicito para N
+   usuario(s)"*). Se algum deles **não** deveria ver o Comercial, tire a permissão em **Admin → Permissões** depois de publicar — agora tirar tranca.
+2. **Quem perde algo:** só quem tinha linhas de outros módulos, não estava em grupo ativo e usava o Comercial **por fora da tela** (o menu não o
+   mostrava). Pela tela, ninguém perde nada. Administradores não mudam.
+3. **Senhas:** ninguém precisa trocar; a senha de 6 ou 7 continua entrando. A partir da publicação, senha nova pede 8.
+4. **Hora extra:** quem aprovava sem administrar o Operacional deixa de ver o **Aprovar**; garanta que há pelo menos um administrador do Operacional
+   (ou do sistema) além de quem lança, senão as horas lançadas por ele ficam sem quem aprove.
+5. **Compras:** a solicitação feita pelo próprio comprador precisa de outra pessoa do Compras (ou do administrador do sistema) para ser aprovada.
+6. **Rascunho do pedido de compra:** quem estiver com um pedido em preenchimento e clicar em **Sair** o perde; salve antes.
+
 **A(107) (remissão — da Etapa 107 de Compras/core) — Categorias (ou tipos de material) em dobro desde a instalação.**
 Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 107). Sinal no log de todo boot:
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`); as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -12204,7 +12231,7 @@ gravados e a proposta são apagados; se a limpeza também falhar, a resposta diz
 razão do motor de estoque). **Consequência:** enquanto os itens são gravados, outra tela pode ver a proposta com parte dos itens — 9 s com
 100 000 itens (medido; com dezenas, milissegundos). **Reversível.**
 
-**B949 (NOVA, da Etapa 145 — EM ABERTO, espera vocês; das propostas e do núcleo) — o usuário sem nenhuma permissão entra nas
+**B949 (da Etapa 145 — **RESPONDIDA na Etapa 379 pelo caminho (b), com migração para ninguém perder o que via: ver B1904**; das propostas e do núcleo) — o usuário sem nenhuma permissão entra nas
 propostas.** É a regra de sempre da tela (**B63**), que a régua nova herdou de propósito. A revisão (r2) mediu duas consequências: o
 usuário **recém-criado** pela tela de usuários nasce sem permissão nenhuma — e, até receber uma, abre o Comercial e cria proposta; e
 **revogar o último módulo** de alguém (a tela de permissões apaga a linha) o deixa sem permissão nenhuma — e com isso ele **ganha** o
@@ -16918,6 +16945,51 @@ endereços completos (começam com `/`), então a mudança da versão 7 nos link
 das telas precisaram de um ajuste de configuração (o Jest antigo do `react-scripts` não lê o mapa de exportação do pacote:
 `moduleNameMapper` para `react-router/dom`). **Descartado:** ficar na 6 com as opções `future` (a 6 tem falha conhecida, corrigida só na
 7.18.3). **Reversível** (`27582e1c`): voltar o `react-router-dom` para `^6.30.6` e tirar a linha do `moduleNameMapper`.
+
+**B1904 (NOVA, de 21/12/2026; do núcleo — responde a B949 e a B63 de Compras) — sem permissão nenhuma, nenhum módulo; quem dependia
+continua.** As listas "liberado sem permissão" do servidor, do portão das telas, da seleção de módulos e do portão das propostas ficaram vazias: o
+usuário novo só entra no que lhe for dado, e revogar o último módulo tira o acesso de fato (antes, dava o Comercial). Para ninguém perder o que via,
+uma migração única (marcada em `schema_migrations_nucleo`, roda na primeira subida) grava o **Comercial** como permissão direta a quem não é
+administrador e não tem nenhuma linha (direta ou de grupo ativo); o log da subida diz quantos (*"Acesso sem permissao: Comercial explicito para N
+usuario(s)"*). Quem tem linhas de outros módulos e não está em grupo ativo passava no Comercial **só pelo servidor** (a tela não mostrava): esse
+caminho fecha. O cadastro do usuário avisa sem bloquear. **Descartado:** opção (a) da B949, manter (o usuário novo nascia vendo propostas); opção
+(c), manter e obrigar módulo no cadastro (a revogação continuaria dando o Comercial); limitar a regra nova a usuários criados depois (pede uma data
+de corte no cadastro, que não existe); bloquear o salvar sem módulo (há quem crie o usuário antes de decidir o acesso). **Reversível** (`0e1e929b`):
+voltar `'comercial'` às quatro listas; as linhas gravadas pela migração podem ficar (dão o mesmo acesso).
+
+**B1905 (NOVA, de 21/12/2026; do Operacional) — hora extra: aprova quem administra, e ninguém a própria.** Aprovar passa a pedir o administrador do
+sistema ou do Operacional, como corrigir e rejeitar já pediam (era qualquer um com o módulo). "A própria" é a que a pessoa **lançou** (coluna nova
+`horas_extras.registrado_por`, gravada no lançamento) ou a do **colaborador** com o mesmo e-mail de quem está logado. Vale para o administrador
+também. A lista diz `propria` (sim/não) a quem pergunta, sem mandar o e-mail do colaborador, e a tela trava o **Aprovar** com a explicação.
+**Descartado:** um perfil novo de "gestor da área" (não existe no sistema; o mais próximo que gerencia pessoas é o administrador do Operacional); deixar
+o administrador do sistema aprovar a própria (o pedido foi "ninguém"); ligar colaborador a usuário por cadastro (é feature própria). **Limite:** a
+hora extra lançada antes não tem `registrado_por`. **Reversível** (`f1d7a2b3`).
+
+**B1906 (NOVA, de 21/12/2026; do Compras)** — quem fez a solicitação de compra não a aprova. Texto em `docs/compras-novidades-por-etapa.md`.
+
+**B1907 (NOVA, de 21/12/2026; do núcleo) — senha nova com no mínimo 8.** Nas três portas que gravam senha (criar usuário, o administrador editar,
+trocar a própria) e nas duas telas, com o mesmo número. O login não confere tamanho: quem tem senha de 6 ou 7 continua entrando até trocar.
+**Descartado:** obrigar a troca no próximo login de quem tem senha curta (o banco guarda só o hash, não dá para saber o tamanho); exigir
+maiúscula, número ou símbolo (não foi pedido). **Reversível** (`823dce1a`): `SENHA_MIN` no servidor e `SENHA_MINIMA` na tela.
+
+**B1908 (NOVA, de 21/12/2026; do núcleo e do Compras) — Sair apaga os rascunhos do pedido de compra.** O rascunho do pedido novo é guardado no
+navegador por usuário; ao **Sair**, todos os rascunhos do pedido de compra da máquina são apagados (de qualquer usuário: o de quem saiu sem clicar em
+Sair também ficaria). Tema, filtros e preferências ficam; nenhum outro rascunho local usa o mesmo nome. **Descartado:** apagar também quando a
+sessão expira sozinha (o rascunho existe para voltar depois do login); apagar só o de quem saiu. **Reversível** (`fef013d8`).
+
+**B1909 (NOVA, de 21/12/2026; do Almoxarifado e do Compras) — recusas com a situação por extenso.** As recusas que diziam o código do banco
+(*"status atual: EM_MANUTENCAO"*, *"Transição inválida: CANCELADO → APROVADO"*, *"cotação rejeitado"*) e três que diziam o nome da coluna
+(*requisicao_id*, *material_id*, *tipo_uso*) usam o nome da situação como a tela mostra; o recebimento usa os rótulos da própria tela dele. Código que
+não está no mapa vira texto legível, nunca o código cru. Financeiro e Operacional não tinham recusa assim. **Descartado:** reescrever o
+*"Dados inválidos — campo: …"* da validação do Almoxarifado (lido por dezenas de testes e telas; fica para estimativa própria) e as listas de códigos de
+filtros só chamados por fora da tela. **Reversível** (`eda73702`).
+
+**B1910 (NOVA, de 21/12/2026; do núcleo) — o 500 do banco sem o texto do banco.** A resposta de erro de banco usada pela Frota, pela Produção e por
+rotas de usuários devolvia o texto do banco; agora o original vai para o log do servidor e a tela recebe *"Não foi possível concluir. Tente
+novamente; se continuar, avise o administrador do sistema."* (o banco ocupado continua com o 503 e o *"Tente novamente em alguns segundos"*).
+**Descartado:** trocar também o tratamento de erro do Almoxarifado estendido pela frase fixa quando o erro não tem situação — serviços lançam frases
+de negócio sem situação (*"Família não encontrada"*), que sumiriam; o filtro de erros 5xx de todas as rotas já troca o texto do banco que reconhece.
+**Reversível** (`eda73702`).
 
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
@@ -52166,6 +52238,36 @@ passam, e as telas compilam.
 - Nenhum clique foi dado; a conferência pela tela fica na **A118**, item 4.
 
 Commits: `cd6966d4` (Node 22 e PDF), `fd809aed` (planilhas), `965c66d2` (banco e backup), `27582e1c` (navegação).
+
+## Etapa 379 (21/12/2026) — regras de acesso: quem entra, quem aprova, senha, rascunho e recusas (núcleo, Operacional e Compras)
+
+Núcleo do sistema, Operacional e Compras; não é etapa do almoxarifado. Decisões **B1904** a **B1910** (a **B1906** no documento de Compras); antes de
+publicar, a **A119**.
+
+| Antes | Agora |
+|---|---|
+| Quem não tinha permissão nenhuma entrava no Comercial — inclusive o usuário recém-criado e quem perdia o último módulo | Não entra em módulo nenhum; o administrador do sistema continua entrando em tudo (**B1904**) |
+| Cadastro do usuário sem aviso | *"Este usuário ainda não tem acesso a nenhuma área. Marque pelo menos um módulo abaixo."* (não bloqueia) |
+| Tela de módulos vazia: *"Nenhum módulo disponível para o seu perfil."* | *"Você ainda não tem acesso a nenhuma área. Peça ao administrador do sistema para liberar."* |
+| Quem dependia da regra antiga | Na primeira subida ganha o Comercial gravado e continua vendo o que via (**B1904**) |
+| Qualquer um com o Operacional aprovava hora extra, inclusive a própria | Só o administrador do sistema ou do Operacional: *"Só o administrador do sistema ou do Operacional pode aprovar hora extra."*; ninguém aprova a que lançou (*"Você lançou esta hora extra e não pode aprová-la. Peça a outro gestor."*) nem a sua (*"Esta hora extra é sua e não pode ser aprovada por você. Peça a outro gestor."*) (**B1905**) |
+| O comprador aprovava a solicitação que ele mesmo fez | *"Você fez esta solicitação e não pode aprová-la. Peça a outra pessoa do Compras."*; o administrador do sistema pode (**B1906**) |
+| Senha nova de 6 caracteres | 8: *"Senha deve ter no mínimo 8 caracteres"* (cadastro) e *"A nova senha deve ter pelo menos 8 caracteres"* (Minha conta); a antiga mais curta continua entrando (**B1907**) |
+| O rascunho do pedido de compra ficava no navegador depois de **Sair** | **Sair** apaga os rascunhos do pedido de compra da máquina (**B1908**) |
+| *"Ferramenta não está disponível (status atual: EM_MANUTENCAO)"*, *"Transição inválida: CANCELADO → APROVADO"*, *"cotação rejeitado não pode gerar pedido"* | *"… (situação: Em manutenção)"*, *"A requisição está "Cancelada" e não pode passar para "Aprovada". Atualize a tela."*, *"A cotação está "Rejeitada" e não pode gerar pedido"* (**B1909**) |
+| Erro de banco na Frota e na Produção mostrava o texto do banco | *"Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema."* (**B1910**) |
+
+**Para conferir:** roteiro de 7 passos na seção da Etapa 379 de `docs/almoxarifado-guia-etapas-e-testes.md`.
+
+### O que ficou de fora
+
+- **A hora extra lançada antes desta etapa** não guarda quem a lançou: para ela só vale a regra do colaborador (e-mail igual).
+- O colaborador sem e-mail, ou com e-mail diferente do usuário, não é reconhecido como "a própria" — a ligação entre colaborador e usuário é só o e-mail.
+- O *"Dados inválidos — campo: …"* dos formulários do Almoxarifado, as listas de códigos de filtros só chamados por fora da tela (*"Use EXCESSO,
+  SEM_CONSUMO ou OBSOLETO"*, perfis da Frota) e o erro do Almoxarifado estendido sem situação (**B1910**).
+- Nenhum clique foi dado; as provas são pela rota, pelo servidor inteiro subindo com um banco antigo, e pelos testes de tela.
+
+Commits: `0e1e929b` (sem permissão), `f1d7a2b3` (hora extra), `3cd3dc74` (solicitação), `823dce1a` (senha), `fef013d8` (rascunho), `eda73702` (recusas).
 
 ## Onde estamos e o que vem a seguir
 
