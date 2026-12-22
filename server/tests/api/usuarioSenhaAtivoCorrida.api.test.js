@@ -120,7 +120,7 @@ test('[RN-07] POST com senha que nao e texto: 400 com a literal, nenhuma linha; 
   const [s1, x1] = await j('POST', '/usuarios', ctx.T, { nome: 'Os Dois', email: 123, senha: 1234567, cargo: 'C', role: 'usuario' });
   assert.deepStrictEqual([s1, x1 && x1.error], [400, 'E-mail inválido: envie o e-mail como texto']);
   const [s2, x2] = await j('POST', '/usuarios', ctx.T, { nome: 'Curta', email: novoEmail(), senha: '12345', cargo: 'C', role: 'usuario' });
-  assert.deepStrictEqual([s2, x2 && x2.error], [400, 'Senha deve ter no mínimo 6 caracteres']);
+  assert.deepStrictEqual([s2, x2 && x2.error], [400, 'Senha deve ter no mínimo 8 caracteres']); // Etapa 379 (RN-379.07): era 6
   const u = await criar();
   assert.ok(await login(u.email, ctx.senha), 'a senha de texto nao entra');
 });

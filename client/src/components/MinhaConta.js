@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { SENHA_MINIMA, LITERAL_NOVA_SENHA_CURTA } from '../constants/senha';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FiArrowLeft, FiUser, FiLock, FiCamera, FiTrash2, FiSave } from 'react-icons/fi';
@@ -74,7 +75,7 @@ export default function MinhaConta() {
 
   const salvarSenha = async (e) => {
     e.preventDefault();
-    if (senha.nova_senha.length < 6) { toast.error('A nova senha deve ter pelo menos 6 caracteres'); return; }
+    if (senha.nova_senha.length < SENHA_MINIMA) { toast.error(LITERAL_NOVA_SENHA_CURTA); return; }
     if (senha.nova_senha !== senha.confirmar) { toast.error('A confirmação não confere com a nova senha'); return; }
     setSalvandoSenha(true);
     try {
@@ -245,11 +246,11 @@ export default function MinhaConta() {
             </div>
             <div className="conta-campo">
               <label>Nova senha *</label>
-              <input type="password" value={senha.nova_senha} onChange={(e) => setSenha(s => ({ ...s, nova_senha: e.target.value }))} required minLength={6} autoComplete="new-password" placeholder="Mínimo 6 caracteres" />
+              <input type="password" value={senha.nova_senha} onChange={(e) => setSenha(s => ({ ...s, nova_senha: e.target.value }))} required minLength={SENHA_MINIMA} autoComplete="new-password" placeholder={`Mínimo ${SENHA_MINIMA} caracteres`} />
             </div>
             <div className="conta-campo">
               <label>Confirmar nova senha *</label>
-              <input type="password" value={senha.confirmar} onChange={(e) => setSenha(s => ({ ...s, confirmar: e.target.value }))} required minLength={6} autoComplete="new-password" />
+              <input type="password" value={senha.confirmar} onChange={(e) => setSenha(s => ({ ...s, confirmar: e.target.value }))} required minLength={SENHA_MINIMA} autoComplete="new-password" />
             </div>
           </div>
           <div className="conta-acoes">

@@ -654,6 +654,9 @@ function podeInativarProposta(user, proposta) {
 }
 
 const SENHA_MAX = 200;
+// Etapa 379 (RN-379.07, B1907): senha nova (criar usuario, trocar a propria, editar usuario) com no minimo 8; era 6. O login nao confere
+// tamanho: a senha antiga mais curta continua entrando ate ser trocada.
+const SENHA_MIN = 8;
 
 // Rate Limiting simples (em memória)
 const rateLimitStore = new Map();
@@ -3519,8 +3522,8 @@ app.put('/api/conta/senha', authenticateToken, requireContaAcesso, (req, res) =>
   if (typeof senha_atual !== 'string' || typeof nova_senha !== 'string') {
     return res.status(400).json({ error: LITERAL_SENHA_NAO_TEXTO });
   }
-  if (nova_senha.length < 6) {
-    return res.status(400).json({ error: 'A nova senha deve ter pelo menos 6 caracteres' });
+  if (nova_senha.length < SENHA_MIN) {
+    return res.status(400).json({ error: `A nova senha deve ter pelo menos ${SENHA_MIN} caracteres` });
   }
   if (nova_senha.length > SENHA_MAX) {
     return res.status(400).json({ error: LITERAL_SENHA_LONGA });
@@ -4039,6 +4042,7 @@ const LITERAL_EMAIL_NAO_TEXTO = 'E-mail inválido: envie o e-mail como texto';
 // Etapa 136 (C289, RN-07; C290): a senha que nao e texto. No POST o `hashSync` lancava no handler (500); no PUT lancava DENTRO do callback do
 // `db.get` — o installProcessGuards segura a excecao e a requisicao nunca respondia.
 const LITERAL_SENHA_LONGA = `Senha deve ter no máximo ${SENHA_MAX} caracteres`;
+const LITERAL_SENHA_CURTA = `Senha deve ter no mínimo ${SENHA_MIN} caracteres`;
 const LITERAL_SENHA_NAO_TEXTO = 'Senha inválida: envie a senha como texto';
 // Etapa 136 (C287, RN-09): o `ativo` da criacao pela regua de sim/nao; o resto e recusado (gravava "true" ou 2 cru: a tela mostrava Ativo e
 // o login, que exige 1, recusava). Descartados: gravar 0 para o desconhecido (`isTruthyFlag`, que faria "true" virar inativo) e gravar 1
@@ -4089,8 +4093,8 @@ app.post('/api/usuarios', authenticateToken, requireManageUsers, (req, res) => {
     return res.status(400).json({ error: LITERAL_SENHA_NAO_TEXTO });
   }
 
-  if (senha.length < 6) {
-    return res.status(400).json({ error: 'Senha deve ter no mínimo 6 caracteres' });
+  if (senha.length < SENHA_MIN) {
+    return res.status(400).json({ error: LITERAL_SENHA_CURTA });
   }
   if (senha.length > SENHA_MAX) {
     return res.status(400).json({ error: LITERAL_SENHA_LONGA });
@@ -4215,8 +4219,8 @@ app.put('/api/usuarios/:id', authenticateToken, requireManageUsers, (req, res) =
     return res.status(400).json({ error: LITERAL_SENHA_NAO_TEXTO });
   }
 
-  if (senha && senha.length < 6) {
-    return res.status(400).json({ error: 'Senha deve ter no mínimo 6 caracteres' });
+  if (senha && senha.length < SENHA_MIN) {
+    return res.status(400).json({ error: LITERAL_SENHA_CURTA });
   }
   if (senha && senha.length > SENHA_MAX) {
     return res.status(400).json({ error: LITERAL_SENHA_LONGA });

@@ -15,8 +15,8 @@ let S; let adm; let sup;
 const RECUSA = [403, { error: 'Só um Super Administrador pode alterar o cadastro de um Super Administrador' }];
 const pessoa = async (k, extra = {}) => {
   const email = `${k}@t.com`;
-  const id = (await S.pedir('POST', '/api/usuarios', { token: S.token, body: { nome: k, email, senha: 'Senha!1', role: 'usuario', ...extra } })).body.id;
-  return { id, email, token: (await S.entrar(email, 'Senha!1')).body.token };
+  const id = (await S.pedir('POST', '/api/usuarios', { token: S.token, body: { nome: k, email, senha: 'Senha!12', role: 'usuario', ...extra } })).body.id;
+  return { id, email, token: (await S.entrar(email, 'Senha!12')).body.token };
 };
 const linha = (id) => S.get('SELECT * FROM usuarios WHERE id = ?', [id]);
 const put = async (quem, alvo, body) => { const r = await S.pedir('PUT', `/api/usuarios/${alvo.id}`, { token: quem.token, body: { nome: 'X', email: alvo.email, role: 'admin', ...body } }); return [r.status, r.body]; };
@@ -25,7 +25,7 @@ const status = async (quem, alvo, ativo) => { const r = await S.pedir('PATCH', `
 test('(a) o administrador do sistema nao altera um super', async () => {
   adm = await pessoa('adm', { role: 'admin' }); sup = await pessoa('sup', { role: 'admin', is_superadmin: 1 });
   const antes = await linha(sup.id);
-  for (const body of [{}, { senha: 'Outra!1' }, { email: 'novo@t.com' }, { role: 'usuario' }, { ativo: 0 }, { is_superadmin: 0 }, { nome: 'Y' }]) {
+  for (const body of [{}, { senha: 'Outra!12' }, { email: 'novo@t.com' }, { role: 'usuario' }, { ativo: 0 }, { is_superadmin: 0 }, { nome: 'Y' }]) {
     assert.deepStrictEqual(await put(adm, sup, body), RECUSA, JSON.stringify(body));
   }
   assert.deepStrictEqual(await status(adm, sup, 0), RECUSA);
@@ -35,14 +35,14 @@ test('(a) o administrador do sistema nao altera um super', async () => {
   await S.run('UPDATE usuarios SET ativo = 0 WHERE id = ?', [sup.id]);
   assert.deepStrictEqual(await status(adm, sup, 1), RECUSA, 'reativar tambem');
   await S.run('UPDATE usuarios SET ativo = 1 WHERE id = ?', [sup.id]);
-  assert.strictEqual((await S.entrar(sup.email, 'Senha!1')).status, 200);
+  assert.strictEqual((await S.entrar(sup.email, 'Senha!12')).status, 200);
 });
 
 test('(b) o resto continua', async () => {
   const comum = await pessoa('comum'); const outroAdm = await pessoa('adm2', { role: 'admin' });
   for (const alvo of [comum, outroAdm]) {
-    assert.strictEqual((await put(adm, alvo, { senha: 'Outra!1' }))[0], 200);
-    assert.strictEqual((await S.entrar(alvo.email, 'Outra!1')).status, 200);
+    assert.strictEqual((await put(adm, alvo, { senha: 'Outra!12' }))[0], 200);
+    assert.strictEqual((await S.entrar(alvo.email, 'Outra!12')).status, 200);
     assert.strictEqual((await status(adm, alvo, 0))[0], 200); assert.strictEqual((await status(adm, alvo, 1))[0], 200);
   }
   assert.strictEqual((await put(adm, { id: 99999, email: 'z@t.com' }, {}))[0], 404); assert.strictEqual((await status(adm, { id: 99999 }, 0))[0], 404);

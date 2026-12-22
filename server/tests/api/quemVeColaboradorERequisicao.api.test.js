@@ -15,11 +15,11 @@ const test = (n, f) => testes.push([n, f]);
 let S;
 const pessoa = async (k, { modulo, admin = [], role = 'usuario', perfil } = {}) => {
   const email = `${k}@t.com`;
-  const r = await S.pedir('POST', '/api/usuarios', { token: S.token, body: { nome: k, email, senha: 'Senha!1', role, admin_modulos: admin } });
+  const r = await S.pedir('POST', '/api/usuarios', { token: S.token, body: { nome: k, email, senha: 'Senha!12', role, admin_modulos: admin } });
   const id = r.body.id; assert.ok(id, JSON.stringify(r.body));
   if (modulo) await S.run('INSERT INTO permissoes (usuario_id, grupo_id, modulo, acao, permissao) VALUES (?, NULL, ?, \'visualizar\', 1)', [id, modulo]);
   if (perfil) await S.run('INSERT OR REPLACE INTO perfil_almoxarifado_usuario (usuario_id, perfil) VALUES (?, ?)', [id, perfil]);
-  return { id, token: (await S.entrar(email, 'Senha!1')).body.token };
+  return { id, token: (await S.entrar(email, 'Senha!12')).body.token };
 };
 const C = '/api/operacional/colaboradores';
 

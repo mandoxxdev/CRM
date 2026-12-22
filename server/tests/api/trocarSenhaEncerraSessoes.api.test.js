@@ -24,8 +24,8 @@ const SEGREDO = 'segredo-so-deste-teste';
 const TROCADA = { error: 'A senha desta conta foi trocada. Entre de novo.', code: 'SENHA_TROCADA' };
 const pessoa = async () => {
   n += 1; const email = `p${n}@t.com`;
-  const id = (await S.pedir('POST', '/api/usuarios', { token: S.token, body: { nome: `P${n}`, email, senha: 'Antiga1', role: 'usuario' } })).body.id;
-  return { id, email, token: (await S.entrar(email, 'Antiga1')).body.token };
+  const id = (await S.pedir('POST', '/api/usuarios', { token: S.token, body: { nome: `P${n}`, email, senha: 'Antiga12', role: 'usuario' } })).body.id;
+  return { id, email, token: (await S.entrar(email, 'Antiga12')).body.token };
 };
 const eu = async (token) => { const r = await S.pedir('GET', '/api/conta', { token }); return [r.status, r.status === 401 ? r.body : null]; };
 const trocar = (token, senha_atual, nova_senha) => S.pedir('PUT', '/api/conta/senha', { token, body: { senha_atual, nova_senha } });
@@ -38,17 +38,17 @@ const socket = async (token) => {
 test('(a) a propria pessoa', async () => {
   const p = await pessoa();
   assert.deepStrictEqual(await eu(p.token), OK);
-  assert.deepStrictEqual((await trocar(p.token, 'errada', 'Nova123')).body, { error: 'Senha atual incorreta' });
+  assert.deepStrictEqual((await trocar(p.token, 'errada', 'Nova1234')).body, { error: 'Senha atual incorreta' });
   assert.deepStrictEqual(await eu(p.token), OK, 'senha atual errada nao encerra nada');
-  const r = await trocar(p.token, 'Antiga1', 'Nova123');
+  const r = await trocar(p.token, 'Antiga12', 'Nova1234');
   assert.deepStrictEqual([r.status, r.body.message], [200, 'Senha alterada com sucesso']);
   assert.deepStrictEqual(await eu(p.token), [401, TROCADA]);
   assert.deepStrictEqual(await eu(r.body.token_novo), OK);
-  assert.strictEqual((await S.entrar(p.email, 'Antiga1')).status, 401);
-  const l = await S.entrar(p.email, 'Nova123');
+  assert.strictEqual((await S.entrar(p.email, 'Antiga12')).status, 401);
+  const l = await S.entrar(p.email, 'Nova1234');
   assert.strictEqual(l.status, 200); assert.deepStrictEqual(await eu(l.body.token), OK);
   let tok = r.body.token_novo; // varias trocas dentro do mesmo segundo
-  for (const [de, para] of [['Nova123', 'Outra12'], ['Outra12', 'Outra13'], ['Outra13', 'Outra14']]) {
+  for (const [de, para] of [['Nova1234', 'Outra123'], ['Outra123', 'Outra134'], ['Outra134', 'Outra145']]) {
     const x = await trocar(tok, de, para);
     assert.deepStrictEqual(await eu(tok), [401, TROCADA]); assert.deepStrictEqual(await eu(x.body.token_novo), OK);
     tok = x.body.token_novo;
@@ -72,7 +72,7 @@ test('(b) o administrador', async () => {
 test('(c) o chat', async () => {
   const p = await pessoa();
   const a = await socket(p.token); assert.strictEqual(a.recusa, undefined);
-  const novo = (await trocar(p.token, 'Antiga1', 'Nova123')).body.token_novo;
+  const novo = (await trocar(p.token, 'Antiga12', 'Nova1234')).body.token_novo;
   await S.pausa(500);
   assert.deepStrictEqual([a.c.conectado, a.avisos()], [false, []], 'a propria troca derruba sem aviso');
   assert.deepStrictEqual((await socket(p.token)).recusa, [TROCADA.error, 'SENHA_TROCADA']);
@@ -90,7 +90,7 @@ test('(d) sem trocar a senha nada cai; token de antes da regra', async () => {
   const segredo = SEGREDO;
   const semSv = jwt.sign({ id: p.id, email: p.email, role: 'usuario' }, segredo, { expiresIn: '1h' });
   assert.deepStrictEqual(await eu(semSv), OK);
-  await trocar(p.token, 'Antiga1', 'Nova123');
+  await trocar(p.token, 'Antiga12', 'Nova1234');
   assert.deepStrictEqual(await eu(semSv), [401, TROCADA]);
 });
 test('(e) so HS256', async () => {
@@ -104,11 +104,11 @@ test('(e) so HS256', async () => {
 
 test('(f) nao texto e troca simultanea', async () => {
   const p = await pessoa();
-  for (const [a, b] of [[1, 'Nova123'], ['Antiga1', 1234567], ['Antiga1', ['Nova1234']], [{ x: 1 }, 'Nova123']]) {
+  for (const [a, b] of [[1, 'Nova1234'], ['Antiga12', 1234567], ['Antiga12', ['Nova1234']], [{ x: 1 }, 'Nova1234']]) {
     const r = await trocar(p.token, a, b);
     assert.deepStrictEqual([r.status, r.body.error], [400, 'Senha inválida: envie a senha como texto']);
   }
-  const rs = await Promise.all([trocar(p.token, 'Antiga1', 'Nova123'), trocar(p.token, 'Antiga1', 'Nova456')]);
+  const rs = await Promise.all([trocar(p.token, 'Antiga12', 'Nova1234'), trocar(p.token, 'Antiga12', 'Nova4567')]);
   assert.strictEqual(rs.filter((r) => r.status === 200).length, 1, JSON.stringify(rs.map((r) => r.status)));
 });
 

@@ -149,3 +149,21 @@ test('[RN-379.03] o usuário carregado com módulos não mostra o aviso', async 
   expect(cartoes().filter((c) => c.querySelector('.modulo-card-header input[type="checkbox"]').checked).length).toBe(2);
   expect(aviso()).toBeNull();
 });
+
+// ── Etapa 379 (RN-379.07): a senha do usuário tem pelo menos 8 caracteres ──
+test('[RN-379.07] usuário novo com senha de 7: avisa e não cria; o campo pede 8', async () => {
+  await renderNovo();
+  const senha = container.querySelector('input[name="senha"]');
+  expect([senha.getAttribute('minlength'), senha.getAttribute('placeholder')]).toEqual(['8', 'Mínimo 8 caracteres']);
+  const mudar = async (nome, v) => {
+    const el = container.querySelector(`input[name="${nome}"]`);
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(el, v);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  };
+  await mudar('nome', 'Novo'); await mudar('email', 'novo@x.com'); await mudar('senha', 'Abc!123'); await mudar('confirmarSenha', 'Abc!123');
+  await act(async () => { container.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+  expect(window.alert).toHaveBeenCalledWith('A senha deve ter pelo menos 8 caracteres');
+  expect(api.post).not.toHaveBeenCalled();
+});

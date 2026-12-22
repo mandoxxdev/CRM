@@ -11,6 +11,7 @@ import { invalidatePermissionsCache } from '../services/permissionsCache';
 import { FiUsers, FiShield, FiCheck, FiX, FiStar } from 'react-icons/fi';
 import './UsuarioForm.css';
 import { modulosConcediveis } from '../constants/modulosMeta';
+import { SENHA_MINIMA, LITERAL_SENHA_CURTA } from '../constants/senha';
 
 // Etapa 109 (G7): os cartoes "Modulos de Acesso" saem de constants/modulosMeta.js (fonte unica do cliente):
 // os 12 de sempre (as 11 telas + relatorios), as descricoes de sempre; engenharia com o nome do modulo (B60).
@@ -208,8 +209,8 @@ const UsuarioForm = () => {
       return;
     }
 
-    if (formData.senha && formData.senha.length < 6) {
-      alert('A senha deve ter pelo menos 6 caracteres');
+    if (formData.senha && formData.senha.length < SENHA_MINIMA) {
+      alert(LITERAL_SENHA_CURTA);
       return;
     }
 
@@ -241,7 +242,7 @@ const UsuarioForm = () => {
       console.log('📋 Estado formData:', formData);
 
       // Só enviar senha se foi preenchida
-      if (formData.senha && formData.senha.length >= 6) {
+      if (formData.senha && formData.senha.length >= SENHA_MINIMA) {
         dataToSend.senha = formData.senha;
       }
 
@@ -257,8 +258,8 @@ const UsuarioForm = () => {
         console.log('✅ Usuário atualizado, ID:', userId);
       } else {
         // Para novo usuário, senha é obrigatória
-        if (!dataToSend.senha || dataToSend.senha.length < 6) {
-          alert('A senha é obrigatória e deve ter no mínimo 6 caracteres');
+        if (!dataToSend.senha || dataToSend.senha.length < SENHA_MINIMA) {
+          alert(`A senha é obrigatória e deve ter no mínimo ${SENHA_MINIMA} caracteres`);
           setLoading(false);
           return;
         }
@@ -447,8 +448,8 @@ const UsuarioForm = () => {
                 value={formData.senha}
                 onChange={handleChange}
                 required={!id}
-                minLength={6}
-                placeholder="Mínimo 6 caracteres"
+                minLength={SENHA_MINIMA}
+                placeholder={`Mínimo ${SENHA_MINIMA} caracteres`}
               />
             </div>
             {!id && (
@@ -460,7 +461,7 @@ const UsuarioForm = () => {
                   value={formData.confirmarSenha}
                   onChange={handleChange}
                   required
-                  minLength={6}
+                  minLength={SENHA_MINIMA}
                 />
               </div>
             )}
