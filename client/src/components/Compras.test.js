@@ -382,7 +382,8 @@ test('(h) o Excel exportado leva a data do banco e as colunas Atrasado/Dias de a
     'Número', 'Fornecedor', 'Código', 'Descrição', 'Unidade', 'Quantidade', 'Valor Unitário',
     'Valor Total', 'Status', 'Data', 'Previsão Entrega', 'Atrasado', 'Dias de atraso',
     'IPI %', 'Frete', 'ICMS-ST', 'Desconto', 'OS', 'OS do item', 'Itens', 'Itens completos', 'Recebido',
-  ]); // ORDEM congelada: as duas da Etapa 39, as quatro da Etapa 100 (RN-100.08), a OS da 171, a OS do item da 193 e as tres do recebido da 378, NO FIM
+    'Recebido do item', 'Falta do item',
+  ]); // ORDEM congelada: as duas da Etapa 39, as quatro da Etapa 100 (RN-100.08), a OS da 171, a OS do item da 193, as tres do recebido da 378 e as duas do item da 380, NO FIM
   expect(linhas[0]['OS']).toBe(''); // pedido de estoque: '' e nao null/'-' (mesma razao do (i))
 }, 10000);
 
@@ -475,6 +476,32 @@ test('(378c) o Excel leva Itens, Itens completos e Recebido no fim, repetidos po
     ['PC-2026-420', 2, 1, '40 de 100 kg'],
     ['PC-2026-421', 3, 1, '1 de 3 itens'],
     ['PC-2026-419', '', '', '-'],
+  ]);
+}, 10000);
+
+// Etapa 380 (continuacao 2, RN-380.04, B1914): o recebido e o que falta de CADA item, no fim, como numero. Linha sem material (frete,
+// servico) e pedido sem item: vazias (nunca 0). O que passa do pedido nao deixa a falta negativa.
+test('(380a) o Excel leva Recebido do item e Falta do item por linha, como numero; sem material ou sem item, vazias', async () => {
+  pedidosDoBanco = [{ ...PEDIDO_420_ATRASADO_3 }, { ...PEDIDO_419_NO_PRAZO }];
+  itensDoBanco[420] = [
+    { ...ITENS_420[0], quantidade: 3, quantidade_recebida: 1.25 },
+    { ...ITENS_420[0], id: 4202, codigo: 'ALM-0908', quantidade: 10, quantidade_recebida: 10 },
+    { ...ITENS_420[0], id: 4203, codigo: 'ALM-0909', quantidade: 2, quantidade_recebida: 2.5 },
+    { ...ITENS_420[0], id: 4204, material_id: null, codigo: '', descricao: 'Frete', quantidade: 1, quantidade_recebida: 0 },
+    { ...ITENS_420[0], id: 4205, codigo: 'ALM-0910', quantidade: 1 / 3, quantidade_recebida: null },
+  ];
+
+  await renderizarEm('/compras/pedidos');
+  await clicar(botaoPorTexto('Exportar Excel'));
+
+  const [linhas] = exportToExcel.mock.calls[0];
+  expect(linhas.map((l) => [l['Código'], l['Recebido do item'], l['Falta do item']])).toEqual([
+    ['ALM-0907', 1.25, 1.75],
+    ['ALM-0908', 10, 0],
+    ['ALM-0909', 2.5, 0],
+    ['', '', ''],
+    ['ALM-0910', 0, 0.333],
+    ['', '', ''], // o pedido 419 sem item
   ]);
 }, 10000);
 
@@ -766,7 +793,7 @@ describe('Etapa 171 — coluna OS na aba Pedidos', () => {
     const [linhas] = exportToExcel.mock.calls[0];
     expect(linhas.map((l) => l['OS'])).toEqual(['OS-2026-057', 'OS #58', '']);
     // Etapa 193: a OS do item entrou DEPOIS da OS do pedido (a ultima). Etapa 378: as tres do recebido vieram depois das duas.
-    expect(Object.keys(linhas[0]).slice(-5)).toEqual(['OS', 'OS do item', 'Itens', 'Itens completos', 'Recebido']);
+    expect(Object.keys(linhas[0]).slice(-7)).toEqual(['OS', 'OS do item', 'Itens', 'Itens completos', 'Recebido', 'Recebido do item', 'Falta do item']);
   }, 10000);
 });
 

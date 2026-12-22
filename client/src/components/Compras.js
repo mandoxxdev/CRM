@@ -321,6 +321,8 @@ const Compras = () => {
    * reimportado nascia com o valor só dos produtos. Os encargos vêm de `detalhe.totais` (0 em pedido
    * antigo, nunca nulo); sem detalhe (a leitura falhou) as quatro saem vazias.
    */
+  const itemComMaterial = (item) => Boolean(item && item.material_id);
+  const tresCasas = (n) => Math.round(n * 1000) / 1000;
   const linhaExportPedido = (pedido, item, detalhe) => ({
     'Número': pedido.numero || '',
     'Fornecedor': pedido.fornecedor_nome || '',
@@ -352,7 +354,14 @@ const Compras = () => {
     // Atrasado. A importacao nao le estas tres. Sem o resumo, as duas contagens vazias (nunca 0) e o Recebido com o "-" da tela.
     'Itens': pedido.recebido ? pedido.recebido.itens : '',
     'Itens completos': pedido.recebido ? pedido.recebido.completos : '',
-    'Recebido': textoDoRecebido(pedido.recebido)
+    'Recebido': textoDoRecebido(pedido.recebido),
+    // Etapa 380 (continuacao 2, B1914): o recebido e o que falta DESTE item, na unidade de compra (a do pedido, B144), como numero e
+    // arredondado a 3 casas. E a linha gravada no pedido (quantidade_recebida), nao a soma por material da coluna Recebido (B1847).
+    // Linha sem material (frete, servico) e pedido sem item: vazias. O que passou do pedido nao deixa a falta negativa.
+    'Recebido do item': itemComMaterial(item) ? tresCasas(Number(item.quantidade_recebida) || 0) : '',
+    'Falta do item': itemComMaterial(item)
+      ? tresCasas(Math.max(0, (Number(item.quantidade) || 0) - (Number(item.quantidade_recebida) || 0)))
+      : ''
   });
 
   const handleExportExcel = async () => {
