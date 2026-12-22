@@ -4,6 +4,8 @@ import api from '../services/api';
 import { invalidatePermissionsCache, onPermissoesGravadas, seedPermissionsFromAuthUser } from '../services/permissionsCache';
 import { mergeUserPermissions } from '../utils/systemPermissions';
 import { disconnectChatSocket } from '../services/chatSocket';
+// Etapa 379 (RN-379.08): sair apaga os rascunhos do pedido de compra guardados neste navegador.
+import { apagarTodosOsRascunhos } from '../components/compras/rascunhoDoPedido';
 
 const AuthContext = createContext();
 
@@ -167,6 +169,9 @@ export const AuthProvider = ({ children }) => {
     delete axios.defaults.headers.common['Authorization'];
     // Etapa 132 (C271, Fase 2 I2): o logout nao recarrega a pagina — o socket do chat de quem saiu nao fica na aba.
     disconnectChatSocket();
+    // Etapa 379 (RN-379.08, B1908): o pedido em preenchimento nao fica para quem usar a maquina depois. Antes do setUser(null): o
+    // formulario desmonta depois, e o timer dele e cancelado na desmontagem (nao regrava).
+    apagarTodosOsRascunhos();
     setUser(null);
   };
 

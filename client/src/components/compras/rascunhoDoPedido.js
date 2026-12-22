@@ -25,6 +25,23 @@ export function apagarRascunho(usuarioId) {
   try { window.localStorage.removeItem(chaveDoRascunho(usuarioId)); } catch (e) { /* sem armazenamento: nada a apagar */ }
 }
 
+/**
+ * Etapa 379 (RN-379.08, B1908): ao sair do sistema, TODOS os rascunhos do pedido (de qualquer usuário desta máquina) — quem usar o
+ * navegador depois não acha o pedido em preenchimento de ninguém. Só a chave do rascunho do pedido; as preferências da máquina ficam.
+ * Coleta as chaves antes de apagar (apagar no meio do laço muda os índices).
+ */
+export function apagarTodosOsRascunhos() {
+  try {
+    const prefixo = chaveDoRascunho('');
+    const chaves = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (k && k.startsWith(prefixo)) chaves.push(k);
+    }
+    chaves.forEach((k) => window.localStorage.removeItem(k));
+  } catch (e) { /* sem armazenamento: nada a apagar */ }
+}
+
 export function lerRascunho(usuarioId, agora = Date.now()) {
   if (semUsuario(usuarioId)) return null;
   let bruto = null;
