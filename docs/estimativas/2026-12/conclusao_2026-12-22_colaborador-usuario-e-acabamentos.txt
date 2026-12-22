@@ -1,0 +1,9 @@
+*Concluído — colaborador ligado ao usuário e acabamentos*
+_22/12/2026_
+
+1. Ligar o colaborador ao usuário do sistema — estimado 1h · realizado 30min
+2. Avisos que ainda citam códigos internos — estimado 30min · realizado 30min
+3. Buscas do Operacional sem depender de acento — estimado 30min · realizado 30min
+
+*Total: estimado 2h · realizado 1h30*
+_O campo "Usuário do sistema" só aparece para quem administra o Operacional. Um mesmo usuário não pode ficar ligado a dois colaboradores._
