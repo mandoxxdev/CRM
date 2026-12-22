@@ -1,6 +1,6 @@
 # Recebido por pedido, solicitação que vira pedido e avisos (Compras)
 
-> **Status:** 🟢 entregue na Etapa 375 (21/12/2026): `10c95178`, `b49797ef`, `df922ffd`, `d20b362d`. **Etapa 378** (21/12/2026, `7677bd7d`, **B1878**, **B1879**): filtro *Falta receber* e o recebido no Excel da lista. Decisões **B1846** a **B1855** de
+> **Status:** 🟢 entregue na Etapa 375 (21/12/2026): `10c95178`, `b49797ef`, `df922ffd`, `d20b362d`. **Etapa 378** (21/12/2026, `7677bd7d`, **B1878**, **B1879**): filtro *Falta receber* e o recebido no Excel da lista. **Etapa 380** (21/12/2026, `10626137`, **B1914**): o recebido e a falta de cada item no Excel. Decisões **B1846** a **B1855** de
 > `docs/compras-novidades-por-etapa.md`. Plano: `docs/superpowers/plans/2026-12-21-compras-etapa375-recebido-solicitacao-avisos.md`.
 
 ## Regras
@@ -23,6 +23,9 @@
   `atrasados`, `status` e `search`. O status `recebido` com falta fica (B1878).
 - **RN-378.02 — recebido no Excel.** Colunas *Itens*, *Itens completos* e *Recebido* (`textoDoRecebido`) no fim da exportação, do pedido, repetidas por linha
   de item; sem o resumo, vazias e "-"; a importação não as lê (B1879).
+- **RN-380.04 — recebido e falta do item no Excel** (Etapa 380, `10626137`). *Recebido do item* (`quantidade_recebida` da linha) e *Falta do item*
+  (`max(0, quantidade − quantidade_recebida)`) depois de *Recebido*, número, unidade de compra, 3 casas; linha sem material e pedido sem item: vazias. É a
+  linha gravada, não a soma por material da RN-375.02 (B1914): duas linhas do mesmo material podem mostrar recebidos diferentes. A importação não as lê.
 
 ## Checklist
 
@@ -34,7 +37,7 @@
 - [x] Recebido no Excel da lista (*Itens*, *Itens completos*, *Recebido*) — `7677bd7d` (Etapa 378)
 - [x] Caixa *Falta receber* na lista de pedidos — `7677bd7d` (Etapa 378)
 - [x] Quem pediu não aprova a própria solicitação (servidor e tela) — `3cd3dc74` (Etapa 379)
-- [ ] Quanto chegou e quanto falta **de cada item** no Excel — próxima tarefa do plano da 375.
+- [x] Quanto chegou e quanto falta **de cada item** no Excel — `10626137` (Etapa 380)
 - [ ] Aviso na lista de recebimentos já criados — **fora**: ele aparece ao escolher o pedido no *Novo Recebimento*.
 
 ## Limites declarados

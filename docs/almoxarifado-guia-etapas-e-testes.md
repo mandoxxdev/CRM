@@ -5,7 +5,11 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-21 (Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-21 (Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **21/12/2026: Etapa 380 — continuações, 2ª parte (Almoxarifado, Compras, Financeiro e Frota).** Avisos de campo errado com o nome do campo; **Pagamentos do
+> período** no Financeiro; filtros da tela sem acento; recebido e falta de cada item no Excel dos pedidos; o portal da Frota pergunta o km muito maior. Roteiro
+> na seção da Etapa 380. **Próxima:** fim de `docs/superpowers/plans/2026-12-21-crm-etapa380-continuacoes-2.md`.
 >
 > **21/12/2026: Etapa 379 — regras de acesso (núcleo, Operacional e Compras).** Sem permissão nenhuma, nenhum módulo; hora extra e solicitação de compra
 > não se aprovam pela própria pessoa; senha de 8; **Sair** apaga o rascunho do pedido de compra; recusas com a situação por extenso. Roteiro na seção da
@@ -8042,6 +8046,38 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 380 — Avisos com o nome do campo, pagamentos do período, filtros sem acento, recebido por item e o km muito maior (ENTREGUE — 2026-12-21)
+
+**Em uma frase:** o aviso de formulário diz o campo como a tela mostra; o Financeiro lista o que foi pago em cada dia; os filtros da tela do Almoxarifado
+acham *"VÁLVULA"* digitando *"valvula"*; o Excel dos pedidos diz o que chegou e o que falta de cada item; e o celular do motorista pergunta antes de gravar
+um km com um dígito a mais. *(Almoxarifado, Compras, Financeiro e Frota.)*
+
+| Antes | Agora |
+|---|---|
+| *"Dados inválidos — itens.1.quantidade: quantidade deve ser maior que zero"* | *"Dados inválidos — Quantidade (item 2): quantidade deve ser maior que zero"* (**B1911**) |
+| *"Dados inválidos — lote_id: Invalid input: expected number, received string"* | *"Dados inválidos — Lote: valor inválido (deve ser um número)"* |
+| Relatórios do Financeiro só pelo vencimento | **Pagamentos do período** e **Recebimentos do período**, pelo dia de cada pagamento (**B1912**) |
+| *"valvula"* não achava *"VÁLVULA"* no seletor de material | Acha, nos seletores e nos filtros das Configurações (**B1913**) |
+| O Excel dos pedidos não dizia qual item faltava | **Recebido do item** e **Falta do item** (**B1914**) |
+| No portal, 18.000 num carro de 1.800 gravava calado | Pergunta: *"KM muito maior que o último registrado no veículo: 18.000 km digitados, 1.800 km registrados (16.200 km a mais). Confira o hodômetro antes de salvar."* (**B1915**) |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. **Almoxarifado → Requisições → Nova requisição → Adicionar material**: digite **valvula** → a *VÁLVULA …* aparece. **Configurações → Perfis de Acesso**,
+   **brúno** → acha *Bruno*. **Configurações → Estoques Mínimos**, o filtro com o nome de um material sem o acento → acha.
+2. **Compras → Cotações → Nova cotação**, sem linhas, *Valor total* negativo → **Salvar** → *"Dados inválidos — Valor total: valor total da cotação não pode
+   ser negativo"* (antes: *"valor_total: …"*).
+3. **Financeiro → Relatórios → Relatório: Pagamentos do período**: abre do dia 1 do mês até hoje, por **Dia**. Pague em parte uma conta (por exemplo R$ 400,00
+   de R$ 1.000,00) e atualize: o dia de hoje aparece com R$ 400,00. Troque para **Agrupar por fornecedor**. Apague a data **De** → *"Informe o período: a data
+   inicial e a data final."*. **Exportar Excel** → abas *Resumo* e *Pagamentos*. Desfaça o pagamento → ele some do relatório.
+4. **Compras → Pedidos → Exportar Excel**: as duas últimas colunas, **Recebido do item** e **Falta do item**; na linha de frete, vazias.
+5. **Portal da Frota → Inspeção**, um carro com 1.800 km, km **18000** → a pergunta e **Confirmar mesmo assim**; **3800** grava sem perguntar. (Roteiro
+   completo em `docs/frotas/README.md`, Etapa 380.)
+
+**O que a etapa não cobre:** as frases próprias que ainda citam códigos (*"use NOTA_FISCAL ou PEDIDO_COMPRA"*); o número e o código do lote saem os dois como
+*Lote*; o relatório de um mês fechado muda quando um pagamento é desfeito (**B1912**); os filtros da tela fora do Almoxarifado continuam contando o acento; a
+pergunta do km muito maior nas telas do escritório (**B1915**). Nenhum clique foi dado.
 
 ## Etapa 379 — Regras de acesso: quem entra, quem aprova, senha de 8, rascunho que some ao sair e recusas sem código (ENTREGUE — 2026-12-21)
 

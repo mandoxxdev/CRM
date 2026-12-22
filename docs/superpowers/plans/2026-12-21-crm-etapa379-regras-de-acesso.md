@@ -96,7 +96,7 @@ Todas `tronco` (sequenciais, uma pessoa só na árvore; o pedido proibiu a suít
 - **T6, rótulos do recebimento:** o recebimento é masculino e tem rótulos próprios na tela (*"Recebido — Almoxarifado"*); o mapa geral (feminino)
   ganhou o mapa do recebimento como segundo argumento.
 
-## Próxima tarefa detalhada
+## Próxima tarefa detalhada (feita na Etapa 380, `abd6a858` — plano `2026-12-21-crm-etapa380-continuacoes-2.md`)
 
 **As mensagens de validação do Almoxarifado em português de usuário** (o que a B1909 deixou de fora). Hoje `validate(schema)` em
 `server/services/almoxarifado/validation.js` responde 400 *"Dados inválidos — itens.0.quantidade: …"*: o caminho do campo vai cru para a tela.

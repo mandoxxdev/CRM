@@ -276,10 +276,12 @@ a foto. Confira a internet e tente de novo."*.
 | Horário fora de HH:MM | *"Horário inválido"* |
 | KM vazio ou negativo | *"Informe o KM atual"* |
 | Horímetro vazio ou negativo (máquina por horímetro) | *"Informe o horímetro atual"*. Casas decimais com ponto no campo numérico; texto com vírgula (`1234,5`), espaço ou letras é recusado com a mesma mensagem (o mesmo vale para o KM: *"Informe o KM atual"*) |
-| KM maior que o km do veículo | O km do veículo sobe para o novo valor |
+| KM maior que o km do veículo, até 2.000 km a mais | O km do veículo sobe para o novo valor |
+| KM **mais de 2.000 km acima** do km do veículo | **Para e pergunta** (nada é gravado): *"KM muito maior que o último registrado no veículo: 18.000 km digitados, 1.800 km registrados (16.200 km a mais). Confira o hodômetro antes de salvar."* — com os dois números e a diferença. Se o número está certo (uma viagem longa, um carro que ficou muito tempo sem lançamento), toque **Confirmar mesmo assim**: grava, e o km do veículo sobe para ele. Exatamente 2.000 km a mais não pergunta. O primeiro lançamento de um veículo com km 0 também não. Vale na inspeção, na saída, no retorno e no abastecimento do portal; as telas do escritório não fazem esta pergunta (só a do km menor) |
 | KM igual ao km do veículo | Aceito |
 | KM **menor** que o km do veículo | **Para e pergunta** (nada é gravado): *"KM menor que o atual do veículo (1.800 km). Confira o hodômetro antes de salvar."* — com o km do veículo no formato brasileiro. Se o número está certo (por exemplo, um abastecimento de ontem lançado hoje), toque **Confirmar mesmo assim**: grava, e o km do veículo continua o maior. Se mudar o número ou o veículo, o botão some e o Salvar confere de novo |
 | Horímetro menor que o do veículo | O mesmo, com *"Horímetro menor que o atual do veículo (120 h). Confira o painel antes de salvar."* |
+| Horímetro **mais de 200 h acima** do da máquina | O mesmo, com *"Horímetro muito maior que o último registrado no veículo: 321 h digitadas, 120 h registradas (201 h a mais). Confira o painel antes de salvar."* |
 | Veículo inativo, vendido ou excluído | *"Veículo não encontrado"* (ele nem aparece na lista) |
 
 Enquanto você digita, se o número ficar menor que o último registrado no veículo, aparece logo abaixo do campo *"Menor que o último
@@ -703,7 +705,8 @@ no Frota**, **O que isso permite** e **Motorista ligado** (o motorista cujo cada
 | Veículo não aparece na Saída | Está com outro motorista (viagem sem retorno), está inativo/vendido, ou aparece como "(em manutenção — indisponível)" |
 | Motorista não consegue sair com nenhum veículo | Ele tem uma saída sem retorno: registrar o **Retorno**, ou o gestor conclui a viagem em **Viagens** |
 | Abastecimento com km/L estranho | Conferir o km digitado: um km menor que o real entra na sequência pela ordem do km e muda o km/L dele e do seguinte. O portal e as telas do escritório perguntam antes de gravar km menor que o do veículo, mas quem lança pode confirmar; editar uma linha não pergunta |
-| Motorista recebe "KM menor que o atual do veículo (…)" sem ter errado | Alguém registrou um km maior antes (às vezes um erro de digitação para cima). Se o número do painel está certo, ele toca **Confirmar mesmo assim**. Se o km do veículo está errado, o gestor corrige o **KM Atual** em **Veículos** |
+| Motorista recebe "KM menor que o atual do veículo (…)" sem ter errado | Alguém registrou um km maior antes (às vezes um erro de digitação para cima, confirmado na pergunta do km muito maior). Se o número do painel está certo, ele toca **Confirmar mesmo assim**. Se o km do veículo está errado, o gestor corrige o **KM Atual** em **Veículos** |
+| Motorista recebe "KM muito maior que o último registrado (…)" | Confira o painel: em geral é um dígito a mais. Se o número está certo, **Confirmar mesmo assim** grava |
 | Empilhadeira (ou outra máquina) aparece com km no lugar das horas | No cadastro do veículo, **Medição** = **Horímetro** e o **Horímetro Atual** certo; a partir daí o portal pede as horas |
 | O painel avisa "Viagem aberta há mais de 24 horas" | **Ver viagem** no próprio alerta. Se o motorista voltou, conclua a viagem; se ainda está fora, o alerta fica até o retorno |
 | O painel avisa "Consumo alto" da máquina | Confira o horímetro e os litros do abastecimento; se estão certos, procure vazamento |

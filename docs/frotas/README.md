@@ -1,6 +1,8 @@
 # Módulo Frota — guia do que existe hoje
 
-> **Onde paramos:** **Etapa 378 — o filtro por veículo e período no Checklist Diário e em Multas, e a planilha de um veículo só — entregue em 2026-12-21**
+> **Onde paramos:** **Etapa 380 — no portal, o km (ou horímetro) muito maior que o último pergunta antes de gravar — entregue em 2026-12-21** (`ae2986ee`):
+> mais de 2.000 km (ou 200 h) acima do último registrado no veículo mostra a pergunta com os dois números e o botão **Confirmar mesmo assim** (C16, **B1915**).
+> Roteiro: "Roteiro de teste manual (Etapa 380…)". Antes: **Etapa 378 — o filtro por veículo e período no Checklist Diário e em Multas, e a planilha de um veículo só — entregue em 2026-12-21**
 > (`f7551ed6`): as duas listas ganharam a escolha do veículo e as datas **De** e **Até**; **Relatórios** ganhou **Planilha de**, que baixa a planilha de uma
 > placa só. Roteiro: "Roteiro de teste manual (Etapa 378…)". Antes: **Etapa 376 — a viagem que não voltou, filtros, datas, todos os alertas e consumo alto — entregue em 2026-12-21** (`b6243887`, `38455801`): o
 > painel avisa a viagem aberta há mais de 24 horas, com **Ver viagem**, e o *"Consumo alto"* da máquina; **Ver todos (N)** mostra os alertas além dos 15; Abastecimentos,
@@ -653,6 +655,26 @@ Preparação: como administrador da Frota, dois veículos com checklists (pelo p
 4. **Planilha de** → *Todos os veículos* → **Exportar planilha** → o arquivo de sempre, com todos.
 
 **Não cobre:** filtro em Documentos; a planilha de um veículo pelo **Dashboard Frota** (lá ela continua inteira); a escolha de um veículo excluído (só a busca da lista o acha).
+
+## Roteiro de teste manual (Etapa 380: o km muito maior que o último pergunta no portal)
+
+| Antes | Agora |
+|---|---|
+| 18.000 digitado num carro de 1.800 era gravado sem pergunta, e depois todo lançamento certo perguntava "KM menor que o atual" | Mais de 2.000 km acima do último pergunta: *"KM muito maior que o último registrado no veículo: 18.000 km digitados, 1.800 km registrados (16.200 km a mais). Confira o hodômetro antes de salvar."*, com **Confirmar mesmo assim** (**B1915**) |
+| Máquina: 1.234 h numa de 120 h era gravado | Mais de 200 h acima pergunta, com a frase em horas |
+
+Preparação: como administrador da Frota, um carro com **KM Atual** 1.800, uma máquina por horímetro com 120 h e um carro novo com km 0; um motorista vinculado.
+
+1. **Portal → Inspeção**, o carro de 1.800, km **18000** → **Salvar**: a frase acima e o botão **Confirmar mesmo assim**; nada gravado (**Veículos** ainda diz 1.800).
+2. Troque o km para **3800** (exatamente 2.000 a mais) → **Salvar** grava sem perguntar; o carro vai a 3.800.
+3. **Portal → Abastecimento**, o mesmo carro, km **18000** → a pergunta; **Confirmar mesmo assim** → grava, e o carro vai a 18.000.
+4. **Portal → Inspeção**, a máquina, horímetro **321** → *"Horímetro muito maior que o último registrado no veículo: 321 h digitadas, 120 h registradas (201 h a
+   mais). Confira o painel antes de salvar."*.
+5. **Portal → Inspeção**, o carro novo (km 0), km **50000** → grava sem perguntar.
+6. **Frota → Abastecimentos → Novo Abastecimento** (escritório), km **30000** num carro de 18.000 → grava sem perguntar (no escritório só o km menor pergunta).
+
+**Não cobre:** a pergunta nas telas do escritório (**B1915**); um aviso na tela antes de tocar **Salvar** (o portal só avisa o menor enquanto se digita); um limite
+por veículo.
 
 ## O que as Etapas 1 a 14 **não** cobrem
 

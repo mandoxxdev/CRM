@@ -4,7 +4,9 @@
 > Para quem **usa** o sistema (sem número de etapa nem histórico), o documento é o
 > [`manual-do-sistema.md`](manual-do-sistema.md). Guia com roteiro de teste: [`README.md`](README.md).
 >
-> **Onde estamos:** **Etapa 376 (a viagem que não voltou, filtros por veículo e período, datas, todos os alertas e consumo alto da máquina — C4, C19 e C34)
+> **Onde estamos:** **Etapa 380 (no portal, o km ou horímetro muito maior que o último pergunta antes de gravar — C16) entregue** em 2026-12-21, na `main`
+> (`ae2986ee`, mais o fechamento), com a decisão **B1915** e os cenários na seção da Etapa 380 de [`almoxarifado-novidades-por-etapa.md`](../almoxarifado-novidades-por-etapa.md).
+> Antes: **Etapa 376 (a viagem que não voltou, filtros por veículo e período, datas, todos os alertas e consumo alto da máquina — C4, C19 e C34)
 > entregue** em 2026-12-21, na `main` (`b6243887` servidor, `38455801` tela, mais o fechamento). As decisões agora usam a numeração única do projeto: **B1856** a
 > **B1861**, em [`almoxarifado-novidades-por-etapa.md`](../almoxarifado-novidades-por-etapa.md), junto da seção com os cenários. Antes: **Etapa 357 (o km menor pergunta também nas telas do escritório e o consumo esperado da máquina — B36/D10, D12)
 > entregue** em 2026-12-14, na `main` (`83078b2f` e `57eb42bf` a pergunta, `ced43dbc` e `16e7d00b` a máquina, mais o fechamento) —
@@ -357,9 +359,10 @@ GROUP BY status;
   aberto. Confira o número e salve de novo."* (B102). *Dizia:* salvar o cadastro do veículo regrava o km e o horímetro do formulário. Se
   um motorista lançou um número maior enquanto o gestor estava com o cadastro aberto, salvar o cadastro volta ao número que estava no
   formulário (e o portal passa a perguntar menos).
-- **C16 — um km errado para cima faz o portal perguntar para todo mundo.** Se alguém confirma 18.000 num carro de 1.800, o carro passa a
-  18.000 e todo lançamento certo depois pergunta *"KM menor que o atual do veículo (18.000 km)…"*. O gestor corrige o **KM Atual** em
-  **Veículos**. O sistema não pergunta por número **muito maior** que o atual.
+- **C16 — RESOLVIDO no portal na Etapa 380 (2026-12-21, `ae2986ee`): o km muito maior que o último pergunta** (mais de 2.000 km ou 200 h acima, **B1915**),
+  com *"KM muito maior que o último registrado no veículo: … Confira o hodômetro antes de salvar."* e **Confirmar mesmo assim**. Continua valendo: se alguém
+  **confirma** o número errado, o carro passa a ele e todo lançamento certo depois pergunta o menor; o gestor corrige o **KM Atual** em **Veículos**. As telas
+  do escritório não fazem esta pergunta. *Dizia:* "O sistema não pergunta por número **muito maior** que o atual."
 - **C17 — RESOLVIDO na Etapa 11 (2026-11-30, `020e199c`, `51032062`, `6210ba7d`).** O clique na miniatura (e no "+N") pede um endereço
   novo da foto na hora (B103); a miniatura que não carregou pede um novo, uma vez. Continua vencendo: o Ctrl+clique / "abrir em nova aba"
   (usa o endereço da lista). *Dizia:* a foto de uma tela aberta há mais de 2 horas não abre. O endereço de cada foto vence (B56). Na
@@ -1809,7 +1812,8 @@ que foi lançada. Depois, em **Relatórios**, **Planilha de** → a placa → **
 - **Depende do André:** as placas, modelos e km dos 4 veículos da planilha (V01, V02, V03, C01) para o cadastro inicial; a folha inteira
   do formulário (seção 3); o número do consumo esperado de cada máquina em litros por hora (o campo existe desde a Etapa 357; sem ele, a
   máquina não alerta).
-- **Backlog pequeno** (sem etapa própria): o portal perguntar também pelo km **muito maior** que o atual (C16; plano da 376). O filtro no Checklist e em Multas e a
+- **Backlog pequeno** (sem etapa própria): a pergunta do km **muito maior** também nas telas do escritório, se a **B1915** for respondida com "sim" (no portal saiu na
+  Etapa 380, C16). O filtro no Checklist e em Multas e a
   planilha por veículo saíram na Etapa 378. O alerta de consumo
   **acima** do esperado (C34) saiu na Etapa 376. A pergunta do km menor nas telas do
   gestor (B36) saiu na Etapa 357. A tela antiga "Novo Checklist" (C5) saiu na Etapa 356. O D14 (remover foto pela lista) saiu daqui na Etapa 7. Detalhe no fim do plano

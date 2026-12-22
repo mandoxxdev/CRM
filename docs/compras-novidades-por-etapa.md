@@ -5,10 +5,12 @@
 > roteiro curto para demonstrar ao vivo. Pedido do André em 2026-10-06. O equivalente do
 > almoxarifado é `docs/almoxarifado-novidades-por-etapa.md`.
 >
-> **Onde o desenvolvimento está:** **2026-12-21 — Etapa 379:** quem fez a solicitação de compra não a aprova (**B1906**); **Sair** apaga o rascunho do pedido
+> **Onde o desenvolvimento está:** **2026-12-21 — Etapa 380:** o Excel dos pedidos diz quanto chegou e quanto falta **de cada item** (**B1914**); os avisos de
+> campo errado dos formulários do Compras dizem o campo como a tela mostra (*"Dados inválidos — Data da cotação: …"*, **B1911**, no documento do Almoxarifado).
+> **Próxima:** fim de `docs/superpowers/plans/2026-12-21-crm-etapa380-continuacoes-2.md`. Antes: **2026-12-21 — Etapa 379:** quem fez a solicitação de compra não a aprova (**B1906**); **Sair** apaga o rascunho do pedido
 > (**B1908**); a cotação que não gera pedido diz a situação por extenso (**B1909**); sem permissão nenhuma, nenhum módulo (**B1904**, responde a B63). Antes:
 > **2026-12-21 — Etapa 378 (Compras):** caixa **Falta receber** na lista de pedidos e o recebido no Excel da lista (**B1878**,
-> **B1879**). **Próxima:** quanto chegou e quanto falta de cada item no Excel (plano da 375). Antes: **2026-12-21 — Etapa 375 (Compras) fechada:** a lista e o pedido aberto mostram quanto já chegou; a solicitação aprovada
+> **B1879**). **Próxima:** quanto chegou e quanto falta de cada item no Excel (plano da 375) — *feita na Etapa 380*. Antes: **2026-12-21 — Etapa 375 (Compras) fechada:** a lista e o pedido aberto mostram quanto já chegou; a solicitação aprovada
 > vira pedido com **Gerar pedido**; o recebimento avisa do pedido não aprovado; a comparação mostra o pedido de cotação; o número da OS vem sugerido (**B1846** a
 > **B1855**; a **B1852** pede resposta). Antes: **2026-12-14 — Etapa 367 (Compras): pedido de cotação.** Em **Compras → Cotações → Pedidos de cotação** o comprador dá um nome e um
 > prazo à compra que está cotando e liga a ele as cotações que recebe; a aba filtra pelo pedido e **Comparar as cotações deste pedido** abre
@@ -1462,7 +1464,12 @@
   real). `7677bd7d`.
 - **B1879 (NOVA, da Etapa 378) — o recebido no Excel é do pedido.** *Itens* e *Itens completos* como número, *Recebido* com o texto da tela; repetidos em cada
   linha de item, no fim, como o *Atrasado*. Sem o resumo: vazios e "-". **Descartado:** percentual (esconde qual item falta) e o recebido de cada item agora
-  (vira a próxima tarefa). `7677bd7d`. **Reversíveis**, as duas.
+  (vira a próxima tarefa — *feito na Etapa 380, **B1914***). `7677bd7d`. **Reversíveis**, as duas.
+- **B1914 (NOVA, da Etapa 380) — o recebido e a falta de cada item no Excel são da linha do pedido.** Duas colunas no fim, **Recebido do item** e **Falta do
+  item**, como número (a planilha soma), na unidade de compra, com até 3 casas; o que veio a mais deixa a falta em 0. A linha sem material (frete, serviço) e o
+  pedido sem item ficam vazios. É o que foi lançado **naquela linha**: se o mesmo material está em duas linhas, cada uma mostra o seu, enquanto a coluna
+  **Recebido** soma o material (**B1847**). **Descartado:** repartir o recebido do material entre as linhas (o sistema não sabe a qual linha a peça
+  pertence) e um texto como *"1,25 de 3 kg"* (não soma na planilha). `10626137`. **Reversível.**
 - **B1906 (NOVA, da Etapa 379) — quem fez a solicitação de compra não a aprova.** Aprovar recusa o solicitante com *"Você fez esta solicitação e não pode
   aprová-la. Peça a outra pessoa do Compras."* (403); o **administrador do sistema** aprova a própria. A conferência vai na própria gravação; a já decidida
   continua com o aviso de sempre. A tela trava o **Aprovar** da própria. **Descartado:** barrar também o **Rejeitar** da própria (rejeitar só desiste do
@@ -1700,6 +1707,24 @@
 <!-- Formato de cada seção de etapa (escrita no fechamento da etapa, SÓ dentro do próprio cabeçalho):
 **Em uma frase.** · ### O que há de novo (visível para o usuário) · ### Por baixo do capô ·
 ### Antes → Agora (tabela) · ### Roteiro de teste manual (clicável) · ### O que a etapa NÃO cobre -->
+
+## Etapa 380 — Recebido e falta de cada item no Excel dos pedidos (2026-12-21)
+
+**Em uma frase.** A planilha da lista de pedidos passa a dizer, linha por linha, quanto já chegou e quanto falta de cada item — dá para filtrar no Excel o
+que cobrar do fornecedor. *(Parte da Etapa 380, que também mexeu nos avisos de campo errado dos formulários, inclusive os do Compras: detalhes em
+`docs/almoxarifado-novidades-por-etapa.md`, seção da Etapa 380, **B1911**.)*
+
+| Antes | Agora |
+|---|---|
+| O Excel dizia *1 de 3 itens* e *40 de 100 kg* do pedido, sem dizer qual item faltava | Duas colunas no fim: **Recebido do item** e **Falta do item** (**B1914**) |
+| *"Dados inválidos — data_cotacao: …"*, *"Dados inválidos — itens.0.quantidade: …"* | *"Dados inválidos — Data da cotação: …"*, *"Dados inválidos — Quantidade (item 1): …"* (**B1911**) |
+
+**Para demonstrar:** (1) um pedido com um item de 3 kg recebido em 1,25 kg e um frete: **Compras → Pedidos → Exportar Excel** → na linha do item, *1,25* e
+*1,75*; na do frete, as duas vazias. (2) Item que chegou a mais que o pedido: a falta fica *0*, nunca negativa. (3) **Cotações → Nova cotação**, sem linhas, *Valor total* negativo,
+**Salvar** → *"Dados inválidos — Valor total: valor total da cotação não pode ser negativo"*.
+
+**O que não cobre:** a importação de planilha não lê as colunas novas; com o mesmo material em duas linhas, cada uma mostra o que foi lançado nela
+(**B1914**). Nenhum clique foi dado. Commits `10626137` (Excel) e `abd6a858` (avisos).
 
 ## Etapa 379 — Quem fez a solicitação não a aprova, rascunho que some ao sair e a cotação que diz a situação (2026-12-21)
 

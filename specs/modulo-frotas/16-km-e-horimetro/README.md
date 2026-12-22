@@ -3,7 +3,8 @@
 > **Status:** 🟢 **entregue na Etapa 3** (2026-10-23); **Etapa 12** (2026-11-30, `34270890`, `693d7289`): o km das telas do gestor recusa
 > texto e negativo (E11); **Etapa 13** (2026-12-01, `f3f622ef`, `4b28a337`, `e72122c3`): salvar o cadastro não volta mais o Status
 > (C29); **Etapa 357** (2026-12-14, `83078b2f`, `57eb42bf`): **as telas do gestor perguntam o km/horímetro menor ao criar** (B36/D10 —
-> ver a seção da Etapa 357 abaixo). A Etapa 3 está na `main`, commits `64d85bf2` (plano) a `a7427207` (Fase 5) — ver a lista
+> ver a seção da Etapa 357 abaixo); **Etapa 380** (2026-12-21, `ae2986ee`): **no portal, o km/horímetro muito maior que o último também pergunta** (C16,
+> B1915 — ver a seção da Etapa 380 abaixo). A Etapa 3 está na `main`, commits `64d85bf2` (plano) a `a7427207` (Fase 5) — ver a lista
 > abaixo. Fecha os achados **A8** (km menor que o atual passava calado) e **A10** (máquina por horímetro gravava as horas no km) do
 > [mapa](../README.md), e de carona o **E5** (`role` "Admin" maiúsculo).
 >
@@ -118,6 +119,20 @@ Plano: [`docs/superpowers/plans/2026-12-14-frotas-etapa357-km-menor-no-gestor-e-
   Etapa 357 só ao criar** (B122); o PUT continua sem pergunta (B123).
 - A letra **D4** ("o portal pede KM atual para qualquer veículo e grava como km") e a **C6** ("km menor passa calado") **deixaram de
   ser verdade**; a E5 também (resolvida).
+
+## Etapa 380 — o km muito maior que o último pergunta no portal (C16)
+
+Plano: `docs/superpowers/plans/2026-12-21-crm-etapa380-continuacoes-2.md`; decisão **B1915** em `docs/almoxarifado-novidades-por-etapa.md`.
+
+| RN | Regra | Status | Commit |
+|---|---|---|---|
+| RN-380.05 | Leitura mais de 2.000 km (ou 200 h) acima da última do veículo → 409 `KM_MUITO_MAIOR_QUE_ATUAL` / `HORIMETRO_MUITO_MAIOR_QUE_ATUAL`, nada gravado; inspeção, saída, retorno e abastecimento do portal. Frase: *"KM muito maior que o último registrado no veículo: 18.000 km digitados, 1.800 km registrados (16.200 km a mais). Confira o hodômetro antes de salvar."* | [x] | `ae2986ee` |
+| RN-380.06 | `confirmar_km_menor: true` (só o booleano; o nome do campo ficou) grava; o veículo sobe para o número confirmado; a tela mostra o **Confirmar mesmo assim** | [x] | `ae2986ee` |
+| RN-380.07 | Não pergunta no limite exato, no primeiro lançamento (atual 0) nem nas telas do gestor; as recusas duras vêm antes (RN-F3.03) | [x] | `ae2986ee` |
+| — | A pergunta nas telas do gestor | [ ] | fora: o pedido foi "no portal" (B1915) |
+| — | Aviso na tela enquanto se digita (como o do menor) | [ ] | fora: duplicaria o limite na tela (B1915) |
+
+Limites: `KM_SALTO_QUE_PERGUNTA` e `HORAS_SALTO_QUE_PERGUNTA` em `server/services/frotas/frotasService.js`. Teste: `frotasKmMuitoMaior.api.test.js` 6/0.
 
 ## O que ficou de fora, e por quê
 

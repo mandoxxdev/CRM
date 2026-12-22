@@ -57,7 +57,7 @@ conhecido. Desta: a preencher na próxima.
   Sabotagens: 4 no servidor (multa só pela data da infração, Checklist sem período, aba Multas sem veículo, rota sem repassar o veículo) e 2 na tela
   (Checklist sem o filtro, a API sem o veículo), todas vermelhas pela asserção certa. **A suíte inteira não foi rodada** e nenhum clique foi dado.
 
-## Próxima tarefa detalhada
+## Próxima tarefa detalhada (feita na Etapa 380, `ae2986ee` — plano `2026-12-21-crm-etapa380-continuacoes-2.md`; ficou só no portal, B1915)
 
 **O km muito maior que o atual também pergunta (C16 da Frota).** Hoje um km digitado a mais (18.000 num carro de 1.800), uma vez confirmado ou lançado pelo
 gestor, vira o `km_atual` e todo lançamento certo depois pergunta *"KM menor que o atual do veículo (18.000 km)…"*. Medido: a pergunta mora em

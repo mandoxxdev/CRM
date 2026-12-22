@@ -77,7 +77,7 @@ ignora a caixa ASCII). Opção `{ semAcento: true }` em `condicaoDeBusca`, ligad
 Pontos de atenção: `ESCAPE '\'` continua; o termo com `%`/`_` vale como texto; teste com controle positivo (*"oculos"* acha *"ÓCULOS"*, *"Óculos"* e
 *"óculos"*; *"acao"* acha *"AÇÃO"*); o texto de **B1870** e da seção 6.11 do manual muda junto.
 
-## Próxima tarefa detalhada
+## Próxima tarefa detalhada (feita na Etapa 380, `d0481cc3` — plano `2026-12-21-crm-etapa380-continuacoes-2.md`)
 
 **Os filtros feitos no navegador do Almoxarifado também sem acento (B1890).** Medido: `client/src/utils/buscaNoNavegador.js`
 (`normalizarBusca`/`casaBusca`, NFC + aparar + minúsculas; o acento conta) é usado em 6 arquivos de tela, 4 do Almoxarifado:

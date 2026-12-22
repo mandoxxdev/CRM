@@ -50,7 +50,7 @@ preencher na próxima.
   `Compras.fornecedores`, `datasDoChat…`, `PedidoCompraForm` 164/164; build `CI=true` limpo. 4 sabotagens vermelhas pela asserção certa.
 - A B1852 continua sem resposta: `aprovacaoEmUso` em `server/services/compras/avisoDeAprovacao.js` segue como está.
 
-## Próxima tarefa detalhada (escrita na Etapa 378)
+## Próxima tarefa detalhada (escrita na Etapa 378 — feita na 380, `10626137`; plano `2026-12-21-crm-etapa380-continuacoes-2.md`)
 
 **Quanto chegou e quanto falta de cada item no Excel da lista de pedidos.** A fila do mapa `specs/modulo-compras/README.md` está toda feita (linhas 1 a
 55); a coisa de maior valor que sobra nesta feature é a última caixa aberta do checklist de `recebido-solicitacao-e-avisos/`: hoje o Excel diz *1 de 3 itens*,

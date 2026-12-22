@@ -145,6 +145,20 @@ descrição das *Regras de aprovação* (*"Algum item com quantidade ≥ 2,5"*) 
 Os **campos onde se digita** a quantidade são campos numéricos do navegador: aceitam o que o navegador aceita (em geral o ponto, *2.5*), e o valor
 gravado é o número digitado. A planilha dos relatórios traz números de verdade (o Excel mostra no formato do computador).
 
+### Os avisos de campo errado
+
+Quando um formulário do Almoxarifado ou do Compras chega ao sistema com um campo fora da regra, a recusa começa com *"Dados inválidos —"* e diz **o
+nome do campo como a tela o chama**, seguido do motivo: *"Dados inválidos — Fornecedor: fornecedor do pedido é obrigatório"*, *"Dados inválidos — Data
+da cotação: data da cotação inválida (use AAAA-MM-DD)"*. Campo de um item da lista leva a posição do item, contando do 1: *"Dados inválidos —
+Quantidade (item 2): quantidade deve ser maior que zero"* é a quantidade do segundo item. Quando há mais de um campo errado, os avisos vêm juntos,
+separados por ponto e vírgula. Alguns nomes: a situação aparece como *Situação*, a OS como *OS*, o IPI do material como *Percentual de IPI*, os dias de
+uso do EPI como *Dias de uso do EPI*, o número e o código do lote como *Lote*.
+
+Quando o campo não tem frase própria, o motivo é um destes: *"campo obrigatório"* (não veio), *"valor inválido (deve ser um número)"* (ou *"um número
+inteiro"*, *"um texto"*, *"uma lista"*, *"sim ou não"*), *"não pode ficar em branco"*, *"deve ser maior que 0"*, *"deve ser no mínimo N"*, *"deve ser no
+máximo N"*, *"deve ter no máximo N caracteres"*, *"inclua pelo menos um"*, *"valor inválido (use A, B)"* (com as opções aceitas), *"e-mail inválido"*,
+*"formato inválido"*.
+
 ---
 
 ## 2. Cadastro de materiais
@@ -417,9 +431,9 @@ O bloco **Dados Técnicos** é o que transforma o cadastro em ficha de material,
 | Peso Unitário (kg) | peso de uma unidade — também é o que permite calcular rendimento quando um material sai para corte e volta transformado (ver 21.4) |
 | Dimensões | medidas do item, em texto livre |
 | NCM | classificação fiscal |
-| IPI (%) | a alíquota de IPI do material, de 0 a 100 com até 2 casas decimais; vazio = sem IPI no cadastro. É a que o pedido de compra sugere no item ao incluir o material (14b.2), e continua trocável lá. Fora da faixa, o cadastro não salva e diz *"Dados inválidos — ipi_percentual: IPI deve estar entre 0 e 100, com até 2 casas decimais"*. Mudar o IPI aqui não muda pedidos já feitos. Na consulta do Almoxarifado aparece só para leitura |
+| IPI (%) | a alíquota de IPI do material, de 0 a 100 com até 2 casas decimais; vazio = sem IPI no cadastro. É a que o pedido de compra sugere no item ao incluir o material (14b.2), e continua trocável lá. Fora da faixa, o cadastro não salva e diz *"Dados inválidos — Percentual de IPI: IPI deve estar entre 0 e 100, com até 2 casas decimais"*. Mudar o IPI aqui não muda pedidos já feitos. Na consulta do Almoxarifado aparece só para leitura |
 | Nº do CA / Validade do CA | só EPI — o Certificado de Aprovação e a data até quando vale; sem CA, ou com a validade anterior a hoje, o EPI não é entregue pela tela de Entrega de EPI (21-bis). Os dois campos só aparecem quando o material é EPI pelas mesmas marcas da Entrega de EPI (21-bis.2): o Tipo de Material escolhido marcado como EPI no cadastro de tipos, o tipo *EPI*, a categoria *EPIs* ou o material já ligado a um tipo de EPI; trocar o tipo ou a categoria na tela os mostra ou esconde na hora. Junto deles aparece a frase *"CA é o Certificado de Aprovação do EPI (equipamento de proteção individual): o número e a data de validade que constam no certificado. Só vale para material do tipo EPI."* Escondidos, o CA que já estava gravado não se perde: o salvar o mantém como estava |
-| Dias de uso do EPI | só EPI, ao lado do CA — em quantos dias o EPI entregue deve ser trocado (um número inteiro de 1 a 3650; vazio = sem prazo de troca). Com os dias preenchidos, cada entrega guarda o prazo do dia em que foi feita e a ficha do colaborador mostra a **data de troca**; a central de Alertas avisa quando ela chega (21-bis.5, 21c-bis). Mudar os dias depois não muda as entregas já feitas — vale para as próximas. Fora de 1 a 3650 o campo não aceita; pelo sistema a recusa é *"Dados inválidos — epi_dias_uso: Dias de uso do EPI deve ser um número inteiro entre 1 e 3650"*. Junto do campo aparece a frase *"Dias de uso: em quantos dias o EPI entregue deve ser trocado. A ficha do colaborador mostra a data de troca e a central de alertas avisa quando ela chega. Vazio, sem prazo de troca."* Como o resto do cadastro, é preenchido em **Compras → Materiais**; na ficha de consulta do Almoxarifado aparece só para leitura |
+| Dias de uso do EPI | só EPI, ao lado do CA — em quantos dias o EPI entregue deve ser trocado (um número inteiro de 1 a 3650; vazio = sem prazo de troca). Com os dias preenchidos, cada entrega guarda o prazo do dia em que foi feita e a ficha do colaborador mostra a **data de troca**; a central de Alertas avisa quando ela chega (21-bis.5, 21c-bis). Mudar os dias depois não muda as entregas já feitas — vale para as próximas. Fora de 1 a 3650 o campo não aceita; pelo sistema a recusa é *"Dados inválidos — Dias de uso do EPI: Dias de uso do EPI deve ser um número inteiro entre 1 e 3650"*. Junto do campo aparece a frase *"Dias de uso: em quantos dias o EPI entregue deve ser trocado. A ficha do colaborador mostra a data de troca e a central de alertas avisa quando ela chega. Vazio, sem prazo de troca."* Como o resto do cadastro, é preenchido em **Compras → Materiais**; na ficha de consulta do Almoxarifado aparece só para leitura |
 | Observações Gerais | texto longo, para o que não cabe nos campos acima |
 
 **Descrição, Aplicação e Especificações Técnicas** não fazem parte do formulário. Um material que tenha texto gravado num desses três mostra-o
@@ -658,10 +672,10 @@ no Histórico de movimentações e nos fornecedores do Recebimento; na lista de 
 consulta e busca igual. Na lista de Materiais, a busca espera a pessoa parar de digitar e mostra só a resposta do último texto (a de um texto
 anterior que chegue depois, e o erro dela, não aparecem). Os seletores de material da **Nova requisição** (*"Buscar material por nome ou
 código..."*) e do **Novo recebimento** (*"Buscar material..."*) procuram no nome e no código da lista já carregada na tela, a partir de **2
-letras** sem contar os espaços (abaixo disso não sugerem nada), e ali **o acento ainda conta** (*"valvula"* não acha *"VÁLVULA"*;
-*"válvula"* acha, em qualquer caixa). Os filtros de **Configurações → Estoques Mínimos** (*"Filtrar materiais..."*, nome e código),
-**Liberação por Valor** (*"Buscar usuário..."*), **Perfis de Acesso** (*"Buscar por nome ou e-mail..."*) e o dos aprovadores das **Regras de
-Aprovação** (nome e e-mail) também filtram a lista já carregada, com essa mesma regra: a caixa não conta, o acento conta.
+letras** sem contar os espaços (abaixo disso não sugerem nada), e ali também **nem a caixa nem o acento contam**, dos dois lados (*"valvula"* acha
+*"VÁLVULA"*; *"válvula"* acha *"VALVULA"*; *"acao"* acha *"AÇÃO"*). Os filtros de **Configurações → Estoques Mínimos** (*"Filtrar materiais..."*, nome e
+código), **Liberação por Valor** (*"Buscar usuário..."*), **Perfis de Acesso** (*"Buscar por nome ou e-mail..."*) e o dos aprovadores das **Regras de
+Aprovação** (nome e e-mail) também filtram a lista já carregada, com essa mesma regra: nem a caixa nem o acento contam.
 
 ## 3. Localizações e endereçamento
 
@@ -968,7 +982,7 @@ Recusas da liberação: *"justificativa obrigatoria para liberar o vencimento do
 - uma saída citando um lote **vencido** e sem liberação é recusada com a mensagem acima; citando um lote **bom**, a peça sai **daquele lote** — e a parte *"Sem lote atribuído"* não muda;
 - lote inexistente: *"Lote nao encontrado para este material: ⟨código⟩"* (pelo número: *"Lote nao encontrado"*); lote de outro material: *"O lote informado pertence a outro material"*; lote bloqueado ou reprovado: a mensagem de situação acima; mais do que o lote tem: *"Saldo insuficiente no lote ⟨código⟩. Disponível: ⟨n⟩ ⟨unidade⟩"*;
 - uma entrada (ou devolução) com um lote que ainda não existe cria o lote, com a validade informada; as regras da validade são as da seção 4.3b;
-- o lote vazio, só com espaços ou nulo conta como "sem lote"; o número do lote que não é um inteiro positivo, ou o código que não é texto, é recusado com *"Dados inválidos — lote_id: …"* / *"Dados inválidos — lote: …"*;
+- o lote vazio, só com espaços ou nulo conta como "sem lote"; o número do lote que não é um inteiro positivo, ou o código que não é texto, é recusado com *"Dados inválidos — Lote: …"*, com o motivo: para o número do lote, *"valor inválido (deve ser um número)"* (veio texto), *"deve ser maior que 0"* ou *"valor inválido (deve ser um número inteiro)"*; para o código, *"valor inválido (deve ser um texto)"*;
 - o **Ajuste** por essa porta não leva o lote: ele ajusta o total do material, sem mexer na divisão por lote. (Pela movimentação da tela **Movimentações**, chamada por integração, o Ajuste pode indicar o lote — 6.2.)
 
 ### 4.3b A validade digitada numa Entrada
@@ -2281,7 +2295,7 @@ campo de texto — e a recusa vem ao registrar. Por qualquer caminho, o registro
 
 Na janela rápida, essa conferência vem **antes** da exigência de motivo da Saída e do Ajuste. Com o motivo da lista, valem as
 recusas da tabela anterior. No estorno, no bloqueio, no desbloqueio e na devolução a recusa vem antes de qualquer mudança no estoque (o estorno sem nada
-escrito recebe antes *"Dados inválidos — motivo: motivo é obrigatório"*). As movimentações que o próprio sistema faz — entrega de requisição, recebimento, os estornos e
+escrito recebe antes *"Dados inválidos — Motivo: motivo é obrigatório"*). As movimentações que o próprio sistema faz — entrega de requisição, recebimento, os estornos e
 bloqueios automáticos (sucata, remessa, EPI, devolução para Quarentena), a decisão da não conformidade e as demais — **não** passam por esta regra. A lista é gravada só por esta aba: a
 gravação pelas configurações gerais é recusada com *"Configuração "motivo_cadastro_obrigatorio_tipos" só pode ser alterada em
 Configurações → Motivos de Movimentação"*.
@@ -2407,7 +2421,7 @@ Movimentação errada **não é excluída**. O botão de estornar (seta curva) n
   motivo cadastrado para estorno, ou se a lista não carregar, é só o campo de texto, e um texto digitado antes de a lista chegar
   continua lá, com *"Outro (digitar)"* escolhido. Pela integração, o estorno com o motivo da lista recebe as mesmas recusas da tabela
   de 6.4b (com o tipo ESTORNO: *"O motivo "⟨nome⟩" não serve para movimentação do tipo ESTORNO"*), sem estornar nada; sem motivo
-  nenhum, a recusa é *"Dados inválidos — motivo: motivo é obrigatório"*.
+  nenhum, a recusa é *"Dados inválidos — Motivo: motivo é obrigatório"*.
   Se o administrador marcou **ESTORNO** na *Escolha da lista obrigatória* (6.4b), a lista não tem *"Outro (digitar)"*, a mensagem
   *"Movimentação do tipo ESTORNO exige escolher o motivo da lista de motivos cadastrados"* fica embaixo dela até um motivo ser escolhido, e sem
   motivo ativo para estorno a janela mostra a mensagem de *"sem motivo ativo"* e não deixa confirmar; o estorno só com texto é recusado antes de
@@ -2595,8 +2609,8 @@ Os status e as passagens permitidas entre eles são fixos; qualquer tentativa fo
 
 ### 7.2 Criação — o que o sistema valida
 
-- **Ao menos um item** → *"Dados inválidos — itens: Inclua ao menos um item"*.
-- **Quantidade maior que zero** em cada item → *"Dados inválidos — itens.0.quantidade: quantidade deve ser maior que zero"* (o número é a posição do item na lista). Vale igual para "Salvar Rascunho" e para "Enviar". A quantidade é gravada **arredondada a seis casas decimais** (22.1b): um pedido de 0,3333333 é gravado 0,333333 — e é esse número que a separação e a entrega precisam alcançar para a requisição fechar **Entregue**. Uma quantidade que arredonda a zero (0,0000004) recebe a mesma recusa de quantidade maior que zero, sem gravar nada.
+- **Ao menos um item** → *"Dados inválidos — Itens: Inclua ao menos um item"*.
+- **Quantidade maior que zero** em cada item → *"Dados inválidos — Quantidade (item 1): quantidade deve ser maior que zero"* (o número é a posição do item na lista, contando do 1). Vale igual para "Salvar Rascunho" e para "Enviar". A quantidade é gravada **arredondada a seis casas decimais** (22.1b): um pedido de 0,3333333 é gravado 0,333333 — e é esse número que a separação e a entrega precisam alcançar para a requisição fechar **Entregue**. Uma quantidade que arredonda a zero (0,0000004) recebe a mesma recusa de quantidade maior que zero, sem gravar nada.
 - **Material existente e ativo** → *"Material(is) inexistente(s) ou inativo(s): MAT-001, MAT-007"*.
 - **Material com número de série só se pede em unidades inteiras.** A quantidade (já arredondada a seis casas) de um material com controle de série tem de ser inteira — na criação, no **Salvar Rascunho**, na cópia de uma requisição (**Copiar como Novo Rascunho**) e no envio de um rascunho: *"⟨material⟩: material com controle de série exige quantidade inteira na requisição (informado: 1.5)"*, e nada é gravado (o rascunho continua *Rascunho*). A separação e a entrega desse material também só levam unidades inteiras (10.2, 7.5). Uma requisição gravada antes desta regra com fração de material com série (1,5) entrega a parte inteira e fica *Parcialmente Atendida* com a fração pendente: o caminho é **Encerrar** (7.6) — e, se a janela de separação foi confirmada com a quantidade zerada, a requisição fica *Em Separação* sem nada na caixa, de onde também se encerra (7.6).
 - **Tipo da requisição** — 14 opções: Consumo, Ordem de Produção, Ordem de Serviço, Projeto, Montagem, Instalação Externa, Assistência Técnica, Manutenção, Desenvolvimento, Administrativo, Emergencial, Ferramenta, EPI e Material do Cliente. Sem escolha, assume **Consumo**.
@@ -2618,7 +2632,7 @@ Os status e as passagens permitidas entre eles são fixos; qualquer tentativa fo
   Se a lista não carregar, a tela avisa *"Não foi possível carregar as OS cadastradas — recarregue a página para escolher a OS."* e o envio é
   recusado como sem OS.
 - **A OS pela integração.** Quem cria a requisição por outro caminho que não a tela pode mandar a OS cadastrada num campo próprio ou só o
-  número da OS. Na OS cadastrada, um valor que não é número inteiro positivo é recusado com *"Dados inválidos — os_id: OS inválida"* e uma OS
+  número da OS. Na OS cadastrada, um valor que não é número inteiro positivo é recusado com *"Dados inválidos — OS: OS inválida"* e uma OS
   que não existe com *"OS #⟨código interno da OS⟩ não encontrada"* — nos dois casos, antes da cobrança do número, e nada é gravado. Com só o
   número, qualquer texto é aceito (*MANUT 22* passa) e, se ele **casar com uma única OS cadastrada** — pela mesma régua da requisição "da OS"
   (9.3e): sem diferença de maiúscula, espaços e prefixo *OS*; zeros à esquerda contam —, a requisição sai ligada a essa OS, com o número dela,
@@ -2638,7 +2652,7 @@ Os status e as passagens permitidas entre eles são fixos; qualquer tentativa fo
   mesma conferência do formulário); sem nenhum, *"—"* —, na **Fila de separação** (10.6) e, para **material de cliente**, é ele que a
   entrega confere primeiro: o material do cliente só sai por um projeto desse cliente (16.4). Por isso o servidor confere, ao criar (também
   o rascunho e pela integração), antes de gravar qualquer coisa:
-  - projeto que não existe: *"Projeto #⟨número⟩ não encontrado"*; valor que não é número inteiro positivo: *"Dados inválidos — projeto_id: …"*
+  - projeto que não existe: *"Projeto #⟨número⟩ não encontrado"*; valor que não é número inteiro positivo: *"Dados inválidos — Projeto: …"*
     (pela integração);
   - com uma OS cadastrada que tem projeto, outro projeto: *"O projeto escolhido não é o da OS ⟨número da OS⟩. Escolha o projeto da OS ou deixe o
     campo vazio."*;
@@ -2664,7 +2678,7 @@ gravado; basta tentar de novo.
 
 ### 7.3 Requisição emergencial — o que fura e o que não fura
 
-Escolher o tipo **Emergencial** tem **um único efeito**: a **justificativa passa a ser obrigatória**. A tela barra antes de enviar com o aviso *"Justifique a requisição emergencial"*, e o servidor valida de novo com *"Dados inválidos — justificativa: Requisição emergencial exige justificativa"* — inclusive ao salvar como rascunho.
+Escolher o tipo **Emergencial** tem **um único efeito**: a **justificativa passa a ser obrigatória**. A tela barra antes de enviar com o aviso *"Justifique a requisição emergencial"*, e o servidor valida de novo com *"Dados inválidos — Justificativa: Requisição emergencial exige justificativa"* — inclusive ao salvar como rascunho.
 
 **O que ela NÃO fura:**
 
@@ -2892,7 +2906,7 @@ São **duas checagens independentes e cumulativas**:
 
 ### 8.2 Rejeição justificada
 
-O **motivo é obrigatório**: *"Dados inválidos — motivo: Motivo da rejeição é obrigatório"* — e o botão de confirmar no modal fica desabilitado até o campo ser preenchido. Só requisição **Pendente** pode ser rejeitada: *"Apenas requisições pendentes podem ser rejeitadas"*. O motivo fica gravado na requisição e na auditoria, com autor e data.
+O **motivo é obrigatório**: *"Dados inválidos — Motivo: Motivo da rejeição é obrigatório"* — e o botão de confirmar no modal fica desabilitado até o campo ser preenchido. Só requisição **Pendente** pode ser rejeitada: *"Apenas requisições pendentes podem ser rejeitadas"*. O motivo fica gravado na requisição e na auditoria, com autor e data.
 
 ### 8.3 Aprovação por valor (alçada)
 
@@ -4700,11 +4714,11 @@ Um recebimento é o documento que registra a chegada física do material no galp
 
 **São só essas duas, e o sistema recusa qualquer outra.** A forma de recebimento é um de dois valores — *Nota fiscal* ou *Pedido de compra* — e nada além disso é aceito, nem ao criar o recebimento nem ao preencher os dados fiscais depois. Quem enviar outro valor por fora da tela (uma integração, um script) recebe:
 
-> *"Dados inválidos — tipo_recebimento: forma de recebimento inválida (use NOTA_FISCAL ou PEDIDO_COMPRA)"*
+> *"Dados inválidos — Tipo de recebimento: forma de recebimento inválida (use NOTA_FISCAL ou PEDIDO_COMPRA)"*
 
 **Cada item exige quantidade numérica maior que zero.** Item sem quantidade, com quantidade zero, negativa ou com texto no lugar do número é recusado, e a recusa nomeia o item e o campo:
 
-> *"Dados inválidos — itens.0.quantidade: quantidade do item deve ser um número maior que zero"*
+> *"Dados inválidos — Quantidade (item 1): quantidade do item deve ser um número maior que zero"*
 
 A mesma regra vale para a quantidade esperada, quando ela é informada: *"quantidade esperada do item deve ser um número maior que zero"*.
 
@@ -4857,7 +4871,8 @@ No formulário do recebimento, o campo *"Buscar fornecedor (nome ou CNPJ)..."* p
 uma pausa na digitação, o seletor ao lado passa a ter os que casam com o texto na razão social, no nome fantasia, no CNPJ ou no CPF (até 50,
 em ordem de razão social); com o campo vazio, os 50 primeiros. CNPJ e CPF são achados com ou sem a pontuação: *11222333000181*
 acha o fornecedor gravado como *11.222.333/0001-81*. A busca ignora os espaços das pontas e as maiúsculas e minúsculas (também
-as acentuadas); o acento conta; *%* e *_* valem como texto. Só a resposta da última busca muda o seletor; se a busca falhar, o seletor
+as acentuadas) e, desde a Etapa 378, também o acento (*"joao"* acha *"João"*; esta frase dizia "o acento conta" e estava velha desde a 378);
+*%* e *_* valem como texto. Só a resposta da última busca muda o seletor; se a busca falhar, o seletor
 fica como estava. Escolher o fornecedor copia o nome e o CNPJ para o recebimento, como antes. A **Nova remessa** a terceiro (seção 17) tem
 o mesmo campo — *"Buscar terceiro (nome ou CNPJ)..."* —, e o terceiro já escolhido continua no seletor mesmo que uma busca seguinte não o
 traga. Fornecedor inativo não aparece. Trocar o filtro da lista de recebimentos recarrega só a lista; os materiais, os pedidos de compra
@@ -4899,7 +4914,7 @@ fechá-lo, o material aparece livre em **Reservas**, sem a reserva da OS.
 
 **Outras recusas** (para quem registra pela integração, já que a tela só oferece OS abertas): OS que não existe — *"OS #⟨n⟩ não
 encontrada"*; OS fechada numa nota sem pedido — *"A OS ⟨número⟩ está ⟨situação⟩ — não aceita entrada nova"*; OS diferente da do pedido —
-*"A OS do recebimento tem de ser a do pedido (⟨número⟩)"* (ou *"(sem OS)"*); valor que não é um número de OS — *"Dados inválidos — os_id: OS
+*"A OS do recebimento tem de ser a do pedido (⟨número⟩)"* (ou *"(sem OS)"*); valor que não é um número de OS — *"Dados inválidos — OS: OS
 inválida"*. A nota de **pedido** cuja OS já fechou não é recusada: entra como estoque (9.3e).
 
 ### 14.2 O caminho do recebimento até o estoque
@@ -5227,8 +5242,12 @@ continua aparecendo: vale o que entrou pelo Almoxarifado. Pedido só com frete o
 marcada junto, ficam os pedidos com a previsão vencida **e** item faltando, a lista de quem cobrar do fornecedor. **"Só atrasados"** sozinha olha só a
 previsão: um pedido atrasado que já chegou inteiro mas continua com status *Aprovado* aparece nela e não aparece em **"Falta receber"**.
 
-**No Excel**, as três últimas colunas são **Itens**, **Itens completos** e **Recebido** (o mesmo texto da tela, como *40 de 100 kg*). São do pedido inteiro e
-se repetem em cada linha de item do mesmo pedido, como as colunas de atraso. A importação de planilha não lê as três.
+**No Excel**, as cinco últimas colunas são **Itens**, **Itens completos** e **Recebido** (o mesmo texto da tela, como *40 de 100 kg*), que são do pedido
+inteiro e se repetem em cada linha de item do mesmo pedido, como as colunas de atraso; e **Recebido do item** e **Falta do item**, que são da linha:
+quanto já chegou daquele item e quanto ainda falta, como número (a planilha soma), na unidade de compra do pedido, com até 3 casas. O que chegou a mais
+deixa a falta em 0, nunca negativa. A linha sem material (frete, serviço) e o pedido sem item deixam as duas vazias. As do item contam a linha do pedido:
+se o mesmo material está em duas linhas, cada uma mostra o que foi lançado nela, enquanto a coluna **Recebido** soma o material. A importação de
+planilha não lê nenhuma das cinco.
 
 ### 14b.1b Atraso — quando o sistema marca um pedido como atrasado
 
@@ -5561,7 +5580,7 @@ encontrado"*.
 | Situação | O que acontece |
 |---|---|
 | Salvar **sem nenhum item** | A tela recusa antes mesmo de chamar o servidor: *"Inclua ao menos um item no pedido de compra"* |
-| Salvar **sem fornecedor** | *"Dados inválidos — fornecedor_id: fornecedor do pedido é obrigatório"* |
+| Salvar **sem fornecedor** | *"Dados inválidos — Fornecedor: fornecedor do pedido é obrigatório"* |
 | Item **sem material** | *"material do item é obrigatório"* |
 | OS digitada nova (só por outro caminho; a tela não tem onde digitar), ou outro texto no lugar da OS digitada de um pedido antigo | *"A OS digitada não é mais aceita: escolha uma OS cadastrada ou Estoque (sem OS)."* |
 | Pedido antigo: OS cadastrada **e** a OS digitada antiga ao mesmo tempo (idem) | *"Escolha a OS da lista ou digite, não os dois."* |
@@ -5583,7 +5602,7 @@ encontrado"*.
 | Material que **não existe** | *"Material não encontrado"* — e **nada** é gravado |
 | **OS** que **não existe** (pela integração) | *"OS #⟨número interno⟩ não encontrada"* — e **nada** é gravado |
 | **OS** cancelada, concluída ou encerrada (pela integração; a tela não as oferece) | *"A OS ⟨número⟩ está ⟨status⟩ — não aceita compra nova"*, com o status como está gravado na OS (ex.: *"A OS OS-171 está cancelado — não aceita compra nova"*) — e **nada** é gravado |
-| **OS** que não é um número inteiro positivo (pela integração) | *"Dados inválidos — os_id: OS inválida"* |
+| **OS** que não é um número inteiro positivo (pela integração) | *"Dados inválidos — OS: OS inválida"* |
 | Pedido que **não existe** (abrir, editar ou excluir) | *"Pedido de compra não encontrado"* |
 | Item dividido cujos destinos **não somam** a quantidade do item | *"Os destinos do item ⟨código⟩ somam ⟨soma⟩ e o item tem ⟨quantidade⟩: a soma dos destinos deve ser igual à quantidade do item."* — a tela recusa antes de chamar o servidor; nada é gravado |
 | Destino com quantidade **vazia, zero ou negativa** | *"A quantidade de cada destino deve ser maior que zero."* |
@@ -6278,15 +6297,15 @@ linha.
 | Salvar **sem número** | A tela recusa antes do servidor: *"Número da cotação é obrigatório"* |
 | Salvar **sem fornecedor** | A tela recusa antes do servidor: *"Fornecedor da cotação é obrigatório"* |
 | **Número já usado** por outra cotação (ao criar ou ao editar) | *"Já existe uma cotação com o número ⟨número⟩"* — e **nada** é gravado |
-| **Valor total negativo** (cotação sem linhas) | *"Dados inválidos — valor_total: valor total da cotação não pode ser negativo"*. A tela deixa digitar; é o servidor quem recusa |
+| **Valor total negativo** (cotação sem linhas) | *"Dados inválidos — Valor total: valor total da cotação não pode ser negativo"*. A tela deixa digitar; é o servidor quem recusa |
 | Linha com **quantidade vazia, zero ou negativa** | *"Dados inválidos — itens.⟨posição⟩.quantidade: quantidade do item da cotação deve ser um número maior que zero"* — a posição começa em **0** para a primeira linha |
 | Linha com **valor unitário negativo** | *"Dados inválidos — itens.⟨posição⟩.valor_unitario: valor unitário do item da cotação não pode ser negativo"* |
 | Linha cujo **material não existe mais** no catálogo | *"Material não encontrado"* — e **nada** é gravado, nem o cabeçalho |
 | Linha **sem material** (só por outro caminho que não a tela) | *"Dados inválidos — itens.⟨posição⟩.material_id: material do item da cotação é obrigatório"* |
-| Lista de itens que **não é uma lista** (só por outro caminho) | *"Dados inválidos — itens: itens da cotação devem ser uma lista"* |
-| **Data** que não seja uma data | *"Dados inválidos — data_cotacao: data da cotação inválida (use AAAA-MM-DD)"* |
-| **Validade** que não seja uma data | *"Dados inválidos — validade: validade da cotação inválida (use AAAA-MM-DD)"* |
-| **Status** fora dos quatro valores | *"Dados inválidos — status: status da cotação inválido (use em_analise, aprovado, rejeitado ou cancelado)"* |
+| Lista de itens que **não é uma lista** (só por outro caminho) | *"Dados inválidos — Itens: itens da cotação devem ser uma lista"* |
+| **Data** que não seja uma data | *"Dados inválidos — Data da cotação: data da cotação inválida (use AAAA-MM-DD)"* |
+| **Validade** que não seja uma data | *"Dados inválidos — Validade: validade da cotação inválida (use AAAA-MM-DD)"* |
+| **Status** fora dos quatro valores | *"Dados inválidos — Situação: status da cotação inválido (use em_analise, aprovado, rejeitado ou cancelado)"* |
 | Fornecedor que **não existe** | *"Fornecedor não encontrado"* — e **nada** é gravado |
 | Fornecedor **inativo**, numa cotação nova ou trocando o fornecedor de uma cotação (pela tela só acontece com a lista aberta antes de ele ser inativado) | *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo na cotação"* — e **nada** é gravado. Salvar a cotação que **já era** dele continua valendo (14c.3) |
 | Cotação que **não existe** (abrir ou editar) | *"Cotação não encontrada"* |
@@ -9856,8 +9875,19 @@ canceladas só aparecem quando escolhidas. Clique num grupo para ver as contas; 
 somam o que **falta**; o *Total* e o subtotal de cada grupo, o valor das contas; *Total pago (com juros e desconto)* soma o que saiu de fato. O mesmo
 fornecedor escrito de dois jeitos aparece em dois grupos (maiúscula e minúscula não fazem diferença).
 
+**Pagamentos do período e Recebimentos do período.** Os outros dois tipos de **Relatórios** respondem *"quanto paguei (ou recebi) neste período"*: cada
+linha é um pagamento, no dia em que foi feito — uma conta paga em duas partes aparece duas vezes, cada parte no seu dia. A conta paga ou recebida antes de
+existir o pagamento em partes entra como **um** pagamento do valor todo, no dia da baixa; sem essa data, no vencimento (a tela diz isso acima dos
+cartões). A conta em aberto sem pagamento não entra. O período é obrigatório e abre no mês corrente (do dia 1 até hoje); as duas pontas contam. Agrupa
+por **Dia** (em ordem de calendário), **fornecedor** (ou cliente) ou **categoria** (o maior total primeiro). Os cartões: *Total pago* (ou *Total
+recebido*) com o número de pagamentos, *Principal* (o que abateu das contas) e, quando houver, *Juros/multa* e *Desconto*; *Total pago* = principal +
+juros − desconto. Cada linha mostra a data, a descrição e a pessoa da conta, a categoria, o principal, os juros, o desconto e o total. Desfazer um
+pagamento o tira do relatório, também de um mês já fechado. Recusas: sem uma das datas, *"Informe o período: a data inicial e a data final."*; data que
+não existe, *"Data inicial inválida."* (ou *final*); a inicial depois da final, *"A data inicial não pode ser depois da final."*.
+
 **Planilhas.** **Exportar Excel** existe nas quatro listas e em Relatórios (abas *Resumo* e *Contas*; a aba *Contas* traz, além do valor, *Pago*
-(ou *Recebido*), *Juros/multa*, *Desconto*, *Total pago* e *Falta*, e o *Resumo* termina com *Falta* e *Total pago*); no painel, **Exportar Relatório** leva o mês
+(ou *Recebido*), *Juros/multa*, *Desconto*, *Total pago* e *Falta*, e o *Resumo* termina com *Falta* e *Total pago*; nos pagamentos do período, abas
+*Resumo* e *Pagamentos* (ou *Recebimentos*), uma linha por pagamento com data, descrição, pessoa, categoria, principal, juros, desconto e total); no painel, **Exportar Relatório** leva o mês
 escolhido, os meses do ano e as despesas por categoria.
 
 ## 22. Como o sistema calcula
@@ -9904,7 +9934,7 @@ e uma reserva de 0,200001, com *"Saldo disponível insuficiente: 0,2"*. As recus
 |---|---|
 | Movimentação | *"material_id, tipo e quantidade são obrigatórios"* |
 | Reserva | *"Quantidade da reserva deve ser maior que zero"* |
-| Item de requisição | *"Dados inválidos — itens.0.quantidade: quantidade deve ser maior que zero"* (o número é a posição do item) |
+| Item de requisição | *"Dados inválidos — Quantidade (item 1): quantidade deve ser maior que zero"* (o número é a posição do item, contando do 1) |
 
 A exceção é o **Ajuste com localização**, em que zero é um valor legítimo: um ajuste de 0,0000004 num endereço **zera** aquele endereço.
 

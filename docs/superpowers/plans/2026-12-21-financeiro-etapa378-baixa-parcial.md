@@ -49,7 +49,7 @@ uma derrubou os dois cenários dela.
 - Paralelismo: 3 galhos em worktree (Compras, Frota, busca sem acento) junto com o Financeiro; nenhum retrabalho, nenhum conflito no cherry-pick.
 - Defeito que escapou: preencher na etapa seguinte.
 
-## Próxima tarefa detalhada
+## Próxima tarefa detalhada (feita na Etapa 380, `e4754413` — plano `2026-12-21-crm-etapa380-continuacoes-2.md`)
 
 **Relatório pelo dia do pagamento: "quanto paguei (ou recebi) em dezembro".** O relatório da 04 é pelo **vencimento** (B1836) e o checklist dela deixou de
 fora "Período pela data do pagamento". Agora que cada pagamento tem a data dele, a pergunta do caixa tem resposta exata.

@@ -2,14 +2,21 @@
 
 > **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): as demais recusas do motor com vírgula — ajuste que deixaria o disponível negativo, lote no ajuste, saldo da prateleira na saída, livre do lote, baixa e retorno de terceiros, bloqueado, reserva, os estornos (saída devolvida, entrada de lote, inspeção, bloqueio, desbloqueio) e o aviso do ajuste abaixo da caixa (D (301) 2).** Continua 🟢.
 
+> **+ Etapa 380 (2026-12-21, continuações 2; B1911, B1913):** plano `docs/superpowers/plans/2026-12-21-crm-etapa380-continuacoes-2.md`.
+> - [x] os filtros feitos na tela do Almoxarifado (seletores de material da Nova requisição e do Novo recebimento, Estoques Mínimos, Liberação por Valor,
+>   Perfis de Acesso, aprovadores das Regras) não contam o acento, dos dois lados (`casaBuscaSemAcento` em `client/src/utils/buscaNoNavegador.js`; B1913,
+>   fecha a B1890) — `d0481cc3`
+> - [x] as recusas do `validate(schema)` (Almoxarifado e Compras) dizem o campo como a tela mostra e em português: *"Dados inválidos — Quantidade (item 1):
+>   …"*, *"Dados inválidos — Lote: valor inválido (deve ser um número)"* (`services/rotuloDeCampo.js`; B1911, o que a B1909 deixou de fora) — `abd6a858`
+
 > **+ Etapa 378 (2026-12-21, item 5; B1888 a B1890, fecha a B1870):** plano da 377, seção "Continuação — Etapa 378, item 5".
 > - [x] as buscas do Almoxarifado feitas no servidor ignoram o acento além da caixa — o livro de movimentações (busca de material), Devoluções,
 >   Inspeções → Histórico (fornecedor), Remessas (terceiro e material), a lista de Materiais (também a do Compras), o usuário do relatório
 >   Histórico de movimentações, Requisições por departamento, pedidos e fornecedores do Recebimento, Retalhos, Ferramentas e Empréstimos:
 >   *"oculos"* acha *"Óculos"*/*"ÓCULOS"*, *"acao"* acha *"AÇÃO"*, *"óculos integração"* acha *"Óculos Integração"*; `condicaoDeBusca` com
 >   `{ semAcento: true }` (um `GLOB` por coluna, 3–6× a busca atual em 10 mil linhas; o `REPLACE` escrito no plano media 20–30×) — `04a4476a`
-> - [ ] os filtros que a tela faz no navegador (seletores da Nova requisição e do Novo recebimento, Estoques Mínimos, Perfis, aprovadores)
->   ainda contam o acento (B1890) — a próxima tarefa do plano da 377. O resto do sistema fica com a regra B1013 (B1889).
+> - [x] os filtros que a tela faz no navegador (seletores da Nova requisição e do Novo recebimento, Estoques Mínimos, Perfis, aprovadores)
+>   ~~ainda contam o acento (B1890) — a próxima tarefa do plano da 377~~ — **feito na Etapa 380** (`d0481cc3`, B1913). O resto do sistema fica com a regra B1013 (B1889).
 
 > **+ Etapa 377 (2026-12-21, Almoxarifado 1):** plano `docs/superpowers/plans/2026-12-21-almoxarifado-etapa377-buscas-rascunho-acabamento.md`;
 > novidades, seção "Etapa 377".

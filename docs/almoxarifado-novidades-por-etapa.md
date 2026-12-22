@@ -16,7 +16,13 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
-> *(Depois, no mesmo dia:)* **Etapa 379 (núcleo, Operacional e Compras)** — sem permissão nenhuma, nenhum módulo (quem dependia ganha o Comercial na
+> *(Depois, no mesmo dia:)* **Etapa 380 — continuações, 2ª parte (Almoxarifado, Compras, Financeiro e Frota)** — os avisos de campo errado dos formulários
+> dizem o campo como a tela mostra (*"Dados inválidos — Quantidade (item 1): …"*); **Pagamentos do período** nos Relatórios do Financeiro; os filtros feitos na
+> tela do Almoxarifado sem acento; **Recebido do item** e **Falta do item** no Excel dos pedidos; o portal da Frota pergunta o km muito maior que o último
+> (**B1911** a **B1915**; a **B1914** no documento de Compras; a **B1915** pede olhar o número). **Próxima:** fim de
+> `docs/superpowers/plans/2026-12-21-crm-etapa380-continuacoes-2.md`.
+>
+> *(Antes, no mesmo dia:)* **Etapa 379 (núcleo, Operacional e Compras)** — sem permissão nenhuma, nenhum módulo (quem dependia ganha o Comercial na
 > subida); hora extra e solicitação de compra não se aprovam pela própria pessoa; senha de 8; **Sair** apaga o rascunho do pedido de compra; recusas com a
 > situação por extenso (**B1904** a **B1910**; antes de publicar, a **A119**). **Próxima:** fim de `docs/superpowers/plans/2026-12-21-crm-etapa379-regras-de-acesso.md`.
 >
@@ -5284,7 +5290,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`); as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`); as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16880,7 +16886,7 @@ fornecedores do Recebimento, Retalhos, Ferramentas, Empréstimos e o material da
 vez o resultado do Comercial, Propostas, Frotas, Financeiro e Chat (a pergunta da **B1013** continua com vocês) e custa 3 a 6 vezes em cada busca. Fora do
 Almoxarifado nada muda. **Reversível** (`04a4476a`).
 
-**B1890 (NOVA, da Etapa 378) — os filtros feitos na tela ainda contam o acento.** Os seletores de material da Nova requisição e do Novo recebimento, Estoques
+**B1890 (NOVA, da Etapa 378; **fechada na Etapa 380 pela B1913**) — os filtros feitos na tela ainda contam o acento.** Os seletores de material da Nova requisição e do Novo recebimento, Estoques
 Mínimos, Liberação por Valor, Perfis de Acesso e os aprovadores filtram a lista já carregada: ali *"valvula"* ainda não acha *"VÁLVULA"*. **Descartado:** mudar
 nesta tarefa (é a tela, com testes próprios). É a próxima tarefa do Almoxarifado. **Reversível**.
 
@@ -16981,7 +16987,8 @@ sessão expira sozinha (o rascunho existe para voltar depois do login); apagar s
 (*"status atual: EM_MANUTENCAO"*, *"Transição inválida: CANCELADO → APROVADO"*, *"cotação rejeitado"*) e três que diziam o nome da coluna
 (*requisicao_id*, *material_id*, *tipo_uso*) usam o nome da situação como a tela mostra; o recebimento usa os rótulos da própria tela dele. Código que
 não está no mapa vira texto legível, nunca o código cru. Financeiro e Operacional não tinham recusa assim. **Descartado:** reescrever o
-*"Dados inválidos — campo: …"* da validação do Almoxarifado (lido por dezenas de testes e telas; fica para estimativa própria) e as listas de códigos de
+*"Dados inválidos — campo: …"* da validação do Almoxarifado (lido por dezenas de testes e telas; fica para estimativa própria — *feito na Etapa 380,
+**B1911***) e as listas de códigos de
 filtros só chamados por fora da tela. **Reversível** (`eda73702`).
 
 **B1910 (NOVA, de 21/12/2026; do núcleo) — o 500 do banco sem o texto do banco.** A resposta de erro de banco usada pela Frota, pela Produção e por
@@ -16990,6 +16997,42 @@ novamente; se continuar, avise o administrador do sistema."* (o banco ocupado co
 **Descartado:** trocar também o tratamento de erro do Almoxarifado estendido pela frase fixa quando o erro não tem situação — serviços lançam frases
 de negócio sem situação (*"Família não encontrada"*), que sumiriam; o filtro de erros 5xx de todas as rotas já troca o texto do banco que reconhece.
 **Reversível** (`eda73702`).
+
+**B1911 (NOVA, de 21/12/2026, Etapa 380; do Almoxarifado e do Compras) — os avisos de campo errado dizem o campo como a tela mostra.** A recusa dos
+formulários validados pelo sistema continua começando com *"Dados inválidos —"*, mas o campo sai pelo nome da tela e a posição do item conta do 1:
+*"Dados inválidos — itens.0.quantidade: …"* virou *"Dados inválidos — Quantidade (item 1): …"*; *"os_id"* virou *OS*, *"status"* virou *Situação*,
+*"ipi_percentual"* virou *Percentual de IPI*. Um mapa guarda os nomes próprios; o campo que não estiver nele segue a regra geral (sem o *_id*, sem
+sublinhado, com acento nas palavras conhecidas), nunca o nome cru. As frases que o sistema escrevia em inglês quando o campo não tinha frase própria viram
+português (*"Invalid input: expected number, received string"* → *"valor inválido (deve ser um número)"*; *"received undefined"* → *"campo obrigatório"*).
+O número do lote e o código do lote aparecem os dois como *Lote*. **Descartado:** um mapa por formulário (dezenas de formulários, e o campo novo cairia
+cru); trocar o começo *"Dados inválidos —"* (as telas e os testes o leem); reescrever as frases próprias que já citam códigos (*"use NOTA_FISCAL ou
+PEDIDO_COMPRA"*). **Reversível** (`abd6a858`).
+
+**B1912 (NOVA, de 21/12/2026, Etapa 380; do Financeiro) — o relatório pelo dia do pagamento.** Novos tipos em **Relatórios**: *Pagamentos do período* e
+*Recebimentos do período*, um pagamento por linha, no dia dele. A conta quitada antes da baixa em parte entra como um pagamento do valor todo no dia da
+baixa; sem essa data, no vencimento (a régua do painel, **B1894**). O período é obrigatório e a tela abre no mês corrente. **Consequência que pede
+olhar:** desfazer um pagamento o apaga, então o relatório de um mês já fechado **muda** — não se guarda cópia do que o relatório mostrou. **Descartado:**
+período opcional (sem ele, a lista seria o histórico inteiro); agrupar por faixa de vencimento (não faz sentido no que já saiu); guardar o relatório do mês
+fechado (pede um fechamento de mês que o Financeiro não tem). A **B1834** (a baixa lança no fluxo de caixa?) continua esperando; se vier "sim", este
+relatório não muda (lê os pagamentos, não o caixa). **Reversível** (`e4754413`).
+
+**B1913 (NOVA, de 21/12/2026, Etapa 380; do Almoxarifado; fecha a B1890) — os filtros feitos na tela também não contam o acento.** Os seletores de material
+da Nova requisição e do Novo recebimento, Estoques Mínimos, Liberação por Valor, Perfis de Acesso e os aprovadores das Regras: *"valvula"* acha
+*"VÁLVULA"*, *"ána"* acha *"Ana"*, a mesma régua das buscas do servidor (**B1888**). O seletor continua sugerindo a partir de 2 letras. **Descartado:**
+mudar a mesma função para o sistema inteiro (as duas telas do Operacional que a usam ficam contando o acento, como o resto fora do Almoxarifado, **B1889**).
+**Reversível** (`d0481cc3`).
+
+**B1914 (NOVA, de 21/12/2026, Etapa 380; do Compras)** — o recebido e a falta de cada item no Excel dos pedidos são da linha do pedido. Texto em
+`docs/compras-novidades-por-etapa.md`.
+
+**B1915 (NOVA, de 21/12/2026, Etapa 380; da Frota — o número pede olhar) — o portal pergunta o km muito maior que o último.** Na inspeção, na saída, no
+retorno e no abastecimento do portal, a leitura **mais de 2.000 km** acima da última registrada no veículo (ou **mais de 200 h**, na máquina por
+horímetro) para e pergunta, com os dois números e a diferença; **Confirmar mesmo assim** grava. Nunca bloqueia. Exatamente 2.000 km a mais não pergunta; o
+primeiro lançamento (veículo com km 0) também não. **Escolhido:** 2.000 km e 200 h, fixos no sistema (sem tela para mudar) — um
+carro da empresa raramente roda 2.000 km entre dois lançamentos, e um dígito a mais (18.000 em vez de 1.800) passa de longe. Se o número não servir, é uma
+linha. **Descartado:** um limite por veículo ou pela média de uso (mais um cadastro, e sem histórico suficiente no começo); a mesma pergunta nas telas do
+escritório (o pedido foi "no portal"; o gestor corrige o km no cadastro); um aviso na tela enquanto se digita, como o do km menor (o número do limite
+ficaria repetido na tela). **Reversível** (`ae2986ee`).
 
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
@@ -52263,11 +52306,59 @@ publicar, a **A119**.
 
 - **A hora extra lançada antes desta etapa** não guarda quem a lançou: para ela só vale a regra do colaborador (e-mail igual).
 - O colaborador sem e-mail, ou com e-mail diferente do usuário, não é reconhecido como "a própria" — a ligação entre colaborador e usuário é só o e-mail.
-- O *"Dados inválidos — campo: …"* dos formulários do Almoxarifado, as listas de códigos de filtros só chamados por fora da tela (*"Use EXCESSO,
+- O *"Dados inválidos — campo: …"* dos formulários do Almoxarifado (*feito na Etapa 380, **B1911***), as listas de códigos de filtros só chamados por fora da tela (*"Use EXCESSO,
   SEM_CONSUMO ou OBSOLETO"*, perfis da Frota) e o erro do Almoxarifado estendido sem situação (**B1910**).
 - Nenhum clique foi dado; as provas são pela rota, pelo servidor inteiro subindo com um banco antigo, e pelos testes de tela.
 
 Commits: `0e1e929b` (sem permissão), `f1d7a2b3` (hora extra), `3cd3dc74` (solicitação), `823dce1a` (senha), `fef013d8` (rascunho), `eda73702` (recusas).
+
+## Etapa 380 (21/12/2026) — continuações, 2ª parte: avisos com o nome do campo, pagamentos do período, filtros sem acento, recebido por item e o km muito maior
+
+Almoxarifado, Compras, Financeiro e Frota. Cinco pedidos pequenos que estavam na fila de cada módulo: o aviso de formulário que falava a língua do
+programador passa a falar a da tela; o Financeiro responde "quanto paguei em dezembro"; o seletor de material acha *"VÁLVULA"* digitando *"valvula"*; a
+planilha dos pedidos diz qual item ainda falta chegar; e o celular do motorista pergunta antes de gravar um km com um dígito a mais. Decisões **B1911** a
+**B1915** (a **B1914** no documento de Compras).
+
+| Antes | Agora |
+|---|---|
+| *"Dados inválidos — itens.0.quantidade: quantidade do item do pedido deve ser um número maior que zero"* | *"Dados inválidos — Quantidade (item 1): quantidade do item do pedido deve ser um número maior que zero"* (**B1911**) |
+| *"Dados inválidos — lote_id: Invalid input: expected number, received string"* | *"Dados inválidos — Lote: valor inválido (deve ser um número)"* |
+| O relatório do Financeiro era só pelo vencimento; uma conta paga em duas partes caía inteira no mês do vencimento | **Relatórios → Pagamentos do período** (e *Recebimentos do período*): cada pagamento no dia dele, com principal, juros, desconto e total (**B1912**) |
+| No seletor de material da Nova requisição, *"valvula"* não achava *"VÁLVULA"* (a lista de Materiais achava) | Acha, também no Novo recebimento, Estoques Mínimos, Liberação por Valor, Perfis de Acesso e aprovadores (**B1913**) |
+| O Excel dos pedidos dizia *1 de 3 itens*, sem dizer qual faltava | Duas colunas no fim: **Recebido do item** e **Falta do item** (**B1914**) |
+| No portal, 18.000 digitado num carro de 1.800 gravava; depois todo lançamento certo perguntava "KM menor" | Pergunta antes: *"KM muito maior que o último registrado no veículo: 18.000 km digitados, 1.800 km registrados (16.200 km a mais). Confira o hodômetro antes de salvar."* (**B1915**) |
+
+### As regras, com o cenário exato
+
+1. **O nome do campo (B1911).** **Compras → Cotações → Nova cotação**, sem linhas, *Valor total* **-10**, **Salvar** → a faixa diz *"Dados inválidos — Valor
+   total: valor total da cotação não pode ser negativo"* (era *"valor_total: …"*). Na requisição, a quantidade que arredonda a zero no segundo item recebe
+   *"Dados inválidos — Quantidade (item 2): quantidade deve ser maior que zero"*. Campo sem frase própria: *"campo obrigatório"*, *"valor inválido (deve ser um
+   número)"*, *"deve ser maior que 0"*, *"valor inválido (use A, B)"* e as outras da lista no manual (seção "Os avisos de campo errado").
+2. **Pagamentos do período (B1912).** **Financeiro → Relatórios → Relatório: Pagamentos do período**. A tela abre do dia 1 do mês até hoje, agrupada por
+   **Dia**. Pague uma conta de R$ 1.000,00 em duas vezes (R$ 400,00 em 25/11 e R$ 600,00 com R$ 12,50 de juros e R$ 2,50 de desconto em 05/12): dezembro
+   mostra o grupo *05/12/2026* com *R$ 610,00*; novembro, *R$ 400,00*. Os cartões: *Total pago (N pagamentos)*, *Principal*, *Juros/multa*, *Desconto*. Uma
+   conta paga antes da baixa em parte aparece no dia da baixa. Apague a data **De** → *"Informe o período: a data inicial e a data final."*; **De** depois
+   de **Até** → *"A data inicial não pode ser depois da final."*. **Desfazer** o pagamento de 05/12 → ele sai de dezembro.
+3. **Sem acento na tela (B1913).** **Almoxarifado → Requisições → Nova requisição → Adicionar material**, digite **valvula** → sugere a *VÁLVULA …*. Em
+   **Configurações → Perfis de Acesso**, **brúno** acha *Bruno*.
+4. **Recebido por item (B1914).** **Compras → Pedidos → Exportar Excel**: as duas últimas colunas. Item de 3 com 1,25 recebido → *1,25* e *1,75*; o que veio a
+   mais → falta *0*; frete → vazio.
+5. **Km muito maior (B1915).** **Portal → Inspeção**, carro com 1.800 km, km **18000** → a pergunta e **Confirmar mesmo assim**; nada gravado até
+   confirmar. **3800** (2.000 a mais) grava sem perguntar. Máquina de 120 h, **321** → *"Horímetro muito maior que o último registrado no veículo: 321 h
+   digitadas, 120 h registradas (201 h a mais). Confira o painel antes de salvar."*. Veículo com km 0 → não pergunta.
+
+**Para conferir:** roteiro na seção da Etapa 380 de `docs/almoxarifado-guia-etapas-e-testes.md`; o da Frota em `docs/frotas/README.md`.
+
+### O que ficou de fora
+
+- As frases próprias de alguns formulários ainda citam códigos (*"use NOTA_FISCAL ou PEDIDO_COMPRA"*); o número e o código do lote saem os dois como *Lote*.
+- O relatório de um mês fechado muda quando um pagamento é desfeito (**B1912**); a baixa continua sem lançar no fluxo de caixa (**B1834**).
+- As duas telas do Operacional que filtram na tela continuam contando o acento (**B1889**).
+- Duas linhas do mesmo material no pedido podem mostrar recebidos diferentes com o pedido completo (**B1914**).
+- A pergunta do km muito maior nas telas do escritório; um aviso enquanto se digita (**B1915**).
+- Nenhum clique foi dado; as provas são pela rota, pelo serviço e pelos testes de tela.
+
+Commits: `abd6a858` (avisos), `e4754413` (pagamentos do período), `d0481cc3` (filtros sem acento), `10626137` (recebido por item), `ae2986ee` (km muito maior).
 
 ## Onde estamos e o que vem a seguir
 
@@ -52276,6 +52367,11 @@ Commits: `0e1e929b` (sem permissão), `f1d7a2b3` (hora extra), `3cd3dc74` (solic
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 380 entregue (2026-12-21, continuações 2 — Almoxarifado, Compras, Financeiro e Frota):** avisos de formulário com o nome do campo, pagamentos
+  do período, filtros da tela sem acento, recebido por item no Excel e o km muito maior no portal. Commits `abd6a858`, `e4754413`, `d0481cc3`, `10626137`,
+  `ae2986ee` e o fechamento. **O que é seu:** olhar a **B1915** (2.000 km e 200 h servem?) e a consequência da **B1912** (o mês fechado muda ao desfazer); as
+  demais, **B1911**, **B1913** e **B1914**, são reversíveis. Sem coluna nova nem consulta antes do deploy. **Próxima:** ligar colaborador a usuário (fim do
+  plano da 380).
 - **Etapa 376 entregue (2026-12-21, Frota):** alerta da viagem aberta há mais de 24 horas, filtro por veículo e período, datas em dia/mês/ano, todos os alertas e
   consumo alto da máquina. Commits `b6243887`, `38455801` e o fechamento. **O que é seu:** responder a **B1856** (24 horas serve?) e a **B1858** (uma vez e
   meia serve?), e preencher o consumo esperado das máquinas; as demais são reversíveis. Sem coluna nova nem consulta antes do deploy. **Próxima da
