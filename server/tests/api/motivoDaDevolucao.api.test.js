@@ -166,7 +166,7 @@ const URL_DEV = '/api/almoxarifado/devolucoes';
       [{ motivo_id: 999999 }, 'Motivo de movimentação não encontrado'],
       [{ motivo_id: motInativo.id }, `O motivo "${motInativo.nome}" está desativado`],
       [{ motivo_id: motBloq.id }, `O motivo "${motBloq.nome}" não serve para movimentação do tipo DEVOLUCAO`],
-      [{ motivo_id: motDev.id, motivo: undefined }, 'material_id, quantidade e motivo são obrigatórios'],
+      [{ motivo_id: motDev.id, motivo: undefined }, 'Material, quantidade e motivo são obrigatórios'],
     ];
     const antes = await saldo(m);
     for (const [extra, msg] of casos) {

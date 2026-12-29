@@ -203,7 +203,9 @@ const BASE = { quantidade: 10, justificativa: 'chapa oxidada, sem recuperacao po
     const m = await novoMaterial(db, { atual: 50, controle_lote: 1 });
     await assert.rejects(
       () => scrapDisposalService.solicitar(db, PRODUCAO, { ...BASE, material_id: m.id }),
-      /lote/i,
+      // Etapa 386 (RN-386.01): a frase inteira, sem o "(lote_id)" de antes
+      (e) => { assert.strictEqual(e.message, `O material ${m.codigo} controla lote: informe o lote a sucatear — a baixa exige o lote de `
+        + 'qualquer forma, e descobrir isso so na aprovacao final custaria duas assinaturas.'); return true; },
       'material com controle de lote foi solicitado sem lote — a baixa quebraria na 2a assinatura');
   });
 

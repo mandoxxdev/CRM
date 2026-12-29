@@ -26,7 +26,8 @@ const ALMOXARIFE = { id: 3, nome: 'Almoxarife', role: 'usuario', perfil_almoxari
 const SEM_PERFIL = { id: 3409, nome: 'Chao de Fabrica E340' };
 const CHAVE = 'movimentacoes-por-motivo';
 const URL_REL = `/api/almoxarifado/relatorios/${CHAVE}`;
-const formato = (p) => `Parâmetro "${p}" deve ser um número inteiro positivo`;
+// Etapa 386: as frases escritas (era `Parâmetro "${p}" deve ser ...`, com o nome do parametro).
+const formato = (p) => ({ motivo_id: 'Motivo: valor inválido (escolha um da lista)', material_id: 'Material: valor inválido (escolha um da lista)' })[p];
 
 function binaryParser(res, callback) {
   res.setEncoding('binary');

@@ -125,7 +125,7 @@ async function registrarDevolucao(db, user, data) {
     observacoes, localizacao_id, movimentacao_saida_id, lote_id, series,
   } = data;
   if (!material_id || !quantidade || !motivo) {
-    throw Object.assign(new Error('material_id, quantidade e motivo são obrigatórios'), { status: 400 });
+    throw Object.assign(new Error('Material, quantidade e motivo são obrigatórios') /* Etapa 386 (RN-386.01): citava a coluna */, { status: 400 });
   }
   // Etapa 347 (B1740, B1741, RN-347.03/.05): o motivo da lista e um complemento OPCIONAL do codigo fixo (`motivo`, que continua
   // obrigatorio e vai ao livro e a linha da devolucao). Julgado AQUI, antes de qualquer escrita (o INSERT da devolucao e a trava das

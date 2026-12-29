@@ -68,7 +68,7 @@ const API = '/api/almoxarifado';
 const PRAZO_PORTAO = 400;
 const { FRASE_TUDO_RESERVADO: L1 } = receiptNotificationService;
 // T6 jornada C: a literal M1 da T4 (D(77)).
-const M1_91 = (tipo) => `reserva_id só vale numa saída que consome a reserva — o tipo ${tipo} não consome reserva; tire o reserva_id do movimento`;
+const M1_91 = (tipo) => `Reserva: só vale numa saída que consome a reserva — o tipo ${tipo} não consome reserva; tire a reserva do movimento`;
 
 // Mudado na Etapa 96: o motor grava `col = ROUND((expr), 6)` — os gatilhos aceitam o embrulho opcional.
 const RE_DECISAO = /UPDATE\s+materiais_almoxarifado\s+SET\s+quantidade_em_inspecao\s*=\s*(?:ROUND\(\(\s*)?COALESCE\(\s*quantidade_em_inspecao\s*,\s*0\s*\)\s*-\s*\?/;

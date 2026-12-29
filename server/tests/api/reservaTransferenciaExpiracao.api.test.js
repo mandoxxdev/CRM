@@ -96,6 +96,16 @@ const disponivel = async (db, id) => {
     assert.strictEqual(log.usuario_id, ADMIN.id);
   });
 
+  // Etapa 386 (RN-386.01): a recusa sem destino diz os campos como a tela (era "projeto_id, os_id, os_referencia ou cliente_id").
+  await test('[RN-386.01] transferir sem destino nenhum -> 400 "Informe ao menos um destino: projeto, OS ou cliente"', async () => {
+    const mat = await novoMaterial(db, 'TRF-386', 50);
+    const id = await criarReserva(mat, { quantidade: 5, projeto_id: 13 });
+    const res = await request(app).put(`/api/almoxarifado/reservas/${id}/transferir`).send({ motivo: 'sem destino' });
+    assert.strictEqual(res.status, 400, JSON.stringify(res.body));
+    assert.strictEqual(res.body.error, 'Informe ao menos um destino: projeto, OS ou cliente');
+    assert.strictEqual((await reserva(db, id)).projeto_id, 13, 'mudou o dono mesmo recusando');
+  });
+
   await test('transferir exige reservar_outra_os: perfil sem a permissão → 403 e nada muda', async () => {
     const mat = await novoMaterial(db, 'TRF-003', 50);
     const id = await criarReserva(mat, { quantidade: 8, projeto_id: 30 });

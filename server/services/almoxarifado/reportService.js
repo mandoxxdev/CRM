@@ -3,6 +3,9 @@ const { condicaoDeBusca } = require('../buscaSemCaixa');
 // Etapa 162 (RN-162.01/.04, C401, B1033, B1037): o dia de Brasilia — `DATE(instante, ?)` com o modificador do fuso; coluna so de data
 // compara com o hojeLocalISO, sem modificador. Os dois sempre como parametro em linha (sem CTE: a varredura do registro so captura SELECT).
 const diaLocal = require('../diaLocal');
+const { rotuloDoNome } = require('../rotuloDeCampo');
+// Etapa 386 (RN-386.01): o filtro como a tela o chama (era 'Parâmetro "material_id" deve ser um número inteiro positivo').
+const filtroInvalido = (rotulo) => `${rotulo}: valor inválido (escolha um da lista)`;
 const { disponivelSql, COLUNAS_RETENCAO } = require('./availabilitySql');
 const { valorEstoqueSql, custoUnitarioSql } = require('./custoSql');
 const { divergenciaRealSql } = require('./divergencia');
@@ -305,7 +308,7 @@ async function relatorioHistoricoMovimentacoes(db, filters = {}) {
   const motivoBruto = filters.motivo_id;
   if (motivoBruto !== undefined && motivoBruto !== null && String(motivoBruto).trim() !== '') {
     if (!/^\d+$/.test(String(motivoBruto).trim()) || Number(motivoBruto) <= 0) {
-      throw Object.assign(new Error('Parâmetro "motivo_id" deve ser um número inteiro positivo'), { status: 400 });
+      throw Object.assign(new Error(filtroInvalido('Motivo')), { status: 400 });
     }
     sql += ' AND m.motivo_id = ?';
     params.push(Number(motivoBruto));
@@ -351,7 +354,7 @@ async function relatorioAjustesPorMotivo(db, filters = {}) {
   const materialBruto = filters.material_id;
   if (materialBruto !== undefined && materialBruto !== null && String(materialBruto).trim() !== '') {
     if (!/^\d+$/.test(String(materialBruto).trim()) || Number(materialBruto) <= 0) {
-      throw Object.assign(new Error('Parâmetro "material_id" deve ser um número inteiro positivo'), { status: 400 });
+      throw Object.assign(new Error(filtroInvalido('Material')), { status: 400 });
     }
     filtro += ' AND mv.material_id = ?';
     params.push(Number(materialBruto));
@@ -396,7 +399,7 @@ async function relatorioPerdasPorMotivo(db, filters = {}) {
   const materialBruto = filters.material_id;
   if (materialBruto !== undefined && materialBruto !== null && String(materialBruto).trim() !== '') {
     if (!/^\d+$/.test(String(materialBruto).trim()) || Number(materialBruto) <= 0) {
-      throw Object.assign(new Error('Parâmetro "material_id" deve ser um número inteiro positivo'), { status: 400 });
+      throw Object.assign(new Error(filtroInvalido('Material')), { status: 400 });
     }
     filtro += ' AND mv.material_id = ?';
     params.push(Number(materialBruto));
@@ -431,7 +434,7 @@ function idDoFiltro(filters, nome) {
   const bruto = filters[nome];
   if (bruto === undefined || bruto === null || String(bruto).trim() === '') return null;
   if (!/^\d+$/.test(String(bruto).trim()) || Number(bruto) <= 0) {
-    throw Object.assign(new Error(`Parâmetro "${nome}" deve ser um número inteiro positivo`), { status: 400 });
+    throw Object.assign(new Error(filtroInvalido(rotuloDoNome(nome))), { status: 400 });
   }
   return Number(bruto);
 }
@@ -851,7 +854,7 @@ async function relatorioIndicadores(db, query = {}) {
   } else {
     const n = Number(bruto);
     if (!Number.isInteger(n) || n <= 0) {
-      throw Object.assign(new Error('Parâmetro "janela_dias" deve ser um número inteiro maior que zero'), { status: 400 });
+      throw Object.assign(new Error('Janela: informe um número inteiro de dias maior que zero') /* Etapa 386 (RN-386.01): citava a coluna */, { status: 400 });
     }
     janela = n;
   }

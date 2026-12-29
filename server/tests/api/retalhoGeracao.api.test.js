@@ -480,6 +480,18 @@ const movsDe = async (db, materialId) => dbAll(db,
   await test('[schema] baixar_original sem quantidade_baixa e recusado', async () => {
     const r = GerarRetalhoSchema.safeParse({ material_origem_id: 1, material_retalho_id: 2, baixar_original: true });
     assert.ok(!r.success, 'aceitou baixa sem quantidade a baixar');
+    // Etapa 386 (RN-386.01): o rotulo da tela na frente (era "informe a quantidade baixada ... (baixar_original esta ligado)")
+    const { formatZodError } = require('../../services/almoxarifado/validation');
+    assert.strictEqual(formatZodError(r.error), 'Quantidade baixada: campo obrigatório ao baixar o material de origem');
+  });
+
+  await test('[RN-386.01] servico chamado direto: baixar sem quantidade -> "Quantidade baixada: campo obrigatório ..."', async () => {
+    const origem = await novoMaterial(db, { atual: 100 });
+    const retalho = await novoMaterial(db, { atual: 0 });
+    await assert.rejects(() => scrapService.gerarRetalho(db, ADMIN, {
+      material_origem_id: origem.id, material_retalho_id: retalho.id, baixar_original: true, justificativa: 'sem quantidade',
+    }), (e) => { assert.strictEqual(e.message, 'Quantidade baixada: campo obrigatório ao baixar o material de origem'); return true; });
+    assert.strictEqual((await est(db, origem.id)).quantidade_atual, 100, 'mexeu no saldo mesmo recusando');
   });
 
   await test('[schema] custo NAO e declarado — o cliente nao dita o custo do retalho pela API', async () => {

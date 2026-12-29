@@ -37,7 +37,7 @@ function test(name, fn) {
 const ADMIN = { id: 672, nome: 'Admin E67T2', role: 'admin', is_superadmin: 1, email: 'e67t2@test.com' };
 const PRODUCAO = { id: 6729, nome: 'Producao E67T2', role: 'usuario' };
 const URL_REL = '/api/almoxarifado/relatorios/ajustes-por-motivo';
-const FORMATO = 'Parâmetro "material_id" deve ser um número inteiro positivo';
+const FORMATO = 'Material: valor inválido (escolha um da lista)';
 const SEM_MOTIVO = 'Sem motivo do cadastro';
 const INVENTARIO = 'Ajuste de conferência de inventário';
 

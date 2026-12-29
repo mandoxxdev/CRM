@@ -211,7 +211,7 @@ const MSG_USO = Object.freeze({
   desativado: (nome) => `O motivo "${nome}" está desativado`,
   naoServe: (nome, tipo) => `O motivo "${nome}" não serve para movimentação do tipo ${tipo}`,
   // Fase 5 (M4): a `/transferencias` nao passa pelo Zod — `{a:1}` virava "Nome — [object Object]".
-  COMPLEMENTO: 'justificativa deve ser texto',
+  COMPLEMENTO: 'Justificativa: deve ser texto', // Etapa 386 (RN-386.01): era 'justificativa deve ser texto'
   // Etapa 348 (B1746): o motivo da lista na decisao da NC so vale onde ha liberacao.
   SO_NA_LIBERACAO_NC: 'O motivo da lista só vale para Aceitar ou Aceitar sob desvio',
   // Etapa 352 (B1754): na conclusao do inventario, o motivo da lista so vale onde ha lancamento (aplicar_ajustes).

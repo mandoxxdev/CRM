@@ -169,12 +169,12 @@ async function novoMaterial(db, { controle_serie = 1, qtd = 0 } = {}) {
     assert.strictEqual((await seriesService.contarPresentes(db, mat)), 1);
   });
 
-  await test('claim rejeita serie_ids repetidos na lista informada', async () => {
+  await test('claim rejeita series repetidas na lista informada (Etapa 386: frase sem o nome da coluna)', async () => {
     const mat = await novoMaterial(db);
     const [a, b] = await seriesService.entradaSeries(db, ADMIN, { material_id: mat, numeros: ['SN-DUP1', 'SN-DUP2'] });
     await assert.rejects(
       () => seriesService.claimSaidaSeries(db, ADMIN, { material_id: mat, serie_ids: [a.linha.id, a.linha.id], tipo: 'SAIDA' }),
-      (e) => /serie_ids repetidos/.test(e.message)
+      (e) => e.message === 'Séries: a mesma série foi informada mais de uma vez'
     );
     // validacao de duplicata nao deve afetar o estado: ambas devem continuar EM_ESTOQUE
     const aDepois = await seriesService.getSerie(db, a.linha.id);

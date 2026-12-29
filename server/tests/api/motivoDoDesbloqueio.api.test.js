@@ -137,7 +137,7 @@ const URL_MOT = '/api/almoxarifado/motivos-movimentacao';
       [{ quantidade: 1, motivo_id: 999999 }, 'Motivo de movimentação não encontrado'],
       [{ quantidade: 1, motivo_id: motInativo.id }, `O motivo "${motInativo.nome}" está desativado`],
       [{ quantidade: 1, motivo_id: motBloq.id }, `O motivo "${motBloq.nome}" não serve para movimentação do tipo DESBLOQUEIO`],
-      [{ quantidade: 1, motivo_id: motDesb.id, justificativa: 7 }, 'justificativa deve ser texto'],
+      [{ quantidade: 1, motivo_id: motDesb.id, justificativa: 7 }, 'Justificativa: deve ser texto'],
       [{ quantidade: 0, motivo_id: motDesb.id }, 'Quantidade é obrigatória para desbloqueio e tem de ser um número maior que zero'],
     ];
     const antes = await bloqueado();

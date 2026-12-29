@@ -627,7 +627,8 @@ const GerarRetalhoSchema = z.object({
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ['quantidade_baixa'],
-      message: 'informe a quantidade baixada do material de origem (baixar_original esta ligado)',
+      // Etapa 386 (RN-386.01): o validate() ja poe "Quantidade baixada:" na frente; era '... (baixar_original esta ligado)'.
+      message: 'campo obrigatório ao baixar o material de origem',
     });
   }
 });

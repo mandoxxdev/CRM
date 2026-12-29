@@ -299,7 +299,7 @@ async function gerarRetalho(db, user, payload = {}) {
   }
 
   if (baixarOriginal && !(Number(quantidadeBaixa) > 0)) {
-    throw erro('Informe a quantidade baixada do material de origem (quantidade_baixa)');
+    throw erro('Quantidade baixada: campo obrigatório ao baixar o material de origem'); // Etapa 386 (RN-386.01): era '... (quantidade_baixa)'
   }
   if (baixarOriginal && origem.controle_lote && !loteOrigemId) {
     throw erro(`O material ${origem.codigo} controla lote: informe o lote de origem `

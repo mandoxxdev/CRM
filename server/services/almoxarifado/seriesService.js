@@ -188,7 +188,7 @@ async function claimSaidaSeries(db, user, { material_id, serie_ids, lote_id = nu
   const lista = (serie_ids || []).filter(Boolean);
   const unicos = new Set(lista);
   if (unicos.size !== lista.length) {
-    throw erro('serie_ids repetidos na lista informada');
+    throw erro('Séries: a mesma série foi informada mais de uma vez'); /* Etapa 386 (RN-386.01): citava a coluna */
   }
   // Etapa 62: a descida de um AJUSTE baixa a serie (BAIXADA, nao presente) — nao foi entregue a ninguem.
   const statusDestino = ['AJUSTE', 'AJUSTE_INVENTARIO'].includes(tipo) ? 'BAIXADA'

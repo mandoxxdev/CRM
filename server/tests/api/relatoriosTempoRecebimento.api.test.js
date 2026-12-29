@@ -220,7 +220,7 @@ let seq = 0;
     setUser({ ...ADMIN });
     const r = await request(app).get('/api/almoxarifado/relatorios/indicadores?janela_dias=0');
     assert.strictEqual(r.status, 400);
-    assert.strictEqual(r.body.error, 'Parâmetro "janela_dias" deve ser um número inteiro maior que zero');
+    assert.strictEqual(r.body.error, 'Janela: informe um número inteiro de dias maior que zero');
     await limpar();
     await recebimento(-60 * 24, [{ entrou: -60 * 24 + 5 }]);
     const p = await request(app).get('/api/almoxarifado/relatorios/indicadores');

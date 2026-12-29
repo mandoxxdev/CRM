@@ -31,7 +31,7 @@ function test(name, fn) {
 }
 
 const ADMIN = { id: 1, nome: 'Admin Teste', role: 'admin', is_superadmin: 1, email: 'admin@test.com' };
-const LITERAL_400 = 'Parâmetro "janela_dias" deve ser um número inteiro maior que zero';
+const LITERAL_400 = 'Janela: informe um número inteiro de dias maior que zero';
 
 let seq = 0;
 /**

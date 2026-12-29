@@ -2131,7 +2131,7 @@ const MSG_STATUS_SEPARAR = 'Requisição deve estar aprovada, aguardando estoque
  */
 async function validarFormaDaSeparacao(db, itens, itensSeparados) {
   const erro = (msg) => { const e = new Error(msg); e.status = 400; return e; };
-  if (!Array.isArray(itensSeparados)) throw erro('Informe os itens separados em lista (itens_separados)');
+  if (!Array.isArray(itensSeparados)) throw erro('Informe os itens separados em lista'); /* Etapa 386 (RN-386.01): citava a coluna */
   const porId = new Map(itens.map((i) => [Number(i.id), i]));
   let serie = null; // material_id -> controle_serie, lido so se alguma entrada precisar
   for (const entrada of itensSeparados) {

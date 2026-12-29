@@ -40,7 +40,7 @@ const USERS = {
 };
 const SVC = { id: 9904, nome: 'Svc 99', role: 'user', perfil_almoxarifado: PERFIS.ALMOXARIFE };
 const API = '/api/almoxarifado';
-const LIT_Q4 = 'Informe os itens separados em lista (itens_separados)';
+const LIT_Q4 = 'Informe os itens separados em lista';
 const q1 = (nome, bruto) => `${nome}: quantidade inválida para separar (${bruto}) — informe um número positivo, ou 0 para não separar este item`;
 const q2 = (id) => `Item ${id} não pertence a esta requisição`;
 const q3 = (nome, q) => `${nome}: material com controle de série exige quantidade inteira na separação (informado: ${pt(q)})`;

@@ -430,7 +430,7 @@ function portaoLimitado(p, rotulo) {
     const rv = (await dbRun(db, `INSERT INTO reservas_material_almoxarifado (material_id, quantidade, quantidade_utilizada, status, origem, solicitante_id)
       VALUES (?, 2, 0, 'ATIVA', 'MANUAL', ?)`, [m, USERS.ALMOX.id])).lastID;
     await dbRun(db, 'UPDATE materiais_almoxarifado SET quantidade_reservada = 2 WHERE id = ?', [m]);
-    const M1 = (tipo) => `reserva_id só vale numa saída que consome a reserva — o tipo ${tipo} não consome reserva; tire o reserva_id do movimento`;
+    const M1 = (tipo) => `Reserva: só vale numa saída que consome a reserva — o tipo ${tipo} não consome reserva; tire a reserva do movimento`;
     const livro = async () => (await dbGet(db, 'SELECT COUNT(*) n FROM movimentacoes_almoxarifado WHERE material_id = ?', [m])).n;
     const foto = async () => JSON.stringify([await mat(m), await livro(), await dbGet(db, 'SELECT status, quantidade, quantidade_utilizada FROM reservas_material_almoxarifado WHERE id = ?', [rv])]);
     const naoSaida = TIPOS_MOVIMENTO.filter((t) => !movementTypes.TIPOS_SAIDA.includes(t)
@@ -459,7 +459,7 @@ function portaoLimitado(p, rotulo) {
           material_id: m, tipo, quantidade: 1, reserva_id: rv, motivo: 'teste 91f5', justificativa: 'teste 91f5',
         });
       } catch (e) { msg = e.message; }
-      assert.ok(!msg.startsWith('reserva_id só vale numa saída'), `a saida ${tipo} recebeu a M1`);
+      assert.ok(!msg.startsWith('Reserva: só vale numa saída'), `a saida ${tipo} recebeu a M1`);
     }
   });
 

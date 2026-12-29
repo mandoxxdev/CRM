@@ -55,6 +55,7 @@ const CAMPOS = Object.freeze({
   total_icms_st: 'Total de ICMS-ST',
   total_desconto: 'Desconto', // Etapa 382 (B1919): como o pedido de compra chama; pela regra geral saia "Total desconto"
   tolerancia_percentual: 'Percentual de tolerância',
+  quantidade_baixa: 'Quantidade baixada', // Etapa 386 (RN-386.01): como a tela de Sobras chama; pela regra geral saia "Quantidade baixa"
 });
 
 // Singular de cada lista, para o "(item 1)" da posicao. Lista fora do mapa: "(posição N)".

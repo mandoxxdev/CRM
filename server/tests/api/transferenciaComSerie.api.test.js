@@ -128,7 +128,7 @@ process.on('exit', (code) => {
     await entrar(m, A.id, ['1', '2', '3']); await entrar(outro, A.id, ['9']);
     const s1 = await sid(m, '1');
     const antes = await retrato(m);
-    await recusa(await transferir(m, A.id, B.id, [s1, s1]), 400, 'serie_ids repetidos na lista informada', m, antes);
+    await recusa(await transferir(m, A.id, B.id, [s1, s1]), 400, 'Séries: a mesma série foi informada mais de uma vez', m, antes);
     await recusa(await transferir(m, A.id, B.id, [987654]), 400, 'serie id 987654 nao existe', m, antes);
     await recusa(await transferir(m, A.id, B.id, [await sid(outro, '9')]), 400, `serie ${outro.nome}-9 nao pertence a este material`, m, antes);
     const sai = await request(app).post(`${API}/movimentacoes/v2`).send({ material_id: m.id, tipo: 'SAIDA', quantidade: 1, motivo: 'x',

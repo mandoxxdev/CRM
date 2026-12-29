@@ -81,7 +81,7 @@ async function listarClientesComMaterial(db) {
 
 async function posicaoPorCliente(db, { cliente_id } = {}) {
   if (!cliente_id) {
-    throw Object.assign(new Error('informe o cliente_id'), { status: 400 });
+    throw Object.assign(new Error('Cliente: campo obrigatório') /* Etapa 386 (RN-386.01): citava a coluna */, { status: 400 });
   }
   const cliente = await dbGet(db, 'SELECT id, razao_social, nome_fantasia FROM clientes WHERE id = ?', [cliente_id]);
   if (!cliente) throw Object.assign(new Error('Cliente nao encontrado'), { status: 404 });

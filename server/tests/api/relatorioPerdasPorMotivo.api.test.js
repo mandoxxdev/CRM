@@ -25,7 +25,7 @@ const ALMOXARIFE = { id: 3, nome: 'Almoxarife', role: 'usuario', perfil_almoxari
 const COMPRAS = { id: 5, nome: 'Comprador', role: 'usuario', perfil_almoxarifado: 'COMPRAS', email: 'compras@test.com' };
 const GESTOR = { id: 7, nome: 'Gestor', role: 'usuario', perfil_almoxarifado: 'GESTOR', email: 'gestor@test.com' };
 const URL_REL = '/api/almoxarifado/relatorios/perdas-por-motivo';
-const FORMATO = 'Parâmetro "material_id" deve ser um número inteiro positivo';
+const FORMATO = 'Material: valor inválido (escolha um da lista)';
 
 function binaryParser(res, callback) {
   res.setEncoding('binary');

@@ -112,7 +112,7 @@ async function transferirReserva(db, user, reservaId, data = {}) {
   const informados = CAMPOS_DONO.filter((c) => data[c] !== undefined);
   if (informados.length === 0) {
     throw Object.assign(
-      new Error('Informe ao menos um destino: projeto_id, os_id, os_referencia ou cliente_id'),
+      new Error('Informe ao menos um destino: projeto, OS ou cliente') /* Etapa 386 (RN-386.01): citava as colunas; agora igual ao aviso da tela */,
       { status: 400 },
     );
   }

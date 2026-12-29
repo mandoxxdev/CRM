@@ -188,10 +188,10 @@ function getBinary(req) {
     setUser(ADMIN);
     let res = await request(app).get('/api/almoxarifado/relatorios/materiais-cliente');
     assert.strictEqual(res.status, 400, JSON.stringify(res.body));
-    assert.strictEqual(res.body.error, 'informe o cliente_id');
+    assert.strictEqual(res.body.error, 'Cliente: campo obrigatório');
 
     // Revisao da Task 1 (M5): exportavel:false e checado ANTES do await — relatorio que nunca
-    // exporta responde o 400 de exportacao SEM rodar a query (o "informe o cliente_id" do
+    // exporta responde o 400 de exportacao SEM rodar a query (o "Cliente: campo obrigatório" do
     // export sumiu de proposito: era efeito de rodar uma query que nao devia rodar).
     res = await request(app).get('/api/almoxarifado/relatorios/materiais-cliente/export');
     assert.strictEqual(res.status, 400, JSON.stringify(res.body));

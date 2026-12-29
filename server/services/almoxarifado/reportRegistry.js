@@ -579,7 +579,7 @@ const RELATORIOS = {
     nota: null,
     limite: null,
     // Unico param obrigatorio de verdade da etapa (clienteEstoqueService.posicaoPorCliente
-    // devolve 400 'informe o cliente_id' sem ele).
+    // devolve 400 'Cliente: campo obrigatório' sem ele).
     params: [
       { nome: 'cliente_id', rotulo: 'Cliente', tipo: 'number', obrigatorio: true },
     ],

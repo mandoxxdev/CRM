@@ -491,10 +491,11 @@ const JUST = 'chapa oxidada no patio, sem recuperacao';
     const { s } = await aprovada();
     await assert.rejects(
       () => scrapDisposalService.registrarDestino(db, ALMOXARIFE, s.id, { destino: 'VENDIDA' }),
-      /valor/i);
+      // Etapa 386 (RN-386.01): a frase inteira (era "(valor_venda maior que zero) — o destino VENDIDA ...", com a coluna e o codigo)
+      (e) => { assert.strictEqual(e.message, 'Informe o valor da venda da sucata (maior que zero) — o destino Vendida alimenta o relatorio financeiro de sucata, e venda sem valor nao e venda.'); return true; });
     await assert.rejects(
       () => scrapDisposalService.registrarDestino(db, ALMOXARIFE, s.id, { destino: 'VENDIDA', valor_venda: 0 }),
-      /valor/i);
+      (e) => { assert.strictEqual(e.message, 'Informe o valor da venda da sucata (maior que zero) — o destino Vendida alimenta o relatorio financeiro de sucata, e venda sem valor nao e venda.'); return true; });
     assert.strictEqual((await linha(db, s.id)).status, 'APROVADO', 'mudou o status mesmo recusando');
     // Continuacao 3 (Etapa 381, B1917): o destino fora da lista diz as opcoes como a tela, nao o codigo
     await assert.rejects(

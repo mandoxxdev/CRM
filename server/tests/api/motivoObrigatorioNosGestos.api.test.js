@@ -185,7 +185,7 @@ const uniq = (p) => `${p}-${Date.now() % 1000000}-${++seq}`;
       assert.strictEqual(await saldo(m), antes, 'a recusa mexeu no saldo');
       // o codigo fixo continua obrigatorio e vem antes
       const semCodigo = await devolver({ material_id: m, quantidade: 1, motivo_id: motDev.id });
-      assert.strictEqual(semCodigo.body.error, 'material_id, quantidade e motivo são obrigatórios');
+      assert.strictEqual(semCodigo.body.error, 'Material, quantidade e motivo são obrigatórios');
       const ok = await devolver({ material_id: m, quantidade: 1, motivo: 'SOBRA_PROJETO', motivo_id: motDev.id });
       assert.strictEqual(ok.status, 201, JSON.stringify(ok.body));
       assert.strictEqual(await saldo(m), antes + 1);

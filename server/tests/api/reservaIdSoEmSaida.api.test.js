@@ -34,7 +34,7 @@ const SOL = { id: 9141, nome: 'Sol 91T4', role: 'user', email: 's91t4@t.com' };
 const ALMOXARIFE = { id: 9144, nome: 'Almox 91T4', role: 'user', perfil_almoxarifado: 'ALMOXARIFE', email: 'x91t4@t.com' };
 const API = '/api/almoxarifado';
 // Literal congelada do plano (Contrato, M1).
-const M1 = (tipo) => `reserva_id só vale numa saída que consome a reserva — o tipo ${tipo} não consome reserva; tire o reserva_id do movimento`;
+const M1 = (tipo) => `Reserva: só vale numa saída que consome a reserva — o tipo ${tipo} não consome reserva; tire a reserva do movimento`;
 // A literal da Etapa 77 (reserva de requisicao numa saida avulsa) — continua valendo.
 const M1_77 = (reservaId, numero) => `A reserva ${reservaId} é da requisição ${numero} — o material reservado para ela só sai pela entrega da requisição (tela Requisições), não por movimentação avulsa`;
 let seq = 0;

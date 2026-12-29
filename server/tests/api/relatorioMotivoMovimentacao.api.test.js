@@ -27,7 +27,7 @@ function test(name, fn) {
 }
 
 const ADMIN = { id: 663, nome: 'Admin E66T3', role: 'admin', is_superadmin: 1, email: 'e66t3@test.com' };
-const FORMATO = 'Parâmetro "motivo_id" deve ser um número inteiro positivo';
+const FORMATO = 'Motivo: valor inválido (escolha um da lista)';
 const URL_REL = '/api/almoxarifado/relatorios/historico-movimentacoes';
 
 function binaryParser(res, callback) {

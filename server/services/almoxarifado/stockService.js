@@ -1003,7 +1003,7 @@ async function registroDaPrateleiraBate(db, materialId, locId, loteId) {
  */
 async function seriesDaTransferencia(db, materialId, serieIds, origemId, loteId, { controleLote = false } = {}) {
   if (new Set(serieIds).size !== serieIds.length) {
-    throw Object.assign(new Error('serie_ids repetidos na lista informada'), { status: 400 });
+    throw Object.assign(new Error('Séries: a mesma série foi informada mais de uma vez') /* Etapa 386 (RN-386.01): citava a coluna */, { status: 400 });
   }
   const origem = await dbGet(db, 'SELECT codigo FROM localizacoes_almoxarifado WHERE id = ?', [origemId]);
   const codOrigem = origem ? origem.codigo : String(origemId);
@@ -1536,7 +1536,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
   const quantidadeInvalida = quantidade === undefined || quantidade === null || Number.isNaN(quantidade)
     || quantidade < 0 || (quantidade === 0 && !zeroPermitidoParaAjuste);
   if (!material_id || !tipo || quantidadeInvalida) {
-    throw Object.assign(new Error('material_id, tipo e quantidade são obrigatórios'), { status: 400 });
+    throw Object.assign(new Error('Material, tipo e quantidade são obrigatórios') /* Etapa 386 (RN-386.01): citava a coluna */, { status: 400 });
   }
   // Motor não aceita tipo forjado/desconhecido (achado do review final): TIPOS_MOVIMENTO é a
   // única fonte de verdade de tipos válidos. ESTORNO é proibido aqui mesmo estando na lista —
@@ -1588,7 +1588,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
   // inativo) — precedencia preservada — e ANTES de qualquer escrita.
   if (reserva_id != null && reserva_id !== '' && !tiposSaida.includes(tipo)
       && !['RESERVA', 'LIBERACAO_RESERVA'].includes(tipo)) {
-    throw Object.assign(new Error(`reserva_id só vale numa saída que consome a reserva — o tipo ${tipo} não consome reserva; tire o reserva_id do movimento`), { status: 400 });
+    throw Object.assign(new Error(`Reserva: só vale numa saída que consome a reserva — o tipo ${tipo} não consome reserva; tire a reserva do movimento`) /* Etapa 386 (RN-386.01): era 'reserva_id só vale ...; tire o reserva_id do movimento' */, { status: 400 });
   }
   // Etapa 77 (C136, B407/B408): a reserva de origem REQUISICAO so sai pela ENTREGA da propria
   // requisicao. Ate a 76 o claim abaixo nao olhava a origem: a `POST /movimentacoes/v2` (SAIDA,

@@ -467,11 +467,11 @@ process.on('exit', (code) => {
     const u = await ultimaMov(m);
     assert.deepStrictEqual([u.quantidade, u.saldo_anterior, u.saldo_posterior], [1, 0, 1]);
   });
-  await test('[96 RN-04] ENTRADA 0,0000004 -> 400 "material_id, tipo e quantidade sao obrigatorios", nada gravado', async () => {
+  await test('[96 RN-04] ENTRADA 0,0000004 -> 400 "Material, tipo e quantidade sao obrigatorios", nada gravado', async () => {
     const m = await material(0);
     const antes = await retrato(m);
     const r = await mov(m, 'ENTRADA', 0.0000004);
-    assert.strictEqual(r.status, 400); assert.strictEqual(r.body.error, 'material_id, tipo e quantidade são obrigatórios');
+    assert.strictEqual(r.status, 400); assert.strictEqual(r.body.error, 'Material, tipo e quantidade são obrigatórios');
     assert.strictEqual(await retrato(m), antes);
   });
   await test('[96 RN-04] POST /reservas 0,0000004 -> 400 "Quantidade da reserva deve ser maior que zero"', async () => {
@@ -488,7 +488,7 @@ process.on('exit', (code) => {
     assert.strictEqual((await mat(m)).quantidade_atual, 0);
     const n = await material(0); await entrar(n, 0.5);
     const r = await mov(n, 'AJUSTE', 0.0000004);
-    assert.strictEqual(r.status, 400); assert.strictEqual(r.body.error, 'material_id, tipo e quantidade são obrigatórios');
+    assert.strictEqual(r.status, 400); assert.strictEqual(r.body.error, 'Material, tipo e quantidade são obrigatórios');
     assert.strictEqual((await mat(n)).quantidade_atual, 0.5);
   });
   await test('[96 RN-04] (Fase 2, menor) pelo servico: quantidade null, \'\' e true -> Z1, nunca 0 ou 1', async () => {
@@ -496,7 +496,7 @@ process.on('exit', (code) => {
     const m = await material(0); await entrar(m, 5);
     for (const q of [null, '', true]) {
       await assert.rejects(() => stockService.registrarMovimentacao(db, { ...USERS.ADMIN }, { material_id: m, tipo: 'SAIDA', quantidade: q, motivo: 'e96' }),
-        (e) => e.status === 400 && e.message === 'material_id, tipo e quantidade são obrigatórios', `quantidade ${JSON.stringify(q)}`);
+        (e) => e.status === 400 && e.message === 'Material, tipo e quantidade são obrigatórios', `quantidade ${JSON.stringify(q)}`);
     }
     assert.strictEqual((await mat(m)).quantidade_atual, 5);
   });

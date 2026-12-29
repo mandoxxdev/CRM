@@ -223,7 +223,8 @@ async function solicitar(db, user, payload = {}) {
   }
 
   if (material.controle_lote && !loteId) {
-    throw erro(`O material ${material.codigo} controla lote: informe o lote a sucatear (lote_id) — a `
+    // Etapa 386 (RN-386.01): sem o '(lote_id)' que vinha depois de "a sucatear".
+    throw erro(`O material ${material.codigo} controla lote: informe o lote a sucatear — a `
       + 'baixa exige o lote de qualquer forma, e descobrir isso so na aprovacao final custaria duas '
       + 'assinaturas.');
   }
@@ -898,7 +899,8 @@ async function registrarDestino(db, user, id, data = {}) {
   // Repetida aqui (o Zod ja recusa na rota) porque este servico tambem e chamado direto, onde o
   // schema nao passa — mesma disciplina de `quantidade_baixa` em scrapService.gerarRetalho.
   if (destino === 'VENDIDA' && !(Number(valorVenda) > 0)) {
-    throw erro('Informe o valor da venda da sucata (valor_venda maior que zero) — o destino VENDIDA '
+    // Etapa 386 (RN-386.01): era '(valor_venda maior que zero) — o destino VENDIDA' (a coluna e o codigo guardado).
+    throw erro('Informe o valor da venda da sucata (maior que zero) — o destino Vendida '
       + 'alimenta o relatorio financeiro de sucata, e venda sem valor nao e venda.');
   }
 
