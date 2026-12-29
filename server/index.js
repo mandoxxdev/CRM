@@ -19424,6 +19424,8 @@ const ALTERS_PEDIDOS_COMPRA = [
   'cancelado_por INTEGER',
   'cancelado_por_nome TEXT',
   'cancelado_em DATETIME',
+  // Etapa 384 (RN-384.01): quem criou o pedido (quem cria nao aprova). NULL nos antigos: neles a regra de antes continua.
+  'criado_por INTEGER',
 ];
 db.run(`CREATE TABLE IF NOT EXISTS pedidos_compra (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -91,7 +91,8 @@ function diasDeHoje(n) {
   await test('(320b) [RN-320.01] admin do Compras com admin_modulos em texto, admin do sistema e superadmin aprovam/rejeitam nas tres portas', async () => {
     for (const u of [ADMIN_COMPRAS_TEXTO, ADMIN_SISTEMA, SUPER]) {
       const m1 = await novoMaterial();
-      const criado = await como(u, () => request(app).post('/api/compras/pedidos').send(corpo(m1, { status: 'aprovado' })));
+      // Etapa 384 (RN-384.01): o chefe do Compras nao aprova o que ele mesmo criou — o pedido dele nasce do superadmin
+      const criado = await como(u === ADMIN_COMPRAS_TEXTO ? SUPER : u, () => request(app).post('/api/compras/pedidos').send(corpo(m1, { status: 'aprovado' })));
       assert.strictEqual(criado.status, 201, `${u.nome} POST aprovado: ${criado.status} ${JSON.stringify(criado.body)}`);
       assert.strictEqual((await cabecalho(criado.body.id)).status, 'aprovado');
       const rej = await como(u, () => patch(criado.body.id, 'rejeitado'));
@@ -209,6 +210,49 @@ function diasDeHoje(n) {
     assert.strictEqual(proc.status, 200, `processar: ${JSON.stringify(proc.body)}`);
     assert.strictEqual((await cabecalho(pedido.id)).status, 'recebido', 'o recebimento nao fechou o pedido aprovado');
     assert.ok((await trilhas(pedido.id)).some((t) => t.acao === 'STATUS_AUTOMATICO_RECEBIDO'));
+  });
+
+  // Etapa 384 (RN-384.01): quem criou o pedido nao o aprova (a mesma regra da solicitacao, RN-379.06); o administrador do sistema pode.
+  const PROPRIO = 'Você criou este pedido de compra e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras.';
+  const OUTRO_CHEFE = { ...ADMIN_COMPRAS, id: 326, nome: 'Outro Chefe E384', email: 'chefe384@test.com' };
+  async function pedidoDe(u, status = 'pendente') {
+    const materialId = await novoMaterial();
+    const r = await como(u, () => request(app).post('/api/compras/pedidos').send(corpo(materialId, { status })));
+    return { r, materialId };
+  }
+
+  await test('(384a) [RN-384.01] o POST grava quem criou; o chefe que criou nao aprova pelo PATCH nem pelo PUT (403 literal, nada gravado); outro chefe aprova', async () => {
+    const { r, materialId } = await pedidoDe(ADMIN_COMPRAS);
+    assert.strictEqual(r.status, 201, JSON.stringify(r.body));
+    assert.strictEqual((await dbGet(db, 'SELECT criado_por FROM pedidos_compra WHERE id = ?', [r.body.id])).criado_por, ADMIN_COMPRAS.id);
+    const antes = await cabecalho(r.body.id);
+    const p = await como(ADMIN_COMPRAS, () => patch(r.body.id, 'aprovado'));
+    assert.deepStrictEqual([p.status, p.body.error], [403, PROPRIO]);
+    const u = await como(ADMIN_COMPRAS, () => put(r.body.id, materialId, { status: 'aprovado', observacoes: 'mudou' }));
+    assert.deepStrictEqual([u.status, u.body.error], [403, PROPRIO]);
+    assert.deepStrictEqual(await cabecalho(r.body.id), antes, 'nada gravado');
+    // rejeitar o proprio continua (o pedido volta para correcao)
+    assert.strictEqual((await como(ADMIN_COMPRAS, () => patch(r.body.id, 'rejeitado'))).status, 200);
+    assert.strictEqual((await como(ADMIN_COMPRAS, () => patch(r.body.id, 'pendente'))).status, 200);
+    assert.strictEqual((await como(OUTRO_CHEFE, () => patch(r.body.id, 'aprovado'))).status, 200);
+    assert.strictEqual((await cabecalho(r.body.id)).status, 'aprovado');
+  });
+
+  await test('(384b) [RN-384.01] o pedido nao nasce aprovado pelo chefe que o cria (403 literal, nada criado); o administrador do sistema pode', async () => {
+    const n = await contaPedidos();
+    const { r } = await pedidoDe(ADMIN_COMPRAS, 'aprovado');
+    assert.deepStrictEqual([r.status, r.body.error], [403, PROPRIO]);
+    assert.strictEqual(await contaPedidos(), n, 'nada criado');
+    const sis = await pedidoDe(ADMIN_SISTEMA, 'aprovado');
+    assert.strictEqual(sis.r.status, 201, JSON.stringify(sis.r.body));
+    const doSis = await pedidoDe(ADMIN_SISTEMA);
+    assert.strictEqual((await como(ADMIN_SISTEMA, () => patch(doSis.r.body.id, 'aprovado'))).status, 200);
+  });
+
+  await test('(384c) [RN-384.01] o pedido antigo (sem quem criou) segue a regra de antes: o chefe aprova', async () => {
+    const { r } = await pedidoDe(ADMIN_COMPRAS);
+    await dbRun(db, 'UPDATE pedidos_compra SET criado_por = NULL WHERE id = ?', [r.body.id]);
+    assert.strictEqual((await como(ADMIN_COMPRAS, () => patch(r.body.id, 'aprovado'))).status, 200);
   });
 
   await close();

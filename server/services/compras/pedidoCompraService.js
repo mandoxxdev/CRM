@@ -120,7 +120,7 @@ const historicoDoPedido = require('./historicoDoPedido');
 // Etapa 324 (RN-324.01 a .06, B131): os destinos de cada item (item dividido entre OS, departamento e estoque geral).
 const destinosDoItem = require('./destinosDoItem');
 // Etapa 320 (RN-320.01, B127): aprovar/rejeitar so por quem aprova - a regua e a literal moram em `aprovacaoDoPedido.js`.
-const { assertSoQuemAprova } = require('./aprovacaoDoPedido');
+const { assertSoQuemAprova, conferirQuemCriou, erroProprio } = require('./aprovacaoDoPedido');
 // Etapa 329 (RN-PC.13b): o pedido aprovado que muda valor, quantidade ou fornecedor volta para aprovacao.
 const reaprovacaoDoPedido = require('./reaprovacaoDoPedido');
 // Etapa 330 (RN-PC.19, B134): a unidade de compra (kg, pç, m) e o peso total do item.
@@ -883,6 +883,8 @@ async function criarPedido(db, dados, user, { sugerirUnidadeDeCompra = false } =
   assertNaoCancelaSemMotivo(dados.status);
   // Etapa 320 (RN-320.01): pedido so nasce aprovado/rejeitado por quem aprova - antes de qualquer escrita.
   assertSoQuemAprova(user, dados.status);
+  // Etapa 384 (RN-384.01): quem cria e quem esta logado — o pedido nao nasce aprovado por ele (o administrador do sistema pode).
+  if (conferirQuemCriou(user, dados.status)) throw erroProprio();
 
   await assertFornecedorAtivo(db, dados.fornecedor_id, FORNECEDOR_INATIVO_PEDIDO);
   // Etapa 171 (RN-171.02/03): a OS conferida ANTES de qualquer escrita, como o fornecedor.
@@ -904,6 +906,8 @@ async function criarPedido(db, dados, user, { sugerirUnidadeDeCompra = false } =
   const colunas = ['numero', 'fornecedor_id'];
   const valores = [null, dados.fornecedor_id];
   for (const [col, valor] of camposDoCabecalho(dados)) { colunas.push(col); valores.push(valor); }
+  // Etapa 384 (RN-384.01): quem criou (a cotacao e a importacao tambem chamam por aqui, com quem esta logado)
+  if (user && user.id != null) { colunas.push('criado_por'); valores.push(user.id); }
   // Etapa 171 (RN-171.01): so quando HA OS — sem ela a coluna fica no NULL do DDL (pedido de estoque).
   if (osId) { colunas.push('os_id'); valores.push(osId); }
   if (osTexto) { colunas.push('os_texto'); valores.push(osTexto); }
@@ -1052,6 +1056,13 @@ async function obterPedido(db, pedidoId) {
  * do `criarPedido`/`atualizarPedido`. Nao ha segunda lista de 7 status neste arquivo de proposito:
  * duas listas divergiriam na primeira edicao e a literal do 400 sairia diferente em cada porta.
  */
+/** O UPDATE nao gravou: o pedido sumiu no meio (404) ou quem esta logado o criou (403, RN-384.01). */
+async function recusarAprovacaoDoProprio(db, pedidoId) {
+  const agora = await dbGet(db, 'SELECT id FROM pedidos_compra WHERE id = ?', [pedidoId]);
+  if (!agora) throw erro(PEDIDO_NAO_ENCONTRADO, 404);
+  throw erroProprio();
+}
+
 async function alterarStatusPedido(db, pedidoId, status, user = null) {
   const pedido = await dbGet(db, 'SELECT id, numero, status FROM pedidos_compra WHERE id = ?', [pedidoId]);
   if (!pedido) throw erro(PEDIDO_NAO_ENCONTRADO, 404);
@@ -1065,10 +1076,13 @@ async function alterarStatusPedido(db, pedidoId, status, user = null) {
   // estorno lia a trilha STATUS_MANUAL_ALTERADO, que e nao-fatal e pode faltar.
   // Fase 5 (r2 M1): compara o status LIDO acima (o mesmo criterio da trilha), nao o da linha — um fechamento automatico entre
   // a leitura e este UPDATE deixava a coluna "automatico" com a trilha "manual", e o estorno desfazia o fechamento do comprador.
-  await dbRun(db, `UPDATE pedidos_compra SET status = ?,
+  // Etapa 384 (RN-384.01): aprovar, so quem nao criou o pedido — conferido no proprio UPDATE.
+  const conferir = conferirQuemCriou(user, status, pedido.status);
+  const r = await dbRun(db, `UPDATE pedidos_compra SET status = ?,
       fechado_automaticamente_de = CASE WHEN LOWER(COALESCE(?, '')) = LOWER(?) THEN fechado_automaticamente_de ELSE NULL END,
-      updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
-  [status, pedido.status, status, pedido.id]);
+      updated_at = CURRENT_TIMESTAMP WHERE id = ?${conferir ? ' AND (criado_por IS NULL OR criado_por <> ?)' : ''}`,
+  [status, pedido.status, status, pedido.id, ...(conferir ? [user.id] : [])]);
+  if (!r.changes) await recusarAprovacaoDoProprio(db, pedido.id);
   // Etapa 71, Fase 5 (decisao reversivel, letra B) — a porta manual passa a DEIXAR TRILHA. Ate aqui
   // ela nao auditava (assimetria deliberada da Etapa 42: o autor era o proprio ato humano), e por
   // isso o estorno da 71 nao tinha como saber que o `recebido` era do comprador: reabria o pedido
@@ -1225,7 +1239,12 @@ async function atualizarPedido(db, pedidoId, dados, user = null) {
   }
   sets.push('updated_at = CURRENT_TIMESTAMP');
   valores.push(pedido.id);
-  await dbRun(db, `UPDATE pedidos_compra SET ${sets.join(', ')} WHERE id = ?`, valores);
+  // Etapa 384 (RN-384.01): aprovar, so quem nao criou o pedido — conferido no proprio UPDATE, a primeira escrita desta porta.
+  const statusFinal = motivoDaVolta ? 'pendente' : (dados.status === undefined ? pedido.status : dados.status);
+  const conferir = conferirQuemCriou(user, statusFinal, pedido.status);
+  if (conferir) valores.push(user.id);
+  const gravou = await dbRun(db, `UPDATE pedidos_compra SET ${sets.join(', ')} WHERE id = ?${conferir ? ' AND (criado_por IS NULL OR criado_por <> ?)' : ''}`, valores);
+  if (!gravou.changes) await recusarAprovacaoDoProprio(db, pedido.id);
 
   // SUBSTITUICAO, nao merge: a tela manda a lista inteira e um `UPDATE` linha a linha exigiria que
   // o client mandasse os ids e acertasse o que sumiu — e um item removido na tela ficaria no banco.

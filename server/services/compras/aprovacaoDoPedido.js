@@ -18,12 +18,27 @@ const { isModuleAdmin, isSystemAdmin } = require('../systemPermissions');
 
 const STATUS_DA_APROVACAO = ['aprovado', 'rejeitado'];
 const SO_QUEM_APROVA = 'Só quem aprova pedidos de compra (administrador do Compras) pode aprovar ou recusar.';
+// Etapa 384 (RN-384.01): quem criou o pedido nao o aprova — a mesma regra da solicitacao de compra (RN-379.06); o administrador do sistema
+// pode. Rejeitar o proprio continua. O pedido antigo (`criado_por` nulo) segue como antes. A conferencia vai no WHERE do UPDATE (PUT e PATCH);
+// no POST quem cria e quem esta logado, entao a recusa e antes de gravar.
+const PROPRIO_PEDIDO = 'Você criou este pedido de compra e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras.';
 
 const normalizar = (s) => String(s == null ? '' : s).trim().toLowerCase();
 
 function podeAprovarPedido(user) {
   if (!user) return false;
   return isModuleAdmin(user, 'compras') || isSystemAdmin(user);
+}
+
+/** O status gravado vai MUDAR para `aprovado` e quem esta logado precisa ser outra pessoa que nao quem criou? (false = nao confere) */
+function conferirQuemCriou(user, statusNovo, statusAtual = null) {
+  return normalizar(statusNovo) === 'aprovado' && normalizar(statusAtual) !== 'aprovado' && !isSystemAdmin(user);
+}
+
+function erroProprio() {
+  const e = new Error(PROPRIO_PEDIDO);
+  e.status = 403;
+  return e;
 }
 
 /** 403 com a literal quando `user` MUDA o status para aprovado/rejeitado sem passar na regua. */
@@ -37,4 +52,4 @@ function assertSoQuemAprova(user, statusNovo, statusAtual = null) {
   throw e;
 }
 
-module.exports = { STATUS_DA_APROVACAO, SO_QUEM_APROVA, podeAprovarPedido, assertSoQuemAprova };
+module.exports = { STATUS_DA_APROVACAO, SO_QUEM_APROVA, PROPRIO_PEDIDO, podeAprovarPedido, assertSoQuemAprova, conferirQuemCriou, erroProprio };

@@ -157,7 +157,9 @@ async function createTestApp(options = {}) {
     cancelado_motivo TEXT,
     cancelado_por INTEGER,
     cancelado_por_nome TEXT,
-    cancelado_em DATETIME
+    cancelado_em DATETIME,
+    -- Etapa 384 (RN-384.01): quem criou o pedido (ALTERS_PEDIDOS_COMPRA do index.js). NULL nos antigos.
+    criado_por INTEGER
   )`);
 
   // Etapa 375: as solicitacoes de compra dos setores sao tabelas CORE (index.js). Mesma forma de producao, sem as FKs, como as vizinhas.
