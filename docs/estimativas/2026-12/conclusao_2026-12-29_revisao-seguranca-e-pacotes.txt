@@ -1,0 +1,20 @@
+*Concluído — revisões, segurança, pacotes e acabamentos*
+_29/12/2026_
+
+1. Contas a Pagar: botões encavalados — estimado 45min · realizado 30min
+2. Mensagens de erro com nome técnico do campo — estimado 2h · realizado 1h45
+3. Revisão de telas: botões encavalados e textos cortados — estimado 3h · realizado 30min
+4. Segurança 1ª parte (Compras e Operacional) — estimado 3h · realizado 30min
+5. Segurança 2ª parte (Produção, Frota e Financeiro) — estimado 2h30 · realizado 30min
+6. Atualização de pacotes — estimado 1h30 · realizado 30min
+7. Limpeza de uma pasta antiga sem uso — estimado 1h · não feito
+8. Revisão do que entrou em dezembro — estimado 2h30 · realizado 30min
+9. Backup: prova de que ele volta inteiro — estimado 1h30 · realizado 30min
+10. Desempenho com muitos dados — estimado 2h30 · realizado 30min
+11. Conferências automáticas que falham às vezes — estimado 1h30 · não precisou
+12. Manuais de dezembro conferidos com as telas — estimado 2h · realizado 30min
+13. Preparação da troca do local onde o sistema guarda as informações — estimado 2h · realizado 30min
+14. Acabamento visual das telas mais feias — estimado 3h · realizado 30min
+
+*Total: estimado 28h45 · realizado 7h15*
+_Item 7: a pasta foi criada por outra pessoa da equipe e não foi apagada sem ela. Item 11: nas três conferências completas feitas no período nenhuma falhou sem motivo; as que falhavam já tinham sido corrigidas. Os itens andaram ao mesmo tempo, por isso o tempo de cada um ficou bem abaixo do estimado. No backup foi achado e corrigido um defeito: o download travava quando havia muita gravação ao mesmo tempo._
