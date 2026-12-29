@@ -1,4 +1,4 @@
-# Estimativa 29/12/2026 — revisoes, seguranca, pacotes e acabamentos (25h45)
+# Estimativa 29/12/2026 — revisoes, seguranca, pacotes e acabamentos (28h45)
 
 Pedido do Andre (29/12/2026): planejar a semana; sem fila de pedidos, montar revisao, seguranca, review, pacotes e outras tarefas uteis.
 Fontes: o defeito de tela achado nos prints de 20-26/12 (Contas a Pagar); a proxima tarefa detalhada do plano da 381
@@ -21,9 +21,10 @@ Fontes: o defeito de tela achado nos prints de 20-26/12 (Contas a Pagar); a prox
 | 11 | Conferencias que falham as vezes | 1h30 | 82cd5ee6 (~30min cada) | 1h30 | — | ajuste de teste | — | — | — |
 | 12 | Manuais de dezembro x telas | 2h | — | 2h | — | documentacao | — | — | — |
 | 13 | Levantamento da troca para Postgres | 2h | — | 2h | — | levantamento | — | — | — |
+| 14 | Acabamento visual das telas mais feias | 3h | — | 3h | 383 | fatias de tela em pacote | — | — | — |
 
 Medir no fechamento (assunto dos commits com o prefixo):
-`--grupos "Botoes=^Botoes;Mensagens=^Mensagens;Telas=^Revisao de telas;Seg1=^Seguranca 1;Seg2=^Seguranca 2;Pacotes=^Pacotes 3;Pasta=^Pasta antiga;Revisao=^Revisao dezembro;Backup=^Backup;Desempenho=^Desempenho;Instaveis=^Instaveis;Manuais=^Manuais;Postgres=^Postgres"`
+`--grupos "Botoes=^Botoes;Mensagens=^Mensagens;Telas=^Revisao de telas;Seg1=^Seguranca 1;Seg2=^Seguranca 2;Pacotes=^Pacotes 3;Pasta=^Pasta antiga;Revisao=^Revisao dezembro;Backup=^Backup;Desempenho=^Desempenho;Instaveis=^Instaveis;Manuais=^Manuais;Postgres=^Postgres;Visual=^Visual"`
 
 Fora do plano de proposito: token no navegador (troca grande, mexe no login de todos); falhas da area do Matheus (Propostas, Lista de Precos);
 limpeza do historico do git (com o Matheus). A semana fecha o mes: resumo de dezembro junto com o relatorio.

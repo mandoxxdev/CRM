@@ -53,5 +53,10 @@ Tempo estimado: *2h*
 A peça que guarda as informações hoje deixou de ter manutenção do fabricante. É feito o levantamento do que muda na troca por uma mais robusta: o que é usado, o que precisa ser reescrito e em que ordem, para a troca ser estimada com segurança.
 Tempo estimado: *2h*
 
-*Total estimado: 25h45*
+*14. Acabamento visual das telas mais feias*
+As telas com aparência mais desarrumada (espaços desiguais, tabelas apertadas, cores e botões fora do padrão, campos desalinhados) são ajeitadas para ficarem no mesmo padrão das telas mais novas.
+Tempo estimado: *3h*
+
+*Total estimado: 28h45*
 _O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
+_Revisado: incluído o acabamento visual das telas, a pedido._
