@@ -1,0 +1,57 @@
+*Planejamento — revisões, segurança, pacotes e acabamentos*
+_29/12/2026_
+
+*1. Contas a Pagar: botões encavalados*
+Na conta paga em parte, os botões "Pagar" e "Desfazer baixa" ficam um em cima do outro, e na janela "Pagar conta" o botão "Desfazer" passa da borda. Um clique em Pagar pode abrir a pergunta de desfazer. Os botões passam a ficar separados e dentro da janela.
+Tempo estimado: *45min*
+
+*2. Mensagens de erro com nome técnico do campo*
+Cerca de 18 avisos ainda mostram o nome interno do campo (por exemplo "material_id é obrigatório"). Eles passam a usar o nome que aparece na tela ("Material: campo obrigatório").
+Tempo estimado: *2h*
+
+*3. Revisão de telas: procurar outros botões encavalados e textos cortados*
+Passada nas telas mais usadas do Financeiro, Compras, Almoxarifado e Frota, no computador e no celular, procurando defeitos como o do item 1. O que for pequeno já é corrigido.
+Tempo estimado: *3h*
+
+*4. Segurança — 1ª parte: quem vê e altera cada registro (Compras e Operacional)*
+Conferência, registro por registro, de que cada pessoa só abre, altera e apaga o que o perfil dela permite (pedido, solicitação, cotação, colaborador, hora extra). O que estiver aberto é fechado.
+Tempo estimado: *3h*
+
+*5. Segurança — 2ª parte: quem vê e altera cada registro (Produção, Frota e Financeiro)*
+A mesma conferência nas ordens de serviço, viagens, veículos e contas.
+Tempo estimado: *2h30*
+
+*6. Atualização de pacotes*
+Restam 4 falhas conhecidas em peças de terceiros usadas por baixo (compactação de arquivos) e algumas atualizações pequenas nas telas. Elas são atualizadas e o sistema é testado inteiro de novo, inclusive o PDF e o backup.
+Tempo estimado: *1h30*
+
+*7. Limpeza de uma pasta antiga sem uso*
+Existe no projeto uma versão antiga do sistema que não é mais usada. Ela é conferida e retirada, para não confundir quem mexe e não carregar código parado.
+Tempo estimado: *1h*
+
+*8. Revisão do que entrou em dezembro*
+Releitura cuidadosa do que foi feito no Financeiro (baixa parcial, caixa, relatórios), na Fábrica e no Compras, procurando erro de conta, de permissão ou de caso esquecido. O que for achado é corrigido com conferência automática.
+Tempo estimado: *2h30*
+
+*9. Backup: prova de que ele volta inteiro*
+O backup é gerado, restaurado numa cópia limpa e comparado com o original (quantidade de registros e arquivos). Fica um roteiro simples de como restaurar.
+Tempo estimado: *1h30*
+
+*10. Desempenho com muitos dados*
+As listas mais usadas (contas, materiais, movimentações, pedidos) são testadas com milhares de registros. O que ficar lento é acelerado.
+Tempo estimado: *2h30*
+
+*11. Conferências automáticas que falham às vezes*
+Algumas conferências automáticas falham de vez em quando sem defeito real, o que atrasa cada entrega. Elas são corrigidas para dar sempre o mesmo resultado.
+Tempo estimado: *1h30*
+
+*12. Manuais de dezembro conferidos com as telas*
+Os manuais do Financeiro, da Fábrica e do Compras são conferidos tela por tela com o que o sistema faz hoje, e as diferenças são corrigidas.
+Tempo estimado: *2h*
+
+*13. Preparação da troca do local onde o sistema guarda as informações*
+A peça que guarda as informações hoje deixou de ter manutenção do fabricante. É feito o levantamento do que muda na troca por uma mais robusta: o que é usado, o que precisa ser reescrito e em que ordem, para a troca ser estimada com segurança.
+Tempo estimado: *2h*
+
+*Total estimado: 25h45*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
