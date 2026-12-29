@@ -1,0 +1,13 @@
+*Planejamento — conferência clicando nas telas do Financeiro e da Fábrica*
+_29/12/2026_
+
+*1. Financeiro conferido clicando nas telas*
+Contas a pagar e a receber, a baixa (inteira e em parte), o desfazer, o fluxo de caixa, os bancos, os relatórios e as parcelas da conta que nasce da nota são usados na tela, como quem trabalha com eles, para confirmar que tudo funciona de ponta a ponta. O que aparecer de errado é corrigido.
+Tempo estimado: *1h30*
+
+*2. Fábrica conferida clicando nas telas*
+Hora extra, presença, atividade, ordem de produção e os relatórios em planilha são usados na tela do mesmo jeito.
+Tempo estimado: *1h*
+
+*Total estimado: 2h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
