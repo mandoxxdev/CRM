@@ -56,7 +56,7 @@ async function novoMaterial(db, qtd = 100) {
   await test('lote sem codigo e recusado', async () => {
     const mat = await novoMaterial(db);
     await assert.rejects(() => lotService.criarOuObterLote(db, ADMIN, { material_id: mat, codigo: '  ' }),
-      /codigo/i);
+      (e) => e.message === "Código do lote: campo obrigatório");
   });
 
   await test('status invalido em criarOuObterLote e recusado; status ausente nasce ATIVO', async () => {
