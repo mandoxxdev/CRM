@@ -74,13 +74,19 @@ const SO_ADM = 'Só o administrador do sistema ou do Operacional pode corrigir o
   const he = async (extra = {}) => {
     const colaborador_id = extra.colaborador_id || await pessoa();
     // Etapa 379 (RN-379.05): lancada pelo Comum — quem lanca nao aprova, e o Lider (o usuario padrao) aprova a dos outros.
-    const { id } = await como(extra.por || COMUM, () => ok(ped('post', '/horas-extras', { colaborador_id, data: '2026-12-18', horas_extras: '2', valor_hora_extra: '30.5', motivo: 'ENTREGA', ...extra, por: undefined })));
+    const por = extra.por || COMUM;
+    const { id } = await como(por, () => ok(ped('post', '/horas-extras', { colaborador_id, data: '2026-12-18', horas_extras: '2', valor_hora_extra: '30.5', motivo: 'ENTREGA', ...extra, por: undefined })));
+    // Seguranca 1 (RN-384.02): o valor por hora de quem nao administra e ignorado no registro. Os casos que nao tratam disso precisam do valor:
+    // posto direto no banco, como se quem administra o tivesse corrigido (o [RN-384.02] do registro prova o caminho pela rota).
+    if (![LIDER.id, ADMIN.id].includes(por.id) && !('valor_hora_extra' in extra)) {
+      await dbRun(db, 'UPDATE horas_extras SET valor_hora_extra = 30.5, valor_total = horas_extras * 30.5 WHERE id = ?', [id]);
+    }
     return linha('horas_extras', id);
   };
 
   try {
     await test('[RN-FB.01] registrar: grava o total; horas negativas, zero, texto, mais de 24, data e colaborador que nao existem recusados', async () => {
-      const x = await he();
+      const x = await he({ por: LIDER });
       assert.deepStrictEqual([x.horas_extras, x.valor_total, x.status, x.tipo_hora_extra], [2, 61, 'pendente', 'normal']);
       const p = x.colaborador_id;
       const antes = (await dbAll(db, 'SELECT id FROM horas_extras')).length;
@@ -275,6 +281,26 @@ const SO_ADM = 'Só o administrador do sistema ou do Operacional pode corrigir o
       assert.ok(doComum.length > 0 && doComum.some((y) => y.id === x.id), 'a lista do comum veio vazia (o teste nao provaria nada)');
       assert.ok(doComum.every((y) => !('valor_hora_extra' in y) && !('valor_total' in y)), JSON.stringify(doComum[0]));
       assert.deepStrictEqual(Object.keys(doComum.find((y) => y.id === x.id)).sort(), Object.keys(doLider).filter((k) => !['valor_hora_extra', 'valor_total'].includes(k)).sort());
+    });
+
+    // Seguranca 1 (resto da RN-384.02): o valor por hora e dado de salario — no registro, o de quem nao administra e ignorado (como o CPF e o
+    // salario do colaborador), sem recusa: o registro vale, sem valor e com total zero, e quem administra completa na correcao
+    await test('[RN-384.02] registrar: o valor por hora de quem nao administra e ignorado (sem valor, total zero); o de quem administra vale', async () => {
+      const p = await pessoa();
+      const corpo = { colaborador_id: p, data: '2026-12-18', horas_extras: '2', valor_hora_extra: '999', motivo: 'ENTREGA' };
+      for (const u of [COMUM, OUTRO_LIDER]) {
+        const { id } = await como(u, () => ok(ped('post', '/horas-extras', corpo)));
+        const g = await linha('horas_extras', id);
+        assert.deepStrictEqual([g.horas_extras, g.valor_hora_extra, g.valor_total, g.registrado_por, g.status], [2, null, 0, u.id, 'pendente'], u.nome);
+      }
+      for (const u of [LIDER, ADMIN]) {
+        const { id } = await como(u, () => ok(ped('post', '/horas-extras', corpo)));
+        const g = await linha('horas_extras', id);
+        assert.deepStrictEqual([g.valor_hora_extra, g.valor_total], [999, 1998], u.nome);
+      }
+      // o valor ignorado nao passa pela leitura: negativo de quem nao administra tambem nao recusa (nao ha valor a conferir)
+      const { id } = await como(COMUM, () => ok(ped('post', '/horas-extras', { ...corpo, valor_hora_extra: -1 })));
+      assert.strictEqual((await linha('horas_extras', id)).valor_hora_extra, null);
     });
 
     // Etapa 384 (RN-384.03): quem corrigiu a hora extra nao a aprova (corrigir e aprovar sozinho seria aprovar o proprio numero)

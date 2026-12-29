@@ -26,8 +26,10 @@ const daLista = async (url, id) => (await ok(lider, 'GET', url)).find((x) => x.i
 test('hora extra: registrada por um, corrigida e rejeitada pelo administrador do Operacional, e as duas mudancas nos Logs', async () => {
   const c = await colaborador();
   const { id } = await ok(comum, 'POST', '/operacional/horas-extras', { colaborador_id: String(c), data: '2026-12-18', horas_extras: '2', valor_hora_extra: '10' });
+  // Seguranca 1 (RN-384.02): o valor por hora de quem nao administra e ignorado no registro; quem administra completa na correcao
+  assert.deepStrictEqual(await S.get('SELECT valor_hora_extra, valor_total FROM horas_extras WHERE id = ?', [id]), { valor_hora_extra: null, valor_total: 0 });
   assert.strictEqual((await ped(comum, 'PUT', `/operacional/horas-extras/${id}`, { horas_extras: 3 }))[0], 403);
-  await ok(lider, 'PUT', `/operacional/horas-extras/${id}`, { horas_extras: '3', updated_at: (await daLista('/operacional/horas-extras', id)).updated_at });
+  await ok(lider, 'PUT', `/operacional/horas-extras/${id}`, { horas_extras: '3', valor_hora_extra: '10', updated_at: (await daLista('/operacional/horas-extras', id)).updated_at });
   const corrigida = await daLista('/operacional/horas-extras', id);
   assert.deepStrictEqual([corrigida.horas_extras, corrigida.valor_total], [3, 30]);
   await ok(lider, 'PUT', `/operacional/horas-extras/${id}/rejeitar`, { motivo: 'SEM PEDIDO', updated_at: corrigida.updated_at });

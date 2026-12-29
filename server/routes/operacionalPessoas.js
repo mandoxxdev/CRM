@@ -154,8 +154,12 @@ module.exports = function registrarPessoasDoOperacional(app, db, authenticateTok
     })) };
     await listarHorasExtras(req, resposta);
   }));
+  // Seguranca 1 (resto da RN-384.02): no registro, o valor por hora de quem nao administra e ignorado (sem recusa, como o CPF e o salario do
+  // colaborador): grava sem valor e total zero, e quem administra completa na correcao (o PUT ja e so de quem administra).
   app.post('/api/operacional/horas-extras', authenticateToken, portao, rota(async (req, res) => {
-    res.json({ id: await horasExtras.criar(db, req.body, req.user.id), message: 'Horas extras registradas com sucesso' });
+    const corpo = { ...(req.body || {}) };
+    if (!administraColaboradores(req.user)) delete corpo.valor_hora_extra;
+    res.json({ id: await horasExtras.criar(db, corpo, req.user.id), message: 'Horas extras registradas com sucesso' });
   }));
   app.put('/api/operacional/horas-extras/:id', authenticateToken, portao, soQuemAdministra, rota(async (req, res) => {
     const r = await horasExtras.corrigir(db, idDe(req), req.body, req.user.id);
