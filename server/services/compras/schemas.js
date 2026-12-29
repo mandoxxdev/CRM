@@ -141,10 +141,12 @@ const dataIsoOpcional = (msg) => z.preprocess(
  * ⚠️ Continua SEM coercao de string numerica (`'6.5'` e recusado), pela mesma razao do cabecalho
  * deste arquivo: o formulario coage com `Number()` antes do POST.
  */
-const IPI_PERCENTUAL_INVALIDO = 'ipi_percentual deve estar entre 0 e 100';
-const PESO_UNITARIO_NEGATIVO = 'peso_unitario não pode ser negativo';
-const NCM_INVALIDO = 'ncm deve ter no máximo 10 caracteres';
-const ENCARGO_NEGATIVO = (campo) => `${campo} não pode ser negativo`;
+// Etapa 382 (B1919): o validate() ja poe o rotulo do campo na frente ("Percentual de IPI (item 1):", "Desconto:"); as frases nao
+// repetem o nome da coluna (eram 'ipi_percentual deve estar entre 0 e 100', 'total_desconto não pode ser negativo' e parecidas).
+const IPI_PERCENTUAL_INVALIDO = 'deve estar entre 0 e 100';
+const PESO_UNITARIO_NEGATIVO = 'não pode ser negativo';
+const NCM_INVALIDO = 'deve ter no máximo 10 caracteres';
+const ENCARGO_NEGATIVO = () => 'não pode ser negativo';
 
 const vazioParaNull = (v) => (v === '' || v === undefined ? null : v);
 const vazioParaUndefined = (v) => (v === '' || v === null ? undefined : v);

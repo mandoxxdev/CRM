@@ -31,8 +31,8 @@ function test(name, fn) {
 const ADMIN = { id: 66, nome: 'Admin Etapa66', role: 'admin', is_superadmin: 1, email: 'e66@test.com' };
 const ALMOXARIFE = { id: 668, nome: 'Almoxarife E66', perfil_almoxarifado: 'ALMOXARIFE' };
 
-const FORMATO = 'motivo_id deve ser um número inteiro positivo';
-const OS_DOIS = 'Informe o motivo do cadastro (motivo_id) ou o motivo digitado (motivo), não os dois';
+const FORMATO = 'Motivo: valor inválido (escolha um da lista)';
+const OS_DOIS = 'Informe o motivo da lista ou o motivo digitado, não os dois';
 const NAO_ENCONTRADO = 'Motivo de movimentação não encontrado';
 const desativado = (nome) => `O motivo "${nome}" está desativado`;
 const naoServe = (nome, tipo) => `O motivo "${nome}" não serve para movimentação do tipo ${tipo}`;

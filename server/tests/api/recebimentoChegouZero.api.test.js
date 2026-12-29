@@ -167,7 +167,7 @@ const itemDe = (db, recId, matId) => dbGet(db, `SELECT * FROM recebimentos_mater
   // esperada (sonda `sonda70f-vazio.js`). Conserto na ORIGEM (as tres portas normalizam com
   // `normalizarRecebida`) e na leitura (o `''` legado vale "nao informado", a mesma regua da tela).
   // ---------------------------------------------------------------------------------------------
-  const LITERAL_RECEBIDA = 'quantidade_recebida deve ser um número';
+  const LITERAL_RECEBIDA = 'Quantidade recebida: valor inválido (deve ser um número)';
   const tipoRecebida = async (itemId) => (await dbGet(db, `SELECT quantidade_recebida q, typeof(quantidade_recebida) t
     FROM recebimentos_material_itens_almoxarifado WHERE id = ?`, [itemId]));
   const processarPelaRota = (r) => request(app).post(`/api/almoxarifado/recebimentos/${r}/processar`).send({});

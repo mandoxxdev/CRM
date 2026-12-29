@@ -203,8 +203,10 @@ async function desativarMotivo(db, id, autor = {}) {
 // ── Uso na movimentacao (Etapa 66, T2) ─────────────────────────────────────────────────────────
 
 const MSG_USO = Object.freeze({
-  FORMATO: 'motivo_id deve ser um número inteiro positivo',
-  OS_DOIS: 'Informe o motivo do cadastro (motivo_id) ou o motivo digitado (motivo), não os dois',
+  // Etapa 382 (B1919): o campo como a tela o chama, nao o nome da coluna (era 'motivo_id deve ser um número inteiro positivo'
+  // e 'Informe o motivo do cadastro (motivo_id) ou o motivo digitado (motivo), não os dois').
+  FORMATO: 'Motivo: valor inválido (escolha um da lista)',
+  OS_DOIS: 'Informe o motivo da lista ou o motivo digitado, não os dois',
   NAO_ENCONTRADO: MSG.NAO_ENCONTRADO,
   desativado: (nome) => `O motivo "${nome}" está desativado`,
   naoServe: (nome, tipo) => `O motivo "${nome}" não serve para movimentação do tipo ${tipo}`,

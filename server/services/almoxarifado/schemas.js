@@ -243,7 +243,8 @@ function refineUnidadesFator(d, ctx) {
       ctx.addIssue({
         code: 'custom',
         path: ['fator_conversao_compra'],
-        message: 'fator_conversao_compra é obrigatório e deve ser maior que zero quando unidade_compra é informada',
+        // Etapa 382 (B1919): o validate() ja poe "Fator de conversão de compra:" na frente; a frase nao repete o campo nem cita coluna.
+        message: 'é obrigatório e deve ser maior que zero quando a unidade de compra é informada',
       });
     }
   }
@@ -252,7 +253,7 @@ function refineUnidadesFator(d, ctx) {
       ctx.addIssue({
         code: 'custom',
         path: ['fator_conversao_consumo'],
-        message: 'fator_conversao_consumo é obrigatório e deve ser maior que zero quando unidade_consumo é informada',
+        message: 'é obrigatório e deve ser maior que zero quando a unidade de consumo é informada',
       });
     }
   }
@@ -383,7 +384,7 @@ const MaterialUpdateSchema = MaterialShape.partial().extend({
 // /api/requisicoes-material) via requisitionCreateService.createRequisicao — fecha o bug
 // conhecido de quantidade <= 0 (nenhuma das duas rotas validava isso antes desta etapa).
 const ItemRequisicaoSchema = z.object({
-  material_id: numFromForm(z.number().int().positive('material_id é obrigatório')),
+  material_id: numFromForm(z.number().int().positive('campo obrigatório')), // Etapa 382 (B1919): era 'material_id é obrigatório'
   // numFromForm — lição E2-T4: RequisicaoForm.js manda quantidade como string do form.
   quantidade: numFromForm(z.number().gt(0, 'quantidade deve ser maior que zero')),
   observacoes: z.string().nullable().optional(),
@@ -776,8 +777,9 @@ const DevolucaoEmprestimoSchema = z.object({ observacoes: z.string().nullable().
  * sai embrulhado em "Dados invalidos - ..." (validation.js:16-27) — ver o cabecalho do brief).
  */
 const CalibracaoSchema = z.object({
-  data_calibracao: z.string().min(1, 'data_calibracao é obrigatória'),
-  data_validade: z.string().min(1, 'data_validade é obrigatória'),
+  // Etapa 382 (B1919): o rotulo ("Data da calibração:", "Data de validade:") vem do formatZodError; eram 'data_calibracao é obrigatória'.
+  data_calibracao: z.string().min(1, 'campo obrigatório'),
+  data_validade: z.string().min(1, 'campo obrigatório'),
   observacoes: z.string().nullable().optional(),
 });
 

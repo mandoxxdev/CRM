@@ -124,11 +124,11 @@ describe('RequisicaoMaterialCesta — Data de necessidade (Etapa 67, T4b)', () =
 
   test('400 do servidor: o toast mostra o error literal', async () => {
     api.post.mockImplementation((url) => (url === '/requisicoes-material'
-      ? Promise.reject({ response: { status: 400, data: { error: 'data_necessidade deve estar no formato AAAA-MM-DD' } } })
+      ? Promise.reject({ response: { status: 400, data: { error: 'Data de necessidade: formato inválido (use AAAA-MM-DD)' } } })
       : Promise.resolve({ data: [] })));
     await renderizarComItem();
     await digitarData('2026-11-03');
     await clicar(botao('Enviar solicitação'));
-    expect(toast.error).toHaveBeenCalledWith('data_necessidade deve estar no formato AAAA-MM-DD');
+    expect(toast.error).toHaveBeenCalledWith('Data de necessidade: formato inválido (use AAAA-MM-DD)');
   });
 });

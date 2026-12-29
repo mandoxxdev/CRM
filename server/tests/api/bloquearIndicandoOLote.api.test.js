@@ -161,7 +161,7 @@ process.on('exit', (code) => {
     const { m, L1 } = await cenario({ l1: 4, l2: 0 });
     const outro = await cenario();
     for (const v of ['x', 0, 1.5, -2]) {
-      await recusaSemGravar(m, bloquear(m, 1, v), 'lote_id deve ser um número inteiro positivo');
+      await recusaSemGravar(m, bloquear(m, 1, v), 'Lote: valor inválido (escolha um da lista)');
     }
     await recusaSemGravar(m, bloquear(m, 1, 99999999), 'Lote nao encontrado');
     await recusaSemGravar(m, bloquear(m, 1, outro.L1), 'O lote informado pertence a outro material');
@@ -304,7 +304,7 @@ process.on('exit', (code) => {
     assert.deepStrictEqual(await paraBloquear(comSerie), { material_id: comSerie.id, lotes: [] });
     await recusaSemGravar(comSerie, bloquear(comSerie, 1, S1), MSG);
     // a ordem: o formato do lote_id vem antes
-    await recusaSemGravar(comSerie, bloquear(comSerie, 1, 'x'), 'lote_id deve ser um número inteiro positivo');
+    await recusaSemGravar(comSerie, bloquear(comSerie, 1, 'x'), 'Lote: valor inválido (escolha um da lista)');
   });
 
   // Fase 2 achado 2 da 249 (era DECLARADO, aviso C546): a Saida avulsa com lote nao conferia o bloqueado do lote. Desde a Etapa 264 (RN-264.01)

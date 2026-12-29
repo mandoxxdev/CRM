@@ -166,6 +166,8 @@ async function itemRetido(db, qtd) {
     const res = await request(app).post(`/api/almoxarifado/recebimentos/itens/${itemId}/inspecionar`)
       .send({ quantidade_aprovada: 'dez', quantidade_reprovada: 0 });
     assert.strictEqual(res.status, 400, JSON.stringify(res.body));
+    // Etapa 382 (B1919): a frase sem o nome das colunas (era 'quantidade_aprovada e quantidade_reprovada têm de ser ...')
+    assert.strictEqual(res.body.error, 'As quantidades aprovada e reprovada têm de ser números, sem valor negativo');
     const m = await material(db, mat);
     assert.strictEqual(m.quantidade_em_inspecao, 10, 'liberou a quarentena com quantidade NaN');
     const item = await dbGet(db,

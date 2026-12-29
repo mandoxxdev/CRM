@@ -53,6 +53,7 @@ const CAMPOS = Object.freeze({
   ponto_reposicao: 'Ponto de reposição',
   valor_frete: 'Valor do frete',
   total_icms_st: 'Total de ICMS-ST',
+  total_desconto: 'Desconto', // Etapa 382 (B1919): como o pedido de compra chama; pela regra geral saia "Total desconto"
   tolerancia_percentual: 'Percentual de tolerância',
 });
 

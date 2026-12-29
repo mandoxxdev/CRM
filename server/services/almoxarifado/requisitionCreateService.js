@@ -88,7 +88,8 @@ async function dispararNotificacoesCriacao(db, requisicaoId, solicitanteEmail = 
   return avaliacaoValor;
 }
 
-const FORMATO_DATA_NECESSIDADE = 'data_necessidade deve estar no formato AAAA-MM-DD';
+// Etapa 382 (B1919): era 'data_necessidade deve estar no formato AAAA-MM-DD' (o nome da coluna).
+const FORMATO_DATA_NECESSIDADE = 'Data de necessidade: formato inválido (use AAAA-MM-DD)';
 
 /**
  * Etapa 67: `data_necessidade` e o PRAZO do indicador "% no prazo". Vazio, null ou ausente = sem

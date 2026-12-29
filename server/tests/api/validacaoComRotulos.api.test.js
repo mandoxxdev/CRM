@@ -121,6 +121,33 @@ const erroDe = (schema, corpo) => formatZodError(schema.safeParse(corpo).error);
       (e) => { assert.strictEqual(e.message, 'Situação do lote inválida. Use Ativo, Bloqueado ou Reprovado.'); return true; });
   });
 
+  // ── Etapa 382 (B1919) — as recusas que citavam o nome de uma coluna ─────────────────────────────────────────────────────
+  await test('[RN-382.01] requisição: material do item 1 vazio -> "Material (item 1): campo obrigatório" (era "material_id é obrigatório")', () => {
+    const { ItemRequisicaoSchema } = require('../../services/almoxarifado/schemas');
+    assert.strictEqual(erroDe(z.object({ itens: z.array(ItemRequisicaoSchema) }), { itens: [{ material_id: 0, quantidade: 1 }] }),
+      'Material (item 1): campo obrigatório');
+  });
+  await test('[RN-382.01] calibração com as datas em branco -> "Data da calibração" e "Data de validade": campo obrigatório', () => {
+    const { CalibracaoSchema } = require('../../services/almoxarifado/schemas');
+    assert.strictEqual(erroDe(CalibracaoSchema, { data_calibracao: '', data_validade: '' }),
+      'Data da calibração: campo obrigatório; Data de validade: campo obrigatório');
+  });
+  await test('[RN-382.01] pedido de compra: desconto, frete, peso, NCM e IPI sem o nome da coluna na frase', () => {
+    const { PedidoCompraCreateSchema } = require('../../services/compras/schemas');
+    const item = { material_id: 1, quantidade: 1, valor_unitario: 1 };
+    assert.strictEqual(erroDe(PedidoCompraCreateSchema, { fornecedor_id: 1, itens: [item], total_desconto: -1, valor_frete: -2 }),
+      'Valor do frete: não pode ser negativo; Desconto: não pode ser negativo');
+    assert.strictEqual(erroDe(PedidoCompraCreateSchema, { fornecedor_id: 1, itens: [{ ...item, peso_unitario: -1, ncm: '12345678901', ipi_percentual: 101 }] }),
+      'Percentual de IPI (item 1): deve estar entre 0 e 100; NCM (item 1): deve ter no máximo 10 caracteres; Peso unitário (item 1): não pode ser negativo');
+  });
+  await test('[RN-382.01] lote criado pela entrada sem material ou sem código: o campo como a tela', async () => {
+    const lotService = require('../../services/almoxarifado/lotService');
+    await assert.rejects(() => lotService.criarOuObterLote(db, ADMIN, { codigo: 'L1' }),
+      (e) => { assert.strictEqual(e.message, 'Material: campo obrigatório para criar o lote'); return true; });
+    await assert.rejects(() => lotService.criarOuObterLote(db, ADMIN, { material_id: 1, codigo: '  ' }),
+      (e) => { assert.strictEqual(e.message, 'Código do lote: campo obrigatório'); return true; });
+  });
+
   terminou = true;
   console.log(`\n${passed} passaram, ${failed} falharam\n`);
   process.exit(failed ? 1 : 0);

@@ -131,9 +131,9 @@ const URL_MOT = '/api/almoxarifado/motivos-movimentacao';
 
   await test('RN-346.04 recusas com as literais da Etapa 66 e nada desbloqueado', async () => {
     const casos = [
-      [{ quantidade: 1, motivo_id: 'abc' }, 'motivo_id deve ser um número inteiro positivo'],
-      [{ quantidade: 1, motivo_id: -3 }, 'motivo_id deve ser um número inteiro positivo'],
-      [{ quantidade: 1, motivo_id: motDesb.id, motivo: 'texto junto' }, 'Informe o motivo do cadastro (motivo_id) ou o motivo digitado (motivo), não os dois'],
+      [{ quantidade: 1, motivo_id: 'abc' }, 'Motivo: valor inválido (escolha um da lista)'],
+      [{ quantidade: 1, motivo_id: -3 }, 'Motivo: valor inválido (escolha um da lista)'],
+      [{ quantidade: 1, motivo_id: motDesb.id, motivo: 'texto junto' }, 'Informe o motivo da lista ou o motivo digitado, não os dois'],
       [{ quantidade: 1, motivo_id: 999999 }, 'Motivo de movimentação não encontrado'],
       [{ quantidade: 1, motivo_id: motInativo.id }, `O motivo "${motInativo.nome}" está desativado`],
       [{ quantidade: 1, motivo_id: motBloq.id }, `O motivo "${motBloq.nome}" não serve para movimentação do tipo DESBLOQUEIO`],

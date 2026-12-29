@@ -114,7 +114,8 @@ async function ultimaAuditoria(db, entidadeId) {
       unidade_compra: 'CX', fator_conversao_compra: 0,
     });
     assert.strictEqual(res.status, 400, JSON.stringify(res.body));
-    assert.ok(/fator/i.test(res.body.error), `mensagem deveria citar "fator": ${res.body.error}`);
+    // Etapa 382 (B1919): a frase inteira, com o campo como a tela (antes so conferia que citava "fator")
+    assert.strictEqual(res.body.error, 'Dados inválidos — Fator de conversão de compra: é obrigatório e deve ser maior que zero quando a unidade de compra é informada');
   });
 
   await test('POST unidade_consumo sem fator_conversao_consumo → 400 citando fator', async () => {
@@ -123,7 +124,8 @@ async function ultimaAuditoria(db, entidadeId) {
       unidade_consumo: 'UN',
     });
     assert.strictEqual(res.status, 400, JSON.stringify(res.body));
-    assert.ok(/fator_conversao_consumo/i.test(res.body.error), `mensagem deveria citar o campo: ${res.body.error}`);
+    // Etapa 382 (B1919): o campo como a tela o chama, nao o nome da coluna (o teste conferia que a frase citava a coluna)
+    assert.strictEqual(res.body.error, 'Dados inválidos — Fator de conversão de consumo: é obrigatório e deve ser maior que zero quando a unidade de consumo é informada');
   });
 
   await test('POST classe_abc inválida (X) → 400', async () => {

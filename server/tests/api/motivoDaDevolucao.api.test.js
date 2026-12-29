@@ -161,8 +161,8 @@ const URL_DEV = '/api/almoxarifado/devolucoes';
   await test('RN-347.05 recusas com as literais da Etapa 66 e nada gravado', async () => {
     const m = await novoMaterial();
     const casos = [
-      [{ motivo_id: 'abc' }, 'motivo_id deve ser um número inteiro positivo'],
-      [{ motivo_id: -3 }, 'motivo_id deve ser um número inteiro positivo'],
+      [{ motivo_id: 'abc' }, 'Motivo: valor inválido (escolha um da lista)'],
+      [{ motivo_id: -3 }, 'Motivo: valor inválido (escolha um da lista)'],
       [{ motivo_id: 999999 }, 'Motivo de movimentação não encontrado'],
       [{ motivo_id: motInativo.id }, `O motivo "${motInativo.nome}" está desativado`],
       [{ motivo_id: motBloq.id }, `O motivo "${motBloq.nome}" não serve para movimentação do tipo DEVOLUCAO`],

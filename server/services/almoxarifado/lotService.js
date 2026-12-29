@@ -183,8 +183,9 @@ async function getLotePorCodigo(db, materialId, codigo) {
 async function criarOuObterLote(db, user, dados) {
   const materialId = dados?.material_id;
   const codigo = dados?.codigo == null ? '' : String(dados.codigo).trim();
-  if (!materialId) throw erro('material_id obrigatorio para criar lote');
-  if (!codigo) throw erro('codigo do lote obrigatorio');
+  // Etapa 382 (B1919): eram 'material_id obrigatorio para criar lote' e 'codigo do lote obrigatorio'.
+  if (!materialId) throw erro('Material: campo obrigatório para criar o lote');
+  if (!codigo) throw erro('Código do lote: campo obrigatório');
 
   const existente = await getLotePorCodigo(db, materialId, codigo);
   if (existente) return existente;

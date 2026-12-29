@@ -24,7 +24,7 @@ function test(name, fn) {
 }
 const ADMIN = { id: 1, nome: 'Admin Teste', role: 'admin', is_superadmin: 1, email: 'admin@test.com' };
 const API = '/api/almoxarifado';
-const MSG_INVALIDO = 'antes_de inválido — informe o id da última entrega da lista';
+const MSG_INVALIDO = 'Não foi possível carregar mais entregas — recarregue a lista e tente de novo';
 const MSG_NAO_ACHOU = (id) => `Entrega ${id} não encontrada neste material`;
 
 let seq = 0;

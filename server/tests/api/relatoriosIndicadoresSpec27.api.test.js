@@ -6,7 +6,7 @@
  *   M-1 — todosItensCompletos comparava sem epsilon: dez entregas de 0,1 somam 0,9999999999999999
  *         e a requisicao nunca virava ENTREGUE (nem ganhava data_entrega).
  * E a validacao de formato de data_necessidade na criacao (Fase 2, critico 1): 400
- * "data_necessidade deve estar no formato AAAA-MM-DD"; vazio/null = sem prazo.
+ * "Data de necessidade: formato inválido (use AAAA-MM-DD)" (Etapa 382; antes citava a coluna); vazio/null = sem prazo.
  *
  * Plano: docs/superpowers/plans/2026-10-01-almoxarifado-etapa67-indicadores-spec27.md (a secao
  * "Fase 2 — revisao do plano" prevalece).
@@ -36,7 +36,7 @@ function test(name, fn) {
 
 const ADMIN = { id: 67, nome: 'Admin Etapa67', role: 'admin', is_superadmin: 1, email: 'e67@test.com' };
 const APROVADOR = { id: 671, nome: 'Aprovador E67', role: 'admin', is_superadmin: 1, email: 'e67b@test.com' };
-const FORMATO = 'data_necessidade deve estar no formato AAAA-MM-DD';
+const FORMATO = 'Data de necessidade: formato inválido (use AAAA-MM-DD)';
 const JANELA = 30;
 
 let seq = 0;

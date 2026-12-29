@@ -617,7 +617,8 @@ async function listarDevolucoes(db, filters = {}) {
  * (`tests/api/devolucaoVinculo.api.test.js`) e um deles le o numero DAQUI para bater contra a
  * validacao na mesma execucao.
  */
-const MSG_ANTES_DE_INVALIDO = 'antes_de inválido — informe o id da última entrega da lista';
+// Etapa 382 (B1919): era 'antes_de inválido — informe o id da última entrega da lista' (o nome do parametro e o id interno).
+const MSG_ANTES_DE_INVALIDO = 'Não foi possível carregar mais entregas — recarregue a lista e tente de novo';
 const msgEntregaNaoEncontrada = (id) => `Entrega ${id} não encontrada neste material`;
 // Etapa 253 (C477, RN-253.02/05): as recusas da busca.
 const MSG_BUSCA_LONGA = 'Busca muito longa — use até 60 caracteres';

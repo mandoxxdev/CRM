@@ -117,9 +117,9 @@ const URL_MOT = '/api/almoxarifado/motivos-movimentacao';
   await test('RN-344.04 recusas com as literais da Etapa 66 e nada estornado', async () => {
     const id = await entrada(2);
     const casos = [
-      [{ motivo_id: 'abc' }, 'motivo_id deve ser um número inteiro positivo'],
-      [{ motivo_id: 0 }, 'motivo_id deve ser um número inteiro positivo'],
-      [{ motivo_id: motEstorno.id, motivo: 'texto junto' }, 'Informe o motivo do cadastro (motivo_id) ou o motivo digitado (motivo), não os dois'],
+      [{ motivo_id: 'abc' }, 'Motivo: valor inválido (escolha um da lista)'],
+      [{ motivo_id: 0 }, 'Motivo: valor inválido (escolha um da lista)'],
+      [{ motivo_id: motEstorno.id, motivo: 'texto junto' }, 'Informe o motivo da lista ou o motivo digitado, não os dois'],
       [{ motivo_id: 999999 }, 'Motivo de movimentação não encontrado'],
       [{ motivo_id: motInativo.id }, `O motivo "${motInativo.nome}" está desativado`],
       [{ motivo_id: motPerda.id }, `O motivo "${motPerda.nome}" não serve para movimentação do tipo ESTORNO`],

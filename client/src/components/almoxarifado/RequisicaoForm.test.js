@@ -2,7 +2,7 @@
  * Etapa 67, T4b (Fase 2, critico 1): nenhuma tela gravava `data_necessidade`, entao o "% no
  * prazo" nasceria "—" para sempre. O formulario ganha o campo opcional "Data de necessidade"
  * (<input type="date">, valor AAAA-MM-DD). Contrato do servidor (fd159b6): vazio/ausente = sem
- * prazo; formato invalido -> 400 "data_necessidade deve estar no formato AAAA-MM-DD", que a tela
+ * prazo; formato invalido -> 400 "Data de necessidade: formato inválido (use AAAA-MM-DD)" (Etapa 382; antes citava a coluna), que a tela
  * mostra literal no toast.
  *
  * Executar: cd client && CI=true npx react-scripts test --watchAll=false --testPathPattern=RequisicaoForm
@@ -133,11 +133,11 @@ describe('RequisicaoForm — Data de necessidade (Etapa 67, T4b)', () => {
 
   test('400 do servidor: o toast mostra o error literal', async () => {
     api.post.mockRejectedValueOnce({
-      response: { status: 400, data: { error: 'data_necessidade deve estar no formato AAAA-MM-DD' } },
+      response: { status: 400, data: { error: 'Data de necessidade: formato inválido (use AAAA-MM-DD)' } },
     });
     await renderizar();
     await digitarData('2026-10-15');
     await enviar();
-    expect(toast.error).toHaveBeenCalledWith('data_necessidade deve estar no formato AAAA-MM-DD');
+    expect(toast.error).toHaveBeenCalledWith('Data de necessidade: formato inválido (use AAAA-MM-DD)');
   });
 });

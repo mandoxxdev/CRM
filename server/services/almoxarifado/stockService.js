@@ -2233,7 +2233,7 @@ async function registrarMovimentacaoSemTrava(db, user, params, opcoes = {}) {
     const reprovadaQtd = Number(quantidade_reprovada || 0);
     if (reprovadaQtd < 0 || reprovadaQtd > quantidade) {
       throw Object.assign(
-        new Error('quantidade_reprovada não pode ser negativa nem maior que a quantidade decidida'),
+        new Error('A quantidade reprovada não pode ser negativa nem maior que a quantidade decidida') /* Etapa 382 (B1919): citava a coluna */,
         { status: 400 });
     }
     const claim = await dbGet(db, `UPDATE materiais_almoxarifado

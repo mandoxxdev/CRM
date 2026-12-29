@@ -106,8 +106,8 @@ const uniq = (p) => `${p}-${Date.now() % 1000000}-${++seq}`;
   await test('RN-348.03 recusas (400): as literais da Etapa 66 e a decisao que nao libera; nada decidido nem liberado', async () => {
     const f = await novaNc({ reprovada: 3 });
     const casos = [
-      [{ decisao: 'ACEITAR', justificativa: 'x', motivo_id: 'abc' }, 'motivo_id deve ser um número inteiro positivo'],
-      [{ decisao: 'ACEITAR', justificativa: 'x', motivo_id: -1 }, 'motivo_id deve ser um número inteiro positivo'],
+      [{ decisao: 'ACEITAR', justificativa: 'x', motivo_id: 'abc' }, 'Motivo: valor inválido (escolha um da lista)'],
+      [{ decisao: 'ACEITAR', justificativa: 'x', motivo_id: -1 }, 'Motivo: valor inválido (escolha um da lista)'],
       [{ decisao: 'ACEITAR', justificativa: 'x', motivo_id: 999999 }, 'Motivo de movimentação não encontrado'],
       [{ decisao: 'ACEITAR', justificativa: 'x', motivo_id: motInativo.id }, `O motivo "${motInativo.nome}" está desativado`],
       [{ decisao: 'ACEITAR', justificativa: 'x', motivo_id: motBloq.id }, `O motivo "${motBloq.nome}" não serve para movimentação do tipo DESBLOQUEIO`],

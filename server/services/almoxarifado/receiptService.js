@@ -1571,7 +1571,8 @@ function recebidaVazia(valor) {
  * Descartado: deixar o UPDATE gravar `''` e so consertar a leitura — a coluna seguiria aceitando
  * texto e cada leitor novo (SQL com `COALESCE`, relatorios) teria de lembrar do caso.
  */
-const LITERAL_RECEBIDA_INVALIDA = 'quantidade_recebida deve ser um número';
+// Etapa 382 (B1919): era 'quantidade_recebida deve ser um número' (o nome da coluna).
+const LITERAL_RECEBIDA_INVALIDA = 'Quantidade recebida: valor inválido (deve ser um número)';
 function normalizarRecebida(valor) {
   if (recebidaVazia(valor)) return null;
   const n = typeof valor === 'string' ? Number(valor.trim()) : valor;

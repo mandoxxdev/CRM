@@ -309,7 +309,7 @@ process.on('exit', (code) => {
   // M3: o numero e MAX(0, noLote + q) = o que o lote tinha bloqueado antes do estorno (contrato do plano). O T0 esperava 2 no
   // cenario da RN-209.06 c, mas ali L1 ja tinha sido todo liberado (0) — o teste estava errado contra o contrato (corrigido na T4).
   const M3 = (codigo, n) => `Não é possível estornar: o bloqueio do lote ${codigo} já foi desfeito (bloqueado no lote: ${n} UN)`;
-  const B1422 = 'lote_id deve ser um número inteiro positivo';
+  const B1422 = 'Lote: valor inválido (escolha um da lista)';
   const estornar = (id) => post(`${API}/movimentacoes/${id}/cancelar`, { motivo: 'estorno 209' });
   const bloqueadoPorLote = (dbx, id) => helper().bloqueadoPorLote(dbx, id);
 

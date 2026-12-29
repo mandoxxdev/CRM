@@ -226,7 +226,7 @@ async function decidirInspecao(db, user, itemId, data = {}) {
   // quantidade_aprovada NULL. Negativo tambem entra aqui: `-10 + 110 === 100` fecharia a conta.
   if (!Number.isFinite(aprovada) || !Number.isFinite(reprovada) || aprovada < 0 || reprovada < 0) {
     throw Object.assign(
-      new Error('quantidade_aprovada e quantidade_reprovada têm de ser números não negativos'),
+      new Error('As quantidades aprovada e reprovada têm de ser números, sem valor negativo') /* Etapa 382 (B1919): citava as colunas */,
       { status: 400 });
   }
 
@@ -533,7 +533,7 @@ function loteIdDoCorpo(data) {
   if (data.lote_id === undefined || data.lote_id === null || data.lote_id === '') return undefined;
   const loteId = Number(data.lote_id);
   if (!Number.isInteger(loteId) || loteId <= 0) {
-    throw Object.assign(new Error('lote_id deve ser um número inteiro positivo'), { status: 400 });
+    throw Object.assign(new Error('Lote: valor inválido (escolha um da lista)') /* Etapa 382 (B1919): era 'lote_id deve ser um número inteiro positivo' */, { status: 400 });
   }
   return loteId;
 }

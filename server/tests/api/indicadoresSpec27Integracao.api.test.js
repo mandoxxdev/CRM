@@ -44,7 +44,7 @@ function test(name, fn) {
 
 const ADMIN = { id: 675, nome: 'Admin E67T5', role: 'admin', is_superadmin: 1, email: 'e67t5@test.com' };
 const APROVADOR = { id: 6751, nome: 'Aprovador E67T5', role: 'admin', is_superadmin: 1, email: 'e67t5b@test.com' };
-const FORMATO = 'data_necessidade deve estar no formato AAAA-MM-DD';
+const FORMATO = 'Data de necessidade: formato inválido (use AAAA-MM-DD)';
 const JANELA = 30;
 const SUF = `${Date.now() % 100000}`;
 

@@ -116,8 +116,8 @@ const uniq = (p) => `${p}-${Date.now() % 1000000}-${++seq}`;
   await test('RN-352.03 recusas (400): as literais da Etapa 66 e o motivo sem aplicar; nada ajustado, conferencia ABERTO', async () => {
     const { conf, mats } = await novoCenario([10]);
     const casos = [
-      [{ aplicar_ajustes: true, justificativa_ajuste: 'conferido', motivo_id: 'abc' }, 'motivo_id deve ser um número inteiro positivo'],
-      [{ aplicar_ajustes: true, justificativa_ajuste: 'conferido', motivo_id: 0 }, 'motivo_id deve ser um número inteiro positivo'],
+      [{ aplicar_ajustes: true, justificativa_ajuste: 'conferido', motivo_id: 'abc' }, 'Motivo: valor inválido (escolha um da lista)'],
+      [{ aplicar_ajustes: true, justificativa_ajuste: 'conferido', motivo_id: 0 }, 'Motivo: valor inválido (escolha um da lista)'],
       [{ aplicar_ajustes: true, justificativa_ajuste: 'conferido', motivo_id: 999999 }, 'Motivo de movimentação não encontrado'],
       [{ aplicar_ajustes: true, justificativa_ajuste: 'conferido', motivo_id: motInativo.id }, `O motivo "${motInativo.nome}" está desativado`],
       [{ aplicar_ajustes: true, justificativa_ajuste: 'conferido', motivo_id: motAjuste.id },
