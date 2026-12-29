@@ -2251,8 +2251,8 @@ Quem integra pela API e manda o motivo do cadastro recebe estas recusas (nenhuma
 
 | Situação | Mensagem |
 |---|---|
-| Identificador do motivo que não é um número inteiro positivo | *"motivo_id deve ser um número inteiro positivo"* |
-| Motivo do cadastro **e** motivo digitado juntos | *"Informe o motivo do cadastro (motivo_id) ou o motivo digitado (motivo), não os dois"* |
+| Identificador do motivo que não é um número inteiro positivo | *"Motivo: valor inválido (escolha um da lista)"* |
+| Motivo do cadastro **e** motivo digitado juntos | *"Informe o motivo da lista ou o motivo digitado, não os dois"* |
 | Complemento que não é texto | *"justificativa deve ser texto"* |
 | Motivo inexistente | *"Motivo de movimentação não encontrado"* |
 | Motivo desativado | *"O motivo "⟨nome⟩" está desativado"* |
@@ -2632,7 +2632,7 @@ Os status e as passagens permitidas entre eles são fixos; qualquer tentativa fo
   e da cesta **Solicitação de material**. É o **prazo** da requisição: é por ela que a requisição entra no indicador
   **"Requisições no prazo"** (21d). Em branco, a requisição fica sem prazo. Pela API, ela tem de vir no formato
   *AAAA-MM-DD* e ser um dia que existe; fora disso — *15/09/2026*, *2026-02-30* — a criação é recusada, sem gravar nada:
-  *"data_necessidade deve estar no formato AAAA-MM-DD"*.
+  *"Data de necessidade: formato inválido (use AAAA-MM-DD)"*.
 - **OS \*** — obrigatória para enviar (o rascunho pode ficar sem), nas duas telas de nova requisição: a **Nova Requisição de Material** e a
   cesta **Solicitação de material** (o **Solicitar Material** dos módulos de escritório). A OS é **escolhida da lista** das OS cadastradas
   (número e status), que começa em *"Escolha a OS"*; não há campo para digitar o número. Sem OS escolhida, nada é enviado e aparece *"Escolha a OS
@@ -5005,7 +5005,7 @@ a quantidade recebida — ao criar o recebimento, ao salvar a conferência e ao 
 espaços é "não informado"; um número (inclusive escrito como texto, *" 4 "*) é gravado como número; qualquer outra coisa
 é recusada antes de gravar nada:
 
-> *"quantidade_recebida deve ser um número"*
+> *"Quantidade recebida: valor inválido (deve ser um número)"*
 
 **O campo só existe nessas duas situações.** Depois que o documento sai do almoxarifado, a quantidade já é base de custo médio e de conta a pagar, e corrigi-la pelo painel seria mexer no passado sem deixar rastro.
 
@@ -6551,7 +6551,7 @@ Outras recusas:
 | Situação | Mensagem |
 |---|---|
 | Item que não tem retenção nenhuma | *"Item não possui quantidade em inspeção retida"* |
-| Valores não numéricos ou negativos | *"quantidade_aprovada e quantidade_reprovada têm de ser números não negativos"* |
+| Valores não numéricos ou negativos | *"As quantidades aprovada e reprovada têm de ser números, sem valor negativo"* |
 | Alguém decidiu o mesmo item ao mesmo tempo | *"Item já foi decidido por outra inspeção"* |
 | Encaminhamento fora da lista | *"Encaminhamento inválido: ⟨valor⟩"* |
 
@@ -6738,8 +6738,8 @@ motivo *"Bloqueio avulso"* (como sempre), como justificativa o nome do motivo �
 usado; o **Histórico de movimentações** filtrado por esse motivo e o relatório **Movimentações por motivo** (21d) passam a contá-lo. **Confirmar**
 sem escolher responde *"Escolha o motivo do bloqueio ou "Outro (digitar)""*. Sem motivo de bloqueio cadastrado, ou se a lista não carregar, a
 janela tem só a **Justificativa**; a justificativa digitada antes de a lista chegar fica, em *"Outro (digitar)"*. O motivo é conferido antes do
-bloqueio, com as recusas da movimentação comum (6.4b): *"motivo_id deve ser um número inteiro positivo"*, *"Informe o motivo do cadastro
-(motivo_id) ou o motivo digitado (motivo), não os dois"*, *"justificativa deve ser texto"*, *"Motivo de movimentação não encontrado"*, *"O motivo
+bloqueio, com as recusas da movimentação comum (6.4b): *"Motivo: valor inválido (escolha um da lista)"*, *"Informe o motivo da lista ou
+o motivo digitado, não os dois"*, *"justificativa deve ser texto"*, *"Motivo de movimentação não encontrado"*, *"O motivo
 "⟨nome⟩" está desativado"* e *"O motivo "⟨nome⟩" não serve para movimentação do tipo BLOQUEIO"* — nenhuma bloqueia nada.
 
 O **Desbloquear Material** funciona do mesmo jeito com os motivos **ativos** que valem para DESBLOQUEIO: o campo se chama **Motivo do
@@ -6788,7 +6788,7 @@ As recusas do desbloqueio, nesta ordem (só a primeira que se aplica aparece):
 | Pedir mais que o bloqueado total do material | *"Quantidade bloqueada insuficiente: 5"* |
 | Escolher um lote e pedir mais que o bloqueado dele | *"Quantidade bloqueada insuficiente no lote L1: 2 UN"* |
 | Escolher *"Sem lote"* (ou não ter o campo) e pedir mais que o *"Sem lote"* | *"Informe o lote: só 3 UN bloqueado(s) sem lote — o resto está em lote (L1: 2)"* |
-| Pela integração, um lote que não é número inteiro positivo | *"lote_id deve ser um número inteiro positivo"* |
+| Pela integração, um lote que não é número inteiro positivo | *"Lote: valor inválido (escolha um da lista)"* |
 
 **Bloquear indicando o lote.** Num material com **Controle por lote** e sem número de série, ao escolher o material no **Bloquear
 Material** a janela mostra o campo **Lote**, opcional: *"Sem lote (não indicar)"* (o bloqueio de sempre) e uma opção por lote com saldo,
@@ -6805,7 +6805,7 @@ que se aplica aparece):
 
 | Situação | Mensagem |
 |---|---|
-| Pela integração, um lote que não é número inteiro positivo | *"lote_id deve ser um número inteiro positivo"* |
+| Pela integração, um lote que não é número inteiro positivo | *"Lote: valor inválido (escolha um da lista)"* |
 | Lote que não existe, ou que é de outro material | *"Lote nao encontrado"* / *"O lote informado pertence a outro material"* |
 | Material sem controle por lote, ou com número de série | *"Bloquear indicando o lote só vale para material com controle por lote e sem número de série"* |
 | Pedir mais que o bloqueável do material | *"Saldo disponível insuficiente para bloquear: 4 UN"* |

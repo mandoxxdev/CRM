@@ -86,9 +86,9 @@ deve ser kg, pç ou m"*) entrou porque lista opções.
 - **Quem não administra salva o formulário:** a tela não manda `usuario_id` e o servidor ignora o que vier — a ligação gravada fica (teste (a)).
 - **Achado:** a frase da unidade de compra citava a coluna e o teste só conferia "contém" — virou frase da tela e asserção inteira (`1d8c8eb0`).
 
-## Próxima tarefa detalhada
+## Tarefa seguinte (feita na Etapa 382, 29/12/2026 — `784c3fe3`; ver a seção da 382 abaixo)
 
-**As recusas que citam o nome de uma coluna (resto da B1917).** Mesma régua: o campo como a tela o chama, texto novo escrito nos testes.
+- [x] **As recusas que citam o nome de uma coluna (resto da B1917).** Mesma régua: o campo como a tela o chama, texto novo escrito nos testes.
 
 | Frase de hoje | Onde | Testes que fixam |
 |---|---|---|
@@ -109,6 +109,58 @@ deve ser kg, pç ou m"*) entrou porque lista opções.
   `validate`) precisam do nome inteiro. `Layout.js` não se toca.
 - **Também na fila (menores, da 380):** (a) a pergunta do km muito maior nas telas do gestor, se a B1915 for respondida com "sim"; (c) a B1834 continua
   esperando; (d) mostrar na lista de colaboradores a quem cada um está ligado, se pedido (B1916).
+
+## Etapa 382 — Mensagens (29/12/2026)
+
+> Estimativa: item 2 de `docs/estimativas/2026-12/estimativa_2026-12-29_revisao-seguranca-e-pacotes.md` (2h). Decisão **B1919** na letra B de
+> `docs/almoxarifado-novidades-por-etapa.md`. Prefixo dos commits: `Mensagens:`.
+
+- [x] T1 as frases e os testes — `784c3fe3`
+- [x] T2 documentos (novidades, guia, manual, este plano) — commit do fechamento
+
+**Fase 0 (medido):** o grep da tabela acima achou 18 linhas; 2 delas (`extended.js:884/1612`) eram só o comentário com o texto antigo — **a tabela estava
+errada**: as duas frases já tinham mudado na Etapa 379 (*"A requisição informada é inválida."*, *"Escolha o material."*). As 16 de verdade foram trocadas, mais 4
+do mesmo bloco que o grep não pegava (sem sublinhado ou montadas): `NCM_INVALIDO`, `ENCARGO_NEGATIVO` (frete, ICMS-ST, desconto), *"codigo do lote
+obrigatorio"* e o `OS_DOIS` do motivo. `total_desconto` entrou no mapa de `rotuloDeCampo.js` como *Desconto* (como o pedido de compra chama). Nenhuma tela lê
+as frases (`client/src`: só dois testes de tela simulavam a da data de necessidade; atualizados).
+
+**Régua (RN-382.01):** frase do `validate(schema)` = só o problema (o rótulo vem na frente: *"Dados inválidos — Material (item 1): campo obrigatório"*); frase do
+serviço = *"Rótulo: problema"* (*"Motivo: valor inválido (escolha um da lista)"*). Status e `{ error }` iguais.
+
+**Testes (um a um, por pedido):** atualizados com a frase nova escrita: `motivoDaDevolucao` 11, `motivoDaNaoConformidade` 7, `motivoDoBloqueio` 8,
+`motivoDoDesbloqueio` 10, `motivoDoEstorno` 8, `motivoDoInventario` 6, `motivoNaMovimentacaoRapida` 5, `motivosMovimentacaoUso` 11,
+`indicadoresSpec27Integracao` 8, `relatoriosIndicadoresSpec27` 29, `bloquearIndicandoOLote` 19, `bloqueioSabeOLote` 25, `recebimentoChegouZero` 17,
+`devolucaoEntregasAntigas` 7, `comprasPedidoDocumento` 31, `materialCompleto` 20 (os dois do fator só conferiam "cita fator"/"cita a coluna"; agora a
+frase inteira). Novos: `validacaoComRotulos` 15 (4 novos), `inspecaoRotas` 12 (1 asserção nova). Vizinhos: `comprasPedidoCriar` 13,
+`comprasSchemasFornecedorCotacao` 19, `comprasPedidoEditarExcluir` 13, `comprasPedidoUnidadeDeCompra` 10, `comprasPedidoIntegracao` 7,
+`comprasPedidoCopiar` 3, `comprasPedidoImportar` 13, `toolCalibracao` 10, `materialCamposLidos` 38, `materialCamposLidosFase5` 43,
+`camposLidosIntegracao` 3, `materialServiceCriacao` 13, `devolucaoVinculo` 30, `loteRotas` 9; `npm run test:validation` 4/0; tela
+`RequisicaoForm.test.js` + `RequisicaoMaterialCesta.test.js` 9/9. **Controle positivo:** com as frases antigas de volta (encargo, NCM, calibração, material
+da requisição, código do lote, inspeção e o rótulo *Desconto* tirado do mapa) → `validacaoComRotulos` 11/4 e `inspecaoRotas` 11/1; restaurado por cópia, 15/0 e
+12/0. Os testes que fixavam o texto antigo foram atualizados depois da troca (não rodaram vermelhos com a frase nova).
+
+## Próxima tarefa detalhada
+
+**O resto das frases com nome de coluna (fora do grep da 381).** Mesma régua da RN-382.01. Levantadas com
+`grep -rnoE "(error: |Error\(|erro(400)?\((400, )?|message: )['\`][^'\`]*\b[a-z]+_[a-z_]+\b[^'\`]*['\`]" services/almoxarifado services/compras routes/almoxarifado* routes/compras*.js`:
+
+| Frase de hoje | Onde | Testes que fixam |
+|---|---|---|
+| *"material_id, tipo e quantidade são obrigatórios"* | `stockService.js:1539` | `quantidadeArredondada` (2) |
+| *"material_id, quantidade e motivo são obrigatórios"* | `returnService.js:128` | `motivoObrigatorioNosGestos` |
+| *"Parâmetro "motivo_id"/"material_id"/"janela_dias" deve ser …"* (×4) | `reportService.js:308/354/399/854` | medir |
+| *"serie_ids repetidos na lista informada"* (×2) | `seriesService.js:191`, `stockService.js:1006` | medir |
+| *"reserva_id só vale numa saída …"* | `stockService.js:1591` | medir |
+| *"informe o cliente_id"*, *"… projeto_id, os_id, os_referencia ou cliente_id"* | `clienteEstoqueService.js:84`, `reservationService.js:115` | medir |
+| *"(itens_separados)"*, *"(lote_id)"*, *"(valor_venda …)"*, *"(quantidade_baixa)"*, *"(baixar_original esta ligado)"* | `requisitionService.js:2134`, `scrapDisposalService.js:226/901`, `scrapService.js:302`, `schemas.js:630` | medir |
+| *"justificativa deve ser texto"* | `motivoMovimentacao.js` (`MSG_USO.COMPLEMENTO`) | 5 arquivos de motivo |
+
+- **Fora:** `thirdPartyService.js:52` (*"acao: remessar_terceiro"*) é a recusa de permissão (403), como a do sucateamento na B1917 — outra classe.
+- **Manual:** `docs/almoxarifado-manual-do-sistema.md` (seção de cotações, linha da *"valor unitário negativo"*) ainda cita *"itens.⟨posição⟩.valor_unitario"*, o
+  caminho de antes da Etapa 380 — conferir a frase de hoje e corrigir.
+- **Pontos de atenção:** nenhuma tela lê essas frases (conferir em `client/src`); as de rota antiga (`/api/almoxarifado/movimentacoes` v1) podem ter
+  integração de fora — só o texto muda.
+- **Também na fila (menores, da 380):** (a), (c) e (d) como acima.
 
 ## Retro (4 números)
 

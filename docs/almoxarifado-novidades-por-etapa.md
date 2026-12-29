@@ -16,6 +16,11 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
+> *(29/12/2026:)* **Etapa 382 — Mensagens (Almoxarifado e Compras)** — as recusas que ainda citavam o nome interno de uma coluna dizem o campo como a
+> tela o chama (*"Motivo: valor inválido (escolha um da lista)"*, não *"motivo_id deve ser um número inteiro positivo"*; *"Dados inválidos — Percentual de
+> IPI (item 1): deve estar entre 0 e 100"*, não *"… ipi_percentual deve estar entre 0 e 100"*) (**B1919**, reversível; nenhuma pede resposta). **Próxima:**
+> fim de `docs/superpowers/plans/2026-12-21-crm-etapa381-continuacoes-3.md` (seção da Etapa 382).
+>
 > *(Depois, no mesmo dia:)* **Etapa 381 — continuações, 3ª parte (Operacional, Almoxarifado e Compras)** — o cadastro do colaborador ganha **Usuário do
 > sistema** (só para quem administra o Operacional) e a hora extra do colaborador ligado não é aprovada por ele, mesmo com outro e-mail; as recusas do
 > Almoxarifado e do Compras dizem as opções como a tela (*"use Somente pela Nota Fiscal ou Por Pedido de Compra"*, não *"use NOTA_FISCAL ou PEDIDO_COMPRA"*);
@@ -5296,7 +5301,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1918; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1919; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -17073,6 +17078,18 @@ código na frase (nenhuma tela lê) passa a ler o nome. **Reversível** (`3f613e
 filtram a lista na tela do Operacional usam a régua do Almoxarifado (**B1913**): *"joao"* acha *"JOÃO SILVA"*, *"angela"* acha *"MARIA ÂNGELA"*, e o
 termo acentuado acha o gravado sem acento. **Descartado:** trocar a função antiga para todos (nenhuma tela a usa mais; fica para quem precisar que o
 acento conte); mexer nas buscas que o servidor faz para o Operacional (o pedido era as duas da tela). **Reversível** (`02fe51f0`).
+
+**B1919 (NOVA, de 29/12/2026, Etapa 382; do Almoxarifado e do Compras; fecha o resto da B1917) — as recusas sem o nome da coluna.** As frases que citavam o
+nome interno de um campo (*"motivo_id …"*, *"lote_id …"*, *"data_necessidade …"*, *"ipi_percentual …"*) passam a dizer o campo como a tela o chama. **Escolhido:**
+a frase que passa pelo formulário (o `validate`) já recebe o nome do campo na frente e só diz o problema (*"Dados inválidos — Material (item 1): campo
+obrigatório"*); a que o serviço dá direto leva o nome no texto (*"Motivo: valor inválido (escolha um da lista)"*). O *Desconto* do pedido de compra ganhou o
+nome da tela (pela regra geral sairia *"Total desconto"*). Entraram também, do mesmo bloco, o NCM, os três encargos do pedido e o código do lote. Só o texto
+muda: a situação da resposta e o formato são os mesmos; nenhuma tela lê essas frases. **A tabela do plano da 381 estava errada** em duas linhas: as frases
+*"material_id é obrigatório"* e *"requisicao_id inválido"* de `extended.js` já tinham sido trocadas na Etapa 379 (*"Escolha o material."*, *"A requisição
+informada é inválida."*); ali só ficou o comentário com o texto antigo. **Descartado:** reescrever as frases antigas nas seções das etapas passadas deste
+documento (são o registro do que valia então; o manual foi atualizado); as outras frases com nome de coluna que a varredura do plano não pegava
+(*"material_id, tipo e quantidade são obrigatórios"*, *"Parâmetro "motivo_id" deve ser …"*, *"serie_ids repetidos na lista informada"* e parecidas) —
+próxima tarefa do plano. **Reversível** (`784c3fe3`).
 
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
@@ -52441,6 +52458,45 @@ Atividades acham *"João"* digitando *"joao"*. Decisões **B1916** a **B1918**.
 
 Commits: `ddb19d0f` (colaborador ligado ao usuário), `3f613e0b` e `1d8c8eb0` (recusas com as opções da tela), `02fe51f0` (buscas do Operacional sem acento).
 
+## Etapa 382 (29/12/2026) — Mensagens: as recusas sem o nome da coluna
+
+Almoxarifado e Compras. Algumas recusas ainda diziam o nome interno de um campo, como está guardado no banco (*"motivo_id"*, *"lote_id"*,
+*"data_necessidade"*). Quem usa o sistema não sabe o que é isso. Agora a frase diz o campo como a tela o chama. Só o texto mudou. Decisão **B1919**.
+
+| Antes | Agora |
+|---|---|
+| *"motivo_id deve ser um número inteiro positivo"* | *"Motivo: valor inválido (escolha um da lista)"* |
+| *"Informe o motivo do cadastro (motivo_id) ou o motivo digitado (motivo), não os dois"* | *"Informe o motivo da lista ou o motivo digitado, não os dois"* |
+| *"data_necessidade deve estar no formato AAAA-MM-DD"* | *"Data de necessidade: formato inválido (use AAAA-MM-DD)"* |
+| *"lote_id deve ser um número inteiro positivo"* (Bloquear/Desbloquear) | *"Lote: valor inválido (escolha um da lista)"* |
+| *"quantidade_recebida deve ser um número"* | *"Quantidade recebida: valor inválido (deve ser um número)"* |
+| *"antes_de inválido — informe o id da última entrega da lista"* | *"Não foi possível carregar mais entregas — recarregue a lista e tente de novo"* |
+| *"quantidade_aprovada e quantidade_reprovada têm de ser números não negativos"* | *"As quantidades aprovada e reprovada têm de ser números, sem valor negativo"* |
+| *"quantidade_reprovada não pode ser negativa nem maior que a quantidade decidida"* | *"A quantidade reprovada não pode ser negativa nem maior que a quantidade decidida"* |
+| *"material_id obrigatorio para criar lote"* / *"codigo do lote obrigatorio"* | *"Material: campo obrigatório para criar o lote"* / *"Código do lote: campo obrigatório"* |
+| *"Dados inválidos — Material (item 1): material_id é obrigatório"* (requisição) | *"Dados inválidos — Material (item 1): campo obrigatório"* |
+| *"Dados inválidos — Fator de conversão de compra: fator_conversao_compra é obrigatório e deve ser maior que zero quando unidade_compra é informada"* (e o de consumo) | *"Dados inválidos — Fator de conversão de compra: é obrigatório e deve ser maior que zero quando a unidade de compra é informada"* |
+| *"Dados inválidos — Data da calibração: data_calibracao é obrigatória"* (e a validade) | *"Dados inválidos — Data da calibração: campo obrigatório"* |
+| *"Dados inválidos — Percentual de IPI (item 1): ipi_percentual deve estar entre 0 e 100"* | *"Dados inválidos — Percentual de IPI (item 1): deve estar entre 0 e 100"* |
+| *"… Peso unitário (item 1): peso_unitario não pode ser negativo"*, *"… NCM (item 1): ncm deve ter no máximo 10 caracteres"* | *"… Peso unitário (item 1): não pode ser negativo"*, *"… NCM (item 1): deve ter no máximo 10 caracteres"* |
+| *"Dados inválidos — Total desconto: total_desconto não pode ser negativo"* (e o frete e o ICMS-ST) | *"Dados inválidos — Desconto: não pode ser negativo"* |
+
+### Para conferir
+
+Na tela, esses campos são listas fechadas ou números com mínimo: as frases só aparecem por fora dela (integração, tela antiga aberta). A prova é pela
+rota e pelo serviço: `validacaoComRotulos` (4 casos novos: requisição, calibração, pedido de compra e lote) e `inspecaoRotas` (1 novo), e os testes que
+fixavam a frase antiga, agora com a nova escrita. Roteiro na seção da Etapa 382 de `docs/almoxarifado-guia-etapas-e-testes.md`.
+
+### O que ficou de fora
+
+- Outras frases com nome de coluna que a varredura do plano não pegava (*"material_id, tipo e quantidade são obrigatórios"*, *"material_id, quantidade e
+  motivo são obrigatórios"*, *"Parâmetro "motivo_id" deve ser …"* dos relatórios, *"serie_ids repetidos na lista informada"*, *"informe o cliente_id"* e
+  parecidas) — próxima tarefa do plano da 381.
+- As seções das etapas passadas deste documento continuam com a frase de então (é o registro do que valia); o manual foi atualizado.
+- Nenhum clique foi dado.
+
+Commits: `784c3fe3` (as frases e os testes) e o fechamento.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -52448,6 +52504,9 @@ Commits: `ddb19d0f` (colaborador ligado ao usuário), `3f613e0b` e `1d8c8eb0` (r
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 382 entregue (2026-12-29, Mensagens — Almoxarifado e Compras):** as recusas que citavam o nome de uma coluna dizem o campo como a tela. Commit
+  `784c3fe3` e o fechamento. **O que é seu:** nada pede resposta; **B1919** é reversível. Sem coluna nova nem consulta antes do deploy. **Próxima:** fim do
+  plano da 381 (seção da Etapa 382).
 - **Etapa 381 entregue (2026-12-21, continuações 3 — Operacional, Almoxarifado e Compras):** colaborador ligado ao usuário do sistema, recusas com as
   opções da tela e as buscas do Operacional sem acento. Commits `ddb19d0f`, `3f613e0b`, `1d8c8eb0`, `02fe51f0` e o fechamento. **O que é seu:** nada pede resposta
   nova; **B1916** a **B1918** são reversíveis. Coluna nova `colaboradores.usuario_id` (nasce sozinha na subida, vazia); sem consulta antes do deploy.
