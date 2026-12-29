@@ -416,6 +416,27 @@ const SO_ADM = 'Só o administrador do sistema ou do Operacional pode corrigir o
       assert.deepStrictEqual(await linha('atividades_colaboradores', x.id), antes);
     });
 
+    // Etapa 385 (RN-385.01, M1, B1922): a situacao so entre as da tela; a concluida ou cancelada nao volta (nem muda de uma para a outra)
+    await test('[RN-385.01] a situacao da atividade: so as da tela; a concluida e a cancelada nao reabrem; descricao e observacoes continuam', async () => {
+      const LISTA = 'Escolha a situação da atividade da lista (Em andamento, Concluída ou Cancelada).';
+      const x = await ativ();
+      for (const status of ['pausada', 'CONCLUIDA', 'aprovado', 7]) await recusa(ped('put', `/atividades-colaboradores/${x.id}`, { status }), 400, LISTA);
+      await recusa(ped('post', '/atividades-colaboradores', { colaborador_id: x.colaborador_id, tipo_atividade: 'solda', data_inicio: '2026-12-10T08:00', status: 'pausada' }), 400, LISTA);
+      assert.strictEqual((await linha('atividades_colaboradores', x.id)).status, 'em_andamento');
+      await ok(ped('put', `/atividades-colaboradores/${x.id}`, { status: '' })); // vazio = em andamento (RN-163.01)
+      await ok(ped('put', `/atividades-colaboradores/${x.id}`, { status: 'concluida', data_fim: '2026-12-10T12:00' }));
+      const concluida = await linha('atividades_colaboradores', x.id);
+      const REABRIR = 'Esta atividade já está concluída e não pode mudar de situação. Para continuar o trabalho, registre uma nova atividade.';
+      for (const status of ['em_andamento', '', 'cancelada']) await recusa(ped('put', `/atividades-colaboradores/${x.id}`, { status }), 409, REABRIR);
+      assert.deepStrictEqual(await linha('atividades_colaboradores', x.id), concluida, 'nada gravado');
+      await ok(ped('put', `/atividades-colaboradores/${x.id}`, { status: 'concluida', descricao: 'AJUSTE FINAL', observacoes: 'OK' }));
+      assert.deepStrictEqual([(await linha('atividades_colaboradores', x.id)).status, (await linha('atividades_colaboradores', x.id)).descricao], ['concluida', 'AJUSTE FINAL']);
+      const y = await ativ();
+      await ok(ped('put', `/atividades-colaboradores/${y.id}`, { status: 'cancelada' }));
+      await recusa(ped('put', `/atividades-colaboradores/${y.id}`, { status: 'em_andamento' }), 409,
+        'Esta atividade já está cancelada e não pode mudar de situação. Para continuar o trabalho, registre uma nova atividade.');
+    });
+
     await test('[RN-FB.10] a finalizada nao muda de colaborador, OS nem inicio; finalizar de uma lista velha e recusado; fim antes do inicio tambem', async () => {
       const x = await ativ(); const novo = await pessoa();
       await ok(ped('put', `/atividades-colaboradores/${x.id}`, { colaborador_id: novo }));

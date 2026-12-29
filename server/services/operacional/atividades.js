@@ -13,6 +13,17 @@ const NAO_ENCONTRADA = 'Atividade não encontrada';
 const ALTERADA = 'Esta atividade foi alterada enquanto estava aberta aqui. Atualize a lista e tente de novo.';
 const TOLERANCIA_MS = 5 * 60 * 1000; // o relogio do computador de quem registra
 
+// Etapa 385 (RN-385.01, M1, B1922): a situacao so entre as que a tela usa (o filtro e o Finalizar); vazio continua sendo "em andamento"
+// (RN-163.01). A concluida e a cancelada nao mudam mais de situacao: reabrir apagaria o fecho que ja contou (o colaborador liberado, as
+// horas reais). Nenhuma regra pede reabrir (plano da Etapa 374); quem precisa continuar registra uma atividade nova.
+const SITUACOES = ['em_andamento', 'concluida', 'cancelada'];
+const FINAIS = { concluida: 'concluída', cancelada: 'cancelada' };
+function lerSituacao(v) {
+  if (vazio(v)) return 'em_andamento';
+  if (!SITUACOES.includes(v)) throw recusa('Escolha a situação da atividade da lista (Em andamento, Concluída ou Cancelada).');
+  return v;
+}
+
 /** O instante do inicio: a tela grava a hora de Brasilia em texto, sem fuso; com `Z` ou deslocamento, o proprio instante. */
 function instante(texto) {
   const s = String(texto || '').trim().replace(' ', 'T');
@@ -62,7 +73,7 @@ async function criar(db, corpo) {
   const os = await lerOs(c.os_id, db);
   const r = await dbRun(db, `INSERT INTO atividades_colaboradores (colaborador_id, os_id, item_id, tipo_atividade, descricao, status, data_inicio, horas_previstas, observacoes)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  [colaborador, os, c.item_id || null, c.tipo_atividade, c.descricao || null, c.status || 'em_andamento', lerInicio(c.data_inicio), lerHorasPrevistas(c.horas_previstas), c.observacoes || null]);
+  [colaborador, os, c.item_id || null, c.tipo_atividade, c.descricao || null, lerSituacao(c.status), lerInicio(c.data_inicio), lerHorasPrevistas(c.horas_previstas), c.observacoes || null]);
   await ocupar(db, colaborador);
   return r.lastID;
 }
@@ -86,12 +97,15 @@ async function atualizar(db, id, corpo) {
   const parcial = montarSetParcial(c, {
     tipo_atividade: (v) => v,
     descricao: (v) => v || null,
-    status: (v) => v || 'em_andamento',
+    status: lerSituacao,
     data_fim: (v) => v || null,
     horas_reais: (v) => v || null,
     observacoes: (v) => v || null,
   });
   const novo = { ...Object.fromEntries(parcial.colunas.map((k, i) => [k, parcial.params[i]])), ...correcao };
+  if ('status' in novo && FINAIS[antes.status] && novo.status !== antes.status) {
+    throw recusa(`Esta atividade já está ${FINAIS[antes.status]} e não pode mudar de situação. Para continuar o trabalho, registre uma nova atividade.`, 409);
+  }
   if (novo.status === 'concluida' && novo.data_fim && instante(novo.data_fim) < instante(correcao.data_inicio || antes.data_inicio)) {
     throw recusa('O início desta atividade está depois do fim. Corrija o início antes de finalizar.');
   }

@@ -192,10 +192,18 @@ test('[RN-163.01, C407] o campo presente ainda grava: vazio zera o fim, as horas
   const id = await novaAtividade(colab);
   await j('PUT', `/operacional/atividades-colaboradores/${id}`, { status: 'concluida', data_fim: FIM, horas_reais: 2 });
   assert.deepStrictEqual([(await linha(id)).data_fim, (await linha(id)).horas_reais], [FIM, 2], 'preparo');
-  const [s, r] = await j('PUT', `/operacional/atividades-colaboradores/${id}`, { status: '', data_fim: '', horas_reais: '', descricao: '' });
+  // Etapa 385 (RN-385.01): ate a 384 este mesmo PUT (status vazio) REABRIA a concluida; agora a concluida nao muda de situacao (409) —
+  // o vazio = em_andamento continua valendo na atividade em andamento (abaixo)
+  const [s409, r409] = await j('PUT', `/operacional/atividades-colaboradores/${id}`, { status: '', data_fim: '', horas_reais: '', descricao: '' });
+  assert.deepStrictEqual([s409, r409.error], [409, 'Esta atividade já está concluída e não pode mudar de situação. Para continuar o trabalho, registre uma nova atividade.']);
+  assert.deepStrictEqual([(await linha(id)).status, (await linha(id)).data_fim], ['concluida', FIM], 'o 409 gravou');
+  const [s, r] = await j('PUT', `/operacional/atividades-colaboradores/${id}`, { data_fim: '', horas_reais: '', descricao: '' });
   assert.strictEqual(s, 200, JSON.stringify(r));
   const l = await linha(id);
-  assert.deepStrictEqual([l.status, l.data_fim, l.horas_reais, l.descricao], ['em_andamento', null, null, null]);
+  assert.deepStrictEqual([l.status, l.data_fim, l.horas_reais, l.descricao], ['concluida', null, null, null]);
+  const emAndamento = await novaAtividade(await novoColaborador());
+  assert.strictEqual((await j('PUT', `/operacional/atividades-colaboradores/${emAndamento}`, { status: '' }))[0], 200);
+  assert.strictEqual((await linha(emAndamento)).status, 'em_andamento', 'status vazio = em_andamento');
   assert.strictEqual(l.observacoes, 'obs inicial', 'o ausente continua');
   assert.strictEqual(l.tipo_atividade, 'solda', 'o ausente continua');
   // Fase 5 r3 (A05): observacoes presente e vazia tambem zera
@@ -241,10 +249,13 @@ test('[RN-163.02] so concluida/cancelada no corpo recalcula a disponibilidade: e
   const colab2 = await novoColaborador();
   const id2 = await novaAtividade(colab2);
   assert.strictEqual(await disponivel(colab2, 0), 0, 'preparo: o POST ocupa');
-  await j('PUT', `/operacional/atividades-colaboradores/${id2}`, { status: 'pausada' });
+  // Etapa 385 (RN-385.01): status fora da lista da tela e recusado (ate a 384 'pausada' gravava); em_andamento no corpo nao libera
+  const [sp, rp] = await j('PUT', `/operacional/atividades-colaboradores/${id2}`, { status: 'pausada' });
+  assert.deepStrictEqual([sp, rp.error], [400, 'Escolha a situação da atividade da lista (Em andamento, Concluída ou Cancelada).']);
+  await j('PUT', `/operacional/atividades-colaboradores/${id2}`, { status: 'em_andamento', descricao: 'continua' });
   await pausa(500);
-  assert.strictEqual(await lerDisponivel(colab2), 0, 'um status qualquer liberou o colaborador');
-  assert.strictEqual((await linha(id2)).status, 'pausada', 'a metade positiva: o status gravou');
+  assert.strictEqual(await lerDisponivel(colab2), 0, 'em_andamento no corpo liberou o colaborador');
+  assert.deepStrictEqual([(await linha(id2)).status, (await linha(id2)).descricao], ['em_andamento', 'continua'], 'a metade positiva: o PUT gravou');
 });
 
 test('[RN-163.02] cancelar com outra em andamento nao libera o colaborador; cancelar a ultima libera', async () => {
