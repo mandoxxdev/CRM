@@ -1,0 +1,7 @@
+*Concluído — o resto das mensagens de erro com nome técnico*
+_29/12/2026_
+
+1. Mensagens de erro do Almoxarifado sem o nome técnico do campo (2ª parte) — estimado 1h45 · realizado 30min
+
+*Total: estimado 1h45 · realizado 30min*
+_As 15 mensagens passaram a dizer o campo como a tela o chama, por exemplo "Material, tipo e quantidade são obrigatórios" e "Séries: a mesma série foi informada mais de uma vez"._
