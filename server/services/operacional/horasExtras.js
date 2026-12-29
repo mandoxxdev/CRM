@@ -47,6 +47,9 @@ const COM_NOMES = `SELECT he.*, c.nome AS colaborador_nome, c.email AS colaborad
 // vence o e-mail; o e-mail fica de reserva para o colaborador sem ligacao (os antigos).
 const LANCOU = 'Você lançou esta hora extra e não pode aprová-la. Peça a outro gestor.';
 const E_SUA = 'Esta hora extra é sua e não pode ser aprovada por você. Peça a outro gestor.';
+// Etapa 384 (RN-384.03, B1920): quem corrigiu a hora extra (a ultima correcao que mudou algo, `corrigido_por`) nao a aprova — corrigir e aprovar
+// sozinho seria aprovar o proprio numero. Sem excecao para o administrador do sistema, como a propria (RN-379.05). Nula nas corrigidas antes.
+const CORRIGIU = 'Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador.';
 const emailLimpo = (v) => String(v == null ? '' : v).trim().toLowerCase();
 /** 'lancou' | 'sua' | null — de quem pergunta. A linha precisa de `registrado_por`, `colaborador_usuario_id` e `colaborador_email`. */
 function deQuemE(he, user) {
@@ -80,7 +83,7 @@ async function criar(db, corpo, usuarioId = null) {
   return r.lastID;
 }
 
-async function corrigir(db, id, corpo) {
+async function corrigir(db, id, corpo, usuarioId = null) {
   const c = corpo || {};
   const antes = await ler(db, id);
   exigirPendente(antes, 'corrigida');
@@ -93,6 +96,7 @@ async function corrigir(db, id, corpo) {
   if (!mudou.length) return { antes, depois: antes, mudou };
   const valor = 'valor_hora_extra' in novo ? novo.valor_hora_extra : antes.valor_hora_extra;
   novo.valor_total = total(novo.horas_extras || antes.horas_extras, valor);
+  novo.corrigido_por = usuarioId; // RN-384.03: quem esta logado; so quando a correcao mudou algo
   if (!await gravarSeIgual(db, 'horas_extras', antes, novo)) await recusarPorMudanca(db, id, 'corrigida');
   return { antes, depois: await ler(db, id), mudou };
 }
@@ -110,6 +114,8 @@ async function aprovar(db, id, user, corpo) {
   const propria = deQuemE(antes, user);
   if (propria) throw recusa(propria === 'lancou' ? LANCOU : E_SUA, 403);
   conferirVersao(corpo || {}, antes, ALTERADA);
+  // RN-384.03: a tela velha recebe antes o "foi alterada"; a versao conferida na gravacao garante que quem corrigiu e o que foi lido aqui
+  if (antes.corrigido_por != null && Number(antes.corrigido_por) === Number(usuarioId)) throw recusa(CORRIGIU, 403);
   if (!await gravarSeIgual(db, 'horas_extras', antes, { status: 'aprovado', aprovado_por: usuarioId })) await recusarPorMudanca(db, id, 'aprovada');
   return antes;
 }

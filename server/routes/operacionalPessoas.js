@@ -158,7 +158,7 @@ module.exports = function registrarPessoasDoOperacional(app, db, authenticateTok
     res.json({ id: await horasExtras.criar(db, req.body, req.user.id), message: 'Horas extras registradas com sucesso' });
   }));
   app.put('/api/operacional/horas-extras/:id', authenticateToken, portao, soQuemAdministra, rota(async (req, res) => {
-    const r = await horasExtras.corrigir(db, idDe(req), req.body);
+    const r = await horasExtras.corrigir(db, idDe(req), req.body, req.user.id);
     if (r.mudou.length) await registrarAlteracao(db, req, 'corrigir_hora_extra', `${daHoraExtra(r.antes)} corrigida: ${oQueMudou(r)}.`);
     res.json({ message: 'Horas extras corrigidas com sucesso' });
   }));

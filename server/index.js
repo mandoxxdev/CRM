@@ -19944,6 +19944,8 @@ db.run(`CREATE TABLE IF NOT EXISTS horas_extras (
   db.run(`ALTER TABLE horas_extras ADD COLUMN rejeitado_por INTEGER`, () => {});
   // Etapa 379 (RN-379.05): quem lancou (ninguem aprova a propria). Nula nas lancadas antes: so o colaborador confere nelas.
   db.run(`ALTER TABLE horas_extras ADD COLUMN registrado_por INTEGER`, () => {});
+  // Etapa 384 (RN-384.03): quem fez a ultima correcao que mudou algo (quem corrigiu nao aprova). Nula nas corrigidas antes.
+  db.run(`ALTER TABLE horas_extras ADD COLUMN corrigido_por INTEGER`, () => {});
 });
 
 // Tabela de Etapas de Fabricação (Configuração)

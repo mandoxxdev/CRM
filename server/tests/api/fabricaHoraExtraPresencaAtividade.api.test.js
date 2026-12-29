@@ -37,7 +37,7 @@ const DDL = [
     hora_entrada_almoco TIME, hora_saida_almoco TIME, horas_trabalhadas REAL, horas_extras REAL DEFAULT 0, status TEXT DEFAULT 'presente', motivo_ausencia TEXT, observacoes TEXT, ${DATAS},
     UNIQUE(colaborador_id, data))`,
   `CREATE TABLE IF NOT EXISTS horas_extras (id INTEGER PRIMARY KEY AUTOINCREMENT, colaborador_id INTEGER NOT NULL, data DATE NOT NULL, horas_extras REAL NOT NULL, tipo_hora_extra TEXT DEFAULT 'normal',
-    motivo TEXT, aprovado_por INTEGER, status TEXT DEFAULT 'pendente', valor_hora_extra REAL, valor_total REAL, observacoes TEXT, ${DATAS}, motivo_rejeicao TEXT, rejeitado_por INTEGER, registrado_por INTEGER)`,
+    motivo TEXT, aprovado_por INTEGER, status TEXT DEFAULT 'pendente', valor_hora_extra REAL, valor_total REAL, observacoes TEXT, ${DATAS}, motivo_rejeicao TEXT, rejeitado_por INTEGER, registrado_por INTEGER, corrigido_por INTEGER)`,
   `CREATE TABLE IF NOT EXISTS logs_auditoria (id INTEGER PRIMARY KEY AUTOINCREMENT, usuario_id INTEGER, usuario_nome TEXT, usuario_email TEXT, tipo TEXT NOT NULL,
     modulo TEXT, nome_modulo TEXT, acao TEXT, detalhes TEXT, ip_address TEXT, user_agent TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)`,
   'CREATE TABLE IF NOT EXISTS usuarios (id INTEGER PRIMARY KEY, nome TEXT, email TEXT)',
@@ -170,7 +170,9 @@ const SO_ADM = 'Só o administrador do sistema ou do Operacional pode corrigir o
         const y = await he();
         const rs = await Promise.all([ped('put', `/horas-extras/${y.id}/aprovar`, {}), ped('put', `/horas-extras/${y.id}/rejeitar`, { motivo: 'J' }), ped('put', `/horas-extras/${y.id}`, { horas_extras: 4 })]);
         const d = await linha('horas_extras', y.id);
-        assert.deepStrictEqual(rs.filter((q) => ![200, 409].includes(q.status)).map((q) => q.body), []);
+        // Etapa 384 (RN-384.03): se a correcao (do mesmo Lider) chegou antes da leitura do aprovar, o aprovar recusa por quem corrigiu
+        const CORRIGIU = 'Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador.';
+        assert.deepStrictEqual(rs.filter((q) => ![200, 409].includes(q.status) && !(q.status === 403 && q.body.error === CORRIGIU)).map((q) => q.body), []);
         assert.ok(rs.slice(0, 2).filter((q) => q.status === 200).length <= 1, 'aprovou e rejeitou');
         if (rs[0].status === 200) assert.deepStrictEqual([d.status, d.motivo_rejeicao], ['aprovado', null]);
         if (rs[1].status === 200) assert.deepStrictEqual([d.status, d.aprovado_por], ['rejeitado', null]);
@@ -273,6 +275,29 @@ const SO_ADM = 'Só o administrador do sistema ou do Operacional pode corrigir o
       assert.ok(doComum.length > 0 && doComum.some((y) => y.id === x.id), 'a lista do comum veio vazia (o teste nao provaria nada)');
       assert.ok(doComum.every((y) => !('valor_hora_extra' in y) && !('valor_total' in y)), JSON.stringify(doComum[0]));
       assert.deepStrictEqual(Object.keys(doComum.find((y) => y.id === x.id)).sort(), Object.keys(doLider).filter((k) => !['valor_hora_extra', 'valor_total'].includes(k)).sort());
+    });
+
+    // Etapa 384 (RN-384.03): quem corrigiu a hora extra nao a aprova (corrigir e aprovar sozinho seria aprovar o proprio numero)
+    await test('[RN-384.03] quem corrigiu nao aprova (nem o administrador do sistema); outro administrador aprova; correcao sem mudanca nao conta', async () => {
+      const CORRIGIU = 'Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador.';
+      const x = await he();
+      await ok(ped('put', `/horas-extras/${x.id}`, { horas_extras: '3', updated_at: x.updated_at }));
+      const corrigida = await linha('horas_extras', x.id);
+      assert.strictEqual(corrigida.corrigido_por, LIDER.id);
+      await recusa(ped('put', `/horas-extras/${x.id}/aprovar`, { updated_at: corrigida.updated_at }), 403, CORRIGIU);
+      assert.deepStrictEqual(await linha('horas_extras', x.id), corrigida, 'nada gravado');
+      await como(ADMIN, () => ok(ped('put', `/horas-extras/${x.id}/aprovar`, { updated_at: corrigida.updated_at })));
+      assert.strictEqual((await linha('horas_extras', x.id)).aprovado_por, ADMIN.id);
+      // o administrador do sistema que corrigiu tambem nao aprova
+      const y = await he();
+      await como(ADMIN, () => ok(ped('put', `/horas-extras/${y.id}`, { motivo: 'OUTRO' })));
+      await como(ADMIN, () => recusa(ped('put', `/horas-extras/${y.id}/aprovar`, {}), 403, CORRIGIU));
+      await ok(ped('put', `/horas-extras/${y.id}/aprovar`, {}));
+      // salvar sem mudar nada nao e correcao
+      const z = await he();
+      await ok(ped('put', `/horas-extras/${z.id}`, { horas_extras: '2' }));
+      assert.strictEqual((await linha('horas_extras', z.id)).corrigido_por, null);
+      await ok(ped('put', `/horas-extras/${z.id}/aprovar`, {}));
     });
 
     // ── presenca ──
