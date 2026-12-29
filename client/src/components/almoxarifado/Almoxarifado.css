@@ -319,6 +319,9 @@
 .almox-link-btn:hover { color: #4facfe; text-decoration: underline; }
 
 /* ── Ações de tabela ── */
+/* (29/12/2026) Lista de materiais: ate 9 icones; soltos, quebravam em 4 por linha e cada material virava 3 linhas de icones.
+   Em grade de 5 cabem em 2 linhas, sempre alinhados. */
+.almox-actions.almox-actions-grade { display: grid; grid-template-columns: repeat(5, auto); justify-content: start; }
 .almox-actions {
   display: flex;
   gap: 6px;

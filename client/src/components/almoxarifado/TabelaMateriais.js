@@ -193,7 +193,7 @@ export function TabelaMateriais({ materiais, loading, renderAcoes, mostrarCadast
                     )}
                   </td>
                   <td>
-                    <span style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: 'var(--gmp-text-light)' }}>
+                    <span style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: 'var(--gmp-text-light)', whiteSpace: 'nowrap' }}>
                       {m.codigo}
                     </span>
                   </td>
@@ -262,7 +262,7 @@ export function TabelaMateriais({ materiais, loading, renderAcoes, mostrarCadast
                     </span>
                   </td>
                   <td>
-                    <div className="almox-actions">{renderAcoes(m)}</div>
+                    <div className="almox-actions almox-actions-grade">{renderAcoes(m)}</div>
                   </td>
                 </tr>
               );
