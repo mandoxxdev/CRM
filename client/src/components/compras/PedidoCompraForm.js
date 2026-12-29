@@ -91,6 +91,7 @@ import {
   fornecedorInativo, fornecedoresParaEscolha, rotuloDoFornecedor, AVISO_FORNECEDOR_INATIVO_PEDIDO,
 } from './fornecedoresParaEscolha';
 import * as AuthDoSistema from '../../context/AuthContext';
+import { isSystemAdmin } from '../../utils/systemPermissions';
 import {
   apagarRascunho, gravarRascunho, lerRascunho, rascunhoTemConteudo, literalRascunho, LITERAL_RASCUNHO_AJUDA, DEBOUNCE_RASCUNHO_MS,
 } from './rascunhoDoPedido';
@@ -114,9 +115,9 @@ import {
 // O gancho e escolhido uma vez, no carregamento: chamar o useAuth dentro de try quebrava a regra dos hooks (erro de lint, build com CI=true).
 // O useAuthOpcional nao lanca sem AuthProvider; os testes que simulam o modulo so com useAuth caem no fallback.
 const useAuthDoPedido = AuthDoSistema.useAuthOpcional || AuthDoSistema.useAuth || (() => null);
-function useUsuarioId() {
+function useUsuarioLogado() {
   const auth = useAuthDoPedido();
-  return auth && auth.user && auth.user.id != null ? auth.user.id : null;
+  return auth && auth.user && auth.user.id != null ? auth.user : null;
 }
 const textoOuVazio = (v) => (v == null ? '' : String(v));
 
@@ -140,6 +141,10 @@ const STATUS = [
  */
 const STATUS_DA_APROVACAO = ['aprovado', 'rejeitado'];
 export const LITERAL_SO_QUEM_APROVA_TELA = 'Aprovar ou rejeitar é só para quem aprova pedidos de compra (administrador do Compras).';
+// Seguranca 1 (resto da RN-384.01): quem criou o pedido nao o aprova (o servidor recusa com 403); o administrador do sistema pode. No pedido
+// novo quem cria e quem esta logado. O pedido antigo (sem `criado_por`) segue como antes, e o proprio ja aprovado mantem Aprovado no select
+// (reescrever o status gravado o servidor aceita).
+export const LITERAL_CRIOU_NAO_APROVA = 'Você criou este pedido e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras.';
 export const LITERAL_PEDIDO_REJEITADO = 'Pedido rejeitado — corrija o que for preciso e volte o status para Pendente para pedir nova aprovação.';
 
 const LITERAL_SEM_ITEM ='Inclua ao menos um item no pedido de compra';
@@ -514,6 +519,8 @@ const PedidoCompraForm = () => {
   // aberto para edicao: reescreve-lo passa no servidor, entao ele continua no select mesmo para quem nao aprova.
   const [podeAprovar, setPodeAprovar] = useState(null);
   const [statusGravado, setStatusGravado] = useState(null);
+  // Seguranca 1: quem criou o pedido aberto (`criado_por` do `GET /:id`); `null` = pedido antigo, sem o dado.
+  const [criadoPor, setCriadoPor] = useState(null);
   // Etapa 329 (RN-329.05): o retrato do pedido como abriu (fornecedor, quantidades por material, total do servidor).
   const [retratoGravado, setRetratoGravado] = useState(null);
   // Etapa 171 (RN-171.01): a OS do cabecalho. `''` = compra para estoque.
@@ -591,7 +598,11 @@ const PedidoCompraForm = () => {
    * rascunho guardado, a faixa PERGUNTA (Continuar / Descartar) — nunca repõe sozinha; enquanto ela está na tela, nada é guardado
    * (o rascunho antigo não é atropelado pelo que se digita antes de escolher). Salvo o pedido, o rascunho é apagado.
    */
-  const usuarioId = useUsuarioId();
+  const usuarioLogado = useUsuarioLogado();
+  const usuarioId = usuarioLogado ? usuarioLogado.id : null;
+  // Seguranca 1 (RN-384.01): Aprovado sai do select de quem criou o pedido (no novo, quem esta logado), salvo o administrador do sistema.
+  const criouEsteNaoAprova = usuarioId != null && !isSystemAdmin(usuarioLogado) && statusGravado !== 'aprovado'
+    && (edicao ? criadoPor != null && String(criadoPor) === String(usuarioId) : true);
   const reposicao = Boolean(params.get('material') || solicitacaoId || solicitacaoSetorId);
   const rascunhoAtivo = !edicao && !reposicao && usuarioId != null;
   /**
@@ -763,6 +774,7 @@ const PedidoCompraForm = () => {
         setPrevisaoEntrega((p.previsao_entrega || '').slice(0, 10));
         setStatus(p.status || 'pendente');
         setStatusGravado(p.status || null);
+        setCriadoPor(p.criado_por == null ? null : p.criado_por);
         setCancelamento(p.status === 'cancelado' ? p : null);
         setRecebido(p.recebido || null);
         setSolicitacaoSetor(p.solicitacao_setor || null);
@@ -1634,11 +1646,15 @@ const PedidoCompraForm = () => {
                   className="filter-select"
                 >
                   {STATUS.filter((s) => (s.valor !== 'cancelado' || cancelamento)
-                    && (podeAprovar !== false || !STATUS_DA_APROVACAO.includes(s.valor) || s.valor === statusGravado))
+                    && (podeAprovar !== false || !STATUS_DA_APROVACAO.includes(s.valor) || s.valor === statusGravado)
+                    && (s.valor !== 'aprovado' || !criouEsteNaoAprova))
                     .map((s) => <option key={s.valor} value={s.valor}>{s.label}</option>)}
                 </select>
                 {podeAprovar === false && (
                   <small data-testid="aviso-so-quem-aprova" style={{ color: '#666', maxWidth: 260 }}>{LITERAL_SO_QUEM_APROVA_TELA}</small>
+                )}
+                {podeAprovar !== false && criouEsteNaoAprova && (
+                  <small data-testid="aviso-criou-nao-aprova" style={{ color: '#666', maxWidth: 260 }}>{LITERAL_CRIOU_NAO_APROVA}</small>
                 )}
               </label>
             </div>

@@ -225,6 +225,9 @@ function diasDeHoje(n) {
     const { r, materialId } = await pedidoDe(ADMIN_COMPRAS);
     assert.strictEqual(r.status, 201, JSON.stringify(r.body));
     assert.strictEqual((await dbGet(db, 'SELECT criado_por FROM pedidos_compra WHERE id = ?', [r.body.id])).criado_por, ADMIN_COMPRAS.id);
+    // Seguranca 1: a tela esconde Aprovado de quem criou lendo `criado_por` do detalhe (o contrato que ela consome)
+    const detalhe = await como(ADMIN_COMPRAS, () => request(app).get(`/api/compras/pedidos/${r.body.id}`));
+    assert.deepStrictEqual([detalhe.status, detalhe.body.criado_por], [200, ADMIN_COMPRAS.id], JSON.stringify(detalhe.body).slice(0, 300));
     const antes = await cabecalho(r.body.id);
     const p = await como(ADMIN_COMPRAS, () => patch(r.body.id, 'aprovado'));
     assert.deepStrictEqual([p.status, p.body.error], [403, PROPRIO]);

@@ -842,14 +842,15 @@ test('(n) observacoes preenchido viaja no payload e continua sem chave numero', 
   await renderizarEm('/compras/pedidos/novo');
   await preencherPedidoValido();
   digitarTextarea(porTestId('pedido-observacoes'), 'Urgente — parada de linha');
-  await selecionar(porTestId('pedido-status'), 'aprovado');
+  // Seguranca 1 (RN-384.01): no pedido novo quem cria nao ve Aprovado — o status escolhido aqui e outro, que tambem viaja.
+  await selecionar(porTestId('pedido-status'), 'em_analise');
   // O botão é afirmado ANTES do submit: o sucesso navega para a lista e a tela deixa de existir.
   expect(botaoPorTexto('Salvar pedido')).not.toBeNull();
   await submeter();
 
   expect(chamadasPost()).toHaveLength(1);
   expect(chamadasPost()[0][1].observacoes).toBe('Urgente — parada de linha');
-  expect(chamadasPost()[0][1].status).toBe('aprovado');
+  expect(chamadasPost()[0][1].status).toBe('em_analise');
   expect('numero' in chamadasPost()[0][1]).toBe(false);
 });
 
@@ -2639,16 +2640,18 @@ describe('Etapa 320 — aprovacao so por quem aprova', () => {
     expect(opcoes()).not.toContain('rejeitado');
   });
 
+  // Seguranca 1 (RN-384.01): no pedido novo quem cria e quem esta logado e nao o aprova — o (320c) abre o pedido de outra pessoa.
   test('(320c) quem aprova ve Aprovado e Rejeitado, sem o aviso; falha do minhas-permissoes mostra os dois (falha aberta)', async () => {
     aprovar = true;
-    await renderizarEm('/compras/pedidos/novo');
+    detalhe418 = { ...PEDIDO_418, status: 'pendente', criado_por: 99 };
+    await renderizarEm('/compras/pedidos/editar/418');
     expect(opcoes()).toEqual(expect.arrayContaining(['aprovado', 'rejeitado']));
     expect(porTestId('aviso-so-quem-aprova')).toBeNull();
     act(() => root.unmount());
     root = createRoot(container);
 
     aprovar = undefined;
-    await renderizarEm('/compras/pedidos/novo');
+    await renderizarEm('/compras/pedidos/editar/418');
     expect(opcoes()).toEqual(expect.arrayContaining(['aprovado', 'rejeitado']));
     expect(porTestId('aviso-so-quem-aprova')).toBeNull();
   });
@@ -2665,6 +2668,64 @@ describe('Etapa 320 — aprovacao so por quem aprova', () => {
     detalhe418 = PEDIDO_418;
     await renderizarEm('/compras/pedidos/editar/418');
     expect(porTestId('aviso-rejeitado')).toBeNull();
+  });
+});
+
+// ── Seguranca 1 (resto da RN-384.01) — quem criou o pedido nao ve Aprovado; o administrador do sistema ve ─────────────────────────
+describe('Seguranca 1 — quem criou o pedido nao o aprova', () => {
+  // Literal escrita aqui, e nao importada: importar afirmaria "a tela concorda consigo mesma".
+  const LITERAL_CRIOU = 'Você criou este pedido e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras.';
+  const opcoes = () => [...porTestId('pedido-status').querySelectorAll('option')].map((o) => o.value);
+  beforeEach(() => {
+    const getBase = api.get.getMockImplementation();
+    api.get.mockImplementation((url, cfg) => (url === '/compras/materiais/aux/minhas-permissoes'
+      ? Promise.resolve({ data: { perfil: 'PRODUCAO', acoes: { criar_material: true, editar_material: true, aprovar_pedido: true } } })
+      : getBase(url, cfg)));
+  });
+  const reabrir = () => { act(() => root.unmount()); root = createRoot(container); };
+
+  test('(S1a) o pedido que o usuario logado criou: sem Aprovado, Rejeitado continua, e a frase diz por que', async () => {
+    detalhe418 = { ...PEDIDO_418, status: 'pendente', criado_por: 64 };
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(opcoes()).not.toContain('aprovado');
+    expect(opcoes()).toEqual(expect.arrayContaining(['pendente', 'rejeitado']));
+    expect(textoDe('aviso-criou-nao-aprova')).toBe(LITERAL_CRIOU);
+    expect(porTestId('aviso-so-quem-aprova')).toBeNull();
+  });
+
+  test('(S1b) o pedido de outra pessoa e o pedido antigo (sem quem criou): Aprovado aparece, sem a frase', async () => {
+    for (const criadoPor of [99, null, undefined]) {
+      detalhe418 = { ...PEDIDO_418, status: 'pendente', criado_por: criadoPor };
+      await renderizarEm('/compras/pedidos/editar/418'); // eslint-disable-line no-await-in-loop
+      expect(opcoes()).toContain('aprovado');
+      expect(porTestId('aviso-criou-nao-aprova')).toBeNull();
+      reabrir();
+    }
+  });
+
+  test('(S1c) o pedido novo: quem esta logado e quem cria, entao sem Aprovado; o administrador do sistema ve Aprovado', async () => {
+    await renderizarEm('/compras/pedidos/novo');
+    expect(opcoes()).not.toContain('aprovado');
+    expect(opcoes()).toContain('rejeitado');
+    expect(textoDe('aviso-criou-nao-aprova')).toBe(LITERAL_CRIOU);
+    reabrir();
+
+    mockUsuarioLogado = { id: 64, nome: 'Comprador Teste', role: 'admin' };
+    await renderizarEm('/compras/pedidos/novo');
+    expect(opcoes()).toContain('aprovado');
+    expect(porTestId('aviso-criou-nao-aprova')).toBeNull();
+    reabrir();
+    detalhe418 = { ...PEDIDO_418, status: 'pendente', criado_por: 64 };
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(opcoes()).toContain('aprovado');
+  });
+
+  test('(S1d) o proprio pedido ja aprovado: Aprovado continua (reescrever o gravado o servidor aceita), sem a frase', async () => {
+    detalhe418 = { ...PEDIDO_418, status: 'aprovado', criado_por: 64 };
+    await renderizarEm('/compras/pedidos/editar/418');
+    expect(porTestId('pedido-status').value).toBe('aprovado');
+    expect(opcoes()).toContain('aprovado');
+    expect(porTestId('aviso-criou-nao-aprova')).toBeNull();
   });
 });
 
