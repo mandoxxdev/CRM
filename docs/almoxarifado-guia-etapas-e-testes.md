@@ -5,7 +5,13 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-29 (Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-29 (Etapa 383 · Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **29/12/2026 (por último): Etapa 383 — revisão de telas, acabamento visual, backup e desempenho (Financeiro, Compras, Almoxarifado, Frota e núcleo).**
+> **Pagar** e **Desfazer baixa** lado a lado na conta paga em parte; títulos das listas com o nome da lista; cartões e gráficos do Painel Financeiro;
+> status da Frota por extenso; ícones da lista de materiais em 2 linhas; caixinha dos filtros no celular; o backup como foto tirada na hora (roteiro de
+> restauração em `docs/backup-como-restaurar.md`); índice para a lista das movimentações. Roteiro na seção da Etapa 383. **Próxima:** fim de
+> `docs/superpowers/plans/2026-12-29-crm-etapa384-385-seguranca-e-revisao.md` (o plano da 383 aponta para lá).
 >
 > **29/12/2026 (depois): Etapas 384 e 385 — segurança e revisão de dezembro (Compras, Operacional, Produção e Financeiro).** Quem criou o pedido de compra
 > não o aprova; valor da hora extra, e-mail e exclusão do colaborador só para quem administra; quem corrigiu a hora extra não a aprova; as listas do
@@ -8060,6 +8066,48 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 383 — Revisão de telas, acabamento visual, backup e desempenho (ENTREGUE — 2026-12-29)
+
+**Em uma frase:** botões que não se encobrem mais, títulos que dizem em que lista você está, gráficos legíveis, e um backup que pode ser baixado com
+gente usando o sistema. *(Financeiro, Compras, Almoxarifado, Frota e núcleo.)*
+
+| Antes | Agora |
+|---|---|
+| Na conta paga em parte, **Pagar** e **Desfazer baixa** se sobrepunham e o clique em **Pagar** caía no **Desfazer baixa** | Os dois lado a lado, cada um com o seu texto |
+| Na janela **Pagar conta** com pagamentos, o **Desfazer** ficava fora da janela | A janela abre mais larga e, em tela estreita, a tabela rola de lado |
+| As listas do Financeiro e do Compras tinham todas o título *Financeiro* ou *Compras* | O título é o nome da lista (*Contas a Pagar*, *Fluxo de Caixa*, *Pedidos de Compra*, *Cotações*…) |
+| No Painel Financeiro, o rótulo e o valor dos cartões viravam caixinhas; o eixo dos gráficos mostrava *2k* para 1.500 e 2.500; a pizza não dizia qual cor era qual categoria | Cartão num bloco só; eixo com *1,5k* e *2,5k*; pizza com legenda e porcentagem |
+| A Frota mostrava *em_andamento* no status das viagens | *Em andamento*, *Concluída*, *Manutenção*… |
+| Os ícones da lista de materiais ocupavam 3 linhas e o código quebrava | 2 linhas de ícones e o código numa linha |
+| No celular, a caixinha dos filtros de Pedidos de Compra virava um quadrado grande | Do tamanho normal, ao lado do texto |
+| O backup podia ficar pendurado com muita gravação ao mesmo tempo | O banco vai no zip como foto tirada na hora; se não der, *"Não foi possível gerar o backup agora. Tente de novo em instantes."*. Restaurar: `docs/backup-como-restaurar.md` |
+| A lista das movimentações demorava mais com o livro grande | Índice novo: 25 ms com 100 mil movimentos (eram 60) |
+
+**Roteiro de teste manual (≈8 min):**
+
+1. **Financeiro → Contas a Pagar**: numa conta, clique **Pagar** e pague só uma parte do valor. Na lista, a conta fica *Parcial* e a coluna de ações mostra
+   **Pagar** e **Desfazer baixa** lado a lado, sem um texto por cima do outro. Clique **Pagar**: abre a janela **Pagar conta** (e não a pergunta do
+   Desfazer). Faça o mesmo em **Contas a Receber** (**Receber** e **Desfazer baixa**).
+2. Ainda na janela **Pagar conta** dessa conta: a tabela dos pagamentos aparece inteira, com o **Desfazer** de cada linha dentro da janela. Estreite a
+   janela do navegador: a tabela rola de lado e o **Desfazer** continua alcançável.
+3. **Financeiro → Dashboard** (Painel Financeiro): cada cartão é um bloco só (o rótulo e o valor sem caixinha própria); no gráfico de barras, o eixo mostra
+   *1,5k*, *2,5k* quando os valores passam por aí; a pizza de despesas por categoria tem a legenda com o nome de cada categoria e a porcentagem na fatia.
+4. Clique em cada lista do Financeiro: o título no alto muda para *Contas a Pagar*, *Contas a Receber*, *Fluxo de Caixa* e *Conciliação Bancária*, cada um
+   com uma linha embaixo dizendo o que a lista mostra.
+5. **Frota → Viagens**: o selo de status de uma viagem aberta diz *Em andamento* (não *em_andamento*); abra **Veículos**: o campo **Status** oferece as
+   palavras (*Ativo*, *Manutenção*…).
+6. **Compras → Fornecedores**, **Pedidos de Compra** e **Cotações**: o título é o nome da lista, com o subtítulo próprio.
+7. **Almoxarifado → Materiais** (ou **Compras → Materiais**): os ícones de ação de cada material ficam em até 2 linhas (5 por linha) e o código, como
+   *VED-ANEL-O-120*, numa linha só.
+8. No celular (ou com o navegador estreito, como celular): **Compras → Pedidos de Compra**, abra os filtros: as caixinhas *Só atrasados* e *Falta receber*
+   ficam pequenas, ao lado do texto.
+9. *(Quem administra o servidor.)* Baixe o backup pelo endereço de backup com o token, com alguém usando o sistema: o download termina. Abra o zip: tem
+   `database.sqlite`, `uploads/` e `backups/`. Para restaurar, siga `docs/backup-como-restaurar.md` (não há botão nas telas).
+
+**O que a etapa não cobre:** contas a pagar e materiais continuam vindo inteiros para a tela (paginar fica para quando o volume crescer, **B1927**); os 4
+avisos de pacote do servidor ficam (**B1925**); a pasta antiga `backend/` não foi removida (**B1926**). Nenhum clique deste roteiro foi dado no fechamento
+desta documentação.
 
 ## Etapa 384 — Segurança: quem cria não aprova, valores e dados reservados, falhas sem o texto do banco (ENTREGUE — 2026-12-29)
 

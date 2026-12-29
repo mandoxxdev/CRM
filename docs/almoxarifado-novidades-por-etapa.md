@@ -16,6 +16,13 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
+> *(29/12/2026, por último:)* **Etapa 383 — revisão de telas, acabamento visual, backup e desempenho (Financeiro, Compras, Almoxarifado, Frota e núcleo)**
+> — na conta paga em parte, **Pagar** e **Desfazer baixa** lado a lado (o clique não cai mais no outro); as listas do Financeiro e do Compras com o nome da
+> lista no título; cartões e gráficos do Painel Financeiro; status da Frota por extenso; o backup leva uma foto do banco tirada na hora e foi provado
+> restaurando o zip (roteiro `docs/backup-como-restaurar.md`); axios 1.23 nas telas; um índice para a lista das movimentações (**B1924** a **B1927**, todas
+> reversíveis; a **B1926** pede olhar a pasta `backend/`). **Próxima:** fim de `docs/superpowers/plans/2026-12-29-crm-etapa384-385-seguranca-e-revisao.md`
+> (o plano da 383, `2026-12-29-crm-etapa383-telas-backup-desempenho.md`, aponta para lá).
+>
 > *(29/12/2026, depois:)* **Etapas 384 e 385 — Segurança e revisão de dezembro (Compras, Operacional, Produção e Financeiro)** — quem criou o pedido de
 > compra não o aprova; o valor da hora extra só para quem administra o Operacional; o e-mail e a exclusão do colaborador só por quem administra; quem
 > corrigiu a hora extra não a aprova; as listas do Financeiro sem o texto do banco na falha; o apontamento e a parada de outra pessoa só o supervisor
@@ -5308,7 +5315,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1923; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1927; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -17124,6 +17131,31 @@ reescritos dizendo isso. **Descartado:** reabrir só para o administrador (ningu
 pode ser aprovado de novo (Etapa 320, *"Pedido recusado volta para correção"*); liberar deixaria a solicitação gerar um segundo pedido enquanto o primeiro
 ainda pode voltar. A conta do *Falta receber* (que não espera nada do rejeitado) é outra pergunta e continua como está. Para gerar outro pedido, cancele o
 rejeitado. **Descartado:** liberar no rejeitado. **Reversível** (sem commit de código).
+
+**B1924 (NOVA, de 29/12/2026, Etapa 383; do núcleo) — o backup leva uma foto do banco tirada na hora.** O zip copiava o banco e o registro de gravações
+**vivos**; com muita gravação ao mesmo tempo o download não terminava e podia juntar pedaços de momentos diferentes. **Escolhido:** a rota tira uma foto
+coerente do banco num arquivo temporário (`VACUUM INTO`, apagado quando a resposta fecha) e a põe no zip com o nome de sempre, `database.sqlite`; os
+arquivos vivos ficam de fora; a foto restaura sozinha, sem o `-wal`. Falha ao tirar a foto: 500 *"Não foi possível gerar o backup agora. Tente de novo em
+instantes."*; falha no meio do zip: o registro do servidor e a conexão cortada. **Descartado:** copiar os arquivos vivos como antes (o defeito); copiar com
+o sistema parado (pede parar a produção a cada backup); a API de backup do `sqlite3` (faz o mesmo que o `VACUUM INTO`, com mais código). **Consequência:**
+o download pede espaço livre no temporário do servidor do tamanho do banco, por alguns segundos. **Reversível** (`cc8aff5e`).
+
+**B1925 (NOVA, de 29/12/2026, Etapa 383; do núcleo) — os 4 avisos de pacote do servidor não foram forçados.** Três do `tar`, usado só na instalação do
+`sqlite3` (nunca para abrir arquivo vindo de fora), e um do `minimatch`, que vem do `archiver` e só compara os nomes da própria pasta de dados. O
+`npm audit fix` comum não resolve (pede troca grande). **Escolhido:** deixar como está e rever quando o `sqlite3` ou o `archiver` soltarem versão nova.
+**Descartado:** `npm audit fix --force`, que trocaria o `sqlite3` e o `archiver` de versão, com risco de quebrar a instalação e o backup que acabaram de ser
+provados. As telas foram para o axios 1.23 e seguem com zero avisos. **Reversível** (`99912dbb`).
+
+**B1926 (NOVA, de 29/12/2026, Etapa 383; do repositório) — a pasta antiga `backend/` fica.** É uma API com PostgreSQL e Prisma do commit inicial do
+Matheus; nenhum script, nem a publicação, a usa (o sistema é `server/`). **Escolhido:** não remover — é trabalho de outra pessoa e pode servir de consulta
+na troca para o Postgres (`docs/postgres/levantamento-troca-sqlite-postgres_2026-12-29.md`). **Descartado:** apagar a pasta. **Pede olhar:** se ninguém
+for usá-la, pode ser apagada num commit só. **Reversível** (sem commit de código).
+
+**B1927 (NOVA, de 29/12/2026, Etapa 383; Financeiro, Almoxarifado e Compras) — as listas grandes não foram paginadas agora.** Medido com carga de 20 mil
+contas e 10 mil materiais: contas a pagar e materiais vêm inteiros (8 MB e 19 MB) e a tela filtra; a lista das movimentações sem limite leva 3,8 s com 100 mil,
+mas a tela sempre pede 200. Hoje há 4 contas, 32 materiais e 149 movimentos. **Escolhido:** só o índice da lista das movimentações (60 ms → 25 ms) e deixar
+a paginação para quando o volume crescer. **Descartado:** paginar agora (muda o contrato das rotas e as telas sem necessidade no volume atual).
+**Reversível** (`7cbc35b2`).
 
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
@@ -52591,6 +52623,64 @@ na tela, `Etapa374Fabrica` (valor 0) e `FinanceiroContasEBaixa` (Desfazer baixa)
 Commits: `5c15b45f`, `27914c88`, `123e11ed`, `9c264721` e `33d63cdf` (a parte do `index.js` do número de OS, que tinha ficado de fora do primeiro) e o
 fechamento.
 
+## Etapa 383 (29/12/2026) — Revisão de telas, acabamento visual, backup e desempenho
+
+Financeiro, Compras, Almoxarifado, Frota e o núcleo. Uma passada pelas telas do jeito que o usuário as vê — botão que encobria outro, título que não dizia
+em que lista a pessoa estava, gráfico que não dizia qual cor era qual —, a prova de que o backup volta inteiro, a atualização de pacotes que faltava e a
+medida das listas grandes. Quem usa nota sobretudo três coisas: na conta paga em parte, o clique em **Pagar** não cai mais no **Desfazer baixa**; cada lista
+do Financeiro e do Compras diz o próprio nome no título; e o backup pode ser baixado com gente usando o sistema sem ficar pendurado.
+
+| Antes | Agora |
+|---|---|
+| Na conta paga em parte (Contas a Pagar e a Receber), **Pagar** e **Desfazer baixa** ficavam espremidos num quadrado do tamanho de um ícone e um texto passava por cima do outro: o clique em **Pagar** caía no **Desfazer baixa** | Os dois botões ficam lado a lado, cada um com o seu texto, na mesma altura dos ícones de editar e excluir (`c26c010d`) |
+| Na janela **Pagar conta** de uma conta com pagamentos, a tabela dos pagamentos passava da borda e o **Desfazer** ficava fora da janela | A janela abre mais larga quando há pagamento e, em tela estreita, a tabela rola de lado; o **Desfazer** fica dentro (`c26c010d`) |
+| Na lista de materiais (Almoxarifado e Compras), os até 9 ícones de ação quebravam em 4 por linha (3 linhas por material) e o código (*VED-ANEL-O-120*) quebrava em três pedaços | Ícones em grade de 5 colunas (2 linhas) e o código numa linha só (`7d41e3ea`) |
+| No **Painel Financeiro**, o rótulo e o valor de dentro de cada cartão viravam caixinhas empilhadas, com sombra e fundo próprios | O cartão é um bloco só; só o ícone mantém o destaque (`0bdc6b54`) |
+| Nos gráficos do Financeiro, o eixo arredondava para mil inteiro (1.500 e 2.500 apareciam os dois como *2k*); a pizza de despesas por categoria não dizia qual cor era qual categoria | O eixo mostra *1,5k* e *2,5k*; a pizza tem legenda com o nome da categoria e a porcentagem na fatia (`0bdc6b54`) |
+| As quatro listas do Financeiro tinham o título *Financeiro* | O título é o nome da lista — *Contas a Pagar*, *Contas a Receber*, *Fluxo de Caixa*, *Conciliação Bancária* —, com uma linha dizendo o que ela mostra (`0bdc6b54`) |
+| Na Frota, o selo de status da lista de viagens mostrava o código gravado (*em_andamento*), e os campos de status também | A palavra: *Em andamento*, *Concluída*, *Manutenção*, *Pago*, *Vencido*…; os setores continuam como cadastrados (`0bdc6b54`) |
+| Fornecedores, Pedidos de Compra e Cotações tinham o mesmo título (*Compras*) e o mesmo subtítulo | O título é o nome da lista, com uma linha dizendo o que ela mostra (`dc7b1bb0`) |
+| No celular, a caixinha de marcar dos filtros (*Só atrasados*, *Falta receber* em Pedidos de Compra) virava um quadrado vazio grande longe do texto | Caixinha do tamanho normal, ao lado do texto (`0ae998d4`) |
+| O backup copiava o banco **vivo**; com muita gravação ao mesmo tempo (logo depois de ligar o sistema, ou numa carga) o download nunca terminava (3 de 3 pendurados no teste), e uma falha no meio do arquivo ficava escondida, com a conexão aberta | O banco entra no zip como uma **foto tirada na hora do download**; o download termina com gente usando o sistema, e o que for gravado durante ele fica para o próximo. Falha no meio corta a conexão e vai para o registro do servidor. Roteiro de restauração em `docs/backup-como-restaurar.md` (`cc8aff5e`, **B1924**) |
+| O guia de treinamento ensinava a restaurar por *Admin → Backup → Restaurar* | Esse botão não existe; o guia diz que estava errado e aponta o roteiro (`cc8aff5e`) |
+| A biblioteca que as telas usam para conversar com o servidor estava uma versão atrás | Atualizada (1.22 → 1.23, sem mudança de uso); a conferência de pacotes das telas segue com zero avisos. Os 4 avisos do servidor ficam, de propósito (`99912dbb`, **B1925**) |
+| A lista das movimentações (200 por vez) varria o livro inteiro e ordenava num arquivo temporário: 60 ms com 100 mil movimentos | Com o índice novo, 25 ms. As demais listas medidas com volume grande ficaram como estão (`7cbc35b2`, **B1927**) |
+
+### As regras, com o cenário exato
+
+- **Backup que não pode ser tirado agora.** Se a foto do banco não puder ser tirada, o download é recusado com *"Não foi possível gerar o backup agora.
+  Tente de novo em instantes."* (e nada fica pela metade: o arquivo temporário da foto é apagado). Sem o código de acesso de backup, a recusa de sempre,
+  *"Token de backup inválido ou não configurado"*.
+- **O que vai no zip:** `database.sqlite` (a foto), os anexos, a cópia automática mais recente do último início do sistema e os arquivos de configuração da
+  pasta de dados. Fica de fora, como antes, o arquivo com a chave que assina os logins — depois de restaurar em outro servidor, todos entram de novo com a
+  própria senha. Não há botão de restaurar nas telas: quem administra o servidor restaura com o sistema parado, pelo roteiro.
+- **Desempenho, medido** com o servidor real e uma carga de 20 mil contas a pagar, 10 mil a receber, 20 mil lançamentos no caixa, 10 mil materiais,
+  100 mil movimentações, 10 mil pedidos e 20 mil requisições, pedindo do jeito que as telas pedem: movimentações 25 ms (eram 60), contas a pagar 0,4 s,
+  pedidos 0,4 s, requisições pendentes 0,02 s, painéis de 0,06 a 0,09 s. Hoje a base tem 4 contas, 32 materiais e 149 movimentos.
+
+### Para conferir
+
+`FinanceiroBaixaParcial` (RN-F3.01 e RN-F3.09, nas duas listas; controle positivo: sem a classe nova, os dois caem), `RevisaoDeTelas` (arquivo novo: eixo
+em mil e o status da Frota; controle positivo: com o arredondamento antigo e o código cru, os 3 casos caem), `backupVoltaInteiro` (arquivo novo: sobe o
+servidor de verdade, baixa o backup, abre o zip numa pasta limpa e compara tabela por tabela, o registro marcado e o anexo byte a byte; controle positivo:
+com a rota antiga, o caso de carga cai por tempo esgotado), `indiceListaMovimentacoes` (arquivo novo: o índice e o plano da consulta; controle positivo: sem
+o índice, os 2 casos caem). Os ajustes de tela foram achados por uma varredura automática de 106 telas (botão cortado, botões sobrepostos, rolagem
+lateral) e olhando as telas; a varredura só achou o Contas a Pagar e um falso alarme no botão com brilho das Aprovações do Comercial. Roteiro na seção da
+Etapa 383 de `docs/almoxarifado-guia-etapas-e-testes.md`. A suíte inteira não foi rodada no fechamento desta documentação.
+
+### O que esta etapa NÃO cobre
+
+- **Listas que vêm inteiras.** Contas a pagar e materiais chegam inteiros e a tela filtra (8 MB com 20 mil contas, 19 MB com 10 mil materiais); a lista do
+  almoxarifado sem limite leva 3,8 s com 100 mil movimentos, mas a tela sempre pede 200. Paginar fica para quando o volume crescer (**B1927**).
+- **Os 4 avisos de pacote do servidor ficam:** três do `tar`, usado só na instalação do banco (nunca para abrir arquivo vindo de fora), e um do `minimatch`,
+  que só compara os nomes da própria pasta de dados no backup. Rever quando o `sqlite3` ou o `archiver` soltarem versão nova (**B1925**).
+- **A pasta antiga `backend/`** (uma API com PostgreSQL, do commit inicial do Matheus) continua no repositório; nada do sistema a usa, e ela não foi
+  removida (**B1926**).
+- **A troca do SQLite pelo Postgres** não começou: há só o levantamento do que muda, em `docs/postgres/levantamento-troca-sqlite-postgres_2026-12-29.md`
+  (`4dceac82`).
+
+Commits: `c26c010d`, `7d41e3ea`, `0bdc6b54`, `dc7b1bb0`, `0ae998d4`, `cc8aff5e`, `99912dbb`, `7cbc35b2`, `4dceac82` e o fechamento.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -52598,6 +52688,12 @@ fechamento.
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 383 entregue (2026-12-29, revisão de telas, backup e desempenho — Financeiro, Compras, Almoxarifado, Frota e núcleo):** Pagar e Desfazer baixa
+  lado a lado, títulos das listas com o nome da lista, cartões e gráficos do painel, status da Frota por extenso, ícones da lista de materiais em duas
+  linhas, caixinha dos filtros no celular, o backup como foto tirada na hora (provado restaurando o zip), axios 1.23 nas telas e um índice para a lista das
+  movimentações. Commits `c26c010d`, `7d41e3ea`, `0bdc6b54`, `dc7b1bb0`, `0ae998d4`, `cc8aff5e`, `99912dbb`, `7cbc35b2`, `4dceac82` e o fechamento. **O que
+  é seu:** nada pede resposta; **B1924** a **B1927** são reversíveis (olhar a **B1926**: a pasta `backend/` do Matheus pode ser apagada?). Índice novo nas
+  movimentações (nasce sozinho na subida); sem consulta antes do deploy. **Próxima:** fim do plano da 384/385 (o plano da 383 aponta para lá).
 - **Etapas 384 e 385 entregues (2026-12-29, segurança e revisão — Compras, Operacional, Produção e Financeiro):** quem cria o pedido não o aprova, dados
   e valores reservados a quem administra, falhas sem o texto do banco, finalizar o registro de outra pessoa na Produção, atividade que não reabre,
   Desfazer baixa pelo que a lista mostrava, número de OS conferido no comando. Commits `47d5c979`, `927f2fc6`, `7b4688ca`, `4e5a5095`, `4ad29b83`,
