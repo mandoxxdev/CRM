@@ -52539,6 +52539,8 @@ Compras, Operacional, Produção e Financeiro. Seis regras de acesso que faltava
 |---|---|
 | O administrador do Compras criava o pedido de compra e o aprovava sozinho | Quem criou não aprova: *"Você criou este pedido de compra e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."* O administrador do sistema pode; rejeitar o próprio continua; o pedido antigo (sem quem criou) segue como antes (RN-384.01) |
 | A lista de horas extras mostrava o **Valor Total** (e mandava o valor por hora) a todos do Operacional | Só para o administrador do sistema ou do Operacional; para os demais a coluna e o campo **Valor por Hora** somem (RN-384.02) |
+| A hora extra lançada por quem não administra gravava o valor por hora que viesse no pedido, mesmo sem o campo na tela | O valor por hora de quem não administra é ignorado ao lançar (como o CPF e o salário): a hora extra é registrada sem valor, com total zero, e quem administra completa ao corrigir (RN-384.02, `252417d7`) |
+| A tela do pedido de compra oferecia *Aprovado* a quem o criou, e a recusa só vinha ao salvar | Para quem criou o pedido (no pedido novo, quem está criando) o **Status** não tem *Aprovado*, e embaixo aparece *"Você criou este pedido e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."*. O administrador do sistema vê *Aprovado*; o pedido antigo e o próprio pedido já aprovado seguem como antes (RN-384.01, `928ea256`) |
 | O administrador que corrigia a hora extra de outra pessoa podia aprová-la em seguida | *"Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador."* Vale também para o administrador do sistema (RN-384.03, **B1920**) |
 | Qualquer pessoa do Operacional trocava o e-mail do colaborador (que decide de quem é a hora extra) e excluía colaborador; a falha mostrava o texto do banco | O e-mail, como o CPF e o salário, só quem administra grava (para os outros aparece travado, *"Só o administrador do sistema ou do Operacional muda o e-mail do colaborador."*). Excluir: *"Só o administrador do sistema ou do Operacional pode excluir um colaborador."*; com registros, *"Este colaborador tem horas extras, presença ou atividades registradas e não pode ser excluído. Marque-o como inativo."* (RN-384.04) |
 | Editar o colaborador mandando só alguns campos apagava os outros (cargo, setor, e-mail…) | O campo que não vem fica como está; o que vem vazio limpa, como antes (RN-384.04) |
@@ -52554,8 +52556,8 @@ vermelho). Roteiro na seção da Etapa 384 de `docs/almoxarifado-guia-etapas-e-t
 
 ### O que ficou de fora
 
-- A tela do pedido de compra ainda oferece *Aprovado* a quem criou o pedido (o servidor recusa com a frase acima) — próxima tarefa do plano.
-- O valor por hora que quem não administra manda pela rota (fora da tela) ainda grava: a tela não o manda mais; o servidor ignorar fica para a próxima.
+- ~~A tela do pedido de compra ainda oferece *Aprovado* a quem criou o pedido~~ — feito em `928ea256` (Segurança 1, linha acima).
+- ~~O valor por hora que quem não administra manda pela rota ainda grava~~ — feito em `252417d7`: o servidor o ignora.
 - A parada da troca de turno passa a pedir o supervisor (**B1921**).
 - Nenhum clique foi dado.
 

@@ -28,8 +28,9 @@ colaborador, da OS e do início sem avisar (C408).
 - **RN-381.02** A própria hora extra = quem **lançou**, **ou** o colaborador **ligado** ao usuário, **ou** (colaborador sem ligação) o e-mail igual. A
   ligação vence o e-mail: ligado a outro usuário, o e-mail igual não vale. A lista não manda o e-mail nem a ligação.
 - **RN-384.02** O valor da hora extra (`valor_hora_extra`, `valor_total`) sai da lista só para quem administra (`administraColaboradores`); para os
-  demais a tela esconde a coluna **Valor Total** e o campo **Valor por Hora**, e o formulário não manda o valor. *(O servidor ainda grava o valor que
-  quem não administra mande por fora da tela — fica para a próxima.)*
+  demais a tela esconde a coluna **Valor Total** e o campo **Valor por Hora**, e o formulário não manda o valor. Desde `252417d7` (Segurança 1) o `POST`
+  de quem não administra ignora `valor_hora_extra` (sem recusa, como CPF e salário): grava nulo e total zero; quem administra completa no `PUT`.
+  (Esta linha dizia que o servidor ainda gravava o valor.)
 - **RN-384.03** Quem corrigiu não aprova: a correção que muda algo grava `horas_extras.corrigido_por`, e o aprovar dele recebe 403 *"Quem corrigiu a
   hora extra não pode aprová-la. Peça a outro administrador."*, depois da conferência da versão (a tela velha recebe o 409 antes). Sem exceção (**B1920**).
 - **RN-384.04** Colaborador: o e-mail (como CPF, salário e usuário) só quem administra grava — no `POST` dos demais nasce vazio, no `PUT` fica o

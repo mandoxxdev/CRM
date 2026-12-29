@@ -56,6 +56,8 @@
   entre o teste e o commit, por outra sessão no mesmo diretório) e deixava a criação de OS chamando uma função que não existia mais; o `33d63cdf` completa.
 - [ ] C4 — pulado, sem código (B1923)
 - [x] Documentação — fechamento
+- [x] Resto da RN-384.02 — o `POST` de hora extra ignora o valor por hora de quem não administra — `252417d7` (Seguranca 1)
+- [x] Resto da RN-384.01 — a tela do pedido tira *Aprovado* de quem criou — `928ea256` (Seguranca 1)
 
 ## Testes (rodados um a um, sem a suíte inteira, por pedido)
 
@@ -69,18 +71,36 @@ Tela: `Etapa374Fabrica` (A2 e C2), `Etapa384Colaboradores` (novo) + `Colaborador
 `FinanceiroContasEBaixa` + `FinanceiroBaixaParcial` 45/45. Controle positivo em cada regra (a regra desligada, o teste vermelho, restaurado por cópia).
 A suíte inteira não foi rodada aqui (pouca memória; quem pediu roda).
 
+## Resto da Etapa 384 — feito (Seguranca 1)
+
+**(1) RN-384.02 no servidor — `252417d7`.** `POST /api/operacional/horas-extras` (`routes/operacionalPessoas.js`): quem não passa em
+`administraColaboradores` tem `valor_hora_extra` apagado do corpo antes de `horasExtras.criar` — ignorado, sem 403 (a régua do CPF, do salário e do
+e-mail do colaborador). Grava `valor_hora_extra` nulo e `valor_total` 0; quem administra completa no `PUT` (que já era só dele, não mudou). Medido antes: o
+colaborador não tem valor de hora extra padrão (só `salario_base`), então não há o que herdar — calcular pelo salário seria regra nova de folha,
+descartado. O negativo de quem não administra também não recusa mais (o campo nem é lido).
+Testes: `fabricaHoraExtraPresencaAtividade` 25/0 (caso novo: Comum e líder de outro módulo mandam 999 → nulo/0; líder do Operacional e admin → 999/1998; o
+ajudante `he()` põe 30,5 direto no banco quando quem lança não administra, e o RN-FB.01 lança com o líder para provar o total pela rota);
+`fabricaPeloServidorReal` 6/0 (confere o nulo pelo `index.js` de verdade; o líder manda o valor na correção); `osEHoraExtraPorQuemPode` 2/0,
+`colaboradorUsuarioDoSistema` 6/0, `acessoSemPermissao` 6/0. **Controle positivo:** a linha do `delete` trocada por `if (false)` → o caso novo vermelho
+(24/1) e o do servidor real vermelho (5/1); restaurado por cópia → 25/0.
+
+**(2) RN-384.01 na tela — `928ea256`.** `PedidoCompraForm.js`: `criouEsteNaoAprova` = usuário logado, não administrador do sistema (`isSystemAdmin` de
+`utils/systemPermissions`), status gravado diferente de `aprovado`, e (edição: `criado_por` do `GET /:id` igual ao id logado; novo: sempre). Tira
+*Aprovado* do select e mostra `aviso-criou-nao-aprova` (*"Você criou este pedido e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."*)
+quando o `aviso-so-quem-aprova` não está na tela. Pedido sem `criado_por` (antigo) segue como antes. O detalhe já trazia `criado_por` (`SELECT p.*`); o
+`comprasPedidoAprovacao` (11/0) ganhou a conferência desse contrato. A lista do Compras (`Compras.js`) não muda status — só filtra —, então não há outro lugar.
+Testes: `PedidoCompraForm.test.js` 140/140 (4 novos S1a–S1d; o (320c) passou a abrir o pedido de outra pessoa e o (n) escolhe *Em Análise*, porque
+escolhia *Aprovado* num pedido novo); `FornecedorF2` + `UltimoPreco` + `Etapa375Compras` + `ReposicaoAlmoxarifado` 94/94; `Compras` +
+`datasDasOsEDasTarefasNoDiaLocal` 60/60. **Controles positivos:** o filtro de *Aprovado* desligado → S1a e S1c vermelhos; a regra sempre ligada → S1b, S1c
+e S1d vermelhos; restaurado por cópia → 140/140. O build com `CI=true` não foi rodado (o eslint do arquivo: 0 erros, 1 aviso que já existia na linha do
+rascunho).
+
 ## Próxima tarefa detalhada
 
-**(1) O servidor ignorar o valor da hora extra de quem não administra (resto da RN-384.02).** Hoje a tela não manda o valor, mas o `POST`/`PUT
-/api/operacional/horas-extras` grava `valor_hora_extra` vindo de qualquer um do módulo (`services/operacional/horasExtras.js`, `CAMPOS.valor_hora_extra`
-linha ~32; o `PUT` só é de administrador, então é o `POST`). Caminho: na rota (`routes/operacionalPessoas.js`), `if (!administraColaboradores(req.user))
-delete corpo.valor_hora_extra` antes de `criar`; o total vira `horas × 0` (ou o valor padrão do colaborador, se houver — medir antes). Teste: no
-`fabricaHoraExtraPresencaAtividade`, um usuário do módulo sem administrar manda `valor_hora_extra: 999` e o gravado não é 999.
+As Etapas 384 e 385 estão fechadas (C4 pulado de propósito, **B1923**). A próxima vem da fila: o cabeçalho de `docs/almoxarifado-guia-etapas-e-testes.md`
+("fila da estimativa de 14/12 em andamento") e, se ela estiver vazia, a feature 🔴/🟡 de maior valor no `specs/<modulo>/README.md` do módulo em que se está
+trabalhando — medindo antes de prometer (Fase 0 da `desenvolver-etapa`), com a estimativa gravada antes do código.
 
-**(2) A tela do pedido não oferecer *Aprovado* a quem criou (resto da RN-384.01).** `GET` do pedido já traz `criado_por` (`SQL_PEDIDO = SELECT p.*`, linha
-~619 de `pedidoCompraService.js`). Em `client/src/components/compras/PedidoCompraForm.js` (o `podeAprovar` da linha ~654), esconder *Aprovado* quando
-`pedido.criado_por === user.id` e o usuário não é administrador do sistema, com a frase *"Você criou este pedido e não pode aprová-lo."* embaixo do
-**Status**; no pedido novo, o criador é quem está logado. O servidor continua decidindo (403).
-
-**Pontos de atenção:** outras sessões editam o mesmo diretório ao mesmo tempo — conferir `git diff --cached --stat` antes de cada commit (o `index.js`
-trazia, sem ser deste assunto, a mudança do backup de outra sessão) e preparar só as linhas do assunto.
+**Pontos de atenção (valem para a próxima):** outras sessões editam o mesmo diretório ao mesmo tempo (entre os dois commits desta, entrou o `7cbc35b2` de
+outra) — conferir `git diff --cached --stat` e commitar com `git commit -- <caminhos>`. A suíte inteira não foi rodada aqui; antes de juntar, rode
+`npm run test:api` e o `CI=true npx react-scripts build`.

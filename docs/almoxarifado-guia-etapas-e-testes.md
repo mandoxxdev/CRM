@@ -8069,7 +8069,8 @@ Operacional, Produção e Financeiro.)*
 | Antes | Agora |
 |---|---|
 | O administrador do Compras aprovava o pedido que ele mesmo criou | *"Você criou este pedido de compra e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."* (o administrador do sistema pode) |
-| Todos do Operacional viam o **Valor Total** da hora extra | Só quem administra o Operacional (ou o sistema) vê a coluna e o campo **Valor por Hora** |
+| Todos do Operacional viam o **Valor Total** da hora extra | Só quem administra o Operacional (ou o sistema) vê a coluna e o campo **Valor por Hora**; a hora extra lançada pelos demais fica sem valor até quem administra corrigir |
+| A tela do pedido oferecia *Aprovado* a quem o criou | O **Status** não tem *Aprovado* para quem criou, com *"Você criou este pedido e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."* embaixo |
 | Quem corrigiu a hora extra a aprovava em seguida | *"Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador."* (**B1920**) |
 | Qualquer um do Operacional trocava o e-mail e excluía colaborador | O e-mail aparece travado (*"Só o administrador do sistema ou do Operacional muda o e-mail do colaborador."*); o **Excluir** só aparece para quem administra |
 | A falha das listas de contas, fluxo e bancos mostrava o texto técnico do banco | *"Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema."* |
@@ -8078,16 +8079,18 @@ Operacional, Produção e Financeiro.)*
 **Roteiro de teste manual (≈8 min):**
 
 1. Entre como administrador do Compras (que não é administrador do sistema): **Compras → Pedidos → Novo**, crie um pedido *Pendente*; abra pelo lápis,
-   **Status** *Aprovado* → **Salvar pedido**: a recusa é a frase acima. Outro administrador do Compras aprova o mesmo pedido normalmente.
+   **Status**: não há *Aprovado*, e embaixo está *"Você criou este pedido e não pode aprová-lo..."*. Outro administrador do Compras abre o mesmo pedido, vê
+   *Aprovado* e aprova normalmente.
 2. Entre com um usuário do Operacional que **não** é administrador: **Operacional → Horas Extras** — a lista não tem a coluna *Valor Total*, e **Nova hora
-   extra** não tem *Valor por Hora*. Com o administrador, as duas aparecem.
+   extra** não tem *Valor por Hora*; lance uma. Com o administrador, as duas aparecem, e a lançada está sem valor (total zero) até ele corrigir.
 3. Como administrador, **Editar** uma hora extra pendente de outra pessoa, mude as horas e salve; clique **Aprovar**: a recusa é a frase acima. Outro
    administrador aprova.
 4. Ainda com o usuário não administrador: **Operacional → Colaboradores** — não há **Excluir**; abra **Editar**: o *E-mail* está travado.
 5. Na Produção, com um operador, tente finalizar um apontamento aberto por outro operador: a recusa é a frase acima; o supervisor finaliza.
 
-**O que a etapa não cobre:** a tela do pedido ainda oferece *Aprovado* a quem criou (o servidor recusa); o valor por hora enviado por fora da tela por quem
-não administra ainda grava. Nenhum clique foi dado.
+**O que a etapa não cobre:** a hora extra não herda um valor por hora do colaborador (o cadastro não tem esse campo). Nenhum clique foi dado.
+(As duas pendências que esta linha listava — *Aprovado* na tela para quem criou e o valor por hora gravado de quem não administra — foram feitas em
+`928ea256` e `252417d7`.)
 
 ## Etapa 385 — Revisão de dezembro: atividade, valor zero, Desfazer baixa e número de OS (ENTREGUE — 2026-12-29)
 

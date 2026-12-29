@@ -1649,7 +1649,8 @@ cadastro sem esses campos, e salvar não apaga o que está guardado; desde a Eta
 colaborador também é só deles (os outros não veem o botão; pela rota, *"Só o administrador do sistema ou do Operacional pode excluir um
 colaborador."*); o colaborador com hora extra, presença ou atividade registrada não se exclui: *"Este colaborador tem horas extras, presença ou
 atividades registradas e não pode ser excluído. Marque-o como inativo."*. O **valor da hora extra** (o valor por hora e o **Valor Total** da lista)
-também é só para quem administra: para os demais, a coluna e o campo **Valor por Hora** não aparecem (desde a Etapa 384). O **Usuário do sistema** diz qual usuário é aquele
+também é só para quem administra: para os demais, a coluna e o campo **Valor por Hora** não aparecem (desde a Etapa 384), e a hora extra que eles lançam fica sem
+valor por hora (total zero) até quem administra completá-la ao corrigir. O **Usuário do sistema** diz qual usuário é aquele
 colaborador (vale para a regra da própria hora extra): a lista traz *"Nenhum"* e os usuários ativos como *"NOME (e-mail)"* — o já ligado aparece mesmo
 inativo, com *"— inativo"*. *"Nenhum"* desliga. Um usuário fica ligado a um colaborador só: escolher o mesmo em outro recebe *"Este usuário já está
 ligado ao colaborador ⟨nome⟩."* e nada é gravado (de dois cadastros salvos ao mesmo tempo com o mesmo usuário, só um liga); um usuário que não existe,
@@ -5825,8 +5826,10 @@ regra continuam aprovados. O documento do pedido (14b.2c) mostra a **Situação*
 **Quem criou o pedido não o aprova** (desde a Etapa 384). O pedido guarda quem o criou, e essa pessoa não o aprova — nem ao criar já como *Aprovado*,
 nem depois, pelo **Status**: a recusa é *"Você criou este pedido de compra e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."* e
 nada é gravado. É a mesma regra da solicitação de compra (14b.8b). O **administrador do sistema** pode aprovar o que criou. **Rejeitar** o próprio
-continua (o pedido volta para correção). O pedido criado antes desta regra não guarda quem o criou e segue como antes. A tela ainda oferece *Aprovado* a
-quem criou; quem recusa é o servidor.
+continua (o pedido volta para correção). O pedido criado antes desta regra não guarda quem o criou e segue como antes. Na tela, o **Status** não oferece *Aprovado* a
+quem criou o pedido (no pedido novo, a quem o está criando) e diz embaixo *"Você criou este pedido e não pode aprová-lo. Peça a outra pessoa que aprova
+pedidos no Compras."*; o administrador do sistema vê *Aprovado*, e o próprio pedido já aprovado continua com *Aprovado* no **Status**. Quem decide continua
+sendo o servidor.
 
 ### 14b.5 Fornecedor com pedido, cotação ou itens de preço não pode ser excluído
 

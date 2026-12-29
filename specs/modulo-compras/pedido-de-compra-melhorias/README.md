@@ -146,8 +146,10 @@
   fornecedor grava `pendente` (RN-PC.13b, abaixo). Até a 328 o aprovado editado continuava aprovado em qualquer edição.
   **Desde a Etapa 384 (29/12/2026, `47d5c979`, RN-384.01):** quem criou o pedido (`pedidos_compra.criado_por`) não o aprova — 403 *"Você criou este
   pedido de compra e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."* nas três portas (no `PUT`/`PATCH`, no `WHERE` do
-  `UPDATE`); o administrador do sistema pode; rejeitar o próprio passa; o pedido sem `criado_por` (de antes) segue como antes. A tela ainda oferece
-  *Aprovado* a quem criou. **O rejeitado continua prendendo a solicitação do setor** (Etapa 385, **B1923**): ele volta para correção; liberar só no
+  `UPDATE`); o administrador do sistema pode; rejeitar o próprio passa; o pedido sem `criado_por` (de antes) segue como antes. Desde `928ea256` (Segurança 1) a
+  tela tira *Aprovado* do **Status** de quem criou (no novo, quem está logado; `criado_por` do `GET /:id`), com *"Você criou este pedido e não pode
+  aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."* (`aviso-criou-nao-aprova`); o administrador do sistema vê, e o próprio já aprovado
+  mantém *Aprovado* (reescrever o gravado passa). Esta linha dizia "a tela ainda oferece *Aprovado*" até então. **O rejeitado continua prendendo a solicitação do setor** (Etapa 385, **B1923**): ele volta para correção; liberar só no
   cancelado ou excluído.
 - **RN-PC.14 (rascunho) — feito na Etapa 321 (`95a0a4d1`):** só no **Novo Pedido** sem `?material=`/`?solicitacao=`, o formulário
   (fornecedor, OS, datas, observações, condições, encargos, IPI padrão, itens; **sem** o status) vai ao `localStorage` na chave
