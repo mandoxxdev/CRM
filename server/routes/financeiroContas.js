@@ -30,6 +30,11 @@ const caixa = require('../services/financeiro/caixa');
 const pagamentos = require('../services/financeiro/pagamentos');
 
 const MSG_FALHA = 'Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema.';
+/** Etapa 384 (RN-384.05): a falha das listas sai com a frase simples (como a RN-379.09); o texto do banco fica so no log do servidor. */
+const falhaDaLista = (res, req, e) => {
+  console.error('[financeiro]', req.method, req.path, e);
+  return res.status(500).json({ error: MSG_FALHA });
+};
 const ROTULOS = {
   data: 'data', nome: 'nome', banco: 'banco', agencia: 'agência', conta: 'número da conta', saldo: 'saldo', tipo: 'tipo',
   descricao: 'descrição', fornecedor: 'fornecedor', cliente: 'cliente', valor: 'valor', data_vencimento: 'vencimento', categoria: 'categoria', observacoes: 'observações',
@@ -41,7 +46,7 @@ function listarContas(db, t, colunasBusca) {
     try {
       await pagamentos.garantirPagamentos(db);
     } catch (e) {
-      return res.status(500).json({ error: e.message });
+      return falhaDaLista(res, req, e);
     }
     // a situacao numa subconsulta: o `?` do hoje fica no comeco, e o WHERE de fora filtra por ela. Etapa 378: com o resumo dos pagamentos
     // (`pago`, `juros`, `desconto`, `valor_pago`, `falta`, `pagamentos_qtd`)
@@ -70,9 +75,7 @@ function listarContas(db, t, colunasBusca) {
     query += ' ORDER BY data_vencimento ASC';
 
     return db.all(query, params, (err, rows) => {
-      if (err) {
-        return res.status(500).json({ error: err.message });
-      }
+      if (err) return falhaDaLista(res, req, err);
       return res.json(rows);
     });
   };
@@ -169,14 +172,14 @@ function acoesDaConta(db, t) {
 const listarFluxo = (db) => (req, res) => {
   const inicio = diaLocal.inicioDoPeriodoLocalISO(req.query.periodo); // Etapa 164 (RN-164.08): no calendario de Brasilia; sem periodo, `null`
   db.all(`SELECT * FROM fluxo_caixa${inicio ? ' WHERE data >= ?' : ''} ORDER BY data DESC, id DESC`, inicio ? [inicio] : [], (err, rows) => {
-    if (err) return res.status(500).json({ error: err.message });
+    if (err) return falhaDaLista(res, req, err);
     return res.json(rows);
   });
 };
 const listarBancos = (db) => (req, res) => {
   const busca = condicaoDeBusca(['nome', 'banco'], req.query.search); // Etapa 210 (RN-210.05): pela regua sem caixa
   db.all(`SELECT * FROM bancos${busca.sql ? ` WHERE ${busca.sql}` : ''} ORDER BY nome ASC`, busca.sql ? busca.params : [], (err, rows) => {
-    if (err) return res.status(500).json({ error: err.message });
+    if (err) return falhaDaLista(res, req, err);
     return res.json(rows);
   });
 };

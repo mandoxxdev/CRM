@@ -220,6 +220,22 @@ const DDL = [
       assert.strictEqual((await ped('post', `/contas-pagar/${c.id}/baixa`, { data: '2026-12-14' })).status, 200);
       assert.deepStrictEqual(await foto(), antes);
     });
+
+    // Etapa 384 (RN-384.05): a falha das listas sai com a frase simples; o texto do banco fica so no log do servidor (era err.message)
+    await test('[RN-384.05] as listas de contas, do fluxo de caixa e dos bancos: a falha do banco sai com a frase simples', async () => {
+      const FALHA = 'Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema.';
+      const erro = console.error; console.error = () => {};
+      try {
+        for (const [tabela, url] of [['contas_pagar', '/contas-pagar'], ['contas_receber', '/contas-receber'], ['fluxo_caixa', '/fluxo-caixa'], ['bancos', '/bancos']]) {
+          assert.strictEqual((await ped('get', url)).status, 200, `${url} antes de quebrar`);
+          await dbRun(db, `ALTER TABLE ${tabela} RENAME TO ${tabela}_fora`);
+          try {
+            const r = await ped('get', url);
+            assert.deepStrictEqual([r.status, r.body], [500, { error: FALHA }], url);
+          } finally { await dbRun(db, `ALTER TABLE ${tabela}_fora RENAME TO ${tabela}`); }
+        }
+      } finally { console.error = erro; }
+    });
   } finally { diaLocal.hojeLocalISO = original; diaLocal.inicioDoPeriodoLocalISO = originalPeriodo; await close(); }
   terminou = true;
   console.log(`\n${passed} passaram, ${failed} falharam\n`);
