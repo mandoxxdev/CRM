@@ -1561,13 +1561,14 @@ Salvar sem mexer grava o mesmo segmento.
 
 **As buscas e os filtros da Fábrica.** As buscas de texto da Fábrica seguem a mesma regra das do Comercial (os espaços das pontas não
 contam; maiúsculas e minúsculas, inclusive acentuadas, são equivalentes; **o acento conta**; uma busca só de espaços não filtra): a das
-**Ordens de Serviço** (número e descrição), a dos **Colaboradores** (nome, matrícula e CPF), a dos **Equipamentos** (nome, código e
+**Ordens de Serviço** (número e descrição), a dos **Colaboradores** (nome e matrícula; o CPF também, só para o administrador do sistema ou do Operacional), a dos **Equipamentos** (nome, código e
 modelo), a das **Ordens de Produção** (número, descrição e código do produto, número da OS e razão social do cliente) e a das **Máquinas**
 (código, nome, setor e centro de trabalho). O filtro **Prioridade** das Ordens de Serviço (e o das OS do Comercial) mostra as OS daquela
 prioridade, comparada sem diferença de maiúsculas nem de espaço nas pontas; ao trocar os filtros depressa, a lista mostra só a resposta do
 último pedido. Ao abrir uma OS para editar pelo lápis da lista, os seletores **Tipo** e **Prioridade** mostram a opção gravada (o sistema
 grava *"ALTA"*, *"MANUTENCAO"*; a tela mostra *"Alta"*, *"Manutenção"*); um valor antigo que não é nenhuma das opções aparece como uma opção
-a mais. O **kanban da Produção** mostra os itens das OS que não estão concluídas, canceladas nem encerradas (o status comparado sem
+a mais. A **Nova OS** com um número que já existe não é cadastrada: *"Já existe uma OS com o número OS-012. O próximo número livre é OS-013."*
+— maiúsculas e espaços nas pontas não fazem um número diferente, e de duas OS salvas ao mesmo tempo com o mesmo número só uma fica. O **kanban da Produção** mostra os itens das OS que não estão concluídas, canceladas nem encerradas (o status comparado sem
 diferença de maiúsculas; a OS sem status aparece), na ordem: prioridade **Urgente**, **Alta**, **Normal**, as demais; dentro dela, a data
 prevista e o item. O **Painel da produção** guarda os números por 30 segundos no servidor (e 45 no navegador); o botão **Atualizar** pede
 os números de agora, e a primeira abertura depois de qualquer registro da produção (uma parada, um apontamento, uma OP) também. Em
@@ -1582,8 +1583,9 @@ depressa mostra só a resposta do último pedido; a de um filtro anterior que ch
 dela não aparecem. Nos **Relatórios da produção**, trocar de aba mostra a aba nova vazia até os números dela chegarem. Os dias da Fábrica
 são os do horário de Brasília (seção 22.5): os filtros de data de Apontamentos e Paradas, os três relatórios (o padrão é do dia 1 do mês
 até hoje; a coluna *dia* da Produção), o **Painel da produção** (*produção hoje*, *paradas hoje*, as OPs *atrasadas* — prazo antes de
-hoje —, as *concluídas no mês* e a disponibilidade de hoje) e o *presente hoje* dos **Colaboradores** (a presença lançada para hoje deixa o
-colaborador *"Disponível"* ou *"Parado"*; sem ela, *"Ausente"*). Os formulários de **Presença**, **Hora extra**, **Ordem de serviço**
+hoje —, as *concluídas no mês* e a disponibilidade de hoje) e o *presente hoje* dos **Colaboradores** (o colaborador com atividade em andamento aparece
+*"Trabalhando"*; sem atividade, a presença de hoje com a situação *Presente* o deixa *"Disponível"* ou *"Parado"*; sem ela — ou com outra situação, como
+*Atraso* —, *"Ausente"*). Os formulários de **Presença**, **Hora extra**, **Ordem de serviço**
 (também a aberta pelo Comercial a partir de uma proposta), **Ordem de produção** e **Atividade** vêm com a data de hoje (a atividade, com a
 hora de agora), e a ordem de produção criada sem data planejada recebe a de hoje. A coluna *Data* da Presença e das Horas Extras mostra o
 dia lançado. Em **Atividades**, o botão **Finalizar** conclui a atividade com a hora de agora, e
@@ -1600,20 +1602,24 @@ aprovar a sua própria hora extra. Peça a outro gestor."*, e o servidor recusa 
 gestor."* ou *"Esta hora extra é sua e não pode ser aprovada por você. Peça a outro gestor."*. Vale também para o administrador. A hora extra lançada
 antes desta regra não guarda quem a lançou: para ela só vale a regra do colaborador. Cada correção fica em
 **Logs**, com o valor de antes e o de depois.
-**Quem corrigiu não aprova** (desde a Etapa 384): o administrador que corrigiu a hora extra (a última correção que mudou alguma coisa) não a aprova —
-*"Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador."*. Vale também para o administrador do sistema. Salvar sem mudar nada não
-conta como correção, e a hora extra corrigida antes desta regra não guarda quem corrigiu.
+**Quem corrigiu não aprova:** o administrador que corrigiu a hora extra (a última correção que mudou alguma coisa) não a aprova. O **Aprovar**
+continua clicável para ele, e o clique recebe *"Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador."*, sem aprovar. Vale também
+para o administrador do sistema. Salvar sem mudar nada não conta como correção, e a hora extra corrigida antes desta regra não guarda quem corrigiu.
 
 - **Hora extra.** Só a pendente muda. **Rejeitar** pede o motivo (*"Informe o motivo da rejeição."*), que aparece na linha com o nome de quem rejeitou. A
-  já decidida recusa: *"Esta hora extra já foi aprovada e não pode ser corrigida. Atualize a lista."*. São no máximo 24 horas por dia.
+  já decidida recusa: *"Esta hora extra já foi aprovada e não pode ser corrigida. Atualize a lista."*. São no máximo 24 horas por dia. Ao editar, o
+  valor por hora gravado como zero aparece como 0 (e salvar sem mexer o mantém).
 - **Presença.** É um registro por colaborador e dia. As horas trabalhadas são da entrada à saída, menos o almoço; o que passa de 8 é hora extra. O turno
   pode passar da meia-noite, até 13 horas. **Registrar Presença** de novo no mesmo dia completa o que está em branco (a saída, por exemplo); trocar o que
-  já está gravado é pelo **Editar**.
+  já está gravado é pelo **Editar** (só o administrador do sistema ou do Operacional tem esse botão); registrar outro valor por cima do gravado recebe
+  *"Este colaborador já tem um registro de presença neste dia. Só o que está em branco pode ser completado; para mudar o resto, peça ao administrador do
+  sistema ou do Operacional."*.
 - **Atividade.** **Editar** muda o colaborador, a OS, o início e as horas previstas enquanto ela está em andamento. O início não pode ser no futuro. O
   colaborador que sai fica disponível, se não tiver outra atividade, e o que entra fica trabalhando. A situação é uma das três da tela — *Em andamento*,
-  *Concluída*, *Cancelada* (outra, pela rota, recebe *"Escolha a situação da atividade da lista (Em andamento, Concluída ou Cancelada)."*). Desde a Etapa
-  385 a atividade **concluída ou cancelada não muda mais de situação**: *"Esta atividade já está concluída e não pode mudar de situação. Para continuar o
-  trabalho, registre uma nova atividade."* (ou *"… já está cancelada …"*). A descrição e as observações dela continuam editáveis.
+  *Concluída*, *Cancelada* (outra, pela rota, recebe *"Escolha a situação da atividade da lista (Em andamento, Concluída ou Cancelada)."*). A atividade
+  **concluída ou cancelada não muda de situação**: *"Esta atividade já está concluída e não pode mudar de situação. Para continuar o trabalho, registre
+  uma nova atividade."* (ou *"Esta atividade já está cancelada e não pode mudar de situação. Para continuar o trabalho, registre uma nova atividade."*).
+  Na lista, **Finalizar** e **Editar** só aparecem na atividade em andamento.
 
 Se duas pessoas abrem o mesmo registro, a segunda a salvar é avisada: *"Esta hora extra foi alterada enquanto estava aberta aqui. Atualize a lista e tente
 de novo."*.
@@ -1622,11 +1628,11 @@ de novo."*.
 **Kanban OS (legado)**, clicar num item abre o apontamento e, abaixo dele, o **Histórico do item**: quando, etapa, percentual, quantidade, responsável e quem
 registrou. Nos **Relatórios da produção**, **Exportar planilha** baixa a visão aberta (Produção, Eficiência ou Paradas) com o período escolhido.
 
-**Finalizar o apontamento ou a parada de outra pessoa** (Produção, desde a Etapa 384): quem iniciou finaliza o seu; o de outra pessoa, só o
+**Finalizar o apontamento ou a parada de outra pessoa** (Produção): quem iniciou finaliza o seu; o de outra pessoa, só o
 supervisor ou o administrador da Produção (o administrador do sistema e o do Operacional são administradores da Produção). O operador recebe *"Só quem
 iniciou o apontamento, o supervisor ou o administrador da Produção pode finalizá-lo."* ou *"Só quem iniciou a parada, o supervisor ou o administrador da
-Produção pode finalizá-la."*, e nada é gravado. O registro antigo, sem quem o iniciou, qualquer operador finaliza, como antes. Dois cliques em
-**Finalizar** no mesmo apontamento (duas abas) valem uma vez só: o segundo recebe *"Apontamento já finalizado"*.
+Produção pode finalizá-la."*, e nada é gravado. O registro antigo, sem quem o iniciou, qualquer operador finaliza. Dois cliques em
+**Finalizar** no mesmo apontamento (duas abas) valem uma vez só: o segundo recebe *"Apontamento já finalizado"* (na parada, *"Parada já finalizada"*).
 
 ### 5.2d-bis Login e troca de senha
 
@@ -1643,14 +1649,14 @@ resto (tema, filtros) fica. Se a sessão expira sozinha, o rascunho fica, para c
 ### 5.2d-ter Dados reservados e falhas do sistema
 
 **CPF, salário, e-mail e Usuário do sistema do colaborador** (Operacional → Colaboradores) — o CPF, o salário e o Usuário do sistema aparecem e são
-gravados só para o administrador do sistema ou do Operacional. O **e-mail**, desde a Etapa 384, também só eles gravam (ele decide de quem é a hora
+gravados só para o administrador do sistema ou do Operacional. O **e-mail** também só eles gravam (ele decide de quem é a hora
 extra): para os demais o campo aparece travado, com *"Só o administrador do sistema ou do Operacional muda o e-mail do colaborador."*. Os demais usam o
-cadastro sem esses campos, e salvar não apaga o que está guardado; desde a Etapa 384, nenhum campo que não vem é apagado ao salvar. **Excluir**
+cadastro sem esses campos, e salvar não apaga o que está guardado; nenhum campo que não vem no cadastro salvo é apagado. **Excluir**
 colaborador também é só deles (os outros não veem o botão; pela rota, *"Só o administrador do sistema ou do Operacional pode excluir um
 colaborador."*); o colaborador com hora extra, presença ou atividade registrada não se exclui: *"Este colaborador tem horas extras, presença ou
 atividades registradas e não pode ser excluído. Marque-o como inativo."*. O **valor da hora extra** (o valor por hora e o **Valor Total** da lista)
-também é só para quem administra: para os demais, a coluna e o campo **Valor por Hora** não aparecem (desde a Etapa 384), e a hora extra que eles lançam fica sem
-valor por hora (total zero) até quem administra completá-la ao corrigir. O **Usuário do sistema** diz qual usuário é aquele
+também é só para quem administra: para os demais, a coluna **Valor Total** e o campo **Valor por Hora** não aparecem, e a hora extra que eles lançam fica sem
+valor por hora (total zero) até quem administra completá-la ao corrigir — mesmo que o valor chegue junto com o lançamento, ele é ignorado. O **Usuário do sistema** diz qual usuário é aquele
 colaborador (vale para a regra da própria hora extra): a lista traz *"Nenhum"* e os usuários ativos como *"NOME (e-mail)"* — o já ligado aparece mesmo
 inativo, com *"— inativo"*. *"Nenhum"* desliga. Um usuário fica ligado a um colaborador só: escolher o mesmo em outro recebe *"Este usuário já está
 ligado ao colaborador ⟨nome⟩."* e nada é gravado (de dois cadastros salvos ao mesmo tempo com o mesmo usuário, só um liga); um usuário que não existe,
@@ -5243,17 +5249,21 @@ A tela de Recebimentos distingue, na cara, **"não existe nenhum"** de **"não c
 
 O pedido de compra é o documento do comprador: ele diz **o que** a empresa pediu, **de quem** e **por
 quanto**. É contra ele que o almoxarifado recebe (seção 14), e é ele que fecha a solicitação nascida
-da Reposição (seção 21b). A tela é **Compras → Pedidos de Compra**. Um pedido nasce de três
-maneiras: digitado nesta tela (14b.2), gerado de uma solicitação da Reposição (21b) ou gerado de
-uma **cotação** com um clique (14c.9) — nos três casos ele é o mesmo documento, com as mesmas regras.
+da Reposição (seção 21b). A tela é **Compras → Pedidos de Compra**. Um pedido nasce digitado nesta
+tela (14b.2), gerado de uma solicitação da Reposição (21b), de uma solicitação de compra de um setor
+(14b.8b), de uma **cotação** com um clique (14c.9) ou importado de uma planilha (14b.6) — em todos os
+casos ele é o mesmo documento, com as mesmas regras.
 
 ### 14b.1 A lista de pedidos
+
+No alto da tela, o título é **Pedidos de Compra** e, embaixo dele, *"Pedidos emitidos, o que já chegou e o que está atrasado"*. Ao lado
+ficam os botões **Exportar Excel** e **Novo Pedido**.
 
 A aba mostra, por pedido: **Número**, **Fornecedor**, **Valor Total**, **Data Pedido**, **Previsão
 Entrega**, **Recebido**, **Status**, **OS** (o número da OS para a qual o pedido foi feito, ou `-` no pedido para estoque — 14b.2b) e os botões de
 **editar**, **copiar** (cria um pedido novo a partir deste — 14b.2), **prévia**, **documento** e **cancelar** (14b.4). O pedido cancelado continua na lista, com *Motivo: …* embaixo do status (passando
-o mouse, aparece quem cancelou e quando), e o filtro de status *Cancelado* o acha. O **Exportar Excel** traz a mesma coluna **OS**. Há busca por número do pedido ou razão
-social do fornecedor, filtro por status, as caixas **"Só atrasados"** e **"Falta receber"** e o botão **Exportar Excel**. Sem
+o mouse, aparece quem cancelou e quando), e o filtro de status *Cancelado* o acha. O **Exportar Excel** traz a mesma coluna **OS**. Há busca por número do pedido, razão
+social do fornecedor ou OS (a do pedido ou a de um item), filtro por status (*Todos os status*, *Pendente*, *Aprovado*, *Rejeitado*, *Em Análise*, *Enviado*, *Recebido* e *Cancelado*), as caixas **"Só atrasados"** e **"Falta receber"** e o botão **Exportar Excel**. Sem
 nenhum pedido cadastrado — e também quando um filtro não deixa nenhuma linha —, a lista mostra
 *"Nenhum pedido encontrado"*.
 
@@ -5389,7 +5399,7 @@ e o sistema grava o do material ao salvar. Quando o campo está vazio, a dica *"
 **Reposição** (21b.3d) também entra com o NCM e o peso do material; se o material não for achado pelo código, eles ficam vazios e o
 sistema os completa ao salvar.
 
-**Unidade de compra e peso total (desde a Etapa 330, 12/12/2026).** Cada item tem a **Unidade de compra** — **kg**, **pç** (peça) ou **m**
+**Unidade de compra e peso total.** Cada item tem a **Unidade de compra** — **kg**, **pç** (peça) ou **m**
 (metro) —, e a **Quantidade** e o **Valor unitário** são nessa unidade: 40 pç a R$ 2,00 dão R$ 80,00; 6 m a R$ 3,00 dão R$ 18,00. O item novo
 entra com a unidade do material (material em KG → kg; em M → m; o resto → pç), e dá para trocar na lista da linha. A coluna **Peso total
 (kg)** é o peso do item inteiro e é **obrigatória** em pç e em m (o fornecedor cobra por peça ou por metro, mas o peso tem de constar). Em
@@ -5570,7 +5580,7 @@ por cima do pedido, com: **Número da OS** (já preenchido com o próximo númer
 cadastra a OS com status *pendente*, fecha a janela e deixa a OS nova **escolhida** no campo **OS** do pedido; os itens que estavam com a OS
 anterior do pedido passam para ela (o item trocado à mão para outra OS fica como está), e o item adicionado depois já vem com ela. O resto
 do pedido — fornecedor, datas, itens, quantidades e valores — fica exatamente como estava, e o pedido **não** é salvo: falta salvá-lo. Sem
-número, a janela avisa *"Informe o número da OS."*; com um número que já existe, *"Já existe uma OS com o número OS-012. O próximo número livre é OS-013."* (também quando dois salvam o mesmo número ao mesmo tempo, mesmo com outra caixa ou espaços: só um fica — desde a Etapa 385) — e o
+número, a janela avisa *"Informe o número da OS."*; com um número que já existe, *"Já existe uma OS com o número OS-012. O próximo número livre é OS-013."* (também quando dois salvam o mesmo número ao mesmo tempo, mesmo com outra caixa ou espaços: só um fica) — e o
 campo passa para o número livre, a não ser que o número tenha sido digitado à mão. Maiúsculas e espaços não fazem um número diferente. A sugestão não
 reserva o número: se duas pessoas abrem a janela juntas, quem salva primeiro fica com ele. Qualquer recusa aparece dentro
 da janela, que fica aberta, e o pedido não muda. Se o próximo número não puder ser lido, o campo vem vazio, com o aviso *"Não foi
@@ -5613,22 +5623,23 @@ encontrado"*.
 |---|---|
 | Salvar **sem nenhum item** | A tela recusa antes mesmo de chamar o servidor: *"Inclua ao menos um item no pedido de compra"* |
 | Salvar **sem fornecedor** | *"Dados inválidos — Fornecedor: fornecedor do pedido é obrigatório"* |
-| Item **sem material** | *"material do item é obrigatório"* |
+| Item **sem material** (por outro caminho) | *"Dados inválidos — Material (item N): material do item é obrigatório"* |
 | OS digitada nova (só por outro caminho; a tela não tem onde digitar), ou outro texto no lugar da OS digitada de um pedido antigo | *"A OS digitada não é mais aceita: escolha uma OS cadastrada ou Estoque (sem OS)."* |
 | Pedido antigo: OS cadastrada **e** a OS digitada antiga ao mesmo tempo (idem) | *"Escolha a OS da lista ou digite, não os dois."* |
 | OS digitada que não é texto (idem) | *"OS digitada inválida."* |
 | Quantidade **vazia, zero ou negativa** na tela | A tela recusa antes de chamar o servidor e diz quais itens: *"Itens sem quantidade: ⟨códigos dos materiais⟩ — a quantidade deve ser um número maior que zero."* — o mesmo aviso já aparece abaixo dos itens enquanto o pedido é montado, e o campo fica vermelho |
-| Quantidade **zero, negativa ou não numérica** por outro caminho (integração, planilha) | *"quantidade do item do pedido deve ser um número maior que zero"* |
+| Quantidade **zero, negativa ou não numérica** por outro caminho (integração; na planilha, a linha vai para *Linhas ignoradas*, 14b.6) | *"Dados inválidos — Quantidade (item N): quantidade do item do pedido deve ser um número maior que zero"* |
 | Item em **pç** ou **m** sem **peso total** (14b.2) | A tela recusa antes de chamar o servidor: *"Itens sem peso: ⟨códigos dos materiais⟩ — informe o peso total (kg) de cada item."* — o mesmo aviso aparece abaixo dos itens e o campo fica vermelho; por outro caminho, o servidor recusa com a mesma frase |
 | Unidade de compra fora de kg, pç ou m, ou peso total zero ou negativo (por outro caminho) | *"Dados inválidos — Unidade de compra (item N): a unidade de compra deve ser kg, pç ou m"* ou *"Dados inválidos — Peso total (item N): o peso total deve ser maior que zero"* |
-| Valor unitário **negativo** | *"valor unitário do item não pode ser negativo"* |
-| **Status** fora dos sete valores | *"situação do pedido inválida (use Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido ou Cancelado)"* |
-| **Status** *Cancelado* escolhido por outro caminho que não o botão **Cancelar** (integração, ou o formulário aberto antes desta mudança) | *"Para cancelar, use o botão Cancelar e informe o motivo."* — e **nada** é gravado. Salvar um pedido que **já estava** cancelado, com o mesmo status, continua valendo |
-| **Status** *Aprovado* ou *Rejeitado* escolhido por quem não aprova pedidos de compra (por outro caminho, ou o formulário aberto antes desta mudança) | *"Só quem aprova pedidos de compra (administrador do Compras) pode aprovar ou recusar."* — e **nada** é gravado. Salvar um pedido que **já estava** aprovado (ou rejeitado), com o mesmo status, continua valendo (14b.4d) |
+| Valor unitário **negativo** | *"Dados inválidos — Valor unitário (item N): valor unitário do item não pode ser negativo"* |
+| **Status** fora dos sete valores | *"Dados inválidos — Situação: situação do pedido inválida (use Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido ou Cancelado)"* |
+| **Status** *Cancelado* escolhido por outro caminho que não o botão **Cancelar** (pela integração, ou por uma aba do navegador aberta antes da última atualização do sistema) | *"Para cancelar, use o botão Cancelar e informe o motivo."* — e **nada** é gravado. Salvar um pedido que **já estava** cancelado, com o mesmo status, continua valendo |
+| **Status** *Aprovado* ou *Rejeitado* escolhido por quem não aprova pedidos de compra (pela integração, ou por uma aba do navegador aberta antes da última atualização do sistema) | *"Só quem aprova pedidos de compra (administrador do Compras) pode aprovar ou recusar."* — e **nada** é gravado. Salvar um pedido que **já estava** aprovado (ou rejeitado), com o mesmo status, continua valendo (14b.4d) |
+| **Status** *Aprovado* escolhido por quem **criou** o pedido (ao criar ou depois; a tela não oferece *Aprovado* a essa pessoa) — o administrador do sistema pode | *"Você criou este pedido de compra e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."* — e **nada** é gravado (14b.4d) |
 | Cancelar **sem motivo**, ou com menos de 5 letras | *"Informe o motivo do cancelamento (pelo menos 5 caracteres)."* — na janela, que fica aberta |
 | Cancelar um pedido **já cancelado** (lista desatualizada, ou duas pessoas ao mesmo tempo) | *"Pedido de compra ⟨número⟩ já está cancelado"* — o motivo de quem cancelou primeiro fica |
-| **Data do pedido** que não seja uma data | *"data do pedido inválida (use AAAA-MM-DD)"* |
-| **Previsão de entrega** que não seja uma data | *"previsão de entrega inválida (use AAAA-MM-DD)"* |
+| **Data do pedido** que não seja uma data | *"Dados inválidos — Data do pedido: data do pedido inválida (use AAAA-MM-DD)"* |
+| **Previsão de entrega** que não seja uma data | *"Dados inválidos — Previsão de entrega: previsão de entrega inválida (use AAAA-MM-DD)"* |
 | Fornecedor que **não existe** | *"Fornecedor não encontrado"* — e **nada** é gravado |
 | Fornecedor **inativo**, num pedido novo ou trocando o fornecedor de um pedido (pela tela só acontece com a lista aberta antes de ele ser inativado) | *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de usá-lo no pedido"* — e **nada** é gravado. Salvar o pedido que **já era** dele continua valendo (14c.3) |
 | Material que **não existe** | *"Material não encontrado"* — e **nada** é gravado |
@@ -5653,7 +5664,7 @@ pedidos com previsão vencida. Ao **editar**, apagar a data é gesto válido: el
 branco.
 
 **A recusa nomeia a posição do item.** Num pedido com três itens, o erro do segundo vem como
-`itens.1` (a contagem começa em zero) — é assim que você sabe **qual** linha corrigir.
+*(item 2)* — a contagem começa em 1, como na tela — e é assim que você sabe **qual** linha corrigir.
 
 **Item sem preço é aviso, não recusa.** Com algum item de valor unitário vazio ou zero, aparece abaixo dos itens *"Sem preço o custo médio
 do material não é alimentado no recebimento."* e, logo abaixo, *"Itens sem preço: ⟨códigos dos materiais⟩."*, com o campo do valor em
@@ -5742,8 +5753,10 @@ Escolha o status e clique em **Salvar pedido**:
 - deu certo: aparece *"Status do pedido atualizado"* e a tela volta para a lista;
 - falhou: a faixa vermelha diz *"Não foi possível atualizar o status do pedido."*;
 - pedido apagado nesse meio tempo: *"Pedido de compra não encontrado"*;
-- status fora dos sete valores (só alcançável fora da tela): *"situação do pedido inválida (use
-  Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido ou Cancelado)"*.
+- status fora dos sete valores (só alcançável fora da tela): *"Dados inválidos — Situação: situação do pedido inválida (use
+  Pendente, Aprovado, Rejeitado, Em Análise, Enviado, Recebido ou Cancelado)"*;
+- *Aprovado* ou *Rejeitado* por quem não aprova pedidos, ou *Aprovado* por quem criou o pedido: as mesmas recusas de 14b.4d, e nada é
+  gravado.
 
 **O que esse salvamento faz, exatamente: grava o status e nada mais.** Nenhuma linha de item é
 tocada, o **valor total não é recalculado** e a quantidade já recebida de cada linha permanece
@@ -5751,10 +5764,10 @@ intacta. É por isso que ele é permitido onde a edição completa é recusada: 
 substitui as linhas do pedido, e substituí-las **zeraria a quantidade recebida** — o pedido voltaria
 a aparecer aberto, com o saldo inteiro, e o mesmo material poderia ser recebido duas vezes.
 
-> **O sistema não julga qual status faz sentido.** Qualquer um dos outros seis é aceito; *Cancelado* é pelo botão **Cancelar** da lista,
-> com motivo (14b.4) — e ele aceita até o pedido cujo material já entrou no estoque. Não há fluxo de aprovação nem
-> sequência obrigatória de status no módulo Compras (14b.8) — a escolha é do comprador, e o efeito
-> visível é a coluna **Status**, o selo de atraso e os filtros.
+> **O sistema não julga qual status faz sentido.** Qualquer um dos outros seis é aceito, com a única régua da aprovação: *Aprovado* e
+> *Rejeitado* só por quem aprova pedidos, e *Aprovado* nunca por quem criou o pedido (14b.4d). *Cancelado* é pelo botão **Cancelar** da
+> lista, com motivo (14b.4) — e ele aceita até o pedido cujo material já entrou no estoque. Não há sequência obrigatória de status:
+> a escolha é do comprador, e o efeito visível é a coluna **Status**, o selo de atraso e os filtros.
 
 ### 14b.4c O histórico de alterações do pedido
 
@@ -5820,10 +5833,11 @@ Se, ao mudar o valor, a pessoa escolher *Pendente* (ou, quem aprova, *Rejeitado*
 não é editado (14b.4b).
 
 O que **não** passa pela aprovação: o pedido gerado de uma cotação (14c.9) e o importado de planilha (14b.6) nascem *Pendente*; o
-fechamento em *Recebido* pelo recebimento do almoxarifado (14b.1b) acontece sozinho, aprovado ou não. Os pedidos aprovados antes desta
+fechamento em *Recebido* pelo recebimento do almoxarifado (14b.1b) acontece sozinho, aprovado ou não. O almoxarifado recebe também o
+pedido que não foi aprovado, com um aviso na tela do recebimento (14.1c). Os pedidos aprovados antes desta
 regra continuam aprovados. O documento do pedido (14b.2c) mostra a **Situação** do jeito que está gravada.
 
-**Quem criou o pedido não o aprova** (desde a Etapa 384). O pedido guarda quem o criou, e essa pessoa não o aprova — nem ao criar já como *Aprovado*,
+**Quem criou o pedido não o aprova.** O pedido guarda quem o criou, e essa pessoa não o aprova — nem ao criar já como *Aprovado*,
 nem depois, pelo **Status**: a recusa é *"Você criou este pedido de compra e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."* e
 nada é gravado. É a mesma regra da solicitação de compra (14b.8b). O **administrador do sistema** pode aprovar o que criou. **Rejeitar** o próprio
 continua (o pedido volta para correção). O pedido criado antes desta regra não guarda quem o criou e segue como antes. Na tela, o **Status** não oferece *Aprovado* a
@@ -5873,6 +5887,8 @@ aceitas:
 | Valor unitário | `Valor unitario`, `Valor unitário`, `Preco`, `Preço`, `Valor`, `Vlr`, `Valor unit`, `Preco unit` (e as formas com acento) |
 | Data do pedido | `Data`, `Data pedido`, `Data do pedido`, `Data_pedido`, `Emissao`, `Emissão`, `Data de emissão` |
 | Previsão de entrega | `Previsao`, `Previsão`, `Entrega`, `Data de entrega`, `Previsao entrega`, `Previsão entrega`, `Previsao de entrega` |
+| IPI do item (opcional) | `IPI %`, `% IPI`, `IPI (%)`, `IPI percentual` — uma coluna chamada só `IPI` não é lida |
+| Frete, ICMS-ST e Desconto do pedido (opcionais) | `Frete`, `Valor frete`, `Valor do frete`; `ICMS-ST`, `ICMS ST`; `Desconto`, `Total desconto` |
 
 **Coluna com outro nome não é lida.** Uma planilha cuja coluna de código se chame `Material` ou
 `Item` tem **todas** as linhas recusadas. O caminho seguro é partir do **Exportar Excel** da própria
@@ -5942,18 +5958,20 @@ virou qual número de pedido.
 
 ### 14b.7 Exportar
 
-**Exportar Excel**, na aba Pedidos, gera **uma linha por item de pedido**, com as colunas **Número,
+**Exportar Excel**, na aba Pedidos, gera **uma linha por item de pedido**, com as colunas, nesta ordem: **Número,
 Fornecedor, Código, Descrição, Unidade, Quantidade, Valor Unitário, Valor Total, Status, Data,
-Previsão Entrega, Atrasado** e **Dias de atraso**. Pedido sem item sai como uma linha com as colunas
-de item vazias.
+Previsão Entrega, Atrasado, Dias de atraso, IPI %, Frete, ICMS-ST, Desconto, OS, OS do item, Itens, Itens completos, Recebido,
+Recebido do item** e **Falta do item**. Pedido sem item sai como uma linha com as colunas de item vazias. **IPI %** é o do item;
+**Frete**, **ICMS-ST** e **Desconto** são do pedido e se repetem em cada linha dele, como número — a importação (14b.6) lê essas quatro e
+a **OS do item**. As cinco últimas, do que já chegou, estão em 14b.1.
 
-**As duas últimas colunas descrevem o prazo** (14b.1b): **Atrasado** traz *Sim* ou *Não*, e **Dias de
+**Atrasado e Dias de atraso descrevem o prazo** (14b.1b): **Atrasado** traz *Sim* ou *Não*, e **Dias de
 atraso** traz o número de dias — **em branco**, nunca zero, quando o pedido está no prazo, porque
 "zero dias de atraso" não é a mesma afirmação que "não está atrasado" e seria lida errado num filtro
 da planilha. As duas são do cabeçalho do pedido, então se repetem em todas as linhas de itens dele, e
 a importação (14b.6) **as ignora**, como já ignora *Status* e *Valor Total*.
 
-**O arquivo sai com o que está na tela:** busca, filtro de status e a caixa **"Só atrasados"** valem
+**O arquivo sai com o que está na tela:** busca, filtro de status e as caixas **"Só atrasados"** e **"Falta receber"** valem
 para a exportação.
 
 **As datas saem como estão gravadas no pedido** — é o que permite exportar e reimportar o mesmo
@@ -5971,7 +5989,8 @@ alçada por valor** — um pedido de qualquer valor é criado com um clique.
 
 **Aprovar ou rejeitar o pedido** é só do **administrador do Compras** e dos administradores do sistema (14b.4d). Os demais não veem
 *Aprovado*/*Rejeitado* no campo **Status**, e a recusa por outro caminho é *"Só quem aprova pedidos de compra (administrador do Compras)
-pode aprovar ou recusar."*
+pode aprovar ou recusar."* E quem criou o pedido não o aprova, mesmo sendo administrador do Compras — só o administrador do sistema
+pode: a recusa é *"Você criou este pedido de compra e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."* (14b.4d).
 
 **A outra exceção** é o pedido criado **a partir de uma solicitação da Reposição** (seção 21b.3d):
 esse exige, além do acesso ao módulo, a permissão de **gerenciar reposição e compras**. Sem ela, a
@@ -5990,14 +6009,18 @@ se outra pessoa já decidiu, *"A solicitação #12 já está aprovada. Atualize 
 própria continua possível. O administrador do sistema aprova a própria.
 
 Na aprovada, o carrinho **Gerar pedido** abre o pedido novo já preenchido com os itens, as quantidades e os preços informados. **Nada é gravado** até escolher o
-fornecedor e clicar em **Salvar pedido**.
+fornecedor e clicar em **Salvar pedido**: o pedido novo mostra no alto *"Itens da solicitação #12 (⟨setor⟩): escolha o fornecedor,
+confira e clique em Salvar pedido — nada foi gravado ainda."*. Solicitação que não está aprovada não gera pedido: *"A solicitação #12 está
+pendente. Só a solicitação aprovada gera pedido."* (ou *rejeitada*, *cancelada*).
 
-- O item com o mesmo nome de um material do cadastro já vem escolhido. Os outros ficam no quadro **Itens da solicitação que ainda não estão no pedido**: clique em
+- O item com o mesmo nome de um material ativo do cadastro (sem diferença de acento ou maiúscula) já vem escolhido; se dois materiais
+  tiverem esse nome, nenhum é escolhido. Os outros ficam no quadro **Itens da solicitação que ainda não estão no pedido**: clique em
   **Escolher material**, ache o material e clique no **+**; ele entra com a quantidade da solicitação. O que ficar no quadro não entra no pedido. Nenhum material é
   cadastrado sozinho.
 - Se a solicitação pede numa unidade e o material é controlado em outra, a tela avisa: *"Confira a quantidade de Caneta azul: a solicitação pede 3 cx e o material é
   controlado em UN."*.
-- Salvo o pedido, a solicitação mostra *Pedido 000123 (pendente)*, também em **Minhas solicitações** de quem pediu, e o pedido mostra de qual solicitação veio.
+- Salvo o pedido, a solicitação mostra *Pedido 000123 (pendente)*, também em **Minhas solicitações** de quem pediu, e o pedido, aberto pelo lápis, mostra de qual solicitação veio:
+  *"Pedido gerado da solicitação #12 (⟨setor⟩)."*.
 - Cada solicitação gera um pedido: *"A solicitação #12 já virou o pedido 000090. Para gerar outro, cancele esse pedido antes."*. Cancelado ou excluído o pedido, o
   **Gerar pedido** volta. O pedido **rejeitado** continua ligado à solicitação: ele volta para o comprador corrigir e pode ser aprovado de novo
   (14b.4d); para gerar outro, cancele o rejeitado.
@@ -6051,8 +6074,11 @@ grupos de fornecedores homologados têm tela própria, **Compras → Fornecedore
 
 ### 14c.1 A lista de fornecedores
 
+No alto da tela, o título é **Fornecedores** e, embaixo dele, *"Cadastro dos fornecedores da empresa"*; ao lado, **Exportar Excel** e
+**Novo Fornecedor**. Sem nenhum fornecedor (ou com um filtro que não deixa nenhum), a lista diz *"Nenhum fornecedor encontrado"*.
+
 A aba mostra, por fornecedor: **Razão Social** (com o nome fantasia embaixo), **CNPJ / CPF** (o CPF quando não há CNPJ), **Contato**,
-**Email**, **Telefone**, **Status** (o selo *ativo* ou *inativo*) e os botões de **editar** e
+**Email**, **Telefone** (o da empresa, com o do vendedor embaixo quando há), **Status** (o selo *Ativo* ou *Inativo*) e os botões de **editar** e
 **excluir**. Há busca por razão social, nome fantasia, CNPJ ou CPF (com ou sem pontos, barra e traço — *11222333000181* acha *11.222.333/0001-81*; maiúsculas, minúsculas e acentos não atrapalham:
 "aços" acha "AÇOS"), e o Exportar traz uma coluna **CPF**. O filtro de status com as opções
 **Todos os status**, **Ativo** e **Inativo**. A lista traz **todos** os fornecedores, inativos
@@ -6142,7 +6168,7 @@ Inativar um fornecedor **não o apaga** e **não bloqueia tudo**. O efeito é es
 
 | Tela | Fornecedor inativo |
 |---|---|
-| **Compras → Fornecedores** (lista) | **Aparece**, com o selo *inativo*. O filtro *Ativo* o esconde; o filtro *Inativo* o isola |
+| **Compras → Fornecedores** (lista) | **Aparece**, com o selo *Inativo*. O filtro *Ativo* o esconde; o filtro *Inativo* o isola |
 | **Recebimento** (seção 14), seletor de fornecedor | **Não aparece.** O seletor lista só fornecedores ativos |
 | **Fornecedores homologados → grupo** (14c.5) | **Aparece** no grupo em que estava, depois dos ativos, com o selo **"Inativo"** |
 | **Fornecedores homologados → grupo → Vincular fornecedor** | **Não é oferecido** |
@@ -6247,8 +6273,11 @@ recusa da lixeira, 14b.5).
 
 ### 14c.6 A lista de cotações
 
-**Compras → Cotações** mostra, por cotação: **Número**, **Fornecedor**, **Valor Total**, **Data**,
-**Validade**, **Status**, **Pedido** e os botões de ação. Há busca por número ou razão social do
+No alto da tela, o título é **Cotações** e, embaixo dele, *"Cotações recebidas dos fornecedores e a comparação entre elas"*; ao lado,
+**Exportar Excel** e **Nova Cotação**.
+
+**Compras → Cotações** mostra, por cotação: a caixa de seleção de comparar, **Número**, **Fornecedor**, **Pedido de cotação** (14c.11),
+**Valor Total**, **Data**, **Validade**, **Status** (por extenso, como *Em Análise*), **Pedido** e os botões de ação. Há busca por número ou razão social do
 fornecedor e o filtro de status com **Todos os status**, **Em Análise**, **Aprovado**, **Rejeitado**
 e **Cancelado**. Sem nenhuma cotação — ou com um filtro que não deixa nenhuma —, a lista diz
 *"Nenhuma cotação encontrada"*.
@@ -6262,7 +6291,8 @@ cotação que ainda não tem pedido e cujo status é *Em Análise* ou *Aprovado*
 tem lixeira).
 
 **Exportar Excel** nesta aba gera uma linha por cotação com **Número, Fornecedor, Valor, Status,
-Data, Validade** e, por último, **Pedido** (o número do pedido gerado, ou vazio).
+Data, Validade**, **Pedido** (o número do pedido gerado, ou vazio) e, por último, **Pedido de cotação**. Na planilha o **Status** sai
+como está gravado, sem a forma por extenso da tela (por exemplo *em_analise*).
 
 A primeira coluna da lista é uma caixa de seleção: marcando de 2 a 6 cotações, o botão **Comparar cotações** abre as marcadas lado a
 lado (14c.10).
@@ -6339,10 +6369,10 @@ linha.
 | Salvar **sem fornecedor** | A tela recusa antes do servidor: *"Fornecedor da cotação é obrigatório"* |
 | **Número já usado** por outra cotação (ao criar ou ao editar) | *"Já existe uma cotação com o número ⟨número⟩"* — e **nada** é gravado |
 | **Valor total negativo** (cotação sem linhas) | *"Dados inválidos — Valor total: valor total da cotação não pode ser negativo"*. A tela deixa digitar; é o servidor quem recusa |
-| Linha com **quantidade vazia, zero ou negativa** | *"Dados inválidos — itens.⟨posição⟩.quantidade: quantidade do item da cotação deve ser um número maior que zero"* — a posição começa em **0** para a primeira linha |
-| Linha com **valor unitário negativo** | *"Dados inválidos — itens.⟨posição⟩.valor_unitario: valor unitário do item da cotação não pode ser negativo"* |
+| Linha com **quantidade vazia, zero ou negativa** | *"Dados inválidos — Quantidade (item ⟨n⟩): quantidade do item da cotação deve ser um número maior que zero"* — a primeira linha é o *item 1* |
+| Linha com **valor unitário negativo** | *"Dados inválidos — Valor unitário (item ⟨n⟩): valor unitário do item da cotação não pode ser negativo"* |
 | Linha cujo **material não existe mais** no catálogo | *"Material não encontrado"* — e **nada** é gravado, nem o cabeçalho |
-| Linha **sem material** (só por outro caminho que não a tela) | *"Dados inválidos — itens.⟨posição⟩.material_id: material do item da cotação é obrigatório"* |
+| Linha **sem material** (só por outro caminho que não a tela) | *"Dados inválidos — Material (item ⟨n⟩): material do item da cotação é obrigatório"* |
 | Lista de itens que **não é uma lista** (só por outro caminho) | *"Dados inválidos — Itens: itens da cotação devem ser uma lista"* |
 | **Data** que não seja uma data | *"Dados inválidos — Data da cotação: data da cotação inválida (use AAAA-MM-DD)"* |
 | **Validade** que não seja uma data | *"Dados inválidos — Validade: validade da cotação inválida (use AAAA-MM-DD)"* |
@@ -6363,8 +6393,8 @@ da confirmação:
 - cotação **sem pedido gerado** (com ou sem linhas): é apagada **com as linhas dela** — *"Item
   excluído com sucesso"*;
 - cotação **que já gerou pedido**: recusada com *"Cotação ⟨número⟩ já gerou o pedido ⟨número do pedido⟩ — não
-  pode ser excluída"*. Antes, excluir o pedido a liberava (14c.9); a tela não exclui mais pedidos, e o
-  pedido cancelado continua preso à cotação.
+  pode ser excluída"*. A tela não exclui pedidos (eles são cancelados, 14b.4), e o pedido cancelado continua preso à cotação; só a
+  exclusão do pedido pela integração a libera (14c.9).
 
 A cotação que já gerou pedido não mostra a lixeira na lista; a recusa acima só aparece se a lista estiver
 desatualizada (outra pessoa gerou o pedido depois de a lista abrir). Se o pedido já teve recebimento, ele não pode ser
@@ -6405,8 +6435,9 @@ botão fica desabilitado enquanto o primeiro clique está sendo processado.
 
 **A cotação que gerou pedido fica travada.** O lápis abre a tela com a faixa âmbar *"Esta cotação já
 gerou o pedido ⟨número do pedido⟩ — não pode mais ser editada"* — o número é um link para a edição do pedido —,
-todos os campos e o bloco de itens desabilitados, e sem o botão de salvar. Para corrigir uma
-cotação já convertida, exclua o pedido (abaixo) e edite depois.
+todos os campos e o bloco de itens desabilitados, e sem o botão **Salvar cotação**. Pela tela, a cotação convertida não volta a ser
+editável: o pedido gerado não se exclui pela tela, e cancelá-lo não solta a cotação (abaixo). Para comprar de novo, faça um pedido novo
+ou registre outra cotação.
 
 **O que Gerar pedido recusa, e com que mensagem** (o aviso aparece em vermelho na própria lista, e
 nada é gravado):
@@ -6414,7 +6445,7 @@ nada é gravado):
 | Situação | Mensagem |
 |---|---|
 | Cotação **sem nenhuma linha** (o botão aparece mesmo assim, porque a lista não carrega as linhas) | *"cotação sem itens não pode gerar pedido"* |
-| Cotação **Rejeitado** ou **Cancelado** (o botão não aparece; só por outro caminho) | *"cotação rejeitado não pode gerar pedido"* / *"cotação cancelado não pode gerar pedido"* |
+| Cotação **Rejeitado** ou **Cancelado** (o botão não aparece; só por outro caminho) | *"A cotação está "Rejeitada" e não pode gerar pedido"* / *"A cotação está "Cancelada" e não pode gerar pedido"* |
 | Fornecedor da cotação **Inativo** (14c.3) | *"Fornecedor inativo — reative-o em Compras → Fornecedores antes de gerar o pedido"* — reative o fornecedor e gere de novo |
 | Fornecedor que **não existe mais** | *"Fornecedor não encontrado"* |
 | Cotação que **já gerou pedido** | *"Cotação ⟨número⟩ já gerou o pedido ⟨número do pedido⟩"* |
@@ -6503,12 +6534,14 @@ Um **pedido de cotação** é um nome e um prazo para a compra que está sendo c
 prazo 20/12). Cada cotação recebida pode ser ligada a ele, e a lista de cotações filtra e compara as do mesmo pedido. **Nada é enviado ao
 fornecedor**: o sistema não convida nem manda e-mail; o comprador continua lançando as cotações que recebe (14c.7).
 
-**A tela.** Em **Compras → Cotações**, o botão **Pedidos de cotação** (ao lado dos filtros) abre a tela **"Pedidos de cotação"**. No alto,
+**A tela.** Em **Compras → Cotações**, o botão **Pedidos de cotação** (ao lado dos filtros) abre a tela **"Pedidos de cotação"**, com o link **Voltar para cotações** e, embaixo do título, *"Dê um nome e um prazo à compra que
+está cotando e ligue a ele as cotações que receber. Nada é enviado ao fornecedor."*. No alto,
 o formulário: **Nome** (obrigatório, até 120 caracteres), **Prazo** (data, opcional) e **Observação** (opcional), com o botão **Criar pedido
 de cotação** — ao salvar, *"Pedido de cotação criado"*. Embaixo, a lista, do mais novo para o mais antigo: **Nome**, **Prazo**, **Cotações**
 (quantas estão ligadas), **Observação** e as ações **Ver cotações** (abre a lista de cotações já filtrada pelo pedido), **Editar** (leva o
 pedido para o formulário, que passa a ter **Salvar alterações** e **Cancelar**; ao salvar, *"Pedido de cotação salvo"*) e **Excluir** (pergunta
-*"Excluir o pedido de cotação ⟨nome⟩?"*; ao confirmar, *"Pedido de cotação excluído"*).
+*"Excluir o pedido de cotação ⟨nome⟩?"*; ao confirmar, *"Pedido de cotação excluído"*). Sem nenhum, a lista diz *"Nenhum pedido de
+cotação cadastrado"*.
 
 **Prazo vencido.** Prazo **anterior a hoje** ganha o selo **Prazo vencido** na lista; no próprio dia do prazo ainda não. Nos seletores
 (filtro da lista e formulário da cotação) o pedido vencido aparece como *"⟨nome⟩ — prazo vencido"*. O selo só avisa: o pedido vencido
@@ -9826,8 +9859,22 @@ Como o sistema decide:
 
 ## 21e. Financeiro: contas, fluxo de caixa, bancos e relatórios
 
-Abre para quem tem o módulo **Financeiro**. O menu tem o **painel** e as listas **Contas a Pagar** e **Contas a Receber**, que funcionam do mesmo
-jeito: uma fala de fornecedor e pagamento, a outra de cliente e recebimento.
+Abre para quem tem o módulo **Financeiro**. O menu tem **Dashboard** (o **Painel Financeiro**), **Contas a Pagar**, **Contas a Receber**, **Fluxo de
+Caixa**, **Relatórios** e **Conciliação Bancária** (além de *Solicitar Material* e *Minhas Requisições*, do Almoxarifado). As listas **Contas a Pagar** e
+**Contas a Receber** funcionam do mesmo jeito: uma fala de fornecedor e pagamento, a outra de cliente e recebimento.
+
+Cada lista tem no alto o seu título e uma frase dizendo o que ela mostra:
+
+| Título | Frase |
+|---|---|
+| **Contas a Pagar** | *O que a empresa tem para pagar, o que já foi pago e o que venceu* |
+| **Contas a Receber** | *O que a empresa tem para receber, o que já entrou e o que venceu* |
+| **Fluxo de Caixa** | *Entradas e saídas lançadas no caixa* |
+| **Conciliação Bancária** | *Contas bancárias e saldos* |
+
+Se a lista não carrega, aparece *"Erro ao carregar dados"* (no painel, *"Erro ao carregar painel financeiro"*). Quando salvar, dar baixa, desfazer,
+excluir ou montar um relatório falha por um problema do sistema (e não por uma regra), a frase é *"Não foi possível concluir. Tente novamente; se
+continuar, avise o administrador do sistema."*.
 
 **De onde vem a conta.** A nota fiscal processada no Recebimento gera a conta a pagar sozinha. As outras se criam em **Nova Conta a Pagar** ou **Nova
 Conta a Receber**.
@@ -9849,7 +9896,9 @@ as contas já lançadas.
 **O formulário.** Descrição, valor e vencimento são obrigatórios. Fornecedor (ou cliente) e categoria são texto: o campo sugere os nomes cadastrados e
 os já usados, mas aceita qualquer um e não cria cadastro. O valor se digita como *1.500,00*, *1500,5* ou *1.500* (mil e quinhentos). As recusas:
 *"Informe a descrição da conta."*, *"Informe um valor maior que zero."*, *"Valor inválido. Digite como 1.500,00."*, *"Informe a data de
-vencimento."* e *"Data de vencimento inválida."*. A conta nasce *pendente* e aparece como *vencido* quando o vencimento passa.
+vencimento."* e *"Data de vencimento inválida."*. A conta nasce *pendente* e aparece como *vencido* quando o vencimento passa. Ao salvar:
+*"Conta criada."* ou *"Conta alterada."*, e a tela volta para a lista. Se o vencimento ficou antes do período que a lista está mostrando, vem também
+*"O vencimento é anterior ao período escolhido. Para ver a conta na lista, mude o período para "Todos"."*.
 
 **Pagar e Receber.** O botão na linha abre uma janela com a data, o **Valor do pagamento** (ou do recebimento), **Juros ou multa** e **Desconto**. A data
 começa em hoje e pode ser anterior — nunca futura: *"A data do pagamento não pode ser futura."*. O valor já vem com **o que falta**: apertar **Pagar** sem
@@ -9872,9 +9921,10 @@ Em Contas a Receber, as mesmas regras e frases com *recebimento*, *receber* e *r
 **Os pagamentos lançados e o Desfazer.** A janela **Pagar** de uma conta parcial mostra os pagamentos já lançados — data, valor, juros ou multa, desconto,
 total e quem lançou —, cada um com **Desfazer** (*"Desfazer o pagamento de R$ 400,00 de 01/12/2026?"* → *"Pagamento desfeito."*). Na lista, o botão
 **Desfazer baixa** aparece em toda conta com pagamento e desfaz o **último**: com um só e a conta paga, pergunta *"Desfazer a baixa de "…"? A conta volta
-a ficar em aberto e a data do pagamento é apagada."*; com mais de um, *"Desfazer o último pagamento de "…"? Os outros continuam lançados."*. A situação
+a ficar em aberto e a data do pagamento é apagada."*; com um só e a conta parcial, *"Desfazer o último pagamento de "…"? A conta volta a ficar em
+aberto."*; com mais de um, *"Desfazer o último pagamento de "…"? Os outros continuam lançados."*. Feito, aparece *"Baixa desfeita."*. A situação
 se refaz pelos pagamentos que ficaram. A conta paga antes de existir o pagamento em parte vale como **um** pagamento do valor todo, na data da baixa.
-Desde a Etapa 385, o **Desfazer baixa** desfaz o pagamento que a lista mostrava: se outro pagamento entrou depois que a lista foi aberta (outra aba,
+O **Desfazer baixa** desfaz o pagamento que a lista mostrava: se outro pagamento entrou depois que a lista foi aberta (outra aba,
 outra pessoa), a recusa é *"Esta conta recebeu outro pagamento depois que a lista foi aberta. Atualize a lista e confira qual desfazer."* (em Contas a
 Receber, *recebimento*), nada é desfeito e a lista recarrega.
 
@@ -9882,40 +9932,56 @@ Receber, *recebimento*), nada é desfeito e a lista recarrega.
 
 | Conta | Não muda | O que fazer |
 |---|---|---|
-| Paga ou recebida | Valor e vencimento; também não se exclui: *"Esta conta já está paga. Desfaça a baixa antes de excluir."* | **Desfazer baixa**, corrigir e dar baixa de novo |
-| Parcial (com algum pagamento) | Valor e vencimento: *"Esta conta já tem pagamento lançado. Desfaça os pagamentos para mudar o valor ou o vencimento."*; também não se exclui: *"Esta conta já tem pagamento lançado. Desfaça os pagamentos antes de excluir."* | Desfazer os pagamentos na janela **Pagar**, corrigir e pagar de novo |
-| Gerada por nota fiscal | Valor e fornecedor: *"Conta gerada por nota fiscal: o valor e o fornecedor vêm da nota e não mudam aqui."* | Vencimento, descrição, categoria e observações mudam normalmente |
+| Paga ou recebida | Valor e vencimento: no formulário os dois campos ficam travados, com o aviso *"Esta conta já está paga. Para mudar o valor ou o vencimento, desfaça a baixa na lista."*; também não se exclui: *"Esta conta já está paga. Desfaça a baixa antes de excluir."* | **Desfazer baixa**, corrigir e dar baixa de novo |
+| Parcial (com algum pagamento) | Valor e vencimento: os campos ficam travados, com o aviso *"Esta conta já tem pagamento lançado. Para mudar o valor ou o vencimento, desfaça os pagamentos na janela Pagar."*; também não se exclui: *"Esta conta já tem pagamento lançado. Desfaça os pagamentos antes de excluir."* | Desfazer os pagamentos na janela **Pagar**, corrigir e pagar de novo |
+| Gerada por nota fiscal | Valor e fornecedor: os campos ficam travados, com o aviso *"Conta gerada por nota fiscal: o valor e o fornecedor vêm da nota e não mudam aqui."* | Vencimento, descrição, categoria e observações mudam normalmente |
 
 Se outra pessoa mudou a conta enquanto ela estava aberta na sua tela, salvar ou dar baixa é recusado: *"Esta conta foi alterada enquanto estava aberta
 aqui. Atualize a lista e tente de novo."*
 
-**A lista.** Busca por descrição e por fornecedor (ou cliente), filtro de status e **período**, que é pelo **vencimento** e abre em *Este Mês*: a conta
-que venceu antes só aparece em *Este Trimestre*, *Este Ano* ou *Todos*. Na conta parcial, embaixo do valor aparece *falta R$ …*. Os cartões do alto somam
+**A lista.** Busca por descrição e por fornecedor (ou cliente), filtro de status (*Todos os status*, *Pendente*, *Pago*, *Recebido*, *Vencido*,
+*Cancelado*; *Pendente* traz só as pendentes em dia, *Vencido* só as atrasadas, e a parcial em dia só aparece em *Todos os status*) e **período**, que é pelo **vencimento** e abre em *Este Mês*: a conta
+que venceu antes só aparece em *Este Trimestre*, *Este Ano* ou *Todos*. Na conta parcial, embaixo do valor aparece *falta R$ …*. Excluir pergunta
+*"Excluir a conta "…", de R$ …?"* e, feito, mostra *"Item excluído com sucesso"*. Os cartões do alto somam
 as contas que estão na lista: **Pendente** (ou **A Receber**) e **Vencido** somam o que **falta** (a parcial entra só com o resto); **Pago** (ou
 **Recebido**) soma o valor já pago, parciais inclusive. **Exportar Excel** leva as mesmas contas, com as colunas *Pago* (ou *Recebido*) e *Falta*.
 
-**O painel.** *Receita Mensal* soma os recebimentos e *Despesas*, os pagamentos, cada um **no mês da sua data** e pelo que entrou ou saiu de fato
+**O painel.** O **Painel Financeiro** mostra um mês: no alto se escolhem o mês e o ano (o ano corrente e os dois anteriores). Os cartões *Receita
+Mensal*, *Despesas* e *Lucro Líquido* trazem também a variação *"vs. mês anterior"*; *Contas a Receber* e *Contas a Pagar* mostram *"N contas | N
+vencidas"*. *Receita Mensal* soma os recebimentos e *Despesas*, os pagamentos, cada um **no mês da sua data** e pelo que entrou ou saiu de fato
 (**valor + juros ou multa − desconto**). A conta paga em duas vezes, em novembro e em dezembro, conta uma parte em cada mês. A conta paga antes de existir o
 pagamento em parte conta inteira no mês da baixa (sem essa data, no do vencimento). *Lucro Líquido* é a diferença. *Contas a Receber* e *Contas a Pagar*
 somam o que **falta** de tudo o que está em aberto (pendentes e parciais), de qualquer mês, e contam as vencidas. No gráfico *Receitas vs Despesas*, a
-receita inclui também o que falta das contas a receber em aberto com vencimento até hoje, no mês do vencimento. *Despesas por Categoria* usa a categoria da
-conta; sem categoria, *Outros*.
+receita inclui também o que falta das contas a receber em aberto com vencimento até hoje, no mês do vencimento; as barras são os doze meses do ano
+escolhido. *Saldo Acumulado* é uma linha que soma, mês a mês do ano, a receita menos a despesa desse mesmo gráfico — não é o saldo dos bancos.
+Nos dois gráficos, o eixo dos valores fala em mil: *1,5k* é R$ 1.500, *2,5k* é R$ 2.500; abaixo de mil, o número. *Despesas por Categoria* é uma
+pizza do que foi pago no mês escolhido, pela categoria da conta (sem categoria, *Outros*): cada fatia mostra a porcentagem (como *37,5%*) e a legenda
+embaixo dá o nome de cada categoria na cor da fatia; passar o mouse mostra o valor.
 
 **Quem fez o quê.** Criar, alterar, dar baixa, desfazer e excluir uma conta ficam registrados na aba **Logs** da administração (tipo *Alteração*, módulo
 *Financeiro*), com quem, quando e os valores de antes e depois.
 
 **Fluxo de Caixa.** É lançado à mão: **Novo Lançamento** pede data, descrição, tipo (*Entrada* ou *Saída*) e valor; categoria e observações são
-opcionais. O valor é sempre positivo — o tipo diz se soma ou desconta. A data pode ser futura. Os cartões **Entradas**, **Saídas** e **Saldo** somam os
-lançamentos do período escolhido. **A baixa de uma conta não lança aqui** nem muda o saldo dos bancos.
+opcionais. O valor é sempre positivo — o tipo diz se soma ou desconta. A data começa em hoje e pode ser futura. Os cartões **Entradas**, **Saídas** e
+**Saldo** somam os lançamentos do período escolhido. Nesta lista só o **período** filtra: a busca fica desligada e não há filtro de status. Ao salvar,
+*"Lançamento criado."* ou *"Lançamento alterado."*; com a data antes do período da lista, também *"A data é anterior ao período escolhido. Para ver o
+lançamento na lista, mude o período para "Todos"."*. **A baixa de uma conta não lança aqui** nem muda o saldo dos bancos.
 
-**Bancos** (no menu, **Conciliação Bancária**). **Nova Conta Bancária** pede nome e saldo; banco, agência, número da conta e tipo são opcionais. O saldo é
-digitado e pode ser negativo (*-1.500,00*). O cartão **Saldo Bancário** do painel soma todos.
+**Bancos** (no menu, **Conciliação Bancária**). **Nova Conta Bancária** pede nome e saldo; banco, agência, número da conta e tipo são opcionais (o tipo
+sugere *CONTA CORRENTE*, *POUPANÇA*, *APLICAÇÃO* e *CAIXA*, mas aceita outro texto). O saldo é digitado e pode ser negativo (*-1.500,00*); vazio, a
+recusa é *"Informe o saldo (0,00 se a conta estiver zerada)."*. A busca procura no nome e no banco. Ao salvar, *"Conta bancária criada."* ou *"Conta
+bancária alterada."*. O cartão **Saldo Bancário** do painel soma todos.
+
+Excluir um lançamento ou uma conta bancária pergunta *"Tem certeza que deseja excluir este item?"*.
 
 Criar, alterar e excluir lançamento ou conta bancária também ficam na aba **Logs**, e quem abriu antes da mudança de outra pessoa é recusado ao salvar.
 
-**Relatórios.** Contas a pagar ou a receber, agrupadas por **fornecedor** (ou cliente), **vencimento** (*Vencidas*, *até 7 dias*, *8 a 30*, *31 a 60*,
-*depois de 60*) ou **categoria**. A situação abre em *Em aberto*; o período é pelo vencimento, e com ele a conta sem vencimento fica de fora. As
-canceladas só aparecem quando escolhidas. Clique num grupo para ver as contas; a parcial mostra *falta R$ …*. Os cartões *Vencidas* e *A vencer*
+**Relatórios.** A tela **Relatórios Financeiros** escolhe primeiro o **Relatório**: *Contas a pagar*, *Contas a receber*, *Pagamentos do período* ou
+*Recebimentos do período*. Os dois primeiros trazem as contas agrupadas por **fornecedor** (ou cliente), **vencimento** (*Vencidas*, *Vencem em até 7
+dias*, *Vencem de 8 a 30 dias*, *Vencem de 31 a 60 dias*, *Vencem depois de 60 dias*, *Sem data de vencimento*, e ainda *Já pagas* — ou *Já recebidas* —
+e *Canceladas* quando a situação as inclui) ou **categoria**. A **Situação** tem *Em aberto* (a que abre), *Vencidas*, *A vencer*, *Pagas* (ou
+*Recebidas*), *Canceladas* e *Todas, menos canceladas*; o período (*Vencimento de … até*) é pelo vencimento, e com ele a conta sem vencimento fica de
+fora. As canceladas só aparecem quando escolhidas. Clique num grupo para ver as contas; a parcial mostra *falta R$ …*. Os cartões *Vencidas* e *A vencer*
 somam o que **falta**; o *Total* e o subtotal de cada grupo, o valor das contas; *Total pago (com juros e desconto)* soma o que saiu de fato. O mesmo
 fornecedor escrito de dois jeitos aparece em dois grupos (maiúscula e minúscula não fazem diferença).
 
@@ -9929,7 +9995,8 @@ juros − desconto. Cada linha mostra a data, a descrição e a pessoa da conta,
 pagamento o tira do relatório, também de um mês já fechado. Recusas: sem uma das datas, *"Informe o período: a data inicial e a data final."*; data que
 não existe, *"Data inicial inválida."* (ou *final*); a inicial depois da final, *"A data inicial não pode ser depois da final."*.
 
-**Planilhas.** **Exportar Excel** existe nas quatro listas e em Relatórios (abas *Resumo* e *Contas*; a aba *Contas* traz, além do valor, *Pago*
+**Planilhas.** **Exportar Excel** existe nas quatro listas (no Fluxo de Caixa sem lançamentos no período, *"Não há lançamentos para exportar no
+período escolhido."*) e em Relatórios, onde fica apagado enquanto o relatório não tem nada (abas *Resumo* e *Contas*; a aba *Contas* traz, além do valor, *Pago*
 (ou *Recebido*), *Juros/multa*, *Desconto*, *Total pago* e *Falta*, e o *Resumo* termina com *Falta* e *Total pago*; nos pagamentos do período, abas
 *Resumo* e *Pagamentos* (ou *Recebimentos*), uma linha por pagamento com data, descrição, pessoa, categoria, principal, juros, desconto e total); no painel, **Exportar Relatório** leva o mês
 escolhido, os meses do ano e as despesas por categoria.
@@ -10146,14 +10213,14 @@ O sistema guarda o instante de cada registro no horário universal (três horas 
   *"0 dia(s) restantes"*; ontem = *"Vencido há 1 dia(s)"*), e a cor sai deles: documento vencido é crítico, até 7 dias é alto, acima disso
   médio; CNH vencida é crítica, senão alta; revisão vencida (ou com o km alcançado) é crítica, senão média. Os formulários *Nova Manutenção*,
   *Novo Abastecimento* e *Novo Checklist* abrem com a data de hoje. No **Financeiro**, as *vencidas* dos cartões *Contas a receber* e *Contas
-  a pagar* do painel são as pendentes ou parciais com vencimento **antes** de hoje; a receita do gráfico soma as recebidas e as pendentes com
-  vencimento até hoje; o *Período* *Este Mês*, *Este Trimestre* e *Este Ano* das listas começa no dia 1 do mês, do trimestre e do ano de
+  a pagar* do painel são as pendentes ou parciais com vencimento **antes** de hoje; a receita do gráfico soma o que foi recebido e o que falta das
+  pendentes e parciais com vencimento até hoje; o *Período* *Este Mês*, *Este Trimestre* e *Este Ano* das listas começa no dia 1 do mês, do trimestre e do ano de
   Brasília; e as datas (vencimento, pagamento, recebimento, fluxo de caixa) aparecem no dia gravado, na tela e na planilha. Nas listas
-  **Contas a pagar** e **Contas a receber**, a conta **pendente** (ou sem status) com vencimento **anterior a hoje** (o dia de Brasília) aparece
-  com o selo *vencido*: o sistema calcula a situação a cada vez que a lista abre e não grava nada na conta — se ela for paga, deixa de ser
-  vencida pelo status. O cartão **Vencido** soma essas contas; o cartão **Pendente** (e o **A Receber**) soma só as pendentes em dia; a coluna
-  *Status* da planilha leva a mesma situação do selo. No filtro de status, **Vencido** mostra só as atrasadas e **Pendente** só as em dia; a
-  conta *parcial* continua *parcial* na lista (o painel a conta entre as vencidas).
+  **Contas a Pagar** e **Contas a Receber**, a conta **pendente** ou **parcial** (ou sem status) com vencimento **anterior a hoje** (o dia de
+  Brasília) aparece com o selo *vencido*: o sistema calcula a situação a cada vez que a lista abre e não grava nada na conta — se ela for paga,
+  deixa de ser vencida pelo status. O cartão **Vencido** soma o que falta dessas contas; o cartão **Pendente** (e o **A Receber**) soma o que falta
+  das pendentes e parciais em dia; a coluna *Status* da planilha leva a mesma situação do selo. No filtro de status, **Vencido** mostra só as
+  atrasadas e **Pendente** só as pendentes em dia; a parcial em dia continua *parcial* na lista.
 - **No Comercial,** o lembrete e a validade da proposta são datas sem hora e contam o *hoje* de Brasília:
   - no **sino** do painel do Comercial, o lembrete de antes de hoje sai *Vencido*, o de hoje sai *Hoje* (os dois contam no número vermelho)
     e os de amanhã até hoje + 7 saem *Próximos 7 dias*; os de depois não aparecem. A lista vem na ordem da data;

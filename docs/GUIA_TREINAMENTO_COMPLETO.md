@@ -928,12 +928,23 @@ seção 3.10.1, que leem os dados de verdade.
 
 ### 4.1 Dashboard de Compras
 
-**Métricas principais:**
-- Total de Fornecedores
-- Pedidos em Aberto
-- Valor Total em Compras
-- Cotações Pendentes
-- Itens com Estoque Baixo
+**Tela:** ao abrir o módulo Compras aparece o **Início** do módulo (título *Compras*, subtítulo *"Fornecedores, pedidos e cotações"*).
+
+**Números do alto:**
+- **Pedidos em aberto** (*ainda não recebidos*) — os pedidos que não estão *Recebido* nem *Cancelado*
+- **Cotações** (*registradas*) — todas as cotações
+- **Fornecedores** (*cadastrados*) — todos, ativos e inativos
+- **Materiais** (*no cadastro*)
+
+Se um número não puder ser lido, ele aparece como traço.
+
+**Atalhos:** Solicitações de Compra, Pedidos de Compra, Cotações, Fornecedores, Fornecedores homologados, Materiais, Famílias, Tipos de
+Material, Categorias, Departamentos, Solicitar Material, Minhas Requisições e Recebimento NF/Material (este abre o recebimento do
+Almoxarifado).
+
+> Esta seção dizia que o painel mostrava "Total de Fornecedores, Pedidos em Aberto, Valor Total em Compras, Cotações Pendentes e Itens
+> com Estoque Baixo". **Estava errada** (conferido em 29/12/2026): não há valor total em compras, nem contagem de cotações pendentes, nem
+> itens com estoque baixo no Início do Compras; os quatro números são os listados acima.
 
 ### 4.2 Gestão de Fornecedores
 
@@ -954,171 +965,210 @@ seção 3.10.1, que leem os dados de verdade.
 - Documentos anexados
 - Status (Ativo, Inativo)
 
+> Esta seção dizia que o cadastro tem os campos "Contato", "Telefone" e "Observações" e as funções "Avaliação de fornecedor", "Histórico de compras" e
+> "Documentos anexados". **Estava errada** (conferido em 29/12/2026): a ficha do fornecedor (**Compras → Fornecedores**) tem, em *Identificação*, **Razão
+> social** (obrigatória), **Nome fantasia**, **CNPJ** (com o botão de buscar os dados do CNPJ), **CPF**, **Inscrição estadual**, **Grupo homologado** e
+> **Status** (*Ativo*/*Inativo*, na edição); em *Contato*, **Nome do vendedor**, **Telefone da empresa**, **Telefone do vendedor** e **E-mail**; em
+> *Endereço*, **CEP** (com a busca do endereço), **Endereço**, **Cidade** e **Estado**; e a **Foto**. Não há campo de observações, nem avaliação de
+> fornecedor, nem histórico de compras, nem documentos anexados na ficha.
+
 ### 4.3 Cotações
 
 #### 4.3.1 Criar Cotação
 
-**Passo a passo:**
-1. Selecione Fornecedor
-2. Adicione Itens
-3. Defina Prazo de Validade
-4. Envie para Fornecedor
-5. Acompanhe Respostas
+A cotação é o **registro do preço que o fornecedor já mandou**: o sistema não envia nada ao fornecedor.
 
-**Comparação:**
-- Compare cotações de múltiplos fornecedores
-- Veja diferença de preços
-- Analise prazos de entrega
-- Escolha melhor opção
+**Passo a passo:** Compras → Cotações → **Nova Cotação**
+1. Digite o **Número** (o do documento do fornecedor; tem de ser único)
+2. Selecione o **Fornecedor** (só os ativos)
+3. Preencha **Data** e, se houver, **Validade**
+4. Adicione os itens pela busca de material (**Buscar material** e o **+**), com quantidade e valor unitário
+5. Opcional: ligue a cotação a um **Pedido de cotação** (nome e prazo da compra que está sendo cotada)
+6. **Salvar cotação**
+
+**Comparação:** marque de 2 a 6 cotações na lista e clique em **Comparar cotações** (ou, com um pedido de cotação escolhido no filtro,
+**Comparar as cotações deste pedido**). A tela mostra, lado a lado, o preço unitário de cada material em cada cotação, destaca o menor
+preço, e pode ser exportada em Excel ou impressa. Ela é só consulta: para escolher, volte à lista e use **Gerar pedido** na cotação
+escolhida (cria o pedido de compra e marca a cotação como *Aprovado*).
+
+> Esta seção dizia "Envie para Fornecedor", "Acompanhe Respostas" e "Analise prazos de entrega". **Estava errada** (conferido em
+> 29/12/2026): o sistema não envia cotação nem recebe resposta do fornecedor (o pedido de cotação só agrupa as cotações e avisa
+> *Prazo vencido*), e a comparação não mostra prazo de entrega — mostra preço, quantidade, unidade, data e validade de cada cotação.
 
 ### 4.4 Pedidos de Compra
 
 #### 4.4.1 Criar Pedido
 
+**Tela:** Compras → Pedidos de Compra → **Novo Pedido**. O número do pedido é gerado pelo sistema.
+
 **Campos:**
-- Fornecedor
-- Itens (produto, quantidade, valor)
-- Data Prevista de Entrega
-- Forma de Pagamento
+- Fornecedor (só os ativos)
+- Data do pedido e Previsão de entrega
+- Status
+- OS (opcional; *Estoque (sem OS)* é o padrão)
 - Observações
+- Itens (material, quantidade, unidade de compra kg/pç/m, peso total, valor unitário)
+- Condições (entre elas a **Condição de pagamento**), frete, desconto e ICMS ST
 
 **Status:**
-- Rascunho
+- Pendente (o padrão)
+- Aprovado
+- Rejeitado
+- Em Análise
 - Enviado
-- Confirmado
-- Em Trânsito
 - Recebido
-- Cancelado
+- Cancelado (só pelo botão **Cancelar** da lista, com motivo)
+
+**Aprovação:** *Aprovado* e *Rejeitado* são só de quem aprova pedidos de compra (o administrador do Compras e os administradores do
+sistema). Quem criou o pedido não o aprova — a tela nem oferece *Aprovado* a essa pessoa e diz *"Você criou este pedido e não pode
+aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."*; o administrador do sistema pode. Mudar valor, quantidade ou fornecedor de
+um pedido aprovado o devolve para *Pendente*.
+
+**Na lista:** colunas Número, Fornecedor, Valor Total, Data Pedido, Previsão Entrega, **Recebido** (quanto já chegou), Status e OS; as
+caixas **Só atrasados** e **Falta receber** filtram a lista e o Excel.
+
+> Esta seção listava os status "Rascunho, Enviado, Confirmado, Em Trânsito, Recebido, Cancelado" e o campo "Forma de Pagamento".
+> **Estava errada** (conferido em 29/12/2026): os status são os sete acima — não existem *Rascunho*, *Confirmado* nem *Em Trânsito* —, e
+> a forma de pagamento é o campo **Condição de pagamento**, no bloco de condições do pedido.
 
 #### 4.4.2 Recebimento de Mercadorias
 
-**Como receber:**
-1. Localize o pedido
-2. Clique em "Receber"
-3. Confirme quantidade recebida
-4. Registre divergências (se houver)
-5. Confirme recebimento
+O recebimento **não** é feito na tela de pedidos: é feito no **Almoxarifado**, na tela de Recebimento (no Início do Compras, o atalho
+**Recebimento NF/Material**), com **Novo Recebimento** e a forma **Pedido de compra**. Escolhido o pedido, a tela mostra os itens dele com o
+saldo pendente de cada um, e o que entra vai baixando esse saldo. Quando tudo chega, o pedido passa sozinho a *Recebido*. Pedido não
+aprovado pode ser recebido, com um aviso na tela.
 
 **Atualização automática:**
-- Estoque atualizado automaticamente
-- Notificação para financeiro (se houver conta a pagar)
+- Estoque atualizado quando a nota é processada
+- As contas a pagar da nota nascem no Financeiro nesse processamento
+
+> Esta seção dizia "Localize o pedido → Clique em Receber". **Estava errada** (conferido em 29/12/2026): a lista de pedidos de compra
+> não tem botão *Receber*; o recebimento é pelo Almoxarifado, contra o pedido, como descrito acima.
 
 ---
 
 ## 5. MÓDULO FINANCEIRO
 
-### 5.1 Dashboard Financeiro
+O passo a passo completo, com as frases da tela, está no manual do sistema (`docs/almoxarifado-manual-do-sistema.md`, seção 21e). Menu do
+módulo: **Dashboard**, **Contas a Pagar**, **Contas a Receber**, **Fluxo de Caixa**, **Relatórios** e **Conciliação Bancária**.
 
-**Métricas:**
-- Saldo Atual
-- Contas a Pagar (próximos 30 dias)
-- Contas a Receber (próximos 30 dias)
-- Fluxo de Caixa (entradas - saídas)
-- Receita do Mês
-- Despesas do Mês
+### 5.1 Dashboard Financeiro (Painel Financeiro)
+
+Mostra um mês, escolhido no alto (mês e ano: o corrente e os dois anteriores). Botão **Exportar Relatório** (planilha).
+
+**Cartões:**
+- Receita Mensal, Despesas e Lucro Líquido do mês (com a variação "vs. mês anterior") — pelos pagamentos e recebimentos feitos no mês
+- Contas a Receber e Contas a Pagar — o que falta de tudo o que está em aberto, de qualquer mês, com quantas contas e quantas vencidas
+- Saldo Bancário — a soma dos saldos digitados nas contas bancárias
 
 **Gráficos:**
-- Fluxo de Caixa (linha)
-- Contas por Categoria (pizza)
-- Projeção de Caixa (área)
+- Receitas vs Despesas (barras, os doze meses do ano)
+- Saldo Acumulado (linha: receita menos despesa, somada mês a mês)
+- Despesas por Categoria (pizza do mês escolhido, com a porcentagem em cada fatia e a legenda com os nomes)
+
+> Esta seção dizia que o painel tinha "Saldo Atual", "Contas a Pagar (próximos 30 dias)", "Contas a Receber (próximos 30 dias)", "Fluxo de Caixa (entradas - saídas)" e os gráficos "Fluxo de Caixa (linha)", "Contas por Categoria (pizza)" e "Projeção de Caixa (área)". **Estava errada** (conferido em 29/12/2026): os cartões e gráficos são os listados acima; não há corte de 30 dias, cartão de fluxo de caixa nem projeção.
 
 ### 5.2 Contas a Pagar
 
 #### 5.2.1 Cadastro de Conta a Pagar
 
+Botão **Nova Conta a Pagar**. A conta da nota fiscal processada no Recebimento nasce sozinha (uma por parcela da condição de pagamento do pedido).
+
 **Campos:**
-- Fornecedor
-- Descrição
-- Valor
-- Data de Vencimento
-- Categoria
-- Forma de Pagamento
-- Status (Pendente, Paga, Vencida)
+- Descrição (obrigatória)
+- Fornecedor (texto, com sugestão dos nomes cadastrados e já usados)
+- Valor (obrigatório)
+- Vencimento (obrigatório)
+- Categoria (texto, com sugestão)
+- Observações
+
+A conta nasce *pendente*. Situações na lista: pendente, parcial, pago, vencido (calculado pelo vencimento) e cancelado.
 
 **Funcionalidades:**
-- Parcelamento automático
-- Lembrete de vencimento
-- Anexar comprovante de pagamento
-- Histórico de pagamentos
+- Pagamento em parte (várias vezes), com juros ou multa e desconto
+- Os pagamentos lançados aparecem na janela **Pagar**, com quem lançou e o botão **Desfazer** em cada um
+- **Desfazer baixa** na lista (desfaz o último pagamento)
+- Busca, filtro de status e de período (Este Mês, Este Trimestre, Este Ano, Todos) e **Exportar Excel**
+
+> Esta seção dizia que havia os campos "Forma de Pagamento" e "Status (Pendente, Paga, Vencida)" e as funções "Parcelamento automático", "Lembrete de vencimento" e "Anexar comprovante de pagamento". **Estava errada** (conferido em 29/12/2026): o formulário não tem forma de pagamento nem status (a situação vem dos pagamentos e do vencimento); não há lembrete nem anexo de comprovante; só a conta gerada pela nota fiscal é dividida em parcelas, pela condição de pagamento do pedido.
 
 #### 5.2.2 Pagamento de Conta
 
 **Como pagar:**
-1. Localize a conta
-2. Clique em "Pagar"
-3. Informe data de pagamento
-4. Anexe comprovante (opcional)
-5. Confirme
+1. Localize a conta na lista
+2. Clique em **Pagar**
+3. Confira a **Data do pagamento** (começa em hoje; pode ser anterior, nunca futura)
+4. Confira o **Valor do pagamento** (já vem com o que falta; um valor menor deixa a conta *parcial*)
+5. Se houver, informe **Juros ou multa** e **Desconto** (a janela mostra o *Total pago*)
+6. Clique em **Pagar**
+
+> Esta seção dizia "Anexe comprovante (opcional)". **Estava errada** (conferido em 29/12/2026): a janela não tem anexo.
 
 ### 5.3 Contas a Receber
 
 #### 5.3.1 Cadastro de Conta a Receber
 
-**Campos:**
-- Cliente
-- Descrição
-- Valor
-- Data de Vencimento
-- Forma de Recebimento
-- Status (A Receber, Recebida, Vencida)
+Botão **Nova Conta a Receber**. Os mesmos campos e regras da conta a pagar, com **Cliente** no lugar de Fornecedor. Situações: pendente, parcial,
+recebido, vencido e cancelado. Na lista, os cartões são **A Receber**, **Recebido** e **Vencido**.
 
-**Funcionalidades:**
-- Parcelamento
-- Baixa automática (quando proposta é aprovada)
-- Conciliação bancária
-- Histórico de recebimentos
+> Esta seção dizia que havia os campos "Forma de Recebimento" e "Status (A Receber, Recebida, Vencida)" e as funções "Parcelamento", "Baixa automática (quando proposta é aprovada)" e "Conciliação bancária". **Estava errada** (conferido em 29/12/2026): o formulário não tem forma de recebimento nem status; nenhuma conta a receber é criada nem baixada sozinha quando a proposta é aprovada — toda conta a receber é lançada à mão; não há parcelamento nem conciliação ligada à conta.
 
 #### 5.3.2 Recebimento
 
 **Como receber:**
-1. Localize a conta
-2. Clique em "Receber"
-3. Informe data de recebimento
-4. Confirme valor recebido
-5. Anexe comprovante
+1. Localize a conta na lista
+2. Clique em **Receber**
+3. Confira a **Data do recebimento** (nunca futura)
+4. Confira o **Valor do recebimento** (já vem com o que falta; um valor menor deixa a conta *parcial*)
+5. Se houver, informe **Juros ou multa** e **Desconto**
+6. Clique em **Receber**
+
+> Esta seção dizia "Anexe comprovante". **Estava errada** (conferido em 29/12/2026): a janela não tem anexo.
 
 ### 5.4 Fluxo de Caixa
 
 #### 5.4.1 Visualização
 
+Os lançamentos são feitos à mão (**Novo Lançamento**: data, descrição, tipo Entrada ou Saída, valor, categoria e observações). A baixa de uma conta
+não lança aqui.
+
 **Períodos:**
-- Hoje
-- Esta Semana
 - Este Mês
+- Este Trimestre
 - Este Ano
-- Personalizado
+- Todos
 
 **Informações:**
-- Entradas (receitas)
-- Saídas (despesas)
-- Saldo (entradas - saídas)
-- Projeção futura
+- Entradas
+- Saídas
+- Saldo (entradas - saídas) dos lançamentos do período
+
+> Esta seção dizia que os períodos eram "Hoje", "Esta Semana", "Este Mês", "Este Ano" e "Personalizado" e que havia "Projeção futura". **Estava errada** (conferido em 29/12/2026): os períodos são os listados acima e não há projeção.
 
 #### 5.4.2 Projeção
 
-**Como funciona:**
-- Baseado em contas a pagar/receber
-- Considera histórico
-- Mostra projeção para próximos meses
-- Alertas de saldo negativo
+> Esta seção dizia que a projeção era "baseada em contas a pagar/receber", "considera histórico", "mostra projeção para próximos meses" e dá "alertas de saldo negativo". **Estava errada** (conferido em 29/12/2026): não há tela de projeção nem alerta de saldo negativo no Financeiro.
 
 ### 5.5 Bancos
 
 #### 5.5.1 Cadastro de Banco
 
+No menu, **Conciliação Bancária**; botão **Nova Conta Bancária**.
+
 **Campos:**
-- Nome da Conta
+- Nome (obrigatório)
 - Banco
 - Agência
-- Conta
-- Saldo Inicial
-- Tipo (Corrente, Poupança, Investimento)
+- Número da conta
+- Tipo (sugere CONTA CORRENTE, POUPANÇA, APLICAÇÃO e CAIXA; aceita outro texto)
+- Saldo (obrigatório; pode ser negativo)
 
 **Funcionalidades:**
 - Múltiplas contas
-- Conciliação bancária
-- Extrato
-- Transferências entre contas
+- Busca por nome e banco, e **Exportar Excel**
+- O cartão Saldo Bancário do painel soma os saldos
+
+> Esta seção dizia "Saldo Inicial", "Tipo (Corrente, Poupança, Investimento)" e as funções "Conciliação bancária", "Extrato" e "Transferências entre contas". **Estava errada** (conferido em 29/12/2026): o saldo é digitado e só muda quando alguém o edita (pagar ou receber uma conta não mexe nele); os tipos sugeridos são os listados acima; apesar do nome no menu, não há conciliação, extrato nem transferência entre contas.
 
 ---
 
@@ -1138,6 +1188,8 @@ seção 3.10.1, que leem os dados de verdade.
 - OEE por Equipamento
 - Tempo de Parada
 - Qualidade (índice de refugo)
+
+> Esta seção dizia "Dashboard MES" com as métricas "Ordens de Fabricação Ativas", "Produção do Dia", "Tempo Médio de Fabricação" e "Colaboradores Ativos" e os gráficos listados acima. **Estava errada** (conferido em 29/12/2026): a página inicial da Fábrica é o painel **Produção — Chão de Fábrica**, com os indicadores *OPs abertas*, *Em produção*, *OPs atrasadas*, *Concluídas no mês*, *Eficiência*, *Máquinas em uso*, *Paradas hoje* e *OEE básico*, o botão **Atualizar** e os quadros *OPs em andamento* e *Status das máquinas*. O painel não tem gráficos; os números por período ficam em **Relatórios da produção** (abas Produção, Eficiência e Paradas, com **Exportar planilha**).
 
 ### 6.2 Ordens de Serviço Operacionais
 
@@ -1161,6 +1213,8 @@ O cliente e o projeto são escolhidos nas listas do cadastro do Comercial, que q
 - Especificações Técnicas
 - Materiais Necessários
 - Tempo Estimado
+
+> Esta seção dizia "Número da OS (gerado automaticamente)", "Tipo (Fabricação, Manutenção, Montagem)", "Prioridade (Baixa, Média, Alta, Urgente)" e listava os itens acima no cadastro da OS. **Estava errada** (conferido em 29/12/2026): o **Número OS** vem preenchido com o próximo da sequência (*OS-013*, por exemplo) e pode ser trocado; com um número que já existe, a OS não é cadastrada e aparece *"Já existe uma OS com o número OS-012. O próximo número livre é OS-013."* (maiúsculas e espaços não fazem um número diferente). O **Tipo OS** tem também *Reparo*; a **Prioridade** é *Baixa*, *Normal*, *Alta* ou *Urgente* (não existe *Média*). O formulário tem ainda **Revisão**, **Origem** (*Venda*, *Avulsa* ou *Interna (da empresa)*), **Status**, **Data Abertura**, **Valor Total**, **Observações** e os blocos de datas, contrato, equipamento e inspeção; são obrigatórios o número, o tipo e a data de abertura. A **Nova OS** da Fábrica não tem itens: os itens chegam com a OS aberta pelo Comercial a partir da proposta (descrição com o descritivo técnico, quantidade, unidade, código do produto e especificações). Não há campos de materiais necessários nem de tempo estimado.
 
 #### 6.2.2 Acompanhamento de OS
 
@@ -1190,6 +1244,8 @@ código com a mesma regra (o Operacional ou o Comercial).
 - Atualizar progresso
 - Gerar relatório
 
+> Esta seção dizia que a OS tem os status "Aberta", "Em Planejamento", "Em Fabricação", "Em Montagem" e "Em Teste" e as funções "Adicionar fotos", "Registrar problemas" e "Gerar relatório". **Estava errada** (conferido em 29/12/2026): o **Status** do formulário e o filtro da lista são *Pendente*, *Em Andamento*, *Concluído* e *Cancelado*. As etapas e o progresso de cada item são registrados no quadro **Kanban OS (legado)** (etapa, percentual, quantidade, colaborador e observações, com o **Histórico do item**); da OS sai o **PDF**. Não há envio de fotos nem registro de problemas na OS, e não há relatório da OS além do PDF.
+
 ### 6.3 Colaboradores
 
 #### 6.3.1 Cadastro de Colaborador
@@ -1210,6 +1266,8 @@ código com a mesma regra (o Operacional ou o Comercial).
 - Horas trabalhadas
 - Avaliações
 - Documentos anexados
+
+> Esta seção dizia "Tipo de Contrato (CLT, PJ, Estagiário)", "Status (Ativo, Inativo, Férias, Licença)" e as funções "Histórico de atividades", "Horas trabalhadas", "Avaliações" e "Documentos anexados". **Estava errada** (conferido em 29/12/2026): o tipo de contrato tem também *Terceirizado*; o **Status** do colaborador é só *Ativo* ou *Inativo* (*Férias* e *Licença* são situações da **Presença** do dia). O cadastro tem ainda **Telefone**, **Email**, **Usuário do sistema**, **Disponível** e **Observações**. CPF, salário e **Usuário do sistema** aparecem e são gravados só para o administrador do sistema ou do Operacional; o **Email** também só eles mudam — para os demais o campo fica travado com *"Só o administrador do sistema ou do Operacional muda o e-mail do colaborador."*. **Excluir** também é só deles, e o colaborador com horas extras, presença ou atividades registradas não se exclui: *"Este colaborador tem horas extras, presença ou atividades registradas e não pode ser excluído. Marque-o como inativo."*. A tela mostra cada colaborador como *Trabalhando*, *Disponível*, *Parado* ou *Ausente*, com a atividade em andamento e o tempo dela; não há avaliações, documentos anexados nem histórico dentro do cadastro.
 
 ### 6.4 Atividades de Colaboradores
 
@@ -1237,6 +1295,8 @@ código com a mesma regra (o Operacional ou o Comercial).
 - Cálculo de custo (horas × valor/hora)
 - Relatórios de produtividade
 
+> Esta seção dizia que os tipos são "Fabricação, Montagem, Teste, Manutenção, Outros", que a atividade tem "Término" e "Produtos/Peças utilizadas" e que o sistema calcula horas, custo e relatórios de produtividade. **Estava errada** (conferido em 29/12/2026): os tipos são *Fabricação*, *Montagem*, *Solda*, *Pintura*, *Acabamento*, *Manutenção* e *Outro*; os campos são **Colaborador**, **OS** (opcional), **Tipo de Atividade**, **Data/Hora Início** (vem com a hora de agora e não pode ser no futuro), **Horas Previstas**, **Descrição** e **Observações**. O término é gravado pelo botão **Finalizar**, com a hora do clique. Não há cálculo de custo nem relatório de produtividade. A situação é *Em andamento*, *Concluída* ou *Cancelada*; **Finalizar** e **Editar** só aparecem na atividade em andamento, e a concluída ou cancelada não muda de situação: *"Esta atividade já está concluída e não pode mudar de situação. Para continuar o trabalho, registre uma nova atividade."*.
+
 ### 6.5 Controle de Presença
 
 #### 6.5.1 Registro de Ponto
@@ -1263,6 +1323,8 @@ código com a mesma regra (o Operacional ou o Comercial).
 - Faltas e Atrasos
 - Banco de Horas
 
+> Esta seção dizia que o ponto pode ser "Biométrico (se integrado)" ou "Por aplicativo (se disponível)" e listava relatórios de presença, inclusive "Banco de Horas". **Estava errada** (conferido em 29/12/2026): o registro é só manual, pelo botão **Registrar Presença**, com **Colaborador**, **Data**, **Status** (*Presente*, *Ausente*, *Atraso*, *Férias*, *Licença*), **Hora Entrada**, **Hora Saída Almoço**, **Hora Retorno Almoço**, **Hora Saída**, o motivo e **Observações**. O sistema calcula as **Horas Trabalhadas** (da entrada à saída, menos o almoço) e as **Horas Extras** do dia (o que passa de 8 horas); essa conta não cria lançamento em **Horas Extras**. Registrar de novo o mesmo colaborador no mesmo dia só completa o que está em branco; mudar o já gravado é pelo **Editar**, que só o administrador do sistema ou do Operacional tem. Não há relatórios de presença nem banco de horas: a lista filtra por **Data Início** e **Data Fim**.
+
 ### 6.6 Horas Extras
 
 #### 6.6.1 Cadastro de Hora Extra
@@ -1280,6 +1342,8 @@ código com a mesma regra (o Operacional ou o Comercial).
 - Horas extras (50%)
 - Horas extras domingo/feriado (100%)
 - Valor total
+
+> Esta seção dizia que a hora extra tem "Hora de Início" e "Hora de Término", "Aprovação (se necessário)" e cálculos de "Horas extras (50%)" e "domingo/feriado (100%)". **Estava errada** (conferido em 29/12/2026): os campos são **Colaborador**, **Data**, **Horas Extras** (a quantidade, até 24 por dia), **Tipo** (*Normal*, *Noturna*, *Domingo* ou *Feriado*), **Valor por Hora**, **Motivo** e **Observações**. O único cálculo é o **Valor Total** = horas × valor por hora; o tipo não aplica percentual. O valor por hora e o **Valor Total** aparecem só para o administrador do sistema ou do Operacional; o valor mandado por quem não administra é ignorado, e a hora extra fica sem valor (total zero) até quem administra completá-la ao editar. Ao editar, o valor por hora gravado como zero aparece como 0. Toda hora extra nasce *pendente* e precisa ser aprovada ou rejeitada (com motivo) pelo administrador do sistema ou do Operacional; ninguém aprova a hora extra que lançou ou que é sua (*"Você não pode aprovar a sua própria hora extra. Peça a outro gestor."*), e quem a corrigiu também não: *"Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador."*. Só a pendente pode ser corrigida, aprovada ou rejeitada.
 
 ### 6.7 Equipamentos
 
@@ -1301,6 +1365,8 @@ código com a mesma regra (o Operacional ou o Comercial).
 - Tempo de parada
 - Custos de manutenção
 
+> Esta seção dizia "Status (Operacional, Manutenção, Parado)" e as funções "Histórico de manutenções", "OEE", "Tempo de parada" e "Custos de manutenção". **Estava errada** (conferido em 29/12/2026): o **Status** do equipamento é *Disponível*, *Em Uso*, *Manutenção* ou *Indisponível*; o cadastro tem também **Capacidade** e **Observações**, e o **Nome** é obrigatório. A tela de Equipamentos é só o cadastro (lista com busca, filtro de status, **Editar** e **Excluir**). Paradas e OEE são das **máquinas** da Produção (**Paradas** e o painel **Produção — Chão de Fábrica**), não dos equipamentos; não há histórico nem custo de manutenção.
+
 #### 6.7.2 Manutenção Preventiva
 
 **Como configurar:**
@@ -1313,6 +1379,8 @@ código com a mesma regra (o Operacional ou o Comercial).
 **Alertas:**
 - Sistema avisa quando manutenção está próxima
 - Gera OS de manutenção automaticamente
+
+> Esta seção descrevia como configurar a manutenção preventiva, com periodicidade, checklist, aviso e OS automática. **Estava errada** (conferido em 29/12/2026): não existe tela de manutenção preventiva na Fábrica — nada disso pode ser configurado, e o sistema não avisa nem gera OS de manutenção.
 
 ---
 
