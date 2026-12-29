@@ -141,7 +141,12 @@ da requisição, código do lote, inspeção e o rótulo *Desconto* tirado do ma
 
 ## Próxima tarefa detalhada
 
-**O resto das frases com nome de coluna (fora do grep da 381).** Mesma régua da RN-382.01. Levantadas com
+> **FEITA na Etapa 386 (29/12/2026)** — `d9be814f`; plano `docs/superpowers/plans/2026-12-29-crm-etapa386-resto-das-mensagens.md` (decisão **B1928**).
+> Divergências: a linha do manual da cotação já estava certa desde `8dfc444b`; entraram também o filtro do relatório Movimentações por motivo
+> (`idDoFiltro`, mesma frase) e, no manual, a frase da transferência de reserva que não era a do código. A fila menor (a), (c) e (d) passou para a
+> próxima tarefa daquele plano.
+
+- [x] **O resto das frases com nome de coluna (fora do grep da 381).** Mesma régua da RN-382.01. Levantadas com
 `grep -rnoE "(error: |Error\(|erro(400)?\((400, )?|message: )['\`][^'\`]*\b[a-z]+_[a-z_]+\b[^'\`]*['\`]" services/almoxarifado services/compras routes/almoxarifado* routes/compras*.js`:
 
 | Frase de hoje | Onde | Testes que fixam |

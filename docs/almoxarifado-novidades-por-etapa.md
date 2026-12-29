@@ -16,7 +16,12 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
-> *(29/12/2026, por último:)* **Etapa 383 — revisão de telas, acabamento visual, backup e desempenho (Financeiro, Compras, Almoxarifado, Frota e núcleo)**
+> *(29/12/2026, por último:)* **Etapa 386 — Mensagens, 2ª parte (Almoxarifado)** — o resto das recusas que citavam o nome interno de uma coluna diz o
+> campo como a tela o chama (*"Material, tipo e quantidade são obrigatórios"*, não *"material_id, tipo e quantidade são obrigatórios"*; *"Séries: a mesma
+> série foi informada mais de uma vez"*, não *"serie_ids repetidos na lista informada"*) (**B1928**, reversível; nenhuma pede resposta). **Próxima:** fim de
+> `docs/superpowers/plans/2026-12-29-crm-etapa386-resto-das-mensagens.md`.
+>
+> *(29/12/2026, antes:)* **Etapa 383 — revisão de telas, acabamento visual, backup e desempenho (Financeiro, Compras, Almoxarifado, Frota e núcleo)**
 > — na conta paga em parte, **Pagar** e **Desfazer baixa** lado a lado (o clique não cai mais no outro); as listas do Financeiro e do Compras com o nome da
 > lista no título; cartões e gráficos do Painel Financeiro; status da Frota por extenso; o backup leva uma foto do banco tirada na hora e foi provado
 > restaurando o zip (roteiro `docs/backup-como-restaurar.md`); axios 1.23 nas telas; um índice para a lista das movimentações (**B1924** a **B1927**, todas
@@ -5315,7 +5320,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1927; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1928; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -17156,6 +17161,17 @@ contas e 10 mil materiais: contas a pagar e materiais vêm inteiros (8 MB e 19 M
 mas a tela sempre pede 200. Hoje há 4 contas, 32 materiais e 149 movimentos. **Escolhido:** só o índice da lista das movimentações (60 ms → 25 ms) e deixar
 a paginação para quando o volume crescer. **Descartado:** paginar agora (muda o contrato das rotas e as telas sem necessidade no volume atual).
 **Reversível** (`7cbc35b2`).
+
+**B1928 (NOVA, de 29/12/2026, Etapa 386; do Almoxarifado) — o resto das recusas sem o nome da coluna.** As frases que a varredura da Etapa 382 não pegava
+(*"material_id, tipo e quantidade são obrigatórios"*, *"Parâmetro "motivo_id" deve ser …"*, *"serie_ids repetidos"*, *"tire o reserva_id do movimento"*,
+*"informe o cliente_id"*, *"(itens_separados)"*, *"(lote_id)"*, *"(valor_venda maior que zero)"*, *"(quantidade_baixa)"*, *"justificativa deve ser texto"*) dizem
+o campo como a tela o chama, pela régua da B1919. **Escolhido:** *"Rótulo: problema"* na frase do serviço; o *Quantidade baixada* entrou no mapa de nomes
+(como a tela de Sobras chama; pela regra geral sairia *"Quantidade baixa"*); a recusa do destino da reserva ficou igual ao aviso que a tela já dava
+(*"projeto, OS ou cliente"*); na venda da sucata, *VENDIDA* virou *Vendida*. Só o texto muda: a situação da resposta e o formato são os mesmos; nenhuma tela
+lê essas frases. **Descartado:** a recusa de permissão da remessa a terceiros (*"acao: remessar_terceiro"*, é 403, outra classe); o código do tipo em *"o tipo
+⟨tipo⟩ não consome reserva"* (fica para quando os tipos ganharem nome nas recusas); *"saldoDisponivelParaItem: …"* (erro interno de programação, nunca chega à
+tela). A linha do manual da cotação (*"itens.⟨posição⟩.valor_unitario"*) que o plano mandava corrigir **já estava certa** desde `8dfc444b` (revisão dos
+manuais do mesmo dia). **Reversível** (`d9be814f`).
 
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
@@ -52680,6 +52696,53 @@ Etapa 383 de `docs/almoxarifado-guia-etapas-e-testes.md`. A suíte inteira não 
   (`4dceac82`).
 
 Commits: `c26c010d`, `7d41e3ea`, `0bdc6b54`, `dc7b1bb0`, `0ae998d4`, `cc8aff5e`, `99912dbb`, `7cbc35b2`, `4dceac82` e o fechamento.
+
+## Etapa 386 (29/12/2026) — Mensagens, 2ª parte: o resto das recusas sem o nome da coluna
+
+Almoxarifado. A Etapa 382 trocou as recusas que diziam o nome interno de um campo (*"motivo_id"*, *"lote_id"*); sobraram algumas que a varredura não
+pegava, porque o nome estava no meio da frase ou entre parênteses. Agora todas dizem o campo como a tela o chama. Só o texto mudou. Decisão **B1928**.
+
+| Antes | Agora |
+|---|---|
+| *"material_id, tipo e quantidade são obrigatórios"* (movimentação) | *"Material, tipo e quantidade são obrigatórios"* |
+| *"material_id, quantidade e motivo são obrigatórios"* (devolução) | *"Material, quantidade e motivo são obrigatórios"* |
+| *"Parâmetro "motivo_id" deve ser um número inteiro positivo"* (relatórios por motivo) | *"Motivo: valor inválido (escolha um da lista)"* |
+| *"Parâmetro "material_id" deve ser um número inteiro positivo"* (relatórios por motivo) | *"Material: valor inválido (escolha um da lista)"* |
+| *"Parâmetro "janela_dias" deve ser um número inteiro maior que zero"* (Indicadores) | *"Janela: informe um número inteiro de dias maior que zero"* |
+| *"serie_ids repetidos na lista informada"* (saída e transferência com série) | *"Séries: a mesma série foi informada mais de uma vez"* |
+| *"reserva_id só vale numa saída que consome a reserva — o tipo ⟨tipo⟩ não consome reserva; tire o reserva_id do movimento"* | *"Reserva: só vale numa saída que consome a reserva — o tipo ⟨tipo⟩ não consome reserva; tire a reserva do movimento"* |
+| *"informe o cliente_id"* (relatório Materiais de cliente) | *"Cliente: campo obrigatório"* |
+| *"Informe ao menos um destino: projeto_id, os_id, os_referencia ou cliente_id"* (transferir reserva) | *"Informe ao menos um destino: projeto, OS ou cliente"* |
+| *"Informe os itens separados em lista (itens_separados)"* (separação, por integração) | *"Informe os itens separados em lista"* |
+| *"O material ⟨código⟩ controla lote: informe o lote a sucatear (lote_id) — a baixa exige …"* | *"O material ⟨código⟩ controla lote: informe o lote a sucatear — a baixa exige …"* |
+| *"Informe o valor da venda da sucata (valor_venda maior que zero) — o destino VENDIDA alimenta …"* | *"Informe o valor da venda da sucata (maior que zero) — o destino Vendida alimenta …"* |
+| *"Informe a quantidade baixada do material de origem (quantidade_baixa)"* (retalho, serviço) | *"Quantidade baixada: campo obrigatório ao baixar o material de origem"* |
+| *"Dados inválidos — Quantidade baixa: informe a quantidade baixada do material de origem (baixar_original esta ligado)"* (retalho, formulário) | *"Dados inválidos — Quantidade baixada: campo obrigatório ao baixar o material de origem"* |
+| *"justificativa deve ser texto"* (motivo da lista com complemento) | *"Justificativa: deve ser texto"* |
+
+### As regras, com o cenário exato
+
+Nenhuma regra mudou: o que era recusado continua recusado, com a mesma situação na resposta (400). Na tela esses campos são listas fechadas, números com
+mínimo ou avisos da própria tela (a transferência de reserva sem destino e o retalho sem quantidade baixada já são barrados antes de enviar), então as
+frases só aparecem por fora dela: integração, tela antiga aberta ou endereço do relatório digitado à mão. O cenário que dá para mostrar no navegador é
+o do relatório, pelo console do navegador (F12), logado: `fetch('/api/almoxarifado/relatorios/ajustes-por-motivo?material_id=abc', { headers: { Authorization: 'Bearer ' + (localStorage.getItem('token') || sessionStorage.getItem('token')) } }).then((r) => r.json()).then(console.log)` responde *"Material: valor inválido (escolha um da lista)"*
+(400). O endereço digitado direto na barra não serve: a sessão vai no cabeçalho, e sem ela a resposta é *"Token não fornecido"*. **Não executado ao vivo**
+(provado pelo teste `relatorioAjustesPorMotivo`).
+
+### Para conferir
+
+A prova é pelos testes, com a frase nova escrita e comparada inteira: os 22 arquivos que fixavam o texto antigo (três deles só conferiam "contém"), mais
+dois arquivos com casos novos (transferir reserva sem destino; o retalho sem quantidade baixada, pelo formulário e pelo serviço). Roteiro na seção da Etapa 386 de
+`docs/almoxarifado-guia-etapas-e-testes.md`.
+
+### O que ficou de fora
+
+- A recusa de permissão da remessa a terceiros (*"Sem permissao para remessa a terceiros (acao: remessar_terceiro)"*): é recusa de permissão (403), outra classe.
+- O código do tipo na recusa da reserva (*"o tipo ENTRADA não consome reserva"*): o tipo continua como está guardado.
+- As seções das etapas passadas deste documento continuam com a frase de então (é o registro do que valia); o manual foi atualizado.
+- Nenhum clique foi dado.
+
+Commits: `d9be814f` (as frases e os testes) e o fechamento.
 
 ## Onde estamos e o que vem a seguir
 

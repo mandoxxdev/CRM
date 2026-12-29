@@ -2278,7 +2278,7 @@ Quem integra pela API e manda o motivo do cadastro recebe estas recusas (nenhuma
 |---|---|
 | Identificador do motivo que não é um número inteiro positivo | *"Motivo: valor inválido (escolha um da lista)"* |
 | Motivo do cadastro **e** motivo digitado juntos | *"Informe o motivo da lista ou o motivo digitado, não os dois"* |
-| Complemento que não é texto | *"justificativa deve ser texto"* |
+| Complemento que não é texto | *"Justificativa: deve ser texto"* |
 | Motivo inexistente | *"Motivo de movimentação não encontrado"* |
 | Motivo desativado | *"O motivo "⟨nome⟩" está desativado"* |
 | Motivo que não vale para o tipo | *"O motivo "⟨nome⟩" não serve para movimentação do tipo ⟨tipo⟩"* |
@@ -3567,7 +3567,7 @@ Vale para a reserva em qualquer status — ativa, liberada, vencida ou já consu
 
 **Citar reserva só vale numa saída que a consome.** Um movimento que não é saída — entrada, ajuste (o que não é o negativo), devolução, transferência e os demais — e cita o número de uma reserva (de requisição ou manual) é **recusado antes de qualquer efeito**: nada muda no estoque, no livro nem na reserva. A mensagem:
 
-> *reserva_id só vale numa saída que consome a reserva — o tipo ⟨tipo⟩ não consome reserva; tire o reserva_id do movimento*
+> *Reserva: só vale numa saída que consome a reserva — o tipo ⟨tipo⟩ não consome reserva; tire a reserva do movimento*
 
 Os lançamentos que o próprio sistema grava ao criar e ao liberar uma reserva continuam citando-a. Um tipo de movimento inválido, um material inexistente ou inativo recebem as mensagens deles antes desta.
 
@@ -3592,8 +3592,8 @@ de nota, só *"Recebimento ⟨REC⟩"*). É a nota cujo estorno solta essa reser
 
 - **Reserva de requisição não se transfere** → *"A reserva ⟨id⟩ é da requisição ⟨número⟩ e não pode ser transferida para outra OS ou projeto"*. Ela pertence à requisição e é consumida pela entrega dela; mudar o destino do material é mudar a requisição. Na tela, o ícone de setas nem aparece nessas linhas. Esta recusa vem antes da de status.
 - **Reserva do departamento não se transfere** → *"A reserva ⟨id⟩ é do departamento ⟨nome⟩ e não pode ser transferida para outra OS ou projeto — libere-a para voltar ao estoque."* (9.3f). Na tela, o ícone de setas nem aparece nessas linhas. Também vem antes da de status.
-- **Só reserva ATIVA** pode ser transferida → *"Somente reserva ATIVA pode ser transferida (status atual: CONSUMIDA)"*. Liberada e Expirada já devolveram o saldo (transferir daria a impressão de que o novo projeto tem material separado); Consumida é fato passado — reescrever o dono falsificaria o consumo já registrado.
-- É preciso informar ao menos um destino → *"Informe ao menos um destino: projeto_id, os_id, os_referencia ou cliente_id"*.
+- **Só reserva ATIVA** pode ser transferida → *"Somente reserva ATIVA pode ser transferida (situação: Consumida)"*. Liberada e Expirada já devolveram o saldo (transferir daria a impressão de que o novo projeto tem material separado); Consumida é fato passado — reescrever o dono falsificaria o consumo já registrado.
+- É preciso informar ao menos um destino → *"Informe ao menos um destino: projeto, OS ou cliente"*.
 - **Reserva da OS que veio da divisão do pedido** (9.3f) não se transfere → *"A reserva ⟨id⟩ é da OS ⟨número⟩ pela divisão do pedido de compra — use Ajustar para passá-la a outro destino do item."* Para mudar o destino dela existe **Ajustar** (9.5b). A reserva da OS de uma compra sem divisão continua se transferindo.
 - Exige o perfil **reservar para outra OS** (Administrador e Gestor), mais restrito que o de reservar.
 - A troca fica na auditoria, com o destino antigo e o novo.
@@ -3752,7 +3752,7 @@ Registra a quantidade separada por item e leva a requisição para **Em Separaç
   - **item que não é da requisição** (inexistente, de outra requisição, sem identificação) — mesmo com quantidade 0 → *"Item ⟨id⟩ não pertence a esta requisição"*;
   - **quantidade negativa ou que não é número** (texto, infinito) → *"⟨material⟩: quantidade inválida para separar (⟨o que foi enviado⟩) — informe um número positivo, ou 0 para não separar este item"* — o que foi enviado aparece como veio, cortado em 40 caracteres;
   - **fração em material com número de série** → *"⟨material⟩: material com controle de série exige quantidade inteira na separação (informado: 1.5)"*. A conta é por linha, depois de arredondar a quantidade a seis casas (22.1b): 1,0000001 vira 1 e passa; 0,5 + 0,5 do mesmo item em duas linhas (por integração) é recusado (cada linha é o que foi digitado). O que já estava na caixa não é conferido: uma caixa antiga com 0,5 aceita uma rodada inteira — a fração sai por **Devolver à prateleira** (10.2b);
-  - por integração, a lista de itens que não é uma lista → *"Informe os itens separados em lista (itens_separados)"*.
+  - por integração, a lista de itens que não é uma lista → *"Informe os itens separados em lista"*.
 
   Quantidade **0**, em branco ou ausente numa linha quer dizer **não separar este item** e é aceita; confirmar sem nenhuma linha também (abaixo). Um texto com número (*"2"*) vale o número. A tela de separação só envia linhas da própria requisição com quantidade maior que zero, então, na tela, a recusa que aparece é a da fração em material com série; as outras chegam por integração. Em qualquer dessas recusas **nada muda**: nem quantidade, nem rodada, nem status, nem a conferência já feita — a requisição continua no status em que estava (uma *Parcialmente Atendida* continua *Parcialmente Atendida*, com o **Encerrar**). A janela continua aberta com o que foi digitado.
 - **A recusa de linha vem antes da aprovação por valor.** Um envio com linha inválida é recusado sem que a alçada de valor (8.3) seja conferida: a requisição não vai para *Aguard. Aprov. Valor* e os aprovadores não são avisados. Só um envio sem linha inválida passa à alçada.
@@ -4295,7 +4295,7 @@ Material entregue que volta ao almoxarifado é registrado em **Almoxarifado → 
 
 A tela pede **primeiro o material**, e só depois oferece as entregas. É deliberado: pela requisição não se alcançaria a **saída manual** — material entregue no balcão, sem requisição, também precisa poder voltar.
 
-Campos: material, quantidade, **motivo** (obrigatório), condição, destino, entrega de origem (opcional), lote e séries. Sem motivo, a tela barra antes de enviar: *"Informe o motivo da devolução"*; o servidor confere de novo com *"material_id, quantidade e motivo são obrigatórios"*.
+Campos: material, quantidade, **motivo** (obrigatório), condição, destino, entrega de origem (opcional), lote e séries. Sem motivo, a tela barra antes de enviar: *"Informe o motivo da devolução"*; o servidor confere de novo com *"Material, quantidade e motivo são obrigatórios"*.
 
 **Motivos:** Sobra de projeto, Não utilizado, Item errado, Danificado, Recuperável, Sucata.
 
@@ -6800,7 +6800,7 @@ usado; o **Histórico de movimentações** filtrado por esse motivo e o relatór
 sem escolher responde *"Escolha o motivo do bloqueio ou "Outro (digitar)""*. Sem motivo de bloqueio cadastrado, ou se a lista não carregar, a
 janela tem só a **Justificativa**; a justificativa digitada antes de a lista chegar fica, em *"Outro (digitar)"*. O motivo é conferido antes do
 bloqueio, com as recusas da movimentação comum (6.4b): *"Motivo: valor inválido (escolha um da lista)"*, *"Informe o motivo da lista ou
-o motivo digitado, não os dois"*, *"justificativa deve ser texto"*, *"Motivo de movimentação não encontrado"*, *"O motivo
+o motivo digitado, não os dois"*, *"Justificativa: deve ser texto"*, *"Motivo de movimentação não encontrado"*, *"O motivo
 "⟨nome⟩" está desativado"* e *"O motivo "⟨nome⟩" não serve para movimentação do tipo BLOQUEIO"* — nenhuma bloqueia nada.
 
 O **Desbloquear Material** funciona do mesmo jeito com os motivos **ativos** que valem para DESBLOQUEIO: o campo se chama **Motivo do
@@ -8415,7 +8415,7 @@ Depois de aprovado (e baixado), o botão **Registrar destino** (mesmo grupo de q
 declara o que foi feito com a sucata:
 
 - **Vendida** — exige o **valor da venda** maior que zero: *"Informe o valor da venda da sucata
-  (valor_venda maior que zero) — o destino VENDIDA alimenta o relatorio financeiro de sucata, e
+  (maior que zero) — o destino Vendida alimenta o relatorio financeiro de sucata, e
   venda sem valor nao e venda."* O **comprovante** (PDF ou imagem) pode ser anexado.
 - **Descartada** — sem exigência de valor; o comprovante também é aceito.
 
@@ -9593,7 +9593,7 @@ entradas por compra; um texto que não é nome nem código não traz nada — e 
   *"(desativado)"*. Traz só as movimentações gravadas **escolhendo aquele motivo da lista** — também as feitas antes de
   ele ser renomeado; uma movimentação com o mesmo texto **digitado** não entra. Se a lista não carregar, o campo diz
   *"Não foi possível carregar as opções"* e o relatório roda sem esse filtro. Pela API, um identificador que não é
-  número inteiro positivo é recusado com *"Parâmetro "motivo_id" deve ser um número inteiro positivo"*.
+  número inteiro positivo é recusado com *"Motivo: valor inválido (escolha um da lista)"*.
 
 A coluna **Quantidade** é quanto o estoque mudou, **sem sinal** — a mesma conta da tela **Movimentações** (6.9): na saída e na entrada, a
 quantidade lançada; no **Ajuste**, que se lança com o novo total, a diferença (o Ajuste de 10 para 7 sai **3**, o de 10 para 12 sai **2**); o estorno
@@ -9670,8 +9670,8 @@ regras, que o rodapé do próprio relatório também declara:
 ### Indicadores gerenciais
 
 O relatório **Indicadores** aceita uma janela em dias (vazia, usa a mesma janela do consumo
-médio da Reposição; valor inválido responde "Parâmetro \"janela_dias\" deve ser um número
-inteiro maior que zero") e traz oito blocos. Materiais de clientes ficam fora de giro, cobertura,
+médio da Reposição; valor inválido responde *"Janela: informe um número inteiro de dias
+maior que zero"*) e traz oito blocos. Materiais de clientes ficam fora de giro, cobertura,
 rupturas, valor e ajustes; os blocos de requisição contam a requisição inteira. A tela mostra os
 três blocos de requisição e o de ajustes pelo nome técnico do campo (*requisicoes_no_prazo*,
 *requisicoes_integrais*, *ajustes*); a nota do rodapé traz a régua de cada um.
@@ -9762,7 +9762,7 @@ materiais de clientes fora, material inativado conta; as datas comparam o dia no
 com o bloco Ajustes e com o **Histórico de movimentações** filtrado pelo grupo AJUSTE **só no mesmo
 recorte** — os indicadores contam uma janela móvel até agora, e o histórico mostra só as 500 linhas
 mais recentes e inclui materiais de clientes. Material inválido no filtro (pela API) é recusado com
-*"Parâmetro "material_id" deve ser um número inteiro positivo"*.
+*"Material: valor inválido (escolha um da lista)"*.
 
 ### Movimentações por motivo
 
@@ -9790,8 +9790,8 @@ motivo da lista (15b.4) entra na linha *Desbloqueio*; o ajuste da conferência d
 materiais de **clientes**; material inativado conta. A quantidade não é somada (cada material tem sua unidade). Com o mesmo
 filtro, a soma das linhas de ajuste de um motivo é o número **Ajustes** da linha *Cadastro* desse motivo em **Ajustes por
 motivo**, e a linha de *Perda* é o número **Lançamentos** de **Perdas por motivo**. As datas comparam o dia no horário de
-Brasília. Motivo ou material inválidos no filtro (pela API) são recusados com *"Parâmetro "motivo_id" deve ser um número
-inteiro positivo"* / *"Parâmetro "material_id" deve ser um número inteiro positivo"*. Exporta para planilha com as mesmas
+Brasília. Motivo ou material inválidos no filtro (pela API) são recusados com *"Motivo: valor inválido (escolha um da lista)"* /
+*"Material: valor inválido (escolha um da lista)"*. Exporta para planilha com as mesmas
 colunas.
 
 ### Perdas por motivo
@@ -9814,8 +9814,8 @@ ainda não há média — e não o da época da perda: o livro não guarda o cus
 de um período fechado muda quando chega nota nova (a mesma régua do **Custo por projeto** e da **Sucata —
 financeiro**). A quantidade não é somada (cada material tem sua unidade). Ficam fora: as perdas estornadas, a
 **sucata** (relatório próprio), os ajustes negativos e os materiais de **clientes**; material inativado conta.
-As datas comparam o dia no horário de Brasília. Material inválido no filtro (pela API) é recusado com *"Parâmetro
-"material_id" deve ser um número inteiro positivo"*.
+As datas comparam o dia no horário de Brasília. Material inválido no filtro (pela API) é recusado com *"Material: valor
+inválido (escolha um da lista)"*.
 
 ### Qualidade por fornecedor
 
@@ -10043,7 +10043,7 @@ e uma reserva de 0,200001, com *"Saldo disponível insuficiente: 0,2"*. As recus
 
 | Onde | O que aparece |
 |---|---|
-| Movimentação | *"material_id, tipo e quantidade são obrigatórios"* |
+| Movimentação | *"Material, tipo e quantidade são obrigatórios"* |
 | Reserva | *"Quantidade da reserva deve ser maior que zero"* |
 | Item de requisição | *"Dados inválidos — Quantidade (item 1): quantidade deve ser maior que zero"* (o número é a posição do item, contando do 1) |
 
