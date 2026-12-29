@@ -148,13 +148,16 @@ function acoesDaConta(db, t) {
     }),
 
     desfazer: rota(async (req, res) => {
-      const r = await contas.desfazerBaixa(db, t, idDaRota(req));
+      // Etapa 385 (RN-385.03): o ultimo pagamento que a lista mostrava (ausente = o cliente antigo, sem conferencia)
+      const corpo = req.body && typeof req.body === 'object' ? req.body : {};
+      const r = await contas.desfazerBaixa(db, t, idDaRota(req), 'ultimo_pagamento_id' in corpo ? corpo.ultimo_pagamento_id : undefined);
       await registrarAlteracao(db, req, 'desfazer_baixa', fraseDoDesfazer(t, r));
       res.json(r.conta);
     }),
 
     desfazerPagamento: rota(async (req, res) => {
-      const pid = /^\d{1,15}$/.test(req.params.pagamentoId) ? Number(req.params.pagamentoId) : -1;
+      // Etapa 385 (RN-385.03): o id 0 nao e "o ultimo" (o servico le o vazio assim) — so inteiro positivo; o resto nao existe
+      const pid = /^[1-9]\d{0,14}$/.test(req.params.pagamentoId) ? Number(req.params.pagamentoId) : -1;
       const r = await contas.desfazerPagamento(db, t, idDaRota(req), pid);
       await registrarAlteracao(db, req, 'desfazer_baixa', fraseDoDesfazer(t, r));
       res.json(r.conta);

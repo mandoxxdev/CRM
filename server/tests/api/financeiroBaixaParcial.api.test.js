@@ -236,6 +236,33 @@ const CASOS = [
         assert.match(log.detalhes, new RegExp(`Baixa desfeita: .*"ANTIGA", que estava ${c.feita} em 12/09/2026: R\\$ 77,70\\.`));
       });
 
+      // Etapa 385 (RN-385.03, L2/L3): o Desfazer baixa da lista desfaz o pagamento que a lista mostrava; o id 0 nao e "o ultimo"
+      await test(`[RN-385.03] ${c.rota}: o Desfazer baixa manda o ultimo pagamento que a lista conhece; outro lancado no meio -> 409, nada desfeito; id 0 nao e o ultimo`, async () => {
+        const MUDOU = `Esta conta recebeu outro ${c.lanc} depois que a lista foi aberta. Atualize a lista e confira qual desfazer.`;
+        const { id } = await nova();
+        await pagar(id, { data: '2026-12-01', valor: 300 });
+        const visto = await daLista(id);
+        assert.ok(visto.ultimo_pagamento_id > 0, `a lista nao diz o ultimo pagamento: ${JSON.stringify(visto)}`);
+        await pagar(id, { data: '2026-12-02', valor: 200 }); // outra aba lancou depois
+        await recusa(ped('post', `${url}/${id}/desfazer-baixa`, { ultimo_pagamento_id: visto.ultimo_pagamento_id }), 409, MUDOU);
+        assert.strictEqual((await daLista(id)).pagamentos_qtd, 2, 'desfez mesmo assim');
+        // a lista atualizada desfaz o mais novo
+        const agora = await daLista(id);
+        const r = await ped('post', `${url}/${id}/desfazer-baixa`, { ultimo_pagamento_id: agora.ultimo_pagamento_id });
+        assert.deepStrictEqual([r.status, r.body.pagamentos.map((x) => x.principal)], [200, [300]]);
+        // a lista que nao via pagamento nenhum (null) e a conta que ganhou um no meio
+        const outra = await nova();
+        const vazia = await daLista(outra.id);
+        assert.strictEqual(vazia.ultimo_pagamento_id, null);
+        await pagar(outra.id, { data: '2026-12-01', valor: 1000 });
+        await recusa(ped('post', `${url}/${outra.id}/desfazer-baixa`, { ultimo_pagamento_id: null }), 409, MUDOU);
+        // o id 0 na rota de um pagamento nao desfaz o ultimo
+        await recusa(ped('delete', `${url}/${outra.id}/pagamentos/0`), 404, `Este ${c.lanc} não existe mais nesta conta. Atualize a lista.`);
+        assert.strictEqual((await daLista(outra.id)).pagamentos_qtd, 1);
+        // sem o campo (cliente antigo), o de antes: desfaz o ultimo
+        assert.strictEqual((await ped('post', `${url}/${outra.id}/desfazer-baixa`)).status, 200);
+      });
+
       await test(`[RN-F3.11] ${c.rota}: a parcial com vencimento passado e vencida (B1897) e mostra o que falta; cancelada nao recebe pagamento`, async () => {
         const { id } = await nova({ data_vencimento: '2026-12-01' });
         await pagar(id, { data: '2026-12-01', valor: 100 });

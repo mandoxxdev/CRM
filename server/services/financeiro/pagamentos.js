@@ -71,6 +71,8 @@ function colunasDoResumo(t, a) {
     `${valorPago} / 100.0 AS valor_pago`,
     `(CASE WHEN ${status} IN ('cancelado', '${t.quitado}') THEN 0 ELSE MAX(${valorCentavos(a)} - ${pago}, 0) END) / 100.0 AS falta`,
     `(CASE WHEN ${quitadaAntiga(t, a)} THEN 1 ELSE (SELECT COUNT(*) ${dosPagamentos(t, a)}) END) AS pagamentos_qtd`,
+    // Etapa 385 (RN-385.03): o pagamento mais novo que a lista conhece (nulo sem pagamento) — o Desfazer baixa o manda de volta
+    `(SELECT MAX(p.id) ${dosPagamentos(t, a)}) AS ultimo_pagamento_id`,
   ].join(', ');
 }
 

@@ -58,6 +58,8 @@ const M = {
   COM_PAGAMENTO_EDITAR: (t) => `Esta conta já tem ${t.lancamento} lançado. Desfaça os ${t.lancamento}s para mudar o valor ou o vencimento.`,
   COM_PAGAMENTO_EXCLUIR: (t) => `Esta conta já tem ${t.lancamento} lançado. Desfaça os ${t.lancamento}s antes de excluir.`,
   PAGAMENTO_NAO_ENCONTRADO: (t) => `Este ${t.lancamento} não existe mais nesta conta. Atualize a lista.`,
+  // Etapa 385 (RN-385.03): o Desfazer baixa da lista desfaz o pagamento que ela mostrava; outro lancado depois -> esta recusa
+  OUTRO_PAGAMENTO: (t) => `Esta conta recebeu outro ${t.lancamento} depois que a lista foi aberta. Atualize a lista e confira qual desfazer.`,
 };
 
 const lerValor = (v) => lerValorDe(v, M);
@@ -211,9 +213,16 @@ async function darBaixa(db, t, id, corpo, usuario = {}) {
   return { ...(await detalhe(db, t, id)), pagamento: lancado };
 }
 
-/** Apaga UM pagamento da conta e refaz a situacao. `pagamentoId` vazio: o ultimo lancado. A conta antiga quitada (sem linha) volta a pendente. */
-async function desfazerPagamento(db, t, id, pagamentoId) {
+/**
+ * Apaga UM pagamento da conta e refaz a situacao. `pagamentoId` vazio: o ultimo lancado. A conta antiga quitada (sem linha) volta a pendente.
+ * Etapa 385 (RN-385.03): `ultimoVisto` (o Desfazer baixa da lista) = o ultimo pagamento que a lista conhecia (`null` = nenhum); `undefined` = sem
+ * conferencia (o cliente antigo). Diferente do que esta gravado -> 409; a conferencia vale tambem no DELETE (nenhum mais novo).
+ */
+async function desfazerPagamento(db, t, id, pagamentoId, { ultimoVisto } = {}) {
   const antes = await detalhe(db, t, id);
+  const confere = ultimoVisto !== undefined;
+  const ultimoGravado = antes.pagamentos.length ? antes.pagamentos[antes.pagamentos.length - 1].id : null;
+  if (confere && (ultimoVisto === null ? null : Number(ultimoVisto)) !== ultimoGravado) throw recusa(M.OUTRO_PAGAMENTO(t), 409);
   if (!antes.pagamentos.length) {
     if (pagamentoId) throw recusa(M.PAGAMENTO_NAO_ENCONTRADO(t), 404);
     if (statusDa(antes) !== t.quitado) throw recusa(M.SEM_BAIXA(t), 409);
@@ -228,14 +237,19 @@ async function desfazerPagamento(db, t, id, pagamentoId) {
   }
   const alvo = pagamentoId ? antes.pagamentos.find((p) => p.id === Number(pagamentoId)) : antes.pagamentos[antes.pagamentos.length - 1];
   if (!alvo) throw recusa(M.PAGAMENTO_NAO_ENCONTRADO(t), 404);
-  const r = await dbRun(db, `DELETE FROM ${pagamentos.TABELA} WHERE id = ? AND conta_tipo = ? AND conta_id = ?`, [alvo.id, t.tabela, id]);
-  if (!r.changes) throw recusa(M.PAGAMENTO_NAO_ENCONTRADO(t), 409); // outra aba desfez antes
+  const nenhumMaisNovo = confere ? ` AND NOT EXISTS (SELECT 1 FROM ${pagamentos.TABELA} n WHERE n.conta_tipo = ? AND n.conta_id = ? AND n.id > ?)` : '';
+  const r = await dbRun(db, `DELETE FROM ${pagamentos.TABELA} WHERE id = ? AND conta_tipo = ? AND conta_id = ?${nenhumMaisNovo}`,
+    [alvo.id, t.tabela, id, ...(confere ? [t.tabela, id, alvo.id] : [])]);
+  if (!r.changes) {
+    const aindaLa = confere && await dbGet(db, `SELECT id FROM ${pagamentos.TABELA} WHERE id = ?`, [alvo.id]);
+    throw recusa(aindaLa ? M.OUTRO_PAGAMENTO(t) : M.PAGAMENTO_NAO_ENCONTRADO(t), 409); // outra aba desfez (ou lancou) antes
+  }
   await pagamentos.recalcular(db, t, id, AGORA);
   return { antes, pagamento: alvo, conta: await detalhe(db, t, id) };
 }
 
-/** O "Desfazer baixa" da lista: o ultimo pagamento (com um so, e a baixa de antes). */
-const desfazerBaixa = (db, t, id) => desfazerPagamento(db, t, id, null);
+/** O "Desfazer baixa" da lista: o ultimo pagamento (com um so, e a baixa de antes) — desde a Etapa 385, o que a lista conhecia (`ultimoVisto`). */
+const desfazerBaixa = (db, t, id, ultimoVisto) => desfazerPagamento(db, t, id, null, { ultimoVisto });
 
 async function excluir(db, t, id) {
   const conta = await ler(db, t, id);

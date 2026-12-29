@@ -211,6 +211,27 @@ describe.each(CASOS)('$rota', (c) => {
     expect(api.post).not.toHaveBeenCalled();
   });
 
+  // Etapa 385 (RN-385.03): o Desfazer baixa manda o ultimo pagamento que a lista mostrava; a recusa (outro pagamento no meio) aparece e a lista recarrega
+  test('[RN-385.03] Desfazer baixa manda o ultimo pagamento da lista; a recusa do servidor aparece e a lista recarrega', async () => {
+    lista[1] = { ...lista[1], ultimo_pagamento_id: 55, pagamentos_qtd: 1 };
+    lista[0] = { ...lista[0], descricao: 'AGUA', status: c.quitado, situacao: c.quitado, ultimo_pagamento_id: null, pagamentos_qtd: 1 };
+    await montar(c.rota);
+    await ate(() => linha('LUZ') && linha('AGUA'));
+    window.confirm = jest.fn(() => true);
+    const MUDOU = `Esta conta recebeu outro pagamento depois que a lista foi aberta. Atualize a lista e confira qual desfazer.`;
+    api.post.mockRejectedValueOnce({ response: { status: 409, data: { error: MUDOU } } });
+    const listagens = () => api.get.mock.calls.filter((x) => String(x[0]).includes(c.rota)).length;
+    const antes = listagens();
+    await clicar(botao('Desfazer baixa', linha('LUZ')));
+    expect(api.post).toHaveBeenCalledWith(`/financeiro/${c.rota}/2/desfazer-baixa`, { ultimo_pagamento_id: 55 });
+    await ate(() => toast.error.mock.calls.length > 0);
+    expect(toast.error).toHaveBeenLastCalledWith(MUDOU);
+    await ate(() => listagens() > antes);
+    api.post.mockResolvedValue({ data: {} });
+    await clicar(botao('Desfazer baixa', linha('AGUA')));
+    expect(api.post).toHaveBeenLastCalledWith(`/financeiro/${c.rota}/1/desfazer-baixa`, { ultimo_pagamento_id: null });
+  });
+
   test('Desfazer baixa e Excluir: pedem confirmacao; a conta com baixa nao chega a pedir a exclusao; a recusa do servidor aparece', async () => {
     await montar(c.rota);
     await ate(() => linha('LUZ'));

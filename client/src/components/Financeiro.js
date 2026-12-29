@@ -211,7 +211,9 @@ const Financeiro = () => {
       : `Desfazer o último ${t.lancamento} de "${conta.descricao}"? ${qtd > 1 ? 'Os outros continuam lançados.' : 'A conta volta a ficar em aberto.'}`;
     if (!window.confirm(pergunta)) return;
     try {
-      await api.post(`/financeiro/${t.rota}/${conta.id}/desfazer-baixa`);
+      // Etapa 385 (RN-385.03): o pagamento que a lista mostrava — se outro entrou depois, o servidor recusa (409) em vez de desfazer o novo
+      if ('ultimo_pagamento_id' in conta) await api.post(`/financeiro/${t.rota}/${conta.id}/desfazer-baixa`, { ultimo_pagamento_id: conta.ultimo_pagamento_id ?? null });
+      else await api.post(`/financeiro/${t.rota}/${conta.id}/desfazer-baixa`);
       toast.success('Baixa desfeita.');
     } catch (error) {
       toast.error(fraseDoErro(error));
