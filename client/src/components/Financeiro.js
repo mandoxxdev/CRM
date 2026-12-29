@@ -209,7 +209,7 @@ const Financeiro = () => {
   /** Pagar/Receber na conta em aberto (a parcial inclusive); Desfazer baixa na que ja tem pagamento; nada na cancelada. */
   const botaoDaBaixa = (t, conta) => {
     const desfazer = (
-      <button type="button" className="btn-baixa btn-baixa-desfazer" onClick={() => desfazerBaixa(t, conta)}>
+      <button type="button" className="btn-baixa btn-baixa-desfazer btn-acao-texto" onClick={() => desfazerBaixa(t, conta)}>
         <FiRotateCcw /> Desfazer baixa
       </button>
     );
@@ -217,7 +217,7 @@ const Financeiro = () => {
     if (conta.status === 'cancelado') return null;
     return (
       <>
-        <button type="button" className="btn-baixa" onClick={() => setBaixa({ tipo: t, conta })}>
+        <button type="button" className="btn-baixa btn-acao-texto" onClick={() => setBaixa({ tipo: t, conta })}>
           <FiCheck /> {t.acao}
         </button>
         {pagamentosDa(conta, t) > 0 && desfazer}

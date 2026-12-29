@@ -119,7 +119,7 @@ const BaixaModal = ({ tipo, conta, onFeita, onDesfeito, onFechar }) => {
 
   return createPortal(
     <div className="fornecedor-modal-overlay">
-      <div ref={janelaRef} className="fornecedor-modal" style={{ maxWidth: 560 }} role="dialog" aria-modal="true" aria-labelledby="baixa-titulo" data-testid="baixa-modal">
+      <div ref={janelaRef} className="fornecedor-modal" style={{ maxWidth: pagamentos.length > 0 ? 700 : 560 }} role="dialog" aria-modal="true" aria-labelledby="baixa-titulo" data-testid="baixa-modal">
         <div className="fornecedor-modal-topo">
           <h2 id="baixa-titulo">{`${tipo.acao} conta`}</h2>
           <button type="button" className="fornecedor-modal-fechar" onClick={onFechar} aria-label="Fechar">×</button>
@@ -132,7 +132,7 @@ const BaixaModal = ({ tipo, conta, onFeita, onDesfeito, onFechar }) => {
               {centavos(falta) !== centavos(conta.valor) && <><br /><span data-testid="baixa-falta">{`Falta ${tipo.verbo}: ${formatarReais(falta)}`}</span></>}
             </p>
             {pagamentos.length > 0 && (
-              <table className="baixa-pagamentos" data-testid="baixa-pagamentos">
+              <div className="baixa-pagamentos-rolagem"><table className="baixa-pagamentos" data-testid="baixa-pagamentos">
                 <thead><tr><th>Data</th><th>Valor</th><th>Juros/multa</th><th>Desconto</th><th>{tipo.total}</th><th>Quem</th><th /></tr></thead>
                 <tbody>
                   {pagamentos.map((p) => (
@@ -143,7 +143,7 @@ const BaixaModal = ({ tipo, conta, onFeita, onDesfeito, onFechar }) => {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
             <div className="form-group">
               <label htmlFor="baixa-data">{tipo.rotuloData} <span className="obrigatorio">*</span></label>

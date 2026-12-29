@@ -93,6 +93,8 @@ describe.each(CASOS)('$rota', (c) => {
     expect(linha('QUITADA').querySelector('.conta-falta')).toBeNull();
     expect([Boolean(botao(c.acao, linha('OBRA'))), Boolean(botao('Desfazer baixa', linha('OBRA')))]).toEqual([true, true]);
     expect([Boolean(botao(c.acao, linha('LUZ'))), Boolean(botao('Desfazer baixa', linha('LUZ')))]).toEqual([true, false]);
+    // botao com texto fica fora do quadrado de 30px da coluna de acoes (encavalados, o clique em Pagar caia no Desfazer baixa)
+    expect([botao(c.acao, linha('OBRA')), botao('Desfazer baixa', linha('OBRA'))].map((b) => b.classList.contains('btn-acao-texto'))).toEqual([true, true]);
     expect([cartao(c.cartaoAberto), cartao(c.cartao), cartao('Vencido')]).toEqual(['R$ 600,00', 'R$ 420,00', 'R$ 50,00']);
   });
 
@@ -142,6 +144,7 @@ describe.each(CASOS)('$rota', (c) => {
     await ate(() => linha('OBRA'));
     await clicar(botao(c.acao, linha('OBRA')));
     await ate(() => document.querySelector('[data-testid="baixa-pagamentos"]'));
+    expect(document.querySelector('[data-testid="baixa-pagamentos"]').parentElement.classList.contains('baixa-pagamentos-rolagem')).toBe(true);
     const linhas = [...document.querySelectorAll('[data-testid="baixa-pagamentos"] tbody tr')];
     expect(linhas.map((l) => txt(l))).toEqual(['20/11/2026R$ 300,00R$ 10,00-R$ 310,00AnaDesfazer', '01/12/2026R$ 100,00--R$ 100,00BiaDesfazer']);
     window.confirm = jest.fn(() => false);

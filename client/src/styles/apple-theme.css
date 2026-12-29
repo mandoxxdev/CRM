@@ -337,7 +337,7 @@ h1, .h1 { font-weight: 700 !important; letter-spacing: -0.025em; }
 
 /* Botoes de icone (editar/excluir/etc.): quadrado arredondado, cinza, sem borda azul. */
 .btn-icon,
-.action-buttons a, .action-buttons button,
+.action-buttons a:not(.btn-acao-texto), .action-buttons button:not(.btn-acao-texto),
 .propostas-list-cell-actions button, .propostas-list-cell-actions a {
   border-radius: 10px !important;
   background: var(--gmp-surface-hover) !important;
