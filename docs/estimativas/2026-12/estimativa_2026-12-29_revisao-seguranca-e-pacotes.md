@@ -8,13 +8,13 @@ Fontes: o defeito de tela achado nos prints de 20-26/12 (Contas a Pagar); a prox
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Contas a Pagar: botoes encavalados | 45min | ajuste de tela | 45min | 382 | ajuste pontual de tela | — | — | — |
-| 2 | Mensagens com nome tecnico do campo | 2h | 380/381 (2h30, 1h30) | 2h | 382 | continuacoes 380/381 | — | — | — |
+| 1 | Contas a Pagar: botoes encavalados | 45min | ajuste de tela | 45min | 382 | ajuste pontual de tela | 0.1 h | 30min | c26c010d |
+| 2 | Mensagens com nome tecnico do campo | 2h | 380/381 (2h30, 1h30) | 2h | 382 | continuacoes 380/381 | 1.6 h | 1h45 | 784c3fe3, 65a436f8, 5e42f14f |
 | 3 | Revisao de telas (botoes, textos cortados) | 3h | — | 3h | 383 | fatias de tela em pacote | — | — | — |
 | 4 | Seguranca 1: dono por registro (Compras, Operacional) | 3h | 379 (3h) | 3h | 384 | regras de acesso 379 | — | — | — |
 | 5 | Seguranca 2: dono por registro (Producao, Frota, Financeiro) | 2h30 | 379 | 2h30 | 384 | regras de acesso 379 | — | — | — |
 | 6 | Atualizacao de pacotes | 1h30 | pacotes-grandes (2h) | 1h30 | — | pacotes 21/12 | — | — | — |
-| 7 | Pasta antiga sem uso | 1h | — | 1h | — | tirar campo/aviso simples x2 | — | — | — |
+| 7 | Pasta antiga sem uso | 1h | — | 1h | — | tirar campo/aviso simples x2 | nao feito | 0 | — (a pasta e do Matheus: nao apagada sem ele) |
 | 8 | Revisao do que entrou em dezembro | 2h30 | — | 2h30 | 385 | revisao + fix-round | — | — | — |
 | 9 | Backup volta inteiro | 1h30 | — | 1h30 | — | media com prova | — | — | — |
 | 10 | Desempenho com muitos dados | 2h30 | — | 2h30 | 386 | media x2 | — | — | — |
