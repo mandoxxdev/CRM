@@ -79,6 +79,9 @@
   .main-content .filter-group { flex-direction: row !important; align-items: center !important; gap: 10px !important; }
   .main-content .filter-group > svg { flex: 0 0 auto !important; width: 18px !important; height: 18px !important; color: var(--ag-texto-fraco, #6E6E73) !important; }
   .main-content .filter-group > select, .main-content .filter-group > input { flex: 1 1 auto !important; min-width: 0 !important; }
+  /* (29/12/2026) caixinha de marcar (Só atrasados, Falta receber) nao estica: esticada, virava um quadrado vazio longe do texto. */
+  .main-content .filter-group > input[type="checkbox"] { flex: 0 0 auto !important; width: 18px !important; height: 18px !important; min-height: 0 !important; padding: 0 !important; }
+  .main-content .filter-group.filter-atrasados { justify-content: flex-start !important; gap: 10px !important; }
 
   /* ── Abas que não cabem: rolam de lado (as de Ordens de Serviço passavam da borda) ─ */
   .ui-tabs, [class*="ui-tabs"] { flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none; }
