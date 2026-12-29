@@ -5,7 +5,13 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-29 (Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-29 (Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+>
+> **29/12/2026 (depois): Etapas 384 e 385 — segurança e revisão de dezembro (Compras, Operacional, Produção e Financeiro).** Quem criou o pedido de compra
+> não o aprova; valor da hora extra, e-mail e exclusão do colaborador só para quem administra; quem corrigiu a hora extra não a aprova; as listas do
+> Financeiro sem o texto do banco; o apontamento e a parada de outra pessoa só o supervisor finaliza; atividade concluída não reabre; **Desfazer baixa** pelo
+> que a lista mostrava; número de OS repetido conferido no comando. Roteiro nas seções das Etapas 384 e 385. **Próxima:** fim de
+> `docs/superpowers/plans/2026-12-29-crm-etapa384-385-seguranca-e-revisao.md`.
 >
 > **29/12/2026: Etapa 382 — Mensagens (Almoxarifado e Compras).** As recusas que citavam o nome interno de uma coluna (*"motivo_id …"*, *"lote_id …"*)
 > dizem o campo como a tela o chama. Roteiro na seção da Etapa 382. **Próxima:** fim de `docs/superpowers/plans/2026-12-21-crm-etapa381-continuacoes-3.md`
@@ -8054,6 +8060,56 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 384 — Segurança: quem cria não aprova, valores e dados reservados, falhas sem o texto do banco (ENTREGUE — 2026-12-29)
+
+**Em uma frase:** seis regras de quem pode o quê — no pedido de compra, na hora extra, no colaborador, nas listas do Financeiro e na Produção. *(Compras,
+Operacional, Produção e Financeiro.)*
+
+| Antes | Agora |
+|---|---|
+| O administrador do Compras aprovava o pedido que ele mesmo criou | *"Você criou este pedido de compra e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."* (o administrador do sistema pode) |
+| Todos do Operacional viam o **Valor Total** da hora extra | Só quem administra o Operacional (ou o sistema) vê a coluna e o campo **Valor por Hora** |
+| Quem corrigiu a hora extra a aprovava em seguida | *"Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador."* (**B1920**) |
+| Qualquer um do Operacional trocava o e-mail e excluía colaborador | O e-mail aparece travado (*"Só o administrador do sistema ou do Operacional muda o e-mail do colaborador."*); o **Excluir** só aparece para quem administra |
+| A falha das listas de contas, fluxo e bancos mostrava o texto técnico do banco | *"Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema."* |
+| Qualquer operador finalizava o apontamento ou a parada de outra pessoa | *"Só quem iniciou o apontamento, o supervisor ou o administrador da Produção pode finalizá-lo."* (e a parada) (**B1921**) |
+
+**Roteiro de teste manual (≈8 min):**
+
+1. Entre como administrador do Compras (que não é administrador do sistema): **Compras → Pedidos → Novo**, crie um pedido *Pendente*; abra pelo lápis,
+   **Status** *Aprovado* → **Salvar pedido**: a recusa é a frase acima. Outro administrador do Compras aprova o mesmo pedido normalmente.
+2. Entre com um usuário do Operacional que **não** é administrador: **Operacional → Horas Extras** — a lista não tem a coluna *Valor Total*, e **Nova hora
+   extra** não tem *Valor por Hora*. Com o administrador, as duas aparecem.
+3. Como administrador, **Editar** uma hora extra pendente de outra pessoa, mude as horas e salve; clique **Aprovar**: a recusa é a frase acima. Outro
+   administrador aprova.
+4. Ainda com o usuário não administrador: **Operacional → Colaboradores** — não há **Excluir**; abra **Editar**: o *E-mail* está travado.
+5. Na Produção, com um operador, tente finalizar um apontamento aberto por outro operador: a recusa é a frase acima; o supervisor finaliza.
+
+**O que a etapa não cobre:** a tela do pedido ainda oferece *Aprovado* a quem criou (o servidor recusa); o valor por hora enviado por fora da tela por quem
+não administra ainda grava. Nenhum clique foi dado.
+
+## Etapa 385 — Revisão de dezembro: atividade, valor zero, Desfazer baixa e número de OS (ENTREGUE — 2026-12-29)
+
+**Em uma frase:** quatro correções achadas na revisão do código. *(Operacional e Financeiro.)*
+
+| Antes | Agora |
+|---|---|
+| A atividade concluída voltava para *Em andamento*, e a rota aceitava situações que a tela não tem | *"Esta atividade já está concluída e não pode mudar de situação. Para continuar o trabalho, registre uma nova atividade."* (**B1922**) |
+| A hora extra de valor por hora 0 abria vazia na edição | Abre 0 |
+| **Desfazer baixa** desfazia um pagamento lançado por outra aba depois que a lista abriu | *"Esta conta recebeu outro pagamento depois que a lista foi aberta. Atualize a lista e confira qual desfazer."* |
+| Dois salvando *"OS-020"* e *"os-020"* ao mesmo tempo criavam duas OS com o mesmo número | Só uma fica; a outra recebe *"Já existe uma OS com o número … O próximo número livre é …"* |
+
+**Fica como estava:** o pedido de compra rejeitado continua ligado à solicitação do setor (ele volta para correção); para gerar outro, cancele-o (**B1923**).
+
+**Roteiro de teste manual (≈5 min):**
+
+1. **Operacional → Atividades**: conclua uma atividade; abra **Editar**, troque a situação para *Em andamento* e salve: a recusa é a frase acima.
+2. **Operacional → Horas Extras**: lance uma hora extra com *Valor por Hora* 0; **Editar**: o campo mostra 0.
+3. **Financeiro → Contas a Pagar**: abra a lista em duas abas; numa, lance um pagamento parcial numa conta; na outra (sem atualizar), clique **Desfazer
+   baixa** na mesma conta: a recusa é a frase acima e a lista recarrega.
+
+**O que a etapa não cobre:** reabrir atividade (ninguém pediu). Nenhum clique foi dado.
 
 ## Etapa 382 — Mensagens: as recusas sem o nome da coluna (ENTREGUE — 2026-12-29)
 

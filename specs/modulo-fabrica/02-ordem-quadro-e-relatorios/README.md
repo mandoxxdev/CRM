@@ -5,6 +5,11 @@
 ## Regras
 
 - **RN-FB.11** O apontamento recusa quantidade negativa e item que não está mais na OS.
+- **RN-384.06** Finalizar o apontamento ou a parada de outra pessoa: só o perfil Supervisor ou Administrador da Produção (`finalizaDeOutro` em
+  `services/producao/producaoService.js`); quem iniciou finaliza o seu; o registro sem `usuario_id` segue livre. A conferência vai no `WHERE` do
+  `UPDATE`, com `data_fim IS NULL` (dois finalizar juntos: um vale; antes a OP somava os dois). Recusas: 403 *"Só quem iniciou o apontamento, o
+  supervisor ou o administrador da Produção pode finalizá-lo."* / *"Só quem iniciou a parada, o supervisor ou o administrador da Produção pode
+  finalizá-la."*; 400 *"Apontamento já finalizado"* / *"Parada já finalizada"* (**B1921**).
 - **RN-FB.12** A janela *Apontar produção* mostra o **histórico do item**, do mais novo para o mais antigo: quando, etapa, situação, percentual,
   quantidade, responsável e quem registrou. O registro de antes desta etapa não tem quem registrou.
 - **RN-FB.13** A OS da ordem de produção se escolhe pelo número, entre as abertas (as 300 mais novas); a que já está na ordem continua na lista mesmo encerrada ou excluída. Dá
@@ -24,4 +29,5 @@
 
 - [x] OS conferida e removível no servidor — `63196a94`
 - [x] Quem registrou o apontamento — `1ad199bb`
+- [x] Finalizar o de outra pessoa só pela supervisão; um finalizar só por registro — `42d4bd94` (Etapa 384, B1921)
 - [x] Lista de OS, histórico no quadro, planilhas, datas e situações — `7aacdca1`

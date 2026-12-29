@@ -144,6 +144,11 @@
   aprovado*/*Pedido rejeitado*. Revisão final (Fase 5): `a52a84c8`. Plano: `docs/superpowers/plans/2026-12-10-compras-etapa320-aprovacao-do-pedido.md`.
   **Desde a Etapa 329 (12/12/2026):** "reescrever o status gravado passa" continua, mas o `PUT` do aprovado que muda valor, quantidade ou
   fornecedor grava `pendente` (RN-PC.13b, abaixo). Até a 328 o aprovado editado continuava aprovado em qualquer edição.
+  **Desde a Etapa 384 (29/12/2026, `47d5c979`, RN-384.01):** quem criou o pedido (`pedidos_compra.criado_por`) não o aprova — 403 *"Você criou este
+  pedido de compra e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."* nas três portas (no `PUT`/`PATCH`, no `WHERE` do
+  `UPDATE`); o administrador do sistema pode; rejeitar o próprio passa; o pedido sem `criado_por` (de antes) segue como antes. A tela ainda oferece
+  *Aprovado* a quem criou. **O rejeitado continua prendendo a solicitação do setor** (Etapa 385, **B1923**): ele volta para correção; liberar só no
+  cancelado ou excluído.
 - **RN-PC.14 (rascunho) — feito na Etapa 321 (`95a0a4d1`):** só no **Novo Pedido** sem `?material=`/`?solicitacao=`, o formulário
   (fornecedor, OS, datas, observações, condições, encargos, IPI padrão, itens; **sem** o status) vai ao `localStorage` na chave
   `rascunho-pedido-compra:<id do usuário>`, 1 s depois da última mudança e no `pagehide`; formulário vazio apaga. Ao abrir com rascunho, a

@@ -2,7 +2,9 @@
 
 > **Status:** 🟡 entregue em 21/12/2026 (Etapa 374, `1ad199bb` servidor e `7aacdca1` telas). **Etapa 379** (21/12/2026, `f1d7a2b3`, **B1905**): aprovar
 > passou a ser de quem administra, e ninguém aprova a própria. **Etapa 381** (21/12/2026, `ddb19d0f`, **B1916**): o colaborador ligado ao usuário do
-> sistema; a ligação vence o e-mail na regra da própria. Falta o clique na tela e a resposta à B1839 e à B1841.
+> sistema; a ligação vence o e-mail na regra da própria. **Etapa 384** (29/12/2026, `927f2fc6`, `7b4688ca`, `4e5a5095`, **B1920**): o valor só para
+> quem administra, quem corrigiu não aprova, e-mail e exclusão do colaborador só por quem administra. **Etapa 385** (`5c15b45f`, `27914c88`, **B1922**):
+> a atividade concluída não muda de situação; o valor 0 continua 0. Falta o clique na tela e a resposta à B1839 e à B1841.
 
 Os três formulários de edição existiam, mas o da hora extra e o da presença chamavam rotas inexistentes, e o da atividade ignorava a troca do
 colaborador, da OS e do início sem avisar (C408).
@@ -25,6 +27,17 @@ colaborador, da OS e do início sem avisar (C408).
   (`INSERT … SELECT … WHERE NOT EXISTS`, `UPDATE … WHERE NOT EXISTS`), sem transação: de dois cadastros ao mesmo tempo só um liga.
 - **RN-381.02** A própria hora extra = quem **lançou**, **ou** o colaborador **ligado** ao usuário, **ou** (colaborador sem ligação) o e-mail igual. A
   ligação vence o e-mail: ligado a outro usuário, o e-mail igual não vale. A lista não manda o e-mail nem a ligação.
+- **RN-384.02** O valor da hora extra (`valor_hora_extra`, `valor_total`) sai da lista só para quem administra (`administraColaboradores`); para os
+  demais a tela esconde a coluna **Valor Total** e o campo **Valor por Hora**, e o formulário não manda o valor. *(O servidor ainda grava o valor que
+  quem não administra mande por fora da tela — fica para a próxima.)*
+- **RN-384.03** Quem corrigiu não aprova: a correção que muda algo grava `horas_extras.corrigido_por`, e o aprovar dele recebe 403 *"Quem corrigiu a
+  hora extra não pode aprová-la. Peça a outro administrador."*, depois da conferência da versão (a tela velha recebe o 409 antes). Sem exceção (**B1920**).
+- **RN-384.04** Colaborador: o e-mail (como CPF, salário e usuário) só quem administra grava — no `POST` dos demais nasce vazio, no `PUT` fica o
+  gravado; a tela o trava com *"Só o administrador do sistema ou do Operacional muda o e-mail do colaborador."*. O `PUT` mexe só nos campos que vêm
+  (ausente mantém; vazio limpa). `DELETE` só quem administra (403 *"Só o administrador do sistema ou do Operacional pode excluir um colaborador."*); com
+  registros, 409 *"Este colaborador tem horas extras, presença ou atividades registradas e não pode ser excluído. Marque-o como inativo."*; outra falha,
+  500 com a frase genérica. *(Até a 384, o `PUT` sem um campo o apagava, e a falha mostrava o texto do banco.)*
+- **RN-385.02** A edição mostra o valor por hora 0 como 0 (era vazio, e salvar o apagava).
 - **RN-FB.03** Rejeitar exige motivo (até 500 caracteres); o motivo e quem rejeitou aparecem na lista.
 - **RN-FB.04** Só a hora extra **pendente** muda. O estado e a versão lida são conferidos no `WHERE` da gravação: o segundo de dois gestos é recusado (409).
 - **RN-FB.05** Corrigir presença refaz as horas. Um registro por colaborador e dia. Ausente, férias e licença ficam sem horário.
@@ -34,6 +47,10 @@ colaborador, da OS e do início sem avisar (C408).
 - **RN-FB.09** Atividade **em andamento**: corrige colaborador, OS, início e horas previstas quem tem o módulo. O início não pode ser no futuro. A
   disponibilidade do colaborador antigo e do novo acompanha. Trocar a OS solta o item, que era da outra.
 - **RN-FB.10** A finalizada não muda nesses campos. Finalizar com fim antes do início é recusado; finalizar de uma lista velha também.
+- **RN-385.01** A situação é uma das três (`em_andamento`, `concluida`, `cancelada`; vazio = em andamento); outra, 400 *"Escolha a situação da
+  atividade da lista (Em andamento, Concluída ou Cancelada)."*. A concluída ou cancelada não muda de situação: 409 *"Esta atividade já está concluída e
+  não pode mudar de situação. Para continuar o trabalho, registre uma nova atividade."* (**B1922**). *(A Etapa 163 deixava o status vazio reabrir a
+  concluída e gravava qualquer texto; os testes dela foram reescritos.)*
 
 ## Contrato
 
@@ -59,5 +76,11 @@ Rotas em `server/routes/operacionalPessoas.js`; regras em `server/services/opera
 - [x] Aprovar só por quem administra, nunca a própria; `propria` na lista; botão travado — `f1d7a2b3` (Etapa 379)
 - [x] Colaborador ligado ao usuário do sistema; a ligação na regra da própria — `ddb19d0f` (Etapa 381)
 - [x] As buscas de Horas Extras e Atividades sem contar o acento — `02fe51f0` (Etapa 381, B1918)
+- [x] Valor da hora extra só para quem administra — `927f2fc6` (Etapa 384)
+- [x] Quem corrigiu não aprova (`corrigido_por`) — `7b4688ca` (Etapa 384, B1920)
+- [x] E-mail e exclusão do colaborador só por quem administra; `PUT` mantém o ausente; falha genérica — `4e5a5095` (Etapa 384)
+- [x] Situação da atividade da lista; a concluída não reabre — `5c15b45f` (Etapa 385, B1922)
+- [x] Valor por hora 0 na edição — `27914c88` (Etapa 385)
+- [ ] O servidor ignorar o valor por hora mandado por quem não administra — não feito (a tela não manda); próxima tarefa do plano da 384/385
 - [ ] Reabrir hora extra decidida — aguarda a resposta à **B1839**
 - [ ] Refazer as horas dos registros antigos de presença — aguarda a resposta à **B1841**

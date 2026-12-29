@@ -1600,6 +1600,9 @@ aprovar a sua própria hora extra. Peça a outro gestor."*, e o servidor recusa 
 gestor."* ou *"Esta hora extra é sua e não pode ser aprovada por você. Peça a outro gestor."*. Vale também para o administrador. A hora extra lançada
 antes desta regra não guarda quem a lançou: para ela só vale a regra do colaborador. Cada correção fica em
 **Logs**, com o valor de antes e o de depois.
+**Quem corrigiu não aprova** (desde a Etapa 384): o administrador que corrigiu a hora extra (a última correção que mudou alguma coisa) não a aprova —
+*"Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador."*. Vale também para o administrador do sistema. Salvar sem mudar nada não
+conta como correção, e a hora extra corrigida antes desta regra não guarda quem corrigiu.
 
 - **Hora extra.** Só a pendente muda. **Rejeitar** pede o motivo (*"Informe o motivo da rejeição."*), que aparece na linha com o nome de quem rejeitou. A
   já decidida recusa: *"Esta hora extra já foi aprovada e não pode ser corrigida. Atualize a lista."*. São no máximo 24 horas por dia.
@@ -1607,7 +1610,10 @@ antes desta regra não guarda quem a lançou: para ela só vale a regra do colab
   pode passar da meia-noite, até 13 horas. **Registrar Presença** de novo no mesmo dia completa o que está em branco (a saída, por exemplo); trocar o que
   já está gravado é pelo **Editar**.
 - **Atividade.** **Editar** muda o colaborador, a OS, o início e as horas previstas enquanto ela está em andamento. O início não pode ser no futuro. O
-  colaborador que sai fica disponível, se não tiver outra atividade, e o que entra fica trabalhando.
+  colaborador que sai fica disponível, se não tiver outra atividade, e o que entra fica trabalhando. A situação é uma das três da tela — *Em andamento*,
+  *Concluída*, *Cancelada* (outra, pela rota, recebe *"Escolha a situação da atividade da lista (Em andamento, Concluída ou Cancelada)."*). Desde a Etapa
+  385 a atividade **concluída ou cancelada não muda mais de situação**: *"Esta atividade já está concluída e não pode mudar de situação. Para continuar o
+  trabalho, registre uma nova atividade."* (ou *"… já está cancelada …"*). A descrição e as observações dela continuam editáveis.
 
 Se duas pessoas abrem o mesmo registro, a segunda a salvar é avisada: *"Esta hora extra foi alterada enquanto estava aberta aqui. Atualize a lista e tente
 de novo."*.
@@ -1615,6 +1621,12 @@ de novo."*.
 **OS da ordem de produção, histórico e planilhas.** Na ordem de produção, **OS vinculada** é uma lista das OS abertas, pelo número; é opcional. No quadro
 **Kanban OS (legado)**, clicar num item abre o apontamento e, abaixo dele, o **Histórico do item**: quando, etapa, percentual, quantidade, responsável e quem
 registrou. Nos **Relatórios da produção**, **Exportar planilha** baixa a visão aberta (Produção, Eficiência ou Paradas) com o período escolhido.
+
+**Finalizar o apontamento ou a parada de outra pessoa** (Produção, desde a Etapa 384): quem iniciou finaliza o seu; o de outra pessoa, só o
+supervisor ou o administrador da Produção (o administrador do sistema e o do Operacional são administradores da Produção). O operador recebe *"Só quem
+iniciou o apontamento, o supervisor ou o administrador da Produção pode finalizá-lo."* ou *"Só quem iniciou a parada, o supervisor ou o administrador da
+Produção pode finalizá-la."*, e nada é gravado. O registro antigo, sem quem o iniciou, qualquer operador finaliza, como antes. Dois cliques em
+**Finalizar** no mesmo apontamento (duas abas) valem uma vez só: o segundo recebe *"Apontamento já finalizado"*.
 
 ### 5.2d-bis Login e troca de senha
 
@@ -1630,8 +1642,14 @@ resto (tema, filtros) fica. Se a sessão expira sozinha, o rascunho fica, para c
 
 ### 5.2d-ter Dados reservados e falhas do sistema
 
-**CPF, salário e Usuário do sistema do colaborador** (Operacional → Colaboradores) aparecem e são gravados só para o administrador do sistema ou do
-Operacional. Os demais usam o cadastro sem esses campos, e salvar não apaga o que está guardado. O **Usuário do sistema** diz qual usuário é aquele
+**CPF, salário, e-mail e Usuário do sistema do colaborador** (Operacional → Colaboradores) — o CPF, o salário e o Usuário do sistema aparecem e são
+gravados só para o administrador do sistema ou do Operacional. O **e-mail**, desde a Etapa 384, também só eles gravam (ele decide de quem é a hora
+extra): para os demais o campo aparece travado, com *"Só o administrador do sistema ou do Operacional muda o e-mail do colaborador."*. Os demais usam o
+cadastro sem esses campos, e salvar não apaga o que está guardado; desde a Etapa 384, nenhum campo que não vem é apagado ao salvar. **Excluir**
+colaborador também é só deles (os outros não veem o botão; pela rota, *"Só o administrador do sistema ou do Operacional pode excluir um
+colaborador."*); o colaborador com hora extra, presença ou atividade registrada não se exclui: *"Este colaborador tem horas extras, presença ou
+atividades registradas e não pode ser excluído. Marque-o como inativo."*. O **valor da hora extra** (o valor por hora e o **Valor Total** da lista)
+também é só para quem administra: para os demais, a coluna e o campo **Valor por Hora** não aparecem (desde a Etapa 384). O **Usuário do sistema** diz qual usuário é aquele
 colaborador (vale para a regra da própria hora extra): a lista traz *"Nenhum"* e os usuários ativos como *"NOME (e-mail)"* — o já ligado aparece mesmo
 inativo, com *"— inativo"*. *"Nenhum"* desliga. Um usuário fica ligado a um colaborador só: escolher o mesmo em outro recebe *"Este usuário já está
 ligado ao colaborador ⟨nome⟩."* e nada é gravado (de dois cadastros salvos ao mesmo tempo com o mesmo usuário, só um liga); um usuário que não existe,
@@ -5551,7 +5569,7 @@ por cima do pedido, com: **Número da OS** (já preenchido com o próximo númer
 cadastra a OS com status *pendente*, fecha a janela e deixa a OS nova **escolhida** no campo **OS** do pedido; os itens que estavam com a OS
 anterior do pedido passam para ela (o item trocado à mão para outra OS fica como está), e o item adicionado depois já vem com ela. O resto
 do pedido — fornecedor, datas, itens, quantidades e valores — fica exatamente como estava, e o pedido **não** é salvo: falta salvá-lo. Sem
-número, a janela avisa *"Informe o número da OS."*; com um número que já existe, *"Já existe uma OS com o número OS-012. O próximo número livre é OS-013."* — e o
+número, a janela avisa *"Informe o número da OS."*; com um número que já existe, *"Já existe uma OS com o número OS-012. O próximo número livre é OS-013."* (também quando dois salvam o mesmo número ao mesmo tempo, mesmo com outra caixa ou espaços: só um fica — desde a Etapa 385) — e o
 campo passa para o número livre, a não ser que o número tenha sido digitado à mão. Maiúsculas e espaços não fazem um número diferente. A sugestão não
 reserva o número: se duas pessoas abrem a janela juntas, quem salva primeiro fica com ele. Qualquer recusa aparece dentro
 da janela, que fica aberta, e o pedido não muda. Se o próximo número não puder ser lido, o campo vem vazio, com o aviso *"Não foi
@@ -5804,6 +5822,12 @@ O que **não** passa pela aprovação: o pedido gerado de uma cotação (14c.9) 
 fechamento em *Recebido* pelo recebimento do almoxarifado (14b.1b) acontece sozinho, aprovado ou não. Os pedidos aprovados antes desta
 regra continuam aprovados. O documento do pedido (14b.2c) mostra a **Situação** do jeito que está gravada.
 
+**Quem criou o pedido não o aprova** (desde a Etapa 384). O pedido guarda quem o criou, e essa pessoa não o aprova — nem ao criar já como *Aprovado*,
+nem depois, pelo **Status**: a recusa é *"Você criou este pedido de compra e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."* e
+nada é gravado. É a mesma regra da solicitação de compra (14b.8b). O **administrador do sistema** pode aprovar o que criou. **Rejeitar** o próprio
+continua (o pedido volta para correção). O pedido criado antes desta regra não guarda quem o criou e segue como antes. A tela ainda oferece *Aprovado* a
+quem criou; quem recusa é o servidor.
+
 ### 14b.5 Fornecedor com pedido, cotação ou itens de preço não pode ser excluído
 
 Na aba **Fornecedores**, a lixeira pergunta *"Tem certeza que deseja excluir este item?"* e, depois
@@ -5972,7 +5996,8 @@ fornecedor e clicar em **Salvar pedido**.
   controlado em UN."*.
 - Salvo o pedido, a solicitação mostra *Pedido 000123 (pendente)*, também em **Minhas solicitações** de quem pediu, e o pedido mostra de qual solicitação veio.
 - Cada solicitação gera um pedido: *"A solicitação #12 já virou o pedido 000090. Para gerar outro, cancele esse pedido antes."*. Cancelado ou excluído o pedido, o
-  **Gerar pedido** volta.
+  **Gerar pedido** volta. O pedido **rejeitado** continua ligado à solicitação: ele volta para o comprador corrigir e pode ser aprovado de novo
+  (14b.4d); para gerar outro, cancele o rejeitado.
 
 ### 14b.9 Departamentos (Compras → Departamentos)
 
@@ -9846,6 +9871,9 @@ total e quem lançou —, cada um com **Desfazer** (*"Desfazer o pagamento de R$
 **Desfazer baixa** aparece em toda conta com pagamento e desfaz o **último**: com um só e a conta paga, pergunta *"Desfazer a baixa de "…"? A conta volta
 a ficar em aberto e a data do pagamento é apagada."*; com mais de um, *"Desfazer o último pagamento de "…"? Os outros continuam lançados."*. A situação
 se refaz pelos pagamentos que ficaram. A conta paga antes de existir o pagamento em parte vale como **um** pagamento do valor todo, na data da baixa.
+Desde a Etapa 385, o **Desfazer baixa** desfaz o pagamento que a lista mostrava: se outro pagamento entrou depois que a lista foi aberta (outra aba,
+outra pessoa), a recusa é *"Esta conta recebeu outro pagamento depois que a lista foi aberta. Atualize a lista e confira qual desfazer."* (em Contas a
+Receber, *recebimento*), nada é desfeito e a lista recarrega.
 
 **O que fica travado**
 

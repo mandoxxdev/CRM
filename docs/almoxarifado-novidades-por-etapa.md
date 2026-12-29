@@ -16,6 +16,13 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
+> *(29/12/2026, depois:)* **Etapas 384 e 385 — Segurança e revisão de dezembro (Compras, Operacional, Produção e Financeiro)** — quem criou o pedido de
+> compra não o aprova; o valor da hora extra só para quem administra o Operacional; o e-mail e a exclusão do colaborador só por quem administra; quem
+> corrigiu a hora extra não a aprova; as listas do Financeiro sem o texto do banco na falha; o apontamento e a parada de outra pessoa só o supervisor
+> finaliza; a atividade concluída não reabre; o **Desfazer baixa** desfaz o pagamento que a lista mostrava; o número de OS repetido conferido no próprio
+> comando (**B1920** a **B1923**, todas reversíveis; nenhuma pede resposta). Colunas novas `pedidos_compra.criado_por` e `horas_extras.corrigido_por` (nascem
+> sozinhas, vazias). **Próxima:** fim de `docs/superpowers/plans/2026-12-29-crm-etapa384-385-seguranca-e-revisao.md`.
+>
 > *(29/12/2026:)* **Etapa 382 — Mensagens (Almoxarifado e Compras)** — as recusas que ainda citavam o nome interno de uma coluna dizem o campo como a
 > tela o chama (*"Motivo: valor inválido (escolha um da lista)"*, não *"motivo_id deve ser um número inteiro positivo"*; *"Dados inválidos — Percentual de
 > IPI (item 1): deve estar entre 0 e 100"*, não *"… ipi_percentual deve estar entre 0 e 100"*) (**B1919**, reversível; nenhuma pede resposta). **Próxima:**
@@ -5301,7 +5308,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1919; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1923; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -17090,6 +17097,33 @@ informada é inválida."*); ali só ficou o comentário com o texto antigo. **De
 documento (são o registro do que valia então; o manual foi atualizado); as outras frases com nome de coluna que a varredura do plano não pegava
 (*"material_id, tipo e quantidade são obrigatórios"*, *"Parâmetro "motivo_id" deve ser …"*, *"serie_ids repetidos na lista informada"* e parecidas) —
 próxima tarefa do plano. **Reversível** (`784c3fe3`).
+
+**B1920 (NOVA, de 29/12/2026, Etapa 384; do Operacional) — quem corrigiu a hora extra não a aprova.** O administrador que corrige a hora extra (horas,
+valor, data, colaborador) fica gravado como quem corrigiu (`horas_extras.corrigido_por`, a última correção que mudou algo), e o **Aprovar** dele recebe
+*"Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador."*. Sem exceção para o administrador do sistema, como na própria hora extra
+(RN-379.05). A tela velha recebe antes o *"foi alterada"* de sempre. **Escolhido:** bloquear. **Descartado:** deixar aprovar e só registrar em Logs —
+o registro não impede o erro e ninguém o confere antes do pagamento. Com um administrador só no Operacional, a hora extra corrigida por ele espera o
+administrador do sistema. **Reversível** (`7b4688ca`).
+
+**B1921 (NOVA, de 29/12/2026, Etapa 384; da Produção) — o apontamento e a parada de outra pessoa, só o supervisor finaliza.** Quem abriu finaliza o seu;
+o de outra pessoa, só o perfil **Supervisor** ou **Administrador da Produção** (o administrador do sistema e o do Operacional já são administradores da
+Produção; hoje nenhum usuário tem o perfil Supervisor gravado, então na prática é o administrador). O registro antigo, sem quem abriu, segue como antes.
+**Escolhido:** restringir ao dono e à supervisão, com a conferência no próprio comando (que passou também a exigir o registro aberto). **Descartado:**
+deixar qualquer operador finalizar e só registrar; criar um perfil novo. **Consequência a olhar:** a parada aberta por um operador e encerrada pelo do
+turno seguinte passa a pedir o supervisor; se o chão de fábrica precisar, a regra da parada pode virar "qualquer operador da máquina". **Reversível**
+(`42d4bd94`).
+
+**B1922 (NOVA, de 29/12/2026, Etapa 385; do Operacional) — a atividade concluída ou cancelada não muda de situação.** A situação só pode ser uma das três
+da tela (Em andamento, Concluída, Cancelada; o vazio continua sendo Em andamento), e a concluída ou cancelada não volta nem troca entre as duas: *"Esta
+atividade já está concluída e não pode mudar de situação. Para continuar o trabalho, registre uma nova atividade."*. Nenhuma regra pedia reabrir (o plano
+da Etapa 374 não fala nisso). **A Etapa 163 deixava** o status vazio reabrir a concluída e qualquer texto gravar como situação; os dois testes dela foram
+reescritos dizendo isso. **Descartado:** reabrir só para o administrador (ninguém pediu). **Reversível** (`5c15b45f`).
+
+**B1923 (NOVA, de 29/12/2026, Etapa 385; do Compras) — o pedido rejeitado continua prendendo a solicitação do setor.** A revisão sugeria que o pedido
+**rejeitado** liberasse a solicitação de compra do setor que o gerou, como o cancelado. **Não foi feito:** o rejeitado volta para o comprador corrigir e
+pode ser aprovado de novo (Etapa 320, *"Pedido recusado volta para correção"*); liberar deixaria a solicitação gerar um segundo pedido enquanto o primeiro
+ainda pode voltar. A conta do *Falta receber* (que não espera nada do rejeitado) é outra pergunta e continua como está. Para gerar outro pedido, cancele o
+rejeitado. **Descartado:** liberar no rejeitado. **Reversível** (sem commit de código).
 
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
@@ -52497,6 +52531,64 @@ fixavam a frase antiga, agora com a nova escrita. Roteiro na seção da Etapa 38
 
 Commits: `784c3fe3` (as frases e os testes) e o fechamento.
 
+## Etapa 384 (29/12/2026) — Segurança: quem cria não aprova, valores e dados reservados, falhas sem o texto do banco
+
+Compras, Operacional, Produção e Financeiro. Seis regras de acesso que faltavam. Nenhuma tela nova: o que muda é quem pode fazer o quê, e o que cada um vê.
+
+| Antes | Agora |
+|---|---|
+| O administrador do Compras criava o pedido de compra e o aprovava sozinho | Quem criou não aprova: *"Você criou este pedido de compra e não pode aprová-lo. Peça a outra pessoa que aprova pedidos no Compras."* O administrador do sistema pode; rejeitar o próprio continua; o pedido antigo (sem quem criou) segue como antes (RN-384.01) |
+| A lista de horas extras mostrava o **Valor Total** (e mandava o valor por hora) a todos do Operacional | Só para o administrador do sistema ou do Operacional; para os demais a coluna e o campo **Valor por Hora** somem (RN-384.02) |
+| O administrador que corrigia a hora extra de outra pessoa podia aprová-la em seguida | *"Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador."* Vale também para o administrador do sistema (RN-384.03, **B1920**) |
+| Qualquer pessoa do Operacional trocava o e-mail do colaborador (que decide de quem é a hora extra) e excluía colaborador; a falha mostrava o texto do banco | O e-mail, como o CPF e o salário, só quem administra grava (para os outros aparece travado, *"Só o administrador do sistema ou do Operacional muda o e-mail do colaborador."*). Excluir: *"Só o administrador do sistema ou do Operacional pode excluir um colaborador."*; com registros, *"Este colaborador tem horas extras, presença ou atividades registradas e não pode ser excluído. Marque-o como inativo."* (RN-384.04) |
+| Editar o colaborador mandando só alguns campos apagava os outros (cargo, setor, e-mail…) | O campo que não vem fica como está; o que vem vazio limpa, como antes (RN-384.04) |
+| As listas de contas, do fluxo de caixa e dos bancos, na falha do banco, mostravam o texto técnico (*"SQLITE_ERROR: no such table…"*) | *"Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema."* (RN-384.05) |
+| Na Produção, qualquer operador finalizava o apontamento ou a parada de outra pessoa (com a quantidade que quisesse) | Quem abriu finaliza o seu; o de outra pessoa, só o supervisor ou o administrador da Produção: *"Só quem iniciou o apontamento, o supervisor ou o administrador da Produção pode finalizá-lo."* / *"Só quem iniciou a parada, o supervisor ou o administrador da Produção pode finalizá-la."* Dois finalizar do mesmo apontamento juntos: um vale (antes a OP somava duas vezes) (RN-384.06, **B1921**) |
+
+### Para conferir
+
+Pela rota, com a permissão de verdade: `comprasPedidoAprovacao` (3 casos novos), `fabricaHoraExtraPresencaAtividade` (2), `colaboradorUsuarioDoSistema` (1, pelo
+`index.js` de verdade), `financeiroCaixaERelatorios` (1), `producaoFinalizarDeOutro` (arquivo novo, 5). Na tela: `Etapa374Fabrica` (Valor Total e Valor por
+Hora), `ColaboradorForm` (e-mail) e `Etapa384Colaboradores` (Excluir, arquivo novo). Cada regra teve controle positivo (a regra desligada, o teste
+vermelho). Roteiro na seção da Etapa 384 de `docs/almoxarifado-guia-etapas-e-testes.md`.
+
+### O que ficou de fora
+
+- A tela do pedido de compra ainda oferece *Aprovado* a quem criou o pedido (o servidor recusa com a frase acima) — próxima tarefa do plano.
+- O valor por hora que quem não administra manda pela rota (fora da tela) ainda grava: a tela não o manda mais; o servidor ignorar fica para a próxima.
+- A parada da troca de turno passa a pedir o supervisor (**B1921**).
+- Nenhum clique foi dado.
+
+Commits: `47d5c979`, `927f2fc6`, `7b4688ca`, `4e5a5095`, `4ad29b83`, `42d4bd94` e o fechamento.
+
+## Etapa 385 (29/12/2026) — Revisão de dezembro: atividade, valor zero, Desfazer baixa e número de OS
+
+Operacional e Financeiro. Correções achadas na revisão do código de dezembro.
+
+| Antes | Agora |
+|---|---|
+| A atividade aceitava qualquer situação pela rota (*"pausada"*) e a concluída ou cancelada voltava para *Em andamento* | Só as três da tela: *"Escolha a situação da atividade da lista (Em andamento, Concluída ou Cancelada)."*; a concluída não muda mais: *"Esta atividade já está concluída e não pode mudar de situação. Para continuar o trabalho, registre uma nova atividade."* (e *"… já está cancelada …"*). Descrição e observações continuam editáveis (RN-385.01, **B1922**) |
+| Editar a hora extra de valor por hora **0** abria o campo vazio, e salvar apagava o valor | Abre **0** e manda 0 (RN-385.02) |
+| **Desfazer baixa** desfazia o último pagamento gravado, mesmo um lançado por outra aba depois que a lista abriu; o pagamento de número 0 contava como "o último" | Desfaz o que a lista mostrava; se entrou outro: *"Esta conta recebeu outro pagamento depois que a lista foi aberta. Atualize a lista e confira qual desfazer."* (em Contas a Receber, *recebimento*), nada é desfeito e a lista recarrega. O 0 responde *"Este pagamento não existe mais nesta conta. Atualize a lista."* (RN-385.03) |
+| *"OS-020"*, *"os-020"* e *" OS-020 "* salvos ao mesmo tempo criavam quatro OS com o mesmo número | Só uma fica; as outras recebem a recusa de sempre, *"Já existe uma OS com o número … O próximo número livre é …"* (RN-385.04) |
+
+**Fica como estava, de propósito:** o pedido de compra **rejeitado** continua prendendo a solicitação de compra do setor que o gerou — ele volta para o
+comprador corrigir (Etapa 320) e pode ser aprovado de novo; para gerar outro pedido, cancele o rejeitado (**B1923**).
+
+### Para conferir
+
+`fabricaHoraExtraPresencaAtividade` (1 caso novo) e `atividadeEditadaGuardaOFim` (dois casos que afirmavam o comportamento antigo — o status vazio reabrindo
+a concluída e o *"pausada"* gravando — reescritos dizendo isso), `financeiroBaixaParcial` (2), `comprasPeloServidorReal` (1, pelo `index.js` de verdade);
+na tela, `Etapa374Fabrica` (valor 0) e `FinanceiroContasEBaixa` (Desfazer baixa). Controle positivo em cada um. Roteiro na seção da Etapa 385 do guia.
+
+### O que ficou de fora
+
+- Nenhuma regra nova para reabrir atividade (ninguém pediu).
+- Nenhum clique foi dado.
+
+Commits: `5c15b45f`, `27914c88`, `123e11ed`, `9c264721` e `33d63cdf` (a parte do `index.js` do número de OS, que tinha ficado de fora do primeiro) e o
+fechamento.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -52504,6 +52596,12 @@ Commits: `784c3fe3` (as frases e os testes) e o fechamento.
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapas 384 e 385 entregues (2026-12-29, segurança e revisão — Compras, Operacional, Produção e Financeiro):** quem cria o pedido não o aprova, dados
+  e valores reservados a quem administra, falhas sem o texto do banco, finalizar o registro de outra pessoa na Produção, atividade que não reabre,
+  Desfazer baixa pelo que a lista mostrava, número de OS conferido no comando. Commits `47d5c979`, `927f2fc6`, `7b4688ca`, `4e5a5095`, `4ad29b83`,
+  `42d4bd94`, `27914c88`, `5c15b45f`, `123e11ed`, `9c264721`, `33d63cdf` e o fechamento. **O que é seu:** nada pede resposta; **B1920** a **B1923** são
+  reversíveis (olhar a **B1921**: a parada da troca de turno pede o supervisor). Colunas novas `pedidos_compra.criado_por` e `horas_extras.corrigido_por`
+  (nascem sozinhas, vazias); sem consulta antes do deploy. **Próxima:** fim do plano da 384/385.
 - **Etapa 382 entregue (2026-12-29, Mensagens — Almoxarifado e Compras):** as recusas que citavam o nome de uma coluna dizem o campo como a tela. Commit
   `784c3fe3` e o fechamento. **O que é seu:** nada pede resposta; **B1919** é reversível. Sem coluna nova nem consulta antes do deploy. **Próxima:** fim do
   plano da 381 (seção da Etapa 382).

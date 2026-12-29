@@ -23,6 +23,10 @@ valor (o principal), juros ou multa, desconto, quem lançou e quando. Decisões:
   no `WHERE` do UPDATE/DELETE (`NOT EXISTS` de pagamento).
 - **RN-F3.09** Desfazer: qualquer pagamento (`DELETE …/pagamentos/:pid`) ou o último (`POST …/desfazer-baixa`); a situação é refeita pelos que ficaram.
   Pagamento de outra conta ou já desfeito: 404 *"Este pagamento não existe mais nesta conta. Atualize a lista."*.
+- **RN-385.03** O `desfazer-baixa` recebe `ultimo_pagamento_id` (o último que a lista mostrava; `null` = a lista não via nenhum) e, se outro entrou
+  depois, recusa com 409 *"Esta conta recebeu outro pagamento depois que a lista foi aberta. Atualize a lista e confira qual desfazer."* (o `DELETE`
+  confere também, com `NOT EXISTS` de um mais novo). Sem a chave no corpo, desfaz o último, como antes. A lista traz `ultimo_pagamento_id`. O id `0`
+  não é "o último": 404.
 - **RN-F3.10** A conta quitada antes da Etapa 378 (sem linha de pagamento) vale como **um** pagamento do valor todo na data da baixa (sem a data, no
   vencimento) — lido nos dois formatos, nada gravado (**B1894**). O **Desfazer baixa** a devolve a *pendente*, como antes.
 - **RN-F3.11** A parcial com vencimento passado é *vencido* na lista (**B1897**, muda a B1771); cancelada não recebe pagamento e não deve nada (`falta` 0).
@@ -39,7 +43,7 @@ valor (o principal), juros ou multa, desconto, quem lançou e quando. Decisões:
 | Porta | Corpo | Resposta |
 |---|---|---|
 | `POST /:lista/:id/baixa` | `data`, `valor?` (principal; sem ele, o que falta), `juros?`, `desconto?`, `updated_at?` | a conta (com `pagamentos`) e `pagamento` (o lançado) |
-| `POST /:lista/:id/desfazer-baixa` | | a conta, sem o último pagamento |
+| `POST /:lista/:id/desfazer-baixa` | `ultimo_pagamento_id?` (Etapa 385) | a conta, sem o último pagamento; 409 se entrou outro depois |
 | `DELETE /:lista/:id/pagamentos/:pagamentoId` | | a conta, sem aquele pagamento |
 | `GET /:lista/:id` | | a conta, com `pagamentos: [{ id, data, principal, juros, desconto, valor_pago, usuario_nome, created_at }]` |
 
@@ -54,6 +58,7 @@ idempotente). Registro na aba **Logs**: *"… : pagamento de R$ 400,00 em 01/12/
 - [x] A conta paga antes da etapa lida como um pagamento (sem migração) — `e4603974`
 - [x] Tela: janela com valor, juros, desconto, total e os pagamentos com Desfazer; *falta* na lista; cartões; planilhas; formulário travado — `d2e07d32`
 - [x] Teste de integração parcial → painel → relatório → desfazer — `e4603974` (`financeiroBaixaParcial.api.test.js`)
+- [x] Desfazer baixa pelo pagamento que a lista mostrava — `123e11ed` (Etapa 385)
 - [ ] Lançar o pagamento no fluxo de caixa ou no saldo do banco — não lança, de propósito, até a resposta à **B1834**
 - [ ] Pagamento só de juros ou multa (sem principal), anexo do comprovante — não pedidos
 - [ ] A conta que já era *parcial* antes da etapa: o quanto foi pago não existe no banco; conta como nada pago (**B1894**)
