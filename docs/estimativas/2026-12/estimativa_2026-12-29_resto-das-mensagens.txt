@@ -1,0 +1,9 @@
+*Planejamento — o resto das mensagens de erro com nome técnico*
+_29/12/2026_
+
+*1. Mensagens de erro do Almoxarifado sem o nome técnico do campo (2ª parte)*
+Cerca de 15 recusas ainda mostram o nome interno de um campo (por exemplo "material_id, tipo e quantidade são obrigatórios" ou "serie_ids repetidos"). Elas passam a dizer o campo como a tela o chama ("Material", "Números de série"). Junto, o manual corrige uma frase de cotação que ainda cita o caminho antigo.
+Tempo estimado: *1h45*
+
+*Total estimado: 1h45*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
