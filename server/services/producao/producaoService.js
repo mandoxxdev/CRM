@@ -406,6 +406,26 @@ async function iniciarApontamento(db, user, data) {
   return dbGet(db, 'SELECT * FROM producao_apontamentos WHERE id = ?', [r.lastID]);
 }
 
+// Etapa 384 (RN-384.06, B1921): finalizar o registro de OUTRA pessoa (apontamento ou parada) e so do supervisor ou do administrador da Producao
+// (o administrador do sistema e o do Operacional ja sao ADMIN_PRODUCAO). Quem abriu finaliza o seu; o registro antigo, sem quem abriu
+// (`usuario_id` nulo), segue como antes. A conferencia vai no WHERE do UPDATE, que tambem exige o registro aberto: dois finalizar juntos, um vale
+// (antes os dois somavam a quantidade na OP).
+const APONTAMENTO_DE_OUTRO = 'Só quem iniciou o apontamento, o supervisor ou o administrador da Produção pode finalizá-lo.';
+const PARADA_DE_OUTRO = 'Só quem iniciou a parada, o supervisor ou o administrador da Produção pode finalizá-la.';
+function finalizaDeOutro(user) {
+  const { getPerfilFromUser, PERFIS } = require('./permissions');
+  return [PERFIS.ADMIN_PRODUCAO, PERFIS.SUPERVISOR].includes(getPerfilFromUser(user));
+}
+/** O pedaco do WHERE e os parametros: quem nao finaliza de outro so grava o seu (ou o antigo, sem dono). */
+const soDeQuemAbriu = (user) => (finalizaDeOutro(user) ? { sql: '', params: [] } : { sql: ' AND (usuario_id IS NULL OR usuario_id = ?)', params: [user?.id ?? -1] });
+/** O UPDATE nao gravou: o registro foi finalizado no meio (400, a frase de sempre) ou e de outra pessoa (403). */
+async function recusarFinalizar(db, tabela, id, jaFinalizado, deOutro) {
+  const agora = await dbGet(db, `SELECT data_fim FROM ${tabela} WHERE id = ?`, [id]);
+  const err = new Error(agora && !agora.data_fim ? deOutro : jaFinalizado);
+  err.status = agora && !agora.data_fim ? 403 : 400;
+  throw err;
+}
+
 async function finalizarApontamento(db, id, user, data) {
   const cur = await dbGet(db, 'SELECT * FROM producao_apontamentos WHERE id = ?', [id]);
   if (!cur) {
@@ -421,8 +441,10 @@ async function finalizarApontamento(db, id, user, data) {
   const agora = new Date().toISOString();
   const qtd = Number(data.quantidade_produzida) || 0;
   const refugo = Number(data.quantidade_refugo) || 0;
-  await dbRun(db, `UPDATE producao_apontamentos SET data_fim = ?, quantidade_produzida = ?, quantidade_refugo = ?, observacoes = ?
-    WHERE id = ?`, [agora, qtd, refugo, data.observacoes ?? cur.observacoes, id]);
+  const dono = soDeQuemAbriu(user);
+  const r = await dbRun(db, `UPDATE producao_apontamentos SET data_fim = ?, quantidade_produzida = ?, quantidade_refugo = ?, observacoes = ?
+    WHERE id = ? AND data_fim IS NULL${dono.sql}`, [agora, qtd, refugo, data.observacoes ?? cur.observacoes, id, ...dono.params]);
+  if (!r.changes) await recusarFinalizar(db, 'producao_apontamentos', id, 'Apontamento já finalizado', APONTAMENTO_DE_OUTRO);
 
   if (qtd > 0 || refugo > 0) {
     await dbRun(db, `UPDATE producao_ops SET
@@ -500,8 +522,10 @@ async function finalizarParada(db, id, user, data) {
   }
   const agora = new Date().toISOString();
   const duracao = calcDuracaoMin(cur.data_inicio, agora);
-  await dbRun(db, 'UPDATE producao_paradas SET data_fim = ?, duracao_minutos = ?, observacoes = ? WHERE id = ?',
-    [agora, duracao, data.observacoes ?? cur.observacoes, id]);
+  const dono = soDeQuemAbriu(user); // RN-384.06
+  const r = await dbRun(db, `UPDATE producao_paradas SET data_fim = ?, duracao_minutos = ?, observacoes = ? WHERE id = ? AND data_fim IS NULL${dono.sql}`,
+    [agora, duracao, data.observacoes ?? cur.observacoes, id, ...dono.params]);
+  if (!r.changes) await recusarFinalizar(db, 'producao_paradas', id, 'Parada já finalizada', PARADA_DE_OUTRO);
 
   const emProducao = await dbGet(db, 'SELECT id FROM producao_apontamentos WHERE maquina_id = ? AND data_fim IS NULL', [cur.maquina_id]);
   const novoStatus = emProducao ? 'em_producao' : 'disponivel';
