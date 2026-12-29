@@ -9,10 +9,15 @@ import {
 } from 'react-icons/fi';
 import { SkeletonTable } from '../SkeletonLoader';
 import ColaboradorForm from './ColaboradorForm';
+import { useAuth } from '../../context/AuthContext';
+import { isSystemAdmin, isModuleAdmin } from '../../utils/systemPermissions';
 import './Operacional.css';
 import './Colaboradores.css';
 
 const Colaboradores = () => {
+  // Etapa 384 (RN-384.04): excluir colaborador e de quem administra o Operacional; quem decide e o servidor
+  const { user } = useAuth();
+  const administra = isSystemAdmin(user) || isModuleAdmin(user, 'operacional');
   const [colaboradores, setColaboradores] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -66,7 +71,7 @@ const Colaboradores = () => {
         toast.success('Colaborador excluído com sucesso');
         loadColaboradores();
       } catch (error) {
-        toast.error('Erro ao excluir colaborador');
+        toast.error(error.response?.data?.error || 'Erro ao excluir colaborador');
       }
     }
   };
@@ -357,13 +362,15 @@ const Colaboradores = () => {
                     >
                       <FiEdit />
                     </button>
-                    <button 
-                      className="action-btn delete" 
-                      onClick={() => handleDelete(colab.id)} 
-                      title="Excluir"
-                    >
-                      <FiTrash2 />
-                    </button>
+                    {administra && (
+                      <button
+                        className="action-btn delete"
+                        onClick={() => handleDelete(colab.id)}
+                        title="Excluir"
+                      >
+                        <FiTrash2 />
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>
@@ -429,9 +436,11 @@ const Colaboradores = () => {
                       <button className="action-btn edit" onClick={() => { setSelectedColaborador(colab); setShowForm(true); }} title="Editar">
                         <FiEdit />
                       </button>
-                      <button className="action-btn delete" onClick={() => handleDelete(colab.id)} title="Excluir">
-                        <FiTrash2 />
-                      </button>
+                      {administra && (
+                        <button className="action-btn delete" onClick={() => handleDelete(colab.id)} title="Excluir">
+                          <FiTrash2 />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

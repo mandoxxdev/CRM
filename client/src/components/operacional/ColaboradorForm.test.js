@@ -112,6 +112,28 @@ describe('Usuario do sistema', () => {
   });
 });
 
+// Etapa 384 (RN-384.04): o e-mail decide de quem e a hora extra — so quem administra o Operacional muda e manda
+describe('E-mail', () => {
+  const email = () => [...container.querySelectorAll('.form-group')].find((g) => g.querySelector('label')?.textContent.trim() === 'Email').querySelector('input');
+  const salvar = async () => { await act(async () => { container.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }); return api.put.mock.calls[0][1]; };
+  beforeEach(() => { api.put.mockReset(); api.put.mockResolvedValue({}); api.get.mockReset(); api.get.mockResolvedValue({ data: [] }); });
+  afterEach(() => { mockUser = { id: 1, role: 'usuario' }; });
+
+  test('quem so tem o modulo ve o e-mail travado, com o porque, e nao o manda', async () => {
+    renderizar({ colaborador: { id: 7, nome: 'Ana', email: 'ana@t.com' } });
+    expect(email().value).toBe('ana@t.com');
+    expect(email().disabled).toBe(true);
+    expect(email().title).toBe('Só o administrador do sistema ou do Operacional muda o e-mail do colaborador.');
+    expect(await salvar()).not.toHaveProperty('email');
+  });
+  test('quem administra o Operacional muda e manda', async () => {
+    mockUser = { id: 1, role: 'usuario', admin_modulos: ['operacional'] };
+    await act(async () => { root.render(<ColaboradorForm onClose={() => {}} colaborador={{ id: 7, nome: 'Ana', email: 'ana@t.com' }} />); });
+    expect(email().disabled).toBe(false);
+    expect((await salvar()).email).toBe('ana@t.com');
+  });
+});
+
 /** Localiza o input pelo rotulo visivel, e nao por posicao no formulario. */
 function campoTelefone() {
   const grupo = [...container.querySelectorAll('.form-group')].find(

@@ -6,6 +6,7 @@
  *   (c) usuario que nao existe: 400
  *   (d) dois cadastros ao mesmo tempo com o mesmo usuario: so um liga (a conferencia vai no proprio comando)
  *   (e) a propria hora extra: o colaborador ligado a mim (e-mail diferente) e minha; ligado a outro, o e-mail igual nao vale mais
+ *   (f) Etapa 384 (RN-384.04): e-mail so de quem administra; PUT sem o campo mantem o gravado; excluir so quem administra, sem o texto do banco
  *
  * Executar: cd server && node tests/api/colaboradorUsuarioDoSistema.api.test.js
  */
@@ -115,6 +116,37 @@ test('(e) a propria hora extra: ligado a mim com outro e-mail e minha; ligado a 
   await S.pedir('PUT', `${C}/${deOutroComMeuEmail}`, { token: lider.token, body: { nome: 'Xara', email: lider.email, usuario_id: '' } });
   const r4 = await S.pedir('PUT', `/api/operacional/horas-extras/${h3}/aprovar`, { token: lider.token, body: {} });
   assert.deepStrictEqual([r4.status, r4.body], [403, { error: E_SUA }]);
+});
+
+// Etapa 384 (RN-384.04): o e-mail decide de quem e a hora extra (RN-379.05) — so quem administra o grava; excluir, so quem administra;
+// o PUT nao apaga o campo que nao veio; a falha do excluir nao mostra o texto do banco.
+test('(f) e-mail so de quem administra; PUT sem o campo mantem o gravado; excluir so quem administra, com frase simples', async () => {
+  const SO_ADM = 'Só o administrador do sistema ou do Operacional pode excluir um colaborador.';
+  const mail = async (id) => (await S.get('SELECT email FROM colaboradores WHERE id = ?', [id])).email;
+  const doComum = (await S.pedir('POST', C, { token: comum.token, body: { nome: 'Gil', email: lider.email } })).body.id;
+  assert.strictEqual(await mail(doComum), null, 'quem so tem o modulo gravou o e-mail ao criar');
+  const doLider = (await S.pedir('POST', C, { token: lider.token, body: { nome: 'Hugo', email: 'hugo@t.com', cargo: 'Soldador', setor: 'Solda', matricula: 'M384' } })).body.id;
+  assert.strictEqual(await mail(doLider), 'hugo@t.com');
+  assert.strictEqual((await S.pedir('PUT', `${C}/${doLider}`, { token: comum.token, body: { nome: 'Hugo', email: lider.email } })).status, 200);
+  assert.strictEqual(await mail(doLider), 'hugo@t.com', 'quem so tem o modulo trocou o e-mail');
+  // o PUT so com o nome nao apaga o resto
+  assert.strictEqual((await S.pedir('PUT', `${C}/${doLider}`, { token: lider.token, body: { nome: 'Hugo Neto' } })).status, 200);
+  assert.deepStrictEqual(await S.get('SELECT nome, email, cargo, setor, matricula, status, disponivel FROM colaboradores WHERE id = ?', [doLider]),
+    { nome: 'HUGO NETO', email: 'hugo@t.com', cargo: 'SOLDADOR', setor: 'SOLDA', matricula: 'M384', status: 'ativo', disponivel: 1 });
+  // o campo presente e vazio continua limpando; o administrador troca o e-mail
+  assert.strictEqual((await S.pedir('PUT', `${C}/${doLider}`, { token: lider.token, body: { nome: 'Hugo Neto', cargo: '', email: 'novo@t.com' } })).status, 200);
+  assert.deepStrictEqual(await S.get('SELECT cargo, email FROM colaboradores WHERE id = ?', [doLider]), { cargo: null, email: 'novo@t.com' });
+  // excluir
+  const r = await S.pedir('DELETE', `${C}/${doComum}`, { token: comum.token });
+  assert.deepStrictEqual([r.status, r.body], [403, { error: SO_ADM }]);
+  assert.ok(await S.get('SELECT id FROM colaboradores WHERE id = ?', [doComum]), 'excluiu sem ser administrador');
+  assert.strictEqual((await S.pedir('DELETE', `${C}/${doComum}`, { token: lider.token })).status, 200);
+  assert.strictEqual(await S.get('SELECT id FROM colaboradores WHERE id = ?', [doComum]), undefined);
+  // a falha do banco (o colaborador tem hora extra) nao mostra o texto dele
+  await S.pedir('POST', '/api/operacional/horas-extras', { token: lider.token, body: { colaborador_id: doLider, data: '2026-12-21', horas_extras: 1 } });
+  const f = await S.pedir('DELETE', `${C}/${doLider}`, { token: lider.token });
+  assert.deepStrictEqual([f.status, f.body], [409, { error: 'Este colaborador tem horas extras, presença ou atividades registradas e não pode ser excluído. Marque-o como inativo.' }]);
+  assert.ok(await S.get('SELECT id FROM colaboradores WHERE id = ?', [doLider]), 'o colaborador com hora extra sumiu');
 });
 
 (async () => {

@@ -7,6 +7,8 @@ import { useAuth } from '../../context/AuthContext';
 import { isSystemAdmin, isModuleAdmin } from '../../utils/systemPermissions';
 import './Operacional.css';
 
+export const SO_ADM_EMAIL = 'Só o administrador do sistema ou do Operacional muda o e-mail do colaborador.';
+
 const ColaboradorForm = ({ colaborador, onClose }) => {
   // CPF e salário: só o administrador do sistema ou do Operacional vê e grava (o servidor não os manda aos demais e ignora o que vier).
   const { user } = useAuth();
@@ -74,7 +76,8 @@ const ColaboradorForm = ({ colaborador, onClose }) => {
     e.preventDefault();
     setLoading(true);
 
-    const { cpf, salario_base, usuario_id, ...comuns } = formData;
+    // Etapa 384 (RN-384.04): o e-mail tambem (decide de quem e a hora extra) — so quem administra o manda
+    const { cpf, salario_base, usuario_id, email, ...comuns } = formData;
     const corpo = veDadosPessoais ? formData : comuns;
     try {
       if (colaborador) {
@@ -127,7 +130,8 @@ const ColaboradorForm = ({ colaborador, onClose }) => {
           </div>
           <div className="form-group">
             <label>Email</label>
-            <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
+            <input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              disabled={!veDadosPessoais} title={veDadosPessoais ? undefined : SO_ADM_EMAIL} />
           </div>
           <div className="form-group">
             <label>Data de Admissão</label>

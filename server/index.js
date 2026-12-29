@@ -20416,7 +20416,8 @@ app.post('/api/operacional/colaboradores', authenticateToken, checkModulePermiss
   db.run(`INSERT INTO colaboradores (nome, cpf, matricula, cargo, setor, telefone, email, data_admissao, salario_base, tipo_contrato, status, disponivel, observacoes, usuario_id)
     SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
     WHERE ? IS NULL OR NOT EXISTS (SELECT 1 FROM colaboradores WHERE usuario_id = ?)`,
-    [nome, (grava && cpf) || null, matricula || null, cargo || null, setor || null, telefone || null, email || null, data_admissao || null, (grava && salario_base) || null, tipo_contrato || null, status || 'ativo', disponivel !== undefined ? disponivel : 1, observacoes || null, usuarioId, usuarioId, usuarioId],
+    // Etapa 384 (RN-384.04): o e-mail decide de quem e a hora extra (RN-379.05) — como o CPF e o salario, so quem administra o grava
+    [nome, (grava && cpf) || null, matricula || null, cargo || null, setor || null, telefone || null, (grava && email) || null, data_admissao || null, (grava && salario_base) || null, tipo_contrato || null, status || 'ativo', disponivel !== undefined ? disponivel : 1, observacoes || null, usuarioId, usuarioId, usuarioId],
     async function(err) {
       if (err) {
         if (err.message.includes('UNIQUE constraint')) {
@@ -20435,12 +20436,22 @@ app.post('/api/operacional/colaboradores', authenticateToken, checkModulePermiss
 app.put('/api/operacional/colaboradores/:id', authenticateToken, checkModulePermission('operacional'), async (req, res) => {
   const { id } = req.params;
   normalizarMaiusculas(req.body, ['nome', 'cargo', 'setor', 'observacoes']);
-  const { nome, cpf, matricula, cargo, setor, telefone, email, data_admissao, salario_base, tipo_contrato, status, disponivel, observacoes } = req.body;
-  
-  // Campo ausente tambem mantem o gravado.
+  const corpo = req.body || {};
+  // Campo ausente tambem mantem o gravado. Etapa 384 (RN-384.04): vale para todos os campos (antes so CPF, salario e usuario; o PUT so com o
+  // nome apagava cargo, setor, e-mail...); o presente e vazio continua limpando. O e-mail, como o CPF e o salario, so de quem administra.
   const grava = administraColaboradores(req.user);
-  const gravaCpf = grava && cpf !== undefined ? 1 : 0;
-  const gravaSalario = grava && salario_base !== undefined ? 1 : 0;
+  const CAMPOS = {
+    nome: (v) => v, matricula: (v) => v || null, cargo: (v) => v || null, setor: (v) => v || null, telefone: (v) => v || null,
+    data_admissao: (v) => v || null, tipo_contrato: (v) => v || null, status: (v) => v || 'ativo', disponivel: (v) => v, observacoes: (v) => v || null,
+    ...(grava ? { cpf: (v) => v || null, email: (v) => v || null, salario_base: (v) => v || null } : {}),
+  };
+  const sets = [];
+  const valores = [];
+  for (const [col, ler] of Object.entries(CAMPOS)) {
+    if (corpo[col] === undefined) continue;
+    sets.push(`${col} = ?`);
+    valores.push(ler(corpo[col]));
+  }
   // Continuacao 3 (B1916): o usuario do sistema, so de quem administra; o UPDATE so grava se nenhum OUTRO colaborador tem o usuario
   let usuarioId;
   try {
@@ -20449,12 +20460,13 @@ app.put('/api/operacional/colaboradores/:id', authenticateToken, checkModulePerm
     if (e.mensagemUsuario) return res.status(e.status).json({ error: e.mensagemUsuario });
     return res.status(500).json({ error: 'Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema.' });
   }
-  const gravaUsuario = usuarioId !== undefined ? 1 : 0;
   const ligacao = usuarioId === undefined ? null : usuarioId;
-  
-  db.run(`UPDATE colaboradores SET nome = ?, cpf = CASE WHEN ? THEN ? ELSE cpf END, matricula = ?, cargo = ?, setor = ?, telefone = ?, email = ?, data_admissao = ?, salario_base = CASE WHEN ? THEN ? ELSE salario_base END, tipo_contrato = ?, status = ?, disponivel = ?, observacoes = ?, usuario_id = CASE WHEN ? THEN ? ELSE usuario_id END, updated_at = CURRENT_TIMESTAMP
+  if (usuarioId !== undefined) { sets.push('usuario_id = ?'); valores.push(ligacao); }
+  sets.push('updated_at = CURRENT_TIMESTAMP');
+
+  db.run(`UPDATE colaboradores SET ${sets.join(', ')}
     WHERE id = ? AND (? IS NULL OR NOT EXISTS (SELECT 1 FROM colaboradores o WHERE o.usuario_id = ? AND o.id <> colaboradores.id))`,
-    [nome, gravaCpf, cpf || null, matricula || null, cargo || null, setor || null, telefone || null, email || null, data_admissao || null, gravaSalario, salario_base || null, tipo_contrato || null, status || 'ativo', disponivel !== undefined ? disponivel : 1, observacoes || null, gravaUsuario, ligacao, id, ligacao, ligacao],
+    [...valores, id, ligacao, ligacao],
     async function(err) {
       if (err) {
         if (err.message.includes('UNIQUE constraint')) {
@@ -20473,11 +20485,19 @@ app.put('/api/operacional/colaboradores/:id', authenticateToken, checkModulePerm
     });
 });
 
+// Etapa 384 (RN-384.04): excluir colaborador, so quem administra o Operacional; a falha nao mostra o texto do banco (como a RN-379.09).
 app.delete('/api/operacional/colaboradores/:id', authenticateToken, checkModulePermission('operacional'), (req, res) => {
+  if (!administraColaboradores(req.user)) {
+    return res.status(403).json({ error: 'Só o administrador do sistema ou do Operacional pode excluir um colaborador.' });
+  }
   const { id } = req.params;
   db.run('DELETE FROM colaboradores WHERE id = ?', [id], function(err) {
     if (err) {
-      return res.status(500).json({ error: err.message });
+      if (String(err.message).includes('FOREIGN KEY')) {
+        return res.status(409).json({ error: 'Este colaborador tem horas extras, presença ou atividades registradas e não pode ser excluído. Marque-o como inativo.' });
+      }
+      console.error('[operacional] excluir colaborador', id, err);
+      return res.status(500).json({ error: 'Não foi possível concluir. Tente novamente; se continuar, avise o administrador do sistema.' });
     }
     if (this.changes === 0) {
       return res.status(404).json({ error: 'Colaborador não encontrado' });
