@@ -73,7 +73,7 @@ const HorasExtras = () => {
   const visiveis = horasExtras.filter((he) => casaBuscaSemAcento(search, he.colaborador_nome, he.tipo_hora_extra, porExtenso(he.tipo_hora_extra), he.motivo_rejeicao));
 
   if (showForm) {
-    return <HoraExtraForm horaExtra={selectedHoraExtra} onClose={() => { setShowForm(false); setSelectedHoraExtra(null); loadHorasExtras(); }} />;
+    return <HoraExtraForm horaExtra={selectedHoraExtra} veValor={administra} onClose={() => { setShowForm(false); setSelectedHoraExtra(null); loadHorasExtras(); }} />;
   }
 
   return (
@@ -97,7 +97,7 @@ const HorasExtras = () => {
       </div>
 
       {loading ? (
-        <SkeletonTable rows={8} cols={7} />
+        <SkeletonTable rows={8} cols={administra ? 7 : 6} />
       ) : (
         <div className="table-container">
           <table className="data-table">
@@ -107,14 +107,15 @@ const HorasExtras = () => {
                 <th>Data</th>
                 <th>Horas Extras</th>
                 <th>Tipo</th>
-                <th>Valor Total</th>
+                {/* Etapa 384 (RN-384.02): o valor e dado de salario — so quem administra o Operacional ve (o servidor nem manda aos demais) */}
+                {administra && <th>Valor Total</th>}
                 <th>Status</th>
                 <th>Ações</th>
               </tr>
             </thead>
             <tbody>
               {visiveis.length === 0 ? (
-                <tr><td colSpan="7" className="no-data">Nenhuma hora extra encontrada</td></tr>
+                <tr><td colSpan={administra ? 7 : 6} className="no-data">Nenhuma hora extra encontrada</td></tr>
               ) : (
                 visiveis.map((he) => (
                   <tr key={he.id}>
@@ -122,7 +123,7 @@ const HorasExtras = () => {
                     <td>{dia(he.data)}</td>
                     <td>{horas(he.horas_extras)}</td>
                     <td>{porExtenso(he.tipo_hora_extra)}</td>
-                    <td>{formatCurrency(he.valor_total)}</td>
+                    {administra && <td>{formatCurrency(he.valor_total)}</td>}
                     <td>
                       <span className={`status-badge status-${he.status}`}>{porExtenso(he.status)}</span>
                       {he.motivo_rejeicao && (

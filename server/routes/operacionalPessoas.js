@@ -8,7 +8,7 @@
  */
 const { dbGet, dbAll, dbRun } = require('../services/almoxarifado/db');
 const { registroDoModulo, reais, dia } = require('../services/registroAlteracao');
-const { idDaRota, exigirQuemAdministra, vazio, recusa } = require('../services/operacional/comum');
+const { idDaRota, exigirQuemAdministra, administraColaboradores, vazio, recusa } = require('../services/operacional/comum');
 const horasExtras = require('../services/operacional/horasExtras');
 const presenca = require('../services/operacional/presenca');
 const atividades = require('../services/operacional/atividades');
@@ -144,10 +144,14 @@ module.exports = function registrarPessoasDoOperacional(app, db, authenticateTok
     LEFT JOIN usuarios u ON he.aprovado_por = u.id
     LEFT JOIN usuarios r ON he.rejeitado_por = r.id`,
   [['colaborador_id', 'he.colaborador_id = ?'], ['status', 'he.status = ?'], ['data_inicio', 'he.data >= ?'], ['data_fim', 'he.data <= ?']], 'he.data DESC');
+  // Etapa 384 (RN-384.02): o valor por hora e o total sao dado de salario — so quem administra (a regua do CPF e do salario) os recebe.
   app.get('/api/operacional/horas-extras', authenticateToken, portao, rota(async (req, res) => {
-    const resposta = { json: (linhas) => res.json(linhas.map(({ colaborador_email: _email, colaborador_usuario_id: _ligado, ...he }) => ({
-      ...he, propria: horasExtras.deQuemE({ ...he, colaborador_email: _email, colaborador_usuario_id: _ligado }, req.user) ? 1 : 0,
-    }))) };
+    const veValor = administraColaboradores(req.user);
+    const resposta = { json: (linhas) => res.json(linhas.map(({ colaborador_email: _email, colaborador_usuario_id: _ligado, ...he }) => {
+      const linha = { ...he, propria: horasExtras.deQuemE({ ...he, colaborador_email: _email, colaborador_usuario_id: _ligado }, req.user) ? 1 : 0 };
+      if (!veValor) { delete linha.valor_hora_extra; delete linha.valor_total; }
+      return linha;
+    })) };
     await listarHorasExtras(req, resposta);
   }));
   app.post('/api/operacional/horas-extras', authenticateToken, portao, rota(async (req, res) => {

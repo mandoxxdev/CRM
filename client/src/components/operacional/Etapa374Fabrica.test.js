@@ -197,6 +197,30 @@ describe('telas', () => {
     expect(api.put).toHaveBeenCalledWith('/operacional/horas-extras/9', expect.objectContaining({ colaborador_id: 5, data: '2026-12-01', horas_extras: '1.25', updated_at: 'v1' }));
   });
 
+  // Etapa 384 (RN-384.02): o valor e dado de salario — so quem administra o Operacional ve a coluna e o campo
+  test('[RN-384.02] quem administra ve o Valor Total; quem so tem o modulo nao ve a coluna nem o campo Valor por Hora, e nao o manda', async () => {
+    await montar(<HorasExtras />);
+    await ate(() => linha('ANA'));
+    expect([...container.querySelectorAll('thead th')].map((th) => th.textContent)).toContain('Valor Total');
+    expect(linha('ANA').textContent).toMatch(/R\$\s?100,00/);
+    act(() => root.unmount());
+    root = createRoot(container);
+    mockAuth.user = COMUM;
+    await montar(<HorasExtras />);
+    await ate(() => linha('ANA'));
+    expect([...container.querySelectorAll('thead th')].map((th) => th.textContent)).not.toContain('Valor Total');
+    expect(linha('ANA').textContent).not.toMatch(/R\$/);
+    await clicar(botao('Nova Hora Extra'));
+    await ate(() => texto().includes('Nova Hora Extra') && texto().includes('BIA') && container.querySelector('form'));
+    expect(texto()).not.toContain('Valor por Hora');
+    await mudar(campo('Colaborador'), '6');
+    await mudar(campo('Horas Extras'), '2');
+    await act(async () => { container.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+    expect(api.post).toHaveBeenCalledTimes(1);
+    expect(api.post.mock.calls[0][0]).toBe('/operacional/horas-extras');
+    expect(api.post.mock.calls[0][1]).not.toHaveProperty('valor_hora_extra');
+  });
+
   test('[RN-FB.05] corrigir presenca: o atraso mostra os horarios gravados e a versao vai junto', async () => {
     await montar(<ControlePresenca />);
     await ate(() => linha('ANA'));

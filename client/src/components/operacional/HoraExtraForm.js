@@ -6,7 +6,8 @@ import { toast } from 'react-toastify';
 import { FiX, FiSave } from 'react-icons/fi';
 import './Operacional.css';
 
-const HoraExtraForm = ({ horaExtra, onClose }) => {
+// Etapa 384 (RN-384.02): `veValor` = quem administra o Operacional; os demais nao veem nem mandam o valor por hora (dado de salario).
+const HoraExtraForm = ({ horaExtra, onClose, veValor = true }) => {
   const [formData, setFormData] = useState({
     colaborador_id: '',
     // Etapa 161 (RN-161.05, C397): o dia LOCAL — o toISOString dava o dia UTC (depois das 21h, o de amanha), gravado se ninguem mexe
@@ -47,12 +48,14 @@ const HoraExtraForm = ({ horaExtra, onClose }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    const { valor_hora_extra: _valor, ...semValor } = formData;
+    const corpo = veValor ? formData : semValor;
     try {
       if (horaExtra) {
-        await api.put(`/operacional/horas-extras/${horaExtra.id}`, { ...formData, updated_at: horaExtra.updated_at });
+        await api.put(`/operacional/horas-extras/${horaExtra.id}`, { ...corpo, updated_at: horaExtra.updated_at });
         toast.success('Hora extra atualizada');
       } else {
-        await api.post('/operacional/horas-extras', formData);
+        await api.post('/operacional/horas-extras', corpo);
         toast.success('Hora extra registrada');
       }
       onClose();
@@ -96,10 +99,10 @@ const HoraExtraForm = ({ horaExtra, onClose }) => {
               <option value="feriado">Feriado</option>
             </select>
           </div>
-          <div className="form-group">
+          {veValor && <div className="form-group">
             <label>Valor por Hora</label>
             <input type="number" min="0" step="0.01" value={formData.valor_hora_extra} onChange={(e) => setFormData({ ...formData, valor_hora_extra: e.target.value })} />
-          </div>
+          </div>}
         </div>
         <div className="form-group">
           <label>Motivo</label>

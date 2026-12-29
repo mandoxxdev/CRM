@@ -262,6 +262,19 @@ const SO_ADM = 'Só o administrador do sistema ou do Operacional pode corrigir o
       await como(ADMIN, () => recusa(ped('put', `/horas-extras/${z.id}/aprovar`, {}), 403, E_SUA));
     });
 
+    // Etapa 384 (RN-384.02): o valor da hora extra e dado de salario — na lista, so para quem administra o Operacional
+    await test('[RN-384.02] a lista leva o valor por hora e o total so para quem administra; quem so tem o modulo nao recebe os dois', async () => {
+      const x = await he();
+      const doLider = (await ok(ped('get', '/horas-extras'))).find((y) => y.id === x.id);
+      assert.deepStrictEqual([doLider.valor_hora_extra, doLider.valor_total], [30.5, 61]);
+      const doAdmin = (await como(ADMIN, () => ok(ped('get', '/horas-extras')))).find((y) => y.id === x.id);
+      assert.deepStrictEqual([doAdmin.valor_hora_extra, doAdmin.valor_total], [30.5, 61]);
+      const doComum = await como(COMUM, () => ok(ped('get', '/horas-extras')));
+      assert.ok(doComum.length > 0 && doComum.some((y) => y.id === x.id), 'a lista do comum veio vazia (o teste nao provaria nada)');
+      assert.ok(doComum.every((y) => !('valor_hora_extra' in y) && !('valor_total' in y)), JSON.stringify(doComum[0]));
+      assert.deepStrictEqual(Object.keys(doComum.find((y) => y.id === x.id)).sort(), Object.keys(doLider).filter((k) => !['valor_hora_extra', 'valor_total'].includes(k)).sort());
+    });
+
     // ── presenca ──
     await test('[RN-FB.07] as horas do dia: desconta o almoco, passa da meia-noite, e recusa o horario trocado', async () => {
       const c = (e, s, foi, voltou) => { const r = calcularHoras({ hora_entrada: e, hora_saida: s, hora_saida_almoco: foi, hora_entrada_almoco: voltou }); return [r.horas_trabalhadas, r.horas_extras]; };
