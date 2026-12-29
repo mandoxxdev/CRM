@@ -30,7 +30,8 @@ const HoraExtraForm = ({ horaExtra, onClose, veValor = true }) => {
         horas_extras: horaExtra.horas_extras || '',
         tipo_hora_extra: horaExtra.tipo_hora_extra || 'normal',
         motivo: horaExtra.motivo || '',
-        valor_hora_extra: horaExtra.valor_hora_extra || '',
+        // Etapa 385 (L1): o valor 0 gravado continua 0 na edicao (com `||` virava vazio e salvar apagava o valor)
+        valor_hora_extra: horaExtra.valor_hora_extra ?? '',
         observacoes: horaExtra.observacoes || ''
       });
     }

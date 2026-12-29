@@ -221,6 +221,18 @@ describe('telas', () => {
     expect(api.post.mock.calls[0][1]).not.toHaveProperty('valor_hora_extra');
   });
 
+  // Etapa 385 (L1): o valor por hora 0 gravado aparece 0 na edicao (era vazio, e salvar apagava o valor)
+  test('[RN-385.02] editar a hora extra de valor 0 mostra 0 no Valor por Hora e manda 0', async () => {
+    respostas['/operacional/horas-extras'] = [{ ...HE, valor_hora_extra: 0, valor_total: 0 }];
+    await montar(<HorasExtras />);
+    await ate(() => linha('ANA'));
+    await clicar(botao('Editar', linha('ANA')));
+    await ate(() => texto().includes('Editar Hora Extra'));
+    expect(campo('Valor por Hora').value).toBe('0');
+    await clicar(botao('Salvar'));
+    expect(api.put).toHaveBeenCalledWith('/operacional/horas-extras/9', expect.objectContaining({ valor_hora_extra: 0 }));
+  });
+
   test('[RN-FB.05] corrigir presenca: o atraso mostra os horarios gravados e a versao vai junto', async () => {
     await montar(<ControlePresenca />);
     await ate(() => linha('ANA'));
