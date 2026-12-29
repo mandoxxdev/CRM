@@ -3783,18 +3783,37 @@ app.get('/api/backup', (req, res) => {
   const copiaRecente = backupMaisRecente(backupDir);
   console.log(`[Backup] ACEITO ${origem} fallback=${copiaRecente || 'nenhum'}`);
 
+  // (29/12/2026, item 9) O banco entra no zip como FOTO tirada na hora (VACUUM INTO), nao como os arquivos vivos. Copiar
+  // database.sqlite e o -wal enquanto o sistema grava fazia o zip nunca terminar com muita gravacao ao mesmo tempo (logo depois
+  // de ligar, por exemplo: 3 de 3 downloads pendurados no teste) e podia juntar pedacos de momentos diferentes. A foto e
+  // coerente e restaura sozinha, sem -wal. backupVoltaInteiro.api.test.js restaura o zip numa pasta limpa e compara.
+  const foto = path.join(require('os').tmpdir(), `crm-backup-${process.pid}-${Date.now()}.sqlite`);
+  const apagarFoto = () => fs.unlink(foto, () => {});
+  db.run('VACUUM INTO ?', [foto], (fotoErr) => {
+  if (fotoErr) {
+    console.error(`[Backup] FALHOU ${origem} ao tirar a foto do banco:`, fotoErr.message);
+    apagarFoto();
+    return res.status(500).json({ error: 'Não foi possível gerar o backup agora. Tente de novo em instantes.' });
+  }
   const filename = `crm-backup-${new Date().toISOString().slice(0, 10)}.zip`;
   res.setHeader('Content-Type', 'application/zip');
   res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
   const archive = new ZipArchive({ zlib: { level: 6 } });
+  res.on('close', apagarFoto);
   archive.on('error', (err) => {
-    if (!res.headersSent) res.status(500).json({ error: err.message });
+    console.error(`[Backup] FALHOU ${origem} no meio do zip:`, err.message);
+    // Com o cabecalho ja enviado, so resta cortar a conexao: antes o erro era engolido e o download ficava pendurado.
+    if (!res.headersSent) res.status(500).json({ error: 'Não foi possível gerar o backup agora. Tente de novo em instantes.' });
+    else res.destroy(err);
   });
   archive.pipe(res);
   // 3o argumento de Archiver.prototype.directory: recebe o entryData (com `name` relativo) e
   // devolver `false` pula a entrada (archiver@7.0.1, lib/core.js:624-672; igual no 8.0.0, lib/core.js:614). `entries` NAO e
   // API de filtro, e so contador de progresso.
-  archive.directory(backupDir, false, (entry) => (deveIncluirNoBackup(entry.name) ? entry : false));
+  // database.sqlite e os acompanhantes vivos ficam de fora do diretorio: no lugar deles entra a foto, com o mesmo nome.
+  const bancoVivo = (nome) => /^database\.sqlite(-wal|-shm|-journal)?$/.test(String(nome).replace(/\\/g, '/'));
+  archive.directory(backupDir, false, (entry) => (deveIncluirNoBackup(entry.name) && !bancoVivo(entry.name) ? entry : false));
+  archive.file(foto, { name: 'database.sqlite' });
   if (copiaRecente) {
     // A copia mais recente volta ao zip sob o mesmo caminho de sempre, para a instrucao de
     // dbRecovery ("restaure a partir de server/data/backups/ mais recente") continuar valendo.
@@ -3808,6 +3827,7 @@ app.get('/api/backup', (req, res) => {
     }
   }
   archive.finalize();
+  });
 });
 
 // ========== ROTAS DE FAMÍLIAS (registradas cedo para evitar 404 com proxy) ==========

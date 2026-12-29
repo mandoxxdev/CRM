@@ -1474,12 +1474,9 @@ módulo que tem — um grupo montado só com as marcações desta aba tira do us
 
 **⚠️ ATENÇÃO:** Restauração apaga dados atuais!
 
-**Como restaurar:**
-1. Acesse "Admin" → "Backup"
-2. Clique em "Restaurar"
-3. Selecione o arquivo de backup
-4. Confirme a restauração
-5. Aguarde processamento
+**Como restaurar:** veja o roteiro em `docs/backup-como-restaurar.md` (parar o sistema, guardar a pasta atual, trocar o banco pelo do zip, ligar e conferir).
+
+> Esta seção dizia "Admin → Backup → Restaurar → selecione o arquivo". **Estava errada** (conferido em 29/12/2026): não existe botão de restaurar nas telas, e a restauração é feita por quem administra o servidor.
 
 ---
 
