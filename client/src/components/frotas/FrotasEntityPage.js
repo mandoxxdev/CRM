@@ -5,7 +5,7 @@ import { fetchFrotasMeta } from '../../utils/frotasApi';
 import { toast } from 'react-toastify';
 import { FiPlus, FiSearch, FiEdit, FiTrash2, FiX, FiCheck } from 'react-icons/fi';
 import FrotasPageHeader from './FrotasPageHeader';
-import { ENTITY_CONFIGS } from './frotasEntityConfigs';
+import { ENTITY_CONFIGS, rotuloDoSelo } from './frotasEntityConfigs';
 import { avisoDoPeriodoInvertido, dataPronta } from './periodo';
 import { mascararTelefoneDigitando, mascararTelefoneCompleto } from '../../utils/telefone';
 import { useAuth } from '../../context/AuthContext';
@@ -254,7 +254,7 @@ const FrotasEntityPage = ({ entityKey }) => {
     const val = col.format ? col.format(row) : (row[col.key] ?? '-');
     if (col.badge) {
       const cls = String(row[col.key] || '').toLowerCase().replace(/\s/g, '_');
-      return <span className={`frotas-badge frotas-badge-${cls}`}>{row[col.key] || '-'}</span>;
+      return <span className={`frotas-badge frotas-badge-${cls}`}>{rotuloDoSelo(row[col.key])}</span>;
     }
     if (col.bold) return <strong>{val}</strong>;
     return val;

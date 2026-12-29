@@ -52,6 +52,20 @@ const COLUNA_FOTOS = {
 };
 
 // Frota Etapa 14 (RN-F14.10): os nomes do Status da manutencao (os da planilha); o valor gravado nao muda
+/** O selo da lista mostra a palavra como a tela fala, nao o codigo gravado ("em_andamento" aparecia assim na lista de viagens). */
+const ROTULOS_DO_SELO = {
+  em_andamento: 'Em andamento', concluida: 'Concluída', cancelada: 'Cancelada', solicitada: 'Solicitada', aprovada: 'Aprovada',
+  reprovada: 'Reprovada', agendada: 'Planejada', ativo: 'Ativo', inativo: 'Inativo', manutencao: 'Manutenção', pendente: 'Pendente',
+  pago: 'Pago', contestado: 'Contestado', vencido: 'Vencido', renovado: 'Renovado',
+};
+export const rotuloDoSelo = (v) => {
+  const s = String(v ?? '').trim();
+  if (!s) return '-';
+  if (ROTULOS_DO_SELO[s.toLowerCase()]) return ROTULOS_DO_SELO[s.toLowerCase()];
+  const t = s.replace(/_/g, ' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
 export const STATUS_MANUTENCAO = { agendada: 'Planejada', em_andamento: 'Em andamento', concluida: 'Concluída' };
 
 /**
@@ -146,7 +160,7 @@ export const ENTITY_CONFIGS = {
       { key: 'modelo', label: 'Modelo' },
       { key: 'ano', label: 'Ano', type: 'number' },
       { key: 'tipo_id', label: 'Tipo', type: 'select', options: (meta?.tipos || []).map((t) => ({ value: t.id, label: t.nome })) },
-      { key: 'status', label: 'Status', type: 'select', options: (meta?.statusVeiculo || []).map((s) => ({ value: s, label: s })) },
+      { key: 'status', label: 'Status', type: 'select', options: (meta?.statusVeiculo || []).map((s) => ({ value: s, label: rotuloDoSelo(s) })) },
       { key: 'tipo_medicao', label: 'Medição', type: 'select', options: (meta?.tiposMedicao || ['km', 'horimetro']).map((m) => ({ value: m, label: m === 'horimetro' ? 'Horímetro' : 'Quilometragem' })) },
       { key: 'combustivel', label: 'Combustível', type: 'select', options: (meta?.combustiveis || []).map((c) => ({ value: c, label: c })) },
       { key: 'km_atual', label: 'KM Atual', type: 'number' },
@@ -366,7 +380,7 @@ export const ENTITY_CONFIGS = {
       { key: 'descricao', label: 'Descrição', full: true },
       { key: 'valor', label: 'Valor (R$)', type: 'number' },
       { key: 'pontos', label: 'Pontos', type: 'number' },
-      { key: 'status_pagamento', label: 'Status', type: 'select', options: ['pendente','pago','contestado'].map((s) => ({ value: s, label: s })) },
+      { key: 'status_pagamento', label: 'Status', type: 'select', options: ['pendente','pago','contestado'].map((s) => ({ value: s, label: rotuloDoSelo(s) })) },
       { key: 'data_vencimento', label: 'Vencimento', type: 'date' },
       { key: 'numero_auto', label: 'Nº auto de infração' },
       { key: 'observacoes', label: 'Observações', type: 'textarea', full: true },
@@ -404,7 +418,7 @@ export const ENTITY_CONFIGS = {
       { key: 'data_emissao', label: 'Data emissão', type: 'date' },
       { key: 'data_vencimento', label: 'Data vencimento', type: 'date' },
       { key: 'alerta_dias_antes', label: 'Alertar (dias antes)', type: 'number' },
-      { key: 'status', label: 'Status', type: 'select', options: ['ativo','vencido','renovado'].map((s) => ({ value: s, label: s })) },
+      { key: 'status', label: 'Status', type: 'select', options: ['ativo','vencido','renovado'].map((s) => ({ value: s, label: rotuloDoSelo(s) })) },
       { key: 'observacoes', label: 'Observações', type: 'textarea', full: true },
     ],
   },

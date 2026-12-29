@@ -152,6 +152,14 @@ select option {
   box-shadow: var(--glass-shadow) !important;
 }
 
+/* (29/12/2026) Partes de dentro de um cartao (rotulo, valor, conteudo: classes com "-card-" dentro de outro "-card") herdavam a
+   regra acima e viravam caixinhas com sombra empilhadas dentro do cartao (Painel Financeiro). Sem sombra e sem fundo proprio;
+   o icone fica de fora porque o quadradinho dele e de proposito. :not(#_) ganha da regra acima por especificidade. */
+[class*="-card"] [class*="-card-"]:not([class*="icon"]):not([class*="badge"]):not([class*="btn"]):not(#_) {
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
 /* ── 11. Calendário ── */
 .calendario,
 .rbc-calendar,

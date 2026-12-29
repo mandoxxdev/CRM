@@ -26,6 +26,19 @@ import './Financeiro.css';
 import './Loading.css';
 
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+/** Eixo do grafico em mil: 2500 vira "2,5k" (antes "2k" duas vezes, porque arredondava 1500 e 2500 para inteiro); abaixo de mil, o numero. */
+export const eixoEmMil = (v) => {
+  const n = Number(v) || 0;
+  if (Math.abs(n) < 1000) return String(Math.round(n));
+  return `${(n / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}k`;
+};
+
+const TITULOS_DA_SECAO = {
+  contas_pagar: ['Contas a Pagar', 'O que a empresa tem para pagar, o que já foi pago e o que venceu'],
+  contas_receber: ['Contas a Receber', 'O que a empresa tem para receber, o que já entrou e o que venceu'],
+  fluxo_caixa: ['Fluxo de Caixa', 'Entradas e saídas lançadas no caixa'],
+  bancos: ['Conciliação Bancária', 'Contas bancárias e saldos'],
+};
 const CORES_PIZZA = ['#2196F3', '#4CAF50', '#FF9800', '#f44336', '#9C27B0', '#00BCD4'];
 
 /** O primeiro vencimento que a lista mostra no periodo escolhido (a mesma conta do servidor); sem corte -> null. */
@@ -795,7 +808,7 @@ const Financeiro = () => {
               <BarChart data={d.chartReceitasDespesas || []} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
                 <XAxis dataKey="nome" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+                <YAxis tick={{ fontSize: 11 }} tickFormatter={eixoEmMil} />
                 <Tooltip formatter={(v) => formatCurrency(v)} labelFormatter={(l) => l} />
                 <Legend />
                 <Bar dataKey="receita" name="Receita" fill="#4CAF50" radius={[4, 4, 0, 0]} />
@@ -810,7 +823,7 @@ const Financeiro = () => {
               <LineChart data={d.chartSaldo || []} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#eee" />
                 <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+                <YAxis tick={{ fontSize: 11 }} tickFormatter={eixoEmMil} />
                 <Tooltip formatter={(v) => formatCurrency(v)} />
                 <Line type="monotone" dataKey="saldo" name="Saldo" stroke="#2196F3" strokeWidth={2} dot={{ r: 4 }} />
               </LineChart>
@@ -828,13 +841,14 @@ const Financeiro = () => {
                   cx="50%"
                   cy="50%"
                   outerRadius={90}
-                  label={({ nome, percentual }) => `${nome} ${percentual?.toFixed(1)}%`}
+                  label={({ payload }) => (payload?.percentual != null ? `${Number(payload.percentual).toFixed(1).replace('.', ',')}%` : '')}
                 >
                   {(d.chartCategorias || []).map((_, i) => (
                     <Cell key={i} fill={CORES_PIZZA[i % CORES_PIZZA.length]} />
                   ))}
                 </Pie>
                 <Tooltip formatter={(v) => formatCurrency(v)} />
+                <Legend formatter={(_, entry) => entry?.payload?.nome || entry?.value} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -899,8 +913,9 @@ const Financeiro = () => {
     <div className="financeiro">
       <div className="page-header">
         <div>
-          <h1>Financeiro</h1>
-          <p>Gestão financeira completa da empresa</p>
+          {/* (29/12/2026) o titulo diz em que lista a pessoa esta; antes as quatro diziam so "Financeiro" */}
+          <h1>{TITULOS_DA_SECAO[activeSection]?.[0] || 'Financeiro'}</h1>
+          <p>{TITULOS_DA_SECAO[activeSection]?.[1] || 'Gestão financeira completa da empresa'}</p>
         </div>
         <div className="header-actions">
           <button onClick={handleExportExcel} className="btn-secondary" title="Exportar para Excel">
