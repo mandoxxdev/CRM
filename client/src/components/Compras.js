@@ -778,8 +778,9 @@ const Compras = () => {
     <div className="compras">
       <div className="page-header">
         <div>
-          <h1>Compras</h1>
-          <p>Gestão de fornecedores, pedidos e cotações</p>
+          {/* (29/12/2026) o titulo diz em que lista a pessoa esta; antes as tres diziam so "Compras" */}
+          <h1>{({ fornecedores: 'Fornecedores', pedidos: 'Pedidos de Compra', cotacoes: 'Cotações' })[activeSection] || 'Compras'}</h1>
+          <p>{({ fornecedores: 'Cadastro dos fornecedores da empresa', pedidos: 'Pedidos emitidos, o que já chegou e o que está atrasado', cotacoes: 'Cotações recebidas dos fornecedores e a comparação entre elas' })[activeSection] || 'Gestão de fornecedores, pedidos e cotações'}</p>
         </div>
         <div className="header-actions">
           <button onClick={handleExportExcel} className="btn-secondary" title="Exportar para Excel">

@@ -550,7 +550,7 @@ test('(k) RN-F14 clicar em Gerar pedido -> POST na URL certa, toast com PC e num
   // por id (a regex `/compras/pedidos/\d+` do mock devolve a linha de `pedidosDoBanco`).
   expect(texto()).toContain('Editar pedido de compra');
   expect(api.get.mock.calls.filter(([u]) => u === '/compras/pedidos/650')).toHaveLength(1);
-  expect(texto()).not.toContain('Gestão de fornecedores, pedidos e cotações');
+  expect(texto()).not.toContain('Cotações recebidas dos fornecedores e a comparação entre elas');
 }, 10000);
 
 // ── (l) RN-F14 erro do servidor no toast, sem navegar; export com a coluna Pedido NO FIM ──────
@@ -567,7 +567,7 @@ test('(l) RN-F14 409 do servidor -> toast.error com a literal, sem navegar; expo
 
   expect(toast.error).toHaveBeenCalledWith('Cotação COT-2026-770 já gerou o pedido PC-2026-650');
   expect(toast.success).not.toHaveBeenCalled();
-  expect(texto()).toContain('Gestão de fornecedores, pedidos e cotações'); // continua na aba
+  expect(texto()).toContain('Cotações recebidas dos fornecedores e a comparação entre elas'); // continua na aba
 
   await clicar(botaoPorTexto('Exportar Excel'));
 
@@ -613,7 +613,7 @@ test('(m) F4 cliques repetidos em Gerar pedido com o POST em voo -> 1 POST, bota
   expect(api.post.mock.calls).toHaveLength(1);
   expect(api.post.mock.calls[0][0]).toBe('/compras/cotacoes/770/gerar-pedido');
   expect(botao().disabled).toBe(true);
-  expect(texto()).toContain('Gestão de fornecedores, pedidos e cotações'); // ainda na aba
+  expect(texto()).toContain('Cotações recebidas dos fornecedores e a comparação entre elas'); // ainda na aba
 
   await act(async () => { resolverPost({ data: { id: 650, numero: 'PC-2026-650' } }); });
   await esperarEfeitos();

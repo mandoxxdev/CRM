@@ -229,7 +229,7 @@ test('(a) /compras/cotacoes/nova renderiza "Nova cotação" e o form, com a data
     await renderizarEm('/compras/cotacoes/nova');
     expect(texto()).toContain('Nova cotação');
     expect(porTestId('cotacao-form')).not.toBeNull();
-    expect(texto()).not.toContain('Gestão de fornecedores, pedidos e cotações');
+    expect(texto()).not.toContain('Cotações recebidas dos fornecedores e a comparação entre elas');
     expect(porTestId('cotacao-data').value).toBe('2026-09-16');
     expect(porTestId('cotacao-status').value).toBe('em_analise');
   } finally {
@@ -283,7 +283,7 @@ test('(d) RN-E14 POST com Number() nos numericos e navega com toast', async () =
   expect(corpo.status).toBe('em_analise');
   expect(typeof corpo.data_cotacao).toBe('string');
   expect(toast.success).toHaveBeenCalledWith('Cotação salva');
-  expect(texto()).toContain('Gestão de fornecedores, pedidos e cotações');
+  expect(texto()).toContain('Cotações recebidas dos fornecedores e a comparação entre elas');
 });
 
 test('(e) RN-E13 edicao: GET /:id preenche e o PUT manda o cabecalho inteiro', async () => {
