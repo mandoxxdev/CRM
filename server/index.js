@@ -20814,11 +20814,8 @@ app.post('/api/operacional/ordens-servico', authenticateToken, exigirQuemCriaOS,
       res.status(500).json({ error: e.message });
     }
   };
-  try {
-    if (await numeroDaOs.numeroJaExiste(db, numero_os)) return recusarNumeroRepetido();
-  } catch (e) {
-    return res.status(500).json({ error: e.message });
-  }
+  // Etapa 385 (RN-385.04, L4): a conferencia sem caixa e sem espacos vai no proprio INSERT (`numeroDaOs.SO_SE_NAO_REPETIDO`), nao numa leitura
+  // antes: o UNIQUE da coluna conta a caixa, e "OS-020" e "os-020" salvos ao mesmo tempo passavam os dois. Nada gravado (changes 0) = repetido.
 
   // Garantir que a coluna proposta_id existe antes de inserir
   db.run(`ALTER TABLE ordens_servico ADD COLUMN proposta_id INTEGER`, (err) => {
@@ -20829,8 +20826,8 @@ app.post('/api/operacional/ordens-servico', authenticateToken, exigirQuemCriaOS,
     
     // Agora fazer o INSERT
     db.run(`INSERT INTO ordens_servico (numero_os, proposta_id, projeto_id, cliente_id, tipo_os, prioridade, status, data_abertura, data_prevista, descricao, observacoes, responsavel_id, valor_total, pdf_url${colsDetalhe})
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${marcasDetalhe})`,
-      [numero_os, proposta_id || null, projeto_id || null, cliente_id || null, tipo_os, prioridade || 'normal', status || 'pendente', data_abertura, data_prevista || null, descricao || null, observacoes || null, responsavel_id || null, valor_total || 0, null, ...detalhe.valores],
+      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${marcasDetalhe} ${numeroDaOs.SO_SE_NAO_REPETIDO}`,
+      [numero_os, proposta_id || null, projeto_id || null, cliente_id || null, tipo_os, prioridade || 'normal', status || 'pendente', data_abertura, data_prevista || null, descricao || null, observacoes || null, responsavel_id || null, valor_total || 0, null, ...detalhe.valores, numero_os],
       function(err) {
         if (err) {
           if (err.message.includes('UNIQUE constraint')) {
@@ -20848,8 +20845,8 @@ app.post('/api/operacional/ordens-servico', authenticateToken, exigirQuemCriaOS,
               }
               // Retentar o INSERT
               db.run(`INSERT INTO ordens_servico (numero_os, proposta_id, projeto_id, cliente_id, tipo_os, prioridade, status, data_abertura, data_prevista, descricao, observacoes, responsavel_id, valor_total, pdf_url${colsDetalhe})
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${marcasDetalhe})`,
-                [numero_os, proposta_id || null, projeto_id || null, cliente_id || null, tipo_os, prioridade || 'normal', status || 'pendente', data_abertura, data_prevista || null, descricao || null, observacoes || null, responsavel_id || null, valor_total || 0, null, ...detalhe.valores],
+                SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${marcasDetalhe} ${numeroDaOs.SO_SE_NAO_REPETIDO}`,
+                [numero_os, proposta_id || null, projeto_id || null, cliente_id || null, tipo_os, prioridade || 'normal', status || 'pendente', data_abertura, data_prevista || null, descricao || null, observacoes || null, responsavel_id || null, valor_total || 0, null, ...detalhe.valores, numero_os],
                 function(retryErr) {
                   if (retryErr) {
                     if (retryErr.message.includes('UNIQUE constraint')) {
@@ -20857,6 +20854,7 @@ app.post('/api/operacional/ordens-servico', authenticateToken, exigirQuemCriaOS,
                     }
                     return res.status(500).json({ error: retryErr.message });
                   }
+                  if (this.changes === 0) return recusarNumeroRepetido();
                   res.json({ id: this.lastID, message: 'Ordem de Serviço criada com sucesso' });
                 });
             });
@@ -20864,6 +20862,7 @@ app.post('/api/operacional/ordens-servico', authenticateToken, exigirQuemCriaOS,
           }
           return res.status(500).json({ error: err.message });
         }
+        if (this.changes === 0) return recusarNumeroRepetido();
         res.json({ id: this.lastID, message: 'Ordem de Serviço criada com sucesso' });
       });
   });
