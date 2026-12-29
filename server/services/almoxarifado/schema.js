@@ -3332,6 +3332,11 @@ async function initSchemaUmaExecucao(db) {
   // lista de 30 com 20 mil movimentos).
   await dbRun(db, `CREATE INDEX IF NOT EXISTS idx_mov_almox_requisicao_material
     ON movimentacoes_almoxarifado (requisicao_id, material_id, tipo)`);
+  // (29/12/2026, desempenho) A lista das movimentacoes e os filtros por periodo leem os mais novos primeiro (ORDER BY created_at DESC
+  // LIMIT 200): sem indice, varria o livro inteiro e ordenava num arquivo temporario (medido com 100 mil movimentos: SCAN + TEMP
+  // B-TREE). Com ele, le so as 200 do fim.
+  await dbRun(db, `CREATE INDEX IF NOT EXISTS idx_mov_almox_created_at
+    ON movimentacoes_almoxarifado (created_at)`);
 
   // ── Etapa 12, Task 1 (RN-01..RN-03): fila de notificacoes — enfileirar so grava, o worker
   // (notificationQueueService.processarFila) e quem envia. hash_dedupe UNIQUE e o dedupe (RN-02,
