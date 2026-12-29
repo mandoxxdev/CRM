@@ -18,8 +18,11 @@ async function proximoNumeroDaOs(db) {
   return numero();
 }
 
-const numeroJaExiste = async (db, numero) => Boolean(await dbGet(db,
-  'SELECT id FROM ordens_servico WHERE UPPER(TRIM(numero_os)) = UPPER(?) LIMIT 1', [String(numero).trim()]));
+/**
+ * Etapa 385 (RN-385.04, L4): o fim do `INSERT … SELECT` da OS nova — so insere se nenhuma OS tem o mesmo numero sem caixa e sem espacos. A
+ * conferencia vai no proprio comando (antes era uma leitura separada, e o UNIQUE da coluna conta a caixa). Um parametro: o numero.
+ */
+const SO_SE_NAO_REPETIDO = 'WHERE NOT EXISTS (SELECT 1 FROM ordens_servico WHERE TRIM(numero_os) = TRIM(?) COLLATE NOCASE)';
 
 /** O corpo da recusa: a frase e o proximo livre, para a tela oferecer. */
 async function recusaDoNumeroRepetido(db, numero) {
@@ -27,4 +30,4 @@ async function recusaDoNumeroRepetido(db, numero) {
   return { error: `Já existe uma OS com o número ${String(numero).trim()}. O próximo número livre é ${proximo}.`, proximo_numero: proximo };
 }
 
-module.exports = { proximoNumeroDaOs, numeroJaExiste, recusaDoNumeroRepetido };
+module.exports = { proximoNumeroDaOs, SO_SE_NAO_REPETIDO, recusaDoNumeroRepetido };

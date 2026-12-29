@@ -52,6 +52,19 @@ test('(c) dois compradores salvam o mesmo numero ao mesmo tempo: um fica com ele
   assert.strictEqual((await S.get("SELECT COUNT(*) n FROM ordens_servico WHERE numero_os = 'OS-010'")).n, 1);
 });
 
+// Etapa 385 (RN-385.04, L4): a conferencia do repetido sem caixa e sem espacos vai no proprio INSERT — antes era uma leitura separada, e o
+// UNIQUE da coluna conta a caixa: "OS-020" e "os-020" ao mesmo tempo passavam os dois
+test('(c2) o mesmo numero com caixas e espacos diferentes, ao mesmo tempo: so um fica', async () => {
+  for (let rodada = 0; rodada < 3; rodada += 1) {
+    const n = 20 + rodada;
+    const formas = [`OS-0${n}`, `os-0${n}`, ` OS-0${n} `, `Os-0${n}`];
+    const r = await Promise.all(formas.map((numero) => criarOs(compras, numero)));
+    assert.deepStrictEqual(r.map((x) => x.status).sort(), [200, 400, 400, 400], JSON.stringify(r.map((x) => x.body)));
+    r.filter((x) => x.status === 400).forEach((x) => assert.match(x.body.error, /^Já existe uma OS com o número .*\. O próximo número livre é OS-\d+\.$/));
+    assert.strictEqual((await S.get('SELECT COUNT(*) n FROM ordens_servico WHERE UPPER(TRIM(numero_os)) = ?', [`OS-0${n}`])).n, 1);
+  }
+});
+
 test('(d) banco novo: a solicitacao aprovada vira pedido e a lista de pedidos traz o recebido', async () => {
   const forn = (await S.run("INSERT INTO fornecedores (razao_social, cnpj, status) VALUES ('F375', '55666777000376', 'ativo')")).lastID;
   const mat = (await S.run("INSERT INTO materiais_almoxarifado (codigo, nome, unidade, quantidade_atual, ativo) VALUES ('M375R', 'CANETA', 'UN', 0, 1)")).lastID;
