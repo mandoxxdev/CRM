@@ -33,6 +33,16 @@ export function filtrosDoEndereco(config, search) {
   return filtros;
 }
 
+/**
+ * Etapa 357 (RN-357.06): o 409 da leitura menor que a atual pergunta no formulario do gestor. Desde a Etapa 388 (RN-388.10, B1915) tambem o
+ * da leitura muito maior que a ultima: o mesmo aviso e o mesmo "Confirmar mesmo assim" (reenvia com confirmar_km_menor: true). Os limites
+ * sao do servidor; a tela so mostra a frase dele.
+ */
+const CODES_MUITO_MAIOR = ['KM_MUITO_MAIOR_QUE_ATUAL', 'HORIMETRO_MUITO_MAIOR_QUE_ATUAL'];
+const CODES_DA_PERGUNTA = ['KM_MENOR_QUE_ATUAL', 'HORIMETRO_MENOR_QUE_ATUAL', ...CODES_MUITO_MAIOR];
+export const DICA_MENOR = 'Se for um lançamento atrasado, confirme para gravar assim mesmo.';
+export const DICA_MUITO_MAIOR = 'Se o número estiver certo, confirme para gravar assim mesmo.';
+
 const FrotasEntityPage = ({ entityKey }) => {
   const config = ENTITY_CONFIGS[entityKey];
   const { search: endereco } = useLocation();
@@ -233,8 +243,8 @@ const FrotasEntityPage = ({ entityKey }) => {
       loadRows();
     } catch (err) {
       const code = err.response?.data?.code;
-      if (!editing?.id && err.response?.status === 409 && (code === 'KM_MENOR_QUE_ATUAL' || code === 'HORIMETRO_MENOR_QUE_ATUAL')) {
-        setLeituraMenor(err.response.data.error);
+      if (!editing?.id && err.response?.status === 409 && CODES_DA_PERGUNTA.includes(code)) {
+        setLeituraMenor({ texto: err.response.data.error, maior: CODES_MUITO_MAIOR.includes(code) });
         return;
       }
       toast.error(err.response?.data?.error || 'Erro ao salvar');
@@ -480,8 +490,8 @@ const FrotasEntityPage = ({ entityKey }) => {
               </div>
               {leituraMenor && (
                 <div className="frotas-aviso-campo" role="alert" data-testid="aviso-leitura-menor" style={{ margin: '0 20px 12px' }}>
-                  <div>{leituraMenor}</div>
-                  <div style={{ marginTop: 4 }}>Se for um lançamento atrasado, confirme para gravar assim mesmo.</div>
+                  <div>{leituraMenor.texto}</div>
+                  <div style={{ marginTop: 4 }}>{leituraMenor.maior ? DICA_MUITO_MAIOR : DICA_MENOR}</div>
                   <button type="button" className="frotas-btn frotas-btn-secondary" style={{ marginTop: 8 }} disabled={saving}
                     onClick={() => salvar(true)}>Confirmar mesmo assim</button>
                 </div>

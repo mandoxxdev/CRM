@@ -5,6 +5,8 @@
  *   RN-357.06  Novo Abastecimento/Viagem/Manutencao: o 409 KM_MENOR_QUE_ATUAL (ou HORIMETRO_) mostra o aviso no formulario com o
  *              "Confirmar mesmo assim" (sem toast de erro); confirmar reenvia com confirmar_km_menor: true e fecha; mexer no
  *              formulario desfaz a pergunta; na edicao (PUT) nao ha pergunta (o erro vai no toast, como antes)
+ *   RN-388.10  (Etapa 388, B1915) o 409 KM_MUITO_MAIOR_QUE_ATUAL (ou HORIMETRO_) tambem: o mesmo aviso e o mesmo botao, com a dica
+ *              "Se o número estiver certo, confirme para gravar assim mesmo."; na edicao, toast
  *   RN-357.07  Veiculos: o campo "Consumo esperado (L/h, máquina)", decimal (step any), vai como numero; vazio vai null
  *
  * Executar: cd client && CI=true npx react-scripts test src/components/frotas/FrotasEtapa357 --watchAll=false
@@ -115,6 +117,48 @@ describe('RN-357.06 a pergunta do km menor no Novo do gestor', () => {
     expect(api.put).toHaveBeenCalled();
     expect(aviso()).toBeNull();
     expect(toast.error).toHaveBeenCalledWith(MSG);
+  });
+});
+
+// Etapa 388 (RN-388.10, B1915): a pergunta do km muito maior que o ultimo tambem no Novo do gestor — o mesmo aviso e o mesmo botao
+describe('RN-388.10 a pergunta do km muito maior no Novo do gestor', () => {
+  const MSG_MAIOR = 'KM muito maior que o último registrado no veículo: 18.000 km digitados, 1.800 km registrados (16.200 km a mais). '
+    + 'Confira o hodômetro antes de salvar.';
+  test.each([
+    ['KM_MUITO_MAIOR_QUE_ATUAL', MSG_MAIOR, 'abastecimentos', 'Novo Abastecimento'],
+    ['HORIMETRO_MUITO_MAIOR_QUE_ATUAL', 'Horímetro muito maior que o último registrado no veículo: 321 h digitadas, 120 h registradas (201 h a mais). Confira o painel antes de salvar.', 'manutencoes', 'Nova Manutenção'],
+  ])('409 %s -> o aviso com a frase do servidor e a dica do numero certo, sem toast; confirmar reenvia com confirmar_km_menor', async (code, msg, entidade, novo) => {
+    await render(<FrotasEntityPage entityKey={entidade} />);
+    await clicar(botao(novo));
+    api.post.mockImplementationOnce(() => recusaKm(code, msg)).mockImplementationOnce(() => Promise.resolve({ data: { id: 10 } }));
+    await submeter();
+    expect(aviso()).not.toBeNull();
+    expect(aviso().textContent).toContain(msg);
+    expect(aviso().textContent).toContain('Se o número estiver certo, confirme para gravar assim mesmo.');
+    expect(aviso().textContent).not.toContain('lançamento atrasado');
+    expect(toast.error).not.toHaveBeenCalled();
+    await clicar(botao('Confirmar mesmo assim'));
+    expect(api.post).toHaveBeenCalledTimes(2);
+    expect(api.post.mock.calls[1][0]).toBe(`/frotas/${entidade}`);
+    expect(api.post.mock.calls[1][1].confirmar_km_menor).toBe(true);
+    expect(toast.success).toHaveBeenCalledWith('Registro criado');
+  });
+
+  test('o menor continua com a dica do lancamento atrasado; na edicao (PUT) o muito maior vai no toast, sem pergunta', async () => {
+    await render(<FrotasEntityPage entityKey="abastecimentos" />);
+    await clicar(botao('Novo Abastecimento'));
+    api.post.mockImplementationOnce(() => recusaKm());
+    await submeter();
+    expect(aviso().textContent).toContain('Se for um lançamento atrasado, confirme para gravar assim mesmo.');
+    await clicar(botao('Cancelar'));
+    const linha = container.querySelector('tbody tr');
+    const editar = [...linha.querySelectorAll('button')].find((b) => (b.title || '').toLowerCase().includes('editar')) || linha.querySelector('button');
+    await clicar(editar);
+    api.put.mockImplementationOnce(() => recusaKm('KM_MUITO_MAIOR_QUE_ATUAL', MSG_MAIOR));
+    await submeter();
+    expect(api.put).toHaveBeenCalled();
+    expect(aviso()).toBeNull();
+    expect(toast.error).toHaveBeenCalledWith(MSG_MAIOR);
   });
 });
 
