@@ -1,0 +1,13 @@
+*Planejamento — reabrir hora extra e aviso de km alto nas telas do gestor*
+_30/12/2026_
+
+*1. Reabrir a hora extra aprovada ou rejeitada por engano*
+Quem administra o Operacional passa a poder reabrir uma hora extra já aprovada ou rejeitada, escrevendo o motivo. Ela volta a ficar pendente para ser corrigida e decidida de novo, e o histórico guarda quem reabriu e por quê.
+Tempo estimado: *1h30*
+
+*2. Aviso de quilometragem alta também nas telas do gestor*
+Hoje só o celular do motorista pergunta "tem certeza?" quando o km digitado passa mais de 2.000 do último (ou 200 horas, nas máquinas). A mesma pergunta passa a aparecer quando o gestor lança abastecimento, viagem ou manutenção.
+Tempo estimado: *1h*
+
+*Total estimado: 2h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._

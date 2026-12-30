@@ -16769,7 +16769,7 @@ com emissão depois da entrada tem uma data errada: não calcula e pede para con
 **Descartado:** adivinhar (um vencimento errado com cara de certo é pior que o aviso); parar a nota até alguém corrigir o pedido (o material já
 chegou). **Consequência:** nota sem pedido passa a avisar sempre. As contas antigas não mudam. **Reversível** (`0a935f7b`, `1e9b00f5`).
 
-**B1834 (NOVA, da Etapa 373) — a baixa de uma conta não lança no fluxo de caixa. Pede sua resposta.** O fluxo de caixa é digitado à parte: pagar uma
+**B1834 (NOVA, da Etapa 373) — a baixa de uma conta não lança no fluxo de caixa. Pede sua resposta.** **Respondida em 30/12/2026 pelo André: (a) manter** — a baixa não lança no fluxo de caixa (evita lançamento em dobro de quem lança à mão). O fluxo de caixa é digitado à parte: pagar uma
 conta não cria a saída nem muda o saldo do banco. **Opções:** (a) manter; (b) a baixa cria o lançamento sozinha (e **Desfazer baixa** o apaga), com a
 escolha do banco na janela **Pagar**. **Por que não fiz a (b) já:** quem lança à mão passaria a ter tudo em dobro, e a conta não diz de que banco saiu.
 **Reversível** (`f26f8a3f`).
@@ -16791,7 +16791,7 @@ somar. As de Contas a Pagar, Contas a Receber e Bancos continuam com *R$ 1.500,0
 Operacional (a mesma régua do CPF e do salário, **B1822**). Aprovar continua com quem tem o módulo. Cada correção fica em **Logs**, com o antes e o
 depois. **Descartado:** liberar para todo o Operacional (mexe em pagamento). **Reversível** (`1ad199bb`).
 
-**B1839 (NOVA, da Etapa 374) — hora extra decidida não muda mais. Pede sua resposta.** Só a pendente se corrige, se aprova ou se rejeita; quem chega
+**B1839 (NOVA, da Etapa 374) — hora extra decidida não muda mais. Pede sua resposta.** **Respondida em 30/12/2026 pelo André: (b) reabrir, com motivo** — o administrador reabre a aprovada ou rejeitada por engano, com motivo no histórico (Etapa 388). Só a pendente se corrige, se aprova ou se rejeita; quem chega
 depois é recusado. **Pergunta:** o administrador deve poder **reabrir** uma aprovada ou rejeitada por engano? **Opções:** (a) não, como está: registra-se
 outra; (b) sim, com motivo. **Reversível** (`1ad199bb`).
 
@@ -16799,7 +16799,7 @@ outra; (b) sim, com motivo. **Reversível** (`1ad199bb`).
 já está gravado não se troca por ali: é correção, do administrador. Antes, o segundo registro apagava o primeiro. **Descartado:** proibir o segundo
 registro (quebraria o uso normal). **Reversível** (`1ad199bb`).
 
-**B1841 (NOVA, da Etapa 374) — as horas da presença descontam o almoço. Pede sua resposta.** O sistema **somava** o almoço: 8h às 17h com 1h de almoço dava
+**B1841 (NOVA, da Etapa 374) — as horas da presença descontam o almoço. Pede sua resposta.** **Respondida em 30/12/2026 pelo André: (a) os antigos ficam como estão** (podem já ter ido para a folha). O sistema **somava** o almoço: 8h às 17h com 1h de almoço dava
 10h trabalhadas e 2h extras; agora dá 8h e nenhuma. Os registros antigos ficam como estão até alguém abri-los em **Editar** e salvar. **Pergunta:**
 refazer todos de uma vez? Não fiz porque alguém pode já ter usado aqueles números. **Reversível** (`1ad199bb`).
 
@@ -17062,7 +17062,7 @@ mudar a mesma função para o sistema inteiro (as duas telas do Operacional que 
 **B1914 (NOVA, de 21/12/2026, Etapa 380; do Compras)** — o recebido e a falta de cada item no Excel dos pedidos são da linha do pedido. Texto em
 `docs/compras-novidades-por-etapa.md`.
 
-**B1915 (NOVA, de 21/12/2026, Etapa 380; da Frota — o número pede olhar) — o portal pergunta o km muito maior que o último.** Na inspeção, na saída, no
+**B1915 (NOVA, de 21/12/2026, Etapa 380; da Frota — o número pede olhar) — o portal pergunta o km muito maior que o último.** **Respondida em 30/12/2026 pelo André: 2.000 km e 200 h servem, e a mesma pergunta vai para as telas do gestor** (Etapa 388). Na inspeção, na saída, no
 retorno e no abastecimento do portal, a leitura **mais de 2.000 km** acima da última registrada no veículo (ou **mais de 200 h**, na máquina por
 horímetro) para e pergunta, com os dois números e a diferença; **Confirmar mesmo assim** grava. Nunca bloqueia. Exatamente 2.000 km a mais não pergunta; o
 primeiro lançamento (veículo com km 0) também não. **Escolhido:** 2.000 km e 200 h, fixos no sistema (sem tela para mudar) — um
@@ -17071,7 +17071,7 @@ linha. **Descartado:** um limite por veículo ou pela média de uso (mais um cad
 escritório (o pedido foi "no portal"; o gestor corrige o km no cadastro); um aviso na tela enquanto se digita, como o do km menor (o número do limite
 ficaria repetido na tela). **Reversível** (`ae2986ee`).
 
-**B1916 (NOVA, de 21/12/2026, Etapa 381; do Operacional) — o colaborador ligado ao usuário do sistema.** O cadastro do colaborador ganha **Usuário do
+**B1916 (NOVA, de 21/12/2026, Etapa 381; do Operacional) — o colaborador ligado ao usuário do sistema.** **Respondida em 30/12/2026 pelo André: não, por enquanto** (a coluna fica para quando alguém pedir). O cadastro do colaborador ganha **Usuário do
 sistema**, que só o administrador do sistema ou do Operacional vê e grava (para os demais o campo não aparece, o que vier dele é ignorado e a resposta não o
 leva). Um usuário fica ligado a no máximo um colaborador: tentar o segundo recebe *"Este usuário já está ligado ao colaborador CARLA SOUZA."* e nada é
 gravado; usuário que não existe, *"Usuário do sistema não encontrado. Escolha um da lista."*. A conferência vai no próprio comando de gravar, sem transação:
