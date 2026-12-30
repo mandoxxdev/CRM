@@ -52,6 +52,19 @@ test('[RN-379.04/05] hora extra pelo servidor de verdade: quem so tem o modulo n
   assert.strictEqual((await S.get('SELECT status FROM horas_extras WHERE id = ?', [doLider])).status, 'pendente');
 });
 
+test('[RN-388.01/04] reabrir pelo servidor de verdade: as colunas nascem no boot; quem so tem o modulo 403; o administrador reabre a aprovada', async () => {
+  const c = await colaborador();
+  const { id } = await ok(comum, 'POST', '/operacional/horas-extras', { colaborador_id: String(c), data: '2026-12-21', horas_extras: '1' });
+  await ok(lider, 'PUT', `/operacional/horas-extras/${id}/aprovar`, {});
+  assert.deepStrictEqual(await ped(comum, 'PUT', `/operacional/horas-extras/${id}/reabrir`, { motivo: 'APROVADA POR ENGANO' }),
+    [403, { error: 'Só o administrador do sistema ou do Operacional pode reabrir hora extra.' }]);
+  assert.deepStrictEqual(await ped(lider, 'PUT', `/operacional/horas-extras/${id}/reabrir`, { motivo: 'APROVADA POR ENGANO' }),
+    [200, { message: 'Hora extra reaberta. Ela voltou a pendente.' }]);
+  const r = await daLista('/operacional/horas-extras?status=pendente', id);
+  assert.deepStrictEqual([r.status, r.aprovado_por, r.motivo_reabertura, r.reaberto_por], ['pendente', null, 'APROVADA POR ENGANO', lider.id]);
+  assert.strictEqual((await S.get("SELECT COUNT(*) n FROM logs_auditoria WHERE acao = 'reabrir_hora_extra' AND usuario_id = ?", [lider.id])).n, 1);
+});
+
 test('presenca: entrada de manha, saida a tarde por quem nao administra, correcao pelo administrador', async () => {
   const c = await colaborador(); const base = { colaborador_id: c, data: '2026-12-18' };
   const { id } = await ok(comum, 'POST', '/operacional/controle-presenca', { ...base, hora_entrada: '08:00' });

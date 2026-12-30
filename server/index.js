@@ -19966,6 +19966,10 @@ db.run(`CREATE TABLE IF NOT EXISTS horas_extras (
   db.run(`ALTER TABLE horas_extras ADD COLUMN registrado_por INTEGER`, () => {});
   // Etapa 384 (RN-384.03): quem fez a ultima correcao que mudou algo (quem corrigiu nao aprova). Nula nas corrigidas antes.
   db.run(`ALTER TABLE horas_extras ADD COLUMN corrigido_por INTEGER`, () => {});
+  // Etapa 388 (RN-388.04, B1839): a ultima reabertura — quem, quando e o motivo (as anteriores ficam em Logs). Nulas na nunca reaberta.
+  db.run(`ALTER TABLE horas_extras ADD COLUMN reaberto_por INTEGER`, () => {});
+  db.run(`ALTER TABLE horas_extras ADD COLUMN reaberto_em DATETIME`, () => {});
+  db.run(`ALTER TABLE horas_extras ADD COLUMN motivo_reabertura TEXT`, () => {});
 });
 
 // Tabela de Etapas de Fabricação (Configuração)

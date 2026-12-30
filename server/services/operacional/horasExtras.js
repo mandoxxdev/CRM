@@ -1,9 +1,10 @@
 /**
  * Fabrica 1 (Etapa 374; RN-FB.01 a 04, B1838/B1839) — registrar, corrigir, aprovar e rejeitar hora extra.
  *
- * So a pendente muda. Aprovar, rejeitar e corrigir conferem no WHERE a situacao e a versao lidas: de duas pessoas ao mesmo tempo, a segunda e recusada.
+ * So a pendente muda (desde a Etapa 388 a aprovada e a rejeitada reabrem, com motivo: `reabrir`). Aprovar, rejeitar, corrigir e reabrir conferem no WHERE a situacao e a versao lidas: de duas pessoas ao mesmo tempo, a segunda e recusada.
  */
 const { dbGet, dbRun } = require('../almoxarifado/db');
+const { AGORA } = require('../financeiro/campos');
 const { recusa, dataValida, lerTexto, lerNumero, lerColaborador, igual, vazio, conferirVersao, gravarSeIgual } = require('./comum');
 
 const TIPOS = ['normal', 'noturna', 'domingo', 'feriado'];
@@ -133,4 +134,31 @@ async function rejeitar(db, id, usuarioId, corpo) {
   return { antes, motivo };
 }
 
-module.exports = { criar, corrigir, aprovar, rejeitar, deQuemE };
+// Etapa 388 (B1839, opcao b; RN-388.02 a 06): o administrador reabre a aprovada ou a rejeitada por engano, com motivo. Volta a pendente, sem a
+// decisao antiga (quem aprovou, quem rejeitou e o motivo da rejeicao ficam em Logs), e com quem reabriu, quando e o motivo. Depois valem as
+// regras de sempre: corrigir, aprovar (quem corrigiu nao aprova, RN-384.03; a propria nao, RN-379.05) e rejeitar. Reabrir nao e corrigir:
+// nao grava `corrigido_por` (o `corrigido_por` de antes fica). Descartado: reabrir so a rejeitada (a aprovada por engano e o caso que mais custa).
+const MOTIVO_MINIMO = 5;
+const SEM_MOTIVO_REABERTURA = `Informe o motivo da reabertura (pelo menos ${MOTIVO_MINIMO} caracteres).`;
+const PENDENTE_NAO_REABRE = 'Esta hora extra está pendente e não precisa ser reaberta. Atualize a lista.';
+const DECIDIDAS = "('aprovado', 'rejeitado')";
+
+async function reabrir(db, id, usuarioId, corpo) {
+  const c = corpo || {};
+  const antes = await ler(db, id);
+  if (situacao(antes) === 'pendente') throw recusa(PENDENTE_NAO_REABRE, 409);
+  const motivo = lerTexto(c.motivo, 500, 'O motivo da reabertura');
+  if (!motivo || motivo.length < MOTIVO_MINIMO) throw recusa(SEM_MOTIVO_REABERTURA);
+  conferirVersao(c, antes, ALTERADA);
+  // RN-388.06: o estado e a versao lidos no WHERE — de duas reaberturas (ou reabrir e decidir de novo) ao mesmo tempo, uma so grava
+  const r = await dbRun(db, `UPDATE horas_extras SET status = 'pendente', aprovado_por = NULL, rejeitado_por = NULL, motivo_rejeicao = NULL,
+      reaberto_por = ?, reaberto_em = ${AGORA}, motivo_reabertura = ?, updated_at = ${AGORA}
+    WHERE id = ? AND status IN ${DECIDIDAS} AND updated_at IS ?`, [usuarioId, motivo, antes.id, antes.updated_at]);
+  if (!r.changes) {
+    await ler(db, id); // sumiu no meio: 404
+    throw recusa(ALTERADA, 409);
+  }
+  return { antes, motivo, estava: situacao(antes) === 'aprovado' ? 'aprovada' : 'rejeitada' };
+}
+
+module.exports = { criar, corrigir, aprovar, rejeitar, reabrir, deQuemE };

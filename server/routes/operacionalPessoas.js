@@ -18,6 +18,8 @@ const MSG_FALHA = 'Não foi possível concluir. Tente novamente; se continuar, a
 const SO_QUEM_ADMINISTRA = 'Só o administrador do sistema ou do Operacional pode corrigir ou rejeitar um registro.';
 // Etapa 379 (RN-379.04, B1905): aprovar hora extra passou a ser de quem administra, como corrigir e rejeitar.
 const SO_QUEM_APROVA = 'Só o administrador do sistema ou do Operacional pode aprovar hora extra.';
+// Etapa 388 (RN-388.01, B1839): reabrir a aprovada ou a rejeitada e de quem administra, como aprovar, corrigir e rejeitar.
+const SO_QUEM_REABRE = 'Só o administrador do sistema ou do Operacional pode reabrir hora extra.';
 
 /** A recusa (4xx, com `mensagemUsuario`) sai com a sua frase; o resto e falha do sistema. */
 const rota = (fn) => async (req, res) => {
@@ -86,6 +88,7 @@ module.exports = function registrarPessoasDoOperacional(app, db, authenticateTok
   const portao = checkModulePermission('operacional');
   const soQuemAdministra = exigirQuemAdministra(SO_QUEM_ADMINISTRA);
   const soQuemAprova = exigirQuemAdministra(SO_QUEM_APROVA);
+  const soQuemReabre = exigirQuemAdministra(SO_QUEM_REABRE);
   const idDe = (req) => idDaRota(req.params.id);
 
   app.post('/api/operacional/producao/apontar', authenticateToken, portao, rota((req, res) => apontar(db, req, res)));
@@ -138,11 +141,12 @@ module.exports = function registrarPessoasDoOperacional(app, db, authenticateTok
   const daHoraExtra = (he) => `Hora extra de ${valorDe('colaborador_id', he)} em ${dia(he.data)} (${horas(he.horas_extras)})`;
   // RN-379.05: cada linha diz se e `propria` de quem pergunta (a tela trava o Aprovar); o e-mail e a ligacao do colaborador (B1916) so
   // servem a conta e nao saem.
-  const listarHorasExtras = listar(db, `SELECT he.*, c.nome as colaborador_nome, c.setor, c.email AS colaborador_email, c.usuario_id AS colaborador_usuario_id, u.nome as aprovador_nome, r.nome as rejeitador_nome
+  const listarHorasExtras = listar(db, `SELECT he.*, c.nome as colaborador_nome, c.setor, c.email AS colaborador_email, c.usuario_id AS colaborador_usuario_id, u.nome as aprovador_nome, r.nome as rejeitador_nome, ra.nome as reabridor_nome
     FROM horas_extras he
     LEFT JOIN colaboradores c ON he.colaborador_id = c.id
     LEFT JOIN usuarios u ON he.aprovado_por = u.id
-    LEFT JOIN usuarios r ON he.rejeitado_por = r.id`,
+    LEFT JOIN usuarios r ON he.rejeitado_por = r.id
+    LEFT JOIN usuarios ra ON he.reaberto_por = ra.id`,
   [['colaborador_id', 'he.colaborador_id = ?'], ['status', 'he.status = ?'], ['data_inicio', 'he.data >= ?'], ['data_fim', 'he.data <= ?']], 'he.data DESC');
   // Etapa 384 (RN-384.02): o valor por hora e o total sao dado de salario — so quem administra (a regua do CPF e do salario) os recebe.
   app.get('/api/operacional/horas-extras', authenticateToken, portao, rota(async (req, res) => {
@@ -176,5 +180,11 @@ module.exports = function registrarPessoasDoOperacional(app, db, authenticateTok
     const { antes, motivo } = await horasExtras.rejeitar(db, idDe(req), req.user.id, req.body);
     await registrarAlteracao(db, req, 'rejeitar_hora_extra', `${daHoraExtra(antes)} rejeitada: "${motivo}".`);
     res.json({ message: 'Horas extras rejeitadas com sucesso' });
+  }));
+  // Etapa 388 (RN-388.01 a 06, B1839): volta a pendente, com quem reabriu e o motivo; o registro em Logs diz como estava
+  app.put('/api/operacional/horas-extras/:id/reabrir', authenticateToken, portao, soQuemReabre, rota(async (req, res) => {
+    const { antes, motivo, estava } = await horasExtras.reabrir(db, idDe(req), req.user.id, req.body);
+    await registrarAlteracao(db, req, 'reabrir_hora_extra', `${daHoraExtra(antes)} reaberta (estava ${estava}): "${motivo}".`);
+    res.json({ message: 'Hora extra reaberta. Ela voltou a pendente.' });
   }));
 };
