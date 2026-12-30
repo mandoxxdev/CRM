@@ -1,10 +1,13 @@
 # 01 — Hora extra, presença e atividade: corrigir e rejeitar
 
-> **Status:** 🟡 entregue em 21/12/2026 (Etapa 374, `1ad199bb` servidor e `7aacdca1` telas). **Etapa 379** (21/12/2026, `f1d7a2b3`, **B1905**): aprovar
+> **Status:** 🟢 entregue em 21/12/2026 (Etapa 374, `1ad199bb` servidor e `7aacdca1` telas). **Etapa 379** (21/12/2026, `f1d7a2b3`, **B1905**): aprovar
 > passou a ser de quem administra, e ninguém aprova a própria. **Etapa 381** (21/12/2026, `ddb19d0f`, **B1916**): o colaborador ligado ao usuário do
 > sistema; a ligação vence o e-mail na regra da própria. **Etapa 384** (29/12/2026, `927f2fc6`, `7b4688ca`, `4e5a5095`, **B1920**): o valor só para
 > quem administra, quem corrigiu não aprova, e-mail e exclusão do colaborador só por quem administra. **Etapa 385** (`5c15b45f`, `27914c88`, **B1922**):
-> a atividade concluída não muda de situação; o valor 0 continua 0. Falta o clique na tela e a resposta à B1839 e à B1841.
+> a atividade concluída não muda de situação; o valor 0 continua 0. 🟢 desde a **Etapa 387** (29/12/2026): clique na tela feito, todos os passos
+> passaram; o que resta é só a resposta à **B1839** e à **B1841**. Dois roteiros estavam errados, não a tela: o 8 da 374 (desde a 379 quem não
+> administra não vê **Aprovar**) e o 1 da 385 (a atividade concluída não tem **Editar** nem campo de situação na tela; a recusa do servidor foi
+> conferida pela página).
 
 Os três formulários de edição existiam, mas o da hora extra e o da presença chamavam rotas inexistentes, e o da atividade ignorava a troca do
 colaborador, da OS e do início sem avisar (C408).

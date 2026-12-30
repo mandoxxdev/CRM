@@ -1,6 +1,8 @@
 # 05 — Vencimento e parcelas da conta que nasce da nota
 
-> **Status:** 🟡 entregue em 21/12/2026 (Etapa 373, `0a935f7b`, `1e9b00f5`). Falta o clique na tela e a resposta à B1832.
+> **Status:** 🟢 entregue em 21/12/2026 (Etapa 373, `0a935f7b`, `1e9b00f5`); clique na tela feito na **Etapa 387** (29/12/2026): a nota 30/60/90 virou
+> três parcelas contadas da emissão, e a nota "Boleto" virou uma conta no dia da entrada com o aviso para conferir. O que resta é só a resposta à
+> **B1832**.
 
 Processar a nota no Recebimento lançava uma conta só, com o vencimento no dia da entrada: no dia seguinte ela já aparecia vencida.
 

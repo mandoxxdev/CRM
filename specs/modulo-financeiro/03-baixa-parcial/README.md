@@ -1,7 +1,7 @@
 # 03 — Baixa parcial: pagamentos por conta, juros/multa e desconto
 
-> **Status:** 🟡 entregue em 21/12/2026 (Etapa 378, `e4603974` servidor e `d2e07d32` tela). Falta o clique na tela e a resposta à **B1834** (a baixa
-> lança no fluxo de caixa?).
+> **Status:** 🟢 entregue em 21/12/2026 (Etapa 378, `e4603974` servidor e `d2e07d32` tela); clique na tela feito na **Etapa 387** (29/12/2026): os passos
+> 1 a 7 da 378, o 1 e o 2 da 383 e o 3 da 385 (duas abas) passaram. O que resta é só a resposta à **B1834** (a baixa lança no fluxo de caixa?).
 
 A conta só aceitava a baixa do valor todo (B1828). Agora cada conta a pagar ou a receber tem os seus **pagamentos** (ou recebimentos), cada um com data,
 valor (o principal), juros ou multa, desconto, quem lançou e quando. Decisões: **B1893** a **B1899** em `docs/almoxarifado-novidades-por-etapa.md`.

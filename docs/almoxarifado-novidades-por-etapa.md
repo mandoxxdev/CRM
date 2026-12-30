@@ -16,7 +16,12 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
-> *(29/12/2026, por último:)* **Etapa 386 — Mensagens, 2ª parte (Almoxarifado)** — o resto das recusas que citavam o nome interno de uma coluna diz o
+> *(29/12/2026, por último:)* **Etapa 387 — Clique na tela do Financeiro e da Fábrica** — os roteiros das Etapas 372 a 385 clicados no navegador:
+> nenhuma falha de tela; Financeiro 01 a 05 e Fábrica 01 e 02 passam a 🟢 (restam só as decisões B já abertas). Um alerta de e-mail gerado pelo teste foi
+> cancelado antes de sair (**B1929**); usuários locais de teste para os outros perfis (**B1930**). Dois roteiros do guia estavam errados e foram
+> corrigidos (374.8 e 385.1). **Próxima:** fim de `docs/superpowers/plans/2026-12-29-crm-etapa387-clique-na-tela.md`.
+>
+> *(29/12/2026, antes:)* **Etapa 386 — Mensagens, 2ª parte (Almoxarifado)** — o resto das recusas que citavam o nome interno de uma coluna diz o
 > campo como a tela o chama (*"Material, tipo e quantidade são obrigatórios"*, não *"material_id, tipo e quantidade são obrigatórios"*; *"Séries: a mesma
 > série foi informada mais de uma vez"*, não *"serie_ids repetidos na lista informada"*) (**B1928**, reversível; nenhuma pede resposta). **Próxima:** fim de
 > `docs/superpowers/plans/2026-12-29-crm-etapa386-resto-das-mensagens.md`.
@@ -52744,6 +52749,43 @@ dois arquivos com casos novos (transferir reserva sem destino; o retalho sem qua
 
 Commits: `d9be814f` (as frases e os testes) e o fechamento.
 
+## Etapa 387 (29/12/2026) — Clique na tela do Financeiro e da Fábrica
+
+Financeiro e Fábrica (e, de passagem, Compras, Frota e Almoxarifado). As specs Financeiro 01 a 05 e Fábrica 01 e 02 estavam entregues e testadas, faltando
+só alguém clicar nas telas. Os roteiros das Etapas 372, 373, 374, 378, 380, 383, 384 e 385 foram clicados no navegador, contra o banco local. **Nenhuma
+falha de tela**; nenhum código mudou. As sete specs passam a 🟢 (as que têm decisão pendente dizem qual).
+
+| Antes | Agora |
+|---|---|
+| Financeiro 01 a 05 🟡: *"falta o clique na tela"* | 🟢; restam só as respostas à B1825 a B1831 (01), B1834 (02 e 03) e B1832 (05) |
+| Fábrica 01 e 02 🟡: *"falta o clique na tela"* | 🟢; restam só a B1839 e a B1841 (01) |
+| O guia dizia que quem não administra o Operacional vê **Aprovar** na hora extra | Não vê botão nenhum (desde a 379) — o guia estava errado |
+| O guia mandava reabrir a atividade concluída pelo **Editar** | A tela não oferece o gesto; a recusa é do servidor — o guia estava errado |
+
+### O que foi conferido
+
+A tabela inteira, passo a passo, com a frase que apareceu, está em `docs/superpowers/plans/2026-12-29-crm-etapa387-clique-na-tela.md`. Os perfis que os roteiros pedem (operador, gestora do Operacional e dois
+compradores) foram criados como usuários **locais** de teste, só no banco local.
+
+### Decisões
+
+- **B1929** (reversível) — o passo 1 da 373 recebeu metade do pedido e, ao processar a nota, o alerta de divergência entrou na fila de e-mails do
+  almoxarifado para os endereços do Compras cadastrados no banco local. A linha foi marcada *CANCELADO* no mesmo minuto, com o motivo escrito; não saiu
+  (zero tentativas). Escolhido: cancelar a linha e seguir, porque o alerta está certo e o teste é que não devia mandar e-mail. Descartado: desligar o
+  SMTP do banco local (mexeria numa configuração que não é do teste) e apagar a linha (o cancelamento deixa o rastro). Para os próximos cliques com
+  recebimento parcial: conferir a fila logo depois de processar a nota.
+- **B1930** (reversível) — usuários de teste locais para os passos de outro perfil, com e-mail `@crm.test` e senha gerada guardada no `.env.local`.
+  Descartado: pedir senha de pessoa real ou trocar o perfil do usuário de prints (sujaria os prints).
+
+### O que ficou de fora
+
+- Passos de outras specs não clicados: 378.9 (Frota: multas e planilha), 380.1 (perfis do Almoxarifado), 380.5 (Portal da Frota), 383.8 (celular) e 383.9
+  (backup com o token do servidor).
+- Observações sem falha, por spec: o gráfico do painel soma à receita o a receber vencido em aberto (Etapa 164); o grupo *Vencidas* do relatório soma o
+  valor e o cartão soma o que falta; o filtro de Contas a Receber oferece *Pago* e *Recebido*.
+
+Commits: o fechamento (só documentação).
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -52751,6 +52793,9 @@ Commits: `d9be814f` (as frases e os testes) e o fechamento.
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 387 feita (2026-12-29, clique na tela — Financeiro e Fábrica):** nenhuma falha de tela; Financeiro 01 a 05 e Fábrica 01 e 02 em 🟢. **O que é
+  seu:** nada novo pede resposta; continuam abertas B1825 a B1831, B1832, B1834, B1839, B1841 e B1915. **B1929** (alerta de teste cancelado) e **B1930**
+  (usuários locais de teste) são reversíveis. **Próxima:** fim de `docs/superpowers/plans/2026-12-29-crm-etapa387-clique-na-tela.md` (sem gatilho, o mapa do módulo).
 - **Etapa 383 entregue (2026-12-29, revisão de telas, backup e desempenho — Financeiro, Compras, Almoxarifado, Frota e núcleo):** Pagar e Desfazer baixa
   lado a lado, títulos das listas com o nome da lista, cartões e gráficos do painel, status da Frota por extenso, ícones da lista de materiais em duas
   linhas, caixinha dos filtros no celular, o backup como foto tirada na hora (provado restaurando o zip), axios 1.23 nas telas e um índice para a lista das

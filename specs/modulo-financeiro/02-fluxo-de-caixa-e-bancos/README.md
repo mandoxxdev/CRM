@@ -1,6 +1,8 @@
 # 02 — Fluxo de caixa e bancos: criar e editar
 
-> **Status:** 🟡 entregue em 21/12/2026 (Etapa 373, `f26f8a3f` servidor e `fc8f3376` tela). Falta o clique na tela e a resposta à B1834.
+> **Status:** 🟢 entregue em 21/12/2026 (Etapa 373, `f26f8a3f` servidor e `fc8f3376` tela); clique na tela feito na **Etapa 387** (29/12/2026): os passos
+> 3 a 5 da 373 passaram (lançamento, troca Entrada/Saída, exportação, conta bancária com saldo negativo no painel). O que resta é só a resposta à
+> **B1834** (a baixa lança no fluxo de caixa?).
 
 As duas listas existiam, mas **Novo** e **Editar** não abriam formulário e nada gravava nas tabelas `fluxo_caixa` e `bancos`. No menu, os bancos
 aparecem como **Conciliação Bancária**; a tela é o cadastro das contas bancárias e do saldo delas, não uma conciliação.

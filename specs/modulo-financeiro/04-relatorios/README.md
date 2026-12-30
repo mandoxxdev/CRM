@@ -1,7 +1,9 @@
 # 04 — Relatórios do Financeiro
 
-> **Status:** 🟡 entregue em 21/12/2026 (Etapa 373, `f26f8a3f` servidor e `fc8f3376` tela; Etapa 380, `e4754413`: o relatório pelo dia do pagamento).
-> Falta o clique na tela.
+> **Status:** 🟢 entregue em 21/12/2026 (Etapa 373, `f26f8a3f` servidor e `fc8f3376` tela; Etapa 380, `e4754413`: o relatório pelo dia do pagamento).
+> 🟢 desde a **Etapa 387** (29/12/2026): clique na tela feito — relatório de contas por vencimento, exportação, *Pagamentos do período* e
+> *Exportar Relatório* do painel passaram. Nenhuma decisão pendente. Duas observações sem falha (o gráfico do painel soma a receber vencido; o grupo
+> *Vencidas* soma o valor e o cartão soma o que falta) estão no plano da 387.
 
 A tela **Relatórios** e o botão **Exportar Relatório** do painel diziam "em desenvolvimento".
 

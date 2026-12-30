@@ -1,6 +1,8 @@
 # 01 — Contas a pagar e a receber: criar, editar e dar baixa
 
-> **Status:** 🟡 entregue em 21/12/2026 (Etapa 372, `24260a72` a `55f21c92`). Falta o clique na tela.
+> **Status:** 🟢 entregue em 21/12/2026 (Etapa 372, `24260a72` a `55f21c92`); clique na tela feito na **Etapa 387** (29/12/2026): os 9 passos do
+> roteiro da 372 passaram (tabela em `docs/superpowers/plans/2026-12-29-crm-etapa387-clique-na-tela.md`). O que resta é só a resposta às decisões **B1825 a B1831** — nenhuma
+> falha de tela ficou aberta.
 
 A conta a pagar só nascia pela nota fiscal; a conta a receber não nascia por lugar nenhum; nada marcava uma conta como paga. Agora as duas listas
 têm **Nova Conta**, **Editar**, **Pagar/Receber**, **Desfazer baixa** e **Excluir**.

@@ -1,6 +1,8 @@
 # 02 — OS da ordem de produção, histórico do item, planilha dos relatórios, datas e situações
 
-> **Status:** 🟡 entregue em 21/12/2026 (Etapa 374, `63196a94`, `1ad199bb` e `7aacdca1`). Falta o clique na tela.
+> **Status:** 🟢 entregue em 21/12/2026 (Etapa 374, `63196a94`, `1ad199bb` e `7aacdca1`); clique na tela feito na **Etapa 387** (29/12/2026): OS
+> vinculada e *— Sem OS —*, histórico do item com o nome, as três planilhas com números, e a recusa de finalizar o apontamento de outro (RN-384.06)
+> passaram. Nenhuma decisão pendente.
 
 ## Regras
 

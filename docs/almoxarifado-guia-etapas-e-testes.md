@@ -5,9 +5,12 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-29 (Etapa 386 · Etapa 383 · Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-29 (Etapa 387 · Etapa 386 · Etapa 383 · Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
 >
-> **29/12/2026 (por último): Etapa 386 — Mensagens, 2ª parte (Almoxarifado).** O resto das recusas que citavam o nome interno de uma coluna
+> **29/12/2026 (por último): Etapa 387 — Clique na tela do Financeiro e da Fábrica.** Os roteiros das Etapas 372, 373, 374, 378, 380, 383, 384 e 385
+> foram clicados: nenhuma falha de tela. Os passos 8 da 374 e 1 da 385 estavam errados e foram corrigidos. **Próxima:** fim de `docs/superpowers/plans/2026-12-29-crm-etapa387-clique-na-tela.md`.
+>
+> **29/12/2026 (antes): Etapa 386 — Mensagens, 2ª parte (Almoxarifado).** O resto das recusas que citavam o nome interno de uma coluna
 > (*"material_id, tipo e quantidade …"*, *"serie_ids repetidos …"*, *"Parâmetro "motivo_id" …"*) diz o campo como a tela o chama. Roteiro na seção da
 > Etapa 386. **Próxima:** fim de `docs/superpowers/plans/2026-12-29-crm-etapa386-resto-das-mensagens.md`.
 >
@@ -8071,6 +8074,24 @@ continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total
 de novidades.
 
 
+## Etapa 387 — Clique na tela do Financeiro e da Fábrica (FEITA — 2026-12-29)
+
+**Em uma frase:** alguém clicou de verdade em tudo o que o Financeiro e a Fábrica ganharam em dezembro — e funcionou.
+
+| Antes | Agora |
+|---|---|
+| Contas, baixa parcial, fluxo de caixa, bancos, relatórios e contas da nota: *"falta o clique na tela"* | Clicados; tudo passou |
+| Hora extra, presença, atividade, OP, quadro e planilhas da Fábrica: *"falta o clique na tela"* | Clicados; tudo passou |
+| O roteiro da 374 dizia que quem não administra vê **Aprovar** | Não vê botão nenhum (corrigido abaixo) |
+| O roteiro da 385 mandava trocar a situação da atividade concluída no **Editar** | A tela nem oferece o gesto (corrigido abaixo) |
+
+**Roteiro:** os das Etapas 372, 373, 374, 378, 380, 383, 384 e 385, nesta página. Para os passos de outro perfil, use um usuário que só tem o módulo, um
+que administra o Operacional e dois que administram o Compras. **Cuidado:** receber só parte de um pedido gera o alerta de divergência por e-mail ao
+processar a nota — no banco de teste, confira a fila de avisos logo depois.
+
+**O que a etapa não cobre:** os passos de Frota, perfis do Almoxarifado, celular e backup (378.9, 380.1, 380.5, 383.8 e 383.9). A tabela de cada passo
+está em `docs/superpowers/plans/2026-12-29-crm-etapa387-clique-na-tela.md`.
+
 ## Etapa 386 — Mensagens, 2ª parte: o resto das recusas sem o nome da coluna (ENTREGUE — 2026-12-29)
 
 **Em uma frase:** as recusas que a Etapa 382 não pegou, com o nome interno do campo no meio da frase ou entre parênteses, dizem o campo como a tela o
@@ -8186,7 +8207,9 @@ Operacional, Produção e Financeiro.)*
 
 **Roteiro de teste manual (≈5 min):**
 
-1. **Operacional → Atividades**: conclua uma atividade; abra **Editar**, troque a situação para *Em andamento* e salve: a recusa é a frase acima.
+1. **Operacional → Atividades**: conclua uma atividade (**Finalizar**). **Confira:** a linha concluída não tem **Editar** nem outro botão — na tela não há
+   como voltar a situação. A frase acima é a recusa do servidor para quem tentar por fora (integração, tela antiga). *(Este passo mandava abrir **Editar**
+   e trocar a situação; estava errado — a tela nunca ofereceu esse gesto. Achado no clique da Etapa 387, que conferiu a recusa pela página.)*
 2. **Operacional → Horas Extras**: lance uma hora extra com *Valor por Hora* 0; **Editar**: o campo mostra 0.
 3. **Financeiro → Contas a Pagar**: abra a lista em duas abas; numa, lance um pagamento parcial numa conta; na outra (sem atualizar), clique **Desfazer
    baixa** na mesma conta: a recusa é a frase acima e a lista recarrega.
@@ -8748,7 +8771,9 @@ clique foi dado (**F (359)**).
 5. **Ordens de Produção → Nova OP**: escolha a **OS vinculada** e salve; edite e deixe *— Sem OS —*.
 6. **Kanban OS (legado)**, no menu da Fábrica: clique num item, registre um apontamento com quantidade e clique nele de novo. **Confira:** o **Histórico do item** com o seu nome.
 7. **Relatórios**: **Exportar planilha** em Produção, Eficiência e Paradas; some uma coluna de números.
-8. Entre com um usuário que só tem o Operacional, sem ser administrador. **Confira:** em Horas Extras só há **Aprovar**; em Presença não há **Ações**.
+8. Entre com um usuário que só tem o Operacional, sem ser administrador. **Confira:** em Horas Extras não há botão nenhum (nem **Aprovar**); em Presença
+   não há **Ações**. *(Este passo dizia "só há Aprovar" e estava errado desde a Etapa 379, que deu o aprovar só a quem administra — achado no clique da
+   Etapa 387.)*
 
 **O que a etapa não cobre:** reabrir hora extra decidida; refazer as horas antigas de presença; excluir registro — limitação **D (374)**. Nenhum clique
 foi dado (**F (374)**).
