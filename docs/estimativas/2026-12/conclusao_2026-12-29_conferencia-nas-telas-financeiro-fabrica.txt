@@ -1,0 +1,8 @@
+*Concluído — conferência clicando nas telas do Financeiro e da Fábrica*
+_29/12/2026_
+
+1. Financeiro conferido clicando nas telas — estimado 1h30 · realizado 45min
+2. Fábrica conferida clicando nas telas — estimado 1h · realizado 30min
+
+*Total: estimado 2h30 · realizado 1h15*
+_Todas as telas funcionaram como esperado e nada precisou ser corrigido. Dois roteiros de teste do guia descreviam botões que a tela não tem e foram corrigidos._
