@@ -1,0 +1,8 @@
+*Concluído — reabrir hora extra e aviso de km alto nas telas do gestor*
+_30/12/2026_
+
+1. Reabrir a hora extra aprovada ou rejeitada por engano — estimado 1h30 · realizado 45min
+2. Aviso de quilometragem alta também nas telas do gestor — estimado 1h · realizado 30min
+
+*Total: estimado 2h30 · realizado 1h15*
+_As duas novidades foram conferidas clicando nas telas, com usuários de perfis diferentes, e funcionaram como esperado._
