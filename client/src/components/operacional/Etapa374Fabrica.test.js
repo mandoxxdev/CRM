@@ -119,7 +119,8 @@ describe('telas', () => {
     expect(linha('ANA').textContent).toContain('Pendente');
     expect(linha('DORA').textContent).toContain('RejeitadoDIA ERRADO (LIDER)');
     expect([...linha('ANA').querySelectorAll('button')].map((b) => b.title)).toEqual(['Aprovar', 'Rejeitar', 'Editar']);
-    for (const n of ['CAIO', 'DORA']) expect(linha(n).querySelectorAll('button')).toHaveLength(0);
+    // Etapa 388 (RN-388.07): a decidida tem so o Reabrir (esta linha dizia "nenhum botao" — valeu ate a 388, B1839)
+    for (const n of ['CAIO', 'DORA']) expect([...linha(n).querySelectorAll('button')].map((b) => b.title)).toEqual(['Reabrir']);
   });
 
   test.each([['quem so tem o modulo', COMUM], ['o administrador de outro modulo', OUTRO]])('[RN-FB.02, RN-379.04] %s nao aprova hora extra (desde a 379) e nao corrige presenca', async (_n, user) => {
@@ -128,6 +129,8 @@ describe('telas', () => {
     await ate(() => linha('ANA'));
     expect(linha('ANA').textContent).toContain('Pendente');
     expect(linha('ANA').querySelectorAll('button')).toHaveLength(0);
+    // Etapa 388 (RN-388.07): reabrir tambem e de quem administra — a decidida fica sem botao (metade positiva: a linha esta la)
+    for (const nome of ['CAIO', 'DORA']) expect(linha(nome).querySelectorAll('button')).toHaveLength(0);
     await montar(<ControlePresenca />);
     await ate(() => linha('ANA') && texto().includes('Retorno Almoço'));
     expect(linha('ANA').querySelectorAll('button')).toHaveLength(0);
@@ -184,6 +187,59 @@ describe('telas', () => {
     expect(api.put).toHaveBeenCalledWith('/operacional/horas-extras/9/aprovar', { updated_at: 'v1' });
     await ate(() => toast.error.mock.calls.length);
     expect(toast.error.mock.calls[0][0]).toMatch(/^Esta hora extra foi alterada/);
+  });
+
+  test('[RN-388.07] reabrir: janela com motivo (sem window.confirm); motivo curto nao envia; a recusa fica na janela e a lista se atualiza', async () => {
+    const confirmar = jest.spyOn(window, 'confirm').mockImplementation(() => true);
+    await montar(<HorasExtras />);
+    await ate(() => linha('CAIO'));
+    await clicar(botao('Reabrir', linha('CAIO')));
+    const janela = document.querySelector('[data-testid="reabrir-modal"]');
+    expect(janela.textContent).toContain('Reabrir hora extra');
+    expect(janela.textContent).toContain('CAIO — 01/12/2026 — 2,5h');
+    expect(janela.textContent).toContain('Ela volta a pendente e precisa ser aprovada ou rejeitada de novo.');
+    expect(document.activeElement).toBe(janela.querySelector('textarea'));
+    for (const curto of ['', '   ', 'abcd', '  ab  ']) {
+      await mudar(janela.querySelector('textarea'), curto);
+      await clicar(botao('Reabrir', janela));
+      expect(janela.querySelector('[role="alert"]').textContent).toBe('Informe o motivo da reabertura (pelo menos 5 caracteres).');
+    }
+    expect(api.put).not.toHaveBeenCalled();
+    await mudar(janela.querySelector('textarea'), 'APROVADA POR ENGANO');
+    const FRASE = 'Esta hora extra está pendente e não precisa ser reaberta. Atualize a lista.';
+    api.put.mockRejectedValueOnce(recusa(FRASE));
+    const antes = listagens('/operacional/horas-extras');
+    await clicar(botao('Reabrir', janela));
+    expect(api.put).toHaveBeenCalledWith('/operacional/horas-extras/10/reabrir', { motivo: 'APROVADA POR ENGANO', updated_at: 'v1' });
+    await ate(() => janela.querySelector('[role="alert"]')?.textContent === FRASE);
+    await ate(() => listagens('/operacional/horas-extras') === antes + 1, 'a lista recarregada');
+    await clicar(botao('Reabrir', janela));
+    await ate(() => !document.querySelector('[data-testid="reabrir-modal"]'));
+    expect(toast.success).toHaveBeenCalledWith('Hora extra reaberta. Ela voltou a pendente.');
+    expect(confirmar).not.toHaveBeenCalled();
+    confirmar.mockRestore();
+  });
+
+  test('[RN-388.07] a recusa do servidor ao reabrir (quem nao administra) aparece na janela; a pendente reaberta mostra o motivo e quem reabriu', async () => {
+    respostas['/operacional/horas-extras'] = [
+      { ...HE, motivo_reabertura: 'HORAS ERRADAS', reabridor_nome: 'LIDER' },
+      { ...HE, id: 13, colaborador_nome: 'EVA', status: 'rejeitado', motivo_rejeicao: 'SEM PEDIDO', motivo_reabertura: 'VELHO', reabridor_nome: 'X' }];
+    await montar(<HorasExtras />);
+    await ate(() => linha('ANA') && linha('EVA'));
+    expect(linha('ANA').textContent).toContain('PendenteReaberta: HORAS ERRADAS (LIDER)');
+    expect(linha('EVA').textContent).not.toContain('Reaberta');
+    expect(linha('EVA').textContent).toContain('SEM PEDIDO');
+    await clicar(botao('Reabrir', linha('EVA')));
+    const janela = document.querySelector('[data-testid="reabrir-modal"]');
+    await mudar(janela.querySelector('textarea'), 'REJEITADA POR ENGANO');
+    const SO = 'Só o administrador do sistema ou do Operacional pode reabrir hora extra.';
+    api.put.mockRejectedValueOnce(recusa(SO, 403));
+    const antes = listagens('/operacional/horas-extras');
+    await clicar(botao('Reabrir', janela));
+    await ate(() => janela.querySelector('[role="alert"]')?.textContent === SO);
+    expect(listagens('/operacional/horas-extras')).toBe(antes);
+    await clicar(botao('Cancelar', janela));
+    expect(document.querySelector('[data-testid="reabrir-modal"]')).toBeNull();
   });
 
   test('[RN-FB.02] editar hora extra: o colaborador inativo continua escolhido e a versao vai junto', async () => {
