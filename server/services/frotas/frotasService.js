@@ -1322,7 +1322,8 @@ const HORAS_SALTO_QUE_PERGUNTA = 200;
 /**
  * Etapa 380 (RN-380.05/06/07): a leitura MUITO MAIOR que a ultima do veiculo para e pergunta (409 com code proprio), confirmada pelo
  * mesmo `confirmar_km_menor: true` do menor (o nome do campo fica, para nao mudar o contrato do portal). O primeiro lancamento (atual 0)
- * nao pergunta. So o portal chama (as telas do gestor perguntam so o menor, B1915). Roda depois das recusas duras (RN-F3.03).
+ * nao pergunta. Roda depois das recusas duras (RN-F3.03). Dizia "So o portal chama (as telas do gestor perguntam so o menor)" — valeu ate
+ * a Etapa 388: desde ela as telas do gestor tambem perguntam, por `conferirLeiturasDoGestor` (RN-388.08, B1915).
  */
 function conferirMuitoMaiorQueAtual(veiculo, medicao, leitura, confirmar) {
   if (confirmar === true || leitura == null || !Number.isFinite(Number(leitura))) return;
@@ -1342,13 +1343,18 @@ function conferirMuitoMaiorQueAtual(veiculo, medicao, leitura, confirmar) {
  * Etapa 357 (B36/D10, RN-357.01/02/04): a pergunta nas telas do gestor — so ao CRIAR (as rotas passam `opcoes.perguntarLeituraMenor`;
  * o PUT nao pergunta, RN-357.03). Cada leitura contra a dela (o km contra km_atual, depois o horimetro contra horimetro_atual): o
  * formulario do gestor tem os dois campos (B39). Le o veiculo da hora; veiculo inexistente nao pergunta (o resto da rota decide).
+ * Etapa 388 (RN-388.08/09, B1915 respondida): a leitura MUITO maior que a ultima tambem pergunta (a mesma funcao do portal), cada
+ * campo contra a sua: primeiro o menor, depois o muito maior, do km e depois do horimetro. A mesma confirmacao vale para as duas.
  */
 async function conferirLeiturasDoGestor(db, opcoes, veiculoId, { km = null, horimetro = null }, confirmar) {
   if (!opcoes || !opcoes.perguntarLeituraMenor || confirmar === true) return;
   const v = await dbGet(db, 'SELECT km_atual, horimetro_atual FROM frotas_veiculos WHERE id = ?', [veiculoId]);
   if (!v) return;
-  if (km != null) conferirMenorQueAtual(v, 'km', km, confirmar);
-  if (horimetro != null) conferirMenorQueAtual(v, 'horimetro', horimetro, confirmar);
+  for (const [medicao, leitura] of [['km', km], ['horimetro', horimetro]]) {
+    if (leitura == null) continue; // eslint-disable-line no-continue
+    conferirMenorQueAtual(v, medicao, leitura, confirmar);
+    conferirMuitoMaiorQueAtual(v, medicao, leitura, confirmar);
+  }
 }
 /** RN-F1.05 / F2-10: um veiculo e um motorista tem no maximo UMA viagem em andamento. `excetoId` = a propria viagem (PUT). */
 async function conferirViagemUnica(db, { veiculoId, motoristaId, excetoId = 0 }) {

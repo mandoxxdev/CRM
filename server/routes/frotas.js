@@ -334,7 +334,8 @@ module.exports = function registerFrotasRoutes(app, db, authenticateToken, check
   });
 
   // ── CRUD entidades ─────────────────────────────────────────────────────────
-  // Etapa 357 (B36/D10, RN-357.01): as tres telas do gestor com leitura perguntam o km/horimetro menor ao CRIAR (o PUT nao)
+  // Etapa 357 (B36/D10, RN-357.01): as tres telas do gestor com leitura perguntam o km/horimetro menor ao CRIAR (o PUT nao); desde a
+  // Etapa 388 (RN-388.08, B1915) tambem o muito maior que o ultimo (o nome da opcao ficou)
   const PERGUNTAR_LEITURA_MENOR = Object.freeze({ perguntarLeituraMenor: true });
   crudRoutes('veiculos',
     frotasService.listVeiculos,
