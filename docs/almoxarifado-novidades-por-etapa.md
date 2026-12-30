@@ -16,7 +16,12 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
-> *(29/12/2026, por último:)* **Etapa 387 — Clique na tela do Financeiro e da Fábrica** — os roteiros das Etapas 372 a 385 clicados no navegador:
+> *(30/12/2026, por último:)* **Etapa 388 — Reabrir hora extra (Fábrica) e o km muito maior no escritório (Frota)** — o administrador do sistema
+> ou do Operacional reabre a hora extra aprovada ou rejeitada, com motivo de 5 a 500 caracteres, e ela volta a pendente (**B1839** respondida, **B1931**);
+> Novo Abastecimento, Nova Viagem e Nova Manutenção perguntam o km (ou horímetro) muito maior que o último, como o portal (**B1915** respondida,
+> **B1932**). Nada pede resposta nova. **Próxima:** fim de `docs/superpowers/plans/2026-12-30-crm-etapa388-reabrir-hora-extra-e-km-do-gestor.md`.
+>
+> *(29/12/2026, antes:)* **Etapa 387 — Clique na tela do Financeiro e da Fábrica** — os roteiros das Etapas 372 a 385 clicados no navegador:
 > nenhuma falha de tela; Financeiro 01 a 05 e Fábrica 01 e 02 passam a 🟢 (restam só as decisões B já abertas). Um alerta de e-mail gerado pelo teste foi
 > cancelado antes de sair (**B1929**); usuários locais de teste para os outros perfis (**B1930**). Dois roteiros do guia estavam errados e foram
 > corrigidos (374.8 e 385.1). **Próxima:** fim de `docs/superpowers/plans/2026-12-29-crm-etapa387-clique-na-tela.md`.
@@ -5325,7 +5330,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1928; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1928, B1931 a B1932; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -16791,7 +16796,7 @@ somar. As de Contas a Pagar, Contas a Receber e Bancos continuam com *R$ 1.500,0
 Operacional (a mesma régua do CPF e do salário, **B1822**). Aprovar continua com quem tem o módulo. Cada correção fica em **Logs**, com o antes e o
 depois. **Descartado:** liberar para todo o Operacional (mexe em pagamento). **Reversível** (`1ad199bb`).
 
-**B1839 (NOVA, da Etapa 374) — hora extra decidida não muda mais. Pede sua resposta.** **Respondida em 30/12/2026 pelo André: (b) reabrir, com motivo** — o administrador reabre a aprovada ou rejeitada por engano, com motivo no histórico (Etapa 388). Só a pendente se corrige, se aprova ou se rejeita; quem chega
+**B1839 (NOVA, da Etapa 374) — hora extra decidida não muda mais. Pede sua resposta.** **Respondida em 30/12/2026 pelo André: (b) reabrir, com motivo** — o administrador reabre a aprovada ou rejeitada por engano, com motivo no histórico (Etapa 388) — **feito na Etapa 388** (`239c0849`, `ca746adf`; feature Fábrica 03, **B1931**). Só a pendente se corrige, se aprova ou se rejeita; quem chega
 depois é recusado. **Pergunta:** o administrador deve poder **reabrir** uma aprovada ou rejeitada por engano? **Opções:** (a) não, como está: registra-se
 outra; (b) sim, com motivo. **Reversível** (`1ad199bb`).
 
@@ -17062,7 +17067,7 @@ mudar a mesma função para o sistema inteiro (as duas telas do Operacional que 
 **B1914 (NOVA, de 21/12/2026, Etapa 380; do Compras)** — o recebido e a falta de cada item no Excel dos pedidos são da linha do pedido. Texto em
 `docs/compras-novidades-por-etapa.md`.
 
-**B1915 (NOVA, de 21/12/2026, Etapa 380; da Frota — o número pede olhar) — o portal pergunta o km muito maior que o último.** **Respondida em 30/12/2026 pelo André: 2.000 km e 200 h servem, e a mesma pergunta vai para as telas do gestor** (Etapa 388). Na inspeção, na saída, no
+**B1915 (NOVA, de 21/12/2026, Etapa 380; da Frota — o número pede olhar) — o portal pergunta o km muito maior que o último.** **Respondida em 30/12/2026 pelo André: 2.000 km e 200 h servem, e a mesma pergunta vai para as telas do gestor** (Etapa 388 — **feito**: `80d6c7c9`, `3dd75c16`; **B1932**). Na inspeção, na saída, no
 retorno e no abastecimento do portal, a leitura **mais de 2.000 km** acima da última registrada no veículo (ou **mais de 200 h**, na máquina por
 horímetro) para e pergunta, com os dois números e a diferença; **Confirmar mesmo assim** grava. Nunca bloqueia. Exatamente 2.000 km a mais não pergunta; o
 primeiro lançamento (veículo com km 0) também não. **Escolhido:** 2.000 km e 200 h, fixos no sistema (sem tela para mudar) — um
@@ -17177,6 +17182,24 @@ lê essas frases. **Descartado:** a recusa de permissão da remessa a terceiros 
 ⟨tipo⟩ não consome reserva"* (fica para quando os tipos ganharem nome nas recusas); *"saldoDisponivelParaItem: …"* (erro interno de programação, nunca chega à
 tela). A linha do manual da cotação (*"itens.⟨posição⟩.valor_unitario"*) que o plano mandava corrigir **já estava certa** desde `8dfc444b` (revisão dos
 manuais do mesmo dia). **Reversível** (`d9be814f`).
+
+**B1931 (NOVA, de 30/12/2026, Etapa 388; do Operacional) — como a hora extra reabre (B1839 respondida).** O administrador do sistema ou do Operacional
+reabre a aprovada ou a rejeitada com o botão **Reabrir** e um motivo de **5 a 500 caracteres**; ela volta a pendente. **Escolhido:** o mínimo de 5 é o
+dos cancelamentos com motivo (pedido de compra, não conformidade); a rejeição só pede que não seja vazio. A reaberta **perde a decisão antiga** na
+linha (quem aprovou, quem rejeitou e o motivo da rejeição), que continua em **Logs**; a linha guarda só a **última** reabertura (quem, quando, motivo),
+e as anteriores ficam em Logs. **Reabrir não apaga quem corrigiu**: quem corrigiu antes da decisão continua sem aprovar (B1920). Quem reabriu **pode**
+aprovar depois, se não corrigiu e não é a própria (reabrir não muda número nenhum). Pode-se reabrir a própria (lançada por si), porque aprovar continua
+proibido a ela. **Descartado:** reabrir só a rejeitada (a aprovada por engano é a que mais custa); guardar a decisão antiga em colunas (Logs já tem o
+histórico); tratar reabrir como correção (impediria quem reabriu de aprovar, sem número mudado); pedir confirmação pelo `window.confirm` (a janela com
+motivo já é a confirmação). **Reversível** (`239c0849`, `ca746adf`).
+
+**B1932 (NOVA, de 30/12/2026, Etapa 388; da Frota) — a pergunta do km muito maior nas telas do gestor (B1915 respondida).** **Novo Abastecimento**,
+**Nova Viagem** e **Nova Manutenção** perguntam a leitura mais de 2.000 km (ou 200 h) acima da última do veículo, com a frase do portal; **Confirmar
+mesmo assim** grava. Só ao criar (editar não pergunta, como o km menor). **Escolhido:** cada campo contra o seu (o km contra o km do veículo, o horímetro
+contra o horímetro: o formulário do gestor tem os dois); a ordem é o menor e o muito maior do km, depois os do horímetro; embaixo da frase, a dica muda —
+*"Se o número estiver certo, confirme para gravar assim mesmo."* no muito maior (a do menor, *"Se for um lançamento atrasado…"*, não faz sentido para um
+número alto). O motorista que usa a rota do gestor também leva a pergunta (como a do menor). **Descartado:** perguntar também ao editar (o gestor corrige
+linhas antigas); o aviso enquanto se digita (repetiria o limite na tela). **Reversível** (`80d6c7c9`, `3dd75c16`).
 
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
@@ -24476,7 +24499,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   gestor e o Consulta, no painel. (3) Checklist, Multas e Documentos continuam sem filtro por veículo e período. (4) A planilha não filtra por veículo
   (**B1859**). (5) O filtro lista só os veículos do cadastro; o excluído se acha pela busca, digitando a placa. (6) O consumo alto só vale com o **Consumo
   esperado (L/h, máquina)** preenchido; no carro (km/L), só o consumo baixo avisa. (7) Nenhum clique foi dado (**F (376)**).
-- **(374) A Fábrica, o que ficou de fora.** (1) Hora extra aprovada ou rejeitada não reabre (**B1839**). (2) As presenças antigas com almoço continuam
+- **(374) A Fábrica, o que ficou de fora.** (1) ~~Hora extra aprovada ou rejeitada não reabre (**B1839**).~~ Reabre desde a Etapa 388, pelo administrador, com motivo (**B1931**). (2) As presenças antigas com almoço continuam
   com as horas a mais até serem salvas de novo (**B1841**); para listá-las: `SELECT id, colaborador_id, data, horas_trabalhadas FROM controle_presenca
   WHERE hora_entrada_almoco IS NOT NULL AND hora_saida_almoco IS NOT NULL`. (3) Não há excluir para hora extra, presença nem atividade. (4) Tirar a
   **máquina** de uma ordem de produção não funciona: escolher vazio mantém a antiga (já era assim). (5) Quem está com *Atraso* hoje aparece como
@@ -52786,6 +52809,68 @@ compradores) foram criados como usuários **locais** de teste, só no banco loca
 
 Commits: o fechamento (só documentação).
 
+## Etapa 388 (30/12/2026) — Reabrir hora extra e a pergunta do km muito maior no escritório
+
+Fábrica e Frota. Duas respostas do André de 30/12/2026 viraram tela. **Na Fábrica**, a hora extra aprovada ou rejeitada por engano ficava assim para
+sempre — o único caminho era lançar outra, e a errada continuava aprovada. Agora o administrador a **reabre**, com o motivo escrito, e ela volta a
+pendente para ser corrigida e decidida de novo (**B1839**, opção b). **Na Frota**, o portal do motorista já perguntava quando o km passava muito do
+último; as telas do escritório gravavam direto, e um 18.000 digitado num carro de 1.800 virava o km do carro — e todo lançamento certo depois perguntava
+"KM menor". Agora o escritório pergunta igual (**B1915**). Decisões **B1931** e **B1932**.
+
+| Antes | Agora |
+|---|---|
+| Hora extra aprovada ou rejeitada: nenhum botão; *"Esta hora extra já foi aprovada e não pode ser corrigida. Atualize a lista."* era o fim | **Reabrir** (só o administrador do sistema ou do Operacional), com motivo; ela volta a **Pendente** |
+| Não havia registro de reabertura | A linha mostra *"Reaberta: ⟨motivo⟩ (⟨quem⟩)"*; em **Logs**, *"Hora extra de ⟨colaborador⟩ em ⟨dia⟩ (⟨horas⟩) reaberta (estava aprovada): "⟨motivo⟩"."* |
+| Novo Abastecimento, Nova Viagem e Nova Manutenção gravavam 18.000 num carro de 1.800 | Param e perguntam: *"KM muito maior que o último registrado no veículo: 18.000 km digitados, 1.800 km registrados (16.200 km a mais). Confira o hodômetro antes de salvar."*, com **Confirmar mesmo assim** |
+
+### As regras, com o cenário exato
+
+**Reabrir hora extra** (Operacional → Horas Extras):
+
+1. **Só quem administra (RN-388.01).** O administrador do sistema ou do Operacional vê **Reabrir** nas aprovadas e rejeitadas; quem só tem o módulo não
+   vê botão nenhum nelas. Pela rota, ele recebe *"Só o administrador do sistema ou do Operacional pode reabrir hora extra."*.
+2. **Motivo de 5 a 500 caracteres (RN-388.02).** Na janela, **abc** → *"Informe o motivo da reabertura (pelo menos 5 caracteres)."*, nada enviado. Com
+   mais de 500 (pela rota): *"O motivo da reabertura pode ter no máximo 500 caracteres."*.
+3. **Só a decidida reabre (RN-388.03).** A pendente (pela rota, ou por uma tela velha): *"Esta hora extra está pendente e não precisa ser reaberta.
+   Atualize a lista."*.
+4. **Volta a pendente sem a decisão antiga (RN-388.04).** Reabrir **APROVADA POR ENGANO** → *"Hora extra reaberta. Ela voltou a pendente."*; a linha fica
+   *Pendente*, com *"Reaberta: APROVADA POR ENGANO (⟨seu nome⟩)"*; o motivo da rejeição (se era rejeitada) sai da linha e fica em Logs.
+5. **As regras de sempre depois (RN-388.05).** Corrigir a reaberta e aprovar com o mesmo usuário → *"Quem corrigiu a hora extra não pode aprová-la. Peça
+   a outro administrador."*. A própria continua sem aprovar (*"Você lançou esta hora extra e não pode aprová-la. Peça a outro gestor."*). Reabrir não
+   apaga quem corrigiu antes.
+6. **Duas pessoas ao mesmo tempo (RN-388.06).** Duas abas reabrindo a mesma: a segunda recebe *"Esta hora extra está pendente e não precisa ser
+   reaberta. Atualize a lista."* (ou *"Esta hora extra foi alterada enquanto estava aberta aqui. Atualize a lista e tente de novo."*); um registro só em
+   Logs.
+7. **Janela, não `confirm` (RN-388.07).** A confirmação é a janela **Reabrir hora extra**, com o aviso *"Ela volta a pendente e precisa ser aprovada ou
+   rejeitada de novo."*; a recusa do servidor aparece dentro dela.
+
+**km muito maior no escritório** (Frota, Administrador de Frota):
+
+8. **Pergunta ao criar (RN-388.08).** Carro com 1.800 km, **Novo Abastecimento** com **18000** → a frase acima, a dica *"Se o número estiver certo,
+   confirme para gravar assim mesmo."* e **Confirmar mesmo assim**; nada gravado até confirmar; confirmado, o carro vai a 18.000. O mesmo em **Nova Viagem**
+   (a última leitura: o retorno; sem ele, a saída) e **Nova Manutenção** (o km da manutenção). Máquina com 120 h, horímetro **321** → *"Horímetro muito
+   maior que o último registrado no veículo: 321 h digitadas, 120 h registradas (201 h a mais). Confira o painel antes de salvar."*. Cada campo contra o
+   seu.
+9. **Não pergunta (RN-388.09).** **3800** num carro de 1.800 (exatamente 2.000 a mais), o primeiro lançamento de um veículo com km 0 e o **Editar**.
+10. **O portal pergunta uma vez só (RN-388.10).** Confirmado no portal, grava sem perguntar de novo. No escritório, o km **menor** continua com a dica
+    *"Se for um lançamento atrasado, confirme para gravar assim mesmo."*.
+
+### Para conferir
+
+Pelos testes (rodados um arquivo por vez): `reabrirHoraExtra` 7/0 (novo), `fabricaPeloServidorReal` 7/0, `fabricaHoraExtraPresencaAtividade` 25/0,
+`frotasKmMuitoMaior` 11/0 e os outros 30 arquivos da Frota que lançam pelo gestor, todos verdes; tela `Etapa374Fabrica` 37/37 e `FrotasEtapa357` 8/8.
+Controle positivo em cada regra (a regra quebrada de propósito derruba o cenário dela). Roteiros clicáveis na seção da Etapa 388 de
+`docs/almoxarifado-guia-etapas-e-testes.md`. **Nenhum clique foi dado** (F).
+
+### O que ficou de fora
+
+- Reabrir em lote; avisar o colaborador de que a hora extra dele foi reaberta.
+- A linha guarda só a última reabertura; as anteriores estão em Logs.
+- No escritório, o aviso enquanto se digita (o km muito maior só aparece ao salvar), como no portal.
+- As suítes inteiras e o build da tela não foram rodados nesta etapa (por pedido; o André roda).
+
+Commits: `239c0849` e `ca746adf` (reabrir), `80d6c7c9` e `3dd75c16` (km do gestor) e o fechamento.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -52793,6 +52878,10 @@ Commits: o fechamento (só documentação).
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 388 feita (2026-12-30, reabrir hora extra e km muito maior no escritório — Fábrica e Frota):** `239c0849`, `ca746adf`, `80d6c7c9`,
+  `3dd75c16`. **O que é seu:** nada novo pede resposta; **B1931** e **B1932** são reversíveis (como ficou o que você respondeu na B1839 e na B1915);
+  continuam abertas B1825 a B1831 e B1832. Os roteiros não foram clicados. **Próxima:** fim de
+  `docs/superpowers/plans/2026-12-30-crm-etapa388-reabrir-hora-extra-e-km-do-gestor.md`.
 - **Etapa 387 feita (2026-12-29, clique na tela — Financeiro e Fábrica):** nenhuma falha de tela; Financeiro 01 a 05 e Fábrica 01 e 02 em 🟢. **O que é
   seu:** nada novo pede resposta; continuam abertas B1825 a B1831, B1832, B1834, B1839, B1841 e B1915. **B1929** (alerta de teste cancelado) e **B1930**
   (usuários locais de teste) são reversíveis. **Próxima:** fim de `docs/superpowers/plans/2026-12-29-crm-etapa387-clique-na-tela.md` (sem gatilho, o mapa do módulo).

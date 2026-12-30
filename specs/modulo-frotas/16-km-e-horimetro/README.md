@@ -4,7 +4,8 @@
 > texto e negativo (E11); **Etapa 13** (2026-12-01, `f3f622ef`, `4b28a337`, `e72122c3`): salvar o cadastro não volta mais o Status
 > (C29); **Etapa 357** (2026-12-14, `83078b2f`, `57eb42bf`): **as telas do gestor perguntam o km/horímetro menor ao criar** (B36/D10 —
 > ver a seção da Etapa 357 abaixo); **Etapa 380** (2026-12-21, `ae2986ee`): **no portal, o km/horímetro muito maior que o último também pergunta** (C16,
-> B1915 — ver a seção da Etapa 380 abaixo). A Etapa 3 está na `main`, commits `64d85bf2` (plano) a `a7427207` (Fase 5) — ver a lista
+> B1915 — ver a seção da Etapa 380 abaixo); **Etapa 388** (2026-12-30, `80d6c7c9`, `3dd75c16`): **a mesma pergunta do muito maior nas telas
+> do gestor, ao criar** (B1915 respondida — ver a seção da Etapa 388 abaixo). A Etapa 3 está na `main`, commits `64d85bf2` (plano) a `a7427207` (Fase 5) — ver a lista
 > abaixo. Fecha os achados **A8** (km menor que o atual passava calado) e **A10** (máquina por horímetro gravava as horas no km) do
 > [mapa](../README.md), e de carona o **E5** (`role` "Admin" maiúsculo).
 >
@@ -128,11 +129,26 @@ Plano: `docs/superpowers/plans/2026-12-21-crm-etapa380-continuacoes-2.md`; decis
 |---|---|---|---|
 | RN-380.05 | Leitura mais de 2.000 km (ou 200 h) acima da última do veículo → 409 `KM_MUITO_MAIOR_QUE_ATUAL` / `HORIMETRO_MUITO_MAIOR_QUE_ATUAL`, nada gravado; inspeção, saída, retorno e abastecimento do portal. Frase: *"KM muito maior que o último registrado no veículo: 18.000 km digitados, 1.800 km registrados (16.200 km a mais). Confira o hodômetro antes de salvar."* | [x] | `ae2986ee` |
 | RN-380.06 | `confirmar_km_menor: true` (só o booleano; o nome do campo ficou) grava; o veículo sobe para o número confirmado; a tela mostra o **Confirmar mesmo assim** | [x] | `ae2986ee` |
-| RN-380.07 | Não pergunta no limite exato, no primeiro lançamento (atual 0) nem nas telas do gestor; as recusas duras vêm antes (RN-F3.03) | [x] | `ae2986ee` |
-| — | A pergunta nas telas do gestor | [ ] | fora: o pedido foi "no portal" (B1915) |
+| RN-380.07 | Não pergunta no limite exato nem no primeiro lançamento (atual 0); as recusas duras vêm antes (RN-F3.03). *Dizia também "nem nas telas do gestor" — valeu até a Etapa 388* | [x] | `ae2986ee` |
+| — | A pergunta nas telas do gestor | [x] | **feita na Etapa 388** (RN-388.08 a 10, abaixo); dizia "fora: o pedido foi no portal (B1915)" |
 | — | Aviso na tela enquanto se digita (como o do menor) | [ ] | fora: duplicaria o limite na tela (B1915) |
 
 Limites: `KM_SALTO_QUE_PERGUNTA` e `HORAS_SALTO_QUE_PERGUNTA` em `server/services/frotas/frotasService.js`. Teste: `frotasKmMuitoMaior.api.test.js` 6/0.
+
+## Etapa 388 — a mesma pergunta nas telas do gestor (B1915 respondida)
+
+Plano: `docs/superpowers/plans/2026-12-30-crm-etapa388-reabrir-hora-extra-e-km-do-gestor.md`. O André respondeu a **B1915** em 30/12/2026: 2.000 km e
+200 h servem, e a pergunta vai também para o gestor.
+
+| RN | Regra | Status | Commit |
+|---|---|---|---|
+| RN-388.08 | **Novo Abastecimento**, **Nova Viagem** e **Nova Manutenção** do gestor (e o motorista pela rota do gestor): a leitura mais de 2.000 km (ou 200 h) acima da última do veículo → o mesmo 409 e a mesma frase do portal, nada gravado; `confirmar_km_menor: true` grava. Cada campo contra a sua última leitura (km contra o km do veículo, horímetro contra o horímetro); na viagem, a última leitura (o retorno; sem ele, a saída); na manutenção, o km da manutenção (a próxima revisão não conta). Ordem: o menor e depois o muito maior do km, depois os do horímetro | [x] | `80d6c7c9` |
+| RN-388.09 | No gestor não pergunta: no limite exato, no primeiro lançamento (atual 0), ao editar (`PUT`, como a RN-357.03) | [x] | `80d6c7c9` |
+| RN-388.10 | O portal continua perguntando uma vez só (chama o serviço sem as opções do gestor). Tela do gestor: o 409 `KM_MUITO_MAIOR_QUE_ATUAL` / `HORIMETRO_MUITO_MAIOR_QUE_ATUAL` abre o mesmo aviso do menor, com o **Confirmar mesmo assim** e a dica *"Se o número estiver certo, confirme para gravar assim mesmo."* (no menor continua *"Se for um lançamento atrasado, confirme para gravar assim mesmo."*); na edição, toast | [x] | `80d6c7c9`, `3dd75c16` |
+| — | Aviso na tela enquanto se digita | [ ] | fora, como na 380: duplicaria o limite na tela |
+
+Testes: `frotasKmMuitoMaior.api.test.js` 11/0 (seis novos; o RN-380.07 do gestor foi trocado), os outros 30 arquivos da Frota que criam abastecimento,
+viagem ou manutenção pelo gestor rodados um a um, todos verdes; tela `FrotasEtapa357.test.js` 8/8 (três novos).
 
 ## O que ficou de fora, e por quê
 

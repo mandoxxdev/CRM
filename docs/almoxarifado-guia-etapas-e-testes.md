@@ -5,9 +5,14 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2026-12-29 (Etapa 387 · Etapa 386 · Etapa 383 · Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2026-12-30 (Etapa 388 · Etapa 387 · Etapa 386 · Etapa 383 · Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
 >
-> **29/12/2026 (por último): Etapa 387 — Clique na tela do Financeiro e da Fábrica.** Os roteiros das Etapas 372, 373, 374, 378, 380, 383, 384 e 385
+> **30/12/2026 (por último): Etapa 388 — Reabrir hora extra (Fábrica) e o km muito maior nas telas do escritório (Frota).** O administrador do
+> sistema ou do Operacional reabre a hora extra aprovada ou rejeitada, com motivo (**B1839**); Novo Abastecimento, Nova Viagem e Nova Manutenção
+> perguntam o km (ou horímetro) muito maior que o último, como o portal (**B1915**). Roteiro na seção da Etapa 388 (não clicado). **Próxima:** fim de
+> `docs/superpowers/plans/2026-12-30-crm-etapa388-reabrir-hora-extra-e-km-do-gestor.md` (o clique dos dois roteiros).
+>
+> **29/12/2026 (antes): Etapa 387 — Clique na tela do Financeiro e da Fábrica.** Os roteiros das Etapas 372, 373, 374, 378, 380, 383, 384 e 385
 > foram clicados: nenhuma falha de tela. Os passos 8 da 374 e 1 da 385 estavam errados e foram corrigidos. **Próxima:** fim de `docs/superpowers/plans/2026-12-29-crm-etapa387-clique-na-tela.md`.
 >
 > **29/12/2026 (antes): Etapa 386 — Mensagens, 2ª parte (Almoxarifado).** O resto das recusas que citavam o nome interno de uma coluna
@@ -8073,6 +8078,51 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 388 — Reabrir hora extra e a pergunta do km muito maior no escritório (ENTREGUE — 2026-12-30)
+
+**Em uma frase:** a hora extra aprovada ou rejeitada por engano pode ser reaberta pelo administrador, com motivo; e as telas do escritório da Frota
+passam a perguntar o km (ou horímetro) muito maior que o último, como o portal já perguntava. *(Fábrica e Frota; decisões **B1839** e **B1915**,
+respondidas pelo André em 30/12/2026.)*
+
+| Antes | Agora |
+|---|---|
+| Hora extra aprovada ou rejeitada não mudava mais; o caminho era lançar outra | O administrador do sistema ou do Operacional clica **Reabrir**, escreve o motivo e ela volta a **Pendente** |
+| Quem reabriu, quando e por quê: não existia | A linha mostra *"Reaberta: ⟨motivo⟩ (⟨quem⟩)"*; **Logs** guarda quem, quando, o motivo e se estava aprovada ou rejeitada |
+| No escritório, 18.000 digitado num carro de 1.800 gravava e virava o km do carro | Para e pergunta com a frase do portal; **Confirmar mesmo assim** grava |
+
+**Roteiro de teste manual — Reabrir hora extra (≈5 min):**
+
+1. Entrar com um usuário que **administra o Operacional** (ou o administrador do sistema). **Operacional → Horas Extras**.
+2. Numa hora extra **Aprovada**, clicar no botão **Reabrir** (seta circular, na coluna Ações). Abre a janela **Reabrir hora extra** com o colaborador,
+   o dia e as horas, e o aviso *"Ela volta a pendente e precisa ser aprovada ou rejeitada de novo."*.
+3. Escrever **abc** e clicar **Reabrir** → *"Informe o motivo da reabertura (pelo menos 5 caracteres)."*, nada muda.
+4. Escrever **APROVADA POR ENGANO** e clicar **Reabrir** → *"Hora extra reaberta. Ela voltou a pendente."*; a linha fica **Pendente**, com
+   *"Reaberta: APROVADA POR ENGANO (⟨seu nome⟩)"* embaixo, e volta a ter **Aprovar**, **Rejeitar** e **Editar**.
+5. Numa **Rejeitada**, repetir: depois de reaberta, o motivo da rejeição sai da linha (ele fica em Logs).
+6. Corrigir a reaberta (**Editar**, mudar as horas, salvar) e clicar **Aprovar** com o mesmo usuário → *"Quem corrigiu a hora extra não pode aprová-la.
+   Peça a outro administrador."*. Outro administrador aprova.
+7. **Logs**: aparecem *"Hora extra de ⟨colaborador⟩ em ⟨dia⟩ (⟨horas⟩) reaberta (estava aprovada): "APROVADA POR ENGANO"."* e a aprovação de antes.
+8. Entrar com um usuário que só tem o módulo Operacional (sem administrar): a aprovada e a rejeitada não têm botão nenhum.
+9. Duas abas na mesma lista: reabrir numa, depois tentar reabrir a mesma na outra → *"Esta hora extra está pendente e não precisa ser reaberta.
+   Atualize a lista."* (ou *"Esta hora extra foi alterada enquanto estava aberta aqui. Atualize a lista e tente de novo."*, se a primeira já a decidiu
+   de novo); a lista por trás se atualiza.
+
+**Roteiro de teste manual — km muito maior no escritório (≈3 min):**
+
+1. Entrar como **Administrador de Frota**. Num veículo com **KM Atual** 1.800 (Frota → Veículos), ir a **Frota → Abastecimentos → Novo Abastecimento**,
+   escolher o veículo, **KM no abastecimento** **18000**, litros, salvar.
+2. O formulário mostra *"KM muito maior que o último registrado no veículo: 18.000 km digitados, 1.800 km registrados (16.200 km a mais). Confira o
+   hodômetro antes de salvar."*, a dica *"Se o número estiver certo, confirme para gravar assim mesmo."* e o botão **Confirmar mesmo assim**. Nada gravado.
+3. Trocar para **1800** (o aviso some) e salvar → grava sem perguntar. Num outro, **3800** (2.000 a mais, o limite) → grava sem perguntar.
+4. Repetir o 18000 e clicar **Confirmar mesmo assim** → *"Registro criado"*; o km do veículo vira 18.000.
+5. O mesmo em **Nova Viagem** (km de saída ou retorno muito alto) e **Nova Manutenção** (**KM na manutenção**). A **Próxima revisão (KM)** não pergunta.
+6. Numa máquina por horímetro com 120 h: horímetro **321** → *"Horímetro muito maior que o último registrado no veículo: 321 h digitadas, 120 h
+   registradas (201 h a mais). Confira o painel antes de salvar."*.
+7. **Editar** um abastecimento e pôr um km muito alto: não pergunta (como o do km menor).
+
+**O que a etapa não cobre:** reabrir em lote; avisar o colaborador de que a hora extra foi reaberta; o aviso enquanto se digita no escritório (o km
+muito maior só aparece ao salvar). **Os dois roteiros acima não foram clicados** nesta etapa (só os testes automáticos rodaram).
 
 ## Etapa 387 — Clique na tela do Financeiro e da Fábrica (FEITA — 2026-12-29)
 

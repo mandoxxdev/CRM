@@ -1593,8 +1593,8 @@ dia lançado. Em **Atividades**, o botão **Finalizar** conclui a atividade com 
 Em **Colaboradores**, o seletor *Setor* oferece todos os setores que a tela já mostrou (não encolhe ao filtrar), e o filtro
 *Trabalho* filtra a lista na tela, sem pedir de novo.
 
-**Corrigir horas extras, presença e atividades.** Quem tem o Operacional registra os três e corrige a atividade em andamento. Corrigir, **aprovar** e
-rejeitar hora extra, e corrigir presença, é do administrador do sistema ou do Operacional; os outros não veem esses botões (pela rota, aprovar recebe
+**Corrigir horas extras, presença e atividades.** Quem tem o Operacional registra os três e corrige a atividade em andamento. Corrigir, **aprovar**,
+rejeitar e **reabrir** hora extra, e corrigir presença, é do administrador do sistema ou do Operacional; os outros não veem esses botões (pela rota, aprovar recebe
 *"Só o administrador do sistema ou do Operacional pode aprovar hora extra."*). **Ninguém aprova a própria hora extra:** nem quem a lançou, nem o
 colaborador dela — o colaborador ligado a quem está logado pelo campo **Usuário do sistema** do cadastro, ou, no colaborador sem esse campo preenchido,
 o e-mail do colaborador igual ao de quem está logado (sem diferença de maiúsculas). O colaborador ligado a outra pessoa não é "meu" mesmo com o meu e-mail. Nesses casos o **Aprovar** aparece travado, com a explicação *"Você não pode
@@ -1606,9 +1606,20 @@ antes desta regra não guarda quem a lançou: para ela só vale a regra do colab
 continua clicável para ele, e o clique recebe *"Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador."*, sem aprovar. Vale também
 para o administrador do sistema. Salvar sem mudar nada não conta como correção, e a hora extra corrigida antes desta regra não guarda quem corrigiu.
 
-- **Hora extra.** Só a pendente muda. **Rejeitar** pede o motivo (*"Informe o motivo da rejeição."*), que aparece na linha com o nome de quem rejeitou. A
-  já decidida recusa: *"Esta hora extra já foi aprovada e não pode ser corrigida. Atualize a lista."*. São no máximo 24 horas por dia. Ao editar, o
-  valor por hora gravado como zero aparece como 0 (e salvar sem mexer o mantém).
+- **Hora extra.** Corrigir, aprovar e rejeitar valem na pendente. **Rejeitar** pede o motivo (*"Informe o motivo da rejeição."*), que aparece na linha
+  com o nome de quem rejeitou. Na aprovada ou rejeitada esses três gestos recusam (*"Esta hora extra já foi aprovada e não pode ser corrigida. Atualize
+  a lista."*): para mudá-la, primeiro ela é reaberta (abaixo). São no máximo 24 horas por dia. Ao editar, o valor por hora gravado como zero aparece como
+  0 (e salvar sem mexer o mantém).
+- **Reabrir a hora extra decidida.** A aprovada ou rejeitada por engano tem o botão **Reabrir**, só para o administrador do sistema ou do Operacional
+  (pela rota, os outros recebem *"Só o administrador do sistema ou do Operacional pode reabrir hora extra."*). Ele abre a janela **Reabrir hora extra**,
+  que avisa *"Ela volta a pendente e precisa ser aprovada ou rejeitada de novo."* e pede o **Motivo da reabertura**, com pelo menos 5 caracteres e até
+  500 (*"Informe o motivo da reabertura (pelo menos 5 caracteres)."*). Reaberta, ela volta a **Pendente**: sai da linha quem aprovou ou rejeitou e o
+  motivo da rejeição, e aparece *"Reaberta: ⟨motivo⟩ (⟨quem reabriu⟩)"* embaixo da situação; a tela confirma com *"Hora extra reaberta. Ela voltou a
+  pendente."*. A partir daí valem as regras de sempre: corrigir, aprovar ou rejeitar de novo. Reabrir não apaga quem corrigiu: quem corrigiu antes
+  continua sem poder aprovar, e ninguém aprova a própria. Quem reabriu pode aprovar, se não corrigiu e não é a própria. A pendente não se reabre
+  (*"Esta hora extra está pendente e não precisa ser reaberta. Atualize a lista."*). Cada reabertura fica em **Logs**, com quem, quando, o motivo e se
+  estava aprovada ou rejeitada (*"Hora extra de ANA em 18/12/2026 (2h) reaberta (estava aprovada): "APROVADA POR ENGANO"."*); a aprovação e a rejeição
+  de antes continuam lá. Duas pessoas reabrindo ao mesmo tempo: uma vale, a outra é avisada para atualizar a lista.
 - **Presença.** É um registro por colaborador e dia. As horas trabalhadas são da entrada à saída, menos o almoço; o que passa de 8 é hora extra. O turno
   pode passar da meia-noite, até 13 horas. **Registrar Presença** de novo no mesmo dia completa o que está em branco (a saída, por exemplo); trocar o que
   já está gravado é pelo **Editar** (só o administrador do sistema ou do Operacional tem esse botão); registrar outro valor por cima do gravado recebe

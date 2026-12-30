@@ -73,7 +73,8 @@ tem a frase própria e não depende do mapa), `reservaTransferenciaExpiracao` 15
 As três da fila menor que vem da Etapa 380 (o (b) foi feito na 381). **Nenhuma começa sem gatilho**: (a) e (c) esperam uma resposta escrita na letra B; (d)
 espera pedido. Se nenhuma vier, a próxima etapa sai do mapa do módulo em que o André estiver (Fase 0 da `desenvolver-etapa`).
 
-- **(a) A pergunta do km muito maior nas telas do gestor — só se a B1915 for respondida com "sim".** Hoje só o portal do motorista pergunta: o
+- **(a) A pergunta do km muito maior nas telas do gestor — só se a B1915 for respondida com "sim".** **Feito na Etapa 388** (30/12/2026, B1915 respondida
+  com "sim": `80d6c7c9` servidor, `3dd75c16` tela; plano `2026-12-30-crm-etapa388-reabrir-hora-extra-e-km-do-gestor.md`). O texto abaixo é o que valia antes. Hoje só o portal do motorista pergunta: o
   `conferirMuitoMaiorQueAtual(veiculo, medicao, leitura, confirmar)` de `server/services/frotas/frotasService.js` (limites `KM_SALTO_QUE_PERGUNTA = 2000` e
   `HORAS_SALTO_QUE_PERGUNTA = 200`, fixos) é chamado de `portalService.js` e responde 409 com `code` `KM_MUITO_MAIOR_QUE_ATUAL` /
   `HORIMETRO_MUITO_MAIOR_QUE_ATUAL`; o reenvio com `confirmar_km_menor: true` grava. As telas do gestor perguntam só o menor (Etapa 357, `opcoes.perguntarLeituraMenor`
@@ -81,12 +82,12 @@ espera pedido. Se nenhuma vier, a próxima etapa sai do mapa do módulo em que o
   `client/src/components/frotas/FrotasEntityPage.js` (linha ~236) aceitar os dois `code` novos no mesmo `if` que hoje trata `KM_MENOR_QUE_ATUAL` /
   `HORIMETRO_MENOR_QUE_ATUAL`, reusando o *"Confirmar mesmo assim"*. **Atenção:** o formulário do gestor tem os dois campos (km e horímetro, B39) — cada um
   contra o seu; o `PUT` não pergunta; testes de molde: `frotasKmMuitoMaior.api.test.js` e `FrotasPortalKmHorimetro.test.js`.
-- **(c) A B1834 (a baixa de uma conta lança no fluxo de caixa?) — continua esperando resposta.** Hoje pagar uma conta não cria lançamento no fluxo de caixa
+- **(c) A B1834 (a baixa de uma conta lança no fluxo de caixa?) — respondida em 30/12/2026 com (a), manter: não se faz.** O texto abaixo é o que valia antes. Hoje pagar uma conta não cria lançamento no fluxo de caixa
   nem muda o saldo do banco. Se vier "sim" (opção (b) da B1834), a proposta (não medida ainda): a baixa cria o lançamento de saída (entrada, no a receber) com o valor pago, a data do
   pagamento e o banco escolhido na janela **Pagar** (campo novo, obrigatório só se houver banco cadastrado), e o **Desfazer baixa** apaga o lançamento que
   ela criou (gravar o id do lançamento no pagamento para não apagar o digitado à mão). **Atenção:** quem lança à mão passaria a ter tudo em dobro — avisar
   na tela; o relatório *Pagamentos do período* não muda (lê os pagamentos, não o caixa).
-- **(d) Mostrar na lista de colaboradores a quem cada um está ligado — só se pedido (B1916).** Hoje o **Usuário do sistema** aparece só no formulário
+- **(d) Mostrar na lista de colaboradores a quem cada um está ligado — só se pedido (B1916).** A B1916 foi respondida em 30/12/2026 com "não, por enquanto": não se faz. Hoje o **Usuário do sistema** aparece só no formulário
   (`client/src/components/operacional/ColaboradorForm.js`), e só para quem administra o Operacional. **O que fazer:** uma coluna *Usuário do sistema* na lista
   (`client/src/components/operacional/Colaboradores.js`), com o nome do usuário (o `GET /api/operacional/colaboradores` em `server/index.js` já leva
   `usuario_id` para quem administra; o nome vem da lista de usuários que a tela já carrega para o seletor, `GET /api/usuarios`, B841). **Atenção:** para quem

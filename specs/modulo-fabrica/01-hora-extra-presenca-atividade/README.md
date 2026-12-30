@@ -5,7 +5,7 @@
 > sistema; a ligação vence o e-mail na regra da própria. **Etapa 384** (29/12/2026, `927f2fc6`, `7b4688ca`, `4e5a5095`, **B1920**): o valor só para
 > quem administra, quem corrigiu não aprova, e-mail e exclusão do colaborador só por quem administra. **Etapa 385** (`5c15b45f`, `27914c88`, **B1922**):
 > a atividade concluída não muda de situação; o valor 0 continua 0. 🟢 desde a **Etapa 387** (29/12/2026): clique na tela feito, todos os passos
-> passaram; o que resta é só a resposta à **B1839** e à **B1841**. Dois roteiros estavam errados, não a tela: o 8 da 374 (desde a 379 quem não
+> passaram. A **B1839** foi respondida em 30/12/2026 (reabrir, com motivo: feature `03-reabrir-hora-extra`, Etapa 388) e a **B1841** também (os antigos ficam como estão). Dois roteiros estavam errados, não a tela: o 8 da 374 (desde a 379 quem não
 > administra não vê **Aprovar**) e o 1 da 385 (a atividade concluída não tem **Editar** nem campo de situação na tela; a recusa do servidor foi
 > conferida pela página).
 
@@ -44,6 +44,8 @@ colaborador, da OS e do início sem avisar (C408).
 - **RN-385.02** A edição mostra o valor por hora 0 como 0 (era vazio, e salvar o apagava).
 - **RN-FB.03** Rejeitar exige motivo (até 500 caracteres); o motivo e quem rejeitou aparecem na lista.
 - **RN-FB.04** Só a hora extra **pendente** muda. O estado e a versão lida são conferidos no `WHERE` da gravação: o segundo de dois gestos é recusado (409).
+  *(Desde a Etapa 388 há uma exceção: o administrador **reabre** a aprovada ou a rejeitada, com motivo, e ela volta a pendente — RN-388.01 a 07 em
+  `../03-reabrir-hora-extra/README.md`. Esta linha não a citava porque a regra não existia.)*
 - **RN-FB.05** Corrigir presença refaz as horas. Um registro por colaborador e dia. Ausente, férias e licença ficam sem horário.
 - **RN-FB.06** Registrar de novo o mesmo dia **completa** o que está em branco (entrada de manhã, saída à tarde) e não troca o que já está gravado.
 - **RN-FB.07** Horas do dia = saída − entrada − (retorno − saída do almoço); acima de 8 é hora extra. O turno pode passar da meia-noite, até 13 horas.
