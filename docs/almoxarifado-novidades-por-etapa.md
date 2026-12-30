@@ -52861,6 +52861,7 @@ Pelos testes (rodados um arquivo por vez): `reabrirHoraExtra` 7/0 (novo), `fabri
 `frotasKmMuitoMaior` 11/0 e os outros 30 arquivos da Frota que lançam pelo gestor, todos verdes; tela `Etapa374Fabrica` 37/37 e `FrotasEtapa357` 8/8.
 Controle positivo em cada regra (a regra quebrada de propósito derruba o cenário dela). Roteiros clicáveis na seção da Etapa 388 de
 `docs/almoxarifado-guia-etapas-e-testes.md`. **Nenhum clique foi dado** (F).
+**Clique na tela (30/12/2026, depois do fechamento):** os 9 passos do reabrir e os 7 do km muito maior foram clicados no navegador e passaram, sem correção de código; Fábrica 03 em 🟢 (tabela no plano da 388).
 
 ### O que ficou de fora
 

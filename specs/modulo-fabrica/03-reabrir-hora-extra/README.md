@@ -1,8 +1,8 @@
 # 03 — Reabrir a hora extra aprovada ou rejeitada
 
-> **Status:** 🟡 entregue e testado em 30/12/2026 (Etapa 388, `239c0849` servidor e `ca746adf` tela, **B1839** respondida com a opção (b)); para 🟢
-> falta só o clique na tela (roteiro na seção da Etapa 388 de `docs/almoxarifado-guia-etapas-e-testes.md`). Esta linha do mapa dizia
-> *"🔴 não existe (B1839)"* até a 388.
+> **Status:** 🟢 entregue, testado e clicado na tela em 30/12/2026 (Etapa 388, `239c0849` servidor e `ca746adf` tela, **B1839** respondida com a
+> opção (b); os 9 passos do roteiro da seção da Etapa 388 de `docs/almoxarifado-guia-etapas-e-testes.md` passaram no navegador — tabela no plano da 388).
+> Dizia *"🟡 falta só o clique na tela"* até o clique. Esta linha do mapa dizia *"🔴 não existe (B1839)"* até a 388.
 
 Hora extra aprovada ou rejeitada não mudava mais (RN-FB.04): a aprovada por engano ficava aprovada, e o único caminho era lançar outra. O André
 respondeu a **B1839** em 30/12/2026: o administrador reabre, com motivo no histórico.

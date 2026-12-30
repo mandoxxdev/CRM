@@ -129,12 +129,41 @@ chama o serviço sem `opcoes`, e já com `confirmar_km_menor: true` quando confi
 **Não rodado (por pedido):** `npm run test:api` inteiro, `test:almoxarifado`, `test:validation`, `test:safealter`, `test:sqlite`, a suíte inteira da tela
 e o build. **Nenhum clique na tela.**
 
+## Clique na tela (30/12/2026, depois do fechamento)
+
+Navegador de verdade em `localhost`, servidor de desenvolvimento **reiniciado** (as colunas `reaberto_por`, `reaberto_em` e `motivo_reabertura` nasceram no
+boot: a lista veio com elas). Usuários locais de prints: CLAUDIA NUNES (administra o Operacional), o administrador do sistema (PRINTS RELATORIO, "outro
+administrador" e Administrador de Frota) e DIEGO RAMOS (só o módulo). Dados de exemplo criados e deixados: veículos **RVA2E18** (Saveiro, km 1.800) e
+**EMP0120** (empilhadeira por horímetro, 120 h), três abastecimentos e uma viagem e uma manutenção do RVA2E18, um abastecimento do EMP0120. Nenhum
+defeito achado; nenhuma correção de código.
+
+| Passo | Resultado | O que apareceu na tela |
+|---|---|---|
+| HE 1 | passou | Produção GMP → **Horas Extras** (CLAUDIA NUNES): a aprovada e a rejeitada só com o botão de seta circular; a pendente com Aprovar, Rejeitar e Editar |
+| HE 2 | passou | Janela **Reabrir hora extra**: *"RICARDO ALVES MOREIRA — 29/12/2026 — 2,5h"*, *"Ela volta a pendente e precisa ser aprovada ou rejeitada de novo."*, campo *"Motivo da reabertura \*"* |
+| HE 3 | passou | **abc** → *"Informe o motivo da reabertura (pelo menos 5 caracteres)."* na janela; a linha continuou Aprovado |
+| HE 4 | passou | **APROVADA POR ENGANO** → toast *"Hora extra reaberta. Ela voltou a pendente."*; linha **Pendente** com *"Reaberta: APROVADA POR ENGANO (CLAUDIA NUNES)"* e os três botões |
+| HE 5 | passou | Rejeitada de JOSÉ CARLOS DA SILVA reaberta com *"REJEITADA SEM CONFERIR O PONTO"*: o motivo da rejeição saiu da linha, ficou *"Reaberta: … (CLAUDIA NUNES)"* |
+| HE 6 | passou | CLAUDIA editou 2,5h → 2h (*"Hora extra atualizada"*) e clicou Aprovar → *"Quem corrigiu a hora extra não pode aprová-la. Peça a outro administrador."*; o administrador do sistema aprovou → *"Horas extras aprovadas"*, linha Aprovado 2h R$ 64,00 |
+| HE 7 | passou | **Logs**: *"Hora extra de RICARDO ALVES MOREIRA em 29/12/2026 (2,5h) reaberta (estava aprovada): "APROVADA POR ENGANO"."*, a da rejeitada (*"(estava rejeitada)"*), a correção, a aprovação nova e a de antes (29/12, CLAUDIA) |
+| HE 8 | passou | DIEGO RAMOS: a aprovada e a rejeitada sem botão nenhum (coluna Ações vazia); pela API o `PUT …/reabrir` dele → 403 *"Só o administrador do sistema ou do Operacional pode reabrir hora extra."* |
+| HE 9 | passou | Segunda aba aberta antes da reabertura do JOSÉ: reabrir de novo → *"Esta hora extra está pendente e não precisa ser reaberta. Atualize a lista."* na janela; a lista por trás passou a mostrar a linha Pendente com o "Reaberta: …" |
+| Km 1–2 | passou | Novo Abastecimento, RVA2E18, km **18000** → *"KM muito maior que o último registrado no veículo: 18.000 km digitados, 1.800 km registrados (16.200 km a mais). Confira o hodômetro antes de salvar."*, *"Se o número estiver certo, confirme para gravar assim mesmo."* e **Confirmar mesmo assim**; nada gravado (a lista seguiu sem a linha) |
+| Km 3 | passou | Trocado para **1800**: o aviso sumiu e gravou (*"Registro criado"*); outro com **3800** (2.000 a mais) gravou sem perguntar |
+| Km 4 | passou | **18000** de novo → a pergunta (agora *"18.000 km digitados, 3.800 km registrados (14.200 km a mais)"*, porque o 3.800 já tinha gravado); **Confirmar mesmo assim** → *"Registro criado"*; o km do veículo virou 18.000 |
+| Km 5 | passou | Nova Viagem, km retorno **45000** → *"KM muito maior … 45.000 km digitados, 18.000 km registrados (27.000 km a mais)…"*; corrigido para 18.320, gravou. Nova Manutenção, km **183200** → *"… 183.200 km digitados, 18.320 km registrados (164.880 km a mais)…"*; com 18.320 e **Próxima revisão (KM)** 28.320 (10.000 a mais) gravou sem perguntar (`proxima_revisao_km` 28320) |
+| Km 6 | passou | EMP0120, horímetro **321** → *"Horímetro muito maior que o último registrado no veículo: 321 h digitadas, 120 h registradas (201 h a mais). Confira o painel antes de salvar."*; corrigido para 128 h, gravou |
+| Km 7 | passou | **Editar** o abastecimento de 18.000 para 21.000 (2.680 acima do km do veículo): *"Registro atualizado"*, sem pergunta |
+
+Observação (não é defeito): o roteiro diz **Operacional → Horas Extras**; na tela, a lista está no módulo da Fábrica (*Produção GMP*, `/fabrica/horas-extras`),
+com o acesso do módulo Operacional. O guia ganhou essa nota.
+
 ## Próxima tarefa detalhada
 
 A fila escrita está vazia: os itens (c) e (d) da 386 foram respondidos com "não" (B1834 (a), B1916), e o (a) é esta etapa. Então a próxima sai dos
 mapas dos módulos (Fase 0 da `desenvolver-etapa`, medir antes de prometer), nesta ordem:
 
-1. **O clique dos dois roteiros da 388** (seção da Etapa 388 de `docs/almoxarifado-guia-etapas-e-testes.md`) — é o que falta para a Fábrica 03 ir a
+1. ~~**O clique dos dois roteiros da 388**~~ **Feito em 30/12/2026** (tabela acima; tudo passou, Fábrica 03 em 🟢). (seção da Etapa 388 de `docs/almoxarifado-guia-etapas-e-testes.md`) — é o que falta para a Fábrica 03 ir a
    🟢 (`specs/modulo-fabrica/README.md`). Precisa do servidor de desenvolvimento **reiniciado** (as três colunas novas nascem no boot; o nodemon já ficou
    dias sem recarregar nesta máquina), um usuário que administra o Operacional, um que só tem o módulo e o Administrador de Frota. **Atenção:** a
    hora extra de teste reaberta fica em Logs; não use registros reais. No portal (`/frota/motorista`) nada mudou — não precisa clicar.

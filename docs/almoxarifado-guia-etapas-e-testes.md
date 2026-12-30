@@ -9,8 +9,8 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 >
 > **30/12/2026 (por último): Etapa 388 — Reabrir hora extra (Fábrica) e o km muito maior nas telas do escritório (Frota).** O administrador do
 > sistema ou do Operacional reabre a hora extra aprovada ou rejeitada, com motivo (**B1839**); Novo Abastecimento, Nova Viagem e Nova Manutenção
-> perguntam o km (ou horímetro) muito maior que o último, como o portal (**B1915**). Roteiro na seção da Etapa 388 (não clicado). **Próxima:** fim de
-> `docs/superpowers/plans/2026-12-30-crm-etapa388-reabrir-hora-extra-e-km-do-gestor.md` (o clique dos dois roteiros).
+> perguntam o km (ou horímetro) muito maior que o último, como o portal (**B1915**). Os dois roteiros da seção da Etapa 388 foram clicados no navegador em 30/12/2026: tudo
+> passou. **Próxima:** fim de `docs/superpowers/plans/2026-12-30-crm-etapa388-reabrir-hora-extra-e-km-do-gestor.md` (item 2: o mapa do módulo).
 >
 > **29/12/2026 (antes): Etapa 387 — Clique na tela do Financeiro e da Fábrica.** Os roteiros das Etapas 372, 373, 374, 378, 380, 383, 384 e 385
 > foram clicados: nenhuma falha de tela. Os passos 8 da 374 e 1 da 385 estavam errados e foram corrigidos. **Próxima:** fim de `docs/superpowers/plans/2026-12-29-crm-etapa387-clique-na-tela.md`.
@@ -8122,7 +8122,8 @@ respondidas pelo André em 30/12/2026.)*
 7. **Editar** um abastecimento e pôr um km muito alto: não pergunta (como o do km menor).
 
 **O que a etapa não cobre:** reabrir em lote; avisar o colaborador de que a hora extra foi reaberta; o aviso enquanto se digita no escritório (o km
-muito maior só aparece ao salvar). **Os dois roteiros acima não foram clicados** nesta etapa (só os testes automáticos rodaram).
+muito maior só aparece ao salvar). **Os dois roteiros acima foram clicados no navegador em 30/12/2026 e passaram** (a tabela de cada passo está no
+plano da Etapa 388). Na tela, a lista fica no módulo da Fábrica (**Produção GMP → Horas Extras**); o acesso é o do módulo Operacional.
 
 ## Etapa 387 — Clique na tela do Financeiro e da Fábrica (FEITA — 2026-12-29)
 
