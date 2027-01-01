@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório da semana — Semana de 27/12/2026 a 02/01/2027</title>
+<style>
+  :root { --tinta:#1f2a37; --suave:#5b6675; --linha:#e3e7ec; --fundo:#ffffff; --cartao:#f6f8fa; --tela:#2f80ed; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fundo); color:var(--tinta); font:16px/1.6 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:28px; margin:0 0 4px; } h2 { font-size:21px; margin:40px 0 12px; border-bottom:2px solid var(--linha); padding-bottom:6px; }
+  h3 { font-size:17px; margin:24px 0 6px; }
+  .sub { color:var(--suave); margin:0 0 24px; }
+  .resumo { background:var(--cartao); border-left:4px solid var(--tela); padding:16px 20px; border-radius:6px; font-size:17px; }
+  .item { border:1px solid var(--linha); border-radius:8px; padding:16px 20px; margin:16px 0; }
+  .item p { margin:6px 0; } .rotulo { font-weight:600; color:var(--suave); }
+  table { border-collapse:collapse; width:100%; font-size:15px; } td, th { border-bottom:1px solid var(--linha); padding:8px; text-align:left; }
+  td:last-child, th:last-child { white-space:nowrap; }
+  figure { margin:12px 0; } figure img { width:100%; border:1px solid var(--linha); border-radius:6px; }
+  figure.estreita img { width:auto; max-width:100%; }
+  figcaption { color:var(--suave); font-size:14px; }
+  .nota { font-size:14px; color:var(--suave); }
+  @media print { body { font-size:13.5px; line-height:1.45; } .resumo { font-size:14.5px; } main { padding:0; } h2, h3 { break-after:avoid; } h2 { margin-top:24px; } h3 { margin-top:4px; } tr { break-inside:avoid; } .item { break-inside:avoid; padding:10px 16px; margin:12px 0; } figure { break-inside:avoid; margin:8px 0; } figure img { width:auto; max-width:100%; max-height:62mm; } figure.estreita img { max-height:78mm; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>O que foi feito no sistema nesta semana</h1>
+  <p class="sub">Semana de 27/12/2026 a 02/01/2027 · CRM GMP Industriais</p>
+
+  <p class="resumo">Na tela, o Contas a Pagar deixou de ter botões encavalados, o Painel Financeiro ficou mais fácil de ler, a hora
+  extra aprovada por engano pode ser reaberta, a Frota pergunta antes de gravar um km alto demais, o Almoxarifado ganhou três relatórios
+  novos e o aviso de ferramenta emprestada e não devolvida, e a Separação passou a mostrar só o que a entrega aceita. Por baixo, cada
+  aprovação passou a exigir outra pessoa, as recusas ficaram em palavras simples, a cópia de segurança foi conferida de ponta a ponta e os
+  programas de terceiros foram atualizados. As tarefas da semana somam 53h30 de horas semanais pela estimativa de cada uma, com a maior
+  parte na Separação, na revisão do que entrou em dezembro e nas telas do Financeiro.</p>
+
+  <h2>O que você já pode ver na tela</h2>
+
+  <div class="item">
+    <h3>Financeiro: botões que não se encavalam e um painel mais fácil de ler</h3>
+    <p><span class="rotulo">Onde:</span> Financeiro → <b>Contas a Pagar</b>, <b>Contas a Receber</b> e <b>Dashboard</b></p>
+    <p><span class="rotulo">Antes:</span> na conta paga em parte, <b>Pagar</b> e <b>Desfazer baixa</b> ficavam espremidos um sobre o outro, e o
+    clique em Pagar podia cair no Desfazer. No painel, 1.500 e 2.500 apareciam os dois como “2k”, a pizza de despesas não dizia qual cor era
+    qual categoria, e as quatro listas do Financeiro tinham o mesmo título.</p>
+    <p><span class="rotulo">Agora:</span> os dois botões ficam lado a lado, cada um com o seu texto. O painel mostra “1,5k” e “2,25k”, a pizza
+    tem legenda e a porcentagem em cada fatia, e cada cartão é um bloco só. Cada lista do Financeiro e do Compras diz o próprio nome no
+    título. Na Frota, a situação aparece em palavras (“Em andamento”, “Concluída”), e no celular a caixinha dos filtros voltou ao tamanho
+    normal, ao lado do texto.</p>
+    <figure><img src="prints/contas-a-pagar-botoes.png" alt="Lista de contas a pagar com os botões Pagar e Desfazer baixa lado a lado"><figcaption>A
+    conta de R$ 2.460,00 com R$ 1.000,00 pagos: falta R$ 1.460,00, e os botões Pagar e Desfazer baixa ficam lado a lado.</figcaption></figure>
+    <figure><img src="prints/painel-financeiro.png" alt="Painel Financeiro de dezembro com gráficos"><figcaption>O Painel Financeiro de
+    dezembro: o eixo com 1,5k e 2,25k e a pizza com legenda e porcentagem.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Hora extra aprovada por engano pode ser reaberta; a máquina sai da ordem de produção</h3>
+    <p><span class="rotulo">Onde:</span> Operacional → <b>Horas Extras</b>; e Fábrica → <b>Ordens de Produção</b> → Editar</p>
+    <p><span class="rotulo">Antes:</span> a hora extra aprovada ou rejeitada ficava assim para sempre; o único caminho era lançar outra, e a
+    errada continuava aprovada. Na ordem de produção, escolher “— Selecionar —” na máquina e salvar mantinha a máquina antiga.</p>
+    <p><span class="rotulo">Agora:</span> quem administra o Operacional vê o botão <b>Reabrir</b> nas horas extras aprovadas e rejeitadas. A
+    janela pede o motivo, e a hora extra volta a <b>Pendente</b> com “Reaberta: motivo (quem reabriu)”, para ser corrigida e decidida de novo
+    — por outra pessoa, se quem reabriu também corrigir. Na ordem de produção, a máquina sai quando se escolhe “— Selecionar —”.</p>
+    <figure class="estreita"><img src="prints/hora-extra-reabrir-janela.png" alt="Janela Reabrir hora extra com o motivo"><figcaption>A janela
+    pede o motivo e avisa que a hora extra volta a pendente.</figcaption></figure>
+    <figure><img src="prints/hora-extra-reaberta.png" alt="Lista de horas extras com uma reaberta"><figcaption>Reaberta, a hora extra de
+    Ricardo volta a Pendente, com o motivo embaixo.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Frota: km alto demais também pergunta no escritório</h3>
+    <p><span class="rotulo">Onde:</span> Frota → <b>Abastecimentos</b>, <b>Viagens</b> e <b>Manutenções</b> → Novo</p>
+    <p><span class="rotulo">Antes:</span> só o celular do motorista perguntava. No escritório, um 489.200 digitado num veículo de 48.935 km
+    virava o km do veículo, e todo lançamento certo depois reclamava de “KM menor”.</p>
+    <p><span class="rotulo">Agora:</span> a tela para e diz quanto foi digitado, quanto estava registrado e a diferença, com o botão
+    <b>Confirmar mesmo assim</b>. O mesmo vale para o horímetro das máquinas.</p>
+    <figure class="estreita"><img src="prints/frota-km-muito-maior.png" alt="Novo abastecimento com o aviso de km muito maior"><figcaption>Um
+    dígito a mais no km: a tela pergunta antes de gravar.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Almoxarifado: três relatórios novos</h3>
+    <p><span class="rotulo">Onde:</span> Almoxarifado → <b>Relatórios</b> → <b>Saldo por prateleira</b>, <b>Requisições atrasadas</b> e
+    <b>Remessas a terceiros atrasadas</b></p>
+    <p><span class="rotulo">Antes:</span> para saber onde estava cada material era preciso abrir um por um. As requisições atrasadas só
+    apareciam num aviso, e as remessas fora do prazo, uma a uma, na tela de remessas.</p>
+    <p><span class="rotulo">Agora:</span> o <b>Saldo por prateleira</b> mostra todos os materiais, prateleira por prateleira e lote por lote,
+    com as linhas “Sem prateleira” e “Diferença do físico” para a conta sempre fechar com o total. Antes de criar o relatório foi medido que a
+    soma das prateleiras bate com o total em todo tipo de lançamento. As <b>Requisições atrasadas</b> e as <b>Remessas a terceiros
+    atrasadas</b> listam o que passou da data, com os dias de atraso e, nas remessas, quanto ainda está no terceiro, para cobrar. Os três saem
+    em planilha.</p>
+    <figure><img src="prints/relatorio-saldo-por-prateleira.png" alt="Relatório Saldo por prateleira"><figcaption>Saldo por prateleira: a
+    Folha A4 tem 1 na prateleira C-02 e 3 de saldo antigo, que aparece como “Diferença do físico”.</figcaption></figure>
+    <figure><img src="prints/relatorio-remessas-atrasadas.png" alt="Relatório de remessas a terceiros atrasadas"><figcaption>Duas remessas
+    fora do prazo: 12 parafusos ainda na galvanização, 4 dias de atraso.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Alertas: ferramenta emprestada e não devolvida</h3>
+    <p><span class="rotulo">Onde:</span> Almoxarifado → <b>Alertas</b></p>
+    <p><span class="rotulo">Antes:</span> a ferramenta que passava da data de devolução só gerava um e-mail de lembrete.</p>
+    <p><span class="rotulo">Agora:</span> a central de Alertas tem o cartão <b>Empréstimo de ferramenta vencido</b>, com a ferramenta, com
+    quem está, quando saiu, quando devia voltar e há quantos dias venceu. Devolvida a ferramenta, a linha sai. O cartão aparece para quem
+    cuida das ferramentas; o e-mail continua um só por dia.</p>
+    <figure><img src="prints/alertas-emprestimo-vencido.png" alt="Cartão de empréstimo de ferramenta vencido na central de Alertas"><figcaption>O
+    multímetro que devia ter voltado em 29/12: vencido há 3 dias.</figcaption></figure>
+  </div>
+
+  <div class="item">
+    <h3>Separação: a tela mostra só o que a entrega aceita</h3>
+    <p><span class="rotulo">Onde:</span> Almoxarifado → <b>Requisições</b> → Completar Entrega; e <b>Fila de separação</b></p>
+    <p><span class="rotulo">Antes:</span> com a prateleira bloqueada, material vendido em fração (kg, metro) podia aparecer com 0 para
+    entregar, quando meio quilo podia sair; e, em alguns casos, a tela prometia um número que a entrega depois recusava.</p>
+    <p><span class="rotulo">Agora:</span> o número da janela de entrega e da Fila é o que a entrega aceita, também com casas decimais. Quando
+    a entrega não pode sair, ela recusa antes de tirar qualquer peça do estoque, com o motivo.</p>
+    <figure class="estreita"><img src="prints/separacao-meio-quilo.png" alt="Janela de entrega com 0,5 kg para entregar"><figcaption>A
+    prateleira da separação está bloqueada, mas 0,5 kg do fio de solda pode sair de outra: a janela mostra 0,5 kg.</figcaption></figure>
+  </div>
+
+  <h2>O que foi feito por baixo — e por que importa</h2>
+  <p>Parte do trabalho não muda a aparência das telas: é o “motor” que faz as contas e guarda as informações. Esta semana, no motor:</p>
+
+  <div class="item">
+    <h3>Cada aprovação feita por outra pessoa</h3>
+    <p><span class="rotulo">O problema:</span> o administrador do Compras criava o pedido de compra e o aprovava sozinho; quem corrigia a hora
+    extra de alguém podia aprová-la em seguida; qualquer operador finalizava o apontamento de produção de outra pessoa, com a quantidade que
+    quisesse.</p>
+    <p><span class="rotulo">O que foi feito:</span> quem criou o pedido não o aprova (a tela nem oferece “Aprovado” a essa pessoa), quem
+    corrigiu a hora extra não a aprova, e o apontamento ou a parada de outra pessoa só é finalizado pelo supervisor. O valor da hora extra
+    aparece só para quem administra o Operacional, e o e-mail e a exclusão do colaborador também ficaram com quem administra. As listas do
+    Financeiro, quando falham, dizem “Não foi possível concluir” em vez de um texto técnico.</p>
+    <p><span class="rotulo">O que isso evita:</span> a mesma pessoa pedir e aprovar, que é como assinar o próprio vale.</p>
+  </div>
+
+  <div class="item">
+    <h3>Recusas em palavras simples</h3>
+    <p><span class="rotulo">O problema:</span> algumas recusas ainda diziam o nome interno de um campo, como “motivo_id” ou “serie_ids
+    repetidos”, que só faz sentido para quem fez o sistema.</p>
+    <p><span class="rotulo">O que foi feito:</span> cerca de trinta frases passaram a dizer o campo como a tela o chama: “Motivo: valor
+    inválido (escolha um da lista)”, “Séries: a mesma série foi informada mais de uma vez”.</p>
+    <p><span class="rotulo">O que isso evita:</span> a pessoa sem saber o que corrigir.</p>
+  </div>
+
+  <div class="item">
+    <h3>A cópia de segurança volta inteira</h3>
+    <p><span class="rotulo">O problema:</span> com muita gente gravando ao mesmo tempo, o download da cópia de segurança podia ficar
+    pendurado e nunca terminar.</p>
+    <p><span class="rotulo">O que foi feito:</span> a cópia passou a ser uma “foto” das informações tirada na hora do download, que termina
+    mesmo com o sistema em uso. Uma conferência automática baixa a cópia, abre numa pasta limpa e compara tudo, registro por registro e anexo
+    por anexo. Há um roteiro escrito de como restaurar, e o guia de treinamento, que ensinava um botão que não existe, foi corrigido.</p>
+    <p><span class="rotulo">O que isso evita:</span> descobrir, no dia em que mais se precisa, que a cópia não serve.</p>
+  </div>
+
+  <div class="item">
+    <h3>Programas de terceiros atualizados e listas rápidas com muitos dados</h3>
+    <p><span class="rotulo">Por que foi feito:</span> o sistema usa programas prontos de outras empresas, que recebem correções como o
+    aplicativo do celular; e as listas precisam continuar rápidas quando os dados crescerem.</p>
+    <p><span class="rotulo">O que foi feito:</span> a atualização que faltava foi feita. As listas foram medidas com uma carga de dezenas de
+    milhares de contas, materiais, requisições e 100 mil movimentações: a lista de movimentações caiu de 60 para 25 milésimos de segundo, e as
+    demais já respondiam em menos de meio segundo.</p>
+  </div>
+
+  <div class="item">
+    <h3>Separação: a entrega recusa antes de tirar a peça</h3>
+    <p><span class="rotulo">O problema:</span> com a prateleira padrão bloqueada, em alguns casos raros (peça separada de duas prateleiras,
+    parte sem lote, dois itens do mesmo material), a entrega tirava a primeira peça do estoque e só então recusava a seguinte.</p>
+    <p><span class="rotulo">O que foi feito:</span> cada um desses casos passou a ser recusado antes de qualquer baixa, com a mesma frase de
+    sempre, e a Fila de separação ficou um pouco mais rápida com muitas requisições. Centenas de situações foram repetidas antes e depois de
+    cada mudança.</p>
+    <p><span class="rotulo">O que isso evita:</span> uma entrega recusada que mesmo assim tira peça do estoque — o estoque do sistema deixa
+    de bater com o galpão.</p>
+  </div>
+
+  <p>Também: a revisão do que entrou em dezembro corrigiu a atividade concluída que voltava a “em andamento”, o Desfazer baixa que podia
+  desfazer o pagamento errado e duas OS salvas ao mesmo tempo com o mesmo número; e as telas do Financeiro e da Fábrica foram conferidas
+  clicando, com os manuais de dezembro corrigidos onde descreviam botões que a tela não tem.</p>
+
+  <h2 style="break-before: page">Tempo estimado da semana</h2>
+  <table>
+    <tr><th>O que foi feito</th><th>Estimativa</th></tr>
+    <tr><td>Separação: o número que a tela mostra igual ao que a entrega aceita, e a entrega que recusa antes de tirar a peça</td><td>14h15</td></tr>
+    <tr><td>Revisão do que entrou em dezembro, manuais e conferência clicando nas telas</td><td>9h15</td></tr>
+    <tr><td>Programas de terceiros, cópia de segurança, listas com muitos dados e preparação da troca do local onde o sistema guarda as informações</td><td>7h30</td></tr>
+    <tr><td>Contas a Pagar, revisão das telas e acabamento visual</td><td>6h45</td></tr>
+    <tr><td>Regras de quem aprova o quê (Compras, Operacional, Produção, Frota e Financeiro)</td><td>5h30</td></tr>
+    <tr><td>Fábrica e Almoxarifado: máquina da ordem de produção, três relatórios e o empréstimo vencido na central de Alertas</td><td>4h</td></tr>
+    <tr><td>Recusas em palavras simples</td><td>3h45</td></tr>
+    <tr><td>Reabrir hora extra e km alto nas telas do escritório da Frota</td><td>2h30</td></tr>
+    <tr><th>Total — horas semanais</th><th>53h30</th></tr>
+  </table>
+  <p class="nota">Cada linha é a soma das estimativas das tarefas daquele assunto, como combinadas antes de começar. Ficaram fora da tabela
+  e da soma três tarefas sem entrega: a limpeza de uma pasta antiga, que não foi feita (a pasta é de outra pessoa da equipe); as
+  conferências automáticas que falhavam às vezes, que não precisaram de conserto; e dois números da Separação que, conferidos em centenas
+  de casos, já estavam certos.</p>
+
+  <h2>Quer conferir?</h2>
+  <ol>
+    <li>Abra <b>Financeiro → Contas a Pagar</b> e procure uma conta paga em parte: <b>Pagar</b> e <b>Desfazer baixa</b> ficam lado a lado.</li>
+    <li>Em <b>Financeiro → Dashboard</b>, escolha <b>Dezembro</b> e <b>2026</b> e veja a pizza de despesas com a legenda.</li>
+    <li>Em <b>Operacional → Horas Extras</b>, como administrador, clique no ícone de reabrir de uma hora extra aprovada, escreva o motivo e
+    clique em <b>Reabrir</b>.</li>
+    <li>Em <b>Frota → Abastecimentos → Novo Abastecimento</b>, escolha um veículo e digite um km com um dígito a mais: a tela pergunta antes
+    de salvar.</li>
+    <li>Em <b>Almoxarifado → Relatórios</b>, abra <b>Saldo por prateleira</b>, <b>Requisições atrasadas</b> e <b>Remessas a terceiros
+    atrasadas</b> e clique em <b>Consultar</b>.</li>
+    <li>Em <b>Almoxarifado → Alertas</b>, abra os detalhes de <b>Empréstimo de ferramenta vencido</b>.</li>
+  </ol>
+</main>
+</body>
+</html>
