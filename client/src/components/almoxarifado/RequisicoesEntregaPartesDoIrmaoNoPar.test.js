@@ -45,15 +45,6 @@ const REQ_BASE = {
   projeto_id: null, projeto_nome: null, os_id: null, os_referencia: null,
   centro_custo_id: null, centro_custo_nome: null, recebimento_confirmado_em: null,
 };
-// Item 1 separou 5 de B-01/L1 (a origem da separação, parte 5). Item 2 (opcional) guardou 1 em B-02/L1 e não entrega nesta rodada.
-const ITEM1 = {
-  ...ITEM_BASE, quantidade_separada: 5, quantidade_entregavel: 5,
-  origem_separacao_id: 1, lote_separacao_id: 7, origem_separacao_codigo: 'B-01', lote_separacao_codigo: 'L1', quantidade_origem_separacao: 5,
-};
-const ITEM2 = {
-  ...ITEM_BASE, id: 2, quantidade_solicitada: 1, quantidade_separada: 1, quantidade_entregavel: 0,
-  origem_separacao_id: 2, lote_separacao_id: 7, origem_separacao_codigo: 'B-02', lote_separacao_codigo: 'L1', quantidade_origem_separacao: 1,
-};
 const emSeparacao = (itens) => ({ ...REQ_BASE, status: 'EM_SEPARACAO', itens });
 
 const linha = (extra) => ({ material_id: 10, separado_outras: 0, lote_livre: null, lote_bloqueado: null, lote_inspecao: null,
@@ -103,18 +94,7 @@ async function renderizar() {
 }
 const botaoPorTexto = (texto) => [...container.querySelectorAll('button')].find((b) => b.textContent.trim().includes(texto));
 const clicar = async (texto) => { await act(async () => { botaoPorTexto(texto).click(); }); };
-const escolher = (select, valor) => {
-  const setter = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set;
-  act(() => { setter.call(select, valor); select.dispatchEvent(new Event('change', { bubbles: true })); });
-};
-const digitar = (input, valor) => {
-  const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-  act(() => { setter.call(input, valor); input.dispatchEvent(new Event('input', { bubbles: true })); });
-};
 const selectEnt = (id = 1) => container.querySelector(`#entrega-origem-${id}`);
-const qtdEnt = (id = 1) => selectEnt(id).closest('[style]').parentElement.parentElement.querySelector('input.almox-count-input');
-const limite = (id = 1) => container.querySelector(`#entrega-limite-origem-${id}`);
-const confirmar = () => botaoPorTexto('✅ Confirmar Entrega');
 const abrir = async () => {
   await renderizar();
   await clicar('Entregar escolhendo de onde sai');
