@@ -1,0 +1,13 @@
+*Planejamento — Separação: o número que a tela mostra e o que a entrega aceita*
+_01/01/2027_
+
+*1. Material separado de duas prateleiras, a segunda sem lote*
+Quando um material controlado por lote é separado de duas prateleiras e a segunda tem peças sem lote, a conferência feita antes da entrega deixa esse item de fora, e o problema só aparece na hora de entregar. O item passa a ser conferido também, e o aviso vem antes.
+Tempo estimado: *1h30*
+
+*2. Fila de separação com a prateleira padrão bloqueada*
+Num caso específico (prateleira padrão bloqueada e peças sem lote), a Fila de separação mostra uma quantidade para entregar que a entrega depois recusa. A Fila passa a mostrar só o que a entrega aceita.
+Tempo estimado: *1h15*
+
+*Total estimado: 2h45*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
