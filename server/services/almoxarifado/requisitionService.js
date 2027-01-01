@@ -27,6 +27,7 @@ const { loteImpedidoSql, fraseLoteImpedido, predicadoLoteImpedidoSql } = require
 const { retidoPorLote, situacaoDosLotes } = require('./retidoDoLote'); // Etapa 217 (B1439) / 218 (B1444): o bloqueado do lote
 // Etapa 93 (T0, B443): a trava POR REQUISICAO das portas do almoxarife (outra trava; ordem requisicao -> material).
 const travaPorRequisicao = require('./travaPorRequisicao');
+const { AsyncLocalStorage } = require('async_hooks'); // Etapa 395 (B1952): o memo das previas numa leitura
 // Etapa 114 (C229): a requisicao com item pendente de material inativo (modulo sem require de servico — sem ciclo).
 const materialInativo = require('./requisicaoMaterialInativo');
 const { can } = require('./permissions'); // Etapa 64: posso_conferir na fila
@@ -1643,7 +1644,11 @@ function caminhoDaOrigem(arvore, origemId) {
  *  - APROVACAO_VALOR   — no lugar de SEPARAR/ENTREGAR quando a requisição precisa de aprovação de valor e não
  *                        tem (pelo que está GRAVADO — a avaliação ao vivo continua sendo a do separar/entregar).
  */
-async function listarFilaSeparacao(db, user, opcoes = {}) {
+// Etapa 395 (D (371) 3, B1952): a Fila inteira dentro do memo das previas (so le).
+function listarFilaSeparacao(db, user, opcoes = {}) {
+  return comMemoDasPrevias(() => listarFilaSeparacaoSemMemo(db, user, opcoes));
+}
+async function listarFilaSeparacaoSemMemo(db, user, opcoes = {}) {
   const statusFila = [...new Set([...PODE_SEPARAR, ...PODE_ENTREGAR])];
   // Etapa 189 (T1, RN-189.01): o filtro opcional por requisicao SO acrescenta este AND — a consulta de itens, a ordem do pedido (B821),
   // a divisao e a leitura da coleta ficam iguais. Por requisicao, o resultado so depende das linhas dela e dos dados globais.
@@ -2889,7 +2894,7 @@ async function lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQu
   let pulaBloqueada = false;
   if (comBloqueada.size) {
     const mat = await dbGet(db, 'SELECT permite_saldo_negativo FROM materiais_almoxarifado WHERE id = ?', [materialId]);
-    const glob = await dbGet(db, "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
+    const glob = await negativoGlobal(db);
     pulaBloqueada = !!mat && Number(mat.permite_saldo_negativo) !== 1 && !(glob && glob.valor === '1');
   }
   const soBloqueado = (id) => !lotesComGuarda.has(id) && !comLivre.has(id);
@@ -3295,7 +3300,7 @@ async function lotesAteABloqueada(db, materialId, saiuSimulado, parteQueFicaPorI
   if (!algumaBloqueada) return null;
   const mat = await dbGet(db, 'SELECT permite_saldo_negativo, localizacao_padrao_id FROM materiais_almoxarifado WHERE id = ?', [materialId]);
   if (!mat || Number(mat.permite_saldo_negativo) === 1) return null;
-  const glob = await dbGet(db, "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
+  const glob = await negativoGlobal(db);
   if (glob && glob.valor === '1') return null;
   const fila = await lotesParaOAutomatico(db, materialId, saiuSimulado, parteQueFicaPorItem, { requisicaoId });
   const fora = new Map((await dbAll(db, `SELECT s.lote_id, SUM(s.quantidade) AS q FROM estoque_saldo_almoxarifado s
@@ -3558,7 +3563,7 @@ async function tetoDoAutomaticoComAPadraoBloqueada(db, item, caixa) {
     await stockService.validarLocalizacaoParaMovimento(db, mat.localizacao_padrao_id, mat, 'origem');
     return null; // a padrao aceita: o resto sem lote sai
   } catch (e) { /* a padrao recusa: segue */ }
-  const glob = await dbGet(db, "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
+  const glob = await negativoGlobal(db);
   if (glob && glob.valor === '1') return null;
   const fica = new Map([[Number(item.id), 0]]);
   const comGuardaSemLote = (await guardaSemLotePorEndereco(db, mid, new Map(), fica, item.requisicao_id)).size > 0;
@@ -3628,13 +3633,42 @@ async function casasDaBusca(db, materialId, ...valores) {
   return Math.min(6, casas);
 }
 
+/**
+ * Etapa 395 (D (371) 3, B1952) — o custo das previas numa leitura (o GET da Fila e o do detalhe). Medido num banco de 209 requisicoes (84 do
+ * recorte: padrao bloqueada, saldo sem lote, outras prateleiras, origem bloqueada): 123 previas por GET da Fila, ~1,8 s dos ~3,5 s; a mesma
+ * previa (requisicao + itens) repetida ate 2 vezes (o teto do item sozinho e a conferencia na ordem pedem a mesma; a ultima rodada da ordem
+ * repete a primeira), e a configuracao geral do saldo negativo lida ~5 vezes por previa. Dentro de `comMemoDasPrevias` (so as leituras; a
+ * entrega de verdade nunca roda nele) a previa repetida devolve a resposta da primeira e a configuracao e lida uma vez: a mesma resposta que a
+ * leitura daria no mesmo instante (o GET so le, e ja nao era uma foto unica — nenhuma trava). Sem teto de previas por abertura: estourado, o
+ * numero teria de ficar acima ou abaixo do que a entrega aceita. Descartado: o teto por abertura (a regua "nem acima nem abaixo") e guardar
+ * as previas entre leituras (o estoque muda entre elas).
+ */
+const leituraComMemo = new AsyncLocalStorage();
+function comMemoDasPrevias(fn) {
+  return leituraComMemo.run({ previas: new Map(), negativoGlobal: undefined }, fn);
+}
+async function negativoGlobal(db) {
+  const memo = leituraComMemo.getStore();
+  if (memo && memo.negativoGlobal !== undefined) return memo.negativoGlobal;
+  const glob = await dbGet(db, "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
+  if (memo) memo.negativoGlobal = glob || null;
+  return glob;
+}
+function previaNaLeitura(db, requisicaoId, itensAtendidos) {
+  const memo = leituraComMemo.getStore();
+  if (!memo) return module.exports.previaDaEntrega(db, requisicaoId, itensAtendidos);
+  const k = `${Number(requisicaoId)}|${JSON.stringify(itensAtendidos)}`;
+  if (!memo.previas.has(k)) memo.previas.set(k, module.exports.previaDaEntrega(db, requisicaoId, itensAtendidos));
+  return memo.previas.get(k);
+}
+
 async function tetoPelaPreviaDaJanela(db, item, caixa) {
   const req = await dbGet(db, 'SELECT status FROM requisicoes_almoxarifado WHERE id = ?', [item.requisicao_id]);
   if (!req || !PODE_ENTREGAR.includes(req.status) || !(caixa > Q.QTD_FOLGA)) return null;
   let previas = 0;
   const passa = async (q) => {
     previas++;
-    return (await module.exports.previaDaEntrega(db, item.requisicao_id,
+    return (await previaNaLeitura(db, item.requisicao_id,
       [{ item_id: Number(item.id), quantidade_atendida: q, origem_automatica: true }])) === null;
   };
   try {
@@ -3773,7 +3807,7 @@ async function irmaosNaPadraoBloqueada(db, itens, entregavel) {
       continue; // a padrao aceita: o resto sem lote sai
     } catch (e) { /* a padrao recusa: segue */ }
     // eslint-disable-next-line no-await-in-loop
-    const glob = await dbGet(db, "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
+    const glob = await negativoGlobal(db);
     if (glob && glob.valor === '1') continue;
     out.set(mid, doMat);
   }
@@ -3884,7 +3918,7 @@ async function ajustarNaOrdemPelaPrevia(db, requisicaoId, doMat) {
       ...(origemQueAJanelaNaoOferece(i, q.get(i.id)) ? { origem_automatica: true } : {}) }));
     if (!payload.length) return true;
     previas++;
-    return (await module.exports.previaDaEntrega(db, requisicaoId, payload)) === null;
+    return (await previaNaLeitura(db, requisicaoId, payload)) === null;
   };
   if (await passa()) return;
   for (const i of itensM) q.set(i.id, 0);
@@ -5126,7 +5160,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     } catch (e) { padraoRecusa = e; }
     if (!padraoRecusa) continue;
     // eslint-disable-next-line no-await-in-loop
-    const glob = await dbGet(db, "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
+    const glob = await negativoGlobal(db);
     if (glob && glob.valor === '1') continue;
     // Etapa 370 (D (368) 2, B1815; RN-370.01..06): com guarda sem lote que conta, o resto sem lote de cada automatico passa pela conta da
     // 207 (`fatiasSemLoteParaOAutomatico`) com o que os pedacos com origem sem lote (e a '2p' simulada, e os restos anteriores) tiram de cada
@@ -5253,8 +5287,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
       } catch (e) { padraoRecusa = e; }
       if (!padraoRecusa) continue;
       // eslint-disable-next-line no-await-in-loop
-      const glob = Number(mat.permite_saldo_negativo) === 1 ? null : await dbGet(db,
-        "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
+      const glob = Number(mat.permite_saldo_negativo) === 1 ? null : await negativoGlobal(db);
       if (Number(mat.permite_saldo_negativo) !== 1 && !(glob && glob.valor === '1')) continue;
       // eslint-disable-next-line no-await-in-loop
       const fila = await lotesParaOAutomatico(db, mid, saiuSimuladoDoLote, parteQueFicaPorItem(), { todos: true, requisicaoId });
@@ -6208,6 +6241,7 @@ module.exports = {
   anotarTetoDaEntregaPeloLote, // Etapa 206 (Fase 5, R1)
   anotarEntregavelNaOrdem, // Etapa 285 (C566)
   previaDaEntrega, // Etapa 287 (C569, B1680)
+  comMemoDasPrevias, // Etapa 395 (D (371) 3, B1952): o detalhe le dentro dele
   dividirTetoDoLote, origemDaSeparacaoNaoServe, // Etapa 251 (RN-251.05, RN-251.10/11)
   maxSeparar,
   maxEntregar,

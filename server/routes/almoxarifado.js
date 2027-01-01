@@ -4173,20 +4173,23 @@ module.exports = function (app, db, authenticateToken, PERSISTENT_DATA_DIR, chec
             separacoes = await requisitionService.listarSeparacoes(db, req.params.id);
             substituicoes = await requisitionService.listarSubstituicoes(db, req.params.id);
             devolucoesCaixa = await requisitionService.listarDevolucoesCaixa(db, req.params.id);
-            // Etapa 206 (Fase 5, R1): o teto do entregavel pela regua da conferencia da entrega (so le; so com lote impedido)
-            await requisitionService.anotarTetoDaEntregaPeloLote(db, itens);
-            // Etapa 270 (RN-270.04): as outras prateleiras da caixa (aditivo)
-            await requisitionService.anotarPartesDaSeparacao(db, itens);
-            // Etapa 285 (C566, B1673): o entregavel na ordem do pedido (o numero da Fila) — a tela pre-preenche a entrega com ele (aditivo)
-            normalizados = (itens || []).map(requisitionService.normalizarItem);
-            // Fase 2 (achado 1): falhou, o detalhe sai sem o campo (a tela faz a conta de antes) — nunca 500 por um numero de pre-preenchimento.
-            try {
-              // Etapa 287 (C569, B1681): e conferido pela previa da propria entrega (so com a requisicao em status de entrega)
-              await requisitionService.anotarEntregavelNaOrdem(db, normalizados, { requisicaoId: Number(req.params.id), status: req_row.status });
-            } catch (eNaOrdem) {
-              console.error('[almoxarifado] entregavel na ordem do pedido:', eNaOrdem.message);
-              normalizados.forEach((i) => { delete i.saldo_entregavel_na_ordem; });
-            }
+            // Etapa 395 (D (371) 3, B1952): os numeros do detalhe dentro do memo das previas (a mesma previa repetida responde uma vez)
+            await requisitionService.comMemoDasPrevias(async () => {
+              // Etapa 206 (Fase 5, R1): o teto do entregavel pela regua da conferencia da entrega (so le; so com lote impedido)
+              await requisitionService.anotarTetoDaEntregaPeloLote(db, itens);
+              // Etapa 270 (RN-270.04): as outras prateleiras da caixa (aditivo)
+              await requisitionService.anotarPartesDaSeparacao(db, itens);
+              // Etapa 285 (C566, B1673): o entregavel na ordem do pedido (o numero da Fila) — a tela pre-preenche a entrega com ele (aditivo)
+              normalizados = (itens || []).map(requisitionService.normalizarItem);
+              // Fase 2 (achado 1): falhou, o detalhe sai sem o campo (a tela faz a conta de antes) — nunca 500 por um numero de pre-preenchimento.
+              try {
+                // Etapa 287 (C569, B1681): e conferido pela previa da propria entrega (so com a requisicao em status de entrega)
+                await requisitionService.anotarEntregavelNaOrdem(db, normalizados, { requisicaoId: Number(req.params.id), status: req_row.status });
+              } catch (eNaOrdem) {
+                console.error('[almoxarifado] entregavel na ordem do pedido:', eNaOrdem.message);
+                normalizados.forEach((i) => { delete i.saldo_entregavel_na_ordem; });
+              }
+            });
           } catch (e) {
             return res.status(500).json({ error: e.message });
           }

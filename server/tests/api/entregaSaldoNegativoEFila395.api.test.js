@@ -4,6 +4,7 @@
  *      ('2p'): a fila seguida da 368 deixava o material de fora e a recusa da padrao bloqueada vinha depois da primeira baixa.
  *  (b) D (368) 3 — o mesmo material com guarda SEM lote que conta: fora de toda conferencia (recusa depois de baixar).
  *  (c) D (368) 1 e D (370) 2 — o "so o lote" (lote escolhido sem endereco) na fila seguida: o material saia da conta.
+ *  (d) D (371) 3 — o custo das previas: a mesma previa repetida numa leitura (Fila, detalhe) responde uma vez.
  *
  * Cobre: RN-395.01 em diante.
  * Plano: docs/superpowers/plans/2027-01-01-almoxarifado-etapa395-saldo-negativo-fila-seguida-e-previas.md
@@ -308,6 +309,49 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
       await ok(entregar(R, payload)); // eslint-disable-line no-await-in-loop
       assert.deepStrictEqual((await livro(R))[0], [PX.codigo, 'L1', 1]); // eslint-disable-line no-await-in-loop
     }
+  });
+
+  // ── (d) D (371) 3: o custo das previas numa leitura ─────────────────────────────────────────────────────────────────────────────────────
+  // O cenario do RN-391.05 (sem saldo negativo): A 2 e C 3 sem lote (1 de A guardado por outra requisicao), L2 1 em C, dois itens de 1 sem
+  // origem, P bloqueada. A conferencia na ordem (287) pergunta [1, 1] (recusa), [1] (passa) e de novo [1, 1] — a mesma previa. Dentro da
+  // leitura (GET da Fila e do detalhe) ela responde uma vez; os numeros sao os mesmos (1 e 0).
+  const contarPrevias = async (R, fn) => {
+    const orig = requisitionService.previaDaEntrega; const vistas = new Map();
+    requisitionService.previaDaEntrega = async (d, rid, itens) => {
+      if (Number(rid) === Number(R)) { const k = JSON.stringify(itens); vistas.set(k, (vistas.get(k) || 0) + 1); }
+      return orig(d, rid, itens);
+    };
+    try { await fn(); } finally { requisitionService.previaDaEntrega = orig; }
+    return vistas;
+  };
+  await test('[RN-395.12] (D (371) 3) a mesma previa numa leitura responde uma vez: Fila e detalhe sem pergunta repetida, os numeros iguais', async () => {
+    const m = await montar([[PA, 2], [PC, 3]], [[PC, 1, 'L2']], true, false);
+    const g = await reqDireta([[m, 1]]);
+    await separar(g.R, [{ item_id: g.ids[0], quantidade_separada: 1, localizacao_origem_id: PA.id }]);
+    const { R, ids } = await reqDireta([[m, 1], [m, 1]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1 }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
+    await comBloqueio([PP], async () => {
+      const soFila = await contarPrevias(R, async () => { await ok(como('ALMOX').get(`${API}/fila-separacao`)); });
+      assert.deepStrictEqual([...soFila].filter(([, v]) => v > 1), [], `pergunta repetida na Fila: ${JSON.stringify([...soFila])}`);
+      const soDetalhe = await contarPrevias(R, async () => { await ok(como('ALMOX').get(`${API}/requisicoes/${R}`)); });
+      assert.deepStrictEqual([...soDetalhe].filter(([, v]) => v > 1), [], `pergunta repetida no detalhe: ${JSON.stringify([...soDetalhe])}`);
+      let n;
+      const naFila = await contarPrevias(R, async () => { n = await numeros(R); });
+      assert.deepStrictEqual(n.fila, [1, 0], JSON.stringify(n));
+      assert.deepStrictEqual(n.naOrdem, [1, 0], JSON.stringify(n));
+      assert.ok(naFila.size >= 2, `premissa: a leitura pergunta a entrega (${JSON.stringify([...naFila])})`);
+      // o detalhe e a Fila sao duas leituras: cada pergunta aparece no maximo duas vezes (uma em cada), nunca mais
+      assert.deepStrictEqual([...naFila].filter(([, v]) => v > 2), [], `pergunta repetida: ${JSON.stringify([...naFila])}`);
+      // fora da leitura (a entrega, a previa avulsa) nao ha memo: a mesma pergunta duas vezes vai duas vezes a entrega
+      const fora = await contarPrevias(R, async () => {
+        await requisitionService.previaDaEntrega(db, R, [{ item_id: ids[0], quantidade_atendida: 1 }]);
+        await requisitionService.previaDaEntrega(db, R, [{ item_id: ids[0], quantidade_atendida: 1 }]);
+      });
+      assert.deepStrictEqual([...fora.values()], [2]);
+      await recusa(R, [m], [{ item_id: ids[0], quantidade_atendida: 1 }, { item_id: ids[1], quantidade_atendida: 1 }], BLOQ(m));
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 1 }]));
+    });
   });
 
   terminou = true;
