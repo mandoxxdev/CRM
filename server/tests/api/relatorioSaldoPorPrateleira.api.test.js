@@ -169,6 +169,14 @@ function binaryParser(res, callback) {
     await conferir('com os legados', MOTOR); // todos fecham com o fisico, e os do motor sem diferenca
   });
 
+  await test('[RN-393.02b] material com lote, ajuste do saldo total sem prateleira: a prateleira fica com o lote e a baixa sai em "Sem prateleira" negativa (declarado, C (393))', async () => {
+    const S = await material('E393-LAJ', { lote: true });
+    await mov({ material_id: S, tipo: 'ENTRADA', quantidade: 6, lote: 'L395', localizacao_destino_id: A });
+    await mov({ material_id: S, tipo: 'AJUSTE', quantidade: 3 });
+    assert.deepStrictEqual(await doMaterial('E393-LAJ'), [['E393-A-2', 'L395', 6, 3], [SEM_PRATELEIRA, null, -3, 3]]);
+    assert.match(RELATORIOS[CHAVE].nota, /"Sem prateleira" NEGATIVA/);
+  });
+
   await test('[RN-393.04] material inativo fica fora; material de cliente entra com o nome do cliente; linha zerada some', async () => {
     const cli = (await dbRun(db, "INSERT INTO clientes (razao_social) VALUES ('Cliente E393 LTDA')")).lastID;
     const MC = await material('E393-CLI', { cliente: cli });

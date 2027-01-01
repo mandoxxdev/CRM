@@ -741,9 +741,11 @@ const RELATORIOS = {
     exportavel: true,
     nota: 'Quanto há de cada material em cada prateleira (e lote) — os mesmos números do "Sai de" da separação e da entrega. '
       + '"Sem prateleira" = saldo que o sistema sabe que está no estoque mas sem prateleira gravada (entrada sem destino de material '
-      + 'sem endereço padrão). "Diferença do físico" = o que o físico total do material tem a mais (ou a menos, negativa) do que a soma '
-      + 'das prateleiras: saldo antigo, de antes de o sistema registrar a prateleira. As linhas de cada material somam o físico total. '
-      + 'Prateleira negativa aparece (material que permite saldo negativo). Materiais inativos ficam fora.',
+      + 'sem endereço padrão). "Sem prateleira" NEGATIVA = uma saída ou ajuste que não disse de onde tirou e não achou de onde baixar '
+      + '(em material com controle de lote, o ajuste do saldo total não baixa de lote nenhum): alguma prateleira desse material tem menos '
+      + 'do que a linha dela mostra. "Diferença do físico" = o que o físico total do material tem a mais (ou a menos, negativa) do que a '
+      + 'soma das prateleiras: saldo antigo, de antes de o sistema registrar a prateleira. As linhas de cada material somam o físico '
+      + 'total. Prateleira negativa aparece (material que permite saldo negativo). Materiais inativos ficam fora.',
     limite: null,
     params: [],
     colunas: [
