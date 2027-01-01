@@ -201,6 +201,72 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     });
     assert.deepStrictEqual(await livro(R), [[PB.codigo, null, 1]]);
   });
+
+  // ── (b) D (390) 2: dois itens do mesmo material, cada um aceito sozinho, que juntos a entrega recusava ───────────────────────────────
+  // A 2 e C 3 sem lote (1 de A guardado por outra requisicao); L2 1 em C. Dois itens de 1 sem origem, P bloqueada. Sozinho, cada um sai pelo
+  // L2. Juntos, o segundo acha os lotes vazios e o resto sem lote vai ao motor sem endereco (o claim tira de C sem levar a guarda) -> a padrao
+  // recusa. A Fila mostrava 1 e 1.
+  const guardarSemLote = async (m, L, q) => {
+    const g = await reqDireta([[m, q]]);
+    await separar(g.R, [{ item_id: g.ids[0], quantidade_separada: q, localizacao_origem_id: L.id }]);
+  };
+  const montarDois = async (l2 = 1) => {
+    const m = await montar([[PA, 2], [PC, 3]], [[PC, l2, 'L2']]);
+    await guardarSemLote(m, PA, 1);
+    const { R, ids } = await reqDireta([[m, 1], [m, 1]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1 }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
+    return { m, R, ids, linha: (a, b) => [[ids[0], a], [ids[1], b]].filter((x) => x[1] > 0).map(([id, q]) => ({ item_id: id, quantidade_atendida: q })) };
+  };
+  await test('[RN-391.05] (D (390) 2) dois itens aceitos sozinhos que a padrao bloqueada recusa juntos: a Fila e o detalhe na ordem 1 e 0 (antes 1 e 1)', async () => {
+    const { m, R, linha } = await montarDois();
+    await comBloqueio([PP], async () => {
+      const n = await numeros(R);
+      assert.deepStrictEqual([n.detalhe, n.naOrdem, n.fila], [[1, 1], [1, 0], [1, 0]], JSON.stringify(n));
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, linha(0, 1)), null, 'premissa: o item 2 sozinho passa');
+      await recusa(R, [m], linha(1, 1), BLOQ(m));
+      await ok(entregar(R, linha(1, 0)));
+    });
+    assert.deepStrictEqual(await livro(R), [[null, 'L2', 1]]);
+  });
+
+  await test('[RN-391.06] (controle) o mesmo com a padrao livre: a Fila fica 1 e 1 e a entrega aceita os dois', async () => {
+    const { R, linha } = await montarDois();
+    const n = await numeros(R);
+    assert.deepStrictEqual([n.naOrdem, n.fila], [[undefined, undefined], [1, 1]], `a padrao livre: o campo nao vem (como antes) ${JSON.stringify(n)}`);
+    await ok(entregar(R, linha(1, 1)));
+    assert.strictEqual((await livro(R)).length, 2);
+  });
+
+  await test('[RN-391.07] (controle) os lotes cobrem os dois (L2 2): com a padrao bloqueada a Fila fica 1 e 1 e a entrega aceita os dois', async () => {
+    const { R, linha } = await montarDois(2);
+    await comBloqueio([PP], async () => {
+      const n = await numeros(R);
+      assert.deepStrictEqual([n.naOrdem, n.fila], [[1, 1], [1, 1]], JSON.stringify(n));
+      await ok(entregar(R, linha(1, 1)));
+    });
+    assert.deepStrictEqual(await livro(R), [[null, 'L2', 1], [null, 'L2', 1]]);
+  });
+
+  // L1 2 em X; P 3 sem lote (1 guardado por outra requisicao). Item 1 de 1 separado de P (a padrao), item 2 de 2 sem origem. P bloqueada: o
+  // item 1 vai no automatico (a janela) e tira 1 do L1; o item 2 acha 1. A Fila mostrava 1 e 2 (cada um sozinho passa) e juntos a entrega
+  // recusava.
+  await test('[RN-391.08] (D (390) 2) a origem na padrao bloqueada e o irmao no automatico: a Fila 1 e 1 (antes 1 e 2), e 1 + 2 recusa antes', async () => {
+    const m = await montar([[PP, 3]], [[PX, 2, 'L1']]);
+    await guardarSemLote(m, PP, 1);
+    const { R, ids } = await reqDireta([[m, 1], [m, 2]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1, localizacao_origem_id: PP.id }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 2 }]);
+    const linha = (a, b) => [{ item_id: ids[0], quantidade_atendida: a, origem_automatica: true }, { item_id: ids[1], quantidade_atendida: b }];
+    await comBloqueio([PP], async () => {
+      const n = await numeros(R);
+      assert.deepStrictEqual(n.fila, [1, 1], JSON.stringify(n));
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, [linha(0, 2)[1]]), null, 'premissa: o item 2 sozinho passa com 2');
+      await recusa(R, [m], linha(1, 2), BLOQ(m));
+      await ok(entregar(R, linha(1, 1)));
+    });
+    assert.deepStrictEqual(await livro(R), [[null, 'L1', 1], [null, 'L1', 1]]);
+  });
   terminou = true;
   await close();
   console.log(`\n${passed} passou, ${failed} falhou\n`);

@@ -1763,6 +1763,10 @@ async function listarFilaSeparacao(db, user, opcoes = {}) {
     // Etapa 283 (Fase 5, T6): e as baixas automaticas em sequencia, como a porta as simula (o lote so na prateleira bloqueada).
     // eslint-disable-next-line no-await-in-loop
     await dividirAteABloqueadaNaFila(db, doReq, divididoLote);
+    // Etapa 391 (D (390) 2, B1938; RN-391.05..08): os irmaos que a padrao bloqueada pode recusar juntos, conferidos pela previa da entrega.
+    // Antes cada um mostrava o numero dele sozinho (aceito) e os dois juntos a entrega recusava (sonda da 390: 2 de 59 requisicoes).
+    // eslint-disable-next-line no-await-in-loop
+    if (PODE_ENTREGAR.includes(r.status)) await conferirIrmaosNaFilaPelaPrevia(db, r.id, doReq, divididoLote);
     for (const l of linhas) l.entregavel = divididoLote.get(l.item_id);
 
     const etapas = [];
@@ -3671,6 +3675,73 @@ async function dividirAteABloqueadaNaFila(db, itens, entregavel, simulados) {
 }
 
 /**
+ * Etapa 391 (D (390) 2, B1938; RN-391.05..08) — os materiais de UMA requisicao em que dois ou mais irmaos, cada um aceito sozinho, podem ser
+ * recusados juntos: material com lote, sem serie, dois ou mais itens com numero positivo, nenhum item de outras prateleiras ('2p') nem com
+ * origem num lote, e a padrao que o motor recusa com saldo sem lote e sem saldo negativo (as condicoes da B1934: o que os lotes nao cobrem vai
+ * ao motor sem endereco ou pelas fatias da 207). O teto de cada item e o dele sozinho (e, quando a caixa passa, null — fora da divisao do
+ * material, B1936): a soma dos irmaos nao e conferida por conta nenhuma. `itens` sao as linhas da requisicao (cruas na Fila, normalizadas no
+ * detalhe); `entregavel` Map(id -> numero). -> Map(material -> itens). So le.
+ */
+async function irmaosNaPadraoBloqueada(db, itens, entregavel) {
+  const porMaterial = new Map();
+  for (const i of itens || []) {
+    if (Number(i.controle_lote) !== 1 || Number(i.controle_serie) === 1) continue;
+    const k = Number(i.material_id);
+    if (!porMaterial.has(k)) porMaterial.set(k, []);
+    porMaterial.get(k).push(i);
+  }
+  const out = new Map();
+  for (const [mid, doMat] of porMaterial) {
+    if (doMat.filter((i) => num(entregavel.get(i.id)) > Q.QTD_FOLGA).length < 2) continue;
+    if (doMat.some((i) => i.lote_separacao_id && Q.qtd(Math.min(parteDaOrigem(i), Math.max(0, getSeparado(i) - getEntregue(i)))) > Q.QTD_FOLGA)) {
+      continue;
+    }
+    // eslint-disable-next-line no-await-in-loop
+    const partes = await lerPartesDaSeparacao(db, doMat.map((i) => i.id));
+    if (doMat.some((i) => partesEfetivas(i, partes.get(Number(i.id)) || []).length)) continue;
+    // eslint-disable-next-line no-await-in-loop
+    const mat = await dbGet(db, 'SELECT * FROM materiais_almoxarifado WHERE id = ?', [mid]);
+    if (!mat || !mat.localizacao_padrao_id || Number(mat.permite_saldo_negativo) === 1) continue;
+    // eslint-disable-next-line no-await-in-loop
+    const semLote = await dbGet(db, `SELECT COALESCE(SUM(quantidade), 0) q FROM estoque_saldo_almoxarifado
+      WHERE material_id = ? AND lote_id IS NULL AND quantidade > ${Q.QTD_FOLGA}`, [mid]);
+    if (!(num(semLote.q) > Q.QTD_FOLGA)) continue;
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      await stockService.validarLocalizacaoParaMovimento(db, mat.localizacao_padrao_id, mat, 'origem');
+      continue; // a padrao aceita: o resto sem lote sai
+    } catch (e) { /* a padrao recusa: segue */ }
+    // eslint-disable-next-line no-await-in-loop
+    const glob = await dbGet(db, "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
+    if (glob && glob.valor === '1') continue;
+    out.set(mid, doMat);
+  }
+  return out;
+}
+
+/**
+ * Etapa 391 (D (390) 2, B1938) — na Fila, os numeros dos irmaos de `irmaosNaPadraoBloqueada` conferidos juntos pela previa da propria entrega
+ * (a regua da 287, `ajustarNaOrdemPelaPrevia`: todos juntos passam -> nada muda; senao, na ordem do pedido, cada item leva o maior que passa
+ * com os anteriores fixados). A origem bloqueada ou inativa vai como a janela a manda (`origem_automatica`). So diminui. So le.
+ */
+async function conferirIrmaosNaFilaPelaPrevia(db, requisicaoId, itens, entregavel) {
+  const irmaos = await irmaosNaPadraoBloqueada(db, itens, entregavel);
+  for (const doMat of irmaos.values()) {
+    const origens = [...new Set(doMat.map((i) => Number(i.origem_separacao_id)).filter((x) => x))];
+    // eslint-disable-next-line no-await-in-loop
+    const fora = new Set(origens.length ? (await dbAll(db, `SELECT id FROM localizacoes_almoxarifado
+      WHERE id IN (${origens.map(() => '?').join(',')}) AND (COALESCE(bloqueada, 0) = 1 OR COALESCE(ativo, 1) = 0)`, origens))
+      .map((x) => Number(x.id)) : []);
+    const objs = doMat.map((i) => ({ ...i, origem_separacao_bloqueada: fora.has(Number(i.origem_separacao_id)),
+      saldo_entregavel_na_ordem: Q.qtd(Math.max(0, num(entregavel.get(i.id)))) }));
+    // eslint-disable-next-line no-await-in-loop
+    await ajustarNaOrdemPelaPrevia(db, requisicaoId, objs);
+    for (const o of objs) entregavel.set(o.id, Q.qtd(Math.min(num(entregavel.get(o.id)), num(o.saldo_entregavel_na_ordem))));
+  }
+  return entregavel;
+}
+
+/**
  * Etapa 285 (C566, B1673; RN-285.01..04) — o entregavel NA ORDEM DO PEDIDO no detalhe: o mesmo numero da Fila (`dividirTetoDoLote` e
  * `dividirAteABloqueadaNaFila`, sem mudar a conta) sobre os itens JA normalizados (`normalizarItem`), gravado em `saldo_entregavel_na_ordem`
  * so nos itens dos materiais que a simulacao do lote so na prateleira bloqueada alcancou. A tela pre-preenche a janela e o um clique com o
@@ -3692,6 +3763,9 @@ async function anotarEntregavelNaOrdem(db, itens, opcoes = {}) {
     proprio: i.saldo_entregavel_lote_proprio === undefined ? null : i.saldo_entregavel_lote_proprio })));
   const simulados = new Set();
   await dividirAteABloqueadaNaFila(db, linhas, dividido, simulados);
+  // Etapa 391 (D (390) 2, B1938): os irmaos que a padrao bloqueada pode recusar juntos tambem recebem o campo (o numero da Fila), conferido
+  // abaixo pela previa como os simulados (287). Antes o campo nao vinha e a tela pre-preenchia o numero de cada um sozinho.
+  for (const mid of (await irmaosNaPadraoBloqueada(db, linhas, dividido)).keys()) simulados.add(mid);
   for (const i of lista) {
     if (simulados.has(Number(i.material_id))) i.saldo_entregavel_na_ordem = Q.qtd(Math.max(0, num(dividido.get(i.id))));
   }
