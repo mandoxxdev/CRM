@@ -5029,7 +5029,10 @@ async function consultarEstoque(db, filters = {}) {
   return dbAll(db, sql, params);
 }
 
-async function consultarSaldosPorLocalizacao(db, materialId) {
+// Etapa 393 (RN-393.01, B1943): `{ todos: true }` le as linhas de TODOS os materiais numa consulta so — o relatorio Saldo por prateleira
+// (reportService.relatorioSaldoPorPrateleira) le esta mesma funcao que responde GET /estoque/:id/saldos (o "Sai de" da separacao e da
+// entrega), para que o relatorio e a tela nao possam divergir. Sem a opcao, nada muda.
+async function consultarSaldosPorLocalizacao(db, materialId, { todos = false } = {}) {
   // almoxarifado_codigo/nome vêm do almoxarifado da PRÓPRIA localização do saldo
   // (s.localizacao_id), não da localização padrão do material — cada linha de saldo
   // pode estar num almoxarifado diferente. Saldo sem localização => null nos dois.
@@ -5060,7 +5063,7 @@ async function consultarSaldosPorLocalizacao(db, materialId) {
     LEFT JOIN localizacoes_almoxarifado l ON s.localizacao_id = l.id
     LEFT JOIN almoxarifados a ON l.almoxarifado_id = a.id
     LEFT JOIN lotes_almoxarifado lt ON s.lote_id = lt.id
-    WHERE s.material_id = ?`, [materialId]);
+    ${todos ? '' : 'WHERE s.material_id = ?'}`, todos ? [] : [materialId]);
   for (const r of rows) {
     r.lote_esta_impedido = r.lote_esta_impedido === 1;
     r.lote_vencido_sem_liberacao = r.lote_vencido_sem_liberacao === 1;

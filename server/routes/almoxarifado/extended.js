@@ -2840,6 +2840,8 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
     'remessas-atrasadas': (db) => thirdPartyService.relatorioRemessasAtrasadas(db),
     // Etapa 392 (item 3): as requisicoes atrasadas pela funcao do alerta REQUISICAO_ATRASADA. Nao le a querystring.
     'requisicoes-atrasadas': (db) => alertRegistry.listarRequisicoesAtrasadas(db),
+    // Etapa 393 (item 5): as linhas de consultarSaldosPorLocalizacao (a regua do "Sai de") conferidas com o fisico. Nao le a querystring.
+    'saldo-por-prateleira': (db) => reportService.relatorioSaldoPorPrateleira(db),
   };
 
   // Exposto SO para o teste de paridade (relatoriosRegistro.api.test.js) inspecionar o PAR

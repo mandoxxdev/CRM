@@ -731,6 +731,32 @@ const RELATORIOS = {
     ],
     fn: null,
   },
+  // Etapa 393 (item 5; RN-393.01 a RN-393.05): as linhas sao as de stockService.consultarSaldosPorLocalizacao (a funcao de GET
+  // /estoque/:id/saldos, lida pelo "Sai de" da separacao e da entrega), conferidas com o fisico. Gate null e categoria Estoque, como o
+  // Saldo por lote (a mesma familia: "onde esta", sem valor). `prateleira` e montada em JS (COLUNAS_MONTADAS_EM_JS do relatoriosRegistro).
+  'saldo-por-prateleira': {
+    titulo: 'Saldo por prateleira',
+    categoria: 'Estoque',
+    acao: null,
+    exportavel: true,
+    nota: 'Quanto há de cada material em cada prateleira (e lote) — os mesmos números do "Sai de" da separação e da entrega. '
+      + '"Sem prateleira" = saldo que o sistema sabe que está no estoque mas sem prateleira gravada (entrada sem destino de material '
+      + 'sem endereço padrão). "Diferença do físico" = o que o físico total do material tem a mais (ou a menos, negativa) do que a soma '
+      + 'das prateleiras: saldo antigo, de antes de o sistema registrar a prateleira. As linhas de cada material somam o físico total. '
+      + 'Prateleira negativa aparece (material que permite saldo negativo). Materiais inativos ficam fora.',
+    limite: null,
+    params: [],
+    colunas: [
+      { chave: 'material_codigo', rotulo: 'Código' },
+      { chave: 'material_nome', rotulo: 'Material' },
+      { chave: 'cliente', rotulo: 'Cliente' },
+      { chave: 'prateleira', rotulo: 'Prateleira' },
+      { chave: 'lote', rotulo: 'Lote' },
+      { chave: 'quantidade', rotulo: 'Quantidade' },
+      { chave: 'fisico_material', rotulo: 'Físico total do material' },
+    ],
+    fn: null,
+  },
   'series-em-estoque': {
     titulo: 'Séries em estoque',
     categoria: 'Estoque',

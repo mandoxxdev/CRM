@@ -119,6 +119,56 @@ async function relatorioSaldoPorLote(db) {
   return saida;
 }
 
+/**
+ * Etapa 393 (item 5; RN-393.01 a RN-393.04, B1943 a B1945) — saldo por prateleira, conferido com o físico do material.
+ *
+ * As linhas são as de `stockService.consultarSaldosPorLocalizacao` (`{ todos: true }`) — a MESMA função de `GET /estoque/:id/saldos`, que
+ * o "Sai de" da separação e da entrega lê: o relatório e a tela não podem divergir. Uma linha por (material, prateleira, lote) com
+ * |saldo| > 0 (a negativa aparece: material que permite saldo negativo); a linha sem endereço sai como "Sem prateleira".
+ * A conferência: `quantidade_atual − Σ linhas` (a conta de `residualSemLote`, a do Saldo por lote); diferente de 0 sai numa linha
+ * "Diferença do físico" — o material legado (físico sem linha nenhuma) e a linha que ficou para trás de um físico mexido fora do motor.
+ * Medido na etapa: o motor mantém `Σ linhas = quantidade_atual` em todo gesto (`syncMaterialTotals`), então a diferença só aparece no
+ * legado. Material ativo, com o de cliente (coluna Cliente, como no Saldo por lote); sem valorização. Almoxarifado é área física: não
+ * segrega nem filtra por almoxarifado.
+ */
+const SEM_PRATELEIRA = 'Sem prateleira';
+const DIFERENCA_DO_FISICO = 'Diferença do físico';
+async function relatorioSaldoPorPrateleira(db) {
+  const stockService = require('./stockService'); // tardio: stockService carrega muita coisa e nao precisa deste modulo
+  const materiais = await dbAll(db, `SELECT m.id as material_id, m.codigo as material_codigo, m.nome as material_nome,
+      ${CLIENTE_SQL} as cliente, m.quantidade_atual as fisico_material
+    FROM materiais_almoxarifado m
+    LEFT JOIN clientes cl ON cl.id = m.proprietario_cliente_id
+    WHERE m.ativo = 1
+    ORDER BY m.nome, m.codigo, m.id`);
+  const porMaterial = new Map();
+  for (const s of await stockService.consultarSaldosPorLocalizacao(db, null, { todos: true })) {
+    const k = Number(s.material_id);
+    if (!porMaterial.has(k)) porMaterial.set(k, []);
+    porMaterial.get(k).push(s);
+  }
+  const ordemDaPrateleira = (a, b) => {
+    if ((a.localizacao_codigo == null) !== (b.localizacao_codigo == null)) return a.localizacao_codigo == null ? 1 : -1;
+    const c = String(a.localizacao_codigo || '').localeCompare(String(b.localizacao_codigo || ''), 'pt-BR', { numeric: true, sensitivity: 'base' });
+    if (c !== 0) return c;
+    if ((a.lote == null) !== (b.lote == null)) return a.lote == null ? -1 : 1;
+    return String(a.lote || '').localeCompare(String(b.lote || ''), 'pt-BR', { numeric: true, sensitivity: 'base' }) || (a.id - b.id);
+  };
+  const saida = [];
+  for (const m of materiais) {
+    const linhas = porMaterial.get(Number(m.material_id)) || [];
+    const soma = linhas.reduce((t, s) => t + (Number(s.quantidade) || 0), 0);
+    const base = { material_codigo: m.material_codigo, material_nome: m.material_nome, cliente: m.cliente, fisico_material: m.fisico_material };
+    for (const s of linhas.filter((x) => Math.abs(Number(x.quantidade) || 0) > EPS_SALDO).sort(ordemDaPrateleira)) {
+      saida.push({ ...base, prateleira: s.localizacao_codigo || SEM_PRATELEIRA, lote: s.lote || null,
+        quantidade: Math.round(Number(s.quantidade) * 1e6) / 1e6 });
+    }
+    const diferenca = residualSemLote(m.fisico_material, soma);
+    if (diferenca !== 0) saida.push({ ...base, prateleira: DIFERENCA_DO_FISICO, lote: null, quantidade: diferenca });
+  }
+  return saida;
+}
+
 /** RN-02: uma linha por série PRESENTE — a lista de presentes é a do serviço de séries. */
 async function relatorioSeriesEmEstoque(db) {
   const { STATUS_PRESENTES } = require('./seriesService');
@@ -1159,4 +1209,5 @@ module.exports = {
   relatorioPerdasPorMotivo, relatorioMovimentacoesPorMotivo,
   // Etapa 49
   relatorioSaldoPorLote, relatorioSeriesEmEstoque, relatorioSaldosComprometidos,
+  relatorioSaldoPorPrateleira, // Etapa 393 (item 5)
 };
