@@ -52,7 +52,7 @@ Rota em `server/routes/operacionalPessoas.js`; regra em `server/services/operaci
 - [x] Testes: `reabrirHoraExtra.api.test.js` 7/0 (novo), `fabricaPeloServidorReal.api.test.js` 7/0 (um novo, pelo `index.js` de verdade),
   `fabricaHoraExtraPresencaAtividade.api.test.js` 25/0; tela `Etapa374Fabrica.test.js` 37/37 (dois novos, dois ajustados) — `239c0849`, `ca746adf`
 - [x] Controle positivo de cada RN (sabotagem → vermelho no cenário dela → restaurado com `md5sum`) — registrado no plano da 388
-- [ ] Clique na tela — **não feito** (não foi pedido nesta etapa e o servidor de desenvolvimento não foi subido, por pedido); é a próxima tarefa do plano
+- [x] Clique na tela — `0822dd62` (30/12/2026): os 9 passos do roteiro passaram no navegador (tabela no plano da 388). *Este item dizia "não feito"; **estava errado** desde `0822dd62`, que pôs o status em 🟢 mas não marcou esta linha — corrigido na Etapa 393.*
 
 ## Fora do escopo
 

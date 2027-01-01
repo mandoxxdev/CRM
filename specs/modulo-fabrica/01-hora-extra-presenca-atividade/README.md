@@ -87,6 +87,6 @@ Rotas em `server/routes/operacionalPessoas.js`; regras em `server/services/opera
 - [x] E-mail e exclusão do colaborador só por quem administra; `PUT` mantém o ausente; falha genérica — `4e5a5095` (Etapa 384)
 - [x] Situação da atividade da lista; a concluída não reabre — `5c15b45f` (Etapa 385, B1922)
 - [x] Valor por hora 0 na edição — `27914c88` (Etapa 385)
-- [ ] O servidor ignorar o valor por hora mandado por quem não administra — não feito (a tela não manda); próxima tarefa do plano da 384/385
-- [ ] Reabrir hora extra decidida — aguarda a resposta à **B1839**
-- [ ] Refazer as horas dos registros antigos de presença — aguarda a resposta à **B1841**
+- [x] O servidor ignorar o valor por hora mandado por quem não administra — `252417d7` (Segurança 1, 29/12/2026: o `POST` apaga o campo de quem não administra; o registro vale, sem valor). *Este item dizia "não feito (a tela não manda); próxima tarefa do plano da 384/385"; **estava errado** desde `252417d7` — corrigido na Etapa 393.*
+- [x] Reabrir hora extra decidida — Etapa 388 (`239c0849` servidor, `ca746adf` tela; **B1839** respondida com a opção (b)), feature `03-reabrir-hora-extra`. *Este item dizia "aguarda a resposta à B1839"; **estava errado** desde a 388 — corrigido na Etapa 393.*
+- [x] Refazer as horas dos registros antigos de presença — **não se faz, por decisão**: a **B1841** foi respondida em 30/12/2026 pelo André, opção (a), os antigos ficam como estão (podem já ter ido para a folha). *Este item dizia "aguarda a resposta à B1841"; **estava errado** desde 30/12 — corrigido na Etapa 393.*
