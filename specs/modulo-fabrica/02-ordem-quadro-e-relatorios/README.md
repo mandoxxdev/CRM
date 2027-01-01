@@ -5,7 +5,7 @@
 > passaram. Nenhuma decisão pendente.
 >
 > **+ Etapa 392 (01/01/2027, `3dc783e9`): tirar a máquina da ordem de produção (RN-392.01; B1939).** Escolher *— Selecionar —* em **Máquina** e
-> salvar tira a máquina; máquina que não existe ou desativada é recusada. **Sem clique na tela** (F (392)) — o status continua 🟢 no resto.
+> salvar tira a máquina; máquina que não existe ou desativada é recusada. **Clicado na tela na Etapa 396** (criar com *CAL-01*, *— Selecionar —* tira, *USI-01* volta, editar só a descrição mantém) — o status continua 🟢 no resto.
 
 ## Regras
 

@@ -16,7 +16,12 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
-> *(01/01/2027, por último:)* **Etapa 395 — O saldo negativo, a fila seguida, o custo das prévias e o que sai junto (Almoxarifado)** — com a
+> *(01/01/2027, por último:)* **Etapa 396 — Clique na tela da semana** — os roteiros das Etapas 392 e 393 clicados (a 393 sem o passo 5) e um
+> cenário da separação de cada uma das Etapas 389, 394 e 395: **tudo passou, nenhum defeito de código**. Três roteiros estavam errados e foram
+> corrigidos no guia: o saldo sem lote num material com lote não se monta pela tela (389, 390, 391), a janela da 389 não oferece o item 2 com a padrão
+> bloqueada, e o cadastro não tem *Permite saldo negativo* (395). Sem clique: 390, 391, o irmão da 394 e o *sai junto* da 395. Tabela em `docs/superpowers/plans/2027-01-02-crm-etapa396-clique-na-tela-da-semana.md`.
+>
+> *(01/01/2027, antes:)* **Etapa 395 — O saldo negativo, a fila seguida, o custo das prévias e o que sai junto (Almoxarifado)** — com a
 > localização padrão bloqueada, a entrega passa a recusar **antes de tirar qualquer peça** em três casos que ainda tiravam primeiro: o material que
 > aceita saldo negativo com item de duas prateleiras (**B1949**) ou com peça sem lote separada (**B1950**), e a entrega que escolhe *só o lote*
 > (**B1951**); a Fila e o detalhe deixam de perguntar duas vezes a mesma coisa à entrega (**B1952**); e dois itens do mesmo material, um deles de
@@ -24712,7 +24717,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   sem teto por abertura, porque estourado o número sairia errado; o memo (**B1952**) só tira as repetidas. Ficar mais barato pede a prévia ler o
   estoque uma vez só (uma foto) — não feito. (4) Dois itens do mesmo material com a primeira prateleira de algum num lote, juntos, ainda podem ser
   recusados na Fila (2 em 110 na sonda da 391); e o caso do lote só em prateleira bloqueada (Etapa 283) com item de duas prateleiras continua fora
-  da conta da Fila (nenhum caso medido). (5) Série continua fora das conferências (**D (368)** 3). (6) Nenhum clique foi dado (**F (395)**).
+  da conta da Fila (nenhum caso medido). (5) Série continua fora das conferências (**D (368)** 3). (6) Clicados os passos 1 a 3 na Etapa 396 (**F (395)**).
 - **(394) A fração e a janela do irmão, o que ficou de fora.** (1) **D (287)** 1 não reproduzida (a Fila da segunda rodada só difere da janela
   pelo *além da caixa*, **B477**): sem código. (2) **D (369)** 1 e 3 não reproduzidas (a janela não chega ao Confirmar com a conta menor; a sonda
   da 391 sem número fora do aceito além dos da **D (391)**): sem código. (3) O número conferido pela entrega quando ela aceita tudo **abaixo** de um
@@ -24720,18 +24725,17 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   o número fica no passo das casas do material (0). (4) Da **D (366)**: a série com a outra prateleira de outro item da **mesma** requisição (2), o
   *só o lote* e a frase da conferência dentro do laço (3) continuam lendo só a primeira prateleira dos outros itens; e o registro da série noutra
   prateleira quando a da série não tem livre (5) é o de sempre desde a Etapa 265. (5) A sonda aleatória do *Sai de* (197 entregas, 83 recusas)
-  não é sensível a esta regra (zerar a conta dos irmãos não muda nada nela): a medida são os cenários montados. (6) Nenhum clique foi dado
-  (**F (394)**).
+  não é sensível a esta regra (zerar a conta dos irmãos não muda nada nela): a medida são os cenários montados. (6) Clicados os passos 1 a 3 na Etapa 396 (**F (394)**).
 - **(393) O relatório Saldo por prateleira, o que ficou de fora.** (1) Sem filtro (material, prateleira) e sem gráfico. (2) A prateleira sai pelo
   código, sem a árvore (área, rua) nem o almoxarifado — almoxarifado é área física, e o saldo é um só por material. (3) A *Sem prateleira* negativa
   (C574) não é distribuída pelas prateleiras: o relatório não adivinha de qual saiu. (4) A retenção (reservado, bloqueado, em inspeção) não sai por
-  prateleira: ela é do material, não da prateleira (o *Saldos comprometidos* a mostra). (5) Nenhum clique foi dado (**F (393)**).
+  prateleira: ela é do material, não da prateleira (o *Saldos comprometidos* a mostra). (5) Clicado na Etapa 396, menos o passo 5 (**F (393)**).
 - **(392) A máquina da OP, os relatórios de atraso e o empréstimo vencido, o que ficou de fora.** (1) A OP **em produção** que troca ou perde a
   máquina não devolve a antiga a *Disponível*: ela continua *Em produção* até alguém mudá-la em **Máquinas** (na troca já era assim; só iniciar,
   concluir e cancelar a OP mexem no status). (2) **Cliente** e **projeto** da OP mandados vazios continuam mantendo o valor — nenhuma tela os manda
   hoje. (3) **Remessas a terceiros atrasadas** e **Requisições atrasadas** não têm filtro (terceiro, período, departamento) nem gráfico; o status da
   requisição sai pelo código (*PENDENTE*, *APROVADO*), como no cartão. (4) O cartão *Empréstimo de ferramenta vencido* não tem janela de dias
-  configurável (entra no dia seguinte à devolução prevista, como o lembrete). (5) Nenhum clique foi dado (**F (392)**).
+  configurável (entra no dia seguinte à devolução prevista, como o lembrete). (5) Clicado inteiro na Etapa 396 (**F (392)**).
 - **(391) Os últimos números da separação, o que ficou de fora.** (1) O item separado de uma prateleira **sem lote livre** e de outras prateleiras,
   num material com lote, com a padrão bloqueada e **nenhum lote só em prateleira bloqueada** limitando (ou sem lote nenhum): o número continua o de
   antes e pode prometer o que a entrega recusa (a revisão viu 3 em 690 itens — 2 deste caso e 1 com a primeira prateleira num lote e outra
@@ -24754,8 +24758,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   prateleiras, num material com lote, continua o de antes (a entrega confere antes de baixar). *(**Resolvido na Etapa 391** — **B1937**, `ea70b3b7`:
   17 → 2 em 690 itens — **D (391)** 1.)* (3) Com peça **sem lote** separada para alguma
   requisição em andamento (ou pelo irmão), o número do item sem prateleira com a padrão bloqueada continua o de antes e pode prometer o que a entrega
-  recusa (a revisão viu 10 em 449 itens; na Fila, o item 2 do exemplo da **D (371)** 1 com essa peça ainda mostra 1). *(**Resolvido na Etapa 390** — **B1936**, `163e4c3c`: 10 → 0; dois itens juntos, 2 em 59 — **D (390)** 2.)* (4) Nenhum clique foi dado
-  (**F (389)**).
+  recusa (a revisão viu 10 em 449 itens; na Fila, o item 2 do exemplo da **D (371)** 1 com essa peça ainda mostra 1). *(**Resolvido na Etapa 390** — **B1936**, `163e4c3c`: 10 → 0; dois itens juntos, 2 em 59 — **D (390)** 2.)* (4) Clicado na Etapa 396 (**F (389)**).
 - **(371) O número com saldo sem lote e a Fila com dois itens, o que ficou de fora.** (1) O número **próprio** do item no automático (sem
   prateleira de separação) com saldo sem lote e a padrão bloqueada ainda pode prometer o que a entrega recusa: na Fila, um item de *X-01*
   bloqueada e outro no automático mostram 0 e 1 e a entrega não aceita nada (o detalhe, que pré-preenche a janela, já mostra 0 e 0) — igual
@@ -26909,38 +26912,45 @@ roteiro da Etapa 373 no guia.
 verdade foi aberto em pasta vazia e recebeu criar, pagar duas vezes ao mesmo tempo, painel e exclusão. 13 sabotagens, todas vermelhas no cenário
 certo. Vale 5 minutos: o roteiro da Etapa 372 no guia, com atenção ao formulário e à janela **Pagar** no celular.
 
-**(392) Nenhum clique foi dado.** As regras foram provadas pela rota: a OP pela rota da Produção com o portão de módulo e o perfil reais (4
+**(392) Clicado em 01/01/2027 (Etapa 396): os sete passos passaram** — a máquina da OP, as duas listas de atraso na tela e na planilha, o
+cartão do empréstimo com e sem quem cuida das ferramentas (perfil Compras). Tabela em `docs/superpowers/plans/2027-01-02-crm-etapa396-clique-na-tela-da-semana.md`. *Antes:* nenhum clique. As regras foram provadas pela rota: a OP pela rota da Produção com o portão de módulo e o perfil reais (4
 cenários), os dois relatórios contra a outra porta da mesma régua (a lista de remessas vencidas e o cartão da central) e a planilha, o cartão do
 empréstimo com os perfis que o veem e os que não, e a varredura de e-mail (5); o cartão na tela por teste de tela. Nove sabotagens, todas vermelhas
 no cenário certo. Vale 5 minutos: o roteiro da Etapa 392 no guia (a máquina da OP, os dois relatórios e o cartão em **Alertas**).
 
-**(395) Nenhum clique foi dado.** As regras foram provadas pela rota: o saldo negativo com item de duas prateleiras e com peça sem lote separada,
+**(395) Clicado em parte em 01/01/2027 (Etapa 396):** os passos 1 a 3 passaram (recusa antes de baixar, nada sai; desbloqueada, sai); o passo 1
+estava errado (o cadastro não tem *Permite saldo negativo* — ligado no banco no material de teste) e foi corrigido no guia. **Falta:** os passos 4
+e 5 (o que sai junto) e a Fila. *Antes:* nenhum clique. As regras foram provadas pela rota: o saldo negativo com item de duas prateleiras e com peça sem lote separada,
 o só o lote e os dois itens do mesmo material (15 cenários; 8 vermelhos antes do conserto) e a pergunta repetida da Fila e do detalhe. Sondas
 da entrega antes e depois (864 entregas com saldo negativo: 82 recusas depois de baixar → 0; 855 com só o lote: 1 → 0; nenhuma aceita virou
 recusa) e a sonda dos números da 391 (juntos recusados 13 → 2). Quinze sabotagens, todas vermelhas no cenário certo. Vale 5 minutos: o roteiro
 da Etapa 395 no guia.
 
-**(394) Nenhum clique foi dado.** As regras foram provadas pela rota: a fração no detalhe, na Fila e na entrega (o 0,5 sai; 0,75 recusado) e o
+**(394) Clicado em parte em 01/01/2027 (Etapa 396):** os passos 1 a 3 passaram na janela (0,5 para entregar; 0,75 recusado, nada sai; 0,5
+sai). **Falta:** a Fila e os passos 4 e 5 (o irmão). *Antes:* nenhum clique. As regras foram provadas pela rota: a fração no detalhe, na Fila e na entrega (o 0,5 sai; 0,75 recusado) e o
 irmão que sai de outro lugar (7 cenários, 4 vermelhos antes do conserto; o .05b, verde antes, pegou a primeira versão do conserto); a janela por teste de tela (3, vermelhos antes). Sabotagens todas
 vermelhas no cenário certo. Vale 5 minutos: o roteiro da Etapa 394 no guia.
 
-**(393) Nenhum clique foi dado.** A medida e as regras foram provadas pela rota: o motor inteiro (entrada, saída, transferência, ajuste, estorno,
+**(393) Clicado em 01/01/2027 (Etapa 396):** os passos 1 a 4 e 6 a 8 passaram (transferência pela tela, material antigo com *Diferença do
+físico*, planilha, usuário sem perfil). **Falta:** o passo 5 (o *Sai de* da separação com os mesmos números). *Antes:* nenhum clique. A medida e as regras foram provadas pela rota: o motor inteiro (entrada, saída, transferência, ajuste, estorno,
 separação e entrega), gesto a gesto, contra o físico e contra a leitura do *Sai de* (`GET /estoque/:id/saldos`), o legado, o material de cliente, o
 perfil sem perfil e a planilha (7 cenários). Seis sabotagens, todas vermelhas no cenário certo. Vale 5 minutos: o roteiro da Etapa 393 no guia.
 
-**(391) Nenhum clique foi dado.** As duas regras foram reproduzidas pela rota antes do conserto (5 de 8 cenários de
+**(391) Nenhum clique foi dado** (ficou fora da Etapa 396; o passo 1 do roteiro não se monta pela tela — ver a 389). As duas regras foram reproduzidas pela rota antes do conserto (5 de 8 cenários de
 `entregaUltimosNumeros391.api.test.js` vermelhos — 4 no número, 1 no campo da ordem do detalhe) e provadas por 9 sabotagens: 7 vermelhas no
 cenário certo e 2 que não derrubam nada por desenho (a chave da primeira prateleira, que só pesa com outra prateleira no mesmo par, e a porta barata
 antes da pergunta à entrega, que só poupa perguntas); duas sondas pela
 rota antes × depois (690 números de itens de várias prateleiras e 449 da sonda da 389). Vizinhos da entrega e da Fila: 63 arquivos verdes. Vale
 5 minutos: o roteiro da Etapa 391 no guia (os números na Fila de Separação com a padrão bloqueada).
 
-**(390) Nenhum clique foi dado.** As duas regras foram reproduzidas pela rota antes do conserto (6 de 9 cenários de
+**(390) Nenhum clique foi dado** (ficou fora da Etapa 396; o passo 1 do roteiro não se monta pela tela — ver a 389). As duas regras foram reproduzidas pela rota antes do conserto (6 de 9 cenários de
 `entregaCasosQueSobraram390.api.test.js` vermelhos — 3 na asserção "nada baixado", 3 no número) e provadas por 9 sabotagens, cada uma vermelha no
 cenário certo (uma delas, o número quando a caixa passa inteira, não derrubava nada até o **RN-390.09**, escrito para ela); duas sondas pela rota antes × depois (864 entregas e 449 números). Vizinhos da entrega e da Fila: 62 arquivos verdes. Vale 5 minutos:
 o roteiro da Etapa 390 no guia (a recusa sem nada sair e o número na Fila de Separação).
 
-**(389) Nenhum clique foi dado.** As duas regras foram reproduzidas pela rota antes do conserto (4 de 9 cenários de
+**(389) Clicado em 01/01/2027 (Etapa 396):** a recusa antes de baixar e o número passaram. O roteiro estava errado em dois pontos, corrigidos no
+guia: o passo 1 não se faz pela tela (o Compras recusa ligar o lote com saldo sem lote — montado no banco) e, no passo 3, a janela não oferece o
+item 2 (0 para entregar com a padrão bloqueada): a recusa de 1 e 1 foi conferida pela página (400, nenhuma saída). *Antes:* nenhum clique. As duas regras foram reproduzidas pela rota antes do conserto (4 de 9 cenários de
 `entregaNumerosDaEntrega389.api.test.js` vermelhos — 2 na asserção "nada baixado", 2 no número) e provadas por 5 sabotagens, cada uma vermelha no
 cenário certo (uma sexta, sem o filtro do saldo sem lote, não derruba nada: ele só poupa leituras); duas sondas pela rota antes × depois (864 entregas e 449 números). Vizinhos da entrega e da Fila: 61 arquivos verdes. Vale 5 minutos:
 o roteiro da Etapa 389 no guia (a recusa sem nada sair e o número na Fila de Separação).
@@ -53186,7 +53196,7 @@ requisição (2 em *B-01*) e 1 em *X-01*, o item de 1 continua mostrando **1** e
   baixa (**D (389)** 1; 5 casos em 864 na revisão, iguais antes e depois).
 - O número do item com a primeira prateleira sem lote e outras prateleiras, num material com lote (**D (389)** 2).
 - O número do item sem prateleira **com** peça sem lote separada para alguma requisição em andamento (**D (389)** 3).
-- Nenhum clique foi dado — **F (389)**.
+- Clicado na Etapa 396 (a recusa e o número; roteiro corrigido) — **F (389)**.
 
 ### O que a revisão encontrou
 
@@ -53354,7 +53364,7 @@ outro.
 - Os dois relatórios não têm filtro (terceiro, período, departamento), e o status da requisição sai pelo código (*PENDENTE*, *APROVADO*), como no
   cartão — **D (392)** 3.
 - O cartão do empréstimo não tem janela de dias (o lembrete também não) — **D (392)** 4.
-- Nenhum clique foi dado — **F (392)**.
+- Clicado inteiro na Etapa 396 — **F (392)**.
 
 ### O que a revisão encontrou
 
@@ -53407,7 +53417,7 @@ Cliente, Prateleira, Lote, Quantidade, Físico total do material*, com as mesmas
 
 - Filtro, gráfico, a árvore da localização e o almoxarifado da prateleira; a *Sem prateleira* negativa distribuída; a retenção por prateleira —
   **D (393)**.
-- Nenhum clique foi dado — **F (393)**.
+- Clicado na Etapa 396, menos o passo 5 — **F (393)**.
 
 ### O que a revisão encontrou
 
@@ -53467,7 +53477,7 @@ conta menor, e a sonda da 391 (690 itens) não achou número fora do aceito alé
 
 - O número quando a entrega aceita tudo abaixo de um número mas não ele próprio; a série, o *só o lote* e a frase do laço com a outra prateleira
   do irmão; o registro da série noutra prateleira — **D (394)**.
-- Nenhum clique foi dado — **F (394)**.
+- Clicados os passos 1 a 3 na Etapa 396 — **F (394)**.
 
 ### O que a revisão encontrou
 
@@ -53532,7 +53542,7 @@ os dois saem. Com *P* livre: a Fila 2 e 2, sem o número *na ordem*.
 - O só o lote no saldo negativo com a padrão bloqueada recusa mesmo quando sairia pelas prateleiras do lote; o só o lote com outro item do mesmo
   lote ou com peça numa prateleira bloqueada; a Fila mais rápida do que isto (cada pergunta à entrega custa ~14 ms); dois itens com a primeira
   prateleira num lote; série — **D (395)**.
-- Nenhum clique foi dado — **F (395)**.
+- Clicados os passos 1 a 3 na Etapa 396 (roteiro corrigido) — **F (395)**.
 
 ### O que a revisão encontrou
 

@@ -5,32 +5,38 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2027-01-01 (Etapa 395 · Etapa 394 · Etapa 393 · Etapa 392 · Etapa 391 · Etapa 390 · Etapa 389 · Etapa 388 · Etapa 387 · Etapa 386 · Etapa 383 · Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2027-01-01 (Etapa 396 (clique) · Etapa 395 · Etapa 394 · Etapa 393 · Etapa 392 · Etapa 391 · Etapa 390 · Etapa 389 · Etapa 388 · Etapa 387 · Etapa 386 · Etapa 383 · Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
 >
-> **01/01/2027 (por último): Etapa 395 — O saldo negativo, a fila seguida, o custo das prévias e o que sai junto.** Com a localização padrão
+> **01/01/2027 (por último): Etapa 396 — Clique na tela da semana.** Alguém clicou no que as Etapas 389 a 395 trouxeram: a máquina da OP, os
+> relatórios **Remessas a terceiros atrasadas**, **Requisições atrasadas** e **Saldo por prateleira** (tela e planilha), o cartão **Empréstimo de
+> ferramenta vencido** (com e sem quem cuida das ferramentas) e um cenário da separação de cada uma das Etapas 389, 394 e 395. **Tudo passou;**
+> três roteiros estavam errados no preparo ou no gesto e foram corrigidos nas seções deles (389, 395; nota em 390 e 391). Ficaram sem clique: 390, 391,
+> o irmão da 394 e o *sai junto* da 395. Tabela em `docs/superpowers/plans/2027-01-02-crm-etapa396-clique-na-tela-da-semana.md`.
+>
+> **01/01/2027 (antes): Etapa 395 — O saldo negativo, a fila seguida, o custo das prévias e o que sai junto.** Com a localização padrão
 > bloqueada, a entrega de requisição passa a recusar **antes de tirar qualquer peça** em três casos que ainda tiravam primeiro: o material que aceita
 > saldo negativo com item de duas prateleiras (**B1949**) ou com peça sem lote separada (**B1950**), e a entrega que escolhe *só o lote* (**B1951**).
 > A Fila e o detalhe deixam de perguntar duas vezes a mesma coisa (**B1952**), e dois itens do mesmo material, um deles de duas prateleiras, mostram
-> números que saem juntos (**B1953**). Roteiro na seção da Etapa 395 (não clicado). **Próxima:** fim de
+> números que saem juntos (**B1953**). Roteiro na seção da Etapa 395 (passos 1 a 3 clicados na Etapa 396). **Próxima:** fim de
 > `docs/superpowers/plans/2027-01-01-almoxarifado-etapa395-saldo-negativo-fila-seguida-e-previas.md`.
 >
 > **01/01/2027 (antes): Etapa 394 — A fração e a janela do irmão.** Na entrega de requisição, o número de *para entregar* de material em
 > fração (kg, metro) aparece certo quando o sistema o confere pela própria entrega (uma caixa de 1 kg em que dá para entregar 0,5 mostra **0,5**,
 > não 0; **B1946**); e, com dois itens da mesma requisição, o que foi separado de duas prateleiras e sai de outro lugar na mesma entrega deixa de
 > segurar a outra prateleira para o outro item — na entrega e na janela do *Sai de* (**B1947**, **B1948**). Dois casos que se davam como errados
-> foram medidos e não se reproduzem. Roteiro na seção da Etapa 394 (não clicado). **Próxima:** fim de
+> foram medidos e não se reproduzem. Roteiro na seção da Etapa 394 (passos 1 a 3 clicados na Etapa 396). **Próxima:** fim de
 > `docs/superpowers/plans/2027-01-01-almoxarifado-etapa394-fracao-e-janela-do-irmao.md` (D (390) 1, D (370) 2 + D (368), D (371) 3 e D (288) 1).
 >
 > **01/01/2027 (antes): Etapa 393 — O relatório Saldo por prateleira e os documentos velhos.** No Almoxarifado, o relatório **Saldo por
 > prateleira**, com planilha: quanto há de cada material em cada prateleira e lote, com os mesmos números do *Sai de* da separação e da entrega,
 > conferido com o físico (as linhas *Sem prateleira* e *Diferença do físico*; **B1943** a **B1945**). Os mapas de Frota, Fábrica e Almoxarifado
-> deixam de dizer que falta o que já existe. Roteiro na seção da Etapa 393 (não clicado). **Próxima:** fim de
+> deixam de dizer que falta o que já existe. Roteiro na seção da Etapa 393 (clicado na Etapa 396, menos o passo 5). **Próxima:** fim de
 > `docs/superpowers/plans/2027-01-01-crm-etapa393-saldo-por-prateleira-e-docs.md` (D (287) 1 e D (369) da separação).
 >
 > **01/01/2027 (antes): Etapa 392 — A máquina da OP, dois relatórios de atraso e o empréstimo vencido na central.** Na Fábrica, escolher
 > *— Selecionar —* na máquina da ordem de produção tira a máquina (**B1939**). No Almoxarifado, os relatórios **Remessas a terceiros atrasadas**
 > (**B1940**) e **Requisições atrasadas** (**B1941**), com planilha, e o cartão **Empréstimo de ferramenta vencido** em **Alertas** (**B1942**).
-> Roteiro na seção da Etapa 392 (não clicado). **Próxima:** fim de `docs/superpowers/plans/2027-01-01-crm-etapa392-maquina-relatorios-e-alerta.md`
+> Roteiro na seção da Etapa 392 (clicado inteiro na Etapa 396). **Próxima:** fim de `docs/superpowers/plans/2027-01-01-crm-etapa392-maquina-relatorios-e-alerta.md`
 > (relatório *Saldo por prateleira*).
 >
 > **01/01/2027 (antes): Etapa 391 — Separação: os últimos números.** Num material com Controle por lote e a localização padrão bloqueada, o
@@ -47,7 +53,7 @@ Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifad
 > **01/01/2027 (antes): Etapa 389 — Separação: o item de duas prateleiras sem lote e o número do item sem prateleira.** Num material com
 > Controle por lote que ainda tem saldo sem lote e a localização padrão bloqueada, a entrega do item separado de duas prateleiras sem lote é
 > recusada antes de qualquer peça sair (**B1933**), e o item separado sem escolher prateleira mostra na Fila e no detalhe o que a entrega aceita
-> (**B1934**). Roteiro na seção da Etapa 389 (não clicado). **Próxima:** fim de
+> (**B1934**). Roteiro na seção da Etapa 389 (clicado na Etapa 396; o roteiro foi corrigido). **Próxima:** fim de
 > `docs/superpowers/plans/2027-01-01-almoxarifado-etapa389-duas-prateleiras-e-fila-padrao.md` (D (389) 1).
 >
 > **30/12/2026 (antes): Etapa 388 — Reabrir hora extra (Fábrica) e o km muito maior nas telas do escritório (Frota).** O administrador do
@@ -8150,7 +8156,11 @@ material que aceita saldo negativo e no *só o lote*; e a Fila mostra para dois 
 **O que a etapa não cobre:** o *só o lote* no material que aceita saldo negativo, com a padrão bloqueada, é recusado mesmo quando sairia pelas
 prateleiras do lote; o só o lote com outro item do mesmo lote, ou com peça do lote numa prateleira bloqueada; a Fila ainda leva alguns segundos num
 banco grande (cada pergunta à entrega custa); dois itens com a primeira prateleira de algum num lote; série — limitações **D (395)** do documento de
-novidades. Nenhum clique foi dado (**F (395)**).
+novidades. **Clicado em 01/01/2027 (Etapa 396):** os passos 1 a 3 passaram (*"⟨material⟩: Localização P-01 está bloqueada"*, nada sai;
+desbloqueada, sai 1 de *A-01 — L1* e 1 de *P-01*); os passos 4 e 5 não foram clicados. **Correção do passo 1 (estava errado):** o cadastro do
+material **não tem** *Permite saldo negativo* — na tela só existe a chave geral *Permitir Saída com Saldo Negativo* em **Configurações** (use-a
+num banco de teste); e as 2 sem lote num material com lote são saldo antigo (ver a correção da Etapa 389). A janela não traz aviso próprio (só a
+dica de sempre); a recusa vem no **Confirmar**.
 
 ## Etapa 394 — A fração e a janela do irmão (ENTREGUE — 2027-01-01)
 
@@ -8178,8 +8188,9 @@ duas prateleiras que sai de outro lugar deixa de travar o outro item da mesma re
 
 **O que a etapa não cobre:** o número quando a entrega aceita tudo abaixo de um número mas não ele próprio (fica no passo das casas do material); a
 série, o *só o lote* e a frase da conferência com a outra prateleira do outro item; o registro da série noutra prateleira — limitações **D (394)**
-do documento de novidades. A Fila da segunda rodada e a planejada sem lote no *Sai de* foram medidas e não se reproduzem (sem mudança). Nenhum
-clique foi dado (**F (394)**).
+do documento de novidades. A Fila da segunda rodada e a planejada sem lote no *Sai de* foram medidas e não se reproduzem (sem mudança). **Clicado em 01/01/2027 (Etapa 396):** os passos 1 a 3 passaram na janela (*"Será entregue: 0,5 KG"*; 0,75 recusado, nada sai; 0,5 sai de
+*B-01*). O *Sai de* pede para escolher, porque a prateleira da separação está bloqueada: escolha *Qualquer endereço (automático)*. A Fila não foi
+aberta; os passos 4 e 5 (o irmão) não foram clicados. O 0,5 sem lote num material com lote é saldo antigo (ver a correção da Etapa 389).
 
 ## Etapa 393 — O relatório Saldo por prateleira, conferido com o físico (ENTREGUE — 2027-01-01)
 
@@ -8208,7 +8219,8 @@ material — o que não tem prateleira ou não bate aparece numa linha própria,
 
 **O que a etapa não cobre:** filtro (material, prateleira); o almoxarifado de cada prateleira (só o código — almoxarifado é área, não filial); a
 *Sem prateleira* negativa do ajuste do total em material com lote (a prateleira tem menos do que a linha mostra, e o relatório não adivinha qual) —
-limitações **D (393)** e o furo **C (393)** do documento de novidades. Nenhum clique foi dado (**F (393)**). Também nesta etapa, sem tela: os mapas
+limitações **D (393)** e o furo **C (393)** do documento de novidades. **Clicado em 01/01/2027 (Etapa 396):** os passos 1 a 4 e 6 a 8 passaram (o 8 com um usuário só do módulo, sem perfil); o passo 5
+não foi clicado. Também nesta etapa, sem tela: os mapas
 de Frota, Fábrica e Almoxarifado corrigidos onde diziam faltar o que já existe.
 
 ## Etapa 392 — A máquina da ordem de produção, dois relatórios de atraso e o empréstimo vencido na central (ENTREGUE — 2027-01-01)
@@ -8243,8 +8255,8 @@ relatório com planilha; e a ferramenta emprestada e não devolvida no prazo apa
 7. Entre como um usuário de perfil **Gestor** (ou **Compras**) do Almoxarifado: **Alertas** abre **sem** o cartão do empréstimo.
 
 **O que a etapa não cobre:** o status da máquina quando a OP em produção a perde; cliente e projeto vazios na OP; filtro nos dois relatórios e o
-status da requisição por extenso; janela de dias no cartão do empréstimo — limitações **D (392)** do documento de novidades. Nenhum clique foi dado
-(**F (392)**).
+status da requisição por extenso; janela de dias no cartão do empréstimo — limitações **D (392)** do documento de novidades. **Clicado em 01/01/2027 (Etapa 396): os sete passos passaram** (a remessa aceitou prazo de ontem na tela; o passo 5 com as
+requisições já atrasadas do banco; o 7 com o perfil Compras).
 
 ## Etapa 391 — Os últimos números da separação: o item de duas prateleiras com a primeira sem lote e dois itens do mesmo material (ENTREGUE — 2027-01-01)
 
@@ -8272,7 +8284,8 @@ dois itens do mesmo material separados sem escolher, não prometem mais na Fila 
 
 **O que a etapa não cobre:** o item de uma prateleira sem lote livre e outras prateleiras sem lote só em prateleira bloqueada limitando; dois itens
 do mesmo material juntos recusados quando algum é de várias prateleiras ou da primeira num lote — limitações **D (391)** do documento de novidades.
-Nenhum clique foi dado (**F (391)**).
+Nenhum clique foi dado (**F (391)**; ficou fora da Etapa 396). **Atenção ao passo 1:** ligar o Controle por lote com saldo sem lote é recusado
+na tela (ver a correção da Etapa 389).
 
 ## Etapa 390 — Os dois casos que sobraram da 389: a entrega que tirava antes de recusar e o número com peça sem lote separada (ENTREGUE — 2027-01-01)
 
@@ -8303,7 +8316,8 @@ entrega recusa quando há peça sem lote separada para outra requisição.
 
 **O que a etapa não cobre:** o material que aceita saldo negativo com item de outras prateleiras e peça separada num lote; dois itens do mesmo
 material que, cada um sozinho, a entrega aceita e juntos recusa; o número do item com a primeira prateleira sem lote e outras prateleiras —
-limitações **D (390)** e **D (389)** 2 do documento de novidades. Nenhum clique foi dado (**F (390)**).
+limitações **D (390)** e **D (389)** 2 do documento de novidades. Nenhum clique foi dado (**F (390)**; ficou fora da Etapa 396).
+**Atenção ao passo 1:** ligar o Controle por lote com saldo sem lote é recusado na tela (ver a correção da Etapa 389).
 
 ## Etapa 389 — O item de duas prateleiras sem lote na conferência e o número do item sem prateleira com a padrão bloqueada (ENTREGUE — 2027-01-01)
 
@@ -8330,7 +8344,13 @@ tira mais nenhuma peça antes, e o item separado sem escolher prateleira não pr
 
 **O que a etapa não cobre:** o item com a primeira prateleira num lote, outra sem lote e peça de lote separada para outra requisição; o número do
 item com a primeira prateleira sem lote e outras prateleiras; o número do item sem prateleira quando há peça sem lote separada para outra requisição
-— limitação **D (389)** do documento de novidades. Nenhum clique foi dado (**F (389)**).
+— limitação **D (389)** do documento de novidades. **Clicado em 01/01/2027 (Etapa 396):** a recusa e o número passaram. **Correções (o roteiro estava errado):** (1) o passo 1 não se faz pela
+tela: com saldo sem lote, **Compras → Materiais** recusa ligar o Controle por lote (*"Ligar o controle por lote no material ⟨código⟩ exige a
+permissão "ajustar_estoque" (seu perfil: COMPRAS): há 5 sem lote atribuído. …"*) e o Almoxarifado não edita cadastro desde a Etapa 193 — é o
+saldo **antigo**, de antes do controle, que só existe no banco de quem já o tinha; (2) no passo 3 a janela **não oferece o item 2**: com a padrão
+bloqueada ele fica com 0 para entregar (a regra do passo 5), então a recusa de 1 e 1 sem nada sair só se vê por integração (conferida assim: 400
+com *"⟨material⟩: Localização P-01 está bloqueada"*, nenhuma saída). Desbloqueada a *P-01* (**Configurações → Localizações → Editar**), a janela
+oferece os dois itens e 1 e 1 sai.
 
 ## Etapa 388 — Reabrir hora extra e a pergunta do km muito maior no escritório (ENTREGUE — 2026-12-30)
 

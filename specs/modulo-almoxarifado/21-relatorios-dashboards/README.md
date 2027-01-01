@@ -420,6 +420,8 @@ Fase 5). Fecha o **D (225)**. Só leitura: nenhuma rota, banco, trava ou perfil 
   cartão da central — `db32162f`.
 - [x] **RN-392.07** — sem gate (`acao: null`), categoria *Movimentações*, exportável, sem parâmetros — `db32162f`.
 - [ ] **Fora (D (392) 3):** filtro (terceiro, período, departamento) e o status da requisição por extenso.
+- Clicado na tela na Etapa 396 (01/01/2027): as duas chaves na tela e na planilha — a remessa vencida há 1 dia aparece e some ao retornar; as
+  requisições atrasadas são as mesmas 6 do cartão dos Alertas. Tabela em `docs/superpowers/plans/2027-01-02-crm-etapa396-clique-na-tela-da-semana.md`.
 - A tela não mudou: `RelatoriosAlmoxarifado` monta as chaves novas pela lista. O registro tem **29** chaves (`relatoriosRegistro` 27 → 29).
 - Testes: `relatorioRemessasAtrasadas.api.test.js` (4), `relatorioRequisicoesAtrasadas.api.test.js` (5), `relatoriosRegistro.api.test.js` (20).
 
@@ -444,3 +446,5 @@ Fase 5). Fecha o **D (225)**. Só leitura: nenhuma rota, banco, trava ou perfil 
 - A tela não mudou: `RelatoriosAlmoxarifado` monta a chave nova pela lista. O registro tem **30** chaves (`relatoriosRegistro` 29 → 30; `prateleira`
   em `COLUNAS_MONTADAS_EM_JS`).
 - Testes: `relatorioSaldoPorPrateleira.api.test.js` (7), `relatoriosRegistro.api.test.js` (20).
+- Clicado na tela na Etapa 396 (01/01/2027): consulta, transferência pela tela, material antigo com *Diferença do físico*, planilha e usuário sem
+  perfil passaram; o *Sai de* da separação com os mesmos números (passo 5 do roteiro) não foi clicado. Tabela em `docs/superpowers/plans/2027-01-02-crm-etapa396-clique-na-tela-da-semana.md`.

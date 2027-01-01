@@ -248,4 +248,6 @@ Teste: `virgulaNoRestoDasMensagens.api.test.js`.
 - As contagens do registro nos testes: 17 → 18 (`alertaExecucaoPendente`, `alertaNaoConformidade`, `alertaPedidoAtrasado`, `alertaPedidoParcial`,
   `ncBecoIntegracao`, `alertaRetiradaParada`, `naoConformidadeIntegracao`); a central sem o usuário continua com 16 cartões.
 - Testes: `alertaEmprestimoVencido.api.test.js` (5), `relatorioRequisicoesAtrasadas.api.test.js` (5), `AlertasAlmoxarifado.test.js` (27, 1 novo).
-- Sem clique na tela (F (392)).
+- Clicado na tela na Etapa 396 (01/01/2027): o cartão *Empréstimo de ferramenta vencido* com o empréstimo de ontem (*"Vencido há 1 dia"* e as
+  cinco colunas), a linha some ao devolver e o cartão zera; o perfil Compras abre **Alertas** sem o cartão. Tabela em
+  `docs/superpowers/plans/2027-01-02-crm-etapa396-clique-na-tela-da-semana.md`.
