@@ -9,6 +9,8 @@ da 389 (conferido trocando `requisitionService.js` pela versao de `dad62797`):
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Conferencias presas ao calendario | 30min | 82cd5ee6 (~30min) | 30min | — | ajuste de teste | — | — | — |
+| 1 | Conferencias presas ao calendario | 30min | 82cd5ee6 (~30min) | 30min | — | ajuste de teste | ~0 h | 30min | 586be18c |
 
 Medir no fechamento: `--grupos "Virada=^Virada do ano"`
+
+Fechamento (01/01/2027): horas.js mediu ~0 h (o commit caiu na mesma sessao da 389); realizado pelo minimo de 30 min.
