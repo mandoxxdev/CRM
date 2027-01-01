@@ -111,11 +111,13 @@ tarefa 2 roda no GET do detalhe e da Fila, sem trava (quem entrega confere de no
 
 Feature 05 continua 🟡. Pela ordem do fechamento (itens 3 e 4 do plano da 389 e o que sobrou):
 
-1. **D (389) 2** — o teto do item com origem **sem lote** e outras prateleiras num material com lote: `tetoAteABloqueada` devolve null
+1. ✅ **Feito na Etapa 391** (`ea70b3b7`, B1937 — a simulacao da '2p' com o par sem lote; com a origem bloqueada, a previa da 371; plano
+   `2027-01-01-almoxarifado-etapa391-ultimos-numeros.md`). **D (389) 2** — o teto do item com origem **sem lote** e outras prateleiras num material com lote: `tetoAteABloqueada` devolve null
    (`if (parte > Q.QTD_FOLGA && !item.lote_separacao_id) return null;`). A porta ja simula o par (B1933); o teto pode seguir a mesma simulacao
    (`simularOutrasPrateleiras` com `tiradoPar` `loc|null`) e o que uma baixa alcanca depois. Contrato: `GET /fila-separacao` e `GET /requisicoes/:id`,
    sem campo novo. Medir antes com a sonda do numero (incluir origem sem lote + outra prateleira, hoje rara nela).
-2. **D (390) 2** — dois itens do mesmo material, cada um aceito sozinho, juntos recusados (2 em 59): o teto null quando a caixa passa deixa o item
+2. ✅ **Feito na Etapa 391** (`f899f551`, B1938 — a Fila e o detalhe conferem os irmaos pela previa, so no recorte da B1934 sem '2p'). **D (390) 2**
+   — dois itens do mesmo material, cada um aceito sozinho, juntos recusados (2 em 59): o teto null quando a caixa passa deixa o item
    fora da divisao do material. Caminho possivel: a divisao da Fila conferida pela previa so nesses materiais (custo) ou o teto do material com os
    degraus somados na ordem.
 3. **D (390) 1** — o ramo do saldo negativo (325/368) com '2p': a mesma condicao `partesPreferidas → nao exata`; escrever a sonda com
