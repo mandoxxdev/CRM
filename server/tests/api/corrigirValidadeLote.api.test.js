@@ -333,10 +333,12 @@ const CORPO = (extra = {}) => ({ data_validade: '2027-03-10', validade_vista: '2
 
   await test('[RN-191.10] hoje nao e vencido', async () => {
     comoAdmin();
-    const { lote } = await loteComSaldo(db, { validade: '2027-01-01' });
-    const res = await put(app, lote.id, CORPO({ data_validade: hoje(), validade_vista: '2027-01-01' }));
+    // Virada do ano (01/01/2027): a validade antiga era a data fixa 2027-01-01, que virou hoje ("Nada a corrigir"); agora e relativa.
+    const antiga = dia(30);
+    const { lote } = await loteComSaldo(db, { validade: antiga });
+    const res = await put(app, lote.id, CORPO({ data_validade: hoje(), validade_vista: antiga }));
     assert.strictEqual(res.status, 200, JSON.stringify(res.body));
-    assert.deepStrictEqual(res.body.avisos, [MSG_VALIDADE.AVISO_ETIQUETA(lote.codigo, '2027-01-01')]);
+    assert.deepStrictEqual(res.body.avisos, [MSG_VALIDADE.AVISO_ETIQUETA(lote.codigo, antiga)]);
   });
 
   await test('[RN-191.10] separacao so conta o pendente', async () => {

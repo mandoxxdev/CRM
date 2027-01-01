@@ -31,6 +31,9 @@ process.on('exit', (code) => {
 
 const INSTANTE = new Date('2026-12-15T02:30:00Z'); // 23h30 de 14/12 em Brasilia; o dia UTC ja e 15/12
 const original = diaLocal.hojeLocalISO;
+// Virada do ano (01/01/2027): o inicio do periodo chama o hojeLocalISO de dentro do modulo, nao o exportado; sem fixar este tambem, o
+// "mes" saia do relogio real (janeiro) e a conta de hoje (14/12) ficava fora.
+const originalPeriodo = diaLocal.inicioDoPeriodoLocalISO;
 
 const DDL = (tabela, pessoa, dataQuita) => `CREATE TABLE IF NOT EXISTS ${tabela} (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -65,6 +68,7 @@ const CONTAS = [
   console.log('\n=== Etapa 358: as contas vencidas no Financeiro (C411) ===\n');
   const { app, db, close } = await createTestApp({ user: { ...ADMIN } });
   diaLocal.hojeLocalISO = (agora) => original(agora || INSTANTE);
+  diaLocal.inicioDoPeriodoLocalISO = (periodo, agora) => originalPeriodo(periodo, agora || INSTANTE);
   try {
     await test('guarda: o hoje de Brasilia fixado e 2026-12-14 e o dia UTC do mesmo instante e 15', async () => {
       assert.strictEqual(diaLocal.hojeLocalISO(), '2026-12-14');
@@ -135,6 +139,7 @@ const CONTAS = [
     }
   } finally {
     diaLocal.hojeLocalISO = original;
+    diaLocal.inicioDoPeriodoLocalISO = originalPeriodo;
     await close();
   }
   terminou = true;
