@@ -5,7 +5,7 @@
  *  (b) D (371) 1 — o numero PROPRIO do item no automatico (sem origem), com saldo sem lote e a padrao bloqueada, prometia o que a entrega
  *      recusa (a Fila mostrava 0 e 1; a entrega nao aceita nada).
  *
- * Cobre: RN-389.01 a RN-389.05.
+ * Cobre: RN-389.01 a RN-389.09.
  * Plano: docs/superpowers/plans/2027-01-01-almoxarifado-etapa389-duas-prateleiras-e-fila-padrao.md
  * Executar: cd server && node tests/api/entregaNumerosDaEntrega389.api.test.js
  */
@@ -62,7 +62,7 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     assert.ok(r.status === 201 || r.status === 200, `localizacao ${codigo}: ${r.status} ${JSON.stringify(r.body)}`);
     return dbGet(db, 'SELECT id, codigo FROM localizacoes_almoxarifado WHERE codigo = ?', [codigo]);
   };
-  const PA = await loc('Z389A-01'); const PB = await loc('Z389B-01'); const PX = await loc('Z389X-01'); const PP = await loc('Z389P-01');
+  const PA = await loc('Z389A-01'); const PB = await loc('Z389B-01'); const PC = await loc('Z389C-01'); const PX = await loc('Z389X-01'); const PP = await loc('Z389P-01');
 
   // material (sem serie, sem saldo negativo), padrao PP; `semLote` entra antes de ligar o controle de lote (se `comControle`)
   const montar = async (semLote, comLote = [], comControle = true) => {
@@ -211,6 +211,80 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
       await ok(entregar(R, payload));
     });
     assert.deepStrictEqual(await livro(R), [[PA.codigo, null, 2], [PX.codigo, null, 1]]);
+  });
+
+  // ── (b) D (371) 1: o numero PROPRIO do item no automatico (sem origem) com saldo sem lote e a padrao bloqueada ─────────────────────
+  // O automatico tira primeiro dos lotes; o que eles nao cobrem vai sem lote e, sem guarda sem lote que conte, ao motor sem endereco — que
+  // confere a padrao. Com ela bloqueada, o numero do item e o que os lotes dao numa baixa (antes: null, o numero de antes).
+  // O caso do RN-371.08: 1 sem lote na padrao P; L1 X 3; item 1 de 2 separado de X — L1, item 2 de 1 sem origem; X e P bloqueadas.
+  await test('[RN-389.06] (D (371) 1) o item sem origem com saldo sem lote e a padrao bloqueada: Fila 0 e 0 (antes 0 e 1) e o detalhe 0', async () => {
+    const m = await montar([[PP, 1]], [[PX, 3, 'L1']]);
+    const L1 = await loteId(m, 'L1');
+    const { R, ids } = await reqDireta([[m, 2], [m, 1]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 2, localizacao_origem_id: PX.id, lote_id: L1 }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
+    await comBloqueio([PX, PP], async () => {
+      const n = await numeros(R);
+      // o detalhe na ordem ja dizia 0 e 0; com os dois a 0 a simulacao nao roda e o campo nao vem (a tela usa o menor: 0)
+      assert.ok(n.naOrdem.every((x) => x == null || x === 0), `na ordem: ${JSON.stringify(n)}`);
+      assert.deepStrictEqual(n.fila, [0, 0], `a Fila: ${JSON.stringify(n)}`);
+      assert.deepStrictEqual(n.detalhe, [0, 0], `o detalhe: ${JSON.stringify(n)}`);
+      await recusa(R, [m], [{ item_id: ids[1], quantidade_atendida: 1 }], BLOQ(m));
+    });
+    const n = await numeros(R); // controle: a padrao e X livres
+    assert.deepStrictEqual(n.fila, [2, 1], `controle: ${JSON.stringify(n)}`);
+  });
+
+  // L1 1 em A (livre) e 2 sem lote em B; item de 2 sem origem. A padrao bloqueada: o automatico leva o L1 (1) e o resto (1) vai ao motor sem
+  // endereco -> recusa. O numero e 1 (antes 2); entregar 2 recusa antes de baixar, 1 sai pelo L1. Com a padrao livre: 2, e o 2 sai.
+  await test('[RN-389.07] o item sozinho no automatico: L1 1 + 2 sem lote, padrao bloqueada -> detalhe e Fila 1 (antes 2); 2 recusa, 1 sai', async () => {
+    const m = await montar([[PB, 2]], [[PA, 1, 'L1']]);
+    const { R, ids } = await reqDireta([[m, 2]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 2 }]);
+    assert.deepStrictEqual((await numeros(R)).fila, [2], 'controle: a padrao livre, 2');
+    await comBloqueio([PP], async () => {
+      const n = await numeros(R);
+      assert.deepStrictEqual([n.detalhe, n.fila], [[1], [1]], JSON.stringify(n));
+      await recusa(R, [m], [{ item_id: ids[0], quantidade_atendida: 2 }], BLOQ(m));
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 1 }]));
+    });
+    assert.deepStrictEqual(await livro(R), [[null, 'L1', 1]]);
+    await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 1 }])); // controle: a padrao livre, o resto sem lote sai
+  });
+
+  // controle: com guarda sem lote que conta (B 2, os 2 guardados por outra requisicao) o resto pode sair pelas fatias da 207 (por
+  // prateleira, C 1) — o numero fica o de antes (1) e a entrega passa com a padrao bloqueada.
+  await test('[RN-389.08] (controle) com guarda sem lote de outra requisicao o numero fica o de antes: 1, e o 1 sai por C com a padrao bloqueada', async () => {
+    const m = await montar([[PB, 2], [PX, 1]]);
+    const r2 = await reqDireta([[m, 2]]);
+    await separar(r2.R, [{ item_id: r2.ids[0], quantidade_separada: 2, localizacao_origem_id: PB.id }]);
+    const { R, ids } = await reqDireta([[m, 1]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1 }]);
+    await comBloqueio([PP], async () => {
+      const n = await numeros(R);
+      assert.deepStrictEqual([n.detalhe, n.fila], [[1], [1]], JSON.stringify(n));
+      await ok(entregar(R, [{ item_id: ids[0], quantidade_atendida: 1 }]));
+    });
+    assert.deepStrictEqual(await livro(R), [[PX.codigo, null, 1]]);
+  });
+
+  // controle da 371 (RN-371.08) que a B1934 nao alcanca: com peca sem lote separada para outra requisicao (C 1) o numero proprio do item 2 fica o
+  // de antes (1) — e o item 1 da prateleira bloqueada que caiu a 0 continua contando como irmao: o detalhe na ordem, conferido pela previa, 0 e 0.
+  // (Com a B1934 o RN-371.08 deixou de provar essa linha: o item 2 ja mostra 0 sozinho.)
+  await test('[RN-389.09] (controle) o irmao a 0 da prateleira bloqueada continua contando, com guarda sem lote: o detalhe na ordem 0 e 0', async () => {
+    const m = await montar([[PP, 1], [PC, 1]], [[PX, 3, 'L1']]);
+    const L1 = await loteId(m, 'L1');
+    const r2 = await reqDireta([[m, 1]]);
+    await separar(r2.R, [{ item_id: r2.ids[0], quantidade_separada: 1, localizacao_origem_id: PC.id }]);
+    const { R, ids } = await reqDireta([[m, 2], [m, 1]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 2, localizacao_origem_id: PX.id, lote_id: L1 }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
+    await comBloqueio([PX, PP], async () => {
+      const n = await numeros(R);
+      assert.deepStrictEqual(n.detalhe, [0, 1], `premissa: o item 2 sozinho fica com o numero de antes: ${JSON.stringify(n)}`);
+      assert.deepStrictEqual(n.naOrdem, [0, 0], `o detalhe na ordem (o que a janela pre-preenche): ${JSON.stringify(n)}`);
+      await recusa(R, [m], [{ item_id: ids[1], quantidade_atendida: 1 }], BLOQ(m));
+    });
   });
 
   terminou = true;

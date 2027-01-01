@@ -3485,8 +3485,43 @@ async function tetoAteABloqueada(db, item) {
   }
   const r = await lotesAteABloqueada(db, item.material_id, saiu, new Map([[Number(item.id), 0]]), tirado, item.requisicao_id);
   const cabe = r ? cabeNumaBaixaAteABloqueada(r.lotes) : null;
+  // Etapa 389 (D (371) 1, B1934; RN-389.06..08): o item SEM parte na origem e sem outras prateleiras (o automatico inteiro) — com saldo sem
+  // lote e a padrao que o motor recusa, o que os lotes nao cobrem vai ao motor sem endereco e a padrao recusa. Antes, nenhum lote limitando
+  // (`cabe` null), o teto era null e a Fila mostrava 1 que a entrega recusava (RN-371.08: 0 e 1).
+  if (!partes.length && parte <= Q.QTD_FOLGA) {
+    const pelosLotes = await tetoDoAutomaticoComAPadraoBloqueada(db, item, caixa);
+    if (pelosLotes !== null) return { teto: cabe === null ? pelosLotes : Q.qtd(Math.min(cabe, pelosLotes)), proprio: 0 };
+  }
   if (cabe === null) return null;
   return { teto: Q.qtd(parte + doisP + cabe), proprio: parte };
+}
+
+/**
+ * Etapa 389 (D (371) 1, B1934) — o teto do item que entrega tudo no automatico (sem parte na origem, sem outras prateleiras) no material com
+ * lote, sem serie, quando o resto sem lote CERTAMENTE vai ao motor sem endereco e a padrao recusa: saldo sem lote no material, padrao que
+ * `validarLocalizacaoParaMovimento` recusa, sem saldo negativo (do material ou global) e nenhuma guarda sem lote que conte (com ela o resto
+ * pode sair pelas fatias da 207, por prateleira — fica o numero de antes). Nesse caso a entrega so passa com o que os lotes dao numa baixa: a
+ * mesma divisao do laco (`dividirPorLotes` sobre `lotesParaOAutomatico`, a guarda do item solta). A conta da B1812, sem previa. null = a
+ * regra nao vale. So le.
+ */
+async function tetoDoAutomaticoComAPadraoBloqueada(db, item, caixa) {
+  if (!(caixa > Q.QTD_FOLGA)) return null;
+  const mid = Number(item.material_id);
+  const mat = await dbGet(db, 'SELECT * FROM materiais_almoxarifado WHERE id = ?', [mid]);
+  if (!mat || !mat.localizacao_padrao_id || Number(mat.permite_saldo_negativo) === 1) return null;
+  const semLote = await dbGet(db, `SELECT COALESCE(SUM(quantidade), 0) q FROM estoque_saldo_almoxarifado
+    WHERE material_id = ? AND lote_id IS NULL AND quantidade > ${Q.QTD_FOLGA}`, [mid]);
+  if (!(num(semLote.q) > Q.QTD_FOLGA)) return null;
+  try {
+    await stockService.validarLocalizacaoParaMovimento(db, mat.localizacao_padrao_id, mat, 'origem');
+    return null; // a padrao aceita: o resto sem lote sai
+  } catch (e) { /* a padrao recusa: segue */ }
+  const glob = await dbGet(db, "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
+  if (glob && glob.valor === '1') return null;
+  const fica = new Map([[Number(item.id), 0]]);
+  if ((await guardaSemLotePorEndereco(db, mid, new Map(), fica, item.requisicao_id)).size) return null;
+  const { fatias } = dividirPorLotes(await lotesParaOAutomatico(db, mid, new Map(), fica, { requisicaoId: item.requisicao_id }), caixa);
+  return Q.qtd(Math.min(caixa, fatias.reduce((s, f) => s + num(f.quantidade), 0)));
 }
 
 /**

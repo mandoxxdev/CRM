@@ -213,7 +213,10 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
     await comBloqueio([PX, PP], async () => {
       const n = await numeros(R);
-      assert.deepStrictEqual(n.naOrdem, [0, 0], 'o detalhe na ordem (o que a janela pre-preenche)');
+      // Etapa 389 (B1934, RN-389.06): o item 2 (sem origem) passou a mostrar 0 tambem sozinho; com os dois a 0 a simulacao na ordem nao
+      // roda e o campo nao vem — a janela pre-preenche o menor (0). Esta assercao dizia `naOrdem` [0, 0] e caiu com a 389 sem defeito.
+      assert.ok(n.naOrdem.every((x) => x == null || x === 0), `o detalhe na ordem (o que a janela pre-preenche): ${JSON.stringify(n)}`);
+      assert.deepStrictEqual(n.detalhe, [0, 0], `o detalhe: ${JSON.stringify(n)}`);
       assert.strictEqual((await entregar(R, [{ item_id: ids[1], quantidade_atendida: 1 }])).status, 400, 'premissa: o irmao sozinho e recusado');
     });
   });
