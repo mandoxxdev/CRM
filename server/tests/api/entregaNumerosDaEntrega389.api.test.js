@@ -268,23 +268,27 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     assert.deepStrictEqual(await livro(R), [[PX.codigo, null, 1]]);
   });
 
-  // controle da 371 (RN-371.08) que a B1934 nao alcanca: com peca sem lote separada para outra requisicao (C 1) o numero proprio do item 2 fica o
-  // de antes (1) — e o item 1 da prateleira bloqueada que caiu a 0 continua contando como irmao: o detalhe na ordem, conferido pela previa, 0 e 0.
-  // (Com a B1934 o RN-371.08 deixou de provar essa linha: o item 2 ja mostra 0 sozinho.)
-  await test('[RN-389.09] (controle) o irmao a 0 da prateleira bloqueada continua contando, com guarda sem lote: o detalhe na ordem 0 e 0', async () => {
-    const m = await montar([[PP, 1], [PC, 1]], [[PX, 3, 'L1']]);
+  // controle da 371 (RN-371.08) que a B1934 nao alcanca: B 4 sem lote com 2 separadas para outra requisicao, C 1 livre. O resto sem lote so sai
+  // pelas prateleiras (as fatias da 207) quando passa de 2 (antes disso o claim nao leva a guarda e a padrao recusa) e ate 3 (o livre de B e C): o
+  // item 1 da prateleira bloqueada (2, no automatico) fica 0; o item 2 de 3 sai inteiro e fica com o numero de antes (3). O item 1 a 0 continua
+  // contando como irmao: o detalhe na ordem vem (0 e 3), conferido pela previa. (Com a B1934 o RN-371.08 deixou de provar essa linha: o item 2 ja
+  // mostra 0 sozinho.) *(Ate a Etapa 390 o cenario era P 1 e C 1 guardado: o item 2 sozinho mostrava 1 e a entrega recusava — a D (389) 3. Desde a
+  // B1936 ele mostra 0 sozinho e a linha ficava de novo sem prova; o cenario passou a um item 2 que a entrega aceita.)*
+  await test('[RN-389.09] (controle) o irmao a 0 da prateleira bloqueada continua contando, com guarda sem lote: o detalhe na ordem 0 e 3', async () => {
+    const m = await montar([[PB, 4], [PC, 1]], [[PX, 3, 'L1']]);
     const L1 = await loteId(m, 'L1');
-    const r2 = await reqDireta([[m, 1]]);
-    await separar(r2.R, [{ item_id: r2.ids[0], quantidade_separada: 1, localizacao_origem_id: PC.id }]);
-    const { R, ids } = await reqDireta([[m, 2], [m, 1]]);
+    const r2 = await reqDireta([[m, 2]]);
+    await separar(r2.R, [{ item_id: r2.ids[0], quantidade_separada: 2, localizacao_origem_id: PB.id }]);
+    const { R, ids } = await reqDireta([[m, 2], [m, 3]]);
     await separar(R, [{ item_id: ids[0], quantidade_separada: 2, localizacao_origem_id: PX.id, lote_id: L1 }]);
-    await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 3 }]);
     await comBloqueio([PX, PP], async () => {
       const n = await numeros(R);
-      assert.deepStrictEqual(n.detalhe, [0, 1], `premissa: o item 2 sozinho fica com o numero de antes: ${JSON.stringify(n)}`);
-      assert.deepStrictEqual(n.naOrdem, [0, 0], `o detalhe na ordem (o que a janela pre-preenche): ${JSON.stringify(n)}`);
-      await recusa(R, [m], [{ item_id: ids[1], quantidade_atendida: 1 }], BLOQ(m));
+      assert.deepStrictEqual(n.detalhe, [0, 3], `premissa: o item 2 sozinho fica com o numero de antes: ${JSON.stringify(n)}`);
+      assert.deepStrictEqual(n.naOrdem, [0, 3], `o detalhe na ordem (o que a janela pre-preenche): ${JSON.stringify(n)}`);
+      await ok(entregar(R, [{ item_id: ids[1], quantidade_atendida: 3 }]));
     });
+    assert.deepStrictEqual(await livro(R), [[PB.codigo, null, 2], [PC.codigo, null, 1]]);
   });
 
   terminou = true;

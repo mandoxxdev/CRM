@@ -3503,10 +3503,10 @@ async function tetoAteABloqueada(db, item) {
 /**
  * Etapa 389 (D (371) 1, B1934) — o teto do item que entrega tudo no automatico (sem parte na origem, sem outras prateleiras) no material com
  * lote, sem serie, quando o resto sem lote CERTAMENTE vai ao motor sem endereco e a padrao recusa: saldo sem lote no material, padrao que
- * `validarLocalizacaoParaMovimento` recusa, sem saldo negativo (do material ou global) e nenhuma guarda sem lote que conte (com ela o resto
- * pode sair pelas fatias da 207, por prateleira — fica o numero de antes). Nesse caso a entrega so passa com o que os lotes dao numa baixa: a
- * mesma divisao do laco (`dividirPorLotes` sobre `lotesParaOAutomatico`, a guarda do item solta). A conta da B1812, sem previa. null = a
- * regra nao vale. So le.
+ * `validarLocalizacaoParaMovimento` recusa e sem saldo negativo (do material ou global). Sem guarda sem lote que conte, a entrega so passa com o
+ * que os lotes dao numa baixa: a mesma divisao do laco (`dividirPorLotes` sobre `lotesParaOAutomatico`, a guarda do item solta). A conta da
+ * B1812, sem previa. Com guarda sem lote, os degraus da 207 (Etapa 390, abaixo). *(Este comentario dizia "com guarda sem lote fica o numero
+ * de antes" — era o corte da 389, D (389) 3; desde a 390 so quando a caixa passa inteira.)* null = a regra nao vale (o numero de antes). So le.
  */
 async function tetoDoAutomaticoComAPadraoBloqueada(db, item, caixa) {
   if (!(caixa > Q.QTD_FOLGA)) return null;
@@ -3523,9 +3523,29 @@ async function tetoDoAutomaticoComAPadraoBloqueada(db, item, caixa) {
   const glob = await dbGet(db, "SELECT valor FROM configuracoes_almoxarifado WHERE chave = 'permite_saldo_negativo_global'");
   if (glob && glob.valor === '1') return null;
   const fica = new Map([[Number(item.id), 0]]);
-  if ((await guardaSemLotePorEndereco(db, mid, new Map(), fica, item.requisicao_id)).size) return null;
+  const comGuardaSemLote = (await guardaSemLotePorEndereco(db, mid, new Map(), fica, item.requisicao_id)).size > 0;
   const { fatias } = dividirPorLotes(await lotesParaOAutomatico(db, mid, new Map(), fica, { requisicaoId: item.requisicao_id }), caixa);
-  return Q.qtd(Math.min(caixa, fatias.reduce((s, f) => s + num(f.quantidade), 0)));
+  const pelosLotes = Q.qtd(Math.min(caixa, fatias.reduce((s, f) => s + num(f.quantidade), 0)));
+  if (!comGuardaSemLote) return pelosLotes;
+  // Etapa 390 (D (389) 3, B1936; RN-390.05..09): com guarda sem lote que conta, o resto sem lote sai pelas fatias da 207 (por prateleira,
+  // origem estrita: nao chega a padrao) so quando o claim de sempre levaria guarda (o resto passa do livre das primeiras linhas do claim — a
+  // partir de um degrau T) e as prateleiras usaveis cobrem (ate um degrau U); senao vai ao motor sem endereco e a padrao recusa. Os dois
+  // degraus sao monotonos no resto, entao a entrega passa com o que os lotes dao (resto 0) ou com um resto em (T, U]: a caixa inteira, se o
+  // resto dela cabe (null, o numero de antes); senao os lotes + U, se U passa de T; senao so os lotes. Ate tres leituras da 207, sem previa.
+  // Antes o numero era o de antes (o disponivel) e o detalhe prometia o que a entrega recusava (sonda da 389: 10 de 449 itens).
+  // A caixa inteira sai pelos lotes (ou passa inteira): fica o numero de antes (null). Devolver a caixa punha o item na divisao do teto do
+  // material (`dividirTetoDoLote`) com o irmao que tem o teto da previa (371): a Fila caia a 1 e 0 com a entrega aceitando os dois (RN-390.09).
+  const resto = Q.qtd(caixa - pelosLotes);
+  if (resto <= Q.QTD_FOLGA) return null;
+  const base = await claimSemLoteLevaGuarda(db, mid, resto, new Map(), fica, undefined, item.requisicao_id);
+  if (!base) return pelosLotes; // o resto da caixa nao passa de T: nenhum resto menor passa
+  const usavel = Q.qtd(base.ordemDoClaim.filter((x) => x.localizacao_id != null && x.lc_id != null && !Number(x.bloqueada)
+    && x.livre > Q.QTD_FOLGA).reduce((s, x) => s + x.livre, 0));
+  if (usavel + Q.QTD_FOLGA >= resto) return null; // a caixa inteira passa: o numero de antes (como acima)
+  if (usavel > Q.QTD_FOLGA && await fatiasSemLoteParaOAutomatico(db, mid, usavel, new Map(), fica, undefined, item.requisicao_id)) {
+    return Q.qtd(pelosLotes + usavel);
+  }
+  return pelosLotes;
 }
 
 /**
