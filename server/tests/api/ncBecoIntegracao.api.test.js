@@ -93,7 +93,7 @@ const ROTA = '/api/almoxarifado/nao-conformidades';
   await test('(0) a entrada nova do registro EXISTE e e a 15a — sem ela o resto nao mede nada', async () => {
     assert.ok(entradaExecucaoPendente, 'NAO_CONFORMIDADE_EXECUCAO_PENDENTE nao esta no registro');
     assert.strictEqual(typeof entradaExecucaoPendente.listar, 'function');
-    assert.strictEqual(ALERT_REGISTRY.length, 17, /* Etapa 182 (T2): 15 -> 16, SEPARADO_AGUARDANDO_RETIRADA no fim; Etapa 361: 16 -> 17, EPI_TROCA_VENCENDO no fim */ `o registro tem ${ALERT_REGISTRY.length} entradas`);
+    assert.strictEqual(ALERT_REGISTRY.length, 18, /* Etapa 182 (T2): 15 -> 16, SEPARADO_AGUARDANDO_RETIRADA no fim; Etapa 361: 16 -> 17, EPI_TROCA_VENCENDO no fim; Etapa 392: 17 -> 18, EMPRESTIMO_VENCIDO no fim */ `o registro tem ${ALERT_REGISTRY.length} entradas`);
   });
 
   await test('(1) o beco inteiro: 400 fatal -> na fila E no cartao -> cancelar -> fora dos DOIS', async () => {

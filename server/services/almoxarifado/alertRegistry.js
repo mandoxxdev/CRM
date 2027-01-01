@@ -1093,6 +1093,30 @@ const ALERT_REGISTRY = Object.freeze([
       `Troca em: ${linha.data_troca}`,
     ].join('\n'),
   },
+  // Etapa 392 (item 4; RN-392.08 a RN-392.10) — a 18a entrada, no FIM, no molde da Troca de EPI. A regra e a do lembrete por e-mail
+  // (toolReminderService.listarEmprestimosVencidos — EMPRESTADA, devolucao prevista antes do hoje de Brasilia), lazy como as outras.
+  // `acao: 'gerenciar_ferramentas'`: quem esta com que ferramenta e dado restrito (GET /emprestimos e o relatorio Ferramentas emprestadas,
+  // 180/181); GESTOR e COMPRAS veem a central sem o cartao. `email: false`: o e-mail do emprestimo vencido ja sai pelo lembrete proprio
+  // (varrerLembretesFerramenta, um por dia) — a varredura do registro mandaria um segundo. Reversivel: tirar o `email: false`.
+  {
+    chave: 'EMPRESTIMO_VENCIDO',
+    titulo: 'Empréstimo de ferramenta vencido',
+    descricao: 'Ferramentas emprestadas com a devolução prevista já passada e ainda não devolvidas.',
+    configDias: null,
+    acao: 'gerenciar_ferramentas',
+    email: false,
+    listar: (db) => require('./toolReminderService').listarEmprestimosVencidos(db),
+    dedupeChave: (linha) => `emprestimo-vencido-${linha.id}-${linha.data_prevista_devolucao}`,
+    payload: (linha) => ({ emprestimo_id: linha.id }),
+    assunto: (linha) => `[Almoxarifado] Ferramenta vencida — ${linha.codigo_patrimonio || linha.ferramenta_nome}`,
+    corpo: (linha) => [
+      `Ferramenta: ${linha.ferramenta_nome}`,
+      `Patrimônio: ${linha.codigo_patrimonio || '-'}`,
+      `Responsável: ${linha.colaborador_nome}`,
+      `Devolução prevista: ${linha.data_prevista_devolucao}`,
+      `Dias vencido: ${linha.dias_vencido}`,
+    ].join('\n'),
+  },
 ]);
 
 /**

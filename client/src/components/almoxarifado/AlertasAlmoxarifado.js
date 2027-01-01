@@ -162,6 +162,17 @@ const COLUNAS_POR_CHAVE = {
     { titulo: 'Troca em', render: (l) => formatData(l.data_troca) },
     { titulo: 'Situação', render: (l) => situacaoDaTroca(l.dias_restantes) },
   ],
+  // Etapa 392 (RN-392.08): o emprestimo de ferramenta vencido (o mesmo do lembrete por e-mail). So chega a quem tem `gerenciar_ferramentas`.
+  // `data_retirada` e instante do SQLite (UTC); a devolucao prevista pode ser data pura; `dias_vencido` vem calculado do servidor.
+  EMPRESTIMO_VENCIDO: [
+    { titulo: 'Ferramenta', render: (l) => l.ferramenta_nome || '—' },
+    { titulo: 'Patrimônio', render: (l) => l.codigo_patrimonio || '—' },
+    { titulo: 'Com quem', render: (l) => `${l.colaborador_nome || '—'}${l.setor ? ` (${l.setor})` : ''}` },
+    { titulo: 'Retirada em', render: (l) => formatData(l.data_retirada) },
+    { titulo: 'Devolução prevista', render: (l) => formatData(l.data_prevista_devolucao) },
+    { titulo: 'Situação', render: (l) => (Number.isFinite(Number(l.dias_vencido)) && l.dias_vencido !== null
+      ? `Vencido há ${l.dias_vencido} ${Number(l.dias_vencido) === 1 ? 'dia' : 'dias'}` : '—') },
+  ],
   // ── Etapa 17 (C2): as 4 chaves novas. As colunas espelham os campos que o `listar` do
   // servidor REALMENTE devolve (alertRegistry.js, `listarReprovados` /
   // `listarDivergenciasRecebimento` / `listarDivergenciaConferencia` / o SELECT de lotes) e a

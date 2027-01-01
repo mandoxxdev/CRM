@@ -739,3 +739,33 @@ test('EPI_TROCA_VENCENDO: as 6 colunas, na ordem, e as celulas (vencida, troca h
     'Ana Reis (M-3)', 'EPI-CAP-01 — Capacete', '', 'EPI-C em 01/01/26', '31/12/26', 'Falta 1 dia',
   ]);
 });
+
+/**
+ * Etapa 392 (RN-392.08) — cartao da 18a chave, `EMPRESTIMO_VENCIDO` (so chega a quem tem `gerenciar_ferramentas`): Ferramenta ·
+ * Patrimônio · Com quem · Retirada em · Devolução prevista · Situação. Sem a entrada em COLUNAS_POR_CHAVE o fallback generico desenharia
+ * `id`, `ferramenta_id`, `status`, `observacoes`... A devolucao prevista pode ser data pura (dia certo, sem cair para o anterior).
+ */
+test('EMPRESTIMO_VENCIDO: as 6 colunas, na ordem, e as celulas (vencido ha 1 dia, ha 6 dias, sem setor)', async () => {
+  api.get.mockResolvedValue({ data: { alertas: [{
+    chave: 'EMPRESTIMO_VENCIDO', titulo: 'Empréstimo de ferramenta vencido',
+    descricao: 'Ferramentas emprestadas com a devolução prevista já passada e ainda não devolvidas.', dias: null, total: 2,
+    linhas: [
+      { id: 11, ferramenta_id: 4, colaborador_id: null, colaborador_nome: 'Carlos Lima', setor: 'Montagem', data_retirada: '2026-12-20 12:00:00',
+        data_prevista_devolucao: '2026-12-26', data_devolucao_real: null, status: 'EMPRESTADA', observacoes: null,
+        ferramenta_nome: 'Furadeira de impacto', codigo_patrimonio: 'PAT-0042', dias_vencido: 6 },
+      { id: 12, ferramenta_id: 5, colaborador_id: null, colaborador_nome: 'Diana Reis', setor: null, data_retirada: '2026-12-28 12:00:00',
+        data_prevista_devolucao: '2026-12-31', data_devolucao_real: null, status: 'EMPRESTADA', observacoes: null,
+        ferramenta_nome: 'Torquímetro', codigo_patrimonio: null, dias_vencido: 1 },
+    ],
+  }] } });
+  await renderizar();
+  expect(card('EMPRESTIMO_VENCIDO').textContent).toContain('Empréstimo de ferramenta vencido');
+  expect(badgeTotal('EMPRESTIMO_VENCIDO').textContent).toContain('2');
+  await expandir('EMPRESTIMO_VENCIDO');
+  expect(cabecalhos('EMPRESTIMO_VENCIDO')).toEqual(['Ferramenta', 'Patrimônio', 'Com quem', 'Retirada em', 'Devolução prevista', 'Situação']);
+  expect(celulasTodas('EMPRESTIMO_VENCIDO')).toEqual([
+    'Furadeira de impacto', 'PAT-0042', 'Carlos Lima (Montagem)', '20/12/26', '26/12/26', 'Vencido há 6 dias',
+    'Torquímetro', '—', 'Diana Reis', '28/12/26', '31/12/26', 'Vencido há 1 dia',
+  ]);
+  expect(card('EMPRESTIMO_VENCIDO').textContent).not.toMatch(/null|undefined|Invalid Date|NaN|EMPRESTADA/);
+});
