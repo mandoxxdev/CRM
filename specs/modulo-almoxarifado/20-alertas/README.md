@@ -1,5 +1,7 @@
 # 20 — Alertas Operacionais
 
+> **+ Etapa 392 (2027-01-01, `900aa775`, `db32162f`): o empréstimo de ferramenta vencido na central (`EMPRESTIMO_VENCIDO`, a 18ª entrada; B1942) e a consulta da *Requisição atrasada* numa função só, que o relatório novo também lê (B1941)** — seção "Etapa 392", no fim. Continua 🟢.
+
 > **+ Etapa 302 (2026-12-01, `858b12a0`; B1706): o corpo dos alertas com vírgula — quantidades, divergência, saldo pendente e *"Valor parado: R$ 12,50"* (D (301) 2).** Continua 🟢.
 
 > **+ Etapa 182 (2026-10-22, `4ed84488`, `1e6677be`, `ee4aabcb`, `eb8b8f32`, Fase 5 `f43f8088`): o alerta `SEPARADO_AGUARDANDO_RETIRADA` — a 16ª entrada do registro, e o item "Material separado aguardando retirada há N dias" do checklist, que estava desmarcado, ENTREGUE** — ver a seção "Etapa 182", no fim. Contagem medida no fechamento (as linhas do checklist abaixo): **21 marcados, 1 desmarcado, 2 riscados** (saíram dizendo por quê). Resta **uma** lacuna — consumo acima do previsto, que depende do orçamento do projeto (feature 22). **A contagem do status logo abaixo ("20 de 21 … mais um que a spec não previa") e a do mapa ("19 de 21") não batiam entre si nem com o checklist; ficam como estavam, como histórico, e a de cima é a medida.**
@@ -155,7 +157,7 @@ Todos os alertas preventivos da spec, com motor único (verificação periódica
 - [x] Material sem certificado — Etapa 17, `c1cd0a1`/`e51ca79` (varredura pura AGREGADA: 1 resumo por mês com total + 20 primeiros — B31, medido em 1000 e-mails/mês na versão por lote. Régua `COALESCE(TRIM(certificado_arquivo),'')=''` com saldo>0; lote BLOQUEADO entra — é o caso principal, porque o lote que exige certificado nasce travado; material de cliente entra)
 - [x] Material sem endereço — Etapa 16, `6bed5e2` (a MESMA régua do relatório homônimo, extraída para função compartilhada; **material de cliente conta de propósito** — B29; resumo AGREGADO 1×/semana)
 - ~~Transferência não recebida~~ — **SAIU do checklist (Etapa 16)**: foi **cortado por decisão do cliente em 2026-08-12** (spec 11 — não existe trânsito entre áreas físicas do mesmo site); este arquivo o listava como pendência e isso **estava errado**
-- [x] Ferramenta não devolvida (feature 16) — `837faec` (lembrete diário pela fila, dedupe por empréstimo+dia — paga a pendência B7 da Etapa 9b)
+- [x] Ferramenta não devolvida (feature 16) — `837faec` (lembrete diário pela fila, dedupe por empréstimo+dia — paga a pendência B7 da Etapa 9b) — **e, desde a Etapa 392 (`900aa775`), também na central**: o cartão *Empréstimo de ferramenta vencido* (`EMPRESTIMO_VENCIDO`, `acao: gerenciar_ferramentas`, `email: false` — o e-mail continua só o lembrete)
 - [x] Material em terceiro com prazo vencido (feature 14) — `837faec` (varredura diária pela régua única de `listarRemessas({vencidas})`, dedupe por remessa+prazo)
 - [x] Lote próximo do vencimento (feature 10) — `837faec`/`d7fee6c` (janela configurável de 30 dias **sem piso — lote JÁ vencido com saldo entra**, a primeira versão o excluía para sempre e **estava errada**; lote com vencimento liberado sai; dedupe por lote+validade)
 - [x] Calibração próxima do vencimento — Etapa 16, `6bed5e2` (via `painelCalibracoes`; ferramenta nunca calibrada conta como vencida; janela `alerta_calibracao_dias`; dedupe por ferramenta+validade — paga a dívida da 9b)
@@ -232,3 +234,18 @@ Plano: `docs/superpowers/plans/2026-12-01-almoxarifado-etapa302-virgula-no-resto
 - [x] **RN-302.03** — estoque sem consumo e excessivo (*"Quantidade: 2,5 UN"*, *"Valor parado: R$ 12,50"*), quarentena, reserva parada, reprovado, divergência de recebimento (*"Quantidade recebida: 2,5"*, *"Divergência: 0,5"*), lote sem certificado, pedido parcial (*"Saldo pendente: 7,5"*) — `858b12a0`. A chave de deduplicação não muda. Coluna nula sai vazia (*"Quantidade máxima: "*), não *"null"*.
 
 Teste: `virgulaNoRestoDasMensagens.api.test.js`.
+
+## Etapa 392 — o empréstimo vencido na central e a requisição atrasada numa função só (2027-01-01)
+
+- Plano: `docs/superpowers/plans/2027-01-01-crm-etapa392-maquina-relatorios-e-alerta.md` (B1941, B1942; D (392)).
+- [x] **RN-392.08** — `EMPRESTIMO_VENCIDO`, a **18ª** entrada do registro (no fim): *"Empréstimo de ferramenta vencido"*, sem janela de dias, pela
+  regra do lembrete (`toolReminderService.listarEmprestimosVencidos`: `EMPRESTADA`, devolução prevista antes do hoje de Brasília). Cartão com 6
+  colunas na tela (Ferramenta · Patrimônio · Com quem · Retirada em · Devolução prevista · Situação) — `900aa775`.
+- [x] **RN-392.09** — `acao: 'gerenciar_ferramentas'`: GESTOR e COMPRAS veem a central sem o cartão (o molde da Troca de EPI, Etapa 361) — `900aa775`.
+- [x] **RN-392.10** — `email: false`: a varredura não manda um segundo e-mail; o lembrete próprio continua o único — `900aa775`.
+- [x] **RN-392.06** — a consulta de `REQUISICAO_ATRASADA` saiu para `listarRequisicoesAtrasadas` (exportada), lida pelo cartão, pela varredura e pelo
+  relatório `requisicoes-atrasadas` da feature 21; ganhou `dias_atraso` e o desempate por id — `db32162f`.
+- As contagens do registro nos testes: 17 → 18 (`alertaExecucaoPendente`, `alertaNaoConformidade`, `alertaPedidoAtrasado`, `alertaPedidoParcial`,
+  `ncBecoIntegracao`, `alertaRetiradaParada`, `naoConformidadeIntegracao`); a central sem o usuário continua com 16 cartões.
+- Testes: `alertaEmprestimoVencido.api.test.js` (5), `relatorioRequisicoesAtrasadas.api.test.js` (5), `AlertasAlmoxarifado.test.js` (27, 1 novo).
+- Sem clique na tela (F (392)).

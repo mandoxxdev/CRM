@@ -1639,6 +1639,12 @@ de novo."*.
 **Kanban OS (legado)**, clicar num item abre o apontamento e, abaixo dele, o **Histórico do item**: quando, etapa, percentual, quantidade, responsável e quem
 registrou. Nos **Relatórios da produção**, **Exportar planilha** baixa a visão aberta (Produção, Eficiência ou Paradas) com o período escolhido.
 
+**A máquina da ordem de produção** também é opcional: escolher *— Selecionar —* e salvar tira a máquina da ordem; editar sem mexer nela mantém a que
+está. Só uma máquina **ativa** pode ser posta numa ordem — outra é recusada com *"Máquina não encontrada. Escolha uma da lista."*, e nada é gravado. A
+máquina que já estava na ordem e foi desativada depois continua aceita ao salvar a ordem de novo. Tirar ou trocar a máquina de uma ordem **em
+produção** não muda a situação da máquina antiga em **Máquinas**: ela continua *Em produção* até alguém mudá-la (iniciar, concluir e cancelar a
+ordem é que mexem nela).
+
 **Finalizar o apontamento ou a parada de outra pessoa** (Produção): quem iniciou finaliza o seu; o de outra pessoa, só o
 supervisor ou o administrador da Produção (o administrador do sistema e o do Operacional são administradores da Produção). O operador recebe *"Só quem
 iniciou o apontamento, o supervisor ou o administrador da Produção pode finalizá-lo."* ou *"Só quem iniciou a parada, o supervisor ou o administrador da
@@ -8041,7 +8047,7 @@ A remessa com **prazo previsto de retorno** já vencido e material ainda lá for
 
 > *"O prazo combinado com o terceiro já passou e ainda há material lá fora"*
 
-Vencida é a remessa **enviada** (ou com retorno parcial) cujo prazo é **anterior a hoje** — o dia do horário de Brasília: a de prazo hoje só fica vencida no dia seguinte. A mesma régua vale para o filtro de vencidas e para o aviso por e-mail.
+Vencida é a remessa **enviada** (ou com retorno parcial) cujo prazo é **anterior a hoje** — o dia do horário de Brasília: a de prazo hoje só fica vencida no dia seguinte. A mesma régua vale para o filtro de vencidas, para o aviso por e-mail e para o relatório **Remessas a terceiros atrasadas** (21d).
 
 ### 17.10 Anexos do item da remessa
 
@@ -9211,7 +9217,8 @@ falha do servidor de e-mail nunca trava uma movimentação, uma devolução ou u
   em Configurações; ela vem desligada de fábrica. O e-mail traz tipo, número, data/hora,
   usuário, material, quantidade, **saldo anterior e posterior**, lote e séries quando houver,
   projeto/OS/cliente, motivo, justificativa e um link direto para o livro de movimentações.
-- **Ferramenta com devolução vencida** — um lembrete por dia (o dia do horário de Brasília), por empréstimo vencido.
+- **Ferramenta com devolução vencida** — um lembrete por dia (o dia do horário de Brasília), por empréstimo vencido. O mesmo empréstimo aparece no
+  cartão **Empréstimo de ferramenta vencido** da central de Alertas (21c-bis), que não manda outro e-mail.
 - **Solicitações de compra geradas** pela tela de Reposição — um único e-mail-resumo por
   geração, listando materiais e quantidades.
 - **Devolução que ficou parcial** — quando parte de uma devolução grava e o restante é
@@ -9442,6 +9449,7 @@ A tela **Almoxarifado → Alertas** reúne, num lugar só, as condições que o 
 | Divergência de inventário | conferência concluída com pelo menos um item divergente, dentro da janela de eventos — **uma linha por conferência**, com a contagem de itens (nunca o valor em reais) |
 | Lotes sem certificado | resumo dos lotes com saldo cujo material exige certificado do fornecedor e que estão sem o arquivo — inclui lote bloqueado (o caso mais comum, porque o lote que exige certificado nasce travado) e material de cliente |
 | Troca de EPI | entrega de EPI com **dias de uso** (21-bis.5) cuja **data de troca** já passou ou cai até hoje + a janela configurada (padrão **7** dias, em **Configurações → Configurações Gerais → Alerta de Troca de EPI (dias)**). Só a entrega **mais recente** de cada colaborador e EPI: entregar o mesmo EPI de novo (a troca) tira a anterior do cartão. Só de colaborador **ativo** no cadastro. A entrega **devolvida** (21-bis.6) não entra. As colunas: Colaborador (com a matrícula), EPI, Entrega (número e dia), Troca em e Situação — *"Vencida há N dias"*, *"Troca hoje"*, *"Falta 1 dia"*, *"Faltam N dias"*. A troca mais antiga primeiro |
+| Empréstimo de ferramenta vencido | empréstimo de ferramenta ainda **não devolvido** com a **devolução prevista anterior a hoje** (o dia de Brasília: a que vence hoje só entra no dia seguinte); empréstimo sem devolução prevista nunca vence. Uma linha por empréstimo, com ferramenta, patrimônio, com quem está (e o setor), retirada, devolução prevista e *"Vencido há N dias"*. Devolvida a ferramenta, a linha sai. É a mesma régua do lembrete por e-mail de ferramenta vencida (21c.1) |
 
 **Quatro desses avisos nascem no ATO, não na varredura.** Reprovar material numa inspeção, registrar quantidade diferente da esperada — no campo **"Qtd. conferida"** ao salvar a conferência, ou na entrada fiscal — e concluir uma conferência com divergência disparam o e-mail no mesmo instante do fato; a varredura diária continua olhando a janela de eventos como rede de segurança, e o mesmo fato **não** é avisado duas vezes. Se o envio falhar, o ato acontece do mesmo jeito — a inspeção é gravada, o estoque se move, a conferência conclui: o aviso nunca segura a operação.
 
@@ -9455,7 +9463,7 @@ Um detalhe que o operador precisa entender: a janela de eventos olha a **última
 
 **O texto do aviso de caixa parada.** Assunto *"[Almoxarifado] Separado aguardando retirada — ⟨número da requisição⟩"*; o corpo, uma linha cada: *"Requisição: ⟨número⟩"*, *"Solicitante: ⟨nome⟩"*, *"Setor: ⟨setor⟩"* e *"OS: ⟨OS⟩"* (um traço quando não há), *"Itens na caixa: ⟨n⟩"*, *"Liberada para retirada em: ⟨data e hora de Brasília⟩"* e *"Aguardando há: ⟨n⟩ dia(s)"*. Vai para a lista de e-mails dos alertas — não para o solicitante.
 
-**Quem vê.** A central é dos perfis Administrador, Almoxarife, Gestor e Compras (ela expõe quantidades exatas e valor parado em reais). O cartão **Troca de EPI** só aparece para quem registra entregas de EPI (Administrador e Almoxarife): ele diz quem recebeu qual EPI, o que a ficha do colaborador também restringe. E esse cartão **não manda e-mail** — ele só aparece na central. Perfil sem a permissão vê o painel *"Dados indisponíveis no momento"* — nunca uma central vazia.
+**Quem vê.** A central é dos perfis Administrador, Almoxarife, Gestor e Compras (ela expõe quantidades exatas e valor parado em reais). O cartão **Troca de EPI** só aparece para quem registra entregas de EPI (Administrador e Almoxarife): ele diz quem recebeu qual EPI, o que a ficha do colaborador também restringe. E esse cartão **não manda e-mail** — ele só aparece na central. O mesmo vale para o cartão **Empréstimo de ferramenta vencido**: só para quem cuida das ferramentas (Administrador e Almoxarife), porque diz quem está com qual ferramenta — Gestor e Compras veem a central sem ele —, e sem e-mail próprio: o e-mail do empréstimo vencido continua sendo só o lembrete diário (21c.1). Perfil sem a permissão vê o painel *"Dados indisponíveis no momento"* — nunca uma central vazia.
 
 **Se um alerta falhar ao ser avaliado**, o cartão dele mostra o erro e os demais continuam funcionando — na tela e na varredura diária.
 
@@ -9827,6 +9835,30 @@ financeiro**). A quantidade não é somada (cada material tem sua unidade). Fica
 **sucata** (relatório próprio), os ajustes negativos e os materiais de **clientes**; material inativado conta.
 As datas comparam o dia no horário de Brasília. Material inválido no filtro (pela API) é recusado com *"Material: valor
 inválido (escolha um da lista)"*.
+
+### Remessas a terceiros atrasadas
+
+No grupo **Terceiros e clientes**. Uma linha por **item** de remessa atrasada que ainda está no terceiro, com **Remessa**, **Para quem** (o
+terceiro), **Código**, **Material**, **No terceiro** (a quantidade enviada menos a que já voltou), **Unidade**, **Saída** (quando o item saiu; sem
+essa data, quando a remessa foi enviada), **Prazo** e **Dias de atraso**. Sem filtros. Ordem: do mais atrasado para o menos.
+
+- **Atrasada** é a mesma remessa que recebe o selo **Vencida** na lista de remessas (17.9): **enviada** ou com **retorno parcial**, com prazo
+  previsto de retorno **anterior a hoje** (o dia de Brasília). Remessa sem prazo nunca atrasa; encerrada, cancelada ou ainda não enviada não entra.
+- O item que já voltou inteiro sai do relatório, mesmo que a remessa continue atrasada por outro item.
+- **Dias de atraso** = hoje − prazo, em dias: prazo ontem = **1**.
+- Qualquer usuário do módulo consulta (como a lista de remessas).
+
+### Requisições atrasadas
+
+No grupo **Movimentações**. Uma linha por requisição, com **Requisição**, **Solicitante**, **Departamento**, **OS**, **Urgência**, **Status**,
+**Necessária em** e **Dias de atraso**. Sem filtros. Ordem: da mais atrasada para a menos.
+
+- **Atrasada** é a mesma requisição do cartão **Requisição atrasada** da central de Alertas (21c-bis): ativa, com a data de necessidade
+  **preenchida** e **anterior a hoje** (o dia de Brasília), e num status em que ainda pode ser atendida — ficam fora o rascunho, a entregue, a
+  encerrada, a cancelada e a rejeitada. O relatório e o cartão mostram sempre as mesmas requisições.
+- O **Status** aparece pelo código do sistema (*PENDENTE*, *APROVADO*, *EM_SEPARACAO*…), como no cartão.
+- **Dias de atraso** = hoje − data de necessidade: necessária ontem = **1**.
+- Qualquer usuário do módulo consulta (como a lista de requisições).
 
 ### Qualidade por fornecedor
 

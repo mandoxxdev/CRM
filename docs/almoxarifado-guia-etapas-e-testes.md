@@ -5,9 +5,15 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2027-01-01 (Etapa 391 · Etapa 390 · Etapa 389 · Etapa 388 · Etapa 387 · Etapa 386 · Etapa 383 · Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2027-01-01 (Etapa 392 · Etapa 391 · Etapa 390 · Etapa 389 · Etapa 388 · Etapa 387 · Etapa 386 · Etapa 383 · Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
 >
-> **01/01/2027 (por último): Etapa 391 — Separação: os últimos números.** Num material com Controle por lote e a localização padrão bloqueada, o
+> **01/01/2027 (por último): Etapa 392 — A máquina da OP, dois relatórios de atraso e o empréstimo vencido na central.** Na Fábrica, escolher
+> *— Selecionar —* na máquina da ordem de produção tira a máquina (**B1939**). No Almoxarifado, os relatórios **Remessas a terceiros atrasadas**
+> (**B1940**) e **Requisições atrasadas** (**B1941**), com planilha, e o cartão **Empréstimo de ferramenta vencido** em **Alertas** (**B1942**).
+> Roteiro na seção da Etapa 392 (não clicado). **Próxima:** fim de `docs/superpowers/plans/2027-01-01-crm-etapa392-maquina-relatorios-e-alerta.md`
+> (relatório *Saldo por prateleira*).
+>
+> **01/01/2027 (antes): Etapa 391 — Separação: os últimos números.** Num material com Controle por lote e a localização padrão bloqueada, o
 > item separado de uma prateleira sem lote e de outra prateleira (**B1937**) e dois itens do mesmo material que a entrega recusaria juntos
 > (**B1938**) mostram na Fila e no detalhe o que a entrega aceita. Roteiro na seção da Etapa 391 (não clicado). **Próxima:** fim de
 > `docs/superpowers/plans/2027-01-01-almoxarifado-etapa391-ultimos-numeros.md` (D (390) 1).
@@ -8095,6 +8101,41 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 392 — A máquina da ordem de produção, dois relatórios de atraso e o empréstimo vencido na central (ENTREGUE — 2027-01-01)
+
+**Em uma frase:** a máquina sai da ordem de produção quando se escolhe *— Selecionar —*; as remessas a terceiros e as requisições atrasadas viram
+relatório com planilha; e a ferramenta emprestada e não devolvida no prazo aparece também na central de Alertas.
+
+| Antes | Agora |
+|---|---|
+| OP com máquina, **Editar**, Máquina *— Selecionar —*, **Salvar**: a máquina continuava | A OP fica sem máquina |
+| Remessa atrasada: só o selo *Vencida*, remessa a remessa | **Relatórios → Remessas a terceiros atrasadas**, com planilha |
+| Requisição atrasada: só o cartão dos **Alertas** e o e-mail | **Relatórios → Requisições atrasadas**, com planilha |
+| Ferramenta não devolvida: só o e-mail | Cartão **Empréstimo de ferramenta vencido** em **Alertas** (administrador e almoxarife) |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. **(máquina)** Entre como administrador. **Fábrica → Ordens de Produção → Nova OP**: descrição *EIXO TESTE*, Máquina *CAL-01*, **Salvar** →
+   *"OP criada"*; na lista, a OP com a máquina.
+2. **Editar** a OP, Máquina *— Selecionar —*, **Salvar** → *"OP atualizada"*; na lista, a OP **sem** máquina. Editar de novo, escolher *USI-01*,
+   salvar → a OP com *USI-01*; editar só a descrição → continua com *USI-01*.
+3. **(remessas)** **Almoxarifado → Remessas a Terceiros**: uma remessa com **prazo previsto de ontem**, com um material, **enviada** (se a tela
+   não aceitar data passada, use uma remessa enviada que já tenha o selo *Vencida*). Confira o selo *Vencida* na lista.
+4. **Relatórios → Terceiros e clientes → Remessas a terceiros atrasadas → Consultar**: a linha da remessa, com *Para quem*, o material, *No
+   terceiro* (o que não voltou), *Saída*, *Prazo* e *Dias de atraso* **1**. **Exportar XLSX**: a planilha com as mesmas linhas. Registre o retorno
+   total do item e consulte de novo → a linha some.
+5. **(requisições)** **Requisições → Nova**, com **data de necessidade de ontem** (ou uma requisição já atrasada), e envie. **Alertas**: o cartão
+   *Requisição atrasada* com ela. **Relatórios → Movimentações → Requisições atrasadas → Consultar**: as mesmas requisições do cartão, com *Dias de
+   atraso*; **Exportar XLSX**.
+6. **(empréstimo)** **Ferramentas**: empreste uma ferramenta com **devolução prevista de ontem** (ou use um empréstimo já vencido). **Alertas →
+   Atualizar**: o cartão *Empréstimo de ferramenta vencido*; abra → *Ferramenta, Patrimônio, Com quem, Retirada em, Devolução prevista* e
+   *"Vencido há 1 dia"*. Devolva a ferramenta, **Atualizar** → a linha some.
+7. Entre como um usuário de perfil **Gestor** (ou **Compras**) do Almoxarifado: **Alertas** abre **sem** o cartão do empréstimo.
+
+**O que a etapa não cobre:** o status da máquina quando a OP em produção a perde; cliente e projeto vazios na OP; filtro nos dois relatórios e o
+status da requisição por extenso; janela de dias no cartão do empréstimo — limitações **D (392)** do documento de novidades. Nenhum clique foi dado
+(**F (392)**).
 
 ## Etapa 391 — Os últimos números da separação: o item de duas prateleiras com a primeira sem lote e dois itens do mesmo material (ENTREGUE — 2027-01-01)
 

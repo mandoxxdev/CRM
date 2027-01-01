@@ -16,7 +16,13 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
-> *(01/01/2027, por último:)* **Etapa 391 — Separação: os últimos números (Almoxarifado)** — num material com Controle por lote, com a
+> *(01/01/2027, por último:)* **Etapa 392 — A máquina da ordem de produção, dois relatórios de atraso e o empréstimo vencido na central (Fábrica
+> e Almoxarifado)** — escolher *— Selecionar —* na máquina da OP tira a máquina (**B1939**); os relatórios **Remessas a terceiros atrasadas**
+> (**B1940**) e **Requisições atrasadas** (**B1941**), com planilha, cada um pela regra que já existia; e o empréstimo de ferramenta vencido na central
+> de Alertas de quem cuida das ferramentas, sem e-mail novo (**B1942**). Nada pede resposta nova (as quatro são reversíveis). **Próxima:** fim de
+> `docs/superpowers/plans/2027-01-01-crm-etapa392-maquina-relatorios-e-alerta.md` (relatório *Saldo por prateleira*).
+>
+> *(01/01/2027, antes:)* **Etapa 391 — Separação: os últimos números (Almoxarifado)** — num material com Controle por lote, com a
 > localização padrão bloqueada: o item separado de uma prateleira sem lote e de outra prateleira mostra na Fila e no detalhe o que a entrega aceita
 > (**B1937**), e dois itens do mesmo material que a entrega recusaria juntos mostram na Fila e no detalhe números que saem juntos (**B1938**). Nada
 > pede resposta nova (as duas são reversíveis). **Próxima:** fim de
@@ -5348,7 +5354,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1928, B1931 a B1932, B1933 a B1934, B1935 a B1936, B1937 a B1938; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1928, B1931 a B1932, B1933 a B1934, B1935 a B1936, B1937 a B1938, B1939 a B1942; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -17266,6 +17272,28 @@ passa com os anteriores (a régua que o detalhe já usava, até 40 perguntas por
 ordem — a peça da primeira prateleira que fica guardada muda com a quantidade entregue (o mesmo motivo da **B1937**). **Fica como antes:** os
 materiais com item de várias prateleiras ou com a primeira prateleira num lote (**D (391)** 2). **Reversível** (`f899f551`).
 
+**B1939 (NOVA, de 01/01/2027, Etapa 392 — fecha a D (374) 4) — tirar a máquina da ordem de produção.** Escolher *— Selecionar —* e salvar
+mantinha a máquina antiga. **Escolhido:** a regra da OS da ordem — ausente mantém, vazio tira, outra só se for uma máquina **ativa** (senão *"Máquina
+não encontrada. Escolha uma da lista."*), e a que já está na OP continua aceita mesmo desativada depois (a tela manda de volta o que carregou). A
+OP nova ganhou a mesma recusa. **Descartado:** aceitar máquina desativada nova (a lista da tela não a oferece) e mexer no status da máquina quando a
+OP em produção a perde (**D (392)** 1) ou em cliente e projeto (**D (392)** 2). **Reversível** (`3dc783e9`).
+
+**B1940 (NOVA, de 01/01/2027, Etapa 392) — o relatório de remessas a terceiros atrasadas.** **Escolhido:** a régua do selo *Vencida* (uma só, agora
+também a do filtro e do e-mail); uma linha por **item** que ainda está no terceiro, com a quantidade que falta voltar; a *Saída* é o envio do item
+(sem ele, o da remessa); sem gate, como a lista de remessas. **Descartado:** uma linha por remessa (o "o quê" e o "quanto" pedem o item) e filtro
+por terceiro nesta primeira versão (a lista de remessas já filtra). **Reversível** (`171183ba`).
+
+**B1941 (NOVA, de 01/01/2027, Etapa 392) — o relatório de requisições atrasadas.** **Escolhido:** a consulta do aviso *Requisição atrasada* numa
+função só, lida pelo cartão, pelo e-mail e pelo relatório; sem gate, como a lista de requisições e o cartão; categoria *Movimentações*; o status
+pelo código, como no cartão. **Descartado:** traduzir o status só no relatório (cartão e relatório diriam coisas diferentes da mesma requisição).
+**Reversível** (`db32162f`).
+
+**B1942 (NOVA, de 01/01/2027, Etapa 392) — o empréstimo de ferramenta vencido na central de Alertas.** **Escolhido:** o molde da *Troca de EPI*
+(Etapa 361): o cartão só para quem cuida das ferramentas (administrador e almoxarife — Gestor e Compras veem a central sem ele) e **sem e-mail
+novo** — o lembrete diário de ferramenta vencida continua o único e-mail. **Descartado:** mandar o e-mail pela varredura dos alertas (seriam dois
+e-mails do mesmo empréstimo) e mostrar o cartão a todos que veem a central (o nome de quem está com a ferramenta é restrito desde a Etapa 180).
+**Reversível** (tirar o `email: false` ou a `acao` da entrada; `900aa775`).
+
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
 tentativas ao mesmo tempo do mesmo endereço recebem *"Muitas tentativas de login ao mesmo tempo. Aguarde alguns segundos e tente de novo."*.
@@ -24567,7 +24595,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
 - **(374) A Fábrica, o que ficou de fora.** (1) ~~Hora extra aprovada ou rejeitada não reabre (**B1839**).~~ Reabre desde a Etapa 388, pelo administrador, com motivo (**B1931**). (2) As presenças antigas com almoço continuam
   com as horas a mais até serem salvas de novo (**B1841**); para listá-las: `SELECT id, colaborador_id, data, horas_trabalhadas FROM controle_presenca
   WHERE hora_entrada_almoco IS NOT NULL AND hora_saida_almoco IS NOT NULL`. (3) Não há excluir para hora extra, presença nem atividade. (4) Tirar a
-  **máquina** de uma ordem de produção não funciona: escolher vazio mantém a antiga (já era assim). (5) Quem está com *Atraso* hoje aparece como
+  **máquina** de uma ordem de produção não funciona: escolher vazio mantém a antiga (já era assim). *(**Resolvido na Etapa 392** — **B1939**, `3dc783e9`: vazio tira; o status da máquina da OP em produção fica na **D (392)** 1.)* (5) Quem está com *Atraso* hoje aparece como
   *Ausente* em Colaboradores quando não está numa atividade (já era assim). (6) A lista de OS para na 300ª aberta mais nova. (7) Os apontamentos
   antigos não dizem quem registrou. (8) Nenhum clique foi dado (**F (374)**).
 - **(373) O segundo grupo do Financeiro, o que ficou de fora.** (1) A baixa não lança no fluxo de caixa nem no saldo do banco (**B1834**). (2) Os
@@ -24580,6 +24608,12 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   ainda não abrem formulário. **✅ RESOLVIDO NA ETAPA 373.** (4) O *Período* das listas é pelo **vencimento**, e abre em *Este Mês*: a conta atrasada de meses anteriores, ou a paga
   neste mês que venceu no anterior, só aparece em *Este Trimestre*, *Este Ano* ou *Todos* — e os cartões somam só o que está na lista (o painel conta
   todas). (5) Sem conta repetida todo mês, parcelas *(as da nota, desde a Etapa 373)* nem anexo de comprovante. (6) Nenhum clique foi dado (**F (372)**).
+- **(392) A máquina da OP, os relatórios de atraso e o empréstimo vencido, o que ficou de fora.** (1) A OP **em produção** que troca ou perde a
+  máquina não devolve a antiga a *Disponível*: ela continua *Em produção* até alguém mudá-la em **Máquinas** (na troca já era assim; só iniciar,
+  concluir e cancelar a OP mexem no status). (2) **Cliente** e **projeto** da OP mandados vazios continuam mantendo o valor — nenhuma tela os manda
+  hoje. (3) **Remessas a terceiros atrasadas** e **Requisições atrasadas** não têm filtro (terceiro, período, departamento) nem gráfico; o status da
+  requisição sai pelo código (*PENDENTE*, *APROVADO*), como no cartão. (4) O cartão *Empréstimo de ferramenta vencido* não tem janela de dias
+  configurável (entra no dia seguinte à devolução prevista, como o lembrete). (5) Nenhum clique foi dado (**F (392)**).
 - **(391) Os últimos números da separação, o que ficou de fora.** (1) O item separado de uma prateleira **sem lote livre** e de outras prateleiras,
   num material com lote, com a padrão bloqueada e **nenhum lote só em prateleira bloqueada** limitando (ou sem lote nenhum): o número continua o de
   antes e pode prometer o que a entrega recusa (a revisão viu 3 em 690 itens — 2 deste caso e 1 com a primeira prateleira num lote e outra
@@ -26756,6 +26790,11 @@ roteiro da Etapa 373 no guia.
 **(372) Nenhum clique foi dado.** As regras foram provadas pela rota (31 cenários, com o portão real do módulo) e por testes de tela (31); o servidor de
 verdade foi aberto em pasta vazia e recebeu criar, pagar duas vezes ao mesmo tempo, painel e exclusão. 13 sabotagens, todas vermelhas no cenário
 certo. Vale 5 minutos: o roteiro da Etapa 372 no guia, com atenção ao formulário e à janela **Pagar** no celular.
+
+**(392) Nenhum clique foi dado.** As regras foram provadas pela rota: a OP pela rota da Produção com o portão de módulo e o perfil reais (4
+cenários), os dois relatórios contra a outra porta da mesma régua (a lista de remessas vencidas e o cartão da central) e a planilha, o cartão do
+empréstimo com os perfis que o veem e os que não, e a varredura de e-mail (5); o cartão na tela por teste de tela. Nove sabotagens, todas vermelhas
+no cenário certo. Vale 5 minutos: o roteiro da Etapa 392 no guia (a máquina da OP, os dois relatórios e o cartão em **Alertas**).
 
 **(391) Nenhum clique foi dado.** As duas regras foram reproduzidas pela rota antes do conserto (5 de 8 cenários de
 `entregaUltimosNumeros391.api.test.js` vermelhos — 4 no número, 1 no campo da ordem do detalhe) e provadas por 9 sabotagens: 7 vermelhas no
@@ -53128,6 +53167,73 @@ sonda da 389 (449 itens, dois itens por requisição): na tarefa 1 saiu idêntic
 (em 58), só os números desses dois casos mudaram, e nenhum número de item sozinho ficou acima ou abaixo do aceito. Na sonda nova, os juntos
 recusados de 15 para 13 (os 13 com item de várias prateleiras — **D (391)** 2).
 
+## Etapa 392 — A máquina da ordem de produção, dois relatórios de atraso e o empréstimo vencido na central (2027-01-01)
+
+Itens 1 a 4 da estimativa de 01/01/2027 (*"o restante da semana"*). Quatro coisas pequenas que o dia a dia pedia. Na **Fábrica**, quem editava uma
+ordem de produção e escolhia *— Selecionar —* na máquina via a máquina antiga continuar lá depois de salvar; agora ela sai. No **Almoxarifado**, duas
+listas que só existiam espalhadas viram relatório com planilha: as **remessas a terceiros que passaram do prazo de volta** (para cobrar o terceiro) e as
+**requisições que passaram da data de necessidade** (as mesmas do aviso que já existia). E o **empréstimo de ferramenta vencido**, que só virava
+e-mail, passa a aparecer também na central de **Alertas** de quem cuida das ferramentas.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| **Fábrica → Ordens de Produção → Editar**, Máquina *— Selecionar —*, Salvar: a OP continuava com a máquina antiga | A OP fica sem máquina |
+| Nova OP ou edição com uma máquina que não existe (ou desativada) era gravada | Recusada: *"Máquina não encontrada. Escolha uma da lista."* |
+| Remessa atrasada: só o selo *Vencida* em **Remessas a Terceiros**, uma a uma | **Relatórios → Remessas a terceiros atrasadas**: para quem, o quê, quanto falta voltar, saída, prazo e dias de atraso, com planilha |
+| Requisição atrasada: só o cartão *Requisição atrasada* dos **Alertas** (até 50 linhas) e o e-mail | **Relatórios → Requisições atrasadas**, com planilha — as mesmas do cartão |
+| Ferramenta emprestada e não devolvida no prazo: só o lembrete por e-mail | Também o cartão *Empréstimo de ferramenta vencido* em **Alertas** (para administrador e almoxarife); o e-mail continua um só |
+
+### As regras, com o cenário exato
+
+**1. Tirar a máquina da ordem de produção (RN-392.01; B1939).** **Fábrica → Ordens de Produção**, uma OP com a máquina *CAL-01*: **Editar**,
+Máquina *— Selecionar —*, **Salvar** → *"OP atualizada"* e a OP fica sem máquina na lista. Editar sem mexer na máquina mantém a que está. Trocar por
+outra troca. Uma máquina que não existe, ou que foi desativada, é recusada ao salvar, na OP nova e na edição, com *"Máquina não encontrada. Escolha
+uma da lista."* (a tela só oferece as ativas; a recusa aparece para quem manda pela API ou com a lista velha aberta). A máquina que já estava na OP e
+foi desativada depois continua aceita ao salvar de novo. Quem não é supervisor nem administrador da Produção continua sem editar a OP.
+
+**2. Remessas a terceiros atrasadas (RN-392.02 a .04; B1940).** **Almoxarifado → Relatórios → Terceiros e clientes → Remessas a terceiros
+atrasadas → Consultar.** Uma remessa *Enviada* à *GALVANIZA* com prazo de ontem, 5 kg de chapa dos quais 2 já voltaram → a linha *Para quem*
+GALVANIZA, *Material* a chapa, *No terceiro* **3**, *Saída* (a data do envio), *Prazo* ontem, *Dias de atraso* **1**. O mais atrasado aparece
+primeiro. Ficam fora: prazo hoje ou no futuro, remessa sem prazo, encerrada, cancelada ou ainda não enviada, e o item que já voltou inteiro. As
+remessas do relatório são as mesmas do selo *Vencida* e do filtro de vencidas da tela **Remessas a Terceiros** — a regra é uma só. **Exportar XLSX**
+baixa a planilha com as colunas *Remessa, Para quem, Código, Material, No terceiro, Unidade, Saída, Prazo, Dias de atraso*. Qualquer usuário do
+módulo vê (como a lista de remessas).
+
+**3. Requisições atrasadas (RN-392.05 a .07; B1941).** **Relatórios → Movimentações → Requisições atrasadas → Consultar.** Uma requisição
+*Pendente* com data de necessidade de anteontem → a linha com *Dias de atraso* **2**; uma *Aprovada* de sete dias atrás vem antes (**7**). Ficam
+fora o rascunho, a entregue, a encerrada, a cancelada, a rejeitada, a sem data de necessidade e a que é para hoje. São exatamente as do cartão
+*Requisição atrasada* da central de **Alertas** (a mesma regra, lida num lugar só). A planilha: *Requisição, Solicitante, Departamento, OS,
+Urgência, Status, Necessária em, Dias de atraso*. Qualquer usuário do módulo vê (como a lista de requisições).
+
+**4. Empréstimo de ferramenta vencido na central (RN-392.08 a .10; B1942).** **Almoxarifado → Alertas**, como almoxarife: o cartão
+*Empréstimo de ferramenta vencido* (*"Ferramentas emprestadas com a devolução prevista já passada e ainda não devolvidas."*), aberto → *Ferramenta,
+Patrimônio, Com quem* (nome e setor), *Retirada em, Devolução prevista, Situação* — *"Vencido há 6 dias"*, *"Vencido há 1 dia"*. Devolvida a
+ferramenta, a linha sai (**Atualizar**). O que vence hoje ainda não entra. Como **Gestor** ou **Compras** a central abre sem esse cartão (quem está
+com que ferramenta é dado restrito, como na tela de Ferramentas). O e-mail não muda: continua o lembrete de sempre, um por dia; o cartão não manda
+outro.
+
+### O que esta etapa NÃO cobre
+
+- O status da máquina quando a OP **em produção** troca ou perde a máquina: a antiga continua *Em produção* até alguém mudá-la (já era assim na
+  troca) — **D (392)** 1.
+- Cliente e projeto da OP mandados vazios continuam mantendo o valor (nenhuma tela os manda) — **D (392)** 2.
+- Os dois relatórios não têm filtro (terceiro, período, departamento), e o status da requisição sai pelo código (*PENDENTE*, *APROVADO*), como no
+  cartão — **D (392)** 3.
+- O cartão do empréstimo não tem janela de dias (o lembrete também não) — **D (392)** 4.
+- Nenhum clique foi dado — **F (392)**.
+
+### O que a revisão encontrou
+
+Sem revisor fresco (máquina com pouca memória). No lugar: cada relatório é conferido pela rota contra a outra porta da mesma régua (a lista de remessas
+vencidas e o cartão da central), e nove sabotagens, todas vermelhas no cenário certo. Achado ao medir: a régua de remessa vencida estava escrita
+duas vezes dentro do próprio serviço (o selo e o filtro) — virou uma só antes de o relatório a usar. E o teste da ordem de produção teve de montar as
+rotas da Produção à parte: o harness dos testes não as tinha.
+
+Commits: `3dc783e9` (máquina), `171183ba` (remessas), `db32162f` (requisições), `900aa775` (empréstimo) e o fechamento. Specs:
+`specs/modulo-fabrica/02`, `specs/modulo-almoxarifado/20` e `21`. Plano: `docs/superpowers/plans/2027-01-01-crm-etapa392-maquina-relatorios-e-alerta.md`.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -53135,6 +53241,10 @@ recusados de 15 para 13 (os 13 com item de várias prateleiras — **D (391)** 2
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 392 feita (2027-01-01, a máquina da OP, dois relatórios de atraso e o empréstimo vencido na central — Fábrica e Almoxarifado):**
+  `3dc783e9`, `171183ba`, `db32162f`, `900aa775` e o fechamento. **O que é seu:** nada novo pede resposta; **B1939** a **B1942** são reversíveis; as
+  limitações **(392)** em D e a verificação **(392)** em F; a **D (374)** 4 resolvida. Sem coluna nova nem consulta antes do deploy. **Próxima:** o
+  relatório *Saldo por prateleira* (item 5 da estimativa; plano da 392).
 - **Etapa 391 feita (2027-01-01, separação — os últimos números):** `ea70b3b7`, `f899f551` e o fechamento. **O que é seu:** nada novo pede
   resposta; **B1937** e **B1938** são reversíveis; as limitações **(391)** em D e a verificação **(391)** em F. Sem consulta antes do deploy.
   **Próxima:** a **D (390)** 1 (plano da 391).

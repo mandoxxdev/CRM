@@ -1,5 +1,6 @@
 # 21 — Relatórios, Dashboards e Indicadores
 
+> **+ Etapa 392 (2027-01-01, `171183ba`, `db32162f`): as chaves `remessas-atrasadas` (Remessas a terceiros atrasadas, B1940) e `requisicoes-atrasadas` (Requisições atrasadas, B1941) — cada uma pela régua que já existia; o registro passa a 29 chaves** — seção "Etapa 392", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 340 (2026-12-12, `03e35692`): a chave `movimentacoes-por-motivo` — por motivo do cadastro e tipo, todos os tipos (o item da feature 01; B1716, B1717); o registro passa a 27 chaves** — seção "Etapa 340", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 300 (2026-12-01, `58ae0492`): o estorno de um Ajuste que não mudou o total mostra **0** (não o total copiado) no *Histórico de movimentações* (tela e planilha) e no cartão *Últimas movimentações* (D (298) 2; B1704)** — seção "Etapa 300", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 297 (2026-12-01, `d83f3884`, Fase 5 `7249adca`): o *Histórico de movimentações* (tela e planilha) com o nome do tipo na coluna *Tipo*, o código na coluna nova *Código do tipo* e o filtro *Tipo de movimento (nome ou código)* (D (296) 1; B1701; C573)** — seção "Etapa 297", no fim; o status não muda (🟡: previsto × realizado).
@@ -403,3 +404,20 @@ Fase 5). Fecha o **D (225)**. Só leitura: nenhuma rota, banco, trava ou perfil 
 - [ ] **Fora (D (340)):** gráfico (a tela não desenha gráfico em relatório nenhum); soma de quantidade e valor; motivo digitado e movimentos de outros processos.
 - A tela não mudou: `RelatoriosAlmoxarifado` monta a chave nova pela lista. O registro tem **27** chaves (`relatoriosRegistro` 26 → 27; `tipo_nome` em `COLUNAS_MONTADAS_EM_JS`).
 - Testes: `relatorioMovimentacoesPorMotivo.api.test.js` (8), `relatoriosRegistro.api.test.js` (20).
+
+## Etapa 392 (2027-01-01) — Remessas a terceiros atrasadas e Requisições atrasadas
+
+- Plano: `docs/superpowers/plans/2027-01-01-crm-etapa392-maquina-relatorios-e-alerta.md` (B1940, B1941; D (392)). O status não muda (🟡: falta só previsto × realizado).
+- [x] **RN-392.02** — `remessas-atrasadas`: uma linha por item de remessa vencida com saldo no terceiro — *Remessa*, *Para quem*, *Código*, *Material*,
+  *No terceiro*, *Unidade*, *Saída* (o envio do item; sem ele, o da remessa), *Prazo*, *Dias de atraso*; o mais atrasado primeiro — `171183ba`.
+- [x] **RN-392.03** — a régua é a da lista de remessas: `thirdPartyService.REMESSA_VENCIDA_SQL`, que era escrita duas vezes em `listarRemessas` (o selo
+  e o `?vencidas=1`, que o lembrete por e-mail usa) e virou uma constante só; o teste compara com `GET /remessas-terceiros?vencidas=1` — `171183ba`.
+- [x] **RN-392.04** — sem gate (`acao: null`), categoria *Terceiros e clientes*, exportável, sem parâmetros — `171183ba`.
+- [x] **RN-392.05** — `requisicoes-atrasadas`: *Requisição*, *Solicitante*, *Departamento*, *OS*, *Urgência*, *Status* (o código), *Necessária em*,
+  *Dias de atraso*; a mais atrasada primeiro — `db32162f`.
+- [x] **RN-392.06** — a regra é a do alerta `REQUISICAO_ATRASADA`: as duas leem `alertRegistry.listarRequisicoesAtrasadas`; o teste compara com o
+  cartão da central — `db32162f`.
+- [x] **RN-392.07** — sem gate (`acao: null`), categoria *Movimentações*, exportável, sem parâmetros — `db32162f`.
+- [ ] **Fora (D (392) 3):** filtro (terceiro, período, departamento) e o status da requisição por extenso.
+- A tela não mudou: `RelatoriosAlmoxarifado` monta as chaves novas pela lista. O registro tem **29** chaves (`relatoriosRegistro` 27 → 29).
+- Testes: `relatorioRemessasAtrasadas.api.test.js` (4), `relatorioRequisicoesAtrasadas.api.test.js` (5), `relatoriosRegistro.api.test.js` (20).
