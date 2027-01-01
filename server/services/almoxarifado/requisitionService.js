@@ -3771,8 +3771,8 @@ async function dividirAteABloqueadaNaFila(db, itens, entregavel, simulados) {
 
 /**
  * Etapa 391 (D (390) 2, B1938; RN-391.05..08) — os materiais de UMA requisicao em que dois ou mais irmaos, cada um aceito sozinho, podem ser
- * recusados juntos: material com lote, sem serie, dois ou mais itens com numero positivo, nenhum item de outras prateleiras ('2p') nem com
- * origem num lote, e a padrao que o motor recusa com saldo sem lote e sem saldo negativo (as condicoes da B1934: o que os lotes nao cobrem vai
+ * recusados juntos: material com lote, sem serie, dois ou mais itens com numero positivo, nenhum item com origem num lote (o de outras
+ * prateleiras, '2p', entra desde a Etapa 395 — B1953; esta linha dizia que ficava de fora), e a padrao que o motor recusa com saldo sem lote e sem saldo negativo (as condicoes da B1934: o que os lotes nao cobrem vai
  * ao motor sem endereco ou pelas fatias da 207). O teto de cada item e o dele sozinho (e, quando a caixa passa, null — fora da divisao do
  * material, B1936): a soma dos irmaos nao e conferida por conta nenhuma. `itens` sao as linhas da requisicao (cruas na Fila, normalizadas no
  * detalhe); `entregavel` Map(id -> numero). -> Map(material -> itens). So le.
@@ -3791,9 +3791,9 @@ async function irmaosNaPadraoBloqueada(db, itens, entregavel) {
     if (doMat.some((i) => i.lote_separacao_id && Q.qtd(Math.min(parteDaOrigem(i), Math.max(0, getSeparado(i) - getEntregue(i)))) > Q.QTD_FOLGA)) {
       continue;
     }
-    // eslint-disable-next-line no-await-in-loop
-    const partes = await lerPartesDaSeparacao(db, doMat.map((i) => i.id));
-    if (doMat.some((i) => partesEfetivas(i, partes.get(Number(i.id)) || []).length)) continue;
+    // Etapa 395 (D (288) 1 e D (391) 2, B1953; RN-395.13..15): o item de outras prateleiras da caixa ('2p') tambem — a porta simula a '2p'
+    // antes de baixar desde a 288 (e, na padrao bloqueada, desde a 389/390), e a previa da ordem a segue (medido: a previa igual a entrega nas
+    // sondas). Antes o material ficava de fora e os numeros de cada um sozinho, juntos, a entrega recusava (13 em 116 na sonda da 391).
     // eslint-disable-next-line no-await-in-loop
     const mat = await dbGet(db, 'SELECT * FROM materiais_almoxarifado WHERE id = ?', [mid]);
     if (!mat || !mat.localizacao_padrao_id || Number(mat.permite_saldo_negativo) === 1) continue;
