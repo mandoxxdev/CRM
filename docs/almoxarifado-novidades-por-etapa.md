@@ -16,7 +16,13 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
-> *(01/01/2027, por último:)* **Etapa 393 — O relatório Saldo por prateleira e os documentos velhos (Almoxarifado; Frota e Fábrica nos
+> *(01/01/2027, por último:)* **Etapa 394 — A fração e a janela do irmão (Almoxarifado)** — o número de *para entregar* que a entrega confere
+> anda nas casas do material (caixa de 1 kg em que a entrega aceita 0,5 mostra **0,5**, não 0; **B1946**); e o outro item da mesma requisição que
+> sai de outro lugar na mesma entrega conta só o que fica dele na prateleira, na entrega e na janela do *Sai de* (**B1947**, **B1948**). Dois itens
+> da estimativa (a Fila da segunda rodada e a planejada sem lote) foram **medidos** e não se reproduzem: registrados, sem código. Nada pede
+> resposta nova (as três são reversíveis). **Próxima:** fim de `docs/superpowers/plans/2027-01-01-almoxarifado-etapa394-fracao-e-janela-do-irmao.md`.
+>
+> *(01/01/2027, antes:)* **Etapa 393 — O relatório Saldo por prateleira e os documentos velhos (Almoxarifado; Frota e Fábrica nos
 > documentos)** — o relatório **Saldo por prateleira**, com planilha, pela mesma leitura do *Sai de* da separação e da entrega, conferido com o físico
 > do material: o saldo sem prateleira e a diferença do físico em linhas próprias (**B1943** a **B1945**; o furo **C574**). O saldo por prateleira foi
 > **medido** antes: fecha com o físico em todo gesto do motor. Os mapas deixam de dizer que falta o que já existe. Nada pede resposta nova (as três
@@ -5360,7 +5366,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1928, B1931 a B1932, B1933 a B1934, B1935 a B1936, B1937 a B1938, B1939 a B1942, B1943 a B1945; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1928, B1931 a B1932, B1933 a B1934, B1935 a B1936, B1937 a B1938, B1939 a B1942, B1943 a B1945, B1946 a B1948; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -17316,6 +17322,26 @@ soma deixaria de fechar). **Reversível** (`595c7865`, `bc0622d2`).
 *Estoque atual* (a posição do estoque é aberta a quem tem o módulo; o relatório não tem valor). Sem filtro e sem separar por almoxarifado
 (almoxarifado é área física, não filial). **Descartado:** exigir o perfil de inventário. **Reversível** (`595c7865`).
 
+**B1946 (NOVA, de 01/01/2027, Etapa 394) — em que casas anda o número conferido pela entrega.** **Escolhido:** a busca do maior número que a
+entrega aceita (o detalhe e a Fila, quando perguntam à própria entrega) anda nas casas decimais das quantidades do material — saldo, físico,
+reservado, bloqueado, em inspeção, reservas, caixas e outras prateleiras das requisições vivas —, no máximo 6. Antes andava nas casas da caixa:
+caixa de 1 kg em que a entrega aceita 0,5 mostrava 0. Material de peças inteiras continua nos inteiros. **Descartado:** andar sempre em 6 casas
+(mostraria 0,999999 onde a entrega aceita tudo abaixo de 1 mas não 1, um número que ninguém digita) e arredondar o número para baixo à casa da
+unidade (a unidade não diz as casas). **Reversível** (`45b0754c`).
+
+**B1947 (NOVA, de 01/01/2027, Etapa 394) — a outra prateleira do irmão que sai de outro lugar.** **Escolhido:** quando outro item da mesma
+requisição, na mesma entrega, escolhe no **Sai de** um lugar que não é este par nem a primeira prateleira da separação dele, a conta das outras
+prateleiras dele neste par (**B1807**) usa só o que fica delas depois da entrega, pela ordem em que a baixa as gasta: o **Sai de** que é uma
+outra prateleira dele gasta essa primeiro; o resto sai do que não tem prateleira e depois das outras prateleiras, da última para a primeira
+(a regra da Etapa 270). No automático, na primeira prateleira dele ou fora da entrega, conta inteira, como antes. **Descartado:** seguir contando
+inteira (recusava a mais — a D (366) 1) e soltar a parte inteira do irmão que entrega (deixaria tirar de baixo dele o que ainda fica guardado:
+pego ao sondar a primeira versão, RN-394.05b). **Reversível** (`d3ed72ff`).
+
+**B1948 (NOVA, de 01/01/2027, Etapa 394) — a janela do Sai de conta as outras prateleiras dos outros itens.** **Escolhido:** o *"desta"* do
+rótulo da opção soma as outras prateleiras da caixa dos outros itens desta requisição no mesmo endereço e lote, e o limite da opção
+(*"Daqui podem sair até…"*) usa a mesma conta da **B1947**, com o que está digitado na janela. **Descartado:** deixar a janela sem essas peças
+(a opção prometia o que a entrega recusa no Confirmar — a D (366) 4). **Reversível** (`d3ed72ff`).
+
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
 tentativas ao mesmo tempo do mesmo endereço recebem *"Muitas tentativas de login ao mesmo tempo. Aguarde alguns segundos e tente de novo."*.
@@ -24636,6 +24662,15 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   ainda não abrem formulário. **✅ RESOLVIDO NA ETAPA 373.** (4) O *Período* das listas é pelo **vencimento**, e abre em *Este Mês*: a conta atrasada de meses anteriores, ou a paga
   neste mês que venceu no anterior, só aparece em *Este Trimestre*, *Este Ano* ou *Todos* — e os cartões somam só o que está na lista (o painel conta
   todas). (5) Sem conta repetida todo mês, parcelas *(as da nota, desde a Etapa 373)* nem anexo de comprovante. (6) Nenhum clique foi dado (**F (372)**).
+- **(394) A fração e a janela do irmão, o que ficou de fora.** (1) **D (287)** 1 não reproduzida (a Fila da segunda rodada só difere da janela
+  pelo *além da caixa*, **B477**): sem código. (2) **D (369)** 1 e 3 não reproduzidas (a janela não chega ao Confirmar com a conta menor; a sonda
+  da 391 sem número fora do aceito além dos da **D (391)**): sem código. (3) O número conferido pela entrega quando ela aceita tudo **abaixo** de um
+  número mas não o próprio número (exemplo: *L1* 1 numa prateleira e 1 sem lote noutra, padrão livre — aceita 0,999999 e não 1): não há um maior, e
+  o número fica no passo das casas do material (0). (4) Da **D (366)**: a série com a outra prateleira de outro item da **mesma** requisição (2), o
+  *só o lote* e a frase da conferência dentro do laço (3) continuam lendo só a primeira prateleira dos outros itens; e o registro da série noutra
+  prateleira quando a da série não tem livre (5) é o de sempre desde a Etapa 265. (5) A sonda aleatória do *Sai de* (197 entregas, 83 recusas)
+  não é sensível a esta regra (zerar a conta dos irmãos não muda nada nela): a medida são os cenários montados. (6) Nenhum clique foi dado
+  (**F (394)**).
 - **(393) O relatório Saldo por prateleira, o que ficou de fora.** (1) Sem filtro (material, prateleira) e sem gráfico. (2) A prateleira sai pelo
   código, sem a árvore (área, rua) nem o almoxarifado — almoxarifado é área física, e o saldo é um só por material. (3) A *Sem prateleira* negativa
   (C574) não é distribuída pelas prateleiras: o relatório não adivinha de qual saiu. (4) A retenção (reservado, bloqueado, em inspeção) não sai por
@@ -24674,7 +24709,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   prateleira de separação) com saldo sem lote e a padrão bloqueada ainda pode prometer o que a entrega recusa: na Fila, um item de *X-01*
   bloqueada e outro no automático mostram 0 e 1 e a entrega não aceita nada (o detalhe, que pré-preenche a janela, já mostra 0 e 0) — igual
   antes desta etapa. *(**Resolvido na Etapa 389** — **B1934**, `2999589e`: a Fila mostra 0 e 0; com peça sem lote separada para outra requisição, não — **D (389)** 3.)* (2) O número perguntado à entrega anda nas casas decimais do que está na caixa: caixa de 1 kg em que a entrega aceitaria
-  0,5 mostra 0 (a mesma régua da conferência do detalhe). (3) Custo: no caso estreito (prateleira da separação bloqueada e saldo sem lote) cada
+  0,5 mostra 0 (a mesma régua da conferência do detalhe). *(**Resolvido na Etapa 394** — **B1946**, `45b0754c`: anda nas casas das quantidades do material; na sonda de frações, 3 abaixo → 0; fica o limite aberto — **D (394)** 3.)* (3) Custo: no caso estreito (prateleira da separação bloqueada e saldo sem lote) cada
   item faz de 1 a 40 perguntas à entrega a cada abertura do detalhe e da Fila, sem teto por abertura — a revisão mediu até 94 perguntas numa
   Fila com ~60 requisições do caso (1,5 s → ~2,5 s em banco de teste). (4) Com saldo sem lote no material, a Fila não limita os itens da
   prateleira bloqueada pelos lotes (o automático alcança o sem lote); a conferência fica com a entrega. (5) A prateleira da separação **inativa**
@@ -24690,7 +24725,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   de antes (a saída automática alcança a linha sem lote). *(**Resolvido na Etapa 371** o caso do saldo sem lote — **B1816**: o número é o que a
   entrega aceita para o item sozinho.)* (2) A **D (283)** 1 e a **D (288)** 3 não foram reproduzidas (sonda na **D (288)** 3).
   (3) A janela conta a planejada escolhida no **Sai de** como a parte da separação (a conta menor): quando a entrega a trata como escolhida
-  inteira, a série de baixo pode não vir apagada e a recusa vem no Confirmar, antes de baixar. (4) A revisão final mediu que, com saldo sem lote
+  inteira, a série de baixo pode não vir apagada e a recusa vem no Confirmar, antes de baixar. *(**Não reproduzido na Etapa 394** — a janela não chega ao Confirmar com a conta menor: com a planejada escolhida e sem série marcada o Confirmar já vem travado, e marcadas as séries do lote a conta passa a ser a inteira e a opção de baixo vem acinzentada. A sonda da 391 (690 itens, 84 com a prateleira da separação bloqueada e saldo sem lote) não achou número abaixo nem acima do aceito fora dos já sabidos da **D (391)**.)* (4) A revisão final mediu que, com saldo sem lote
   no material, o número de antes ainda pode prometer o que a entrega recusa (o lote guardado por outra requisição numa prateleira livre; a padrão
   também bloqueada) — igual antes desta etapa. *(**Resolvido na Etapa 371** — **B1816**, RN-371.01 a .04.)* (5) Sem teste: a prateleira da separação **inativa** (a regra é a mesma da bloqueada) e dois itens
   do mesmo material separados da prateleira bloqueada — a Fila (o que sai junto) ainda conta a parte de cada um como saindo de lá. *(**Resolvido na
@@ -24713,7 +24748,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   antes de baixar (**B1807**). (2) Na entrega com série, a outra prateleira de outro item da **mesma** requisição não entra na conta da série (a da
   outra requisição entra). (3) O "só o lote" (lote sem prateleira) e a frase da conferência dentro do laço (a do "saem dali nesta entrega") continuam
   lendo só a primeira prateleira dos outros itens. (4) A janela do **Sai de** mostra a sobra sem as peças dos outros itens da própria requisição
-  (como antes); quem decide é a entrega. (5) Quando a prateleira da série não tem livre, a saída sai pela regra de sempre e o registro da série pode
+  (como antes); quem decide é a entrega. *(**(1) e (4) resolvidos na Etapa 394** — **B1947** e **B1948**, `d3ed72ff`: a entrega conta do outro item só o que fica dele no par depois da entrega, e a janela soma as outras prateleiras dos outros itens no *"desta"* e no limite. (2), (3) e (5) continuam — **D (394)** 4.)* (5) Quando a prateleira da série não tem livre, a saída sai pela regra de sempre e o registro da série pode
   ficar noutra prateleira (como na primeira prateleira desde a Etapa 265). (6) Nenhum clique foi dado (**F (366)**).
 - **(365) A entrega automática que pula a prateleira bloqueada, o que ficou de fora.** (1) Na mesma entrega, a parte automática **sem** série de
   outro item (e as outras prateleiras da caixa) pode levar antes a parte livre do lote de que sai o item **com** série ou com só o lote — essa
@@ -24907,7 +24942,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   numa prateleira livre sai inteiro numa saída — comportamento anterior); o número novo passa no botão de um clique. (6) Com a prateleira da origem
   da separação bloqueada, o número desse item é o de antes (sem a conta nova).
 - **(287) A janela de entrega conferida pela entrega, o que ficou de fora.** (1) A Fila de separação continua com a conta da Etapa 283: numa segunda
-  rodada pode mostrar um número diferente do da janela (a janela é a conferida). (2) A conferência roda ao abrir a requisição, sem trava: o estoque
+  rodada pode mostrar um número diferente do da janela (a janela é a conferida). *(**Não reproduzido na Etapa 394** — sonda pela rota, segunda rodada com lote em prateleira bloqueada, 550 requisições em 5 sementes: nenhum número da Fila recusado junto; toda diferença para o da janela é a entrega **além da caixa** da segunda rodada (**B477**), que a Fila, por desenho, não conta. Controle: sem a divisão até a bloqueada da Fila, 1 recusado.)* (2) A conferência roda ao abrir a requisição, sem trava: o estoque
   pode mudar antes do clique, e a entrega decide na hora, como sempre. (3) O título do **Confirmar Entrega** da janela continua *"Escolha de onde sai
   cada item com o lote da separação impedido"* também quando é a prateleira. (4) A conferência cobre as recusas da entrega antes da primeira baixa;
   as que só o estoque faz no meio (série, outras prateleiras da caixa, saldo negativo) ficam fora — esses materiais já não recebem o número. (5) A
@@ -26827,6 +26862,10 @@ certo. Vale 5 minutos: o roteiro da Etapa 372 no guia, com atenção ao formulá
 cenários), os dois relatórios contra a outra porta da mesma régua (a lista de remessas vencidas e o cartão da central) e a planilha, o cartão do
 empréstimo com os perfis que o veem e os que não, e a varredura de e-mail (5); o cartão na tela por teste de tela. Nove sabotagens, todas vermelhas
 no cenário certo. Vale 5 minutos: o roteiro da Etapa 392 no guia (a máquina da OP, os dois relatórios e o cartão em **Alertas**).
+
+**(394) Nenhum clique foi dado.** As regras foram provadas pela rota: a fração no detalhe, na Fila e na entrega (o 0,5 sai; 0,75 recusado) e o
+irmão que sai de outro lugar (7 cenários, 4 vermelhos antes do conserto; o .05b, verde antes, pegou a primeira versão do conserto); a janela por teste de tela (3, vermelhos antes). Sabotagens todas
+vermelhas no cenário certo. Vale 5 minutos: o roteiro da Etapa 394 no guia.
 
 **(393) Nenhum clique foi dado.** A medida e as regras foram provadas pela rota: o motor inteiro (entrada, saída, transferência, ajuste, estorno,
 separação e entrega), gesto a gesto, contra o físico e contra a leitura do *Sai de* (`GET /estoque/:id/saldos`), o legado, o material de cliente, o
@@ -53328,6 +53367,62 @@ Commits: `595c7865` e `bc0622d2` (relatório), `e9a338e9` (Frota), `2fa36e78` (F
 `specs/modulo-almoxarifado/21`, o mapa do almoxarifado, `specs/modulo-frotas/README.md`, `specs/modulo-fabrica/01`, `03` e o mapa. Plano:
 `docs/superpowers/plans/2027-01-01-crm-etapa393-saldo-por-prateleira-e-docs.md`.
 
+## Etapa 394 — A fração e a janela do irmão (2027-01-01)
+
+Itens 6 a 9 da estimativa de 01/01/2027 (*"o restante da semana"*). Dois números da entrega que ainda podiam sair errados foram acertados, e
+dois que a estimativa dava como errados foram **medidos** antes e não se reproduzem. (1) Material vendido em fração (kg, metro): quando o sistema
+pergunta à própria entrega quanto dá para entregar, ele procurava o número só nas casas da caixa — uma caixa de 1 kg em que a entrega aceita 0,5
+mostrava **0**. Agora procura nas casas das quantidades do material e mostra **0,5**. (2) Dois itens da mesma requisição, um deles separado de
+duas prateleiras: quando ele sai, na mesma entrega, de **outro** lugar, a entrega e a janela contam dele só o que fica na prateleira — antes
+contavam a parte inteira e recusavam o outro item a mais.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Caixa de 1 kg separada do *L1* em *X* (bloqueada), o *L1* 0,5 em *A* guardado por outra requisição e 0,5 sem lote em *B*: detalhe e Fila **0** | **0,5**, e o 0,5 sai; 0,75 é recusado antes de baixar |
+| Item 1 separado de *A* (3) e *B* (2); item 2 *Sai de* *B* 3; o item 1 entrega a caixa inteira de *C*: **recusado** | **Sai**: as 2 do item 1 em *B* deixam de ser dele |
+| O mesmo, o item 1 entrega 1 de *C*: item 2 *B* 2 **recusado** | **Sai** (fica 1 do item 1 em *B*); *B* 3 continua recusado antes de baixar |
+| Janela do *Sai de*: a sobra e o *"desta"* sem as outras prateleiras dos outros itens | A opção conta as 2 do item 1 (*"2 desta"*, sobra menor em 2), e o limite da opção segue a mesma conta da entrega |
+| A Fila da segunda rodada e a planejada sem lote no *Sai de* dadas como erradas (**D (287)** 1, **D (369)**) | Medidas: não se reproduzem (ver abaixo); sem código |
+
+### As regras, com o cenário exato
+
+**1. A fração (RN-394.01 a .03; B1946).** Material em kg com lote: 0,5 sem lote em *B*, *L1* 1 em *X* e 0,5 em *A* (esse 0,5 guardado
+por outra requisição); requisição de 1 separada do *L1* em *X*; *X* bloqueada. O detalhe (*saldo_entregavel_na_ordem*) e a Fila mostram **0,5**; entregar 0,75 → recusa antes de baixar; 0,5 → sai. Dois itens
+de 1 que juntos a entrega aceita 1 e 0,5 → o detalhe na ordem e a Fila **1** e **0,5**. Controle: com o *L1* 1 em *A* livre, **1**, e o 1 sai.
+
+**2. O irmão que sai de outro lugar (RN-394.04 a .06; B1947).** Item 1 de 5 separado de *A* 3 (a primeira) e *B* 2 (outra prateleira); item 2 de
+3, *Sai de* *B* (3 em *B*). O item 1 entrega 5 de *C* → o item 2 leva 3 de *B* (antes: recusa). O item 1 entrega 1 de *C* → o gasto sai da *B* dele
+(a última), fica 1 guardado: *B* 3 → recusa antes de baixar, com a frase *"E394-11: em Z394B-01 há 3 para esta entrega, mas 1 já está separado
+dali para outra peça desta requisição; sobra 2, que não cobre a quantidade (3). Escolha outro endereço ou deixe "Qualquer endereço
+(automático)""*; *B* 2 → sai; depois o item 1 leva o resto e *A* e *B* ficam 0. Com o item 1 separado também de *C* (1), entregar 1 de *C* gasta
+essa prateleira: as 2 de *B* ficam, *B* 2 recusa e *B* 1 sai (RN-394.05b). Controle: o item 1 saindo da própria *A* → as 2 de *B* continuam dele.
+
+**3. A janela (RN-394.07, .08; B1948).** No mesmo cenário, a opção *B-01* mostra *"2 desta"* e *"sobra 1"*; o limite da opção acompanha o que
+está digitado no item 1 (o *Sai de* e a quantidade) pela mesma conta da entrega.
+
+**4. O que foi medido e não se reproduz.** A Fila da segunda rodada (**D (287)** 1): 550 requisições em 5 sementes, nenhum número da Fila recusado
+junto; a diferença para a janela é só o *além da caixa* (**B477**). A planejada sem lote (**D (369)** 1 e 3): a janela não chega ao Confirmar com a
+conta menor, e a sonda da 391 (690 itens) não achou número fora do aceito além dos da **D (391)**.
+
+### O que esta etapa NÃO cobre
+
+- O número quando a entrega aceita tudo abaixo de um número mas não ele próprio; a série, o *só o lote* e a frase do laço com a outra prateleira
+  do irmão; o registro da série noutra prateleira — **D (394)**.
+- Nenhum clique foi dado — **F (394)**.
+
+### O que a revisão encontrou
+
+Sem revisor fresco (máquina com pouca memória). No lugar: sondas pela rota antes e depois e sabotagens, todas vermelhas no cenário certo. Achado ao
+sondar a primeira versão do conserto do irmão: ela gastava a caixa sempre da última prateleira para a primeira e esquecia que o *Sai de* numa
+outra prateleira do próprio irmão gasta essa primeiro — aceitaria tirar de *B* o que ainda ficava guardado para ele. O cenário RN-394.05b pegou;
+consertado no servidor e na tela antes do commit. A sonda aleatória do *Sai de* não é sensível a esta regra (zerar a conta dos irmãos não muda
+nada nela): a medida são os cenários montados. A sonda da fração (555 itens em kg) mostrou 3 abaixo do aceito → 0; a da 391, idêntica byte a byte.
+
+Commits: `45b0754c` (fração), `d3ed72ff` e `ee606905` (irmão) e o fechamento. Specs: `specs/modulo-almoxarifado/05`. Plano:
+`docs/superpowers/plans/2027-01-01-almoxarifado-etapa394-fracao-e-janela-do-irmao.md`.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -53335,6 +53430,10 @@ Commits: `595c7865` e `bc0622d2` (relatório), `e9a338e9` (Frota), `2fa36e78` (F
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 394 feita (2027-01-01, a fração e a janela do irmão):** `45b0754c`, `d3ed72ff`, `ee606905` e o fechamento. **O que é seu:** nada
+  novo pede resposta; **B1946** a **B1948** são reversíveis; as limitações **(394)** em D e a verificação **(394)** em F; resolvidas a **D (371)** 2 e a
+  **D (366)** 1 e 4; **D (287)** 1 e **D (369)** 1 e 3 medidas e não reproduzidas. Sem coluna nova nem consulta antes do deploy. **Próxima:** D (390)
+  1, D (370) 2 + D (368), D (371) 3 e D (288) 1 (itens 10 a 13 da estimativa; plano da 394).
 - **Etapa 393 feita (2027-01-01, o relatório Saldo por prateleira e os documentos velhos):** `595c7865`, `bc0622d2`, `e9a338e9`, `2fa36e78`,
   `6b5aef06` e o fechamento. **O que é seu:** nada novo pede resposta; **B1943** a **B1945** são reversíveis; o furo **C574**, as limitações
   **(393)** em D e a verificação **(393)** em F. Sem coluna nova nem consulta antes do deploy. **Próxima:** D (287) 1 e D (369) da separação (itens 6

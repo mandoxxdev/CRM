@@ -5,9 +5,16 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2027-01-01 (Etapa 393 · Etapa 392 · Etapa 391 · Etapa 390 · Etapa 389 · Etapa 388 · Etapa 387 · Etapa 386 · Etapa 383 · Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2027-01-01 (Etapa 394 · Etapa 393 · Etapa 392 · Etapa 391 · Etapa 390 · Etapa 389 · Etapa 388 · Etapa 387 · Etapa 386 · Etapa 383 · Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
 >
-> **01/01/2027 (por último): Etapa 393 — O relatório Saldo por prateleira e os documentos velhos.** No Almoxarifado, o relatório **Saldo por
+> **01/01/2027 (por último): Etapa 394 — A fração e a janela do irmão.** Na entrega de requisição, o número de *para entregar* de material em
+> fração (kg, metro) aparece certo quando o sistema o confere pela própria entrega (uma caixa de 1 kg em que dá para entregar 0,5 mostra **0,5**,
+> não 0; **B1946**); e, com dois itens da mesma requisição, o que foi separado de duas prateleiras e sai de outro lugar na mesma entrega deixa de
+> segurar a outra prateleira para o outro item — na entrega e na janela do *Sai de* (**B1947**, **B1948**). Dois casos que se davam como errados
+> foram medidos e não se reproduzem. Roteiro na seção da Etapa 394 (não clicado). **Próxima:** fim de
+> `docs/superpowers/plans/2027-01-01-almoxarifado-etapa394-fracao-e-janela-do-irmao.md` (D (390) 1, D (370) 2 + D (368), D (371) 3 e D (288) 1).
+>
+> **01/01/2027 (antes): Etapa 393 — O relatório Saldo por prateleira e os documentos velhos.** No Almoxarifado, o relatório **Saldo por
 > prateleira**, com planilha: quanto há de cada material em cada prateleira e lote, com os mesmos números do *Sai de* da separação e da entrega,
 > conferido com o físico (as linhas *Sem prateleira* e *Diferença do físico*; **B1943** a **B1945**). Os mapas de Frota, Fábrica e Almoxarifado
 > deixam de dizer que falta o que já existe. Roteiro na seção da Etapa 393 (não clicado). **Próxima:** fim de
@@ -8107,6 +8114,35 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 394 — A fração e a janela do irmão (ENTREGUE — 2027-01-01)
+
+**Em uma frase:** o número de *para entregar* de material em fração não cai mais para 0 quando a entrega aceita meio quilo, e o item separado de
+duas prateleiras que sai de outro lugar deixa de travar o outro item da mesma requisição.
+
+| Antes | Agora |
+|---|---|
+| Caixa de 1 kg, a prateleira da separação bloqueada, 0,5 livre: *para entregar* **0** | **0,5**, e o 0,5 sai |
+| Item 1 separado de *A-01* (3) e *B-01* (2); item 2 escolhendo *B-01* (3 lá); o item 1 entrega tudo escolhendo *C-01*: o item 2 **recusado** | O item 2 leva as 3 |
+| Janela do *Sai de* do item 2: *B-01* sem contar as 2 do item 1 | *B-01* com *"2 desta"*, e o limite da opção pela mesma conta da entrega |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Como Administrador, **Configurações → Localizações**: *A-01*, *B-01*, *X-01*. Um material em **kg** com **Controle por lote** (Compras →
+   Materiais). **Movimentações → Entrada**: 1 no lote *L1* em *X-01*, 0,5 no *L1* em *A-01* e 0,5 sem lote em *B-01*.
+2. Uma requisição de 0,5 desse material, aprovada e separada de *A-01* (ela guarda o 0,5 de lá). Outra requisição de 1, aprovada, separada
+   escolhendo *X-01* / *L1*. Bloqueie *X-01*.
+3. **Confira:** no detalhe da segunda e na **Fila de Separação**, **0,5** para entregar (antes, 0). **Entregar escolhendo de onde sai…** com 0,75 →
+   recusa, nada sai; com 0,5 → sai. Desbloqueie *X-01*.
+4. (o irmão) Outro material, sem lote: entrada de 3 em *A-01*, 3 em *B-01* e 5 em *C-01*. Requisição com dois itens: item 1 de 5 e item 2 de 3,
+   aprovada. Separe o item 1 escolhendo 3 de *A-01* e, de novo, 2 de *B-01*.
+5. **Entregar escolhendo de onde sai…**: no item 2, o **Sai de** *B-01* mostra *"2 desta"*. Item 1: 5 de *C-01*; item 2: 3 de *B-01* →
+   **Confirmar**: sai (antes, recusava). Repita com o item 1 entregando só 1 de *C-01*: o item 2 leva até 2 de *B-01*; 3 → recusa, nada sai.
+
+**O que a etapa não cobre:** o número quando a entrega aceita tudo abaixo de um número mas não ele próprio (fica no passo das casas do material); a
+série, o *só o lote* e a frase da conferência com a outra prateleira do outro item; o registro da série noutra prateleira — limitações **D (394)**
+do documento de novidades. A Fila da segunda rodada e a planejada sem lote no *Sai de* foram medidas e não se reproduzem (sem mudança). Nenhum
+clique foi dado (**F (394)**).
 
 ## Etapa 393 — O relatório Saldo por prateleira, conferido com o físico (ENTREGUE — 2027-01-01)
 
