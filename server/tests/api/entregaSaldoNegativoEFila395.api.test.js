@@ -189,6 +189,79 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
     assert.deepStrictEqual((await livro(R)).slice(0, 2), [[PX.codigo, 'L2', 1], [PA.codigo, 'L1', 1]]);
   });
 
+  // ── (b) D (368) 3: saldo negativo com guarda SEM lote que conta, a padrao bloqueada ───────────────────────────────────────────────────
+  // Material com lote, so saldo sem lote: X 2 (1 guardado por outra requisicao) e B `qB`. Item 1 separado de X 1 (origem), item 2 sem origem;
+  // entrega 1 e 1. Depois da origem, X fica 1 (guardado) e B qB.
+  const montarNegSemLote = async (qB, comLote = []) => {
+    const m = await montar([[PX, 2], [PB, qB]], comLote);
+    const r0 = await reqDireta([[m, 1]]);
+    await separar(r0.R, [{ item_id: r0.ids[0], quantidade_separada: 1, localizacao_origem_id: PX.id }]);
+    const { R, ids } = await reqDireta([[m, 2], [m, 1]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1, localizacao_origem_id: PX.id }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
+    return { m, R, ids, payload: [{ item_id: ids[0], quantidade_atendida: 1 }, { item_id: ids[1], quantidade_atendida: 1 }] };
+  };
+  // B 2: o claim do automatico tira de B (a maior) sem levar a guarda de X -> sem fatias da 207 -> o motor sem endereco confere a padrao.
+  await test('[RN-395.04] (D (368) 3) saldo negativo + guarda sem lote, o automatico vai ao motor sem endereco -> recusa ANTES', async () => {
+    const { m, R, payload } = await montarNegSemLote(2);
+    await comBloqueio([PP], async () => {
+      await recusa(R, [m], payload, BLOQ(m));
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), BLOQ(m), 'a previa herda');
+    });
+    await ok(entregar(R, payload));
+    assert.deepStrictEqual(await livro(R), [[PX.codigo, null, 1], [null, null, 1]]);
+  });
+  // B 1: empate com X (1) -> o claim comecaria por X (o id menor) e levaria a guarda -> as fatias da 207 tiram de B, com endereco.
+  await test('[RN-395.05] (controle) saldo negativo + guarda sem lote, as fatias da 207 cobrem -> a entrega passa com a padrao bloqueada', async () => {
+    const { R, payload } = await montarNegSemLote(1);
+    await comBloqueio([PP], async () => {
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), null, 'a previa aceita');
+      await ok(entregar(R, payload));
+    });
+    assert.deepStrictEqual(await livro(R), [[PX.codigo, null, 1], [PB.codigo, null, 1]]);
+  });
+  // O mesmo do .05 com L1 1 em A sem guarda: o automatico tira primeiro do L1 (FEFO), pelo lote sem endereco -> a padrao.
+  await test('[RN-395.06] (D (368) 3) saldo negativo + guarda sem lote + lote sem guarda: a fatia pelo lote vai a padrao -> recusa ANTES', async () => {
+    const { m, R, payload } = await montarNegSemLote(1, [[PA, 1, 'L1']]);
+    await comBloqueio([PP], async () => {
+      await recusa(R, [m], payload, BLOQ(m));
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), BLOQ(m), 'a previa herda');
+    });
+    await ok(entregar(R, payload));
+    assert.deepStrictEqual(await livro(R), [[PX.codigo, null, 1], [null, 'L1', 1]]);
+  });
+  // Com guarda num lote tambem (o ramo da 325): L1 2 em A com 1 guardado por outra requisicao; item 1 separado de A — L1 1 (origem), o L1 fica
+  // sem livre; item 2 sem origem. X 1 sem lote guardado por outra requisicao e B `qB` (B 2: o claim tira de B sem levar a guarda;
+  // B 1: empate, o claim comecaria por X e levaria a guarda -> as fatias da 207 tiram de B).
+  const montarNegLinhas = async (qB) => {
+    const m = await montar([[PX, 1], [PB, qB]], [[PA, 2, 'L1']]);
+    const L1 = await loteId(m, 'L1');
+    const r0 = await reqDireta([[m, 1], [m, 1]]);
+    await separar(r0.R, [{ item_id: r0.ids[0], quantidade_separada: 1, localizacao_origem_id: PA.id, lote_id: L1 },
+      { item_id: r0.ids[1], quantidade_separada: 1, localizacao_origem_id: PX.id }]);
+    const { R, ids } = await reqDireta([[m, 2], [m, 1]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1, localizacao_origem_id: PA.id, lote_id: L1 }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
+    return { m, R, payload: [{ item_id: ids[0], quantidade_atendida: 1 }, { item_id: ids[1], quantidade_atendida: 1 }] };
+  };
+  await test('[RN-395.07] (D (368) 3) saldo negativo + guarda num lote e sem lote, o resto vai ao motor sem endereco -> recusa ANTES', async () => {
+    const { m, R, payload } = await montarNegLinhas(2);
+    await comBloqueio([PP], async () => {
+      await recusa(R, [m], payload, BLOQ(m));
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), BLOQ(m), 'a previa herda');
+    });
+    await ok(entregar(R, payload));
+    assert.deepStrictEqual((await livro(R))[0], [PA.codigo, 'L1', 1]);
+  });
+  await test('[RN-395.08] (controle) saldo negativo + guarda num lote e sem lote, as fatias da 207 cobrem -> passa com a padrao bloqueada', async () => {
+    const { R, payload } = await montarNegLinhas(1);
+    await comBloqueio([PP], async () => {
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), null, 'a previa aceita');
+      await ok(entregar(R, payload));
+    });
+    assert.deepStrictEqual(await livro(R), [[PA.codigo, 'L1', 1], [PB.codigo, null, 1]]);
+  });
+
   terminou = true;
   await close();
   console.log(`\n${passed} passou, ${failed} falhou\n`);

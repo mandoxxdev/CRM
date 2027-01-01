@@ -3349,15 +3349,17 @@ async function lotesAteABloqueada(db, materialId, saiuSimulado, parteQueFicaPorI
  * que a 283 confere); a fatia pelo lote sem guarda desconta no lote (chave "lote|null").
  */
 async function automaticoSemEnderecoNaFila(db, materialId, autos, tiradoPar0, saiuDaOrigemPorItem, parteQueFicaPorItem, requisicaoId,
-  { soOResto = false, restos = null } = {}) {
+  { soOResto = false, restos = null, paraNoSemEndereco = false } = {}) {
   const tiradoPar = new Map(tiradoPar0);
   for (const a of autos) {
     // eslint-disable-next-line no-await-in-loop
     const fila = await lotesParaOAutomatico(db, materialId, saiuDaOrigemPorItem, parteQueFicaPorItem, { requisicaoId, tiradoPar });
     const { fatias, resto } = dividirPorLotes(fila, a.q);
     // Etapa 370 (B1815): com `restos` (um Map), o resto de CADA automatico (o que os lotes nao cobrem) e anotado e a fila segue ate o fim
+    // Etapa 395 (B1950): com `paraNoSemEndereco`, para no primeiro automatico com fatia pelo lote sem endereco (saldo negativo: a padrao)
     if (restos) {
       if (resto > Q.QTD_FOLGA) restos.set(a, resto);
+      if (paraNoSemEndereco && fatias.some((f) => !f.localizacao_id)) return a;
     } else if (resto > Q.QTD_FOLGA || (!soOResto && fatias.some((f) => !f.localizacao_id))) return a;
     for (const f of fatias) {
       // Etapa 368 (`soOResto`): a fatia pelo lote sem guarda (sem endereco) desconta no saldo do lote (chave "lote|null"); o resto e o mesmo
@@ -5218,6 +5220,61 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
       if (Number(mat.permite_saldo_negativo) !== 1 && !(glob && glob.valor === '1')) continue;
       // eslint-disable-next-line no-await-in-loop
       const fila = await lotesParaOAutomatico(db, mid, saiuSimuladoDoLote, parteQueFicaPorItem(), { todos: true, requisicaoId });
+      // Etapa 395 (D (368) 3, B1950; RN-395.04..08): com guarda SEM lote que conta, o material saia de toda conferencia (os dois `continue`
+      // abaixo) e a recusa da padrao vinha depois da origem baixada. No saldo negativo cada automatico baixa, na ordem do laco: as fatias da
+      // fila FEFO — a do lote sem guarda vai ao motor sem endereco e a padrao recusa; a do lote com guarda sai pela prateleira — e o resto sem
+      // lote pelas fatias da 207 (`baixarSemLote`: null -> sem endereco -> a padrao). A conta segue as duas, quando todo pedaco com origem do
+      // material e par exato (endereco, com ou sem lote) e a '2p' foi simulada: a fila com o que as passadas 0 e a '2p' tiram de cada (lote,
+      // endereco) (`automaticoSemEnderecoNaFila` com `restos`, parando na fatia sem endereco) e, para os restos, a 207 com o que sai antes de
+      // cada linha sem lote (a conta da B1815 no ramo sem saldo negativo). O primeiro automatico que chega a padrao recebe a recusa pendente.
+      // Fica como antes o so lote e a leitura sem endereco (nao sao par exato). Descartado: recusar sempre com guarda sem lote e a padrao
+      // bloqueada (recusaria o RN-395.05, que sai pelas fatias da 207).
+      const negativoComGuardaSemLote = async () => {
+        const autos = [];
+        for (const p of planos) {
+          if (Number(p.item.material_id) !== mid) continue;
+          for (const pd of p.pedacos) {
+            const q = pd.comOrigem ? 0 : restoAutomatico(mid, pd);
+            if (q > Q.QTD_FOLGA) autos.push({ plano: p, pd, q });
+          }
+        }
+        if (!autos.length) return;
+        const d2p = doisP.get(mid);
+        const tiradoPar = new Map();
+        let tiradoAte = new Map();
+        if (d2p) {
+          for (const [k, q] of d2p.doisPPar) tiradoPar.set(k, Q.qtd((tiradoPar.get(k) || 0) + q));
+          for (const [loc, q] of d2p.doisPLoc) tiradoAte.set(Number(loc), Q.qtd((tiradoAte.get(Number(loc)) || 0) + q));
+        }
+        for (const p of planos) {
+          if (Number(p.item.material_id) !== mid) continue;
+          if (p.partesPreferidas.length && !d2p) return;
+          const q = p.pedacos.filter((pd) => pd.comOrigem && pd.quantidade > Q.QTD_FOLGA).reduce((s, pd) => s + pd.quantidade, 0);
+          if (q <= Q.QTD_FOLGA) continue;
+          const og = origemPorItem.get(p.item.id);
+          if (!og || !og.origemId) return;
+          if (!og.loteId) { tiradoAte.set(Number(og.origemId), Q.qtd((tiradoAte.get(Number(og.origemId)) || 0) + q)); continue; }
+          const k = `${Number(og.loteId)}|${Number(og.origemId)}`;
+          tiradoPar.set(k, Q.qtd((tiradoPar.get(k) || 0) + q));
+        }
+        const restos = new Map();
+        const semEndereco = await automaticoSemEnderecoNaFila(db, mid, autos, tiradoPar, saiuSimuladoDoLote, parteQueFicaPorItem(), requisicaoId,
+          { restos, paraNoSemEndereco: true });
+        let recusado = null;
+        for (const a of autos) {
+          if (a === semEndereco) { recusado = a; break; }
+          const r = restos.get(a);
+          if (!r) continue;
+          // eslint-disable-next-line no-await-in-loop
+          const fs = await fatiasSemLoteParaOAutomatico(db, mid, r, saiuDaOrigemPorItem(), parteQueFicaPorItem(), tiradoAte, requisicaoId);
+          if (!fs) { recusado = a; break; }
+          tiradoAte = new Map(tiradoAte);
+          for (const f of fs) tiradoAte.set(Number(f.localizacao_id), Q.qtd((tiradoAte.get(Number(f.localizacao_id)) || 0) + f.quantidade));
+        }
+        if (recusado && !recusasPendentes.has(recusado.pd)) {
+          recusasPendentes.set(recusado.pd, `${recusado.plano.item.material_nome}: ${padraoRecusa.message}`);
+        }
+      };
       if (fila.some((l) => Array.isArray(l.linhas))) {
         // Etapa 325 (D (293) 1, B1707; RN-325.01..05): com guarda em algum lote a fila FEFO mistura fatias por prateleira (passam) e fatias sem
         // endereco (a padrao recusa). Antes o material ficava de fora e a recusa vinha depois da parte da prateleira (e das fatias com endereco)
@@ -5226,7 +5283,10 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
         // da Fase 2), com a mesma frase. Descartado: recusar sempre que a padrao esta bloqueada (RN-293.04c passa hoje pela prateleira guardada);
         // simular a fila inteira pedaco a pedaco (a passada 1 tira do lote pelo claim, sem endereco sabido — outra leitura, sem caso medido).
         // eslint-disable-next-line no-await-in-loop
-        if ((await guardaSemLotePorEndereco(db, mid, saiuSimuladoDoLote, parteQueFicaPorItem(), requisicaoId)).size) continue;
+        if ((await guardaSemLotePorEndereco(db, mid, saiuSimuladoDoLote, parteQueFicaPorItem(), requisicaoId)).size) {
+          await negativoComGuardaSemLote(); // eslint-disable-line no-await-in-loop
+          continue;
+        }
         const autos = [];
         for (const p of planos) {
           if (Number(p.item.material_id) !== mid) continue;
@@ -5271,7 +5331,10 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
         continue;
       }
       // eslint-disable-next-line no-await-in-loop
-      if ((await guardaSemLotePorEndereco(db, mid, saiuSimuladoDoLote, parteQueFicaPorItem(), requisicaoId)).size) continue;
+      if ((await guardaSemLotePorEndereco(db, mid, saiuSimuladoDoLote, parteQueFicaPorItem(), requisicaoId)).size) {
+        await negativoComGuardaSemLote(); // eslint-disable-line no-await-in-loop
+        continue;
+      }
       autoPelaPadrao.add(mid);
     }
   }
