@@ -3,6 +3,7 @@
  *  (a) D (390) 1 — o material que ACEITA SALDO NEGATIVO, com lote e guarda num lote, e um item separado de outras prateleiras da caixa
  *      ('2p'): a fila seguida da 368 deixava o material de fora e a recusa da padrao bloqueada vinha depois da primeira baixa.
  *  (b) D (368) 3 — o mesmo material com guarda SEM lote que conta: fora de toda conferencia (recusa depois de baixar).
+ *  (c) D (368) 1 e D (370) 2 — o "so o lote" (lote escolhido sem endereco) na fila seguida: o material saia da conta.
  *
  * Cobre: RN-395.01 em diante.
  * Plano: docs/superpowers/plans/2027-01-01-almoxarifado-etapa395-saldo-negativo-fila-seguida-e-previas.md
@@ -260,6 +261,53 @@ valueApprovalService.notificarAprovadoresValor = async () => {};
       await ok(entregar(R, payload));
     });
     assert.deepStrictEqual(await livro(R), [[PA.codigo, 'L1', 1], [PB.codigo, null, 1]]);
+  });
+
+  // ── (c) D (368) 1 e D (370) 2: o "so o lote" na fila seguida (sem saldo negativo) ─────────────────────────────────────────────────────
+  // A 2 e C 2 sem lote; L1 `qL1` em X (1 guardado por outra requisicao). Item 1 de 3 separado de A 2 (origem sem lote), entrega 1 escolhendo
+  // so o lote L1 (sem endereco): sai de X pelas fatias do so lote (267) e a parte de A que fica (1) e guarda sem lote. Item 2 sem origem, 1.
+  const montarSoLote = async (qL1, negativo = false) => {
+    const m = await montar([[PA, 2], [PC, 2]], [[PX, qL1, 'L1']], true, negativo);
+    const L1 = await loteId(m, 'L1');
+    const r0 = await reqDireta([[m, 1]]);
+    await separar(r0.R, [{ item_id: r0.ids[0], quantidade_separada: 1, localizacao_origem_id: PX.id, lote_id: L1 }]);
+    const { R, ids } = await reqDireta([[m, 3], [m, 1]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 2, localizacao_origem_id: PA.id }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
+    return { m, R, payload: [{ item_id: ids[0], quantidade_atendida: 1, lote_id: L1 }, { item_id: ids[1], quantidade_atendida: 1 }] };
+  };
+  // L1 2: o so lote leva o livre do L1 -> o automatico vai ao resto sem lote; o claim tira de A sem levar a guarda -> o motor sem endereco
+  // confere a padrao. Antes: X — L1 1 baixado e o 400.
+  await test('[RN-395.09] (D (368) 1) o so lote com guarda num lote e sem lote, padrao bloqueada -> recusa ANTES de baixar', async () => {
+    const { m, R, payload } = await montarSoLote(2);
+    await comBloqueio([PP], async () => {
+      await recusa(R, [m], payload, BLOQ(m));
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), BLOQ(m), 'a previa herda');
+    });
+    await ok(entregar(R, payload));
+    assert.deepStrictEqual((await livro(R))[0], [PX.codigo, 'L1', 1]);
+  });
+  await test('[RN-395.10] (controle) o so lote deixa livre no L1 -> o automatico sai do L1 por X e a entrega passa com a padrao bloqueada', async () => {
+    const { R, payload } = await montarSoLote(3);
+    await comBloqueio([PP], async () => {
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), null, 'a previa aceita');
+      await ok(entregar(R, payload));
+    });
+    assert.deepStrictEqual(await livro(R), [[PX.codigo, 'L1', 1], [PX.codigo, 'L1', 1]]);
+  });
+
+  // O mesmo com saldo negativo: o so lote ja recusa antes pela padrao (a conferencia da 289, Fase 5 — no saldo negativo o motor confere a
+  // padrao na saida pelo lote sem endereco), mesmo quando ele sairia pelas prateleiras do lote guardado (D (395) 2). Fica registrado aqui.
+  await test('[RN-395.11] (saldo negativo) o so lote com a padrao bloqueada recusa antes de baixar, com ou sem livre no lote', async () => {
+    for (const q of [2, 3]) {
+      const { m, R, payload } = await montarSoLote(q, true); // eslint-disable-line no-await-in-loop
+      await comBloqueio([PP], async () => { // eslint-disable-line no-await-in-loop
+        await recusa(R, [m], payload, BLOQ(m));
+        assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), BLOQ(m), 'a previa herda');
+      });
+      await ok(entregar(R, payload)); // eslint-disable-line no-await-in-loop
+      assert.deepStrictEqual((await livro(R))[0], [PX.codigo, 'L1', 1]); // eslint-disable-line no-await-in-loop
+    }
   });
 
   terminou = true;

@@ -5066,6 +5066,37 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     const codigo = await r.codigoDe(chegou.lote_id);
     throw Object.assign(new Error(`${autos[chegou.indice].item.material_nome}: Localização ${codigo} está bloqueada`), { status: 400 });
   }
+  // Etapa 395 (D (368) 1 e D (370) 2, B1951; RN-395.09..12): o SO LOTE (lote escolhido sem endereco e sem leitura, passada 1) na fila seguida
+  // das conferencias da padrao abaixo. Antes ele tornava a fila "nao exata" e o material saia da conta (a recusa vinha depois do lote
+  // baixado). A baixa dele: com guarda que conta no lote, as fatias por prateleira da 267 (`fatiasDoSoLote`, com endereco); sem guarda, o
+  // claim do lote sem endereco (o motor drena as livres primeiro). Devolve o que ele tira de cada par, na chave "lote|endereco" de
+  // `lotesParaOAutomatico` ("lote|null" = o total do lote, a regra do `soOResto`), ou null (fica nao exato, como antes): outro pedaco com
+  // origem do material no mesmo lote (as fatias sao lidas agora, e a baixa de outro pedaco antes as mudaria), o lote fora da fila, o lote com
+  // guarda cujas prateleiras nao cobrem (o claim sem endereco pode levar a guarda) e, sem saldo negativo, o lote sem guarda com peca em
+  // prateleira bloqueada (o claim pula a bloqueada: o que sobra fora dela nao e o total menos o pedido).
+  const tiradoDoSoLote = async (mid, plano, og, q, negativo) => {
+    if (!og || og.origemId || !og.loteId || og.lido) return null;
+    const lote = Number(og.loteId);
+    if (planos.some((p) => p !== plano && Number(p.item.material_id) === mid && Number(origemPorItem.get(p.item.id)?.loteId) === lote
+      && p.pedacos.some((pd) => pd.comOrigem && pd.quantidade > Q.QTD_FOLGA))) return null;
+    const l = (await lotesParaOAutomatico(db, mid, saiuSimuladoDoLote, parteQueFicaPorItem(), { todos: true, requisicaoId }))
+      .find((x) => Number(x.lote_id) === lote);
+    if (!l) return null;
+    const t = new Map();
+    if (Array.isArray(l.linhas)) {
+      const fs = await fatiasDoSoLote(db, mid, lote, q, saiuDaOrigemPorItem(), parteQueFicaPorItem(), requisicaoId);
+      if (!fs) return null;
+      for (const f of fs) t.set(`${lote}|${Number(f.localizacao_id)}`, Q.qtd((t.get(`${lote}|${Number(f.localizacao_id)}`) || 0) + f.quantidade));
+      return t;
+    }
+    if (!negativo) {
+      const bl = await dbGet(db, `SELECT 1 x FROM estoque_saldo_almoxarifado s JOIN localizacoes_almoxarifado lc ON lc.id = s.localizacao_id
+        WHERE s.material_id = ? AND s.lote_id = ? AND s.quantidade > ${Q.QTD_FOLGA} AND COALESCE(lc.bloqueada, 0) = 1 LIMIT 1`, [mid, lote]);
+      if (bl) return null;
+    }
+    t.set(`${lote}|null`, Q.qtd(q));
+    return t;
+  };
   // Etapa 368 (D (277) 2 e D (278) 1, B1812; RN-368.13/.14): o material COM controle de lote (sem serie, sem saldo negativo) cuja parte
   // automatica passa do que os lotes tem: o resto vai sem lote (`baixarSemLote`) e, sem guarda sem lote que conte, ao motor sem endereco — que
   // confere a PADRAO. Com ela bloqueada a recusa vinha depois das fatias de lote (e do "Sai de") baixadas. Sem lote com guarda, pela soma (o
@@ -5143,6 +5174,13 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
         const q = p.pedacos.filter((pd) => pd.comOrigem && pd.quantidade > Q.QTD_FOLGA).reduce((s, pd) => s + pd.quantidade, 0);
         if (q <= Q.QTD_FOLGA) continue;
         const og = origemPorItem.get(p.item.id);
+        if (og && !og.origemId && og.loteId) { // Etapa 395 (B1951): o so lote, quando a conta sabe o que ele tira
+          // eslint-disable-next-line no-await-in-loop
+          const t = await tiradoDoSoLote(mid, p, og, q, false);
+          if (!t) { exata = false; break; }
+          for (const [k, x] of t) tiradoPar.set(k, Q.qtd((tiradoPar.get(k) || 0) + x));
+          continue;
+        }
         if (!og || !og.origemId) { exata = false; break; }
         if (!og.loteId) continue;
         const k = `${Number(og.loteId)}|${Number(og.origemId)}`;
