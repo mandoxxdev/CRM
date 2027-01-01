@@ -777,6 +777,32 @@ const RELATORIOS = {
     ],
     fn: null,
   },
+  // Etapa 392 (item 2; RN-392.02 a RN-392.04): a regua de "vencida" e a da lista de remessas (thirdPartyService.REMESSA_VENCIDA_SQL, a do
+  // selo, do filtro ?vencidas=1 e do lembrete por e-mail). Gate null como a lista de remessas (GET /remessas-terceiros so pede o modulo) e
+  // como a Posicao por cliente, a outra chave da categoria.
+  'remessas-atrasadas': {
+    titulo: 'Remessas a terceiros atrasadas',
+    categoria: 'Terceiros e clientes',
+    acao: null,
+    exportavel: true,
+    nota: 'Remessas enviadas (ou com retorno parcial) cujo prazo previsto de volta já passou — a mesma regra do selo "Vencida" da tela '
+      + 'Remessas a Terceiros. Uma linha por item que ainda está no terceiro, com a quantidade que falta voltar. Remessa sem prazo '
+      + 'previsto nunca atrasa. Os dias de atraso contam do prazo até hoje (dia de Brasília): prazo ontem = 1 dia.',
+    limite: null,
+    params: [],
+    colunas: [
+      { chave: 'remessa_numero', rotulo: 'Remessa' },
+      { chave: 'fornecedor_nome', rotulo: 'Para quem' },
+      { chave: 'material_codigo', rotulo: 'Código' },
+      { chave: 'material_nome', rotulo: 'Material' },
+      { chave: 'quantidade_no_terceiro', rotulo: 'No terceiro' },
+      { chave: 'unidade', rotulo: 'Unidade' },
+      { chave: 'enviado_em', rotulo: 'Saída' },
+      { chave: 'prazo_previsto', rotulo: 'Prazo' },
+      { chave: 'dias_atraso', rotulo: 'Dias de atraso' },
+    ],
+    fn: null,
+  },
 };
 
 module.exports = { RELATORIOS };

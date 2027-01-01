@@ -2836,6 +2836,8 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
     'perdas-por-motivo': (db, q) => reportService.relatorioPerdasPorMotivo(db, q),
     // Etapa 340 (feature 01): os lancamentos com motivo do cadastro, por motivo e tipo.
     'movimentacoes-por-motivo': (db, q) => reportService.relatorioMovimentacoesPorMotivo(db, q),
+    // Etapa 392 (item 2): as remessas vencidas pela regua da lista de remessas, abertas em itens. Nao le a querystring (sem filtro).
+    'remessas-atrasadas': (db) => thirdPartyService.relatorioRemessasAtrasadas(db),
   };
 
   // Exposto SO para o teste de paridade (relatoriosRegistro.api.test.js) inspecionar o PAR

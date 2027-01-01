@@ -339,6 +339,13 @@ async function getRemessa(db, id) {
 }
 
 /**
+ * Etapa 392 (RN-392.03): a regua UNICA de "remessa vencida" (alias `r`, um `?` = o dia de referencia `AAAA-MM-DD`). Era escrita duas vezes
+ * aqui dentro (o selo e o filtro); agora o selo, o filtro ?vencidas=1 (que o lembrete por e-mail usa) e o relatorio Remessas a terceiros
+ * atrasadas leem esta.
+ */
+const REMESSA_VENCIDA_SQL = "r.prazo_previsto IS NOT NULL AND r.status IN ('ENVIADA','RETORNO_PARCIAL') AND date(r.prazo_previsto) < date(?)";
+
+/**
  * Lista para a tela. `vencida` e calculado no SQL (e nao no client) para o filtro por vencidas e o
  * destaque visual usarem o MESMO criterio — duas contas dariam telas que discordam.
  * So remessa que ainda tem material la fora pode estar vencida: encerrada/cancelada nao atrasa.
@@ -349,10 +356,7 @@ async function listarRemessas(db, filtros = {}) {
   const referencia = filtros.referencia || diaLocal.hojeLocalISO();
   let sql = `SELECT r.*,
       (SELECT COUNT(*) FROM itens_remessa_terceiro_almoxarifado i WHERE i.remessa_id = r.id) AS itens_total,
-      CASE WHEN r.prazo_previsto IS NOT NULL
-             AND r.status IN ('ENVIADA','RETORNO_PARCIAL')
-             AND date(r.prazo_previsto) < date(?)
-           THEN 1 ELSE 0 END AS vencida
+      CASE WHEN ${REMESSA_VENCIDA_SQL} THEN 1 ELSE 0 END AS vencida
     FROM remessas_terceiro_almoxarifado r WHERE 1=1`;
   const params = [referencia];
   if (filtros.status) { sql += ' AND r.status = ?'; params.push(filtros.status); }
@@ -369,12 +373,31 @@ async function listarRemessas(db, filtros = {}) {
   const per = filtroDoPeriodoSql('DATE(r.created_at, ?)', lerPeriodo(filtros), [diaLocal.modificadorDoFuso()]);
   sql += per.sql; params.push(...per.params);
   if (String(filtros.vencidas) === '1') {
-    sql += " AND r.prazo_previsto IS NOT NULL AND r.status IN ('ENVIADA','RETORNO_PARCIAL')"
-      + ' AND date(r.prazo_previsto) < date(?)';
+    sql += ` AND ${REMESSA_VENCIDA_SQL}`;
     params.push(referencia);
   }
   sql += ' ORDER BY r.created_at DESC, r.id DESC';
   return dbAll(db, sql, params);
+}
+
+/**
+ * Etapa 392 (RN-392.02/03): o relatorio Remessas a terceiros atrasadas — as remessas da regua acima (a MESMA do selo e do ?vencidas=1)
+ * abertas em itens: uma linha por item que ainda tem saldo no terceiro (o pendente, como em getRemessa), com a saida (o envio do item; sem
+ * ele, o da remessa), o prazo e os dias de atraso contados do hoje de Brasilia. O mais atrasado primeiro.
+ */
+async function relatorioRemessasAtrasadas(db, { referencia } = {}) {
+  const hoje = referencia || diaLocal.hojeLocalISO();
+  return dbAll(db, `SELECT i.id AS item_id, r.id AS remessa_id, r.numero AS remessa_numero, r.fornecedor_nome,
+      m.codigo AS material_codigo, m.nome AS material_nome, m.unidade,
+      ${Q.qtdSql('i.quantidade - COALESCE(i.quantidade_retornada, 0)')} AS quantidade_no_terceiro,
+      COALESCE(i.enviado_em, r.enviado_em) AS enviado_em, r.prazo_previsto,
+      CAST(julianday(date(?)) - julianday(date(r.prazo_previsto)) AS INTEGER) AS dias_atraso
+    FROM remessas_terceiro_almoxarifado r
+    JOIN itens_remessa_terceiro_almoxarifado i ON i.remessa_id = r.id
+    JOIN materiais_almoxarifado m ON m.id = i.material_id
+    WHERE ${REMESSA_VENCIDA_SQL}
+      AND (i.quantidade - COALESCE(i.quantidade_retornada, 0)) > ${Q.QTD_FOLGA}
+    ORDER BY dias_atraso DESC, r.numero, m.codigo, i.id`, [hoje, hoje]);
 }
 
 /**
@@ -1139,7 +1162,7 @@ async function registrarTransformacao(db, user, remessaId, data) {
 
 module.exports = {
   DESTINOS_ENCERRAMENTO, TIPO_MOVIMENTO_DESTINO, CUSTO_UNITARIO_SQL,
-  criarRemessa, enviarRemessa, getRemessa, listarRemessas,
+  criarRemessa, enviarRemessa, getRemessa, listarRemessas, relatorioRemessasAtrasadas, REMESSA_VENCIDA_SQL,
   validarRetornoDoItem, registrarRetorno, registrarTransformacao,
   pendentesDaRemessa, encerrarRemessa, cancelarRemessa,
 };
