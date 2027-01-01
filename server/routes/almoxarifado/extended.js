@@ -2838,6 +2838,8 @@ module.exports = function registerExtendedRoutes(app, db, authenticateToken, upl
     'movimentacoes-por-motivo': (db, q) => reportService.relatorioMovimentacoesPorMotivo(db, q),
     // Etapa 392 (item 2): as remessas vencidas pela regua da lista de remessas, abertas em itens. Nao le a querystring (sem filtro).
     'remessas-atrasadas': (db) => thirdPartyService.relatorioRemessasAtrasadas(db),
+    // Etapa 392 (item 3): as requisicoes atrasadas pela funcao do alerta REQUISICAO_ATRASADA. Nao le a querystring.
+    'requisicoes-atrasadas': (db) => alertRegistry.listarRequisicoesAtrasadas(db),
   };
 
   // Exposto SO para o teste de paridade (relatoriosRegistro.api.test.js) inspecionar o PAR

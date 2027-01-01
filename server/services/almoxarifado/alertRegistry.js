@@ -567,16 +567,8 @@ const ALERT_REGISTRY = Object.freeze([
     configDias: null,
     // So alerta quem PREENCHEU data_necessidade (coluna opcional — limitacao declarada no
     // design). Status pelo conjunto derivado da maquina (comentario no topo do arquivo).
-    listar: async (db) => {
-      const placeholders = STATUS_REQUISICAO_ATRASAVEL.map(() => '?').join(',');
-      return dbAll(db, `
-        SELECT r.* FROM requisicoes_almoxarifado r
-        WHERE r.data_necessidade IS NOT NULL
-          AND date(r.data_necessidade) < ?
-          AND COALESCE(r.ativo, 1) = 1
-          AND r.status IN (${placeholders})
-        ORDER BY r.data_necessidade ASC`, [diaLocal.hojeLocalISO(), ...STATUS_REQUISICAO_ATRASAVEL]);
-    },
+    // Etapa 392 (RN-392.06): a consulta saiu daqui para `listarRequisicoesAtrasadas` (abaixo do registro), a mesma do relatorio.
+    listar: (db) => listarRequisicoesAtrasadas(db),
     dedupeChave: (linha) => `req-atrasada-${linha.id}`,
     payload: (linha) => ({ requisicao_id: linha.id }),
     assunto: (linha) => `[Almoxarifado] Requisição atrasada — ${linha.numero}`,
@@ -1104,6 +1096,24 @@ const ALERT_REGISTRY = Object.freeze([
 ]);
 
 /**
+ * Etapa 392 (RN-392.06): a regra UNICA de requisicao atrasada — o cartao REQUISICAO_ATRASADA (central e varredura) e o relatorio
+ * `requisicoes-atrasadas` leem esta. So quem PREENCHEU data_necessidade (coluna opcional), antes do hoje de Brasilia, ativa, e com status
+ * do conjunto derivado da maquina (STATUS_REQUISICAO_ATRASAVEL, no topo do arquivo). `dias_atraso` e aditivo (o cartao e o e-mail nao o
+ * usam). Declarada com `function` (hoisting): o registro acima a referencia antes desta linha.
+ */
+function listarRequisicoesAtrasadas(db, { hoje = diaLocal.hojeLocalISO() } = {}) {
+  const placeholders = STATUS_REQUISICAO_ATRASAVEL.map(() => '?').join(',');
+  return dbAll(db, `
+    SELECT r.*, CAST(julianday(?) - julianday(date(r.data_necessidade)) AS INTEGER) AS dias_atraso
+    FROM requisicoes_almoxarifado r
+    WHERE r.data_necessidade IS NOT NULL
+      AND date(r.data_necessidade) < ?
+      AND COALESCE(r.ativo, 1) = 1
+      AND r.status IN (${placeholders})
+    ORDER BY r.data_necessidade ASC, r.id ASC`, [hoje, hoje, ...STATUS_REQUISICAO_ATRASAVEL]);
+}
+
+/**
  * Etapa 361 (RN-361.06, B1787): a entrada com `acao` so vai para quem pode essa acao. `podeVer(acao)` vem da rota (o `can` do usuario);
  * sem `podeVer`, a entrada com `acao` fica de FORA (fechado por padrao — quem chama sem dizer o usuario nao recebe dado restrito).
  */
@@ -1157,6 +1167,7 @@ module.exports = {
   resolverDias,
   listarMateriaisSemEndereco,
   STATUS_REQUISICAO_ATRASAVEL,
+  listarRequisicoesAtrasadas, // Etapa 392 (RN-392.06): o relatorio requisicoes-atrasadas le a mesma
   montarCentral,
   entradaVisivel,
   // Etapa 17 — dual-mode exportado: os ganchos dos atos (Task 2) chamam o modo por id.

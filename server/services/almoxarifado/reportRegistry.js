@@ -803,6 +803,30 @@ const RELATORIOS = {
     ],
     fn: null,
   },
+  // Etapa 392 (item 3; RN-392.05 a RN-392.07): a regra e a do alerta REQUISICAO_ATRASADA (alertRegistry.listarRequisicoesAtrasadas, a mesma
+  // funcao do cartao). Gate null como a lista de requisicoes (GET /requisicoes so pede o modulo) e como o cartao, que nao tem `acao`.
+  'requisicoes-atrasadas': {
+    titulo: 'Requisições atrasadas',
+    categoria: 'Movimentações',
+    acao: null,
+    exportavel: true,
+    nota: 'Requisições com data de necessidade já passada e ainda não entregues — a mesma regra do alerta "Requisição atrasada" da '
+      + 'central de Alertas. Ficam fora o rascunho, a entregue, a encerrada, a cancelada, a rejeitada e a requisição sem data de '
+      + 'necessidade. Os dias de atraso contam da data de necessidade até hoje (dia de Brasília): necessária ontem = 1 dia.',
+    limite: null,
+    params: [],
+    colunas: [
+      { chave: 'numero', rotulo: 'Requisição' },
+      { chave: 'solicitante_nome', rotulo: 'Solicitante' },
+      { chave: 'departamento', rotulo: 'Departamento' },
+      { chave: 'os_referencia', rotulo: 'OS' },
+      { chave: 'urgencia', rotulo: 'Urgência' },
+      { chave: 'status', rotulo: 'Status' },
+      { chave: 'data_necessidade', rotulo: 'Necessária em' },
+      { chave: 'dias_atraso', rotulo: 'Dias de atraso' },
+    ],
+    fn: null,
+  },
 };
 
 module.exports = { RELATORIOS };
