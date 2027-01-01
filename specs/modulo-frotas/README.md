@@ -88,7 +88,7 @@ Cada um foi **rodado**, não deduzido da leitura. Script da sonda descrito em
 | A5 | km de retorno menor que o de saída grava km rodado **negativo** | `km_rodado = -200` | Média | **corrigido em `80362b54`** |
 | A6 | Motorista **lê** todos os cadastros e lançamentos e **edita** lançamento de qualquer um; usuário sem perfil vira MOTORISTA | `getPerfilFromUser({role:'usuario'})` = MOTORISTA | **Alta** | **corrigido em `6dd0b130` e `9007353e`** quanto a ler/editar. O fallback "sem perfil = MOTORISTA" **continua** (é intencional); desde a Etapa 2 o gestor dá Consulta pela tela |
 | A7 | Relatório de custo por veículo filtra o período em manutenção e combustível, **não em multas** | leitura do SQL | Baixa | **corrigido em `e841b13a`** (Etapa 4): pela data da infração; sem ela, pelo dia do lançamento; contestada fora |
-| A8 | km digitado menor que o atual é aceito sem aviso | km 900 aceito com veículo em 1800 | Média | **corrigido no portal em `fc1328e0`** (Etapa 3): 409 com confirmação; as telas do gestor seguem sem a pergunta (B36) — *perguntam ao criar desde a Etapa 357*. O "Próximo passo" deste mapa dizia que A8 entraria na primeira etapa; **estava errado** — entrou na terceira |
+| A8 | km digitado menor que o atual é aceito sem aviso | km 900 aceito com veículo em 1800 | Média | **corrigido no portal em `fc1328e0`** (Etapa 3): 409 com confirmação; as telas do gestor seguem sem a pergunta (B36) — *perguntam ao criar desde a Etapa 357*. O km **muito maior** que o atual (mais de 2.000 km ou 200 h) também pergunta: no portal desde a Etapa 380 (`ae2986ee`) e nas telas do gestor, ao criar, desde a Etapa 388 (`80d6c7c9`, `3dd75c16`). O "Próximo passo" deste mapa dizia que A8 entraria na primeira etapa; **estava errado** — entrou na terceira |
 | A9 | `server/tests/frotas.test.js` **não roda na suíte** | 6/6 fora do `npm run test:api` | Média | **corrigido em `4ed19f8b`** (movido para `tests/api/frotasServico.api.test.js`) |
 | A10 | Veículo por **horímetro** nunca tem o horímetro atualizado por lançamento | `updateHorimetroVeiculoSeMaior` sem chamador | Média, se houver máquina por hora | **corrigido em `fc1328e0`** (Etapa 3): portal e telas do gestor gravam em horas; dados antigos: consulta A4 |
 
@@ -102,7 +102,7 @@ pendência) está entregue: feature 18.
    `exemplo_formulario_motorista.jpeg` termina no título da seção 3) para a seção 3 "Transmissão e itens específicos"; (c) o consumo
    esperado de cada máquina em litros por hora (o campo existe desde a Etapa 357; sem o número, a máquina não alerta); (d) a lista inicial de destinos, se quiser que já
    venha preenchida (senão o motorista cadastra na hora).
-2. **Backlog pequeno** (independente, sem etapa própria): o portal perguntar também pelo km **muito maior** que o atual (C16; "Próxima tarefa detalhada" do plano da 376).
+2. **Backlog pequeno** (independente, sem etapa própria): nenhum item de km. *Este item dizia "o portal perguntar também pelo km muito maior que o atual (C16)"; **estava errado** desde a Etapa 380 (`ae2986ee`, o portal pergunta) e a 388 (`80d6c7c9`, `3dd75c16`, as telas do gestor perguntam ao criar; editar não pergunta, C33) — corrigido na Etapa 393.*
    O filtro no Checklist e em Multas e a planilha por veículo saíram na Etapa 378. O alerta de
    consumo **acima** do esperado (C34) saiu na Etapa 376. A pergunta do km menor
    nas telas do gestor (B36/D10) e o alerta de consumo baixo da máquina (D12) saíram na Etapa 357. A tela antiga
