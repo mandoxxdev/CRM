@@ -261,6 +261,21 @@ async function lerOsDaOp(db, osId, gravada = null) {
   return os.id;
 }
 
+// Etapa 392 (RN-392.01): a maquina da OP como a OS — ausente (undefined) e tratado por quem chama; null ou '' tira; a ja gravada
+// continua aceita (mesmo desativada depois: a tela manda o id que carregou); outra so se for uma maquina ativa, senao 400.
+async function lerMaquinaDaOp(db, maquinaId, gravada = null) {
+  if (maquinaId === null || maquinaId === undefined || maquinaId === '') return null;
+  if (gravada != null && String(maquinaId) === String(gravada)) return gravada;
+  const m = /^\d{1,15}$/.test(String(maquinaId))
+    ? await dbGet(db, 'SELECT id FROM producao_maquinas WHERE id = ? AND ativo = 1', [Number(maquinaId)]) : null;
+  if (!m) {
+    const err = new Error('Máquina não encontrada. Escolha uma da lista.');
+    err.status = 400;
+    throw err;
+  }
+  return m.id;
+}
+
 async function createOp(db, user, data) {
   if (!data.produto_descricao) {
     const err = new Error('Descrição do produto é obrigatória');
@@ -268,6 +283,7 @@ async function createOp(db, user, data) {
     throw err;
   }
   const osId = await lerOsDaOp(db, data.os_id);
+  const maquinaId = await lerMaquinaDaOp(db, data.maquina_id);
   const numero = data.numero_op || await gerarNumeroOp(db);
   const r = await dbRun(db, `INSERT INTO producao_ops
     (numero_op, produto_codigo, produto_descricao, quantidade_planejada, quantidade_produzida, quantidade_refugo,
@@ -278,7 +294,7 @@ async function createOp(db, user, data) {
     Number(data.quantidade_planejada) || 1, 0, 0,
     data.status || 'planejada', data.prioridade || 'normal',
     data.data_planejada || todayISO(), data.data_prevista_fim || null,
-    data.maquina_id || null, osId, data.cliente_id || null, data.projeto_id || null,
+    maquinaId, osId, data.cliente_id || null, data.projeto_id || null,
     data.observacoes || null, user?.id || null, user?.nome || user?.username || null,
   ]);
 
@@ -304,6 +320,8 @@ async function updateOp(db, id, data) {
   }
   // `null` tira a OS (o `??` a manteria); ausente mantem
   const osId = data.os_id === undefined ? cur.os_id : await lerOsDaOp(db, data.os_id, cur.os_id);
+  // Etapa 392 (RN-392.01): a maquina do mesmo jeito (o `??` mantinha a antiga quando a tela mandava null)
+  const maquinaId = data.maquina_id === undefined ? cur.maquina_id : await lerMaquinaDaOp(db, data.maquina_id, cur.maquina_id);
   await dbRun(db, `UPDATE producao_ops SET
     produto_codigo=?, produto_descricao=?, quantidade_planejada=?, prioridade=?,
     data_planejada=?, data_prevista_fim=?, maquina_id=?, os_id=?, cliente_id=?, projeto_id=?,
@@ -311,7 +329,7 @@ async function updateOp(db, id, data) {
     data.produto_codigo ?? cur.produto_codigo, data.produto_descricao ?? cur.produto_descricao,
     data.quantidade_planejada != null ? Number(data.quantidade_planejada) : cur.quantidade_planejada,
     data.prioridade ?? cur.prioridade, data.data_planejada ?? cur.data_planejada,
-    data.data_prevista_fim ?? cur.data_prevista_fim, data.maquina_id ?? cur.maquina_id,
+    data.data_prevista_fim ?? cur.data_prevista_fim, maquinaId,
     osId, data.cliente_id ?? cur.cliente_id, data.projeto_id ?? cur.projeto_id,
     data.observacoes ?? cur.observacoes, id,
   ]);
