@@ -1,5 +1,6 @@
 # 21 — Relatórios, Dashboards e Indicadores
 
+> **+ Etapa 393 (2027-01-01, `595c7865`, `bc0622d2`): a chave `saldo-por-prateleira` (Saldo por prateleira, B1943 a B1945) — quanto há de cada material em cada prateleira e lote, pela função do "Sai de" da separação e da entrega, conferido com o físico (linhas *Sem prateleira* e *Diferença do físico*); o registro passa a 30 chaves. O item "Por localização: FORA" do checklist estava errado quanto à medida — corrigido à vista** — seção "Etapa 393", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 392 (2027-01-01, `171183ba`, `db32162f`): as chaves `remessas-atrasadas` (Remessas a terceiros atrasadas, B1940) e `requisicoes-atrasadas` (Requisições atrasadas, B1941) — cada uma pela régua que já existia; o registro passa a 29 chaves** — seção "Etapa 392", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 340 (2026-12-12, `03e35692`): a chave `movimentacoes-por-motivo` — por motivo do cadastro e tipo, todos os tipos (o item da feature 01; B1716, B1717); o registro passa a 27 chaves** — seção "Etapa 340", no fim; o status não muda (🟡: previsto × realizado).
 > **+ Etapa 300 (2026-12-01, `58ae0492`): o estorno de um Ajuste que não mudou o total mostra **0** (não o total copiado) no *Histórico de movimentações* (tela e planilha) e no cartão *Últimas movimentações* (D (298) 2; B1704)** — seção "Etapa 300", no fim; o status não muda (🟡: previsto × realizado).
@@ -85,7 +86,7 @@ replicar, com controle positivo do próprio padrão de busca.
   (`ajustes-por-motivo`, `2ee2f86`; `qualidade-fornecedores`, `1bfe89b`).
 
 ### Relatórios de estoque (spec 27)
-- [x] Saldo por item — coberto pela chave **`estoque-atual`** (existente, `781c784`). **Por localização / almoxarifado: FORA, de propósito.** Saldo segregado por almoxarifado não se propõe (almoxarifado é área física, não filial — CLAUDE.md); um relatório de **onde está fisicamente** precisaria de saldo por endereço confiável, e a Fase 0 da Etapa 49 não mediu se `estoque_saldo_almoxarifado.localizacao_id` é mantido em toda movimentação (letra D da 49). O endereço **padrão** do material já sai em `materiais-sem-endereco` (o inverso).
+- [x] Saldo por item — coberto pela chave **`estoque-atual`** (existente, `781c784`). **Por localização / almoxarifado: FORA, de propósito.** Saldo segregado por almoxarifado não se propõe (almoxarifado é área física, não filial — CLAUDE.md); um relatório de **onde está fisicamente** precisaria de saldo por endereço confiável, e a Fase 0 da Etapa 49 não mediu se `estoque_saldo_almoxarifado.localizacao_id` é mantido em toda movimentação (letra D da 49). O endereço **padrão** do material já sai em `materiais-sem-endereco` (o inverso). *(Etapa 393: **por localização, entregue** — chave `saldo-por-prateleira`, `595c7865`. A frase acima dizia que não se sabia se o saldo por endereço era confiável; **medido na 393**: o motor mantém Σ linhas = físico em todo gesto (`syncMaterialTotals`), provado pela rota gesto a gesto, e no banco de desenvolvimento 30 de 31 materiais batem — o que não bate é legado de antes das linhas, e sai na linha "Diferença do físico". Por almoxarifado continua fora, pela regra da área física.)*
 - [x] Saldo por lote / número de série — chaves **`saldo-por-lote`** e **`series-em-estoque`** (Etapa 49, `c71cb87`; Fase 5 `5eeed45`). ⚠️ **O saldo de lote é o ATRIBUÍDO, não o físico:** as saídas sem lote (entrega de requisição) e o ajuste de saldo total gravam na linha sem lote; o relatório mostra a linha **"Sem lote atribuído"** (pode ser negativa) para a conta fechar com o físico. A Fase 2 da 49 **derrubou a primeira versão desta RN por sonda** (entrada de 100 no lote A, entrega de 30 sem lote → lote "com 100", material com 70). **Etapa 50 (`1f335b4`) corrigiu um defeito que ESCAPOU da 49 aqui:** o relatório agrupava por `l.id`, e uma linha de saldo de OUTRO material apontando para um lote somava no lote errado (X mostrava LX com 17 e "Sem lote atribuído" −7; Y sumia). Agora `GROUP BY s.material_id, l.id`; o "nunca teve lote" passou a exigir lote EXISTENTE (JOIN lotes), e a conta do resíduo é `lotService.residualSemLote`, a mesma da tela de Lotes.
 - [x] Saldo por cliente — coberto pela chave **`materiais-cliente`** ("Posição por cliente", existente, `6e97715`). **Por projeto:** coberto em parte — custo e reserva por projeto/OS (`custo-por-projeto`, `reservado-os`); saldo **físico** por projeto não existe porque o saldo é por material, não por projeto.
 - [x] Saldo reservado / bloqueado / em quarentena / em terceiros — chave **`saldos-comprometidos`** (Etapa 49, `c71cb87`), montada de `COLUNAS_RETENCAO` + `disponivelSql`; o teste do registro exige `colunas ⊇ COLUNAS_RETENCAO` (uma retenção nova sem coluna toma vermelho). `materiais-bloqueados` continua existindo.
@@ -421,3 +422,25 @@ Fase 5). Fecha o **D (225)**. Só leitura: nenhuma rota, banco, trava ou perfil 
 - [ ] **Fora (D (392) 3):** filtro (terceiro, período, departamento) e o status da requisição por extenso.
 - A tela não mudou: `RelatoriosAlmoxarifado` monta as chaves novas pela lista. O registro tem **29** chaves (`relatoriosRegistro` 27 → 29).
 - Testes: `relatorioRemessasAtrasadas.api.test.js` (4), `relatorioRequisicoesAtrasadas.api.test.js` (5), `relatoriosRegistro.api.test.js` (20).
+
+## Etapa 393 (2027-01-01) — Saldo por prateleira
+
+- Plano: `docs/superpowers/plans/2027-01-01-crm-etapa393-saldo-por-prateleira-e-docs.md` (B1943 a B1945; C (393); D (393)). O status não muda (🟡: falta só previsto × realizado).
+- [x] **Medida (Fase 0)** — o saldo por prateleira é confiável no total por material: o motor grava `quantidade_atual = Σ linhas` em todo gesto
+  (`syncMaterialTotals`); o teste passa o motor inteiro pela rota e confere depois de cada gesto; no banco de desenvolvimento, 30 de 31 materiais
+  ativos batem (o outro é legado de junho/julho de 2026) — `595c7865`.
+- [x] **RN-393.01** — `saldo-por-prateleira`: uma linha por material ativo × prateleira × lote com |saldo| > 0, das linhas de
+  `stockService.consultarSaldosPorLocalizacao` (`{ todos: true }`, a função de `GET /estoque/:id/saldos`, lida pelo "Sai de" da separação e da
+  entrega); colunas *Código, Material, Cliente, Prateleira, Lote, Quantidade, Físico total do material*; prateleira com número como número — `595c7865`.
+- [x] **RN-393.02** — a linha sem endereço sai como *"Sem prateleira"*; **RN-393.02b**: a *Sem prateleira* negativa do ajuste do total em material
+  com lote, explicada na nota (C (393)) — `595c7865`, `bc0622d2`.
+- [x] **RN-393.03** — a conferência `físico − Σ linhas` (`residualSemLote`) numa linha *"Diferença do físico"* (pode ser negativa); o teste prova que
+  o motor nunca a produz e que o legado (físico sem linha, linha desatualizada) a produz — `595c7865`.
+- [x] **RN-393.04** — inativo fora; material de cliente com o nome do cliente — `595c7865`.
+- [x] **RN-393.05** — sem gate (`acao: null`), categoria *Estoque*, exportável, sem parâmetros — `595c7865`.
+- [x] **RN-393.06** — a planilha com as colunas do registro e as mesmas linhas da tela — `595c7865`.
+- [ ] **Fora (D (393)):** filtro (material, prateleira, almoxarifado — este último por regra), a árvore da localização (só o código) e a *Sem
+  prateleira* negativa distribuída pelas prateleiras (inventaria de onde saiu).
+- A tela não mudou: `RelatoriosAlmoxarifado` monta a chave nova pela lista. O registro tem **30** chaves (`relatoriosRegistro` 29 → 30; `prateleira`
+  em `COLUNAS_MONTADAS_EM_JS`).
+- Testes: `relatorioSaldoPorPrateleira.api.test.js` (7), `relatoriosRegistro.api.test.js` (20).

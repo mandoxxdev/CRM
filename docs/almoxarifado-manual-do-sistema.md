@@ -9836,6 +9836,28 @@ financeiro**). A quantidade não é somada (cada material tem sua unidade). Fica
 As datas comparam o dia no horário de Brasília. Material inválido no filtro (pela API) é recusado com *"Material: valor
 inválido (escolha um da lista)"*.
 
+### Saldo por prateleira
+
+No grupo **Estoque**, visível para todo perfil com acesso ao módulo, sem filtros. Uma linha por material, prateleira e lote, com **Código**,
+**Material**, **Cliente** (vazio no material próprio), **Prateleira**, **Lote**, **Quantidade** e **Físico total do material**. Os números são os
+mesmos da tabela de saldos por localização do extrato (6.9) e do *Sai de* da separação e da entrega: é a mesma leitura.
+
+- **A conta fecha sempre:** as linhas de cada material somam o físico total dele. Duas linhas especiais completam a conta:
+  - **Sem prateleira** — saldo que está no estoque sem prateleira gravada (a entrada sem destino de um material sem localização padrão). Pode ser
+    **negativa**: a saída ou o ajuste que não disse de onde tirou e não achou de onde baixar — em material com controle de lote, o ajuste do saldo
+    total não baixa de lote nenhum. Exemplo: entrada de 6 no lote *L1* na prateleira *A-2*, ajuste do total para 3 → *A-2 / L1* **6** e *Sem
+    prateleira* **−3**, físico **3**: a prateleira *A-2* tem na verdade 3, e o relatório não adivinha de qual prateleira saiu.
+  - **Diferença do físico** — o físico total menos a soma de todas as linhas do material, quando não dá zero (pode ser negativa). Aparece no saldo
+    antigo, lançado antes de o sistema registrar a prateleira: um material com físico 4 e só 1 registrado em *A-2* mostra *A-2* **1** e
+    *Diferença do físico* **3**. Movimentações, transferências, ajustes, estornos, separações e entregas mantêm a soma das linhas igual ao físico;
+    por isso a linha só aparece nesse saldo antigo.
+- Ordem: por material; dentro dele, pela prateleira (o número conta como número: *A-2* antes de *A-10*), a *Sem prateleira* e a *Diferença do
+  físico* por último; no mesmo lugar, sem lote antes dos lotes.
+- Fica fora: material inativo, linha com saldo zero e material sem saldo nenhum. Entra o material de cliente, com o nome do cliente. A prateleira
+  negativa aparece (material que permite saldo negativo).
+- Não separa por almoxarifado: almoxarifado é área física dentro do mesmo site, e o saldo é um só por material.
+- A nota do relatório diz: *"Quanto há de cada material em cada prateleira (e lote) — os mesmos números do "Sai de" da separação e da entrega. "Sem prateleira" = saldo que o sistema sabe que está no estoque mas sem prateleira gravada (entrada sem destino de material sem endereço padrão). "Sem prateleira" NEGATIVA = uma saída ou ajuste que não disse de onde tirou e não achou de onde baixar (em material com controle de lote, o ajuste do saldo total não baixa de lote nenhum): alguma prateleira desse material tem menos do que a linha dela mostra. "Diferença do físico" = o que o físico total do material tem a mais (ou a menos, negativa) do que a soma das prateleiras: saldo antigo, de antes de o sistema registrar a prateleira. As linhas de cada material somam o físico total. Prateleira negativa aparece (material que permite saldo negativo). Materiais inativos ficam fora."*
+
 ### Remessas a terceiros atrasadas
 
 No grupo **Terceiros e clientes**. Uma linha por **item** de remessa atrasada que ainda está no terceiro, com **Remessa**, **Para quem** (o

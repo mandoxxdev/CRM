@@ -16,7 +16,13 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
-> *(01/01/2027, por último:)* **Etapa 392 — A máquina da ordem de produção, dois relatórios de atraso e o empréstimo vencido na central (Fábrica
+> *(01/01/2027, por último:)* **Etapa 393 — O relatório Saldo por prateleira e os documentos velhos (Almoxarifado; Frota e Fábrica nos
+> documentos)** — o relatório **Saldo por prateleira**, com planilha, pela mesma leitura do *Sai de* da separação e da entrega, conferido com o físico
+> do material: o saldo sem prateleira e a diferença do físico em linhas próprias (**B1943** a **B1945**; o furo **C574**). O saldo por prateleira foi
+> **medido** antes: fecha com o físico em todo gesto do motor. Os mapas deixam de dizer que falta o que já existe. Nada pede resposta nova (as três
+> são reversíveis). **Próxima:** fim de `docs/superpowers/plans/2027-01-01-crm-etapa393-saldo-por-prateleira-e-docs.md` (D (287) 1 e D (369)).
+>
+> *(01/01/2027, antes:)* **Etapa 392 — A máquina da ordem de produção, dois relatórios de atraso e o empréstimo vencido na central (Fábrica
 > e Almoxarifado)** — escolher *— Selecionar —* na máquina da OP tira a máquina (**B1939**); os relatórios **Remessas a terceiros atrasadas**
 > (**B1940**) e **Requisições atrasadas** (**B1941**), com planilha, cada um pela regra que já existia; e o empréstimo de ferramenta vencido na central
 > de Alertas de quem cuida das ferramentas, sem e-mail novo (**B1942**). Nada pede resposta nova (as quatro são reversíveis). **Próxima:** fim de
@@ -5354,7 +5360,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1928, B1931 a B1932, B1933 a B1934, B1935 a B1936, B1937 a B1938, B1939 a B1942; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1928, B1931 a B1932, B1933 a B1934, B1935 a B1936, B1937 a B1938, B1939 a B1942, B1943 a B1945; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -17294,6 +17300,22 @@ novo** — o lembrete diário de ferramenta vencida continua o único e-mail. **
 e-mails do mesmo empréstimo) e mostrar o cartão a todos que veem a central (o nome de quem está com a ferramenta é restrito desde a Etapa 180).
 **Reversível** (tirar o `email: false` ou a `acao` da entrada; `900aa775`).
 
+**B1943 (NOVA, de 01/01/2027, Etapa 393) — de onde o relatório Saldo por prateleira lê.** **Escolhido:** a mesma função que responde o *Sai de*
+da separação e da entrega (e a tabela de saldos do extrato), com uma opção nova para ler todos os materiais de uma vez — o relatório e a tela não
+podem dizer números diferentes. **Descartado:** uma consulta própria do relatório (duas leituras que podem divergir) e chamar a função material a
+material (uma consulta por material). **Reversível** (`595c7865`).
+
+**B1944 (NOVA, de 01/01/2027, Etapa 393) — como a diferença aparece.** **Escolhido:** duas linhas com nome próprio, nunca uma coluna escondida:
+*Sem prateleira* (o saldo que o sistema tem sem prateleira gravada) e *Diferença do físico* (o que o físico tem a mais ou a menos que a soma das
+linhas — o saldo antigo). E, além das quatro colunas pedidas (material, prateleira, lote, quantidade), *Código*, *Cliente* e *Físico total do
+material*, como no *Saldo por lote*, para a conferência se ler na própria planilha. Material de cliente entra, com o nome do cliente; inativo fica
+fora. **Descartado:** juntar as duas linhas numa só (esconderia o legado atrás de um saldo que o sistema conhece) e esconder as linhas negativas (a
+soma deixaria de fechar). **Reversível** (`595c7865`, `bc0622d2`).
+
+**B1945 (NOVA, de 01/01/2027, Etapa 393) — quem vê e onde.** **Escolhido:** sem perfil exigido, no grupo *Estoque*, como o *Saldo por lote* e o
+*Estoque atual* (a posição do estoque é aberta a quem tem o módulo; o relatório não tem valor). Sem filtro e sem separar por almoxarifado
+(almoxarifado é área física, não filial). **Descartado:** exigir o perfil de inventário. **Reversível** (`595c7865`).
+
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
 tentativas ao mesmo tempo do mesmo endereço recebem *"Muitas tentativas de login ao mesmo tempo. Aguarde alguns segundos e tente de novo."*.
@@ -23139,6 +23161,12 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
      PROCV) passa a usar a coluna *Código do tipo* — a posição das colunas seguintes muda em uma. O filtro *Tipo de movimento* do relatório continua
      aceitando o código e passa a aceitar o nome.
 
+574. **NOVO (da Etapa 393) — a linha *Sem prateleira* negativa do relatório Saldo por prateleira.** Num material com controle de lote e sem
+     localização padrão, o **ajuste do saldo total** (sem prateleira) não baixa de lote nenhum: a entrada de 6 no lote *L1* em *A-2* seguida do ajuste
+     para 3 deixa o relatório com *A-2 / L1* **6** e *Sem prateleira* **−3** — o físico fecha (3), mas a prateleira *A-2* tem 3, não 6. **O que fazer:**
+     *Sem prateleira* negativa num material quer dizer que alguma prateleira dele tem menos do que a linha mostra; para acertar, conte a prateleira e
+     faça o ajuste **com** a prateleira (e o lote). A nota do relatório diz isso. É o mesmo desenho do *Sem lote atribuído* do *Saldo por lote*.
+
 ### D. Limitações declaradas— são decisão, não esquecimento
 
 - **Transferência não tem "em trânsito"** — cortado por decisão sua: o cliente tem um site só e a
@@ -24608,6 +24636,10 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   ainda não abrem formulário. **✅ RESOLVIDO NA ETAPA 373.** (4) O *Período* das listas é pelo **vencimento**, e abre em *Este Mês*: a conta atrasada de meses anteriores, ou a paga
   neste mês que venceu no anterior, só aparece em *Este Trimestre*, *Este Ano* ou *Todos* — e os cartões somam só o que está na lista (o painel conta
   todas). (5) Sem conta repetida todo mês, parcelas *(as da nota, desde a Etapa 373)* nem anexo de comprovante. (6) Nenhum clique foi dado (**F (372)**).
+- **(393) O relatório Saldo por prateleira, o que ficou de fora.** (1) Sem filtro (material, prateleira) e sem gráfico. (2) A prateleira sai pelo
+  código, sem a árvore (área, rua) nem o almoxarifado — almoxarifado é área física, e o saldo é um só por material. (3) A *Sem prateleira* negativa
+  (C574) não é distribuída pelas prateleiras: o relatório não adivinha de qual saiu. (4) A retenção (reservado, bloqueado, em inspeção) não sai por
+  prateleira: ela é do material, não da prateleira (o *Saldos comprometidos* a mostra). (5) Nenhum clique foi dado (**F (393)**).
 - **(392) A máquina da OP, os relatórios de atraso e o empréstimo vencido, o que ficou de fora.** (1) A OP **em produção** que troca ou perde a
   máquina não devolve a antiga a *Disponível*: ela continua *Em produção* até alguém mudá-la em **Máquinas** (na troca já era assim; só iniciar,
   concluir e cancelar a OP mexem no status). (2) **Cliente** e **projeto** da OP mandados vazios continuam mantendo o valor — nenhuma tela os manda
@@ -26795,6 +26827,10 @@ certo. Vale 5 minutos: o roteiro da Etapa 372 no guia, com atenção ao formulá
 cenários), os dois relatórios contra a outra porta da mesma régua (a lista de remessas vencidas e o cartão da central) e a planilha, o cartão do
 empréstimo com os perfis que o veem e os que não, e a varredura de e-mail (5); o cartão na tela por teste de tela. Nove sabotagens, todas vermelhas
 no cenário certo. Vale 5 minutos: o roteiro da Etapa 392 no guia (a máquina da OP, os dois relatórios e o cartão em **Alertas**).
+
+**(393) Nenhum clique foi dado.** A medida e as regras foram provadas pela rota: o motor inteiro (entrada, saída, transferência, ajuste, estorno,
+separação e entrega), gesto a gesto, contra o físico e contra a leitura do *Sai de* (`GET /estoque/:id/saldos`), o legado, o material de cliente, o
+perfil sem perfil e a planilha (7 cenários). Seis sabotagens, todas vermelhas no cenário certo. Vale 5 minutos: o roteiro da Etapa 393 no guia.
 
 **(391) Nenhum clique foi dado.** As duas regras foram reproduzidas pela rota antes do conserto (5 de 8 cenários de
 `entregaUltimosNumeros391.api.test.js` vermelhos — 4 no número, 1 no campo da ordem do detalhe) e provadas por 9 sabotagens: 7 vermelhas no
@@ -53234,6 +53270,64 @@ rotas da Produção à parte: o harness dos testes não as tinha.
 Commits: `3dc783e9` (máquina), `171183ba` (remessas), `db32162f` (requisições), `900aa775` (empréstimo) e o fechamento. Specs:
 `specs/modulo-fabrica/02`, `specs/modulo-almoxarifado/20` e `21`. Plano: `docs/superpowers/plans/2027-01-01-crm-etapa392-maquina-relatorios-e-alerta.md`.
 
+## Etapa 393 — O relatório Saldo por prateleira e os documentos velhos (2027-01-01)
+
+Itens 5 e 14 da estimativa de 01/01/2027 (*"o restante da semana"*). Até aqui, para saber **onde** estava cada material, era preciso abrir material
+por material — o extrato ou o *Sai de* da entrega. Agora um relatório mostra todos de uma vez, prateleira por prateleira, com planilha. Em setembro
+esse relatório tinha ficado de fora porque ninguém sabia se o saldo por prateleira era confiável; desta vez isso foi **medido antes**: em todo
+gesto do estoque (entrada, saída, transferência, ajuste, estorno, separação, entrega) a soma das prateleiras bate com o total do material. O que não
+tem prateleira, ou o saldo antigo que as prateleiras não explicam, aparece numa linha própria — a conta sempre fecha na frente de quem lê. E alguns
+trechos dos documentos de Frota, Fábrica e Almoxarifado que ainda diziam faltar o que já foi entregue foram corrigidos.
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Onde está cada material: só abrindo material por material (extrato, *Sai de* da entrega) | **Relatórios → Estoque → Saldo por prateleira**: todos os materiais, prateleira e lote, com planilha |
+| Não se sabia se o saldo por prateleira fechava com o total | Medido: fecha em todo gesto do estoque; cada material do relatório soma o físico |
+| Saldo sem prateleira gravada: só no extrato, como linha sem endereço | Linha *Sem prateleira* no relatório |
+| Saldo antigo que as prateleiras não explicam: invisível | Linha *Diferença do físico* |
+| Mapas de Frota, Fábrica e Almoxarifado diziam faltar o km muito maior, o valor por hora ignorado, o reabrir, as localizações vazias, o código gerado, a sugestão de localização, a urgência na regra, a fila de aprovação e o lembrete por e-mail | Corrigidos, dizendo o que diziam e desde quando estava errado |
+
+### As regras, com o cenário exato
+
+**1. Uma linha por material, prateleira e lote (RN-393.01, .02, .04; B1943, B1944).** **Almoxarifado → Relatórios → Estoque → Saldo por
+prateleira → Consultar.** Um material sem localização padrão com entrada de 2 em *A-2*, 1 em *A-10* e 3 sem destino → três linhas: *A-2* **2**,
+*A-10* **1** (o número da prateleira conta como número) e *Sem prateleira* **3**, todas com *Físico total do material* **6**. Os números são os mesmos
+do *Sai de* da separação e da entrega. Material com lote: uma linha por lote em cada prateleira. Material de cliente aparece com o nome do cliente;
+material inativo e linha zerada não aparecem.
+
+**2. A diferença do físico (RN-393.03; B1944).** Um material com físico 4 e só 1 registrado em *A-2* (saldo antigo) → *A-2* **1** e *Diferença do
+físico* **3**. Se o físico for menor que a soma, a diferença é negativa. As linhas de cada material somam o físico. Pelo sistema (entrada, saída,
+transferência, ajuste, estorno, separação, entrega) a diferença não aparece: ela só existe no saldo antigo.
+
+**3. A *Sem prateleira* negativa (RN-393.02b; C574).** Material com controle de lote, sem localização padrão: entrada de 6 no lote *L1* em *A-2*,
+ajuste do total para 3 → *A-2 / L1* **6** e *Sem prateleira* **−3** (físico 3). Quer dizer: a prateleira tem menos do que a linha mostra.
+
+**4. Quem vê (RN-393.05; B1945).** Todo usuário do módulo, inclusive sem perfil (como o *Saldo por lote*). **Exportar XLSX**: *Código, Material,
+Cliente, Prateleira, Lote, Quantidade, Físico total do material*, com as mesmas linhas. A nota do relatório diz: *"Quanto há de cada material em cada prateleira (e lote) — os mesmos números do "Sai de" da separação e da entrega. "Sem prateleira" = saldo que o sistema sabe que está no estoque mas sem prateleira gravada (entrada sem destino de material sem endereço padrão). "Sem prateleira" NEGATIVA = uma saída ou ajuste que não disse de onde tirou e não achou de onde baixar (em material com controle de lote, o ajuste do saldo total não baixa de lote nenhum): alguma prateleira desse material tem menos do que a linha dela mostra. "Diferença do físico" = o que o físico total do material tem a mais (ou a menos, negativa) do que a soma das prateleiras: saldo antigo, de antes de o sistema registrar a prateleira. As linhas de cada material somam o físico total. Prateleira negativa aparece (material que permite saldo negativo). Materiais inativos ficam fora."*
+
+### O que esta etapa NÃO cobre
+
+- Filtro, gráfico, a árvore da localização e o almoxarifado da prateleira; a *Sem prateleira* negativa distribuída; a retenção por prateleira —
+  **D (393)**.
+- Nenhum clique foi dado — **F (393)**.
+
+### O que a revisão encontrou
+
+Sem revisor fresco (máquina com pouca memória). No lugar: a medida pela rota, gesto a gesto, e seis sabotagens, todas vermelhas no cenário certo
+(inclusive o motor gravando o físico fora da soma das prateleiras, que a medida pega). Achado ao sondar: a *Sem prateleira* negativa do ajuste do
+total em material com lote (C574). No banco de desenvolvimento, 30 de 31 materiais batem; o que não bate tem saldo de junho e julho de 2026.
+
+**Os documentos velhos (item 14).** Cada um conferido no código antes: no mapa da **Frota**, o km muito maior (o portal pergunta desde a Etapa 380,
+as telas do gestor desde a 388); na **Fábrica 01**, o valor por hora ignorado no servidor, o reabrir (Etapa 388) e a B1841 respondida; na **Fábrica
+03**, o clique (feito em 30/12); no mapa do **Almoxarifado**, as features 02 (vazias, código gerado, sugestão, leitura), 06 (urgência e material de
+cliente na regra, fila da aprovação simples) e 16 (lembrete por e-mail). Cada correção diz o que o documento dizia e desde quando estava errado.
+
+Commits: `595c7865` e `bc0622d2` (relatório), `e9a338e9` (Frota), `2fa36e78` (Fábrica), `6b5aef06` (mapa do almoxarifado) e o fechamento. Specs:
+`specs/modulo-almoxarifado/21`, o mapa do almoxarifado, `specs/modulo-frotas/README.md`, `specs/modulo-fabrica/01`, `03` e o mapa. Plano:
+`docs/superpowers/plans/2027-01-01-crm-etapa393-saldo-por-prateleira-e-docs.md`.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -53241,6 +53335,10 @@ Commits: `3dc783e9` (máquina), `171183ba` (remessas), `db32162f` (requisições
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 393 feita (2027-01-01, o relatório Saldo por prateleira e os documentos velhos):** `595c7865`, `bc0622d2`, `e9a338e9`, `2fa36e78`,
+  `6b5aef06` e o fechamento. **O que é seu:** nada novo pede resposta; **B1943** a **B1945** são reversíveis; o furo **C574**, as limitações
+  **(393)** em D e a verificação **(393)** em F. Sem coluna nova nem consulta antes do deploy. **Próxima:** D (287) 1 e D (369) da separação (itens 6
+  e 7 da estimativa; plano da 393).
 - **Etapa 392 feita (2027-01-01, a máquina da OP, dois relatórios de atraso e o empréstimo vencido na central — Fábrica e Almoxarifado):**
   `3dc783e9`, `171183ba`, `db32162f`, `900aa775` e o fechamento. **O que é seu:** nada novo pede resposta; **B1939** a **B1942** são reversíveis; as
   limitações **(392)** em D e a verificação **(392)** em F; a **D (374)** 4 resolvida. Sem coluna nova nem consulta antes do deploy. **Próxima:** o

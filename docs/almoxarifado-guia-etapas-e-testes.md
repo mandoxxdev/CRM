@@ -5,9 +5,15 @@
 
 Este documento explica, em linguagem simples, o que mudou no módulo Almoxarifado até agora (Etapas 1 a 20, 22 a 77, 91 a 99, 101, 102, 104, 106, 108, 110, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208 e 209) e tem um roteiro de cliques para você testar manualmente no navegador cada etapa. A **Etapa 21 é do núcleo do CRM**, não do módulo — está aqui mesmo assim, porque nasceu de um corte de escopo da Etapa 20. As **Etapas 38 a 41 também não são do módulo** — as quatro são do **módulo Compras** —, e estão aqui pelo mesmo motivo: a 38 fecha o laço que a Etapa 37 deixou aberto, a 39 passa a **acompanhar o prazo** do pedido que a 38 criou (inclusive com um alerta na tela de Alertas do almoxarifado), a 40 dá tela às outras duas abas do Compras — **Fornecedores** e **Cotações** — e decide onde um fornecedor **inativo** some (o seletor do Recebimento do almoxarifado) e onde continua, e a 41 dá **itens** à cotação e o botão **"Gerar pedido"**, que cria o pedido de compra que o Recebimento do almoxarifado consome. A **Etapa 42 é a única das cinco que fica nos DOIS lados**: o gancho que fecha o pedido roda dentro do processamento da nota, no **Almoxarifado**, e o efeito (status *Recebido*, selo de atraso que cai) aparece no **Compras** — é ela que encerra a cadeia cotação → pedido → recebimento → pedido fechado.
 
-> ## Onde o desenvolvimento está — 2027-01-01 (Etapa 392 · Etapa 391 · Etapa 390 · Etapa 389 · Etapa 388 · Etapa 387 · Etapa 386 · Etapa 383 · Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
+> ## Onde o desenvolvimento está — 2027-01-01 (Etapa 393 · Etapa 392 · Etapa 391 · Etapa 390 · Etapa 389 · Etapa 388 · Etapa 387 · Etapa 386 · Etapa 383 · Etapas 384 e 385 · Etapa 382 · Etapa 381 · Etapa 380 · Etapa 379 · Etapa 378 · Etapa 377 · Etapa 376 (Frota) · Etapa 375 (Compras) · Etapa 374 (Fábrica) · Etapa 373 (Financeiro) · Etapa 372 (Financeiro) · Etapa 371 · Etapa 370 · Etapa 369 · Etapa 368 · Etapa 367 (Compras) · Etapa 366 · Etapa 365 · Etapa 364 · Etapa 363 · Etapa 362 · Etapa 361 · Etapa 360 · Etapa 359 · Etapa 358 · Etapa 355 · Etapa 354 · Etapa 353 · Etapa 352 · Etapa 351 · antes, Etapa 350 do Compras · antes, Etapa 349 do Compras · Etapas 348 · Etapa 347 · Etapa 346 · Etapa 345 · Etapa 344 · Etapa 343 · Etapa 342 · Etapa 341 · Etapa 340 · antes, Etapa 339 do Compras · Etapas 338, 337, 336, 335 e 334 do Compras · Etapa 326 · Etapas 172 a 178, 180 a 191, 194 a 210, 217 a 227 ENTREGUES · RETOMADO em 05/11 · fila da estimativa de 14/12 em andamento)
 >
-> **01/01/2027 (por último): Etapa 392 — A máquina da OP, dois relatórios de atraso e o empréstimo vencido na central.** Na Fábrica, escolher
+> **01/01/2027 (por último): Etapa 393 — O relatório Saldo por prateleira e os documentos velhos.** No Almoxarifado, o relatório **Saldo por
+> prateleira**, com planilha: quanto há de cada material em cada prateleira e lote, com os mesmos números do *Sai de* da separação e da entrega,
+> conferido com o físico (as linhas *Sem prateleira* e *Diferença do físico*; **B1943** a **B1945**). Os mapas de Frota, Fábrica e Almoxarifado
+> deixam de dizer que falta o que já existe. Roteiro na seção da Etapa 393 (não clicado). **Próxima:** fim de
+> `docs/superpowers/plans/2027-01-01-crm-etapa393-saldo-por-prateleira-e-docs.md` (D (287) 1 e D (369) da separação).
+>
+> **01/01/2027 (antes): Etapa 392 — A máquina da OP, dois relatórios de atraso e o empréstimo vencido na central.** Na Fábrica, escolher
 > *— Selecionar —* na máquina da ordem de produção tira a máquina (**B1939**). No Almoxarifado, os relatórios **Remessas a terceiros atrasadas**
 > (**B1940**) e **Requisições atrasadas** (**B1941**), com planilha, e o cartão **Empréstimo de ferramenta vencido** em **Alertas** (**B1942**).
 > Roteiro na seção da Etapa 392 (não clicado). **Próxima:** fim de `docs/superpowers/plans/2027-01-01-crm-etapa392-maquina-relatorios-e-alerta.md`
@@ -8101,6 +8107,36 @@ reservas; a tela **Devoluções** mostra o nome do tipo da entrega (*Saída*, *S
 continuam com o ponto na fração; o estorno de um Ajuste que não mudou o total continua com a quantidade copiada — limitação **D (298)** do documento
 de novidades.
 
+
+## Etapa 393 — O relatório Saldo por prateleira, conferido com o físico (ENTREGUE — 2027-01-01)
+
+**Em uma frase:** um relatório novo diz quanto há de cada material em cada prateleira (e lote), com planilha, e confere a soma com o físico do
+material — o que não tem prateleira ou não bate aparece numa linha própria, nunca escondido.
+
+| Antes | Agora |
+|---|---|
+| Onde está cada material: só material a material, no extrato ou no *Sai de* da entrega | **Relatórios → Estoque → Saldo por prateleira**, todos os materiais, com planilha |
+| — | Saldo sem prateleira gravada: linha *Sem prateleira* |
+| — | Físico que as prateleiras não explicam (saldo antigo): linha *Diferença do físico* |
+
+**Roteiro de teste manual (≈10 min):**
+
+1. Entre como administrador. **Configurações → Localizações**: duas prateleiras, *A-2* e *A-10*. Um material de teste **sem** localização padrão.
+2. **Movimentações → Entrada**: 2 em *A-2*, 1 em *A-10* e 3 **sem** destino.
+3. **Relatórios → Estoque → Saldo por prateleira → Consultar**: o material com três linhas — *A-2* **2**, *A-10* **1** (nessa ordem: o número conta
+   como número), *Sem prateleira* **3** — e *Físico total do material* **6** nas três. Some: dá o físico.
+4. **Movimentações → Transferência** de 1 de *A-2* para *A-10* → **Consultar** de novo: *A-2* **1**, *A-10* **2**, *Sem prateleira* **3**.
+5. **Requisições**: uma requisição de 1 desse material, aprovada. Na separação, o *Sai de* oferece *A-2* 1 e *A-10* 2 — os mesmos números do
+   relatório. Separe 1 de *A-10* e entregue → o relatório passa a *A-10* **1**.
+6. Se o banco tiver material antigo (de antes de o sistema registrar a prateleira), ele aparece com a linha *Diferença do físico* — a diferença entre
+   o físico e a soma das prateleiras. Confira que as linhas dele somam o físico.
+7. **Exportar XLSX**: a planilha com *Código, Material, Cliente, Prateleira, Lote, Quantidade, Físico total do material* e as mesmas linhas.
+8. Entre como um usuário do módulo **sem perfil** (chão de fábrica): o relatório aparece e abre.
+
+**O que a etapa não cobre:** filtro (material, prateleira); o almoxarifado de cada prateleira (só o código — almoxarifado é área, não filial); a
+*Sem prateleira* negativa do ajuste do total em material com lote (a prateleira tem menos do que a linha mostra, e o relatório não adivinha qual) —
+limitações **D (393)** e o furo **C (393)** do documento de novidades. Nenhum clique foi dado (**F (393)**). Também nesta etapa, sem tela: os mapas
+de Frota, Fábrica e Almoxarifado corrigidos onde diziam faltar o que já existe.
 
 ## Etapa 392 — A máquina da ordem de produção, dois relatórios de atraso e o empréstimo vencido na central (ENTREGUE — 2027-01-01)
 
