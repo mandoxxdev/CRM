@@ -108,13 +108,13 @@ tarefa 2 roda no GET do detalhe e da Fila, sem trava (quem entrega confere de no
 
 Feature 05 continua 🟡. Pela ordem do fechamento:
 
-1. **D (389) 1** — a fila seguida (B1812/370, ramo "com guarda num lote") com item de outras prateleiras ('2p'): `exata = false` quando algum item
+1. ✅ **Feito na Etapa 390** (`b2bc6be5`, B1935; plano `2027-01-01-almoxarifado-etapa390-casos-que-sobraram.md`). **D (389) 1** — a fila seguida (B1812/370, ramo "com guarda num lote") com item de outras prateleiras ('2p'): `exata = false` quando algum item
    tem `partesPreferidas`, e o material com guarda num lote + '2p' fica sem conferencia da padrao (sonda da T1: 5 de 864, iguais antes e depois —
    origem num lote, outra prateleira sem lote, guarda num lote). Caminho provavel: com `doisP.has(mid)`, passar ao `automaticoSemEnderecoNaFila`
    o que a '2p' simulada tira de cada (lote, endereco) — hoje `simularOutrasPrateleiras` devolve `doisPLote` so por lote; precisa devolver por par
    (`tiradoPar` ja tem a chave `loc|lote`, na ordem inversa da de `lotesParaOAutomatico`, que e `lote|loc`). Contrato: `PUT /requisicoes/:id/entregar`,
    sem mudanca de forma. Ponto de atencao: a regua da 207 conta leituras (`entregaGuardaSemLote`).
-2. **D (389) 3** — o numero do item no automatico com **guarda sem lote que conta** e a padrao bloqueada (sonda da T2: 10 de 449). A conta das
+2. ✅ **Feito na Etapa 390** (`163e4c3c`, B1936 — a conta da 207 por degraus, sem previa). **D (389) 3** — o numero do item no automatico com **guarda sem lote que conta** e a padrao bloqueada (sonda da T2: 10 de 449). A conta das
    fatias da 207 (`fatiasSemLoteParaOAutomatico`) nao e monotona na quantidade; ou a previa do item so nesse caso (custo, D (371) 3), ou a conta
    da 207 por degraus. Contrato: `GET /fila-separacao` e `GET /requisicoes/:id`, sem campo novo.
 3. **D (389) 2** — o teto do item com origem sem lote e outras prateleiras num material com lote (`tetoAteABloqueada` devolve null).
