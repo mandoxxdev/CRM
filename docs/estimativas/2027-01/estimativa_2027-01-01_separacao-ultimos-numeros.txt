@@ -1,0 +1,13 @@
+*Planejamento — Separação: os últimos números que não batem com a entrega*
+_01/01/2027_
+
+*1. Item separado de prateleira sem lote e de outras prateleiras*
+Quando um material controlado por lote é separado de uma prateleira sem lote e também de outras prateleiras, com a prateleira padrão bloqueada, a tela ainda não calcula quanto a entrega aceita. Esse número passa a ser calculado e mostrado.
+Tempo estimado: *1h15*
+
+*2. Dois itens do mesmo material na Fila*
+Em poucos casos, dois itens do mesmo material aparecem na Fila como entregáveis um a um, mas a entrega dos dois juntos é recusada. A Fila passa a dividir o que dá para entregar entre os dois.
+Tempo estimado: *1h15*
+
+*Total estimado: 2h30*
+_O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
