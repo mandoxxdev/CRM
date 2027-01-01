@@ -180,12 +180,14 @@ async function livreDaParteComponentes(db, materialId, locId, loteId, saiuDaOrig
  * como o laco; o livre e o de `livreDaParteComponentes` lido UMA vez (com o `saiu`/`fica` da conferencia — as guardas nao mudam durante o
  * laco: `fica` e fixo) menos o que as baixas anteriores tiram do par (`tiradoPar`, chave `loc|lote`) e do lote (`tiradoLote`). Os dois mapas
  * entram com as passadas 0/1 e saem com a '2p' somada. -> { restos: [[o que sobra de cada pedaco]], doisPLote: Map(lote -> o que a '2p'
- * tira), doisPLoc: Map(endereco -> o que a '2p' tira sem lote), total }. So le.
+ * tira), doisPLoc: Map(endereco -> o que a '2p' tira sem lote), doisPPar: Map("lote|endereco" -> o que a '2p' tira do par com lote, na chave
+ * de `lotesParaOAutomatico` — Etapa 390), total }. So le.
  */
 async function simularOutrasPrateleiras(db, materialId, planosDoMat, { saiu, fica, requisicaoId, tiradoPar, tiradoLote }) {
   const lidas = new Map();
   const doisPLote = new Map();
   const doisPLoc = new Map();
+  const doisPPar = new Map(); // Etapa 390 (B1935): por (lote, endereco), para a fila seguida da B1812
   let total = 0;
   const soma = (m, k, q) => m.set(k, Q.qtd((m.get(k) || 0) + q));
   const restos = [];
@@ -211,7 +213,9 @@ async function simularOutrasPrateleiras(db, materialId, planosDoMat, { saiu, fic
         const t = Q.qtd(Math.min(resta, p.restante, Math.max(0, livre)));
         if (t <= Q.QTD_FOLGA) continue;
         soma(tiradoPar, par, t);
-        if (lote !== null) { soma(tiradoLote, lote, t); soma(doisPLote, lote, t); } else soma(doisPLoc, Number(p.localizacao_id), t);
+        if (lote !== null) {
+          soma(tiradoLote, lote, t); soma(doisPLote, lote, t); soma(doisPPar, `${lote}|${Number(p.localizacao_id)}`, t);
+        } else soma(doisPLoc, Number(p.localizacao_id), t);
         p.restante = Q.qtd(p.restante - t);
         resta = Q.qtd(resta - t);
         total = Q.qtd(total + t);
@@ -220,7 +224,7 @@ async function simularOutrasPrateleiras(db, materialId, planosDoMat, { saiu, fic
     }
     restos.push(r);
   }
-  return { restos, doisPLote, doisPLoc, total };
+  return { restos, doisPLote, doisPLoc, doisPPar, total };
 }
 
 /** Etapa 270: as linhas das outras partes dos itens, com os codigos -> Map(item_id -> linhas, na ordem do id). */
@@ -4746,7 +4750,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
       { saiu: saiuSimuladoDoLote, fica: parteQueFicaPorItem(), requisicaoId, tiradoPar, tiradoLote });
       const restoDe = new Map();
       ps.forEach((p, i) => autosDe[i].forEach((pd, j) => restoDe.set(pd, sim.restos[i][j])));
-      doisP.set(mid, { restoDe, doisPLote: sim.doisPLote, doisPLoc: sim.doisPLoc });
+      doisP.set(mid, { restoDe, doisPLote: sim.doisPLote, doisPLoc: sim.doisPLoc, doisPPar: sim.doisPPar });
     }
   }
   const restoAutomatico = (mid, pd) => {
@@ -4955,11 +4959,16 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     } else {
       // com guarda num lote: a fila seguida pedaco a pedaco (`automaticoSemEnderecoNaFila`, so o resto), quando todo pedaco com origem e par
       // exato (ou endereco sem lote, que nao mexe nos lotes) e nenhum item sai por outras prateleiras; senao fica como antes
+      // Etapa 390 (D (389) 1, B1935; RN-390.01..04): o item de outras prateleiras ('2p') tambem, quando a '2p' foi simulada (`doisP`): a fila
+      // comeca com o que ela tira de cada (lote, endereco) (`doisPPar`); a '2p' sem lote nao mexe nos lotes (vai ao `tiradoAte` da 370,
+      // abaixo). Antes o material ficava fora e a recusa da padrao vinha depois da origem baixada.
       const tiradoPar = new Map();
       let exata = true;
+      const d2pFila = doisP.get(mid);
+      if (d2pFila) for (const [k, q] of d2pFila.doisPPar) tiradoPar.set(k, Q.qtd((tiradoPar.get(k) || 0) + q));
       for (const p of planos) {
         if (Number(p.item.material_id) !== mid) continue;
-        if (p.partesPreferidas.length) { exata = false; break; }
+        if (p.partesPreferidas.length && !d2pFila) { exata = false; break; }
         const q = p.pedacos.filter((pd) => pd.comOrigem && pd.quantidade > Q.QTD_FOLGA).reduce((s, pd) => s + pd.quantidade, 0);
         if (q <= Q.QTD_FOLGA) continue;
         const og = origemPorItem.get(p.item.id);
