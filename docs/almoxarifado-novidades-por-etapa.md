@@ -16,7 +16,13 @@
 > (Frota); busca sem acento no Almoxarifado (**B1883** a **B1899**; nenhuma pede resposta nova; a **B1834** continua pedindo). **Próximas:** no fim de cada plano
 > (Financeiro: `2026-12-21-financeiro-etapa378-baixa-parcial.md`; Compras, Frota e Almoxarifado: planos da 375, 376 e 377).
 >
-> *(30/12/2026, por último:)* **Etapa 388 — Reabrir hora extra (Fábrica) e o km muito maior no escritório (Frota)** — o administrador do sistema
+> *(01/01/2027, por último:)* **Etapa 389 — Separação: o item de duas prateleiras sem lote e o número do item sem prateleira (Almoxarifado)** — num
+> material com Controle por lote que ainda tem saldo sem lote e a localização padrão bloqueada, o item separado de duas prateleiras sem lote não
+> deixa mais a entrega tirar o primeiro item antes de recusar (**B1933**), e o item separado sem escolher prateleira mostra na Fila e no detalhe o que
+> a entrega aceita (**B1934**). Nada pede resposta nova (as duas são reversíveis). **Próxima:** fim de
+> `docs/superpowers/plans/2027-01-01-almoxarifado-etapa389-duas-prateleiras-e-fila-padrao.md` (D (389) 1).
+>
+> *(30/12/2026, antes:)* **Etapa 388 — Reabrir hora extra (Fábrica) e o km muito maior no escritório (Frota)** — o administrador do sistema
 > ou do Operacional reabre a hora extra aprovada ou rejeitada, com motivo de 5 a 500 caracteres, e ela volta a pendente (**B1839** respondida, **B1931**);
 > Novo Abastecimento, Nova Viagem e Nova Manutenção perguntam o km (ou horímetro) muito maior que o último, como o portal (**B1915** respondida,
 > **B1932**). Nada pede resposta nova. **Próxima:** fim de `docs/superpowers/plans/2026-12-30-crm-etapa388-reabrir-hora-extra-e-km-do-gestor.md`.
@@ -5330,7 +5336,7 @@ Consulta e limpeza em `docs/compras-novidades-por-etapa.md`, **A9** (G16, Etapa 
 *"Nao foi possivel criar idx_categorias_almox_nome … ha categorias com nome repetido"*. Enquanto houver duplicata,
 Configurações → Categorias aceita nome repetido. (Fora da contagem do título: a consulta mora no documento de Compras.)
 
-### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1928, B1931 a B1932; as em aberto esperam você, as tomadas estão escritas com o descartado
+### B. Decisões de negócio — B1 a B530, B700 a B1124, B1130 a B1131, B1140 a B1146, B1150 a B1157, B1160 a B1169, B1170 a B1179, B1180 a B1188, B1189 a B1196, B1200 a B1209 e B1210 a B1214, B1215 a B1222, B1223 a B1224, B1230 a B1239, B1240 a B1248, B1250 a B1259, B1260 a B1269, B1270 a B1282, B1289 a B1299, B1300 a B1308, B1309 a B1312, B1313 a B1319, B1320 a B1329, B1330 a B1335, B1336 a B1337, B1338 a B1342, B1343 a B1349, B1350 a B1357, B1358 a B1362, B1363 a B1367, B1368 a B1382, B1383 a B1395, B1396 a B1406, B1407 a B1415, B1416 a B1422, B1430 a B1433, B1434 a B1442, B1443 a B1452, B1453 a B1460, B1461 a B1468, B1469 a B1475, B1476 a B1479, B1480 a B1483, B1484 a B1487, B1488 a B1491, B1492 a B1497, B1498 a B1503, B1504 a B1508, B1509 a B1512, B1513 a B1516, B1517 a B1521, B1523 a B1526, B1527 a B1530, B1531 a B1534, B1535 a B1538, B1539 a B1548, B1549 a B1550, B1551 a B1552, B1553 a B1554, B1555 a B1557, B1558 a B1560, B1561 a B1563, B1564 a B1566, B1567 a B1571, B1572 a B1575, B1576 a B1580, B1581 a B1585, B1586 a B1592, B1593 a B1597, B1598 a B1600, B1601 a B1602, B1603 a B1604, B1605 a B1606, B1607 a B1609, B1610 a B1613, B1614 a B1616, B1617 a B1618, B1619 a B1620, B1621 a B1623, B1624 a B1626, B1627 a B1630, B1631 a B1633, B1634 a B1638, B1639 a B1642, B1643 a B1645, B1646 a B1647, B1648 a B1650, B1651 a B1653, B1654 a B1655, B1656 a B1657, B1658, B1659, B1660, B1661 a B1662, B1663 a B1666, B1667, B1668, B1669 a B1672, B1673 a B1675, B1676 a B1679, B1680 a B1682, B1683 a B1685, B1686 a B1687, B1688 a B1692, B1693 a B1695, B1696, B1697, B1698, B1699, B1700, B1701, B1702, B1703, B1704, B1705, B1706, B1707, B1708, B1709, B1710, B1711, B1712, B1713, B1714, B1715, B1716, B1717, B1718 a B1719, B1720 a B1723, B1724 a B1726, B1727 a B1730, B1731 a B1734, B1735 a B1738, B1739 a B1743, B1744 a B1748, B1749, B1750, B1751, B1752 a B1756, B1757 a B1760, B1761 a B1764, B1765 a B1768, B1769 a B1772, B1773 a B1777, B1778 a B1782, B1783 a B1789, B1790 a B1797, B1798 a B1800, B1801 a B1805, B1806, B1807 a B1808, B1809 a B1812, B1813 a B1814, B1815 a B1817, B1818 a B1824, B1825 a B1831, B1832 a B1837, B1838 a B1845, B1846 a B1855 (estas em `docs/compras-novidades-por-etapa.md`), B1856 a B1861, B1862 a B1877, B1878 a B1879 (estas em `docs/compras-novidades-por-etapa.md`), B1883 a B1885, B1888 a B1890, B1893 a B1899, B1900 a B1903, B1904 a B1910 (a B1906 em `docs/compras-novidades-por-etapa.md`), B1911 a B1915 (a B1914 em `docs/compras-novidades-por-etapa.md`), B1916 a B1928, B1931 a B1932, B1933 a B1934; as em aberto esperam você, as tomadas estão escritas com o descartado
 
 *(**Atualizado em 2026-10-16 com as sete da Etapa 116 — B752 a B758.**)*
 
@@ -17201,6 +17207,19 @@ contra o horímetro: o formulário do gestor tem os dois); a ordem é o menor e 
 número alto). O motorista que usa a rota do gestor também leva a pergunta (como a do menor). **Descartado:** perguntar também ao editar (o gestor corrige
 linhas antigas); o aviso enquanto se digita (repetiria o limite na tela). **Reversível** (`80d6c7c9`, `3dd75c16`).
 
+**B1933 (NOVA, de 01/01/2027, Etapa 389 — fecha a D (370) 1) — o item separado de duas prateleiras sem lote entra na conferência antes de
+baixar.** No material com lote e saldo antigo sem lote, o item separado de uma prateleira sem lote e de outra prateleira da caixa deixava o
+material fora de todas as conferências antes da baixa: com a padrão bloqueada, o primeiro item saía e só então o seguinte era recusado.
+**Escolhido:** contar a saída da prateleira sem lote como as outras (ela tira exatamente daquela prateleira, sem mexer nos lotes), e o material
+passa pelas mesmas conferências do material sem lote. **Descartado:** recusar sempre que há item de duas prateleiras e a padrão bloqueada
+(recusaria entregas que hoje saem pela prateleira). **Reversível** (`d6177c30`).
+
+**B1934 (NOVA, de 01/01/2027, Etapa 389 — fecha a D (371) 1) — o número do item separado sem escolher prateleira com a padrão bloqueada.** No
+material com lote e saldo sem lote, o que os lotes não cobrem sai sem prateleira e a padrão bloqueada recusa. **Escolhido:** nesse caso, sem peça
+sem lote separada para alguma requisição em andamento, o detalhe e a Fila mostram o que os lotes dão numa saída — a conta da saída, sem perguntar à
+entrega (sem custo novo). Com peça sem lote separada, o número fica o de antes (o resto pode sair pela prateleira; **D (389)** 3). **Descartado:**
+perguntar à entrega item a item (o custo da **D (371)** 3). **Reversível** (`2999589e`).
+
 **B1818 (NOVA, de 21/12/2026; do núcleo) — o freio do login é espera, não bloqueio.** Quem erra a senha espera cada vez mais (até 4 s); a senha
 certa entra sem espera. **Descartado:** bloquear a conta por alguns minutos — alguém errando de propósito deixaria o dono de fora. Muitas
 tentativas ao mesmo tempo do mesmo endereço recebem *"Muitas tentativas de login ao mesmo tempo. Aguarde alguns segundos e tente de novo."*.
@@ -24515,10 +24534,17 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
   ainda não abrem formulário. **✅ RESOLVIDO NA ETAPA 373.** (4) O *Período* das listas é pelo **vencimento**, e abre em *Este Mês*: a conta atrasada de meses anteriores, ou a paga
   neste mês que venceu no anterior, só aparece em *Este Trimestre*, *Este Ano* ou *Todos* — e os cartões somam só o que está na lista (o painel conta
   todas). (5) Sem conta repetida todo mês, parcelas *(as da nota, desde a Etapa 373)* nem anexo de comprovante. (6) Nenhum clique foi dado (**F (372)**).
+- **(389) O item de duas prateleiras sem lote e o número do item sem prateleira, o que ficou de fora.** (1) O item com a primeira prateleira **num
+  lote**, outra prateleira da caixa sem lote e peça de algum lote separada para uma requisição em andamento: a conferência da padrão bloqueada ainda
+  vem na hora da baixa (a revisão viu 5 casos em 864, **iguais antes e depois**). (2) O número do item com a primeira prateleira **sem lote** e outras
+  prateleiras, num material com lote, continua o de antes (a entrega confere antes de baixar). (3) Com peça **sem lote** separada para alguma
+  requisição em andamento (ou pelo irmão), o número do item sem prateleira com a padrão bloqueada continua o de antes e pode prometer o que a entrega
+  recusa (a revisão viu 10 em 449 itens; na Fila, o item 2 do exemplo da **D (371)** 1 com essa peça ainda mostra 1). (4) Nenhum clique foi dado
+  (**F (389)**).
 - **(371) O número com saldo sem lote e a Fila com dois itens, o que ficou de fora.** (1) O número **próprio** do item no automático (sem
   prateleira de separação) com saldo sem lote e a padrão bloqueada ainda pode prometer o que a entrega recusa: na Fila, um item de *X-01*
   bloqueada e outro no automático mostram 0 e 1 e a entrega não aceita nada (o detalhe, que pré-preenche a janela, já mostra 0 e 0) — igual
-  antes desta etapa. (2) O número perguntado à entrega anda nas casas decimais do que está na caixa: caixa de 1 kg em que a entrega aceitaria
+  antes desta etapa. *(**Resolvido na Etapa 389** — **B1934**, `2999589e`: a Fila mostra 0 e 0; com peça sem lote separada para outra requisição, não — **D (389)** 3.)* (2) O número perguntado à entrega anda nas casas decimais do que está na caixa: caixa de 1 kg em que a entrega aceitaria
   0,5 mostra 0 (a mesma régua da conferência do detalhe). (3) Custo: no caso estreito (prateleira da separação bloqueada e saldo sem lote) cada
   item faz de 1 a 40 perguntas à entrega a cada abertura do detalhe e da Fila, sem teto por abertura — a revisão mediu até 94 perguntas numa
   Fila com ~60 requisições do caso (1,5 s → ~2,5 s em banco de teste). (4) Com saldo sem lote no material, a Fila não limita os itens da
@@ -24527,7 +24553,7 @@ não há caso passado a conferir. O que quem opera precisa saber está nas decis
 - **(370) A peça sem lote separada e a padrão bloqueada, o que ficou de fora.** (1) O material com lote cujo item foi separado de duas
   prateleiras com a segunda **sem lote** (ou a primeira sem lote) fica fora de todas as conferências antes de baixar: a recusa pela padrão
   bloqueada pode vir depois do primeiro item baixado, e a prévia da janela não avisa (a revisão viu 20 cenários assim, **iguais antes e depois**;
-  o mesmo material sem controle de lote recusa antes). (2) Com peça separada **num lote** e peça sem lote separada, a conta só roda quando todo
+  o mesmo material sem controle de lote recusa antes). *(**Resolvido na Etapa 389** — **B1933**, `d6177c30`: recusa antes de baixar; a primeira **num lote** com a segunda sem lote e guarda num lote continua — **D (389)** 1.)* (2) Com peça separada **num lote** e peça sem lote separada, a conta só roda quando todo
   item com prateleira escolhida do material tem prateleira (com ou sem lote) e nenhum sai por outras prateleiras da caixa; senão, como antes.
   (3) Nenhuma tela mudou; nenhum clique foi dado (**F (370)**).
 - **(369) O número da janela e as séries do mesmo lote, o que ficou de fora.** (1) O número com a prateleira da separação bloqueada só muda
@@ -26667,6 +26693,11 @@ roteiro da Etapa 373 no guia.
 **(372) Nenhum clique foi dado.** As regras foram provadas pela rota (31 cenários, com o portão real do módulo) e por testes de tela (31); o servidor de
 verdade foi aberto em pasta vazia e recebeu criar, pagar duas vezes ao mesmo tempo, painel e exclusão. 13 sabotagens, todas vermelhas no cenário
 certo. Vale 5 minutos: o roteiro da Etapa 372 no guia, com atenção ao formulário e à janela **Pagar** no celular.
+
+**(389) Nenhum clique foi dado.** As duas regras foram reproduzidas pela rota antes do conserto (4 de 9 cenários de
+`entregaNumerosDaEntrega389.api.test.js` vermelhos — 2 na asserção "nada baixado", 2 no número) e provadas por 5 sabotagens, cada uma vermelha no
+cenário certo (uma sexta, sem o filtro do saldo sem lote, não derruba nada: ele só poupa leituras); duas sondas pela rota antes × depois (864 entregas e 449 números). Vizinhos da entrega e da Fila: 61 arquivos verdes. Vale 5 minutos:
+o roteiro da Etapa 389 no guia (a recusa sem nada sair e o número na Fila de Separação).
 
 **(371) Nenhum clique foi dado.** O número foi reproduzido pela rota antes do conserto (5 de 6 cenários de
 `entregaNumeroComSaldoSemLote371.api.test.js` vermelhos) e os dois achados da revisão sobre o primeiro commit (2 vermelhos); 9/9 depois. 7
@@ -52872,6 +52903,52 @@ Controle positivo em cada regra (a regra quebrada de propósito derruba o cenár
 
 Commits: `239c0849` e `ca746adf` (reabrir), `80d6c7c9` e `3dd75c16` (km do gestor) e o fechamento.
 
+## Etapa 389 — O item de duas prateleiras sem lote na conferência e o número do item sem prateleira com a padrão bloqueada (2027-01-01)
+
+Itens 1 e 2 da estimativa de 01/01/2027. Num material com **Controle por lote** que ainda tem saldo antigo **sem** lote, com a localização padrão
+bloqueada: (1) o item separado de **duas prateleiras sem lote** fazia a entrega tirar o primeiro item do estoque e só então recusar o seguinte —
+agora a recusa vem antes de qualquer peça sair (**B1933**); (2) o item separado **sem escolher prateleira** mostrava na Fila e no detalhe um número
+que a entrega não aceitava — agora mostra o que os lotes dão, porque o que eles não cobrem iria sem prateleira e a padrão bloqueada recusa
+(**B1934**).
+
+### Antes → Agora
+
+| Antes | Agora |
+|---|---|
+| Só saldo sem lote: 4 em *A-01*, 1 em *X-01*; item 1 separado 3 de *A-01* e 1 de *X-01* entregando 1, item 2 sem escolher 1; padrão *P-01* bloqueada: *"⟨material⟩: Localização P-01 está bloqueada"* com 1 de *A-01* já baixado | A mesma frase, nada sai |
+| O mesmo item + item 2 que chega ao *L1* só em *B-01* (bloqueada): *"… Localização B-01 está bloqueada"* com 1 de *A-01* já baixado | Nada sai |
+| 1 sem lote na padrão *P-01*, *L1* 3 em *X-01*; item 1 de 2 separado de *X-01 — L1*, item 2 de 1 sem escolher; *X-01* e *P-01* bloqueadas: Fila **0 e 1**, a entrega do item 2 recusava | **0 e 0** |
+| *L1* 1 em *A-01*, 2 sem lote em *B-01*; item de 2 sem escolher; padrão bloqueada: detalhe e Fila **2**, entregar 2 recusava | **1**, e o 1 sai |
+
+### As regras, com o cenário exato
+
+**1. O item separado de duas prateleiras sem lote (RN-389.01 a .05).** Material com lote, só saldo sem lote: 4 em *A-01* e 1 em *X-01*; padrão
+*P-01* bloqueada e vazia. Requisição com item 1 de 4 separado 3 de *A-01* e 1 de *X-01*, e item 2 de 1 separado sem escolher. **Entregar** 1 do
+item 1 e 1 do item 2 → *"⟨material⟩: Localização P-01 está bloqueada"*, e em **Movimentações** nada novo (*A-01* continua com 4). Com *P-01*
+livre, sai. Controles que continuam saindo com a padrão bloqueada: a caixa inteira de *A-01* (sem lote) e *X-01 — L1*; a caixa inteira de *A-01*
+2 e *X-01* 1 sem lote.
+
+**2. O número do item sem prateleira com a padrão bloqueada (RN-389.06 a .08).** Material com lote e saldo sem lote, padrão *P-01* bloqueada,
+nenhuma peça sem lote separada para requisição em andamento. O item separado sem escolher prateleira mostra, no detalhe e na **Fila de
+Separação**, o que os lotes dão numa saída. Exemplo: *L1* 1 em *A-01* e 2 sem lote em *B-01*, item de 2 → **1**; **Completar Entrega** de 2 →
+*"⟨material⟩: Localização P-01 está bloqueada"*, nada sai; de 1 → sai do *L1*. Com *P-01* livre → **2**. Com peça sem lote separada para outra
+requisição (2 em *B-01*) e 1 em *X-01*, o item de 1 continua mostrando **1** e sai de *X-01* com a padrão bloqueada.
+
+### O que esta etapa NÃO cobre
+
+- O item com a primeira prateleira **num lote**, outra prateleira sem lote e peça separada num lote — a conferência da padrão ainda vem na hora da
+  baixa (**D (389)** 1; 5 casos em 864 na revisão, iguais antes e depois).
+- O número do item com a primeira prateleira sem lote e outras prateleiras, num material com lote (**D (389)** 2).
+- O número do item sem prateleira **com** peça sem lote separada para alguma requisição em andamento (**D (389)** 3).
+- Nenhum clique foi dado — **F (389)**.
+
+### O que a revisão encontrou
+
+Sem revisor fresco nesta etapa (máquina com pouca memória); no lugar, duas sondas pela rota, antes e depois. Entrega: 864 cenários, **nenhum** que
+passava passou a ser recusado, nenhum histórico mudou nas entregas que passam, 32 recusas que vinham depois de baixar vêm antes. Número: 449 itens
+comparados com o que a entrega aceita para cada um sozinho — o detalhe que prometia mais caiu de 45 para 10 e a Fila de 15 para 1; **nenhum** número
+ficou abaixo do que a entrega aceita; os números da Fila que juntos eram recusados, de 22 para 8.
+
 ## Onde estamos e o que vem a seguir
 
 *(Este título tinha sumidono fechamento da Etapa 54 — as linhas abaixo ficaram coladas na seção dela; restaurado.)*
@@ -52879,6 +52956,9 @@ Commits: `239c0849` e `ca746adf` (reabrir), `80d6c7c9` e `3dd75c16` (km do gesto
 - **Desenvolvimento RETOMADO em 2026-11-05** (pausado de 2026-10-23 a 2026-11-05; o histórico está em
   docs/superpowers/plans/2026-10-23-almoxarifado-pausa-e-retomada.md).
 
+- **Etapa 389 feita (2027-01-01, separação — o item de duas prateleiras sem lote e o número do item sem prateleira):** `d6177c30`, `2999589e` e o
+  fechamento. **O que é seu:** nada novo pede resposta; **B1933** e **B1934** são reversíveis; as limitações **(389)** em D e a verificação
+  **(389)** em F. Sem consulta antes do deploy. **Próxima:** a **D (389)** 1 (plano da 389).
 - **Etapa 388 feita (2026-12-30, reabrir hora extra e km muito maior no escritório — Fábrica e Frota):** `239c0849`, `ca746adf`, `80d6c7c9`,
   `3dd75c16`. **O que é seu:** nada novo pede resposta; **B1931** e **B1932** são reversíveis (como ficou o que você respondeu na B1839 e na B1915);
   continuam abertas B1825 a B1831 e B1832. Os roteiros não foram clicados. **Próxima:** fim de
