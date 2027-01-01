@@ -5244,14 +5244,19 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
         // Etapa 368 (D (325) 1, B1811; RN-368.06/.07): as duas reguas da 325 nao afirmam o lote sem guarda com peca numa prateleira bloqueada
         // nem o que os automaticos anteriores deixam num lote sem guarda. Quando todo pedaco com origem do material e par exato (endereco e
         // lote) e nenhum item dele sai por outras prateleiras ('2p'), a fila e seguida pedaco a pedaco (`automaticoSemEnderecoNaFila`), a
-        // mesma leitura do laco: exata. O endereco sem lote tira da linha sem lote (nao mexe nos lotes); o so lote e a '2p' ficam como antes.
+        // mesma leitura do laco: exata. O endereco sem lote tira da linha sem lote (nao mexe nos lotes); o so lote fica como antes.
+        // Etapa 395 (D (390) 1, B1949; RN-395.01/.02): a '2p' tambem, quando simulada (`doisP` — o bloco de cima ja deixa de fora a nao
+        // simulada): a fila comeca com o que ela tira de cada (lote, endereco) (`doisPPar`), a B1935 no ramo sem saldo negativo; a '2p' sem
+        // lote nao mexe nos lotes. Antes o material ficava fora e a recusa da padrao vinha depois da origem baixada.
         if (!certo) {
           const tiradoPar = new Map();
+          const d2pNeg = doisP.get(mid);
+          if (d2pNeg) for (const [k, q] of d2pNeg.doisPPar) tiradoPar.set(k, Q.qtd((tiradoPar.get(k) || 0) + q));
           let exata = true;
           for (const p of planos) {
             if (Number(p.item.material_id) !== mid) continue;
             const q = p.pedacos.filter((pd) => pd.comOrigem && pd.quantidade > Q.QTD_FOLGA).reduce((s, pd) => s + pd.quantidade, 0);
-            if (p.partesPreferidas.length) { exata = false; break; }
+            if (p.partesPreferidas.length && !d2pNeg) { exata = false; break; }
             if (q <= Q.QTD_FOLGA) continue;
             const og = origemPorItem.get(p.item.id);
             if (!og || !og.origemId) { exata = false; break; }

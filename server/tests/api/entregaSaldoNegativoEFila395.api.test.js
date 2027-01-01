@@ -1,0 +1,196 @@
+/**
+ * Etapa 395 — os casos que sobraram da separacao (itens 10 a 13 da estimativa de 01/01/2027):
+ *  (a) D (390) 1 — o material que ACEITA SALDO NEGATIVO, com lote e guarda num lote, e um item separado de outras prateleiras da caixa
+ *      ('2p'): a fila seguida da 368 deixava o material de fora e a recusa da padrao bloqueada vinha depois da primeira baixa.
+ *  (b) D (368) 3 — o mesmo material com guarda SEM lote que conta: fora de toda conferencia (recusa depois de baixar).
+ *
+ * Cobre: RN-395.01 em diante.
+ * Plano: docs/superpowers/plans/2027-01-01-almoxarifado-etapa395-saldo-negativo-fila-seguida-e-previas.md
+ * Executar: cd server && node tests/api/entregaSaldoNegativoEFila395.api.test.js
+ */
+const assert = require('assert');
+const request = require('supertest');
+const { createTestApp } = require('../helpers/testApp');
+const { dbRun, dbGet, dbAll } = require('../../services/almoxarifado/db');
+const { PERFIS } = require('../../services/almoxarifado/permissions');
+const requisitionService = require('../../services/almoxarifado/requisitionService');
+const valueApprovalService = require('../../services/almoxarifado/requisitionValueApprovalService');
+
+let passed = 0; let failed = 0;
+function test(name, fn) {
+  return fn().then(() => { passed++; console.log(`  ✓ ${name}`); })
+    .catch((e) => { failed++; console.error(`  ✗ ${name}: ${String(e.message).replace(/\s*\n\s*/g, ' ').slice(0, 1200)}`); });
+}
+const USERS = {
+  ADMIN: { id: 1, nome: 'Adm 395', role: 'admin', is_superadmin: 1, email: 'a395@t.com' },
+  ALMOX: { id: 39522, nome: 'Almox 395', role: 'user', email: 'x395@t.com', perfil_almoxarifado: PERFIS.ALMOXARIFE },
+};
+const API = '/api/almoxarifado';
+let seq = 0;
+let terminou = false;
+process.on('exit', (code) => {
+  if (!terminou && code === 0) { console.error('  ✗ o arquivo SAIU NO MEIO (event loop vazio)'); process.exitCode = 1; }
+});
+valueApprovalService.notificarAprovadoresValor = async () => {};
+
+(async () => {
+  console.log('\n=== Etapa 395: o saldo negativo com outras prateleiras e guarda sem lote, a fila seguida, o custo das previas e o que sai junto ===\n');
+  const { app, db, close, setUser } = await createTestApp({ user: { ...USERS.ADMIN } });
+  setUser({ ...USERS.ADMIN });
+  app.use((req, res, next) => { const k = req.headers['x-teste-usuario']; setUser({ ...(USERS[k] || USERS.ADMIN) }); next(); });
+  const stack = app._router.stack; const mw = stack.pop();
+  const iJson = stack.findIndex((l) => l.name === 'jsonParser');
+  assert.ok(iJson >= 0, 'premissa: jsonParser na pilha');
+  stack.splice(iJson + 1, 0, mw);
+  const como = (k) => ({
+    get: (u) => request(app).get(u).set('x-teste-usuario', k).then((x) => x),
+    put: (u, b = {}) => request(app).put(u).set('x-teste-usuario', k).send(b).then((x) => x),
+    post: (u, b = {}) => request(app).post(u).set('x-teste-usuario', k).send(b).then((x) => x),
+  });
+  const ok = async (p, st = 200) => { const r = await p; assert.strictEqual(r.status, st, JSON.stringify(r.body)); return r; };
+  const cfg = (k, v) => dbRun(db, `INSERT INTO configuracoes_almoxarifado (chave, valor) VALUES (?,?)
+    ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor`, [k, v]);
+  await cfg('aprovacao_automatica', '0');
+  await cfg('liberacao_valor_ativo', '0');
+  await cfg('permite_saldo_negativo_global', '0');
+
+  const alm = await como('ADMIN').post(`${API}/almoxarifados`, { codigo: 'ALM395', nome: 'Almox 395' });
+  assert.ok(alm.status === 201 || alm.status === 200, `almoxarifado: ${alm.status} ${JSON.stringify(alm.body)}`);
+  const loc = async (codigo) => {
+    const r = await como('ADMIN').post(`${API}/localizacoes`, { codigo, descricao: codigo, almoxarifado_id: alm.body.id, tipo: 'Prateleira' });
+    assert.ok(r.status === 201 || r.status === 200, `localizacao ${codigo}: ${r.status} ${JSON.stringify(r.body)}`);
+    return dbGet(db, 'SELECT id, codigo FROM localizacoes_almoxarifado WHERE codigo = ?', [codigo]);
+  };
+  const PA = await loc('Z395A-01'); const PB = await loc('Z395B-01'); const PC = await loc('Z395C-01'); const PX = await loc('Z395X-01'); const PP = await loc('Z395P-01');
+
+  // material (sem serie; `negativo` liga o saldo negativo), padrao PP; `semLote` entra antes de ligar o controle de lote (se `comControle`)
+  const montar = async (semLote, comLote = [], comControle = true, negativo = true) => {
+    const c = `E395-${++seq}`;
+    const m = { id: (await dbRun(db, `INSERT INTO materiais_almoxarifado (codigo, nome, unidade, quantidade_atual, quantidade_minima, ativo,
+        material_critico, custo_unitario, controle_lote, controle_serie, permite_saldo_negativo, localizacao_padrao_id)
+        VALUES (?, ?, 'un', 0, 0, 1, 0, 0.1, 0, 0, ?, ?)`, [c, c, negativo ? 1 : 0, PP.id])).lastID, nome: c };
+    const entrar = (d, q, lote) => ok(como('ADMIN').post(`${API}/movimentacoes/v2`, { material_id: m.id, tipo: 'ENTRADA', quantidade: q,
+      motivo: 'e395', localizacao_destino_id: d, ...(lote ? { lote } : {}) }), 201);
+    for (const [L, q] of semLote) await entrar(L.id, q); // eslint-disable-line no-await-in-loop
+    if (comControle) await dbRun(db, 'UPDATE materiais_almoxarifado SET controle_lote = 1 WHERE id = ?', [m.id]);
+    for (const [L, q, l] of comLote) await entrar(L.id, q, l); // eslint-disable-line no-await-in-loop
+    return m;
+  };
+  const loteId = async (m, codigo) => (await dbGet(db, 'SELECT id FROM lotes_almoxarifado WHERE material_id = ? AND codigo = ?',
+    [m.id, codigo])).id;
+  const reqDireta = async (itens) => {
+    const R = (await dbRun(db, `INSERT INTO requisicoes_almoxarifado (numero, solicitante_id, solicitante_nome, status)
+      VALUES (?, 1, 'Sol', 'APROVADO')`, [`REQ-E395-${++seq}`])).lastID;
+    const ids = [];
+    for (const [m, q] of itens) {
+      // eslint-disable-next-line no-await-in-loop
+      ids.push((await dbRun(db, `INSERT INTO itens_requisicao_almoxarifado (requisicao_id, material_id, quantidade_solicitada,
+        quantidade_separada, quantidade_entregue, quantidade_atendida) VALUES (?,?,?,0,0,0)`, [R, m.id, q])).lastID);
+    }
+    return { R, ids };
+  };
+  const separar = (R, linhas) => ok(como('ALMOX').put(`${API}/requisicoes/${R}/separacao`, { itens_separados: linhas }));
+  const entregar = (R, linhas) => como('ALMOX').put(`${API}/requisicoes/${R}/entregar`, { itens_atendidos: linhas });
+  const livro = async (R) => (await dbAll(db, `SELECT l.codigo as loc, lt.codigo as lote, mv.quantidade q
+      FROM movimentacoes_almoxarifado mv LEFT JOIN localizacoes_almoxarifado l ON l.id = mv.localizacao_origem_id
+      LEFT JOIN lotes_almoxarifado lt ON lt.id = mv.lote_id
+      WHERE mv.requisicao_id = ? AND mv.tipo = 'SAIDA' ORDER BY mv.id`, [R]))
+    .map((x) => [x.loc || null, x.lote || null, Number(x.q)]);
+  const foto = async (R, ms) => ({
+    livro: await livro(R),
+    mats: await Promise.all(ms.map(async (m) => ({
+      fisico: Number((await dbGet(db, 'SELECT quantidade_atual q FROM materiais_almoxarifado WHERE id = ?', [m.id])).q),
+      linhas: (await dbAll(db, `SELECT localizacao_id, lote_id, quantidade FROM estoque_saldo_almoxarifado WHERE material_id = ?
+        ORDER BY localizacao_id, lote_id`, [m.id])).map((x) => [x.localizacao_id, x.lote_id, Number(x.quantidade)]),
+      movs: Number((await dbGet(db, 'SELECT COUNT(*) n FROM movimentacoes_almoxarifado WHERE material_id = ?', [m.id])).n),
+    }))),
+    itens: await dbAll(db, `SELECT COALESCE(quantidade_entregue, 0) e, quantidade_separada s, origem_separacao_id o,
+      lote_separacao_id l, quantidade_origem_separacao qo FROM itens_requisicao_almoxarifado WHERE requisicao_id = ? ORDER BY id`, [R]),
+    status: (await dbGet(db, 'SELECT status FROM requisicoes_almoxarifado WHERE id = ?', [R])).status,
+  });
+  const recusa = async (R, ms, linhas, esperado) => {
+    const antes = await foto(R, ms);
+    const r = await entregar(R, linhas);
+    assert.strictEqual(r.status, 400, JSON.stringify(r.body));
+    assert.strictEqual(r.body.error, esperado);
+    const depois = await foto(R, ms);
+    assert.deepStrictEqual(depois.livro, antes.livro, 'nada baixado (livro da requisicao)');
+    assert.deepStrictEqual(depois, antes, 'nada baixado (fisico, linhas, itens)');
+  };
+  const bloq = (L, v) => dbRun(db, 'UPDATE localizacoes_almoxarifado SET bloqueada = ? WHERE id = ?', [v, L.id]);
+  const comBloqueio = async (Ls, fn) => {
+    for (const L of Ls) await bloq(L, 1); // eslint-disable-line no-await-in-loop
+    try { await fn(); } finally { for (const L of Ls) await bloq(L, 0); } // eslint-disable-line no-await-in-loop
+  };
+  const BLOQ = (m, L = PP) => `${m.nome}: Localização ${L.codigo} está bloqueada`;
+  const numeros = async (R) => {
+    const d = (await ok(como('ALMOX').get(`${API}/requisicoes/${R}`))).body.itens;
+    const f = (await ok(como('ALMOX').get(`${API}/fila-separacao`))).body.find((x) => x.id === R);
+    assert.ok(f, `requisicao ${R} na fila`);
+    return { detalhe: d.map((i) => i.quantidade_entregavel), naOrdem: d.map((i) => i.saldo_entregavel_na_ordem), fila: f.itens.map((i) => i.entregavel) };
+  };
+
+  // ── (a) D (390) 1: saldo negativo, guarda num lote, item de outras prateleiras ('2p'), a padrao bloqueada ─────────────────────────────
+  // P 2 sem lote, L1 em A (1 guardado por outra requisicao). Item de 3 separado de A — L1 1 (origem) e de P 1 sem lote (outra prateleira da
+  // caixa, a propria padrao); entrega 2. P bloqueada: a '2p' nao tira de P; o L1 nao tem livre -> o resto vai ao motor sem endereco, que no
+  // saldo negativo confere a padrao. Antes: A — L1 1 baixado e o 400.
+  const montarNeg2p = async (qL1) => {
+    const m = await montar([[PP, 2]], [[PA, qL1, 'L1']]);
+    const L1 = await loteId(m, 'L1');
+    const r0 = await reqDireta([[m, 1]]);
+    await separar(r0.R, [{ item_id: r0.ids[0], quantidade_separada: 1, localizacao_origem_id: PA.id, lote_id: L1 }]);
+    const { R, ids } = await reqDireta([[m, 3]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1, localizacao_origem_id: PA.id, lote_id: L1 }]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1, localizacao_origem_id: PP.id }]);
+    const partes = await dbAll(db, 'SELECT localizacao_id, lote_id, quantidade FROM partes_separacao_almoxarifado WHERE item_requisicao_id = ?', [ids[0]]);
+    assert.deepStrictEqual(partes.map((p) => [p.localizacao_id, p.lote_id, Number(p.quantidade)]), [[PP.id, null, 1]], 'premissa: P sem lote na caixa');
+    return { m, R, ids };
+  };
+  await test('[RN-395.01] (D (390) 1) saldo negativo + guarda num lote + outra prateleira, padrao bloqueada -> recusa ANTES de baixar', async () => {
+    const { m, R, ids } = await montarNeg2p(2);
+    const payload = [{ item_id: ids[0], quantidade_atendida: 2 }];
+    await comBloqueio([PP], async () => {
+      await recusa(R, [m], payload, BLOQ(m));
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), BLOQ(m), 'a previa herda');
+    });
+    await ok(entregar(R, payload)); // controle: a padrao livre passa, pelas duas prateleiras da caixa
+    assert.deepStrictEqual(await livro(R), [[PA.codigo, 'L1', 1], [PP.codigo, null, 1]]);
+  });
+  // Controle: L1 3 em A — sobra 1 livre do L1 em A depois da origem; o automatico sai por ali (com endereco) e a padrao nao e consultada.
+  await test('[RN-395.02] (controle) o lote guardado cobre o automatico -> a entrega passa com a padrao bloqueada', async () => {
+    const { m, R, ids } = await montarNeg2p(3);
+    const payload = [{ item_id: ids[0], quantidade_atendida: 2 }];
+    await comBloqueio([PP], async () => {
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), null, 'a previa aceita');
+      await ok(entregar(R, payload));
+    });
+    assert.deepStrictEqual(await livro(R), [[PA.codigo, 'L1', 1], [PA.codigo, 'L1', 1]]);
+    assert.ok(m.id);
+  });
+  // A fila conta o que a '2p' tira de cada (lote, endereco). L1 2 em A (1 guardado por outra requisicao), L2 1 em X, B 1 sem lote. Item 1
+  // separado de X — L2 1 (origem) e de A — L1 1 (outra prateleira); item 2 separado sem origem, 1. Entregando tudo: X — L2 1, A — L1 1 ('2p');
+  // o item 2 acha o L1 sem livre e o L2 vazio -> o resto vai ao motor sem endereco -> a padrao recusa. Sem descontar a '2p' do L1, a fila
+  // achava 1 livre no L1 (por endereco) e deixava passar: a recusa vinha depois de X e A baixados.
+  await test('[RN-395.03] (D (390) 1) a fila do saldo negativo desconta o que a \'2p\' tira do lote guardado -> recusa ANTES', async () => {
+    const m = await montar([[PB, 1]], [[PA, 2, 'L1'], [PX, 1, 'L2']]);
+    const L1 = await loteId(m, 'L1'); const L2 = await loteId(m, 'L2');
+    const r0 = await reqDireta([[m, 1]]);
+    await separar(r0.R, [{ item_id: r0.ids[0], quantidade_separada: 1, localizacao_origem_id: PA.id, lote_id: L1 }]);
+    const { R, ids } = await reqDireta([[m, 2], [m, 1]]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1, localizacao_origem_id: PX.id, lote_id: L2 }]);
+    await separar(R, [{ item_id: ids[0], quantidade_separada: 1, localizacao_origem_id: PA.id, lote_id: L1 }]);
+    await separar(R, [{ item_id: ids[1], quantidade_separada: 1 }]);
+    const payload = [{ item_id: ids[0], quantidade_atendida: 2 }, { item_id: ids[1], quantidade_atendida: 1 }];
+    await comBloqueio([PP], async () => {
+      await recusa(R, [m], payload, BLOQ(m));
+      assert.strictEqual(await requisitionService.previaDaEntrega(db, R, payload), BLOQ(m), 'a previa herda');
+    });
+    await ok(entregar(R, payload)); // controle: a padrao livre passa
+    assert.deepStrictEqual((await livro(R)).slice(0, 2), [[PX.codigo, 'L2', 1], [PA.codigo, 'L1', 1]]);
+  });
+
+  terminou = true;
+  await close();
+  console.log(`\n${passed} passou, ${failed} falhou\n`);
+  process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
