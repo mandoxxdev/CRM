@@ -3428,7 +3428,8 @@ async function tetoAteABloqueada(db, item) {
   // clique: a parte da origem, o que a '2p' tira de cada outra prateleira, e o que UMA baixa alcanca depois, antes do lote so na bloqueada.
   // `proprio` = so a origem (Fase 2, achado 1: a '2p' tira do lote que o teto do irmao conta como livre — contada como `proprio`, a divisao
   // `dividirTetoDoLote` dava 5 e 2 e a porta recusava os dois juntos; contada como automatico, 5 e 0). Origem sem lote em material com lote:
-  // null (a porta deixa esse material de fora — o endereco sem lote tira de linhas que a simulacao nao sabe).
+  // null (o numero de antes). *(Esta linha dizia "a porta deixa esse material de fora — o endereco sem lote tira de linhas que a simulacao nao
+  // sabe"; desde a Etapa 389 (B1933) a porta simula o par (endereco, sem lote) — so o teto continua null: D (389) 2.)*
   const partes = partesEfetivas(item, (await lerPartesDaSeparacao(db, [item.id])).get(Number(item.id)) || []);
   // Etapa 369 (D (285) 1, B1813; RN-369.01..04): a mesma regra da 365 para o item SEM outras prateleiras — a origem da separacao numa
   // prateleira bloqueada ou inativa: a janela manda o item no automatico (C570) e a conta "a parte sai da origem" prometia o que a entrega
@@ -4661,9 +4662,10 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
   // abaixo — a '2p' tira por endereco depois das passadas 0/1 e antes do automatico, e com a prateleira da parte bloqueada o automatico chegava
   // ao lote so na bloqueada (ou a padrao bloqueada) DEPOIS de baixar a primeira prateleira (400 com estoque movido). Agora a '2p' e simulada
   // (`simularOutrasPrateleiras`) e as duas conferencias recebem o que sobra de cada pedaco automatico e o que ela tira de cada lote/endereco.
-  // Fica de fora, como antes, o material com serie ou com um pedaco com origem que nao e par exato (o so lote, a leitura, o endereco sem
-  // lote em material com lote): ele tira de linhas que a simulacao nao sabe. Descartado: baixar e desfazer (sem transacao; desfazer subtraindo
-  // pede a trava inteira) e recusar sempre com a parte bloqueada (recusaria quando o lote tem outra prateleira livre — 200 hoje).
+  // Fica de fora, como antes, o material com serie ou com um pedaco com origem que nao e par exato (o so lote, a leitura; o endereco sem
+  // lote em material com lote ficava aqui ate a Etapa 389, B1933): ele tira de linhas que a simulacao nao sabe.
+  // Descartado: baixar e desfazer (sem transacao; desfazer subtraindo pede a trava inteira) e recusar sempre com a parte bloqueada (recusaria
+  // quando o lote tem outra prateleira livre — 200 hoje).
   const saiuSimuladoDoLote = new Map(planos.filter((p) => origemGuardada.get(p.item.id)?.saiDaOrigem
     && num(origemPorItem.get(p.item.id)?.qtdComOrigem) > Q.QTD_FOLGA)
     .map((p) => [Number(p.item.id), num(origemPorItem.get(p.item.id).qtdComOrigem)]));
@@ -4692,7 +4694,10 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
           tiradoLote.set(Number(og.loteId), Q.qtd((tiradoLote.get(Number(og.loteId)) || 0) + q));
           continue;
         }
-        if (!og || !og.origemId || (comLote ? !og.loteId : !!og.loteId)) { exato = false; break; }
+        // Etapa 389 (D (370) 1, B1933; RN-389.01): o endereco SEM lote do material com lote tambem e par exato — o motor tira, com origem
+        // estrita, so da linha (endereco, sem lote) (`lote_id IS NULL`), sem mexer nos lotes: entra no `tiradoPar` com lote null, como no
+        // material sem lote. Antes o material ficava fora da '2p' simulada e de todas as conferencias (recusa da padrao depois de baixar).
+        if (!og || !og.origemId || (!comLote && !!og.loteId)) { exato = false; break; }
         const l = og.loteId ? Number(og.loteId) : null;
         const k = `${Number(og.origemId)}|${l}`;
         tiradoPar.set(k, Q.qtd((tiradoPar.get(k) || 0) + q));
