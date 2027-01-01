@@ -3432,8 +3432,9 @@ async function tetoAteABloqueada(db, item) {
   // clique: a parte da origem, o que a '2p' tira de cada outra prateleira, e o que UMA baixa alcanca depois, antes do lote so na bloqueada.
   // `proprio` = so a origem (Fase 2, achado 1: a '2p' tira do lote que o teto do irmao conta como livre — contada como `proprio`, a divisao
   // `dividirTetoDoLote` dava 5 e 2 e a porta recusava os dois juntos; contada como automatico, 5 e 0). Origem sem lote em material com lote:
-  // null (o numero de antes). *(Esta linha dizia "a porta deixa esse material de fora — o endereco sem lote tira de linhas que a simulacao nao
-  // sabe"; desde a Etapa 389 (B1933) a porta simula o par (endereco, sem lote) — so o teto continua null: D (389) 2.)*
+  // desde a Etapa 391 (D (389) 2, B1937) o teto segue a mesma simulacao, com o par (endereco, sem lote) no `tiradoPar`, como a porta (B1933).
+  // *(Esta linha dizia "null (o numero de antes)" e, antes da 389, "a porta deixa esse material de fora — o endereco sem lote tira de linhas
+  // que a simulacao nao sabe"; a porta simula o par desde a 389 e o teto desde a 391.)*
   const partes = partesEfetivas(item, (await lerPartesDaSeparacao(db, [item.id])).get(Number(item.id)) || []);
   // Etapa 369 (D (285) 1, B1813; RN-369.01..04): a mesma regra da 365 para o item SEM outras prateleiras — a origem da separacao numa
   // prateleira bloqueada ou inativa: a janela manda o item no automatico (C570) e a conta "a parte sai da origem" prometia o que a entrega
@@ -3464,7 +3465,6 @@ async function tetoAteABloqueada(db, item) {
   }
   let doisP = 0;
   if (partes.length) {
-    if (parte > Q.QTD_FOLGA && !item.lote_separacao_id) return null;
     // Fase 5 (achado 2, reproduzido): a origem numa prateleira bloqueada ou inativa — a janela manda o item no automatico (C570) e a conta
     // "a parte sai da origem" nao vale: o teto baixava de 6 (aceito no automatico) para 5 (recusado). Sem a conta, o numero de antes (null).
     if (parte > Q.QTD_FOLGA) {
@@ -3475,11 +3475,20 @@ async function tetoAteABloqueada(db, item) {
         // agora o automatico nao tira de la — o teto e o do item todo no automatico (como a janela o manda), o que os lotes tem fora da bloqueada.
         const r0 = await lotesAteABloqueada(db, item.material_id, new Map(), new Map([[Number(item.id), 0]]), new Map(), item.requisicao_id);
         const c0 = r0 ? cabeNumaBaixaAteABloqueada(r0.lotes) : null;
+        // Etapa 391 (D (389) 2, B1937; RN-391.02/.04): a origem SEM lote bloqueada (em geral a propria padrao), no material com lote: quando a
+        // conta da B1934 diz que o resto sem lote vai a padrao que o motor recusa, o teto e o da PREVIA do item sozinho no automatico (a regua
+        // da 371). A conta nao serve aqui: ela solta a guarda do item, e no automatico a guarda da origem fica enquanto a troca e 0 (a entrega
+        // de ate `caixa - parte`) — o claim sem lote leva essa guarda e o resto sai pelas fatias da 207 (RN-391.04: a conta dava 0, a entrega
+        // aceita 1). A conta fica so de porta (barata: sem ela, nenhuma previa). Antes o numero era o de antes (c0 ou null, o disponivel).
+        if (!item.lote_separacao_id && await tetoDoAutomaticoComAPadraoBloqueada(db, item, caixa) !== null) {
+          const t = await tetoPelaPreviaDaJanela(db, item, caixa);
+          if (t !== null) return { teto: t, proprio: 0 };
+        }
         return c0 === null ? null : { teto: c0, proprio: 0 };
       }
     }
     const tiradoPar = new Map(); const tiradoLote = new Map(tirado);
-    if (parte > Q.QTD_FOLGA) tiradoPar.set(`${Number(item.origem_separacao_id)}|${Number(item.lote_separacao_id)}`, parte);
+    if (parte > Q.QTD_FOLGA) tiradoPar.set(`${Number(item.origem_separacao_id)}|${item.lote_separacao_id ? Number(item.lote_separacao_id) : null}`, parte);
     const restante = Q.qtd(partes.reduce((s, p) => s + p.quantidade, 0));
     const sim = await simularOutrasPrateleiras(db, item.material_id, [{ autos: [restante], partes: partes.map((p) => ({
       localizacao_id: Number(p.localizacao_id), lote_id: p.lote_id != null ? Number(p.lote_id) : null, restante: p.quantidade })) }],
