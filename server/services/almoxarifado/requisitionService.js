@@ -3567,6 +3567,42 @@ async function tetoDoAutomaticoComAPadraoBloqueada(db, item, caixa) {
  * regua da 287, `ajustarNaOrdemPelaPrevia`), ate `MAX_PREVIAS_NA_ORDEM`. null = nao da para medir (requisicao fora de PODE_ENTREGAR, ou a
  * previa falhou sem 4xx): o chamador fica com o numero de antes. So le.
  */
+/**
+ * Etapa 394 (D (371) 2, B1946) — as casas decimais da busca do maior que a previa aceita: as do proprio numero E as das quantidades do
+ * material que a entrega le (linhas de saldo, a retencao do material, reservas, caixas vivas, partes). O limite que a entrega aceita e soma e
+ * diferenca dessas quantidades — nao tem mais casas que elas; andar nas casas do numero conferido (a caixa de 1 kg -> inteiros) dava 0 onde a
+ * entrega aceita 0,5. Ate `Q` (6). So le.
+ */
+function casasDe(x) {
+  const n = Q.qtd(Number(x));
+  if (!Number.isFinite(n) || n === 0) return 0;
+  const s = String(Math.abs(n));
+  if (s.includes('e')) return 6; // 1e-7 nao passa do Q.qtd; defesa
+  return (s.split('.')[1] || '').length;
+}
+async function casasDaBusca(db, materialId, ...valores) {
+  let casas = Math.max(0, ...valores.map(casasDe));
+  if (materialId != null) {
+    const rows = await dbAll(db, `SELECT quantidade v FROM estoque_saldo_almoxarifado WHERE material_id = ?
+      UNION ALL SELECT quantidade_atual FROM materiais_almoxarifado WHERE id = ?
+      UNION ALL SELECT quantidade_reservada FROM materiais_almoxarifado WHERE id = ?
+      UNION ALL SELECT quantidade_bloqueada FROM materiais_almoxarifado WHERE id = ?
+      UNION ALL SELECT quantidade_em_inspecao FROM materiais_almoxarifado WHERE id = ?
+      UNION ALL SELECT quantidade FROM reservas_material_almoxarifado WHERE material_id = ?
+      UNION ALL SELECT i.quantidade_separada FROM itens_requisicao_almoxarifado i WHERE i.material_id = ?
+        AND COALESCE(i.quantidade_separada, 0) > COALESCE(i.quantidade_entregue, 0)
+      UNION ALL SELECT i.quantidade_entregue FROM itens_requisicao_almoxarifado i WHERE i.material_id = ?
+        AND COALESCE(i.quantidade_separada, 0) > COALESCE(i.quantidade_entregue, 0)
+      UNION ALL SELECT i.quantidade_origem_separacao FROM itens_requisicao_almoxarifado i WHERE i.material_id = ?
+        AND COALESCE(i.quantidade_separada, 0) > COALESCE(i.quantidade_entregue, 0)
+      UNION ALL SELECT p.quantidade FROM partes_separacao_almoxarifado p
+        JOIN itens_requisicao_almoxarifado i ON i.id = p.item_requisicao_id WHERE i.material_id = ?`,
+    Array(10).fill(materialId));
+    for (const r of rows) casas = Math.max(casas, casasDe(r.v));
+  }
+  return Math.min(6, casas);
+}
+
 async function tetoPelaPreviaDaJanela(db, item, caixa) {
   const req = await dbGet(db, 'SELECT status FROM requisicoes_almoxarifado WHERE id = ?', [item.requisicao_id]);
   if (!req || !PODE_ENTREGAR.includes(req.status) || !(caixa > Q.QTD_FOLGA)) return null;
@@ -3578,7 +3614,7 @@ async function tetoPelaPreviaDaJanela(db, item, caixa) {
   };
   try {
     if (await passa(Q.qtd(caixa))) return Q.qtd(caixa);
-    const casas = Math.min(6, (String(Q.qtd(caixa)).split('.')[1] || '').length);
+    const casas = await casasDaBusca(db, item.material_id, caixa); // Etapa 394 (B1946): antes so as casas da caixa
     const escala = 10 ** casas;
     let lo = 0; let hi = Math.round(caixa * escala);
     while (hi - lo > 1 && previas < MAX_PREVIAS_NA_ORDEM) {
@@ -3839,7 +3875,9 @@ async function ajustarNaOrdemPelaPrevia(db, requisicaoId, doMat) {
     if (await passa()) continue;
     // lo passa (0: o estado anterior), hi recusa (o campo). Fase 5 (achado 2): a busca anda nas casas decimais do proprio campo (2,5 -> passos
     // de 0,1), em inteiros dessa escala — antes 12 bisseccoes em 2,5 davam 0,499876 e deixavam 0,000124 pendente.
-    const casas = Math.min(6, (String(original).split('.')[1] || '').length);
+    // Etapa 394 (D (371) 2, B1946): e nas casas das quantidades do material (a caixa de 1 kg em que a entrega aceita 0,5 dava 0).
+    // eslint-disable-next-line no-await-in-loop
+    const casas = await casasDaBusca(db, it.material_id, original);
     const escala = 10 ** casas;
     let lo = 0; let hi = Math.round(original * escala);
     while (hi - lo > 1 && previas < MAX_PREVIAS_NA_ORDEM) {
