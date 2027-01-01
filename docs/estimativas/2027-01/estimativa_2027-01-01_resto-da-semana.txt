@@ -1,0 +1,58 @@
+*Planejamento — o restante da semana (27/12 a 02/01)*
+_01/01/2027_
+
+*1. Fábrica: tirar a máquina da ordem de produção*
+Na ordem de produção, escolher "— Selecionar —" na máquina não tira a máquina que já estava. Passa a tirar.
+Tempo estimado: *30min*
+
+*2. Relatório de remessas a terceiros atrasadas*
+Um relatório novo, com planilha, das remessas a terceiros que passaram do prazo de volta: para quem, o quê e há quantos dias.
+Tempo estimado: *45min*
+
+*3. Relatório de requisições atrasadas*
+Um relatório novo das requisições que passaram do prazo, pela mesma regra do aviso que já existe.
+Tempo estimado: *45min*
+
+*4. Ferramenta emprestada e não devolvida na central de Alertas*
+O lembrete de devolução hoje só vai por e-mail. O empréstimo vencido passa a aparecer também na central de Alertas do sistema.
+Tempo estimado: *45min*
+
+*5. Relatório de saldo por prateleira*
+Um relatório de quanto há de cada material em cada prateleira, com planilha, conferido contra o saldo total do material.
+Tempo estimado: *1h15*
+
+*6. Separação: o número da Fila igual ao da tela de entrega na segunda rodada*
+Tempo estimado: *1h*
+
+*7. Separação: o número com peças sem lote e a prateleira planejada*
+Tempo estimado: *1h*
+
+*8. Separação: quantidade com casas decimais (ex.: kg)*
+Em material com casas decimais, a Fila pode mostrar 0 quando dá para entregar uma parte. Passa a mostrar a parte.
+Tempo estimado: *1h*
+
+*9. Separação: a tela de entrega com itens do mesmo material em outras prateleiras*
+Tempo estimado: *1h15*
+
+*10. Separação: material que aceita saldo negativo, separado de mais de uma prateleira*
+Tempo estimado: *1h*
+
+*11. Separação: conferências antes de tirar do estoque, casos que ainda faltam*
+Tempo estimado: *1h15*
+
+*12. Separação: Fila mais rápida com muitas requisições*
+Tempo estimado: *1h*
+
+*13. Separação: dois itens do mesmo material, um deles de duas prateleiras*
+Tempo estimado: *1h*
+
+*14. Manuais e situação das áreas atualizados*
+Alguns trechos dos documentos de Frota, Fábrica e Almoxarifado ainda dizem que falta o que já foi entregue. São corrigidos.
+Tempo estimado: *30min*
+
+*15. Conferência clicando nas telas*
+Tudo o que mudou nesta semana é conferido clicando nas telas, com usuários de perfis diferentes.
+Tempo estimado: *1h15*
+
+*Total estimado: 14h15*
+_Itens 6 a 13: a tela da Separação passa a mostrar só o que a entrega aceita, e a recusa vem antes de tirar qualquer peça do estoque. O tempo de cada item inclui análise, planejamento, desenvolvimento, testes, conferência e atualização dos manuais._
