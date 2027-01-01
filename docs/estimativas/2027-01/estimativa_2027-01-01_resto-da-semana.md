@@ -18,10 +18,10 @@ Regua: medida desta semana (fatia de motor com agente 0,2-0,3 h + a suite comple
 | 7 | D (369) | 1h | 389-391 | 1h | 394 | G | nao se reproduz | 0 | — (D (394) 2: 84 itens do caso, sem codigo) |
 | 8 | D (371) 2 fracao | 1h | 389-391 | 1h | 395 | G | 0.5 h (com a medida de 6 e 7) | 30min | 45b0754c, cb355c1d |
 | 9 | D (366) 1-5 | 1h15 | 389-391 | 1h15 | 395 | G | 0.3 h | 30min | d3ed72ff, ee606905 |
-| 10 | D (390) 1 saldo negativo | 1h | 389-391 | 1h | 396 | G | — | — | — |
-| 11 | D (370) 2 + D (368) | 1h15 | 389-391 | 1h15 | 396 | G | — | — | — |
-| 12 | D (371) 3 custo das previas | 1h | 389-391 | 1h | 397 | G | — | — | — |
-| 13 | D (288) 1 | 1h | 389-391 | 1h | 397 | G | — | — | — |
+| 10 | D (390) 1 saldo negativo | 1h | 389-391 | 1h | 396 | G | 0.4 h | 30min | 27223a39, 0789224a |
+| 11 | D (370) 2 + D (368) | 1h15 | 389-391 | 1h15 | 396 | G | 0.1 h | 30min | 6e058130 |
+| 12 | D (371) 3 custo das previas | 1h | 389-391 | 1h | 397 | G | 0.2 h | 30min | 76399c45 |
+| 13 | D (288) 1 | 1h | 389-391 | 1h | 397 | G | 0.1 h | 30min | 28c92165, ca4d291b |
 | 14 | Docs velhos (Frota 91/105, Fabrica 01 90-92 e 03, mapa almox 02/06/16) | 30min | — | 30min | — | P | 0.1 h | 30min | e9a338e9, 2fa36e78, 6b5aef06 |
 | 15 | Clique nas telas da semana | 1h15 | 387/388 (0,7 h) | 1h15 | — | clique | — | — | — |
 
