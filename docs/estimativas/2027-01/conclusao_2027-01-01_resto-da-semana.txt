@@ -1,0 +1,21 @@
+*Concluído — o restante da semana (27/12 a 02/01)*
+_01/01/2027_
+
+1. Fábrica: tirar a máquina da ordem de produção — estimado 30min · realizado 30min
+2. Relatório de remessas a terceiros atrasadas — estimado 45min · realizado 30min
+3. Relatório de requisições atrasadas — estimado 45min · realizado 30min
+4. Ferramenta emprestada e não devolvida na central de Alertas — estimado 45min · realizado 30min
+5. Relatório de saldo por prateleira — estimado 1h15 · realizado 30min
+6. Separação: o número da Fila igual ao da tela de entrega na segunda rodada — estimado 1h · realizado 0
+7. Separação: o número com peças sem lote e a prateleira planejada — estimado 1h · realizado 0
+8. Separação: quantidade com casas decimais — estimado 1h · realizado 30min
+9. Separação: a tela de entrega com itens do mesmo material em outras prateleiras — estimado 1h15 · realizado 30min
+10. Separação: material que aceita saldo negativo, separado de mais de uma prateleira — estimado 1h · realizado 30min
+11. Separação: conferências antes de tirar do estoque, casos que ainda faltam — estimado 1h15 · realizado 30min
+12. Separação: Fila mais rápida com muitas requisições — estimado 1h · realizado 30min
+13. Separação: dois itens do mesmo material, um deles de duas prateleiras — estimado 1h · realizado 30min
+14. Manuais e situação das áreas atualizados — estimado 30min · realizado 30min
+15. Conferência clicando nas telas — estimado 1h15 · realizado 30min
+
+*Total: estimado 14h15 · realizado 6h30*
+_Itens 6 e 7: conferidos em centenas de casos, a tela já mostrava o número certo; nada precisou mudar. Na conferência clicando nas telas, tudo funcionou como esperado._

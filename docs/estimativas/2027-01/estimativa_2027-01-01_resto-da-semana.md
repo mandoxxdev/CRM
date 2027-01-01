@@ -23,6 +23,8 @@ Regua: medida desta semana (fatia de motor com agente 0,2-0,3 h + a suite comple
 | 12 | D (371) 3 custo das previas | 1h | 389-391 | 1h | 397 | G | 0.2 h | 30min | 76399c45 |
 | 13 | D (288) 1 | 1h | 389-391 | 1h | 397 | G | 0.1 h | 30min | 28c92165, ca4d291b |
 | 14 | Docs velhos (Frota 91/105, Fabrica 01 90-92 e 03, mapa almox 02/06/16) | 30min | — | 30min | — | P | 0.1 h | 30min | e9a338e9, 2fa36e78, 6b5aef06 |
-| 15 | Clique nas telas da semana | 1h15 | 387/388 (0,7 h) | 1h15 | — | clique | — | — | — |
+| 15 | Clique nas telas da semana | 1h15 | 387/388 (0,7 h) | 1h15 | — | clique | 0.5 h | 30min | 3af28f63 |
 
 Medir no fechamento (prefixos): `--grupos "Maquina=^Maquina da OP;Remessas=^Remessas atrasadas;ReqAtrasadas=^Requisicoes atrasadas;Emprestimo=^Emprestimo vencido;SaldoPrateleira=^Saldo por prateleira;D287=^Segunda rodada;D369=^Planejada sem lote;Fracao=^Fracao;D366=^Janela do irmao;Negativo=^Saldo negativo;D370=^Fila seguida;Custo=^Custo das previas;D288=^Sai junto;Docs=^Docs velhos;Clique=^Clique semana"`
+
+Fechamento (01/01/2027): realizado 6h30 (itens 6 e 7 medidos sem reproducao, 0). Suites completas rodadas depois de 391+392, 393+394 e 395 (ver commits de medicao). Clique: tudo passou, nenhum defeito de codigo; 3 roteiros do guia corrigidos.
