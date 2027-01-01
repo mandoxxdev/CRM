@@ -2729,8 +2729,11 @@ function guardaQueConta(g, saiuDaOrigemPorItem, parteQueFicaPorItem) {
  * OUTRAS prateleiras do irmao (`partesEfetivas`, Etapa 270) no par, menos esse pedido (ele ja esta no `ja` de quem chama: contar a parte
  * inteira contaria duas vezes). O irmao que entrega no automatico leva a parte pela '2p' nesta mesma entrega: conta inteira. Sem
  * `pedidoNoPar` (a frase do C497, so texto), so as origens, como antes.
+ * Etapa 394 (D (366) 1, B1947): `outroLugar` (itemId, irmao -> { q, origemId, loteId }: o que ele entrega nesta entrega de um "Sai de" que nao
+ * e este par nem a origem dele; null fora disso) encolhe a caixa do irmao antes de contar as outras prateleiras: conta so o que fica dele no
+ * par depois da entrega.
  */
-async function guardaDosIrmaosNoPar(db, requisicaoId, itemId, materialId, origemId, loteId, parteQueFicaPorItem, pedidoNoPar) {
+async function guardaDosIrmaosNoPar(db, requisicaoId, itemId, materialId, origemId, loteId, parteQueFicaPorItem, pedidoNoPar, outroLugar) {
   const rows = await dbAll(db, `SELECT ir.id, ${PARTE_ORIGEM_SQL} as q FROM itens_requisicao_almoxarifado ir
     WHERE ir.requisicao_id = ? AND ir.id <> ? AND ir.material_id = ? AND ir.origem_separacao_id = ? AND ir.lote_separacao_id IS ?`,
   [requisicaoId, itemId, materialId, origemId, loteId]);
@@ -2742,12 +2745,32 @@ async function guardaDosIrmaosNoPar(db, requisicaoId, itemId, materialId, origem
   }
   if (typeof pedidoNoPar === 'function') {
     const irmaos = await dbAll(db, `SELECT id, quantidade_separada, quantidade_entregue, quantidade_atendida, origem_separacao_id,
-        quantidade_origem_separacao FROM itens_requisicao_almoxarifado WHERE requisicao_id = ? AND id <> ? AND material_id = ?`,
+        quantidade_origem_separacao, lote_separacao_id FROM itens_requisicao_almoxarifado WHERE requisicao_id = ? AND id <> ? AND material_id = ?`,
     [requisicaoId, itemId, materialId]);
     const partes = await lerPartesDaSeparacao(db, irmaos.map((i) => i.id));
     const lote = loteId == null ? null : Number(loteId);
     for (const i of irmaos) {
-      const noPar = partesEfetivas(i, partes.get(Number(i.id)) || [])
+      // Etapa 394 (D (366) 1, B1947): o irmao que entrega nesta mesma entrega de OUTRO par (nem este, nem a propria origem) encolhe a caixa
+      // antes: o "Sai de" que e outra prateleira DELE consome essa parte primeiro (a entrega a desconta pelo que saiu, Etapa 270, Fase 5);
+      // o resto sai do que nao tem prateleira, depois das outras partes da ultima para a primeira (RN-270.03); a troca da 196 (a origem) so
+      // vem depois, e `parteDaOrigem` ja a limita a caixa que sobra. Conta so o que fica dele no par. Antes: a parte inteira (recusa a mais).
+      const fora = typeof outroLugar === 'function' ? outroLugar(Number(i.id), i) : null;
+      const caixaI = Math.max(0, getSeparado(i) - getEntregue(i));
+      const sai = fora ? Q.qtd(Math.min(Math.max(0, num(fora.q)), caixaI)) : 0;
+      let linhasI = partes.get(Number(i.id)) || [];
+      let depois = i;
+      if (sai > Q.QTD_FOLGA) {
+        let resto = sai;
+        linhasI = partesEfetivas(i, linhasI).map((p) => {
+          if (Number(p.localizacao_id) !== Number(fora.origemId) || (p.lote_id == null ? null : Number(p.lote_id))
+            !== (fora.loteId == null ? null : Number(fora.loteId))) return p;
+          const tira = Math.min(resto, p.quantidade);
+          resto = Q.qtd(resto - tira);
+          return { ...p, quantidade: Q.qtd(p.quantidade - tira) };
+        });
+        depois = { ...i, quantidade_entregue: Q.qtd(getEntregue(i) + sai), quantidade_atendida: Q.qtd(getEntregue(i) + sai) };
+      }
+      const noPar = partesEfetivas(depois, linhasI)
         .filter((p) => Number(p.localizacao_id) === Number(origemId) && (p.lote_id == null ? null : Number(p.lote_id)) === lote)
         .reduce((s, p) => s + p.quantidade, 0);
       const conta = Q.qtd(Math.max(0, noPar - (Number(pedidoNoPar(Number(i.id))) || 0)));
@@ -4251,7 +4274,7 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
           // Fase 5 (achado 1): a guarda que FICA dos outros itens desta requisicao no par (a mesma parcela da E1 da 208)
           guardaDosIrmaos: async (it, o, l) => (await guardaDosIrmaosNoPar(db, requisicaoId, it.id, it.material_id, o, l, parteQueFicaPorItem())).q }); // Etapa 252 (RN-252.10): a frase do C497 so para quem escolheu a origem
       if (contarOutras) casoC.push({ item, origemId, loteId, qtdComOrigem });
-      origemPorItem.set(item.id, { origemId, loteId, lido: lidoNorm, qtdComOrigem });
+      origemPorItem.set(item.id, { origemId, loteId, lido: lidoNorm, qtdComOrigem, planejada });
       if (loteId) conferidasNoLote.push({ item, origemId, loteId, qtdComOrigem, planejada }); // Etapa 218: a passada do lote
     } catch (e) {
       let msg = `${item.material_nome}: ${e.message}`;
@@ -4393,7 +4416,12 @@ async function entregarSemTrava(db, requisicaoId, itensAtendidos, user, alertSer
     // eslint-disable-next-line no-await-in-loop
     const irm = await guardaDosIrmaosNoPar(db, requisicaoId, c.item.id, c.item.material_id, c.origemId, c.loteId, ficaDosIrmaos,
       (id) => { const o = origemPorItem.get(id); return o && Number(o.origemId) === Number(c.origemId)
-        && (o.loteId == null ? null : Number(o.loteId)) === (c.loteId == null ? null : Number(c.loteId)) ? num(o.qtdComOrigem) : 0; });
+        && (o.loteId == null ? null : Number(o.loteId)) === (c.loteId == null ? null : Number(c.loteId)) ? num(o.qtdComOrigem) : 0; },
+      // Etapa 394 (D (366) 1, B1947): o que o irmao entrega, nesta entrega, de um "Sai de" que nao e este par nem a propria origem dele
+      (id, i) => { const o = origemPorItem.get(id); if (!o || o.planejada || !o.origemId) return null;
+        const par = (a, b, x, y) => Number(a) === Number(x) && (b == null ? null : Number(b)) === (y == null ? null : Number(y));
+        if (par(o.origemId, o.loteId, c.origemId, c.loteId) || par(o.origemId, o.loteId, i.origem_separacao_id, i.lote_separacao_id)) return null;
+        return { q: num(o.qtdComOrigem), origemId: o.origemId, loteId: o.loteId }; });
     if (outrasQ + irm.q <= 1e-9) continue;
     // eslint-disable-next-line no-await-in-loop
     const s = await dbGet(db, `SELECT COALESCE(SUM(quantidade), 0) as q FROM estoque_saldo_almoxarifado

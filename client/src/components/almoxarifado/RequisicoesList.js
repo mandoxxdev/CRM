@@ -445,7 +445,46 @@ const propriaNoPar = (itens, materialId, valor) => (itens || [])
 // Etapa 208 (B1411): na ENTREGA, o separado pelas outras peças desta requisição no par (o próprio item fora) — a E1 do servidor desconta
 // a guarda dos irmãos (B1407). Estático: se o irmão sai nesta mesma entrega a porta conta o que ele pede, e o rótulo pode prometer menos,
 // nunca mais.
-const irmaosNoPar = (itens, item, valor) => propriaNoPar((itens || []).filter((i) => Number(i.id) !== Number(item.id)), item.material_id, valor);
+// Etapa 394 (D (366) 4, B1948): e as OUTRAS prateleiras desses itens no par (`partes_separacao` do detalhe, já limitadas à caixa) — a
+// E1 do servidor as desconta desde a Etapa 366 (B1807); antes o rótulo mostrava a sobra sem elas e a entrega recusava no Confirmar.
+const partesDoItemNoPar = (j, valor) => partesDaSeparacao(j)
+  .filter((p) => `${p.localizacao_id}:${p.lote_id ?? ''}` === valor).reduce((s, p) => s + Number(p.quantidade), 0);
+const irmaosNoPar = (itens, item, valor) => {
+  const outros = (itens || []).filter((i) => Number(i.id) !== Number(item.id));
+  return propriaNoPar(outros, item.material_id, valor) + outros.filter((i) => Number(i.material_id) === Number(item.material_id))
+    .reduce((s, i) => s + partesDoItemNoPar(i, valor), 0);
+};
+// Etapa 394 (D (366) 1 e 4, B1947/B1948): as outras prateleiras do item `j` que FICAM no par depois desta entrega, na régua do servidor
+// (`guardaDosIrmaosNoPar`): com o "Sai de" neste par, o que passa do que ele tira daqui (o que tira está em `saiDoLugarNaEntrega`); com o "Sai
+// de" noutro lugar que não a origem dele, a caixa encolhe antes — sai primeiro o que não tem prateleira, depois as outras partes da última
+// para a primeira (RN-270.03); no automático, na origem dele, ou fora desta entrega: inteiras (a '2p' as leva, ou ficam).
+const partesQueFicamNoPar = (j, valor, quantidades, origens) => {
+  const partes = partesDaSeparacao(j);
+  const doPar = (ps) => ps.filter((p) => `${p.localizacao_id}:${p.lote_id ?? ''}` === valor).reduce((s, p) => s + Number(p.quantidade), 0);
+  const q = Math.max(0, parseFloat((quantidades || {})[j.id]) || 0);
+  const esc = (origens || {})[j.id];
+  if (!(q > 0) || !esc?.valor || !lerValorOrigem(esc.valor)) return doPar(partes);
+  if (esc.valor === valor) return Math.max(0, doPar(partes) - q);
+  if (temPlanejada(j) && esc.valor === valorPlanejada(j)) return doPar(partes);
+  const caixa = pendenteSeparado(j);
+  const semPrateleira = Math.max(0, caixa - (temPlanejada(j) ? pendentePlanejado(j) : 0)
+    - partes.reduce((s, p) => s + Number(p.quantidade), 0));
+  // o "Sai de" que é outra prateleira DELE (não esta) consome essa parte primeiro (Etapa 270, Fase 5, achado 1); o resto, como acima
+  let sai = Math.min(q, caixa);
+  const consumidas = partes.map((p) => {
+    if (`${p.localizacao_id}:${p.lote_id ?? ''}` !== esc.valor) return p;
+    const tira = Math.min(sai, Number(p.quantidade));
+    sai -= tira;
+    return { ...p, quantidade: Number(p.quantidade) - tira };
+  });
+  let corta = Math.max(0, sai - semPrateleira);
+  const ficam = [...consumidas].reverse().map((p) => {
+    const tira = Math.min(corta, Number(p.quantidade));
+    corta -= tira;
+    return { ...p, quantidade: Number(p.quantidade) - tira };
+  });
+  return doPar(ficam);
+};
 // Etapa 268 (RN-268.10, B1636): quanto o OUTRO item `j` desta entrega tira de um lugar (`casa(valor)` diz se a escolha é dali). Com o "Sai
 // de" numa prateleira da lista: a quantidade dele, se é dali. Sem escolha (ou "Planejada da separação") e sem automático, o servidor aplica a
 // planejada até a parte: min(quantidade, parte), se a planejada é dali. Automático ou "Escolha de onde sai": 0 (o teto pode prometer mais).
@@ -474,7 +513,7 @@ export const limiteDaOrigemNaEntrega = (item, valor, saldos, itens, quantidades,
   if (!opcao || opcaoImpedida(opcao)) return null;
   const outros = (itens || []).filter((j) => Number(j.id) !== Number(item.id) && Number(j.material_id) === Number(item.material_id));
   const noPar = outros.reduce((s, j) => s + ocupadoNaEntrega(j, (x) => valorPlanejada(x) === valor, (v) => v === valor,
-    quantidades, origens), 0);
+    quantidades, origens) + partesQueFicamNoPar(j, valor, quantidades, origens), 0); // Etapa 394 (B1948): e as outras prateleiras
   let teto = sobraDaOpcao(opcao) - noPar;
   const livreDoLote = loteLivreDaOpcao(opcao);
   if (livreDoLote !== null && opcao.lote_id != null) {
