@@ -13,16 +13,16 @@ Regua: medida desta semana (fatia de motor com agente 0,2-0,3 h + a suite comple
 | 2 | Relatorio remessas atrasadas | 45min | 340 | 45min | 392 | P | 0.1 h | 30min | 171183ba |
 | 3 | Relatorio requisicoes atrasadas | 45min | 340 | 45min | 392 | P | 0 h | 30min | db32162f |
 | 4 | Alerta emprestimo vencido | 45min | 361 (cartao) | 45min | 392 | P | 0.1 h | 30min | 900aa775 |
-| 5 | Relatorio saldo por prateleira | 1h15 | M | 1h15 | 393 | M | — | — | — |
-| 6 | D (287) 1 | 1h | 389-391 | 1h | 394 | G | — | — | — |
-| 7 | D (369) | 1h | 389-391 | 1h | 394 | G | — | — | — |
-| 8 | D (371) 2 fracao | 1h | 389-391 | 1h | 395 | G | — | — | — |
-| 9 | D (366) 1-5 | 1h15 | 389-391 | 1h15 | 395 | G | — | — | — |
+| 5 | Relatorio saldo por prateleira | 1h15 | M | 1h15 | 393 | M | 0.2 h | 30min | 595c7865, bc0622d2, 53247778 |
+| 6 | D (287) 1 | 1h | 389-391 | 1h | 394 | G | nao se reproduz | 0 | — (D (394) 1: 550 requisicoes medidas, sem codigo) |
+| 7 | D (369) | 1h | 389-391 | 1h | 394 | G | nao se reproduz | 0 | — (D (394) 2: 84 itens do caso, sem codigo) |
+| 8 | D (371) 2 fracao | 1h | 389-391 | 1h | 395 | G | 0.5 h (com a medida de 6 e 7) | 30min | 45b0754c, cb355c1d |
+| 9 | D (366) 1-5 | 1h15 | 389-391 | 1h15 | 395 | G | 0.3 h | 30min | d3ed72ff, ee606905 |
 | 10 | D (390) 1 saldo negativo | 1h | 389-391 | 1h | 396 | G | — | — | — |
 | 11 | D (370) 2 + D (368) | 1h15 | 389-391 | 1h15 | 396 | G | — | — | — |
 | 12 | D (371) 3 custo das previas | 1h | 389-391 | 1h | 397 | G | — | — | — |
 | 13 | D (288) 1 | 1h | 389-391 | 1h | 397 | G | — | — | — |
-| 14 | Docs velhos (Frota 91/105, Fabrica 01 90-92 e 03, mapa almox 02/06/16) | 30min | — | 30min | — | P | — | — | — |
+| 14 | Docs velhos (Frota 91/105, Fabrica 01 90-92 e 03, mapa almox 02/06/16) | 30min | — | 30min | — | P | 0.1 h | 30min | e9a338e9, 2fa36e78, 6b5aef06 |
 | 15 | Clique nas telas da semana | 1h15 | 387/388 (0,7 h) | 1h15 | — | clique | — | — | — |
 
 Medir no fechamento (prefixos): `--grupos "Maquina=^Maquina da OP;Remessas=^Remessas atrasadas;ReqAtrasadas=^Requisicoes atrasadas;Emprestimo=^Emprestimo vencido;SaldoPrateleira=^Saldo por prateleira;D287=^Segunda rodada;D369=^Planejada sem lote;Fracao=^Fracao;D366=^Janela do irmao;Negativo=^Saldo negativo;D370=^Fila seguida;Custo=^Custo das previas;D288=^Sai junto;Docs=^Docs velhos;Clique=^Clique semana"`
