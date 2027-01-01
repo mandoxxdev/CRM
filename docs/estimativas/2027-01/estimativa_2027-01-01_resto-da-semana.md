@@ -9,10 +9,10 @@ Regua: medida desta semana (fatia de motor com agente 0,2-0,3 h + a suite comple
 
 | # | Tarefa | Execucao estimada | Regua horas.js | Informado | Etapa/plano | Regua usada | Execucao medida | Realizado | Commits |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Fabrica: tirar a maquina da OP (plano 374) | 30min | ajuste pontual | 30min | 392 | P | — | — | — |
-| 2 | Relatorio remessas atrasadas | 45min | 340 | 45min | 392 | P | — | — | — |
-| 3 | Relatorio requisicoes atrasadas | 45min | 340 | 45min | 392 | P | — | — | — |
-| 4 | Alerta emprestimo vencido | 45min | 361 (cartao) | 45min | 392 | P | — | — | — |
+| 1 | Fabrica: tirar a maquina da OP (plano 374) | 30min | ajuste pontual | 30min | 392 | P | 0.2 h | 30min | 3dc783e9, 4e107399 |
+| 2 | Relatorio remessas atrasadas | 45min | 340 | 45min | 392 | P | 0.1 h | 30min | 171183ba |
+| 3 | Relatorio requisicoes atrasadas | 45min | 340 | 45min | 392 | P | 0 h | 30min | db32162f |
+| 4 | Alerta emprestimo vencido | 45min | 361 (cartao) | 45min | 392 | P | 0.1 h | 30min | 900aa775 |
 | 5 | Relatorio saldo por prateleira | 1h15 | M | 1h15 | 393 | M | — | — | — |
 | 6 | D (287) 1 | 1h | 389-391 | 1h | 394 | G | — | — | — |
 | 7 | D (369) | 1h | 389-391 | 1h | 394 | G | — | — | — |
